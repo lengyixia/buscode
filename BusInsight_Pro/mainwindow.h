@@ -32,6 +32,7 @@ class Log2Csv;
 class SysVarTableDialog;
 class pythonIDE;
 class pythonConsoleWindow;
+class CustomAction;
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -145,6 +146,7 @@ private slots:
     void showCustomMenu();
     void on_newProject_clicked();
     void on_openProject_clicked();
+    void openProject();
     void on_exportProject_clicked();
     void on_logToCsvBt_clicked();
     void on_AboutInfoBt_clicked();
@@ -214,6 +216,9 @@ private:
     QMenu *m_replayMenu = nullptr;
     QMenu *m_panelMenu = nullptr;
     QMenu* m_windowbtn=nullptr;
+    QMenu* m_openProjectMenu = nullptr;
+    QMenu *m_openRecent = nullptr;
+    QMenu *m_saveMenu = nullptr;
     static int cannums;
     static int linnums;
     static int frnums;

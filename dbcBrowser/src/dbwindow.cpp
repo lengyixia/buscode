@@ -233,7 +233,7 @@ void DbWindow::tvAddNodeNetworkNodes()
             {
                 item = new QStandardItem(
                     GblData::m_publicIconMap[ITEM_ICON_Signal],
-                    sig.name);
+                    sig->name);
                 item->setData(MARK_ITEM_CAT_NODES_TXMAPSIGS_SIG, ROLE_DBC_MARK);
                 item->setData(txMsg->id, ROLE_DBC_VALUE);
 
@@ -257,7 +257,7 @@ void DbWindow::tvAddNodeNetworkNodes()
             {
                 item = new QStandardItem(
                     GblData::m_publicIconMap[ITEM_ICON_Signal],
-                    sig.name);
+                    sig->name);
                 item->setData(MARK_ITEM_CAT_NODES_RXMAPSIGS_SIG, ROLE_DBC_MARK);
                 item->setData(rxMsg->id, ROLE_DBC_VALUE);
 
@@ -279,25 +279,25 @@ void DbWindow::tvAddNodeMessages()
 
     for (auto message : m_network->messages)
     {
-        QString sName = message.name +
+        QString sName = message->name +
             " (" +
             "0x" +
-            QString::number(message.id, 16).toUpper() +
+            QString::number(message->id, 16).toUpper() +
             ")";
         QStandardItem *itemMsg = new QStandardItem(
             GblData::m_publicIconMap[ITEM_ICON_Message],
             sName);
         itemMsg->setData(MARK_ITEM_CAT_MESSAGES_MSG, ROLE_DBC_MARK);
-        itemMsg->setData(message.id, ROLE_DBC_VALUE);
+        itemMsg->setData(message->id, ROLE_DBC_VALUE);
         itemMessages->appendRow(itemMsg);
 
-        for (auto sig : message.m_signals)
+        for (auto sig : message->m_signals)
         {
             item = new QStandardItem(
                 GblData::m_publicIconMap[ITEM_ICON_Signal],
-                sig.name);
+                sig->name);
             item->setData(MARK_ITEM_CAT_MESSAGES_MSG_SIGNAL, ROLE_DBC_MARK);
-            item->setData(message.id, ROLE_DBC_VALUE);
+            item->setData(message->id, ROLE_DBC_VALUE);
             itemMsg->appendRow(item);
         }
     }
@@ -490,57 +490,57 @@ void DbWindow::updateTableViewTxMessages()
     /* loop over messages */
     for (auto message : m_network->messages)
     {
-        if (!message.transmitter.isEmpty())
+        if (!message->transmitter.isEmpty())
         {
             col = 0;
 
             item = new QStandardItem(
                 GblData::m_publicIconMap[ITEM_ICON_Message],
-                message.name);
+                message->name);
             item->setData(MARK_ITEM_CAT_MESSAGES_MSG, ROLE_DBC_MARK);
             m_modelTable->setItem(row, col++, item);
 
-            item = new QStandardItem(message.transmitter);
+            item = new QStandardItem(message->transmitter);
             m_modelTable->setItem(row, col++, item);
 
-            QString sId = QString("0x") + QString::number(message.id, 16).toUpper();
+            QString sId = QString("0x") + QString::number(message->id, 16).toUpper();
             item = new QStandardItem(sId);
             m_modelTable->setItem(row, col++, item);
 
             item = new QStandardItem(QStringLiteral("CAN Standard"));
             m_modelTable->setItem(row, col++, item);
 
-            item = new QStandardItem(QString::number(message.size, 10));
+            item = new QStandardItem(QString::number(message->frameSize, 10));
             m_modelTable->setItem(row, col++, item);
 
-            item = new QStandardItem(message.transmitter);
+            item = new QStandardItem(message->transmitter);
             m_modelTable->setItem(row, col++, item);
 
             row++;
         }
         else
         {
-            for (auto transmitter : message.transmitters)
+            for (auto transmitter : message->transmitters)
             {
                 col = 0;
 
                 item = new QStandardItem(
                     GblData::m_publicIconMap[ITEM_ICON_Message],
-                    message.name);
+                    message->name);
                 item->setData(MARK_ITEM_CAT_MESSAGES_MSG, ROLE_DBC_MARK);
                 m_modelTable->setItem(row, col++, item);
 
                 item = new QStandardItem(transmitter);
                 m_modelTable->setItem(row, col++, item);
 
-                QString sId = QString("0x") + QString::number(message.id, 16).toUpper();
+                QString sId = QString("0x") + QString::number(message->id, 16).toUpper();
                 item = new QStandardItem(sId);
                 m_modelTable->setItem(row, col++, item);
 
                 item = new QStandardItem(QStringLiteral("CAN Standard"));
                 m_modelTable->setItem(row, col++, item);
 
-                item = new QStandardItem(QString::number(message.size, 10));
+                item = new QStandardItem(QString::number(message->frameSize, 10));
                 m_modelTable->setItem(row, col++, item);
 
                 item = new QStandardItem(transmitter);
@@ -573,9 +573,9 @@ void DbWindow::updateTableViewNetworkSignals()
     insertSignalAttributesHeader2Model(mapAttr);
     /* loop over signals */
     for (auto message : m_network->messages)
-    for (auto sig : message.m_signals)
+    for (auto sig : message->m_signals)
     {
-        insertSignalAttributesValue2Model(row++, mapAttr, &message, &sig);
+        insertSignalAttributesValue2Model(row++, mapAttr, message.get(), sig.get());
     }
 
     postbuildTableView();
@@ -721,7 +721,7 @@ void DbWindow::updateTableViewNetworkNode(QString nodeName)
     {
         for (auto sig : txMsg->m_signals)
         {
-            insertSignalAttributesValue2Model(row++, mapAttr, txMsg, &sig);
+            insertSignalAttributesValue2Model(row++, mapAttr, txMsg, sig.get());
         }
     }
 
@@ -730,7 +730,7 @@ void DbWindow::updateTableViewNetworkNode(QString nodeName)
     {
         for (auto sig : rxMsg->m_signals)
         {
-            insertSignalAttributesValue2Model(row++, mapAttr, rxMsg, &sig);
+            insertSignalAttributesValue2Model(row++, mapAttr, rxMsg, sig.get());
         }
     }
 
@@ -981,7 +981,7 @@ void DbWindow::updateTableViewNodesMessages(QString nodeName, int msgType)
         item = new QStandardItem(QStringLiteral("CAN Standard"));
         m_modelTable->setItem(row, col++, item);
 
-        item = new QStandardItem(QString::number(xMsg->size, 10));
+        item = new QStandardItem(QString::number(xMsg->frameSize, 10));
         m_modelTable->setItem(row, col++, item);
 
         item = new QStandardItem(xMsg->comment);
@@ -996,7 +996,7 @@ void DbWindow::updateTableViewNodesMessages(QString nodeName, int msgType)
 void DbWindow::updateTableViewNodesMessagesMsg(unsigned int msgId)
 {
     int row = 0, colCount = 0;
-    QMap<unsigned int, Vector::DBC::Message>::const_iterator itMsg;
+    QMap<unsigned int, Vector::DBC::PMessage>::const_iterator itMsg;
     QMap<QString, QString> mapAttr;
 
 #ifndef F_NO_DBEUG
@@ -1015,9 +1015,9 @@ void DbWindow::updateTableViewNodesMessagesMsg(unsigned int msgId)
 
     insertSignalAttributesHeader2Model(mapAttr);
 
-    for (auto sig : itMsg.value().m_signals)
+    for (auto sig : itMsg.value()->m_signals)
     {
-        insertSignalAttributesValue2Model(row, mapAttr, &itMsg.value(), &sig);
+        insertSignalAttributesValue2Model(row, mapAttr, itMsg.value().get(), sig.get());
         row++;
     }
 
@@ -1044,7 +1044,7 @@ void DbWindow::updateTableViewNodesMappedSignals(QString nodeName, int type)
     {
         for (auto sig : xMsg->m_signals)
         {
-            insertSignalAttributesValue2Model(row, mapAttr, xMsg, &sig);
+            insertSignalAttributesValue2Model(row, mapAttr, xMsg, sig.get());
             row++;
         }
     }
@@ -1110,27 +1110,27 @@ void DbWindow::updateTableViewMessages()
 
         item = new QStandardItem(
             GblData::m_publicIconMap[ITEM_ICON_Message],
-            message.name);
+            message->name);
         item->setData(MARK_ITEM_CAT_MESSAGES_MSG, ROLE_DBC_MARK);
         m_modelTable->setItem(row, col++, item);
 
-        QString sId = QString("0x") + QString::number(message.id, 16).toUpper();
+        QString sId = QString("0x") + QString::number(message->id, 16).toUpper();
         item = new QStandardItem(sId);
         m_modelTable->setItem(row, col++, item);
 
         item = new QStandardItem(QStringLiteral("CAN Standard"));
         m_modelTable->setItem(row, col++, item);
 
-        item = new QStandardItem(QString::number(message.size, 10));
+        item = new QStandardItem(QString::number(message->frameSize, 10));
         m_modelTable->setItem(row, col++, item);
 
-        if (message.transmitters.size() > 0)
+        if (message->transmitters.size() > 0)
         {
             item = new QStandardItem(QStringLiteral("-- Multiple Transmitters --"));
         }
         else
         {
-            item = new QStandardItem(message.transmitter);
+            item = new QStandardItem(message->transmitter);
         }
         m_modelTable->setItem(row, col++, item);
 
@@ -1174,7 +1174,7 @@ void DbWindow::updateTableViewSignals()
 #ifdef SUPPORT_NETWORK_SIGNAL
     for (auto pSignal : m_network->pSignals)
     {
-        insertSignalAttributesValue2Model(row++, mapAttr, pSignal->parentMessage, pSignal);
+        insertSignalAttributesValue2Model(row++, mapAttr, pSignal->parentMessage, pSignal.get());
     }
 #else
     for (auto message : m_network->messages)
@@ -1192,15 +1192,15 @@ void DbWindow::updateTableViewSignalsSignal(QString sigName, unsigned int msgId)
 {
     int row = 0, colCount = 0;
     QMap<QString, QString> mapAttr;
-	QMap<unsigned int, Vector::DBC::Message>::const_iterator itMsg;
-	QMap<QString, Vector::DBC::Signal>::const_iterator itSignal;
+    QMap<unsigned int, Vector::DBC::PMessage>::const_iterator itMsg;
+    QMap<QString, Vector::DBC::PSignal>::const_iterator itSignal;
 
     itMsg = m_network->messages.find(msgId);
 	if (itMsg == m_network->messages.constEnd())
         return;
 
-	itSignal = itMsg.value().m_signals.find(sigName);
-	if (itSignal == itMsg.value().m_signals.constEnd())
+    itSignal = itMsg.value()->m_signals.find(sigName);
+    if (itSignal == itMsg.value()->m_signals.constEnd())
 		return;
 
     prebuildTableView();
@@ -1209,7 +1209,7 @@ void DbWindow::updateTableViewSignalsSignal(QString sigName, unsigned int msgId)
     m_modelTable->setColumnCount(colCount);
 
     insertSignalAttributesHeader2Model(mapAttr);
-    insertSignalAttributesValue2Model(row, mapAttr, &itMsg.value(), &itSignal.value());
+    insertSignalAttributesValue2Model(row, mapAttr, itMsg.value().get(), itSignal.value().get());
 }
 
 void DbWindow::buildTableView()

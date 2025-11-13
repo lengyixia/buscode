@@ -272,6 +272,11 @@ void ProjectLoadHelper::loadGraphicWindow(const QString &proPath)
                                                                   g,
                                                                   windowTitle,
                                                                   m_mainWindow.m_graphicNum);
+        const int dotStyleEnumValue = pageMap["DotStyle"].toUInt();
+        const int lineStyleEnumValue = pageMap["LineStyle"].toUInt();
+        g->setDotStyle(dotStyleEnumValue);
+        g->setLineStyle(lineStyleEnumValue);
+        qDebug() << "dotStyleEnumValue" << dotStyleEnumValue << "lineStyleEnumValue" << lineStyleEnumValue;
         AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(g);
         loadWorkWindowGeometry(pageMap,workSub);
     }

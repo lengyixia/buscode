@@ -101,7 +101,7 @@ void Dialog_Node::updateTableViewMessages()
         item = new QStandardItem(QStringLiteral("CAN Standard"));
         m_modelMessages->setItem(row, col++, item);
 
-        item = new QStandardItem(QString::number(pMsg->size, 10));
+        item = new QStandardItem(QString::number(pMsg->frameSize, 10));
         m_modelMessages->setItem(row, col++, item);
 
         row++;
@@ -199,7 +199,7 @@ void Dialog_Node::updateTableViewMappedTxSignals()
     {
         for (auto sig : xMsg->m_signals)
         {
-            insertSignalAttributesValue2Model(row, m_modelTxSignals, xMsg, &sig);
+            insertSignalAttributesValue2Model(row, m_modelTxSignals, xMsg, sig.get());
             row++;
         }
     }
@@ -227,7 +227,7 @@ void Dialog_Node::updateTableViewMappedRxSignals()
     {
         for (auto sig : xMsg->m_signals)
         {
-            insertSignalAttributesValue2Model(row, m_modelRxSignals, xMsg, &sig);
+            insertSignalAttributesValue2Model(row, m_modelRxSignals, xMsg, sig.get());
             row++;
         }
     }

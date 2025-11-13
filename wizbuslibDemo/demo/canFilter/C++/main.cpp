@@ -153,14 +153,13 @@ int setFilter(const char *channelName)
 {
     //添加消息过滤
     wbMessageFilter filter;
-    filter.directionFilter=OnlyRx;
-    filter.protocol=CanAndCanfd;
-    filter.filterMode=FilterMode::Black;//黑名单模式
+    filter.filterMode=FilterMode::Black;//黑名单模式，ID名单中的不接收
+    filter.directionFilter=FilterDirection::BothRxAndTx;//RX和TX都可以通过
     MessageID idBlacklist[2];
-    wb_uint8_t filterType{2};//0=id段过滤，1=mask过滤，2=用户指定id列表过滤
+    uint8_t filterType{2};//0=id段过滤，1=mask过滤，2=用户指定id列表过滤
     switch (filterType)
     {
-    case 0://id端过滤
+    case 0://id段过滤
     {
         cout<<"IdSegment"<<endl;
         filter.filterType=FilterType::IdSegment;
@@ -171,10 +170,27 @@ int setFilter(const char *channelName)
     }
     case 1://mask过滤
     {
+        //掩码和模板计算规则：掩码为1的bit，则比较被过滤的ID和模板的位是不是相同，如相同为真
+        //掩码为0的bit位对应的ID的bit位不作比较
+        //下面有些例子可做参考
         cout<<"IdMask"<<endl;
         filter.filterType=FilterType::IdMask;
         idBlacklist[0].canId=0x03;//模板
-        idBlacklist[1].canId=0x0F;//掩码，过滤掉第二位为3的id
+        idBlacklist[1].canId=0x0F;//掩码，此组合过滤掉ID为0x3的帧（因为是黑名单）
+
+        // idBlacklist[0].canId=0x03;//模板
+        // idBlacklist[1].canId=0x03;//掩码，此组合过滤掉0x03-0xf3的帧（因为是黑名单）
+
+        // idBlacklist[0].canId=0x05;//模板
+        // idBlacklist[1].canId=0x04;//掩码，此组合过滤掉ID的bit2为1的所有帧
+
+        // idBlacklist[0].canId=0x05;//模板
+        // idBlacklist[1].canId=0x05;//掩码，此组合过滤掉ID的bit2和bit0为1的所有帧
+
+        // idBlacklist[0].canId=0x05;//模板
+        // idBlacklist[1].canId=0x0D;//掩码，此组合过滤掉ID的bit2和bit0为1,bit3为0的所有帧
+
+
         filter.idList=idBlacklist;
         break;
     }

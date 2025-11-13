@@ -7,6 +7,7 @@
 #include <QSharedPointer>
 #include "arxmlhandle.h"
 
+using namespace wizbus;
 typedef Vector::DBC::Signal DyDbcSignal;
 
 class QCanE2EOption{

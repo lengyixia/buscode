@@ -61,8 +61,13 @@ bool ProjectSaveHelper::checkSaveProject()
     //停止项目
     if(AppSingleton<ProjectObject>::instance().isRunning())
     {
-        ui->projectStartBtn->click();
-        ui->projectStartBtn->setIcon(QIcon(":/resource/python/start.svg"));
+        AppSingleton<ProjectObject>::instance().setRunning(false);
+        emit pMsgReciever->stopRecv(5000);
+        BsCore &bscore = AppSingleton<BsCore>::instance();
+        if(PythonQt::self())
+            emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
+        // ui->projectStartBtn->setText(isChinese ? "开始" : "START");
+        ui->projectStartBtn->setChecked(false);
     }
 
     //删除所有按钮上的action
@@ -574,7 +579,8 @@ void ProjectSaveHelper::saveGraphicWindow(const QString &path, bool isExport)
             const QString rowName = QString("Row%1").arg(j);
             pageArray->setAttribute(rowName,list[j].first+":"+sigName);
         }
-
+        pageArray->setAttribute("DotStyle",m_graphicList[i]->getDotStyleButtonIcon());
+        pageArray->setAttribute("LineStyle",m_graphicList[i]->getLineStyleButtonIcon());
         //存geometry
         //        QStringList geometryList = m_workWindowManager.getWindowInfoToStringList(m_workAreaList,m_graphicList[i]);
         //        for(int j =0;j<geometryList.size();++j)

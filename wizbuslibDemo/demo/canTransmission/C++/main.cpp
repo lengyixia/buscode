@@ -7,13 +7,10 @@
 #include <atomic>
 
 /*
-运行条件：
-1.连接上鼎煜汽车Wizbus盒子并打开iEngine
-2.有名称为CAN1和CAN2的两个通道，且可互相通信
-3.编译条件：MSVC2019或者MSVC2022
-Demo功能：
-1.展示发送CAN消息，并使用通道或者句柄两种方式接收消息
-2.打开CAN1 CAN2两个通道
+ * Demo功能：
+1.展示发送CAN消息，并使用通道名或者句柄方式接收消息。使用一个句柄可以同时接收多个通道的消息，
+  用户可以根据实际需求选择使用哪种方式。
+2.打开CAN1 CAN2两个通道,并设置通信参数
 3.将CAN1 CAN2绑定到一个句柄上
 4.启动使用句柄接收消息的子线程
 5.启动发送消息的子线程
@@ -22,7 +19,15 @@ Demo功能：
 8.等待子线程结束
 9.关闭CAN1 CAN2
 10.退出库
+
+运行条件：
+1.连接上鼎煜汽车Wizbus盒子并打开iEngine
+2.有名称为CAN1和CAN2的两个通道，且可互相通信
+3.编译条件：MSVC2019或者MSVC2022
+
 */
+
+#define  RECVMSG_BY_HANDLE
 
 using namespace std;
 std::atomic<bool> stop_flag(false); // 线程安全的标志位
@@ -179,6 +184,7 @@ int openAndConfigureCanChannel(const vector<string> &channelNames)
             cout<<"wbEnableRecvByCanChn:"<<ret<<endl;
             return WB_FAIL;
         }
+
         //设置CAN总线仲裁段波特率,设备出厂时默认值500Kbps，如果波特率与ECU不匹配将导致通信失败可选
         ret=wbSetCanBaudrate(channelName.c_str(),BAUDRATE_500000);
         if(ret!=FunctionReturnCode::SUCCESS)
@@ -364,7 +370,7 @@ void sendAndRecvDbcMsg(const string &channel1,const string &channel2)
 
     wb_uint8_t flag{0};
     wb_uint32_t id{0};
-    wb_uint8_t data[200];
+    wb_uint8_t data[64];
     wb_uint8_t dataLen{sizeof(data)};
     wb_uint64_t timeStamp{0};
     wb_uint16_t errCode{0};
@@ -414,6 +420,11 @@ int main(int argc, char *argv[])
         return 2;
     }
 
+#ifdef RECVMSG_BY_HANDLE
+
+
+#else
+
     ret=enableChannelReceive(channelNames);
     if(ret)
     {
@@ -421,6 +432,7 @@ int main(int argc, char *argv[])
         exitDemo(channelNames);
         return 3;
     }
+#endif
 
     sendAndRecvRawMsg(can1,can2);
 

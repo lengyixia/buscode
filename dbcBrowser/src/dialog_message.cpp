@@ -51,7 +51,7 @@ void Dialog_Message::updateUIContents()
         QString sId = "0x" + QString::number(m_pMessage->id, 16).toUpper();
         ui->m_leId->setText(sId);
         ui->m_sbDlc->setRange(1, 255);
-        ui->m_sbDlc->setValue(m_pMessage->size);
+        ui->m_sbDlc->setValue(m_pMessage->frameSize);
 
         if (m_pMessage->transmitter.isEmpty())
         {
@@ -138,7 +138,7 @@ void Dialog_Message::updateTableViewSignals()
     {
         col = 0;
 
-        Vector::DBC::Signal *pSignal = &sig;
+        Vector::DBC::Signal *pSignal = sig.get();
         item = new QStandardItem(
             GblData::m_publicIconMap[ITEM_ICON_Signal],
             pSignal->name);

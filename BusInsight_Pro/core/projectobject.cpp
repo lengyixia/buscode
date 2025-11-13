@@ -29,7 +29,7 @@ void ProjectObject::addHistoryPath(const QString &path)
 {
     m_historyPath.removeOne(path);
     m_historyPath.push_front(path);
-    //m_historyPath = m_historyPath.mid(0,5);
+    m_historyPath = m_historyPath.mid(0,5);
 }
 
 //移除某个项目的历史路径

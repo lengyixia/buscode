@@ -42,6 +42,10 @@ public:
     bool addSignal(const QString &chnName, const SigInfo &sigInfo);
     void showTextFile(QMouseEvent *event);
     QCPAxisRect* getMouseInRect(int x, int y);
+    QCPGraph::LineStyle getLineStyleButtonIcon();
+    QCPScatterStyle::ScatterShape getDotStyleButtonIcon();
+    void setLineStyle(const int keyEnumValue);
+    void setDotStyle(const int keyEnumValue);
 
 private:
     void removeSignal(int row);
@@ -60,6 +64,11 @@ private:
     void removeCursorItem(QCPItemStraightLine* &line);
     void setCursorCoords(QCPItemStraightLine *line,double value);
     void updateCursor();
+
+    void addLineStyleAction(QMenu *);
+    void addDotStyleAction(QMenu *);
+    void setLineStyleButtonIcon();
+    void setDotStyleButtonIcon();
 
 private slots:
     void onAddActTriggered();
@@ -85,6 +94,8 @@ private slots:
 
     void onDataFrameReadyRead(const PDataFrames &dataframes);
     void onSomeipFrameReadyRead(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
+    void lineStyleChanged();
+    void dotStyleChanged();
 
 private:
     QTableWidget *m_tableWidget;
@@ -101,6 +112,8 @@ private:
     QAction *m_stopAct;
     QToolButton *m_cursorBtn;
     QToolButton *m_axisBtn;
+    QToolButton *m_lineBtn;
+    QToolButton *m_dotBth;
 
     int m_lastX;
     bool m_multiaxisMode;
@@ -122,6 +135,28 @@ private:
     double m_newXVal;
     inline void setNoCursorText();
     inline void setDiffCursorText();
+
+    QCPGraph::LineStyle m_lineStyle = QCPGraph::lsLine;
+    QCPScatterStyle::ScatterShape m_dotStyle = QCPScatterStyle::ssDisc;
+
+    QMap<QString, QCPGraph::LineStyle> m_lineStyleMap = {
+        {"None", QCPGraph::lsNone},
+        {"Line", QCPGraph::lsLine},
+        {"StepLeft", QCPGraph::lsStepLeft},
+        {"StepRight", QCPGraph::lsStepRight},
+        {"StepCenter", QCPGraph::lsStepCenter},
+        {"Impulse", QCPGraph::lsImpulse}
+    };
+    QMap<QString, QCPScatterStyle::ScatterShape> m_dotStyleMap = {
+        {"Cross", QCPScatterStyle::ssCross},
+        {"Plus", QCPScatterStyle::ssPlus},
+        {"Circle", QCPScatterStyle::ssCircle},
+        {"Disc", QCPScatterStyle::ssDisc},
+        {"Square", QCPScatterStyle::ssSquare},
+        {"Diamond", QCPScatterStyle::ssDiamond},
+        {"Triangle", QCPScatterStyle::ssTriangle},
+        {"Custom", QCPScatterStyle::ssCustom}
+    };
 };
 
 #endif // GRAPHICWIDGET_H

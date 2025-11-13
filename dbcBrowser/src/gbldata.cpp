@@ -375,13 +375,13 @@ QList<Vector::DBC::Message *> GblData::dbcGetTxMessages4Node(
 )
 {
     QList<Vector::DBC::Message *> xMsgs;
-    QMap<unsigned int, Vector::DBC::Message>::const_iterator ci;
+    QMap<unsigned int, Vector::DBC::PMessage>::const_iterator ci;
 
     for (ci = network->messages.constBegin();
         ci != network->messages.constEnd();
         ci++)
     {
-        Vector::DBC::Message *pMsg = const_cast<Vector::DBC::Message *>(&ci.value());
+        Vector::DBC::Message *pMsg = const_cast<Vector::DBC::Message *>(ci.value().get());
 
         if (pMsg->transmitter.isEmpty())
         {
@@ -404,16 +404,16 @@ QList<Vector::DBC::Message *> GblData::dbcGetRxMessages4Node(
 )
 {
     QList<Vector::DBC::Message *> xMsgs;
-    QMap<unsigned int, Vector::DBC::Message>::const_iterator ci;
+    QMap<unsigned int, Vector::DBC::PMessage>::const_iterator ci;
 
     for (ci = network->messages.constBegin();
         ci != network->messages.constEnd();
         ci++)
     {
-        Vector::DBC::Message *pMsg = const_cast<Vector::DBC::Message *>(&ci.value());
-        for (auto sig : ci.value().m_signals)
+        Vector::DBC::Message *pMsg = const_cast<Vector::DBC::Message *>(ci.value().get());
+        for (auto sig : ci.value()->m_signals)
         {
-            if (sig.receivers.contains(nodeName))
+            if (sig->receivers.contains(nodeName))
             {
                 xMsgs.append(pMsg);
                 break;
@@ -430,10 +430,10 @@ QStringList GblData::dbcGetRxNodesByMessage(const Vector::DBC::Message *pMsg)
 
     for (auto sig : pMsg->m_signals)
     {
-        for (int i = 0; i < sig.receivers.size(); i++)
+        for (int i = 0; i < sig->receivers.size(); i++)
         {
-            if (!slNodes.contains(sig.receivers.at(i)))
-                slNodes.append(sig.receivers.at(i));
+            if (!slNodes.contains(sig->receivers.at(i)))
+                slNodes.append(sig->receivers.at(i));
         }
     }
 
@@ -461,7 +461,7 @@ Vector::DBC::Signal *GblData::dbcGetTxSignal4Node(
     Vector::DBC::Network *network
     )
 {
-    QMap<QString, Vector::DBC::Signal>::const_iterator ciSig;
+    QMap<QString, Vector::DBC::PSignal>::const_iterator ciSig;
     QList<Vector::DBC::Message *> xMsgs;
 
     xMsgs = dbcGetTxMessages4Node(nodeName, network);
@@ -472,10 +472,10 @@ Vector::DBC::Signal *GblData::dbcGetTxSignal4Node(
             ciSig++
         )
         {
-            if (ciSig.value().name == sigName)
+            if (ciSig.value()->name == sigName)
             {
                 *message = xMsg;
-                return const_cast<Vector::DBC::Signal *>(&(ciSig.value()));
+                return const_cast<Vector::DBC::Signal *>((ciSig.value().get()));
             }
         }
     }
@@ -490,7 +490,7 @@ Vector::DBC::Signal *GblData::dbcGetRxSignal4Node(
     Vector::DBC::Network *network
     )
 {
-    QMap<QString, Vector::DBC::Signal>::const_iterator ciSig;
+    QMap<QString, Vector::DBC::PSignal>::const_iterator ciSig;
     QList<Vector::DBC::Message *> xMsgs;
 
     xMsgs = dbcGetRxMessages4Node(nodeName, network);
@@ -501,10 +501,10 @@ Vector::DBC::Signal *GblData::dbcGetRxSignal4Node(
             ciSig++
         )
         {
-            if (ciSig.value().name == sigName)
+            if (ciSig.value()->name == sigName)
             {
                 *message = xMsg;
-                return const_cast<Vector::DBC::Signal *>(&(ciSig.value()));
+                return const_cast<Vector::DBC::Signal *>((ciSig.value().get()));
             }
         }
     }
