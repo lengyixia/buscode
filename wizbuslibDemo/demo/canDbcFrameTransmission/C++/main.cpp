@@ -23,7 +23,7 @@ using namespace std;
 
 /**
  * @brief initLibAndStartIengine 初始化wizbus_lib库函数并启动iEngine_Pro
- * @return 0=成功，1=失败
+ * @return 0=成功，其他=失败
  */
 int initLibAndStartIengine()
 {
