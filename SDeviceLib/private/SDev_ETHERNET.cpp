@@ -1,17 +1,17 @@
 ﻿#include <string>
-#include "wizbus_error.h"
+#include "SDev_Types.h"
 #include "factoryglobal.h"
 #include "usermanager.h"
 #include "icommunication.h"
-#include "wizbus_ethernet.h"
+#include "SDev_ETHERNET.h"
 #include "utils.h"
 
 
 #define DEVICE_DOUBLE_IPV6
 
-wbByteArray unCompressIpv6(const wb_int8_t *ipstr)
+uByteArray unCompressIpv6(const c_int8_t *ipstr)
 {
-    wbByteArray ipv6Addr;
+    uByteArray ipv6Addr;
     ipv6Addr.resize(16);
 
     // 使用std::stringstream来解析IPv6地址
@@ -90,15 +90,15 @@ wbByteArray unCompressIpv6(const wb_int8_t *ipstr)
     return ipv6Addr;
 }
 
-static int sendEthSetCommandCheckOk(const std::string& portname,const wbByteArray& command,bool isDiagnose)
+static int sendEthSetCommandCheckOk(const std::string& portname,const uByteArray& command,bool isDiagnose)
 {
-    wbByteArray response;
+    uByteArray response;
     int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,WizbusETHERNET,command,isDiagnose,response,MAX_RESPONSE_TIME);
     if(ret)
         return ret;
     if(response.size()<13)
         return ERR_DEVICE_RESPONSE_INVALID;
-    wbByteArray errcode(response.end()-10,response.end()-8);
+    uByteArray errcode(response.end()-10,response.end()-8);
     if(errcode.at(1)!=0)//命令执行错误
     {
         Usermanager->setLastErrorCode(errcode);
@@ -107,15 +107,15 @@ static int sendEthSetCommandCheckOk(const std::string& portname,const wbByteArra
     return SUCCESS;
 }
 
-static int sendEthSetCommandWaitResponse(const std::string& portname,const wbByteArray& command,bool isDiagnose,wbByteArray& response,uint32_t maxwaittime)
+static int sendEthSetCommandWaitResponse(const std::string& portname,const uByteArray& command,bool isDiagnose,uByteArray& response,uint32_t maxwaittime)
 {
-    wbByteArray res;
+    uByteArray res;
     int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,WizbusETHERNET,command,isDiagnose,res,MAX_RESPONSE_TIME);
     if(ret)
         return ret;
     if(res.size()<13)
         return ERR_DEVICE_RESPONSE_INVALID;
-    wbByteArray errcode(res.end()-10,res.end()-8);
+    uByteArray errcode(res.end()-10,res.end()-8);
     if(errcode.at(1)!=0)//命令执行错误
     {
         Usermanager->setLastErrorCode(errcode);
@@ -130,7 +130,7 @@ static int sendEthSetCommandWaitResponse(const std::string& portname,const wbByt
 
 
 
-int wbGetAvaliableEthChns(wb_int8_t *chns, wb_uint16_t len)
+int SDev_GetEthChns(c_int8_t *chns, c_uint16_t len)
 {
     std::list<std::string> list;
     auto ret=CommInstance->getAllPorts(WizbusETHERNET,list);
@@ -149,7 +149,7 @@ int wbGetAvaliableEthChns(wb_int8_t *chns, wb_uint16_t len)
     return SUCCESS;
 }
 
-int wbOpenEthChannel(const char *portname,wb_uint16_t bufferSize)
+int SDev_OpenEthChn(const char *portname,c_uint16_t bufferSize)
 {
     if(Usermanager->portIsOpen(portname))
         return SUCCESS;
@@ -163,7 +163,7 @@ int wbOpenEthChannel(const char *portname,wb_uint16_t bufferSize)
     return Usermanager->OpenPort(portname,bufferSize);
 }
 
-int wbCloseEthChn(const wb_int8_t *portname)
+int SDev_CloseEthChn(const c_int8_t *portname)
 {
     std::string port(portname);
     auto protocol=Usermanager->getPortProtol(port);
@@ -174,10 +174,10 @@ int wbCloseEthChn(const wb_int8_t *portname)
 
 
 
-//int wbSetEthChnLanIpv4(const wb_int8_t *chnName, char *ip1,char* ip2,char* ip3)
+//int wbSetEthChnLanIpv4(const c_int8_t *chnName, char *ip1,char* ip2,char* ip3)
 //{
 //    string port(chnName);
-//    wbByteArray arr={0x01};
+//    uByteArray arr={0x01};
 //    int ipArray[4];
 //    sscanf(ip1,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
 //    arr.emplace_back(ipArray[0]);
@@ -201,11 +201,11 @@ int wbCloseEthChn(const wb_int8_t *portname)
 //    return ret;
 //}
 
-//int wbGetEthChnLanIpv4(const wb_int8_t *chnName, char *ip, wb_uint16_t len)
+//int wbGetEthChnLanIpv4(const c_int8_t *chnName, char *ip, c_uint16_t len)
 //{
 //    std::string port(chnName);
-//    wbByteArray arr{0x1};
-//    wbByteArray response;
+//    uByteArray arr{0x1};
+//    uByteArray response;
 //    int ret=sendEthSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
 //    if(ret==0)
 //    {
@@ -225,9 +225,9 @@ int wbCloseEthChn(const wb_int8_t *portname)
 //    return ret;
 //}
 
-int wbSetEthChnLanMacAddr(const wb_int8_t *chnName, char *macStr)
+int SDev_SetEthChnLanMacAddr(const c_int8_t *chnName, char *macStr)
 {
-    wbByteArray arr={0x02};
+    uByteArray arr={0x02};
     int mac[6];
     sscanf(macStr,"%x.%x.%x.%x.%x.%x",&mac[0],&mac[1],&mac[2],&mac[3],&mac[4],&mac[5]);
     arr.emplace_back(mac[0]);
@@ -240,11 +240,11 @@ int wbSetEthChnLanMacAddr(const wb_int8_t *chnName, char *macStr)
     return ret;
 }
 
-int wbGetEthChnLanMacAddr(const wb_int8_t *chnName, char *mac, wb_uint16_t len)
+int SDev_GetEthChnLanMacAddr(const c_int8_t *chnName, char *mac, c_uint16_t len)
 {
     std::string port(chnName);
-    wbByteArray arr{0x2};
-    wbByteArray response;
+    uByteArray arr{0x2};
+    uByteArray response;
     int ret=sendEthSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
@@ -260,9 +260,9 @@ int wbGetEthChnLanMacAddr(const wb_int8_t *chnName, char *mac, wb_uint16_t len)
     return ret;
 }
 
-int wbSetEthChnMode(const wb_int8_t *chnName, wb_int8_t selfNegotiating, wb_int8_t speed, wb_int8_t mode, wb_int8_t settingMode)
+int SDev_SetEthChnMode(const c_int8_t *chnName, c_int8_t selfNegotiating, c_int8_t speed, c_int8_t mode, c_int8_t settingMode)
 {
-  wbByteArray arr={0x03};
+  uByteArray arr={0x03};
   selfNegotiating|=(settingMode<<6);
   arr.emplace_back(selfNegotiating);
   arr.emplace_back(speed);
@@ -271,11 +271,11 @@ int wbSetEthChnMode(const wb_int8_t *chnName, wb_int8_t selfNegotiating, wb_int8
   return ret;
 }
 
-int wbGetEthChnMode(const wb_int8_t *chnName, wb_int8_t *selfNegotiating, wb_int8_t *speed, wb_int8_t *mode, wb_int8_t *workMode, wb_int8_t *enableSetMd ,wb_int8_t *settingMode)
+int SDev_GetEthChnMode(const c_int8_t *chnName, c_int8_t *selfNegotiating, c_int8_t *speed, c_int8_t *mode, c_int8_t *workMode, c_int8_t *enableSetMd ,c_int8_t *settingMode)
 {
     std::string port(chnName);
-    wbByteArray arr{0x3};
-    wbByteArray response;
+    uByteArray arr{0x3};
+    uByteArray response;
     int ret=sendEthSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
@@ -292,12 +292,12 @@ int wbGetEthChnMode(const wb_int8_t *chnName, wb_int8_t *selfNegotiating, wb_int
 }
 
 
-//int wbSetTargetEcuIpv4(const wb_int8_t *devName, wb_int8_t *ipstr,wb_int8_t* mask,
-//                       wb_int8_t *ipstr2,wb_int8_t* mask2,wb_int8_t *ipstr3,
-//                       wb_int8_t *mask3)
+//int wbSetTargetEcuIpv4(const c_int8_t *devName, c_int8_t *ipstr,c_int8_t* mask,
+//                       c_int8_t *ipstr2,c_int8_t* mask2,c_int8_t *ipstr3,
+//                       c_int8_t *mask3)
 //{
 //    std::string name(devName);
-//    wbByteArray arr{0x05};
+//    uByteArray arr{0x05};
 //    int ipArray[8];
 //    //"192.168.1.1"
 //    sscanf(ipstr,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
@@ -339,10 +339,10 @@ int wbGetEthChnMode(const wb_int8_t *chnName, wb_int8_t *selfNegotiating, wb_int
 //    return ret;
 //}
 
-int wbSetTargetEcuIpv4(const wb_int8_t *devName, wb_int8_t index, wb_int8_t *ip, wb_int8_t *mask)
+int SDev_SetTargetEcuIpv4(const c_int8_t *devName, c_int8_t index, c_int8_t *ip, c_int8_t *mask)
 {
     std::string name(devName);
-    wbByteArray arr{0x05};
+    uByteArray arr{0x05};
     arr.emplace_back(index);
     int ipArray[8];
     //"192.168.1.1"
@@ -361,17 +361,17 @@ int wbSetTargetEcuIpv4(const wb_int8_t *devName, wb_int8_t index, wb_int8_t *ip,
     return ret;
 }
 
-//int wbGetTargetEcuIpv4(const wb_int8_t *devName, wb_int32_t* ip,
-//                          wb_int32_t* mask,
-//                          wb_int32_t* ip2,
-//                          wb_int32_t* mask2,
-//                          wb_int32_t *ip3,
-//                          wb_int32_t *mask3)
+//int wbGetTargetEcuIpv4(const c_int8_t *devName, c_int32_t* ip,
+//                          c_int32_t* mask,
+//                          c_int32_t* ip2,
+//                          c_int32_t* mask2,
+//                          c_int32_t *ip3,
+//                          c_int32_t *mask3)
 //{
 //    std::string ports(devName);
-//    wbByteArray arr{0x05};
+//    uByteArray arr{0x05};
 
-//    wbByteArray response;
+//    uByteArray response;
 //    int ret= Usermanager->sendChnSetCommandWaitAnswer(ports,WizbusETHERNET,arr,false,response,MAX_RESPONSE_TIME);
 //    if(!ret)
 //    {
@@ -379,21 +379,21 @@ int wbSetTargetEcuIpv4(const wb_int8_t *devName, wb_int8_t index, wb_int8_t *ip,
 //            return ERR_DEVICE_RESPONSE_INVALID;
 //        response.erase(response.begin(),response.begin()+3);
 //        response.erase(response.end()-10,response.end());
-//        *ip=*(wb_int32_t*)response.data();
-//        *mask=*(wb_int32_t*)(response.data()+4);
-//        *ip2=*(wb_int32_t*)(response.data()+8);
-//        *mask2=*(wb_int32_t*)(response.data()+12);
-//        *ip3=*(wb_int32_t*)(response.data()+16);
-//        *mask3=*(wb_int32_t*)(response.data()+20);
+//        *ip=*(c_int32_t*)response.data();
+//        *mask=*(c_int32_t*)(response.data()+4);
+//        *ip2=*(c_int32_t*)(response.data()+8);
+//        *mask2=*(c_int32_t*)(response.data()+12);
+//        *ip3=*(c_int32_t*)(response.data()+16);
+//        *mask3=*(c_int32_t*)(response.data()+20);
 //    }
 //    return ret;
 //}
-int wbGetTargetEcuIpv4(const wb_int8_t *devName, wb_int8_t index, IpString *ipStr, IpString *mask)
+int SDev_GetTargetEcuIpv4(const c_int8_t *devName, c_int8_t index, IpString *ipStr, IpString *mask)
 {
     std::string ports(devName);
-    wbByteArray arr{0x11};
+    uByteArray arr{0x11};
 
-    wbByteArray response;
+    uByteArray response;
     int ret= Usermanager->sendChnSetCommandWaitAnswer(ports,WizbusETHERNET,arr,false,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
@@ -411,7 +411,7 @@ int wbGetTargetEcuIpv4(const wb_int8_t *devName, wb_int8_t index, IpString *ipSt
     return ret;
 }
 
-//int wbSetEthChnLanIpv6(const wb_int8_t *chnName, char *ipstr,char *ipstr2)
+//int wbSetEthChnLanIpv6(const c_int8_t *chnName, char *ipstr,char *ipstr2)
 //{
 //    string port(chnName);
 
@@ -491,8 +491,8 @@ int wbGetTargetEcuIpv4(const wb_int8_t *devName, wb_int8_t index, IpString *ipSt
 ////        }
 ////    }
 
-//    // 将解析后的IPv6地址放入到wbByteArray数组中
-//    wbByteArray arr={0x04};
+//    // 将解析后的IPv6地址放入到uByteArray数组中
+//    uByteArray arr={0x04};
 //    arr.insert(arr.end(), ipv6Addr.begin(), ipv6Addr.end());
 
 //#ifdef DEVICE_DOUBLE_IPV6
@@ -504,25 +504,25 @@ int wbGetTargetEcuIpv4(const wb_int8_t *devName, wb_int8_t index, IpString *ipSt
 //    return ret;
 //}
 
-int wbSetEthChnLanIpv6(const wb_int8_t *chnName, wb_int8_t index, char* ip)
+int SDev_SetEthChnLanIpv6(const c_int8_t *chnName, c_int8_t index, char* ip)
 {
     string port(chnName);
 
     // 定义一个数组来存储解析后的IPv6地址，每个元素为16位（2字节）
     std::vector<uint8_t> ipv6Addr=unCompressIpv6(ip);
-    // 将解析后的IPv6地址放入到wbByteArray数组中
-    wbByteArray arr={0x04};
+    // 将解析后的IPv6地址放入到uByteArray数组中
+    uByteArray arr={0x04};
     arr.emplace_back(index);
     arr.insert(arr.end(), ipv6Addr.begin(), ipv6Addr.end());
     int ret=sendEthSetCommandCheckOk(port,arr,false);
     return ret;
 }
 
-//int wbGetEthChnLanIpv6(const wb_int8_t *chnName, char *ip, wb_uint16_t len)
+//int wbGetEthChnLanIpv6(const c_int8_t *chnName, char *ip, c_uint16_t len)
 //{
 //    std::string port(chnName);
-//    wbByteArray arr{0x04};
-//    wbByteArray response;
+//    uByteArray arr{0x04};
+//    uByteArray response;
 //    int ret=sendEthSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
 
 //    if (!ret)
@@ -563,11 +563,11 @@ int wbSetEthChnLanIpv6(const wb_int8_t *chnName, wb_int8_t index, char* ip)
 //    return ret;
 //}
 
-int wbGetEthChnLanIpv6(const wb_int8_t *chnName, wb_int8_t index, IpString *ipStr)
+int SDev_GetEthChnLanIpv6(const c_int8_t *chnName, c_int8_t index, IpString *ipStr)
 {
     std::string port(chnName);
-    wbByteArray arr{0x13};
-    wbByteArray response;
+    uByteArray arr{0x13};
+    uByteArray response;
     int ret=sendEthSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
 
     if (!ret)
@@ -582,7 +582,7 @@ int wbGetEthChnLanIpv6(const wb_int8_t *chnName, wb_int8_t index, IpString *ipSt
             ipStream << std::setfill('0') << std::setw(2) << std::hex << (int)response[i + 1];
         }
         std::string ipstr = ipStream.str();
-        std::string simplifiedIp = wizbus::utils::simplifyIPv6(ipstr);
+        std::string simplifiedIp = SDevice::utils::simplifyIPv6(ipstr);
         if (simplifiedIp.size() >= 128)
             return ERR_NO_ENOUGH_SPACE;
 
@@ -592,7 +592,7 @@ int wbGetEthChnLanIpv6(const wb_int8_t *chnName, wb_int8_t index, IpString *ipSt
     return ret;
 }
 
-//int wbSetTargetEcuIpv6(const wb_int8_t *devName, wb_int8_t *ipstr,wb_int8_t mask,wb_int8_t *ipstr2,wb_int8_t mask2)
+//int wbSetTargetEcuIpv6(const c_int8_t *devName, c_int8_t *ipstr,c_int8_t mask,c_int8_t *ipstr2,c_int8_t mask2)
 //{
 //    std::string name(devName);
 //    // 定义一个数组来存储解析后的IPv6地址，每个元素为16位（2字节）
@@ -671,8 +671,8 @@ int wbGetEthChnLanIpv6(const wb_int8_t *chnName, wb_int8_t index, IpString *ipSt
 ////        }
 ////    }
 
-//    // 将解析后的IPv6地址放入到wbByteArray数组中
-//    wbByteArray arr{0x06};
+//    // 将解析后的IPv6地址放入到uByteArray数组中
+//    uByteArray arr{0x06};
 //    arr.insert(arr.end(), ipv6Addr.begin(), ipv6Addr.end());
 //    arr.emplace_back(mask);
 
@@ -686,13 +686,13 @@ int wbGetEthChnLanIpv6(const wb_int8_t *chnName, wb_int8_t index, IpString *ipSt
 //    return ret;
 //}
 
-int wbSetTargetEcuIpv6(const wb_int8_t *devName, wb_int8_t index, wb_int8_t* ip, wb_int8_t mask)
+int SDev_SetTargetEcuIpv6(const c_int8_t *devName, c_int8_t index, c_int8_t* ip, c_int8_t mask)
 {
     std::string name(devName);
     // 定义一个数组来存储解析后的IPv6地址，每个元素为16位（2字节）
     std::vector<uint8_t> ipv6Addr=unCompressIpv6(ip);
-    // 将解析后的IPv6地址放入到wbByteArray数组中
-    wbByteArray arr{0x06};
+    // 将解析后的IPv6地址放入到uByteArray数组中
+    uByteArray arr{0x06};
     arr.emplace_back(index);
     arr.insert(arr.end(), ipv6Addr.begin(), ipv6Addr.end());
     arr.emplace_back(mask);
@@ -701,14 +701,14 @@ int wbSetTargetEcuIpv6(const wb_int8_t *devName, wb_int8_t index, wb_int8_t* ip,
 }
 
 
-//int wbGetTargetEcuIpv6(const wb_int8_t *devName,wb_int8_t* ip1,wb_uint16_t len, wb_int8_t* mask,
-//                       wb_int8_t* ip2,
-//                       wb_uint16_t len2,
-//                       wb_int8_t* mask2)
+//int wbGetTargetEcuIpv6(const c_int8_t *devName,c_int8_t* ip1,c_uint16_t len, c_int8_t* mask,
+//                       c_int8_t* ip2,
+//                       c_uint16_t len2,
+//                       c_int8_t* mask2)
 //{
 //    std::string ports(devName);
-//    wbByteArray arr{0x06};
-//    wbByteArray response;
+//    uByteArray arr{0x06};
+//    uByteArray response;
 //    int ret = sendEthSetCommandWaitResponse(ports, arr,false, response, MAX_RESPONSE_TIME);
 //    if (!ret)
 //    {
@@ -757,11 +757,11 @@ int wbSetTargetEcuIpv6(const wb_int8_t *devName, wb_int8_t index, wb_int8_t* ip,
 //    return ret;
 //}
 
-int wbGetTargetEcuIpv6(const wb_int8_t *devName, wb_int8_t index, IpString *ipStr, wb_int8_t *mask)
+int SDev_GetTargetEcuIpv6(const c_int8_t *devName, c_int8_t index, IpString *ipStr, c_int8_t *mask)
 {
     std::string ports(devName);
-    wbByteArray arr{0x14};
-    wbByteArray response;
+    uByteArray arr{0x14};
+    uByteArray response;
     int ret = sendEthSetCommandWaitResponse(ports, arr,false, response, MAX_RESPONSE_TIME);
     if (!ret)
     {
@@ -776,7 +776,7 @@ int wbGetTargetEcuIpv6(const wb_int8_t *devName, wb_int8_t index, IpString *ipSt
         }
 
         std::string ipstr = ipStream.str();
-        std::string simplifiedIp = wizbus::utils::simplifyIPv6(ipstr);
+        std::string simplifiedIp = SDevice::utils::simplifyIPv6(ipstr);
         if (simplifiedIp.size() >= 128)
             return ERR_NO_ENOUGH_SPACE;
 
@@ -786,11 +786,11 @@ int wbGetTargetEcuIpv6(const wb_int8_t *devName, wb_int8_t index, IpString *ipSt
     return ret;
 }
 
-//int wbSetEcuVlanId(const wb_int8_t *devName, wb_uint16_t id1,wb_uint16_t id2,wb_uint16_t id3)
+//int SDev_SetEcuVlanId(const c_int8_t *devName, c_uint16_t id1,c_uint16_t id2,c_uint16_t id3)
 //{
 //    std::string name(devName);
-//    wbByteArray arr{0x07};
-//    wb_uint16_t sc;
+//    uByteArray arr{0x07};
+//    c_uint16_t sc;
 //    sc=changeEndian(id1);
 //    arr.insert(arr.end(),(char*)(&sc),(char*)(&sc)+2);
 //    sc=changeEndian(id2);
@@ -801,52 +801,52 @@ int wbGetTargetEcuIpv6(const wb_int8_t *devName, wb_int8_t index, IpString *ipSt
 //    return ret;
 //}
 
-int wbSetEcuVlanId(const wb_int8_t *devName, wb_int8_t index, wb_uint16_t id)
+int SDev_SetEcuVlanId(const c_int8_t *devName, c_int8_t index, c_uint16_t id)
 {
     std::string name(devName);
-    wbByteArray arr{0x07};
+    uByteArray arr{0x07};
     arr.emplace_back(index);
-    wb_uint16_t sc;
+    c_uint16_t sc;
     sc=changeEndian(id);
     arr.insert(arr.end(),(char*)(&sc),(char*)(&sc)+2);
     int ret= sendEthSetCommandCheckOk(devName,arr,false);
     return ret;
 }
 
-//int wbGetEcuVlanId(const wb_int8_t *devName, wb_uint16_t *id,wb_uint16_t* id2,wb_uint16_t *id3)
+//int wbGetEcuVlanId(const c_int8_t *devName, c_uint16_t *id,c_uint16_t* id2,c_uint16_t *id3)
 //{
 //    std::string ports(devName);
-//    wbByteArray arr{0x07};
+//    uByteArray arr{0x07};
 
-//    wbByteArray response;
+//    uByteArray response;
 //    int ret= sendEthSetCommandWaitResponse(ports,arr,false,response,MAX_RESPONSE_TIME);
 //    if(ret==SUCCESS)
 //    {
 //        if(response.size()<6)
 //            return ERR_DEVICE_RESPONSE_INVALID;
-//        *id=*(wb_uint16_t*)response.data();
+//        *id=*(c_uint16_t*)response.data();
 //        *id=changeEndian(*id);
-//        *id2=*(wb_uint16_t*)(response.data()+2);
+//        *id2=*(c_uint16_t*)(response.data()+2);
 //        *id2=changeEndian(*id2);
-//        *id3=*(wb_uint16_t*)(response.data()+4);
+//        *id3=*(c_uint16_t*)(response.data()+4);
 //        *id3=changeEndian(*id3);
 //        return SUCCESS;
 //    }
 //    return ret;
 //}
 
-int wbGetEcuVlanId(const wb_int8_t *devName, wb_int8_t index, wb_uint16_t *id)
+int SDev_GetEcuVlanId(const c_int8_t *devName, c_int8_t index, c_uint16_t *id)
 {
     std::string ports(devName);
-    wbByteArray arr{0x12};
+    uByteArray arr{0x12};
 
-    wbByteArray response;
+    uByteArray response;
     int ret= sendEthSetCommandWaitResponse(ports,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==SUCCESS)
     {
         if(int(response.size())<((index+1)*2))
             return ERR_DEVICE_RESPONSE_INVALID;
-        *id=*(wb_uint16_t*)(response.data()+index*2);
+        *id=*(c_uint16_t*)(response.data()+index*2);
         *id=changeEndian(*id);
         return SUCCESS;
     }
@@ -856,10 +856,10 @@ int wbGetEcuVlanId(const wb_int8_t *devName, wb_int8_t index, wb_uint16_t *id)
 
 
 
-//int wbSetSpecifyDeviceIpV4(const wb_int8_t *chnName, wb_int8_t *ipstr1,wb_int8_t* ipstr2,wb_int8_t* ipstr3)
+//int wbSetSpecifyDeviceIpV4(const c_int8_t *chnName, c_int8_t *ipstr1,c_int8_t* ipstr2,c_int8_t* ipstr3)
 //{
 //    std::string name(chnName);
-//    wbByteArray arr{0x08};
+//    uByteArray arr{0x08};
 //    int ipArray[4];
 //    //"192.168.1.1"
 //    sscanf(ipstr1,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
@@ -884,10 +884,10 @@ int wbGetEcuVlanId(const wb_int8_t *devName, wb_int8_t index, wb_uint16_t *id)
 //    return ret;
 //}
 
-int wbSetSpecifyDeviceIpV4(const wb_int8_t *chnName, wb_int8_t index, wb_int8_t *ip)
+int SDev_SetSpecifyDeviceIpV4(const c_int8_t *chnName, c_int8_t index, c_int8_t *ip)
 {
     std::string name(chnName);
-    wbByteArray arr{0x08};
+    uByteArray arr{0x08};
     arr.emplace_back(index);
     int ipArray[4];
     //"192.168.1.1"
@@ -900,10 +900,10 @@ int wbSetSpecifyDeviceIpV4(const wb_int8_t *chnName, wb_int8_t index, wb_int8_t 
     return ret;
 }
 
-int wbSetTesterIpv4(const wb_int8_t *chnName, wb_int8_t *ip)
+int SDev_SetTesterIpv4(const c_int8_t *chnName, c_int8_t *ip)
 {
     std::string name(chnName);
-    wbByteArray arr{0x0a};
+    uByteArray arr{0x0a};
     int ipArray[4];
     //"192.168.1.1"
     sscanf(ip,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
@@ -915,11 +915,11 @@ int wbSetTesterIpv4(const wb_int8_t *chnName, wb_int8_t *ip)
     return ret;
 }
 
-int wbSetTesterIpv6(const wb_int8_t *chnName, wb_int8_t *ip)
+int SDev_SetTesterIpv6(const c_int8_t *chnName, c_int8_t *ip)
 {
   auto ipv6=unCompressIpv6(ip);
-  // 将解析后的IPv6地址放入到wbByteArray数组中
-  wbByteArray arr{0x0b};
+  // 将解析后的IPv6地址放入到uByteArray数组中
+  uByteArray arr{0x0b};
   arr.insert(arr.end(), ipv6.begin(), ipv6.end());
 
   string nm(chnName);
@@ -927,12 +927,12 @@ int wbSetTesterIpv6(const wb_int8_t *chnName, wb_int8_t *ip)
   return ret;
 }
 
-int wbGetTesterIpv4(const wb_int8_t *chnName, wb_int32_t *ip)
+int SDev_GetTesterIpv4(const c_int8_t *chnName, c_int32_t *ip)
 {
     std::string ports(chnName);
-    wbByteArray arr{0x0a};
+    uByteArray arr{0x0a};
 
-    wbByteArray response;
+    uByteArray response;
     int ret= Usermanager->sendChnSetCommandWaitAnswer(ports,WizbusETHERNET,arr,false,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
@@ -940,17 +940,17 @@ int wbGetTesterIpv4(const wb_int8_t *chnName, wb_int32_t *ip)
             return ERR_DEVICE_RESPONSE_INVALID;
         response.erase(response.begin(),response.begin()+3);
         response.erase(response.end()-10,response.end());
-        wb_int32_t raw_ip=*(wb_int32_t*)response.data();
+        c_int32_t raw_ip=*(c_int32_t*)response.data();
         *ip = ntohl(raw_ip);  // 使用 ntohl 来转换字节序
     }
     return ret;
 }
 
-int wbGetTesterIpv6(const wb_int8_t *chnName, wb_int8_t *ip,wb_uint16_t len)
+int SDev_GetTesterIpv6(const c_int8_t *chnName, c_int8_t *ip,c_uint16_t len)
 {
     std::string ports(chnName);
-    wbByteArray arr{0x0b};
-    wbByteArray response;
+    uByteArray arr{0x0b};
+    uByteArray response;
     int ret = sendEthSetCommandWaitResponse(ports, arr,false, response, MAX_RESPONSE_TIME);
     if (!ret)
     {
@@ -965,7 +965,7 @@ int wbGetTesterIpv6(const wb_int8_t *chnName, wb_int8_t *ip,wb_uint16_t len)
         }
 
         std::string ipstr = ipStream.str();
-        std::string simplifiedIp = wizbus::utils::simplifyIPv6(ipstr);
+        std::string simplifiedIp = SDevice::utils::simplifyIPv6(ipstr);
         if (simplifiedIp.size() >= len)
             return ERR_NO_ENOUGH_SPACE;
 
@@ -975,13 +975,13 @@ int wbGetTesterIpv6(const wb_int8_t *chnName, wb_int8_t *ip,wb_uint16_t len)
     return ret;
 }
 
-//int wbSetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t *ipstr1, wb_int8_t *ipstr2)
+//int wbSetSpecifyDeviceIpV6(const c_int8_t *chnName, c_int8_t *ipstr1, c_int8_t *ipstr2)
 //{
 //    std::string devName(chnName);
 //    // 定义一个数组来存储解析后的IPv6地址，每个元素为16位（2字节）
 //    std::vector<uint8_t> ipv6Addr=unCompressIpv6(ipstr1);
-//    // 将解析后的IPv6地址放入到wbByteArray数组中
-//    wbByteArray arr{0x09};
+//    // 将解析后的IPv6地址放入到uByteArray数组中
+//    uByteArray arr{0x09};
 //    arr.insert(arr.end(), ipv6Addr.begin(), ipv6Addr.end());
 
 //    ipv6Addr=unCompressIpv6(ipstr2);
@@ -991,25 +991,25 @@ int wbGetTesterIpv6(const wb_int8_t *chnName, wb_int8_t *ip,wb_uint16_t len)
 //    return ret;
 //}
 
-int wbSetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t index, wb_int8_t* ip)
+int SDev_SetSpecifyDeviceIpV6(const c_int8_t *chnName, c_int8_t index, c_int8_t* ip)
 {
     std::string devName(chnName);
     // 定义一个数组来存储解析后的IPv6地址，每个元素为16位（2字节）
     std::vector<uint8_t> ipv6Addr=unCompressIpv6(ip);
-    // 将解析后的IPv6地址放入到wbByteArray数组中
-    wbByteArray arr{0x09};
+    // 将解析后的IPv6地址放入到uByteArray数组中
+    uByteArray arr{0x09};
     arr.emplace_back(index);
     arr.insert(arr.end(), ipv6Addr.begin(), ipv6Addr.end());
     int ret = sendEthSetCommandCheckOk(devName, arr,false);
     return ret;
 }
 
-//int wbGetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t *ipstr1, wb_uint16_t ip1Len,
-//                           wb_int8_t *ipstr2, wb_uint16_t ip2Len)
+//int wbGetSpecifyDeviceIpV6(const c_int8_t *chnName, c_int8_t *ipstr1, c_uint16_t ip1Len,
+//                           c_int8_t *ipstr2, c_uint16_t ip2Len)
 //{
 //    std::string ports(chnName);
-//    wbByteArray arr{0x09};
-//    wbByteArray response;
+//    uByteArray arr{0x09};
+//    uByteArray response;
 //    int ret = sendEthSetCommandWaitResponse(ports, arr,false, response, MAX_RESPONSE_TIME);
 //    if (!ret)
 //    {
@@ -1055,11 +1055,11 @@ int wbSetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t index, wb_int8_t*
 //    return ret;
 //}
 
-int wbGetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t index, IpString *ipStr)
+int SDev_GetSpecifyDeviceIpV6(const c_int8_t *chnName, c_int8_t index, IpString *ipStr)
 {
     std::string ports(chnName);
-    wbByteArray arr{0x16};
-    wbByteArray response;
+    uByteArray arr{0x16};
+    uByteArray response;
     int ret = sendEthSetCommandWaitResponse(ports, arr,false, response, MAX_RESPONSE_TIME);
     if (!ret)
     {
@@ -1073,7 +1073,7 @@ int wbGetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t index, IpString *
             ipStream << std::setfill('0') << std::setw(2) << std::hex << (int)response[i + 1];
         }
         std::string ipstr = ipStream.str();
-        std::string simplifiedIp = wizbus::utils::simplifyIPv6(ipstr);
+        std::string simplifiedIp = SDevice::utils::simplifyIPv6(ipstr);
         if (simplifiedIp.size() >= 128)
             return ERR_NO_ENOUGH_SPACE;
         strcpy((*ipStr).ip, simplifiedIp.c_str());
@@ -1081,12 +1081,12 @@ int wbGetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t index, IpString *
     return ret;
 }
 
-//int wbGetSpecifyDeviceIpV4(const wb_int8_t *chnName, wb_int32_t *ip1, wb_int32_t *ip2, wb_int32_t *ip3)
+//int wbGetSpecifyDeviceIpV4(const c_int8_t *chnName, c_int32_t *ip1, c_int32_t *ip2, c_int32_t *ip3)
 //{
 //    std::string ports(chnName);
-//    wbByteArray arr{0x08};
+//    uByteArray arr{0x08};
 
-//    wbByteArray response;
+//    uByteArray response;
 //    int ret= Usermanager->sendChnSetCommandWaitAnswer(ports,WizbusETHERNET,arr,false,response,MAX_RESPONSE_TIME);
 //    if(!ret)
 //    {
@@ -1094,19 +1094,19 @@ int wbGetSpecifyDeviceIpV6(const wb_int8_t *chnName, wb_int8_t index, IpString *
 //            return ERR_DEVICE_RESPONSE_INVALID;
 //        response.erase(response.begin(),response.begin()+3);
 //        response.erase(response.end()-10,response.end());
-//        *ip1=*(wb_int32_t*)response.data();
-//        *ip2=*(wb_int32_t*)(response.data()+4);
-//        *ip3=*(wb_int32_t*)(response.data()+8);
+//        *ip1=*(c_int32_t*)response.data();
+//        *ip2=*(c_int32_t*)(response.data()+4);
+//        *ip3=*(c_int32_t*)(response.data()+8);
 //    }
 //    return ret;
 //}
 
-int wbGetSpecifyDeviceIpV4(const wb_int8_t *chnName, wb_int8_t index, IpString *ipStr)
+int SDev_GetSpecifyDeviceIpV4(const c_int8_t *chnName, c_int8_t index, IpString *ipStr)
 {
     std::string ports(chnName);
-    wbByteArray arr{0x15};
+    uByteArray arr{0x15};
 
-    wbByteArray response;
+    uByteArray response;
     int ret= Usermanager->sendChnSetCommandWaitAnswer(ports,WizbusETHERNET,arr,false,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
@@ -1120,10 +1120,10 @@ int wbGetSpecifyDeviceIpV4(const wb_int8_t *chnName, wb_int8_t index, IpString *
     return ret;
 }
 
-int wbSetRoutingIpv4(const wb_int8_t *chnName, const wb_int8_t *ip, const wb_int8_t *mask, wb_int16_t vlanid)
+int SDev_SetRoutingIpv4(const c_int8_t *chnName, const c_int8_t *ip, const c_int8_t *mask, c_int16_t vlanid)
 {
     std::string name(chnName);
-    wbByteArray arr{0x0C};
+    uByteArray arr{0x0C};
     int ipArray[4];
     //"192.168.1.1"
     sscanf(ip,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
@@ -1139,38 +1139,38 @@ int wbSetRoutingIpv4(const wb_int8_t *chnName, const wb_int8_t *ip, const wb_int
     arr.emplace_back(maskArray[1]);
     arr.emplace_back(maskArray[2]);
     arr.emplace_back(maskArray[3]);
-    wb_uint16_t sc;
+    c_uint16_t sc;
     sc=changeEndian(vlanid);
     arr.insert(arr.end(),(char*)(&sc),(char*)(&sc)+2);
     int ret= sendEthSetCommandCheckOk(name,arr,false);
     return ret;
 }
 
-int wbGetRoutingIpv4(const wb_int8_t *chnName, wb_int32_t *ip, wb_int32_t *mask, wb_int16_t *vlanid)
+int SDev_GetRoutingIpv4(const c_int8_t *chnName, c_int32_t *ip, c_int32_t *mask, c_int16_t *vlanid)
 {
     std::string ports(chnName);
-    wbByteArray arr{0x0c};
+    uByteArray arr{0x0c};
 
-    wbByteArray response;
+    uByteArray response;
     int ret= Usermanager->sendChnSetCommandWaitAnswer(ports,WizbusETHERNET,arr,false,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
         if(response.size()<23)
             return ERR_DEVICE_RESPONSE_INVALID;
         response.erase(response.begin(),response.begin()+3);
-        *ip=*(wb_int32_t*)response.data();
-        *mask=*(wb_int32_t*)(response.data()+4);
-        *vlanid=*(wb_uint16_t*)(response.data()+8);
+        *ip=*(c_int32_t*)response.data();
+        *mask=*(c_int32_t*)(response.data()+4);
+        *vlanid=*(c_uint16_t*)(response.data()+8);
         *vlanid=changeEndian(*vlanid);
     }
     return ret;
 }
 
-int wbSetRoutingIpv6(const wb_int8_t *chnName, const wb_int8_t *ip, wb_int8_t maskLen)
+int SDev_SetRoutingIpv6(const c_int8_t *chnName, const c_int8_t *ip, c_int8_t maskLen)
 {
     auto ipv6=unCompressIpv6(ip);
-    // 将解析后的IPv6地址放入到wbByteArray数组中
-    wbByteArray arr{0x0e};
+    // 将解析后的IPv6地址放入到uByteArray数组中
+    uByteArray arr{0x0e};
     arr.insert(arr.end(), ipv6.begin(), ipv6.end());
     arr.push_back(maskLen);
     string nm(chnName);
@@ -1178,11 +1178,11 @@ int wbSetRoutingIpv6(const wb_int8_t *chnName, const wb_int8_t *ip, wb_int8_t ma
     return ret;
 }
 
-int wbGetRoutingIpv6(const wb_int8_t *chnName, wb_int8_t *ip, const wb_int16_t len, wb_int8_t *maskLen)
+int SDev_GetRoutingIpv6(const c_int8_t *chnName, c_int8_t *ip, const c_int16_t len, c_int8_t *maskLen)
 {
     std::string ports(chnName);
-    wbByteArray arr{0x0e};
-    wbByteArray response;
+    uByteArray arr{0x0e};
+    uByteArray response;
     int ret = sendEthSetCommandWaitResponse(ports, arr,false, response, MAX_RESPONSE_TIME);
     if (!ret)
     {
@@ -1197,7 +1197,7 @@ int wbGetRoutingIpv6(const wb_int8_t *chnName, wb_int8_t *ip, const wb_int16_t l
         }
 
         std::string ipstr = ipStream.str();
-        std::string simplifiedIp = wizbus::utils::simplifyIPv6(ipstr);
+        std::string simplifiedIp = SDevice::utils::simplifyIPv6(ipstr);
         if (simplifiedIp.size() >= len)
             return ERR_NO_ENOUGH_SPACE;
 
@@ -1208,25 +1208,25 @@ int wbGetRoutingIpv6(const wb_int8_t *chnName, wb_int8_t *ip, const wb_int16_t l
     return ret;
 }
 
-int wbSetMirrorOption(const wb_int8_t *chnName, wb_int8_t txMirrorEnable, wb_int8_t rxMirrorEnable)
+int SDev_SetMirrorOption(const c_int8_t *chnName, c_int8_t txMirrorEnable, c_int8_t rxMirrorEnable)
 {
     char dt=0;
     if(txMirrorEnable)
         SET_BIT(dt,0);
     if(rxMirrorEnable)
         SET_BIT(dt,1);
-    wbByteArray arr{0x0d};
+    uByteArray arr{0x0d};
     arr.push_back(dt);
     string nm(chnName);
     int ret = sendEthSetCommandCheckOk(nm, arr,false);
     return ret;
 }
 
-int wbGetMirrorOption(const wb_int8_t *chnName, wb_int8_t *txMirrorEnable, wb_int8_t *rxMirrorEnable)
+int SDev_GetMirrorOption(const c_int8_t *chnName, c_int8_t *txMirrorEnable, c_int8_t *rxMirrorEnable)
 {
     std::string ports(chnName);
-    wbByteArray arr{0x0d};
-    wbByteArray response;
+    uByteArray arr{0x0d};
+    uByteArray response;
     int ret = sendEthSetCommandWaitResponse(ports, arr,false, response, MAX_RESPONSE_TIME);
     if (!ret)
     {
@@ -1241,10 +1241,10 @@ int wbGetMirrorOption(const wb_int8_t *chnName, wb_int8_t *txMirrorEnable, wb_in
     return ret;
 }
 
-int wbSetEthChnLanIpv4(const wb_int8_t *chnName, wb_uint8_t index, char *ip)
+int SDev_SetEthChnLanIpv4(const c_int8_t *chnName, c_uint8_t index, char *ip)
 {
     string port(chnName);
-    wbByteArray arr={0x01};
+    uByteArray arr={0x01};
     arr.emplace_back(index);
     int ipArray[4];
     sscanf(ip,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
@@ -1257,11 +1257,11 @@ int wbSetEthChnLanIpv4(const wb_int8_t *chnName, wb_uint8_t index, char *ip)
 
 }
 
-int wbGetEthChnLanIpv4(const wb_int8_t *chnName, wb_uint8_t index, IpString *ipStr)
+int SDev_GetEthChnLanIpv4(const c_int8_t *chnName, c_uint8_t index, IpString *ipStr)
 {
     string port(chnName);
-    wbByteArray arr={0x10};
-    wbByteArray response;
+    uByteArray arr={0x10};
+    uByteArray response;
     int ret=sendEthSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
@@ -1276,15 +1276,15 @@ int wbGetEthChnLanIpv4(const wb_int8_t *chnName, wb_uint8_t index, IpString *ipS
     return ret;
 }
 
-int wbSetStaticARP(const wb_int8_t *chnName, StaticARP *sarp, wb_uint16_t num)
+int SDev_SetStaticARP(const c_int8_t *chnName, StaticARP *sarp, c_uint16_t num)
 {
     string port(chnName);
-    wbByteArray arr={0x0f};
+    uByteArray arr={0x0f};
     for(int i = 0; i < num; i++)
     {
         int ipArray[4];
         int macArray[6];
-        wbByteArray ipAddr, macAddr;
+        uByteArray ipAddr, macAddr;
         sscanf(sarp[i].ip,"%d.%d.%d.%d",&ipArray[0],&ipArray[1],&ipArray[2],&ipArray[3]);
         arr.emplace_back(ipArray[0]);
         arr.emplace_back(ipArray[1]);
@@ -1302,11 +1302,11 @@ int wbSetStaticARP(const wb_int8_t *chnName, StaticARP *sarp, wb_uint16_t num)
     return ret;
 }
 
-int wbGetStaticARP(const wb_int8_t *chnName, StaticARP *sarp, wb_uint16_t length, wb_uint16_t *realSize)
+int SDev_GetStaticARP(const c_int8_t *chnName, StaticARP *sarp, c_uint16_t length, c_uint16_t *realSize)
 {
     string port(chnName);
-    wbByteArray arr={0x0e};
-    wbByteArray response;
+    uByteArray arr={0x0e};
+    uByteArray response;
     int ret=sendEthSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret == 0)
     {
@@ -1328,35 +1328,35 @@ int wbGetStaticARP(const wb_int8_t *chnName, StaticARP *sarp, wb_uint16_t length
     return ret;
 }
 
-int wbSetEcuVlanIdIpv6(const wb_int8_t *chnName, wb_int8_t index, wb_uint16_t id)
+int SDev_SetEcuVlanIdIpv6(const c_int8_t *chnName, c_int8_t index, c_uint16_t id)
 {
-    wbByteArray arr{0x17};
+    uByteArray arr{0x17};
     arr.emplace_back(index);
-    wb_uint16_t sc;
+    c_uint16_t sc;
     sc=changeEndian(id);
     arr.insert(arr.end(),(char*)(&sc),(char*)(&sc)+2);
     int ret= sendEthSetCommandCheckOk(chnName,arr,false);
     return ret;
 }
 
-int wbGetEcuVlanIdIpv6(const wb_int8_t *chnName, wb_int8_t index, wb_uint16_t *id)
+int SDev_GetEcuVlanIdIpv6(const c_int8_t *chnName, c_int8_t index, c_uint16_t *id)
 {
     std::string ports(chnName);
-    wbByteArray arr{0x18};
-    wbByteArray response;
+    uByteArray arr{0x18};
+    uByteArray response;
     int ret= sendEthSetCommandWaitResponse(ports,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==SUCCESS)
     {
         if(int(response.size())<((index+1)*2))
             return ERR_DEVICE_RESPONSE_INVALID;
-        *id=*(wb_uint16_t*)(response.data()+index*2);
+        *id=*(c_uint16_t*)(response.data()+index*2);
         *id=changeEndian(*id);
         return SUCCESS;
     }
     return ret;
 }
 
-int wbSetEthRawDataCallBack(EthRawDataCallback cb)
+int SDev_SetEthRawDataCallBack(EthRawDataCallback cb)
 {
     if(!cb)
     {
@@ -1371,19 +1371,19 @@ int wbSetEthRawDataCallBack(EthRawDataCallback cb)
     return SUCCESS;
 }
 
-int wbSetEthVPortStatisticEnable(const wb_int8_t *chnName, wb_int8_t enable)
+int SDev_SetEthVPortStatisticEnable(const c_int8_t *chnName, c_int8_t enable)
 {
-    wbByteArray arr{0x20};
+    uByteArray arr{0x20};
     arr.emplace_back(enable);
     int ret= sendEthSetCommandCheckOk(chnName,arr,false);
     return ret;
 }
 
-int wbGetEthVPortStatisticEnable(const wb_int8_t *chnName, wb_int8_t *enable)
+int SDev_GetEthVPortStatisticEnable(const c_int8_t *chnName, c_int8_t *enable)
 {
     std::string ports(chnName);
-    wbByteArray arr{0x20};
-    wbByteArray response;
+    uByteArray arr{0x20};
+    uByteArray response;
     int ret= sendEthSetCommandWaitResponse(ports,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==SUCCESS)
     {
@@ -1395,7 +1395,7 @@ int wbGetEthVPortStatisticEnable(const wb_int8_t *chnName, wb_int8_t *enable)
     return ret;
 }
 
-int wbReadEthVPortStatistic(const wb_int8_t *chnName, EthStaticsticData *statistic,TIMESTAMP* time)
+int SDev_ReadEthVPortStatistic(const c_int8_t *chnName, EthStaticsticData *statistic,TIMESTAMP* time)
 {
     std::string ports(chnName);
     return Usermanager->readEthVPortStatisticData(ports,statistic,time);

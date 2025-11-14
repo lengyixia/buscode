@@ -1,6 +1,6 @@
-#include "listensendport.h"
+﻿#include "listensendport.h"
 #include "icommunication.h"
-#include "wizbus_error.h"
+#include "SDev_Types.h"
 #include "global/factoryglobal.h"
 
 
@@ -21,7 +21,7 @@ int ListenSendPort::sendData(TxDataMessage *message)
 {
     if(!CommInstance->isPortNameValid(m_portName))
         return NO_PORT_FOUND;
-    TxDataArray tx=std::make_shared<wbByteArray>(0);
+    TxDataArray tx=std::make_shared<uByteArray>(0);
     tx->reserve(1024);
     packSendData(message,*tx);
     return CommInstance->addDataToTxList(tx);
@@ -31,7 +31,7 @@ int ListenSendPort::sendDiagnoseData(TxDataMessage *message, uint32_t maxWaitTim
 {
     if(!CommInstance->isPortNameValid(m_portName))
         return NO_PORT_FOUND;
-    TxDataArray tx=std::make_shared<wbByteArray>(0);
+    TxDataArray tx=std::make_shared<uByteArray>(0);
     tx->reserve(1024);
     packSendDiagnoseData(message,*tx);
     std::unique_lock <std::mutex> lck(diagnoseMutex);
@@ -48,14 +48,14 @@ int ListenSendPort::sendDiagnoseData(TxDataMessage *message, uint32_t maxWaitTim
 }
 
 int ListenSendPort::sendDiagnoseDataWaitResp(TxDataMessage *message, uint32_t maxSendReqTime,
-                                             bool needResp, uint32_t usedForLin, wbByteArray &resp, uint8_t& recvNRC78,
+                                             bool needResp, uint32_t usedForLin, uByteArray &resp, uint8_t& recvNRC78,
                                              uint32_t maxRecvTime,
                                              uint32_t NRC78WaitTime
                                              )
 {
     if(!CommInstance->isPortNameValid(m_portName))
         return NO_PORT_FOUND;
-    TxDataArray tx=std::make_shared<wbByteArray>(0);
+    TxDataArray tx=std::make_shared<uByteArray>(0);
     tx->reserve(1024);
     packSendDiagnoseData(message,*tx);
     std::unique_lock <std::mutex> lck(diagnoseMutex);
@@ -89,21 +89,21 @@ int ListenSendPort::sendDiagnoseDataWaitResp(TxDataMessage *message, uint32_t ma
     return ret;
 }
 
-int ListenSendPort::sendCommand(const wbByteArray &message,bool isDiagnose)
+int ListenSendPort::sendCommand(const uByteArray &message,bool isDiagnose)
 {
     if(!CommInstance->isPortNameValid(m_portName))
         return NO_PORT_FOUND;
-    SPData data=std::make_shared<wbByteArray>(0);
+    SPData data=std::make_shared<uByteArray>(0);
     packSendCommand(message,isDiagnose,*data);
     return CommInstance->addDataToTxList(data);
 }
 
-int ListenSendPort::sendCommandWaitAnswer(const wbByteArray &command, bool isDiagnose, wbByteArray &answer,
+int ListenSendPort::sendCommandWaitAnswer(const uByteArray &command, bool isDiagnose, uByteArray &answer,
                                      uint32_t waittime)
 {
     if(!CommInstance->isPortNameValid(m_portName))
         return NO_PORT_FOUND;
-    SPData data=std::make_shared<wbByteArray>(0);
+    SPData data=std::make_shared<uByteArray>(0);
     auto head= packSendCommand(command,isDiagnose,*data);
     int state=CommInstance->addDataToTxList(data);
     if(state)
@@ -125,7 +125,7 @@ int ListenSendPort::sendCommandWaitAnswer(const wbByteArray &command, bool isDia
 }
 
 
-int ListenSendPort::readOneDiagnoseMessages(wbByteArray &msg, int waitTime)
+int ListenSendPort::readOneDiagnoseMessages(uByteArray &msg, int waitTime)
 {
     std::vector<PPortNameData> data;
     data.resize(1);
@@ -189,19 +189,19 @@ char ListenSendPort::getPortInstance()
     return std::get<1>(portOption);
 }
 
-void ListenSendPort::packSendData(const TxDataMessage *message, wbByteArray &dest)
+void ListenSendPort::packSendData(const TxDataMessage *message, uByteArray &dest)
 {
     packDataHead(dest);
     packDataFrame(message,dest);
 }
 
-void ListenSendPort::packSendDiagnoseData(const TxDataMessage *message, wbByteArray &dest)
+void ListenSendPort::packSendDiagnoseData(const TxDataMessage *message, uByteArray &dest)
 {
     packDataHead(dest);
     packDiagnoseDataFrame(message,dest);
 }
 
-void ListenSendPort::packDataHead(wbByteArray &dest)
+void ListenSendPort::packDataHead(uByteArray &dest)
 {
     dest.emplace_back(ToDevice);//第一字节0，代表后边为设备名，1为端口名，2为iengine
     if(portOptionChangFlag)
@@ -214,7 +214,7 @@ void ListenSendPort::packDataHead(wbByteArray &dest)
     dest.emplace_back('\0');
 }
 
-void ListenSendPort::packInstance(bool isCommand, wbByteArray &dest)
+void ListenSendPort::packInstance(bool isCommand, uByteArray &dest)
 {
     dest.emplace_back((isCommand?0x80:0x40)|std::get<1>(portOption)); //协议实例
 }
@@ -229,7 +229,7 @@ void ListenSendPort::clearDiagnoseDataBufer(std::vector<PPortNameData> &throwAwa
    while(DeviceDiagnoseData.try_dequeue_bulk(throwAway.begin(),throwAway.size())!=0);
 }
 
-int ListenSendPort::dealDiagResp(std::unique_lock<std::mutex> &lock, wbByteArray& respData, uint8_t &recv78Times, int NRC78WaitTime)
+int ListenSendPort::dealDiagResp(std::unique_lock<std::mutex> &lock, uByteArray& respData, uint8_t &recv78Times, int NRC78WaitTime)
 {
     if(diagRespDataThisTime->at(7)==0x7f&&diagRespDataThisTime->at(9)==0x78)
     {

@@ -8,7 +8,7 @@
 
 using namespace std::chrono;
 
-namespace wizbus {
+namespace SDevice {
 
 template<typename T, size_t N>
 size_t ArraySize( T (&array)[N] )

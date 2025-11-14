@@ -1,13 +1,12 @@
-﻿#include "wizbus_can.h"
+﻿#include "SDev_CAN.h"
 #include <list>
 #include <string>
-#include "wizbus_error.h"
-#include "wizbus_docan.h"
+#include "SDev_Types.h"
 #include "factoryglobal.h"
 #include "usermanager.h"
 #include "icommunication.h"
 
-std::map<CanBaudrate,wb_uint8_t> CanRateMap{
+std::map<CanBaudrate,c_uint8_t> CanRateMap{
     {BAUDRATE_50000,15},
     {BAUDRATE_100000,14},
     {BAUDRATE_125000,13},
@@ -26,7 +25,7 @@ std::map<CanBaudrate,wb_uint8_t> CanRateMap{
     {BAUDRATE_5000000,0}
 };
 
-int wbGetAvaliableCanChns(wb_int8_t *portinfo, wb_uint16_t length)
+int SDev_GetCanChns(c_int8_t *portinfo, c_uint16_t length)
 {
     std::list<std::string> list;
     auto ret=CommInstance->getAllPorts(WizbusCAN,list);
@@ -45,7 +44,7 @@ int wbGetAvaliableCanChns(wb_int8_t *portinfo, wb_uint16_t length)
     return SUCCESS;
 }
 
-int wbOpenCanChn(const wb_int8_t *portname, wb_uint16_t buffersize)
+int SDev_OpenCanChn(const c_int8_t *portname, c_uint16_t buffersize)
 {
     if(Usermanager->portIsOpen(portname))
         return SUCCESS;
@@ -59,7 +58,7 @@ int wbOpenCanChn(const wb_int8_t *portname, wb_uint16_t buffersize)
     return Usermanager->OpenPort(portname,buffersize);
 }
 
-int wbCloseCanChn(const wb_int8_t *portname)
+int SDev_CloseCanChn(const c_int8_t *portname)
 {
     std::string port(portname);
     auto protocol=Usermanager->getPortProtol(port);
@@ -68,15 +67,15 @@ int wbCloseCanChn(const wb_int8_t *portname)
     return Usermanager->ClosePort(port);
 }
 
-static int sendCanSetCommandCheckOk(const std::string& portname,const wbByteArray& command,bool isDiagnose)
+static int sendCanSetCommandCheckOk(const std::string& portname,const uByteArray& command,bool isDiagnose)
 {
-    wbByteArray response;
+    uByteArray response;
     int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,WizbusCAN,command,isDiagnose,response,MAX_RESPONSE_TIME);
     if(ret)
         return ret;
     if(response.size()<13)
         return ERR_DEVICE_RESPONSE_INVALID;
-    wbByteArray errcode(response.end()-10,response.end()-8);
+    uByteArray errcode(response.end()-10,response.end()-8);
     if(errcode.at(1)!=0)//命令执行错误
     {
         Usermanager->setLastErrorCode(errcode);
@@ -85,15 +84,15 @@ static int sendCanSetCommandCheckOk(const std::string& portname,const wbByteArra
     return SUCCESS;
 }
 
-static int sendCanSetCommandWaitResponse(const std::string& portname,const wbByteArray& command,bool isDiagnose,wbByteArray& response,uint32_t maxwaittime)
+static int sendCanSetCommandWaitResponse(const std::string& portname,const uByteArray& command,bool isDiagnose,uByteArray& response,uint32_t maxwaittime)
 {
-    wbByteArray res;
+    uByteArray res;
     int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,WizbusCAN,command,isDiagnose,res,MAX_RESPONSE_TIME);
     if(ret)
         return ret;
     if(res.size()<13)
         return ERR_DEVICE_RESPONSE_INVALID;
-    wbByteArray errcode(res.end()-10,res.end()-8);
+    uByteArray errcode(res.end()-10,res.end()-8);
     if(errcode.at(1)!=0)//命令执行错误
     {
         Usermanager->setLastErrorCode(errcode);
@@ -106,56 +105,56 @@ static int sendCanSetCommandWaitResponse(const std::string& portname,const wbByt
     return SUCCESS;
 }
 
-int wbSetCanBaudrate(const wb_int8_t *portname, wb_uint64_t baudrate)
+int SDev_SetCanBaudrate(const c_int8_t *portname, c_uint64_t baudrate)
 {
     if(CanRateMap.find((CanBaudrate)baudrate)==CanRateMap.end())
         return ERR_FUNCTION_WRONG_PARAMIT;
-    wbByteArray arr={0x14};
+    uByteArray arr={0x14};
     arr.emplace_back(CanRateMap[(CanBaudrate)baudrate]);
     int ret=sendCanSetCommandCheckOk(portname,arr,false);
     return ret;
 }
 
-int  wbSetCanDataBaudrate(const wb_int8_t *portname,
-                         wb_uint64_t baudrate)
+int  SDev_SetCanDataBaudrate(const c_int8_t *portname,
+                         c_uint64_t baudrate)
 {
     if(CanRateMap.find((CanBaudrate)baudrate)==CanRateMap.end())
         return ERR_FUNCTION_WRONG_PARAMIT;
-    wbByteArray arr={0x15};
+    uByteArray arr={0x15};
     arr.emplace_back(CanRateMap[(CanBaudrate)baudrate]);
     int ret=sendCanSetCommandCheckOk(portname,arr,false);
     return ret;
 }
 
-int    wbEnableCanBusloadCal(const wb_int8_t *portname,
-                             wb_uint8_t enable)
+int    SDev_EnableCanBusloadCal(const c_int8_t *portname,
+                             c_uint8_t enable)
 {
     std::string port(portname);
     PortOption option;
     bool su=CommInstance->getPortOption(port,option);
     if(!su)
         return NO_PORT_FOUND;
-    wbByteArray data{0x21};
+    uByteArray data{0x21};
     data.emplace_back(enable);
     int ret=sendCanSetCommandCheckOk(portname,data,false);
     return ret;
 }
 
 
-int    wbReadCanErrorStatistics(const wb_int8_t *chnName,
-                       wb_uint8_t *rxEffNumber, wb_uint8_t *txEffNumber, wb_uint32_t *lostNumber,
-                       wb_uint64_t* time)
+int    SDev_ReadCanErrorStatistics(const c_int8_t *chnName,
+                       c_uint8_t *rxEffNumber, c_uint8_t *txEffNumber, c_uint32_t *lostNumber,
+                       c_uint64_t* time)
 {
     std::string port(chnName);
     return Usermanager->readCanErrors(port,rxEffNumber,txEffNumber,lostNumber,time);
 }
 
-int    wbGetCanBusloadCalState(const wb_int8_t *portname,
-                             wb_uint8_t *enable)
+int    SDev_GetCanBusloadCalState(const c_int8_t *portname,
+                             c_uint8_t *enable)
 {
     std::string port(portname);
-    wbByteArray arr{0x21};
-    wbByteArray response;
+    uByteArray arr{0x21};
+    uByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
@@ -166,18 +165,18 @@ int    wbGetCanBusloadCalState(const wb_int8_t *portname,
     return ret;
 }
 
-int    wbGetCanDataBaudrate(const wb_int8_t *portname,
-                         wb_uint64_t* baudrate)
+int    SDev_GetCanDataBaudrate(const c_int8_t *portname,
+                         c_uint64_t* baudrate)
 {
     std::string port(portname);
-    wbByteArray arr{0x15};
-    wbByteArray response;
+    uByteArray arr{0x15};
+    uByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
         if(response.empty())
             return ERR_DEVICE_RESPONSE_INVALID;
-        wb_uint8_t baud=response.at(0);
+        c_uint8_t baud=response.at(0);
         for(auto iter=CanRateMap.begin();iter!=CanRateMap.end();iter++)
         {
             if(iter->second==baud)
@@ -191,17 +190,17 @@ int    wbGetCanDataBaudrate(const wb_int8_t *portname,
     return ret;
 }
 
-int  wbGetCanBaudrate(const wb_int8_t *portname, wb_uint64_t* baudrate)
+int  SDev_GetCanBaudrate(const c_int8_t *portname, c_uint64_t* baudrate)
 {
     std::string port(portname);
-    wbByteArray arr{0x14};
-    wbByteArray response;
+    uByteArray arr{0x14};
+    uByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
         if(response.empty())
             return ERR_DEVICE_RESPONSE_INVALID;
-        wb_uint8_t baud=response.at(0);
+        c_uint8_t baud=response.at(0);
         for(auto iter=CanRateMap.begin();iter!=CanRateMap.end();iter++)
         {
             if(iter->second==baud)
@@ -215,27 +214,27 @@ int  wbGetCanBaudrate(const wb_int8_t *portname, wb_uint64_t* baudrate)
     return ret;
 }
 
-int    wbSetCanfdOption(const wb_int8_t *portname,
-                     wb_uint8_t enable,  //是否启用
-                     wb_uint8_t brsenbale //是否可变波特率
+int    SDev_SetCanfdOption(const c_int8_t *portname,
+                     c_uint8_t enable,  //是否启用
+                     c_uint8_t brsenbale //是否可变波特率
                      )
 {
     std::string port(portname);
-    wbByteArray arr={0x11};
+    uByteArray arr={0x11};
     arr.emplace_back(enable);
     arr.emplace_back(brsenbale);
     int ret=sendCanSetCommandCheckOk(port,arr,false);
     return ret;
 }
 
-int    wbGetCanfdOption(const wb_int8_t *portname,
-                     wb_uint8_t *enable,
-                     wb_uint8_t *brs
+int    SDev_GetCanfdOption(const c_int8_t *portname,
+                     c_uint8_t *enable,
+                     c_uint8_t *brs
                      )
 {
     std::string port(portname);
-    wbByteArray arr{0x11};
-    wbByteArray response;
+    uByteArray arr{0x11};
+    uByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
@@ -247,24 +246,24 @@ int    wbGetCanfdOption(const wb_int8_t *portname,
     return ret;
 }
 
-int    wbSetCanWorkMode(const wb_int8_t *portname,
-                     wb_uint8_t mode  //0：normal mode，1：listen only mode
+int    SDev_SetCanWorkMode(const c_int8_t *portname,
+                     c_uint8_t mode  //0：normal mode，1：listen only mode
                      )
 {
     std::string port(portname);
-    wbByteArray arr={0x03};
+    uByteArray arr={0x03};
     arr.emplace_back(mode);
     int ret=sendCanSetCommandCheckOk(port,arr,false);
     return ret;
 }
 
-int    wbGetCanWorkMode(const wb_int8_t *portname,
-                     wb_uint8_t* mode  //0：normal mode，1：listen only mode
+int    SDev_GetCanWorkMode(const c_int8_t *portname,
+                     c_uint8_t* mode  //0：normal mode，1：listen only mode
                      )
 {
     std::string port(portname);
-    wbByteArray arr{0x03};
-    wbByteArray response;
+    uByteArray arr{0x03};
+    uByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
@@ -275,24 +274,24 @@ int    wbGetCanWorkMode(const wb_int8_t *portname,
     return ret;
 }
 
-int    wbEnableCanResistor(const wb_int8_t *portname,
-                          wb_uint8_t enable  //0：不启用，1：启用
+int    SDev_EnableCanResistor(const c_int8_t *portname,
+                          c_uint8_t enable  //0：不启用，1：启用
                           )
 {
     std::string port(portname);
-    wbByteArray arr={0x30};
+    uByteArray arr={0x30};
     arr.emplace_back(enable);
     int ret=sendCanSetCommandCheckOk(port,arr,false);
     return ret;
 }
 
-int    wbGetCanResistorState(const wb_int8_t *portname,
-                            wb_uint8_t* enable  //0：不启用，1：启用
+int    SDev_GetCanResistorState(const c_int8_t *portname,
+                            c_uint8_t* enable  //0：不启用，1：启用
                             )
 {
     std::string port(portname);
-    wbByteArray arr{0x30};
-    wbByteArray response;
+    uByteArray arr{0x30};
+    uByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
@@ -303,34 +302,14 @@ int    wbGetCanResistorState(const wb_int8_t *portname,
     return ret;
 }
 
-int    wbSetCanRecvFilter(const wb_int8_t *portname,
-                       const wbMessageFilter *filter
-                       )
-{
-    std::string port(portname);
-    return Usermanager->addmessageFilter(port,WizbusCAN,filter);
-}
 
-int    wbGetCanRecvFilter(const wb_int8_t *portname,
-                       wbMessageFilter *filter
-                       )
-{
-    std::string port(portname);
-    return Usermanager->getmessageFilter(port,WizbusCAN,filter);
-}
-int    wbClearCanRecvFilter(const wb_int8_t *portname)
-{
-    std::string port(portname);
-    return Usermanager->clearMessageFilter(port,WizbusCAN);
-}
-
-int    wbSetCanSamplePoint(const wb_int8_t *portname,
-                        const SamplePoint *samplePoint, wb_uint8_t option, wb_uint8_t isDataField)
+int    SDev_SetCanSamplePoint(const c_int8_t *portname,
+                        const SamplePoint *samplePoint, c_uint8_t option, c_uint8_t isDataField)
 {
     if(CanRateMap.find(CanBaudrate(samplePoint->baudrate))==CanRateMap.end())
         return ERR_FUNCTION_WRONG_PARAMIT;
     std::string port(portname);
-    wbByteArray arr;
+    uByteArray arr;
     if(isDataField)
         arr.emplace_back(0x13);
     else
@@ -349,24 +328,24 @@ int    wbSetCanSamplePoint(const wb_int8_t *portname,
     return ret;
 }
 
-int    wbGetCanSamplePoint(const wb_int8_t *chnName,
-                        wb_uint8_t* option,
+int    SDev_GetCanSamplePoint(const c_int8_t *chnName,
+                        c_uint8_t* option,
                         SamplePoint* sample,
-                        wb_uint8_t isDataField)
+                        c_uint8_t isDataField)
 {
     std::string port(chnName);
-    wbByteArray arr;
+    uByteArray arr;
     if(isDataField)
         arr.emplace_back(0x13);
     else
         arr.emplace_back(0x12);
-    wbByteArray response;
+    uByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
         if(response.size()<9)
             return ERR_DEVICE_RESPONSE_INVALID;
-        wb_uint8_t baud=response.at(0);
+        c_uint8_t baud=response.at(0);
         sample->baudrate=0;
         for(auto iter=CanRateMap.begin();iter!=CanRateMap.end();iter++)
         {
@@ -391,8 +370,8 @@ int    wbGetCanSamplePoint(const wb_int8_t *chnName,
     return ret;
 }
 
-int    wbEnableDoCanByChn(const wb_int8_t *portname,
-                       wb_uint8_t enbale)
+int    SDev_EnableDoCanByChn(const c_int8_t *portname,
+                       c_uint8_t enbale)
 {
     std::string port(portname);
 
@@ -402,8 +381,8 @@ int    wbEnableDoCanByChn(const wb_int8_t *portname,
     bool su=CommInstance->getPortOption(port,option);
     if(!su)
         return NO_PORT_FOUND;
-    wbByteArray cmd={0xaf,0x80,0xa3};
-    wbByteArray resp;
+    uByteArray cmd={0xaf,0x80,0xa3};
+    uByteArray resp;
     int ret=Usermanager->sendDevSettingCommandWaitAnswer(std::get<2>(option).first,cmd,resp,1000);
     if(ret==SUCCESS)
     {
@@ -422,16 +401,16 @@ int    wbEnableDoCanByChn(const wb_int8_t *portname,
             return ERR_DEVICE_RESPONSE_INVALID;
         resp.erase(resp.begin(),resp.begin()+3);
         resp.erase(resp.end()-8,resp.end());
-        if(resp.back()!=WB_SUCCESS)
+        if(resp.back()!=EXEC_SUCCESS)
             return ERR_DEVICE_EXEC_COMMAND_FAIL;
         resp.erase(resp.end()-2,resp.end());
 
         auto start=resp.begin()+3;
-        wb_uint16_t value=0;
-        wbByteArray newCmd;
+        c_uint16_t value=0;
+        uByteArray newCmd;
         while(start<=resp.end())
         {
-            wbByteArray arr(start-3,start);
+            uByteArray arr(start-3,start);
             if(arr.at(0)!=0x02)
             {
                 newCmd.insert(newCmd.end(),arr.begin(),arr.end());
@@ -461,20 +440,20 @@ int    wbEnableDoCanByChn(const wb_int8_t *portname,
     /// @brief:当禁用时，已经从系统层面把A2命令给禁用了，所以禁用时不用发A2命令
     if(enbale)
     {
-        wbByteArray arr={0x01};
+        uByteArray arr={0x01};
         arr.emplace_back(enbale);
         ret=sendCanSetCommandCheckOk(port,arr,true);
     }
     return ret;
 }
 
-int    wbGetDoCanEnableState(const wb_int8_t *chnName,
-                          wb_uint8_t* enable)
+int    SDev_GetDoCanEnableState(const c_int8_t *chnName,
+                          c_uint8_t* enable)
 {
     std::string port(chnName);
-    wbByteArray arr;
+    uByteArray arr;
     arr.emplace_back(0x1);
-    wbByteArray response;
+    uByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
@@ -485,34 +464,34 @@ int    wbGetDoCanEnableState(const wb_int8_t *chnName,
     return ret;
 }
 
-int    wbClearDoCanConfig(const wb_int8_t *portname)
+int    SDev_ClearDoCanConfig(const c_int8_t *portname)
 {
     std::string port(portname);
-    wbByteArray arr={0xc0};
+    uByteArray arr={0xc0};
     int ret=sendCanSetCommandCheckOk(port,arr,true);
     return ret;
 }
 
-int    wbEnableDoCanCanfd(const wb_int8_t *portname,
-                       wb_uint8_t enbale, wb_uint8_t dlc)
+int    SDev_EnableDoCanCanfd(const c_int8_t *portname,
+                       c_uint8_t enbale, c_uint8_t dlc)
 {
     std::string port(portname);
-    wbByteArray arr={0x02};
+    uByteArray arr={0x02};
     arr.emplace_back(enbale);
     arr.emplace_back(dlc);
     int ret=sendCanSetCommandCheckOk(port,arr,true);
     return ret;
 }
 
-int    wbGetDoCanCanfdState(const wb_int8_t *chnName,
-                         wb_uint8_t* enable,
-                         wb_uint8_t* dlc
+int    SDev_GetDoCanCanfdState(const c_int8_t *chnName,
+                         c_uint8_t* enable,
+                         c_uint8_t* dlc
                          )
 {
     std::string port(chnName);
-    wbByteArray arr;
+    uByteArray arr;
     arr.emplace_back(0x2);
-    wbByteArray response;
+    uByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
@@ -524,13 +503,13 @@ int    wbGetDoCanCanfdState(const wb_int8_t *chnName,
     return ret;
 }
 
-int    wbSetDoCanIds(const wb_int8_t *portname,
-                  wb_uint32_t requestId,
-                  wb_uint32_t responseID
+int    SDev_SetDoCanIds(const c_int8_t *portname,
+                  c_uint32_t requestId,
+                  c_uint32_t responseID
                   )
 {
      std::string port(portname);
-    wbByteArray arr={0x10};
+    uByteArray arr={0x10};
     requestId=changeEndian(requestId);
     arr.insert(arr.end(),(char*)(&requestId),(char*)(&requestId)+4);
     responseID=changeEndian(responseID);
@@ -538,49 +517,49 @@ int    wbSetDoCanIds(const wb_int8_t *portname,
     return sendCanSetCommandCheckOk(port,arr,true);
 }
 
-int    wbGetDoCanIds(const wb_int8_t *chnName,
-                  wb_uint32_t* reqId, //请求的ID
-                  wb_uint32_t* resId  //应答的ID
+int    SDev_GetDoCanIds(const c_int8_t *chnName,
+                  c_uint32_t* reqId, //请求的ID
+                  c_uint32_t* resId  //应答的ID
                   )
 {
     std::string port(chnName);
-    wbByteArray arr;
+    uByteArray arr;
     arr.emplace_back(0x10);
-    wbByteArray response;
+    uByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
         if(response.size()<8)
             return ERR_DEVICE_RESPONSE_INVALID;
-        auto v=*(wb_uint32_t*)response.data();
+        auto v=*(c_uint32_t*)response.data();
         *reqId=changeEndian(v);
-        v=*(wb_uint32_t*)(response.data()+4);
+        v=*(c_uint32_t*)(response.data()+4);
         *resId=changeEndian(v);
     }
     return ret;
 }
 
-int    wbSetDoCanReqExtId(const wb_int8_t *portname,
-                       wb_uint8_t requestExtId,
-                       wb_uint8_t enable
+int    SDev_SetDoCanReqExtId(const c_int8_t *portname,
+                       c_uint8_t requestExtId,
+                       c_uint8_t enable
                        )
 {
     std::string port(portname);
-    wbByteArray arr={0x11};
+    uByteArray arr={0x11};
     arr.emplace_back(requestExtId);
     arr.emplace_back(enable);
     return sendCanSetCommandCheckOk(port,arr,true);
 }
 
-int    wbGetDoCanReqExtId(const wb_int8_t *chnName,
-                       wb_uint8_t* reqExtId,
-                       wb_uint8_t* enable
+int    SDev_GetDoCanReqExtId(const c_int8_t *chnName,
+                       c_uint8_t* reqExtId,
+                       c_uint8_t* enable
                        )
 {
     std::string port(chnName);
-    wbByteArray arr;
+    uByteArray arr;
     arr.emplace_back(0x11);
-    wbByteArray response;
+    uByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
@@ -592,27 +571,27 @@ int    wbGetDoCanReqExtId(const wb_int8_t *chnName,
     return ret;
 }
 
-int    wbSetDoCanReqPaddingData(const wb_int8_t *portname,
-                             wb_uint8_t padding,
-                             wb_uint8_t enable
+int    SDev_SetDoCanReqPadding(const c_int8_t *portname,
+                             c_uint8_t padding,
+                             c_uint8_t enable
                              )
 {
      std::string port(portname);
-    wbByteArray arr={0x12};
+    uByteArray arr={0x12};
     arr.emplace_back(padding);
     arr.emplace_back(enable);
     return sendCanSetCommandCheckOk(port,arr,true);
 }
 
-int    wbGetDoCanReqPaddingData(const wb_int8_t *chnName,
-                             wb_uint8_t* padding,
-                             wb_uint8_t* enable
+int    SDev_GetDoCanReqPadding(const c_int8_t *chnName,
+                             c_uint8_t* padding,
+                             c_uint8_t* enable
                              )
 {
     std::string port(chnName);
-    wbByteArray arr;
+    uByteArray arr;
     arr.emplace_back(0x12);
-    wbByteArray response;
+    uByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
@@ -624,27 +603,27 @@ int    wbGetDoCanReqPaddingData(const wb_int8_t *chnName,
     return ret;
 }
 
-int    wbSetDoCanRespExtId(const wb_int8_t *portname,
-                        wb_uint8_t respon_externId,
-                        wb_uint8_t enable
+int    SDev_SetDoCanRespExtId(const c_int8_t *portname,
+                        c_uint8_t respon_externId,
+                        c_uint8_t enable
                         )
 {
      std::string port(portname);
-    wbByteArray arr={0x21};
+    uByteArray arr={0x21};
     arr.emplace_back(respon_externId);
     arr.emplace_back(enable);
     return sendCanSetCommandCheckOk(port,arr,true);
 }
 
-int    wbGetDoCanRespExtId(const wb_int8_t *chnName,
-                        wb_uint8_t* respExtId,
-                        wb_uint8_t* enable
+int    SDev_GetDoCanRespExtId(const c_int8_t *chnName,
+                        c_uint8_t* respExtId,
+                        c_uint8_t* enable
                         )
 {
     std::string port(chnName);
-    wbByteArray arr;
+    uByteArray arr;
     arr.emplace_back(0x21);
-    wbByteArray response;
+    uByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
@@ -656,24 +635,24 @@ int    wbGetDoCanRespExtId(const wb_int8_t *chnName,
     return ret;
 }
 
-int    wbSetDoCanFlowControlSTmin(const wb_int8_t *portname,
-                               wb_uint8_t stmin
+int    SDev_SetDoCanFlowControlSTmin(const c_int8_t *portname,
+                               c_uint8_t stmin
                                )
 {
      std::string port(portname);
-    wbByteArray arr={0x32};
+    uByteArray arr={0x32};
     arr.emplace_back(stmin);
     return sendCanSetCommandCheckOk(port,arr,true);
 }
 
-int    wbGetDoCanFlowControlSTmin(const wb_int8_t *chnName,
-                               wb_uint8_t* stmin
+int    SDev_GetDoCanFlowControlSTmin(const c_int8_t *chnName,
+                               c_uint8_t* stmin
                                )
 {
     std::string port(chnName);
-    wbByteArray arr;
+    uByteArray arr;
     arr.emplace_back(0x32);
-    wbByteArray response;
+    uByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
@@ -684,24 +663,24 @@ int    wbGetDoCanFlowControlSTmin(const wb_int8_t *chnName,
     return ret;
 }
 
-int    wbSetDoCanFlowControlBlockSize(const wb_int8_t *portname,
-                                   wb_uint8_t blocksize
+int    SDev_SetDoCanFlowControlBlockSize(const c_int8_t *portname,
+                                   c_uint8_t blocksize
                                    )
 {
     std::string port(portname);
-    wbByteArray arr={0x33};
+    uByteArray arr={0x33};
     arr.emplace_back(blocksize);
     return sendCanSetCommandCheckOk(port,arr,true);
 }
 
-int    wbGetDoCanFlowControlBlockSize(const wb_int8_t *chnName,
-                                   wb_uint8_t* blocksize
+int    SDev_GetDoCanFlowControlBlockSize(const c_int8_t *chnName,
+                                   c_uint8_t* blocksize
                                    )
 {
     std::string port(chnName);
-    wbByteArray arr;
+    uByteArray arr;
     arr.emplace_back(0x33);
-    wbByteArray response;
+    uByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
@@ -712,27 +691,27 @@ int    wbGetDoCanFlowControlBlockSize(const wb_int8_t *chnName,
     return ret;
 }
 
-int    wbSetDoCanFlowControlPaddingData(const wb_int8_t *portname,
-                                     wb_uint8_t padding,
-                                     wb_uint8_t enable
+int    SDev_SetDoCanFlowControlPadding(const c_int8_t *portname,
+                                     c_uint8_t padding,
+                                     c_uint8_t enable
                                      )
 {
      std::string port(portname);
-    wbByteArray arr={0x34};
+    uByteArray arr={0x34};
     arr.emplace_back(padding);
     arr.emplace_back(enable);
     return sendCanSetCommandCheckOk(port,arr,true);
 }
 
-int    wbGetDoCanFlowControlPaddingData(const wb_int8_t *chnName,
-                                     wb_uint8_t* padding,
-                                     wb_uint8_t* enable
+int    SDev_GetDoCanFlowControlPadding(const c_int8_t *chnName,
+                                     c_uint8_t* padding,
+                                     c_uint8_t* enable
                                      )
 {
     std::string port(chnName);
-    wbByteArray arr;
+    uByteArray arr;
     arr.emplace_back(0x34);
-    wbByteArray response;
+    uByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,true,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
@@ -744,41 +723,41 @@ int    wbGetDoCanFlowControlPaddingData(const wb_int8_t *chnName,
     return ret;
 }
 
-int    wbSendDoCanData(const wb_int8_t *portname,
-                    wb_uint8_t* data,  //请求
-                    wb_uint16_t dataLen,
-                    wb_uint8_t option,
-                    wb_uint32_t  maxTime)
+int    SDev_SendDoCanData(const c_int8_t *portname,
+                    c_uint8_t* data,  //请求
+                    c_uint16_t dataLen,
+                    c_uint8_t option,
+                    c_uint32_t  maxTime)
 {
     std::string port(portname);
     TxDataMessage message;
     message.data=data;
     message.dataLen=dataLen;
-    message.option.CanOption.option=option<<6;
+    message.option.CanOption.option=option;
 
     int ret=Usermanager->sendMessage(port,WizbusCAN,&message,true,maxTime);
     return ret;
 }
 
-int wbRecvDoCanData(const wb_int8_t *portname,
-                    wb_uint8_t* requestdata,  //请求
-                    wb_uint16_t* requestLen, //请求长度
-                    wb_uint16_t maxWaitTime
+int SDev_RecvDoCanData(const c_int8_t *portname,
+                    c_uint8_t* requestdata,  //请求
+                    c_uint16_t* requestLen, //请求长度
+                    c_uint16_t maxWaitTime
                     )
 {
      std::string port(portname);
-    wbByteArray arr;
+    uByteArray arr;
     int ret=Usermanager->readOneDiagnoseMessage(port,arr,maxWaitTime);
     if(ret==SUCCESS)
     {
-        wbByteArray data(arr.end()-8-2,arr.end());
+        uByteArray data(arr.end()-8-2,arr.end());
         if(data.at(1)) //下位机返回错误
         {
           *requestLen=0;
         /// @date: 2025.06.23 change by mahg
         /// @brief:有错误时不只返回错误，也会返回错误模块
            // return data.at(1);
-           return changeEndian(*(wb_uint16_t*)(data.data()));
+           return changeEndian(*(c_uint16_t*)(data.data()));
         }
 
         arr.erase(arr.begin(),
@@ -794,7 +773,7 @@ int wbRecvDoCanData(const wb_int8_t *portname,
     return ret;
 }
 
-int wbSetRecvDoCanDataCallBack(const wb_int8_t *portname,
+int SDev_SetRecvDoCanDataCallBack(const c_int8_t *portname,
                                DOCANRECVFUNC func
                                )
 {
@@ -803,34 +782,34 @@ int wbSetRecvDoCanDataCallBack(const wb_int8_t *portname,
     return Usermanager->setDoCanRecvCallBack(port,cfunc);
 }
 
-int wbClearRecvDoCanDataCallBack(const wb_int8_t *portname
+int SDev_ClearRecvDoCanDataCallBack(const c_int8_t *portname
                                  )
 {
     std::string port(portname);
     return Usermanager->clearDoCanRecvCallBack(port);
 }
 
-int    wbGetCanDataDefaultSamplePoint(const wb_int8_t *portname,
-                                   wb_uint64_t rate,
-                                   wb_float32_t samplepoint,
-                                   wb_uint8_t* option,
-                                   wb_uint8_t* pro_seg,
-                                   wb_uint8_t* phase_seg1,
-                                   wb_uint8_t* phase_seg2,
-                                   wb_uint8_t* preDivider,
-                                   wb_uint8_t* rJumpwidth
+int    wbGetCanDataDefaultSamplePoint(const c_int8_t *portname,
+                                   c_uint64_t rate,
+                                   c_float32_t samplepoint,
+                                   c_uint8_t* option,
+                                   c_uint8_t* pro_seg,
+                                   c_uint8_t* phase_seg1,
+                                   c_uint8_t* phase_seg2,
+                                   c_uint8_t* preDivider,
+                                   c_uint8_t* rJumpwidth
                                    )
 {
 
     if(CanRateMap.find(CanBaudrate(rate))==CanRateMap.end())
         return ERR_FUNCTION_WRONG_PARAMIT;
      std::string port(portname);
-    wbByteArray arr{0x13};
+    uByteArray arr{0x13};
     arr.emplace_back(CanRateMap[(CanBaudrate(rate))]);
-    wb_uint16_t samp=samplepoint*10;
+    c_uint16_t samp=samplepoint*10;
     samp=changeEndian(samp);
     arr.insert(arr.end(),(char*)(&samp),(char*)(&samp)+2);
-    wbByteArray response;
+    uByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
@@ -846,11 +825,11 @@ int    wbGetCanDataDefaultSamplePoint(const wb_int8_t *portname,
     return ret;
 }
 
-int    wbSendCanDataMsg(const wb_int8_t *portname,
-                         wb_uint32_t id, //can消息Id
-                         wb_uint8_t* data,//数据
-                         wb_uint8_t dataLen, //数据长度
-                         wb_uint8_t useCanFd  //是否使用canFd
+int    SDev_SendCanDataMsg(const c_int8_t *portname,
+                         c_uint32_t id, //can消息Id
+                         c_uint8_t* data,//数据
+                         c_uint8_t dataLen, //数据长度
+                         c_uint8_t useCanFd  //是否使用canFd
                          )
 {
     std::string port(portname);
@@ -862,10 +841,10 @@ int    wbSendCanDataMsg(const wb_int8_t *portname,
     return Usermanager->sendMessage(port,WizbusCAN,&txmess,false);
 }
 
-int    wbSendCanRemoteMsg(const wb_int8_t *portname,
-                           wb_uint32_t id, //can消息Id
-                           wb_uint8_t dlc, //需要获得的数据长度
-                           wb_uint8_t useCanFd //是否使用canFd
+int    SDev_SendCanRemoteMsg(const c_int8_t *portname,
+                           c_uint32_t id, //can消息Id
+                           c_uint8_t dlc, //需要获得的数据长度
+                           c_uint8_t useCanFd //是否使用canFd
                            )
 {
      std::string port(portname);
@@ -877,20 +856,20 @@ int    wbSendCanRemoteMsg(const wb_int8_t *portname,
     return Usermanager->sendMessage(port,WizbusCAN,&txmess,false);
 }
 
-int    wbRecvCanMsg(const wb_int8_t *portname,
-                     wb_uint8_t* flag,//bit7:canfd指示，bit6：brs指示，bit0：tx指示
-                     wb_uint32_t* id, //can消息Id
-                     wb_uint8_t* dataptr,//接收数据的数组
-                     wb_uint8_t* readDataLen, //本帧接收到的数据长度
-                     wb_uint64_t* timeinfo, //消息时间
-                     wb_uint16_t* errcode , //错误码
-                     wb_uint32_t maxWaitTime  //最长读取时间 ms
+int    SDev_RecvCanMsg(const c_int8_t *portname,
+                     c_uint8_t* flag,//bit7:canfd指示，bit6：brs指示，bit0：tx指示
+                     c_uint32_t* id, //can消息Id
+                     c_uint8_t* dataptr,//接收数据的数组
+                     c_uint8_t* readDataLen, //本帧接收到的数据长度
+                     c_uint64_t* timeinfo, //消息时间
+                     c_uint16_t* errcode , //错误码
+                     c_uint32_t maxWaitTime  //最长读取时间 ms
                      )
 {
     std::string port(portname);
     RxDataMessage rxMess;
     memset(&rxMess,0,sizeof(RxDataMessage));
-    wb_uint32_t leng=1;
+    c_uint32_t leng=1;
     int ret=Usermanager->readMessage(port,WizbusCAN,&rxMess,&leng,maxWaitTime);
     if(ret)
         return ret;
@@ -898,7 +877,7 @@ int    wbRecvCanMsg(const wb_int8_t *portname,
     {
         return ERR_NO_ENOUGH_SPACE;
     }
-    wb_uint8_t ff=0;
+    c_uint8_t ff=0;
     ff=rxMess.option.CanOption.option;
     rxMess.isTx?SET_BIT(ff,0):ff;
     *flag=ff;
@@ -906,12 +885,12 @@ int    wbRecvCanMsg(const wb_int8_t *portname,
     memcpy(dataptr,rxMess.data,rxMess.dataLeng);
     *readDataLen=rxMess.dataLeng;
 
-    memcpy(timeinfo,&rxMess.m_timestamp,sizeof(wb_uint64_t));
+    memcpy(timeinfo,&rxMess.m_timestamp,sizeof(c_uint64_t));
     *errcode=rxMess.m_errCode.errCodeRaw;
     return SUCCESS;
 }
 
-int    wbClearCanRecvQueue(wb_int8_t *portname)
+int    SDev_ClearCanRecvQueue(c_int8_t *portname)
 {
     std::string port(portname);
     return Usermanager->clearRxMessageBuffer(port,WizbusCAN);
@@ -919,7 +898,7 @@ int    wbClearCanRecvQueue(wb_int8_t *portname)
 
 static void analysisCandata(CanRecvCallBack callback,PRxMsg messag)
 {
-    wb_uint8_t ff=0;
+    c_uint8_t ff=0;
     ff=messag->option.CanOption.option;
     messag->isTx?SET_BIT(ff,0):ff;
     uint16_t ecode=messag->m_errCode.errCodeRaw;
@@ -927,14 +906,14 @@ static void analysisCandata(CanRecvCallBack callback,PRxMsg messag)
              ,messag->m_timestamp.alltime,ecode,messag->frameName,messag->chnName);
 }
 
-int   wbReadCanBusLoad(const wb_int8_t *chnName, wb_uint16_t* percent, wb_uint64_t *time)
+int   SDev_ReadCanBusLoad(const c_int8_t *chnName, c_uint16_t* percent, c_uint64_t *time)
 {
     std::string port(chnName);
     return Usermanager->readCurrentBusLoad(port,percent,time);
 }
 
 
-int wbSetCanRecvCallBack(wb_int8_t *portname,
+int SDev_SetCanRecvCallBack(c_int8_t *portname,
                          CanRecvCallBack callback)
 {
     std::string port(portname);
@@ -942,53 +921,15 @@ int wbSetCanRecvCallBack(wb_int8_t *portname,
     return Usermanager->setRxMessageCallBack(port,WizbusCAN,func);
 }
 
-int wbCreateCanRecvHandle(WB_HANDLE* handle,wb_uint16_t buffersize)
-{
-    return Usermanager->creatRecvHandel(handle,buffersize);
-}
 
-int wbDestroyCanRecvHandle(WB_HANDLE handle)
-{
-    Usermanager->removeRecvHandle(handle);
-    return SUCCESS;
-}
 
-int    wbBindChnToCanHandle(const WB_HANDLE handle, const wb_int8_t *portname)
-{
-    std::string port(portname);
-    return Usermanager->addListenPort(handle,port);
-}
-
-int    wbUnbindChnFromCanHandle(const WB_HANDLE handle, const wb_int8_t *portname)
-{
-    std::string port(portname);
-    return Usermanager->removeListenPort(handle,port);
-}
-
-int wbBindFilterToCanHandle(const WB_HANDLE handle,
-                               const wbMessageFilter *filter
-                               )
-{
-    return Usermanager->setHandleMessageFilter(handle,WizbusCAN,filter);
-}
-
-int wbUnbindFilterFromCanHandle(const WB_HANDLE hanel)
-{
-    return Usermanager->clearHandleMessageFilter(hanel);
-}
-
-int wbClearRecvQueueByCanHandle(const WB_HANDLE h)
-{
-    return Usermanager->clearHandleRxBuffer(h);
-}
-
-int wbClearCanRecvCallBack(wb_int8_t *portname)
+int SDev_ClearCanRecvCallBack(c_int8_t *portname)
 {
     std::string port(portname);
     return Usermanager->clearRxMessageCallBack(port,WizbusCAN);
 }
 
-int  wbSetCanBusloadCallback(const wb_int8_t *portname,
+int  SDev_SetCanBusloadCallback(const c_int8_t *portname,
                              BusLoadCallBack callback)
 {
     std::string port(portname);
@@ -996,13 +937,13 @@ int  wbSetCanBusloadCallback(const wb_int8_t *portname,
     return Usermanager->setRecvBusLoadCallback(port,func);
 }
 
-int wbClearCanBusloadCallback(const wb_int8_t *portname)
+int SDev_ClearCanBusloadCallback(const c_int8_t *portname)
 {
     std::string port(portname);
     return Usermanager->setRecvBusLoadCallback(port,nullptr);
 }
 
-int wbSetCanErrorCallback(const wb_int8_t *chnName,
+int SDev_SetCanErrorCallback(const c_int8_t *chnName,
                      BusErrorCallBack callback)
 {
     std::string port(chnName);
@@ -1015,101 +956,33 @@ int wbSetCanErrorCallback(const wb_int8_t *chnName,
     return Usermanager->setRecvErrCallback(port,WizbusCAN,func);
 }
 
-int wbClearCanErrorCallback(const wb_int8_t *chnName)
+int SDev_ClearCanErrorCallback(const c_int8_t *chnName)
 {
     std::string port(chnName);
     return Usermanager->clearRecvErrCallback(port);
 }
 
-int wbSetRecvCallBackToCanHandle(const WB_HANDLE handle,
-                                 CanRecvCallBack callback)
-{
-    auto func=std::bind(analysisCandata,callback,std::placeholders::_1);
-    return Usermanager->setHandleRxCallBack(handle,func);
-}
-
-int wbClearRecvCallBackFromCanHandle(const WB_HANDLE h)
-{
-    return Usermanager->clearHandleRxCallBack(h);
-}
-
-int wbRecvMsgByCanHandle(const WB_HANDLE h,
-                             wb_uint8_t* flag,//bit0:canfd,bit1:remote frame,bit2:txframe
-                             wb_uint32_t* id, //can消息Id
-                             wb_uint8_t* dataptr,//接收数据的数组
-                             wb_uint8_t* readDataLen, //本帧接收到的数据长度
-                             wb_uint64_t* timeinfo, //消息时间
-                             wb_uint16_t* errcode , //错误码
-                             wb_uint32_t maxWaitTime , //最长读取时间 ms
-                             wb_int8_t portname[20]   // 此消息的端口名
-                             )
-{
-    RxDataMessage rxMess;
-    wb_uint32_t leng=1;
-    int ret=Usermanager->readMessage(h,&rxMess,&leng,maxWaitTime);
-    if(ret)
-        return ret;
-    if(*readDataLen<rxMess.dataLeng)
-        return ERR_NO_ENOUGH_SPACE;
-    wb_uint8_t ff=0;
-    ff=rxMess.option.CanOption.option;
-    rxMess.isTx?SET_BIT(ff,0):ff;
-    *flag=ff;
-    * id=rxMess.m_Id.canId;
-    memcpy(dataptr,rxMess.data,rxMess.dataLeng);
-    * readDataLen=rxMess.dataLeng;
-    memcpy(timeinfo,&rxMess.m_timestamp,sizeof(wb_uint64_t));
-    *errcode=rxMess.m_errCode.errCodeRaw;
-    strncpy(portname,rxMess.chnName,MAX_PORTNAME_LEN);
-    return SUCCESS;
-}
-
-int wbSetCanRecvFilterParamit(const wb_int8_t *chnName, wb_uint8_t direction, wb_uint8_t filterType, wb_uint8_t filterMode, MessageID *filterPara1, wb_uint32_t filterPara2, wb_uint8_t protocol)
-{
-    std::string port(chnName);
-    wbMessageFilter filter;
-    filter.directionFilter=(FilterDirection)direction;
-    filter.filterType=(FilterType)filterType;
-    filter.filterMode=(FilterMode)filterMode;
-    filter.idList=filterPara1;
-    filter.idLeng=filterPara2;
-    filter.protocol=(FilterProtocol)protocol;
-    return Usermanager->addmessageFilter(port,WizbusCAN,&filter);
-}
-
-int wbSetFilterParaOfCanHandle(const WB_HANDLE handle, wb_uint8_t direction, wb_uint8_t filterType, wb_uint8_t filterMode, MessageID *filterPara1, wb_uint32_t filterPara2, wb_uint8_t protocol)
-{
-    wbMessageFilter filter;
-    filter.directionFilter=(FilterDirection)direction;
-    filter.filterType=(FilterType)filterType;
-    filter.filterMode=(FilterMode)filterMode;
-    filter.idList=filterPara1;
-    filter.idLeng=filterPara2;
-    filter.protocol=(FilterProtocol)protocol;
-   return Usermanager->setHandleMessageFilter(handle,WizbusCAN,&filter);
-}
-
-int wbEnableRecvByCanChn(const wb_int8_t *chnName, wb_int8_t enable)
+int SDev_EnableRecvByCanChn(const c_int8_t *chnName, c_int8_t enable)
 {
     std::string port(chnName);
    return Usermanager->setEnablePolling(port,WizbusCAN,enable);
 }
 
-int wbSetCanTxQueueType(const wb_int8_t *chnName, wb_uint8_t mode)
+int SDev_SetCanTxQueueType(const c_int8_t *chnName, c_uint8_t mode)
 {
     std::string port(chnName);
-    wbByteArray arr={0x04};
+    uByteArray arr={0x04};
     arr.emplace_back(0x00); //保留字节
     arr.emplace_back(mode);
     int ret=sendCanSetCommandCheckOk(port,arr,false);
     return ret;
 }
 
-int wbGetCanTxQueueType(const wb_int8_t *chnName, wb_uint8_t *mode)
+int SDev_GetCanTxQueueType(const c_int8_t *chnName, c_uint8_t *mode)
 {
     std::string port(chnName);
-    wbByteArray arr{0x04};
-    wbByteArray response;
+    uByteArray arr{0x04};
+    uByteArray response;
     int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
@@ -1120,24 +993,24 @@ int wbGetCanTxQueueType(const wb_int8_t *chnName, wb_uint8_t *mode)
     return ret;
 }
 
-int wbGetCanSamplePointList(const wb_int8_t *chnName, wb_uint64_t rate, SamplePoint *sampleList, wb_uint16_t *sampleListLen, wb_uint8_t isDataField)
+int SDev_GetCanSamplePointList(const c_int8_t *chnName, c_uint64_t rate, SamplePoint *sampleList, c_uint16_t *sampleListLen, c_uint8_t isDataField)
 {
     if(CanRateMap.find(CanBaudrate(rate))==CanRateMap.end())
         return ERR_FUNCTION_WRONG_PARAMIT;
     std::string port(chnName);
-    wbByteArray arr;
+    uByteArray arr;
     if(isDataField)
         arr.emplace_back(0x13);
     else
         arr.emplace_back(0x12);
-    wbByteArray response;
+    uByteArray response;
     arr.emplace_back(CanRateMap[(CanBaudrate(rate))]);
     int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
         if(response.size()<8)
             return ERR_DEVICE_RESPONSE_INVALID;
-        wb_uint64_t rate=0;
+        c_uint64_t rate=0;
         //第一字节为波特率
         for(auto iter=CanRateMap.begin();iter!=CanRateMap.end();iter++)
         {
@@ -1170,7 +1043,7 @@ int wbGetCanSamplePointList(const wb_int8_t *chnName, wb_uint64_t rate, SamplePo
     return ret;
 }
 
-int wbLoadDbcFile(const char *chnName, const char *dbcPath)
+int SDev_LoadCanDbFile(const char *chnName, const char *dbcPath)
 {
     if(!CommInstance->isPortNameValid(chnName))
         return NO_PORT_FOUND;
@@ -1183,9 +1056,9 @@ int wbLoadDbcFile(const char *chnName, const char *dbcPath)
     if(ret)
         return ret;
 
-    typedef int(*FUNC2)(const char*,std::function<void (int,wizbus::MessageID &,std::string &)>& func);
+    typedef int(*FUNC2)(const char*,std::function<void (int,MessageID &,std::string &)>& func);
     FUNC2 fun2=(FUNC2)Usermanager->getDatabaseFuncAddr("getCanChnCalcIdFunc");
-    std::function<void (int,wizbus::MessageID &id,std::string &framename)> funccallback=nullptr;
+    std::function<void (int,MessageID &id,std::string &framename)> funccallback=nullptr;
     if(!fun2)
         return GET_DLL_FUNC_ERROR;
     ret=fun2(chnName,funccallback);
@@ -1194,7 +1067,7 @@ int wbLoadDbcFile(const char *chnName, const char *dbcPath)
     return ret;
 }
 
-int wbUnloadDbcFile(const char *chnName)
+int SDev_UnloadCanDbFile(const char *chnName)
 {
     typedef int(*FUNC)(const char*);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("UnloadDbcFile");
@@ -1205,9 +1078,9 @@ int wbUnloadDbcFile(const char *chnName)
     return ret;
 }
 
-int wbGetDbcEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
+int SDev_GetCanEcuListInDb(const char *chnName, char *ecuName, c_uint16_t length)
 {
-    typedef int(*FUNC)(const char *, char *, wb_uint16_t );
+    typedef int(*FUNC)(const char *, char *, c_uint16_t );
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetDbcEcuList");
     if(!func)
         return GET_DLL_FUNC_ERROR;
@@ -1215,18 +1088,18 @@ int wbGetDbcEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
     return ret;
 }
 
-int wbSetDbcHandle(const char *chnName, PDbc handle)
+int SDev_SetCanDbHandle(const char *chnName, PDatabase handle,int handleType)
 {
-    typedef int(*FUNC)(const char *, PDbc );
+    typedef int(*FUNC)(const char *, PDatabase );
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("SetDbcByChn");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,handle);
     if(ret)
         return ret;
-    typedef int(*FUNC2)(const char*,std::function<void (int,wizbus::MessageID &,std::string &)>& func);
+    typedef int(*FUNC2)(const char*,std::function<void (int,MessageID &,std::string &)>& func);
     FUNC2 fun2=(FUNC2)Usermanager->getDatabaseFuncAddr("getCanChnCalcIdFunc");
-    std::function<void (int,wizbus::MessageID &id,std::string &framename)> funccallback=nullptr;
+    std::function<void (int,MessageID &id,std::string &framename)> funccallback=nullptr;
     if(!fun2)
         return GET_DLL_FUNC_ERROR;
     ret=fun2(chnName,funccallback);
@@ -1235,9 +1108,9 @@ int wbSetDbcHandle(const char *chnName, PDbc handle)
     return ret;
 }
 
-int wbGetDbcHandle(const char *chnName, PDbc *handle)
+int SDev_GetCanDbHandle(const char *chnName, PDatabase *handle,int* handleType)
 {
-    typedef int(*FUNC)(const char *, PDbc* );
+    typedef int(*FUNC)(const char *, PDatabase* );
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetDbcByChn");
     if(!func)
         return GET_DLL_FUNC_ERROR;
@@ -1245,9 +1118,9 @@ int wbGetDbcHandle(const char *chnName, PDbc *handle)
     return ret;
 }
 
-int wbChangeCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_int64_t rawValue)
+int SDev_ChangeCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_int64_t rawValue)
 {
-    typedef int(*FUNC)(const char *, const char*,const char*,wb_int64_t );
+    typedef int(*FUNC)(const char *, const char*,const char*,c_int64_t );
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("ChangeCanSignalRawValue");
     if(!func)
         return GET_DLL_FUNC_ERROR;
@@ -1255,7 +1128,7 @@ int wbChangeCanSignalRawValue(const char *chnName, const char *frameName, const 
     return ret;
 }
 
-int wbChangeCanSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phyNalue)
+int SDev_ChangeCanSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phyNalue)
 {
     typedef int(*FUNC)(const char *, const char*,const char*,double phyNalue );
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("ChangeCanSignalPhyValue");
@@ -1265,24 +1138,24 @@ int wbChangeCanSignalPhyValue(const char *chnName, const char *frameName, const 
     return ret;
 }
 
-int wbSendCanFrame(const char *chnName, const char *frameName, wb_uint8_t option)
+int SDev_SendCanFrame(const char *chnName, const char *frameName, c_uint8_t option)
 {
-    typedef int(*FUNC)(const char *, const char*,wizbus::MessageID& id,
-                        wbByteArray &data );
+    typedef int(*FUNC)(const char *, const char*,MessageID& id,
+                        uByteArray &data );
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("MakeCanMsgByName");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     MessageID id;
-    wbByteArray data;
+    uByteArray data;
     int ret=func(chnName,frameName,id,data);
     if(ret==SUCCESS)
-        ret=wbSendCanDataMsg(chnName,id.canId,data.data(),data.size(),option);
+        ret=SDev_SendCanDataMsg(chnName,id.canId,data.data(),data.size(),option);
     return ret;
 }
 
-int wbGetCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_uint64_t *rawValue)
+int SDev_GetCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_uint64_t *rawValue)
 {
-    typedef int(*FUNC)(const char *, const char*,const char *signalName, wb_uint64_t *rawValue );
+    typedef int(*FUNC)(const char *, const char*,const char *signalName, c_uint64_t *rawValue );
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetCanSignalRawValue");
     if(!func)
         return GET_DLL_FUNC_ERROR;
@@ -1290,7 +1163,7 @@ int wbGetCanSignalRawValue(const char *chnName, const char *frameName, const cha
     return ret;
 }
 
-int wbGetCanSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
+int SDev_GetCanSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
 {
     typedef int(*FUNC)(const char *, const char*,const char *signalName, double *phyValue );
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetCanSignalPhyValue");
@@ -1300,9 +1173,9 @@ int wbGetCanSignalPhyValue(const char *chnName, const char *frameName, const cha
     return ret;
 }
 
-int wbGetCanSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, wb_uint16_t dataLen, double *phyValue)
+int SDev_GetCanSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, double *phyValue)
 {
-    typedef int(*FUNC)(const char *chnName, const char *frameName, const char *signalName, const char *rawData, wb_uint16_t dataLen, double *phyValue);
+    typedef int(*FUNC)(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, double *phyValue);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("CalcCanSignalPhyValueFromRaw");
     if(!func)
         return GET_DLL_FUNC_ERROR;
@@ -1310,7 +1183,7 @@ int wbGetCanSignalPhyValueFromRaw(const char *chnName, const char *frameName, co
     return ret;
 }
 
-int wbGetAllCanFrameNames(const char *chnName, char msgsName[][120], int *number)
+int SDev_GetAllCanFrameNames(const char *chnName, char msgsName[][120], int *number)
 {
     typedef int(*FUNC)(const char *chnName, char msgsName[][120], int *number);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetAllCanFrameNames");
@@ -1320,7 +1193,7 @@ int wbGetAllCanFrameNames(const char *chnName, char msgsName[][120], int *number
     return ret;
 }
 
-int wbGetAllCanFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][120], int *number)
+int SDev_GetAllCanFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][120], int *number)
 {
     typedef int(*FUNC)(const char *chnName, const char *ecuName, char msgsName[][120], int *number);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetAllCanFrameNamesInEcu");
@@ -1330,7 +1203,7 @@ int wbGetAllCanFrameNamesInEcu(const char *chnName, const char *ecuName, char ms
     return ret;
 }
 
-int wbGetAllCanSignalNames(const char *chnName, char signalNames[][120], int *number)
+int SDev_GetAllCanSignalNames(const char *chnName, char signalNames[][120], int *number)
 {
     typedef int(*FUNC)(const char *chnName, char signalNames[][120], int *number);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetAllCanSignalNames");
@@ -1340,7 +1213,7 @@ int wbGetAllCanSignalNames(const char *chnName, char signalNames[][120], int *nu
     return ret;
 }
 
-int wbGetCanSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][120], int *length)
+int SDev_GetCanSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][120], int *length)
 {
     typedef int(*FUNC)(const char *chnName, const char *frameName, char signalNames[][120], int *number);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetCanSignalsInFrame");
@@ -1350,12 +1223,12 @@ int wbGetCanSignalsInFrame(const char *chnName, const char *frameName, char sign
     return ret;
 }
 
-int wbRecvCanMsgExt(const wb_int8_t *portname, wb_uint8_t *flag, wb_uint32_t *id, wb_uint8_t *dataptr, wb_uint8_t *readDataLen, wb_uint64_t *timeinfo, wb_uint16_t *errCode, wb_int8_t msgName[120], wb_uint32_t maxWaitTime)
+int SDev_RecvCanMsgExt(const c_int8_t *portname, c_uint8_t *flag, c_uint32_t *id, c_uint8_t *dataptr, c_uint8_t *readDataLen, c_uint64_t *timeinfo, c_uint16_t *errCode, c_int8_t msgName[120], c_uint32_t maxWaitTime)
 {
     std::string port(portname);
     RxDataMessage rxMess;
     memset(&rxMess,0,sizeof(RxDataMessage));
-    wb_uint32_t leng=1;
+    c_uint32_t leng=1;
     int ret=Usermanager->readMessage(port,WizbusCAN,&rxMess,&leng,maxWaitTime);
     if(ret)
         return ret;
@@ -1363,7 +1236,7 @@ int wbRecvCanMsgExt(const wb_int8_t *portname, wb_uint8_t *flag, wb_uint32_t *id
     {
         return ERR_NO_ENOUGH_SPACE;
     }
-    wb_uint8_t ff=0;
+    c_uint8_t ff=0;
     ff=rxMess.option.CanOption.option;
     rxMess.isTx?SET_BIT(ff,0):ff;
     *flag=ff;
@@ -1371,29 +1244,29 @@ int wbRecvCanMsgExt(const wb_int8_t *portname, wb_uint8_t *flag, wb_uint32_t *id
     memcpy(dataptr,rxMess.data,rxMess.dataLeng);
     * readDataLen=rxMess.dataLeng;
 
-    memcpy(timeinfo,&rxMess.m_timestamp,sizeof(wb_uint64_t));
+    memcpy(timeinfo,&rxMess.m_timestamp,sizeof(c_uint64_t));
     *errCode=rxMess.m_errCode.errCodeRaw;
     strcpy(msgName,rxMess.frameName);
     return SUCCESS;
 }
 
-int wbRecvMsgByCanHandleExt(const WB_HANDLE h, wb_uint8_t *flag, wb_uint32_t *id, wb_uint8_t *data, wb_uint8_t *dataLen, wb_uint64_t *timeStamp, wb_uint16_t *errCode, wb_uint32_t maxWaitTime, wb_int8_t msgName[120], wb_int8_t portName[20])
+int wbRecvMsgByCanHandleExt(const C_HANDLE h, c_uint8_t *flag, c_uint32_t *id, c_uint8_t *data, c_uint8_t *dataLen, c_uint64_t *timeStamp, c_uint16_t *errCode, c_uint32_t maxWaitTime, c_int8_t msgName[120], c_int8_t portName[20])
 {
     RxDataMessage rxMess;
-    wb_uint32_t leng=1;
+    c_uint32_t leng=1;
     int ret=Usermanager->readMessage(h,&rxMess,&leng,maxWaitTime);
     if(ret)
         return ret;
     if(*dataLen<rxMess.dataLeng)
         return ERR_NO_ENOUGH_SPACE;
-    wb_uint8_t ff=0;
+    c_uint8_t ff=0;
     ff=rxMess.option.CanOption.option;
     rxMess.isTx?SET_BIT(ff,0):ff;
     *flag=ff;
     * id=rxMess.m_Id.canId;
     memcpy(data,rxMess.data,rxMess.dataLeng);
     * dataLen=rxMess.dataLeng;
-    memcpy(timeStamp,&rxMess.m_timestamp,sizeof(wb_uint64_t));
+    memcpy(timeStamp,&rxMess.m_timestamp,sizeof(c_uint64_t));
     *errCode=rxMess.m_errCode.errCodeRaw;
     strncpy(portName,rxMess.chnName,MAX_PORTNAME_LEN);
     strcpy(msgName,rxMess.frameName);
@@ -1401,9 +1274,9 @@ int wbRecvMsgByCanHandleExt(const WB_HANDLE h, wb_uint8_t *flag, wb_uint32_t *id
 }
 
 
-int wbSetCanSignalPhyValueToFrameRaw(const char *chnName, wb_uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
+int SDev_SetCanSignalPhyValueToFrameRaw(const char *chnName, c_uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
 {
-    typedef int(*FUNC)(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue);
+    typedef int(*FUNC)(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("SetCanSignalPhyValueToFrameRaw");
     if(!func)
         return GET_DLL_FUNC_ERROR;
@@ -1411,9 +1284,9 @@ int wbSetCanSignalPhyValueToFrameRaw(const char *chnName, wb_uint8_t *rawData, w
     return ret;
 }
 
-int wbSetCanSignalRawValueToFrameRaw(const char *chnName, wb_uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, wb_uint64_t rawValue)
+int SDev_SetCanSignalRawValueToFrameRaw(const char *chnName, c_uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t rawValue)
 {
-    typedef int(*FUNC)(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, wb_uint64_t rawValue);
+    typedef int(*FUNC)(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t rawValue);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("SetCanSignalRawValueToFrameRaw");
     if(!func)
         return GET_DLL_FUNC_ERROR;
@@ -1422,15 +1295,15 @@ int wbSetCanSignalRawValueToFrameRaw(const char *chnName, wb_uint8_t *rawData, w
 }
 
 
-int wbSendCanFrameHasE2E(const char *chnName, const char *frameName, wb_uint8_t option, int rollingCounter, updateE2eCallbackFunc f)
+int SDev_SendCanFrameHasE2E(const char *chnName, const char *frameName, c_uint8_t option, int rollingCounter, updateE2eCallbackFunc f)
 {
-    typedef int(*FUNC)(const char *, const char*,wizbus::MessageID& id,
-                        wbByteArray &data );
+    typedef int(*FUNC)(const char *, const char*,MessageID& id,
+                        uByteArray &data );
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("MakeCanMsgByName");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     MessageID id;
-    wbByteArray data;
+    uByteArray data;
     int ret=func(chnName,frameName,id,data);
     if(ret==SUCCESS)
     {
@@ -1438,20 +1311,20 @@ int wbSendCanFrameHasE2E(const char *chnName, const char *frameName, wb_uint8_t 
         {
             f(frameName,id.canId,rollingCounter,data.data(),data.size());
         }
-        ret=wbSendCanDataMsg(chnName,id.canId,data.data(),data.size(),option);
+        ret=SDev_SendCanDataMsg(chnName,id.canId,data.data(),data.size(),option);
     }
     return ret;
 }
 
-int wbMakeDataFromDBC(const char *chnName, const char *frameName, wb_uint32_t* canId,wb_uint8_t *data, wb_uint32_t dataLen, wb_uint32_t *realDataLen)
+int SDev_MakeDataFromDb(const char *chnName, const char *frameName, c_uint32_t* canId,c_uint8_t *data, c_uint32_t dataLen, c_uint32_t *realDataLen)
 {
-    typedef int(*FUNC)(const char *, const char*,wizbus::MessageID& id,
-                        wbByteArray &data );
+    typedef int(*FUNC)(const char *, const char*,MessageID& id,
+                        uByteArray &data );
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("MakeCanMsgByName");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     MessageID id;
-    wbByteArray middata;
+    uByteArray middata;
     int ret=func(chnName,frameName,id,middata);
     if(ret==SUCCESS)
     {
@@ -1464,16 +1337,16 @@ int wbMakeDataFromDBC(const char *chnName, const char *frameName, wb_uint32_t* c
     return ret;
 }
 
-int wbSendCanDataHasE2E(const char* chnName,const char* frameName,wb_uint32_t canId,wb_uint8_t  option,const wb_uint8_t *data, wb_uint32_t dataLen, int rollingCounter, updateE2eCallbackFunc f)
+int SDev_SendCanDataHasE2E(const char* chnName,const char* frameName,c_uint32_t canId,c_uint8_t  option,const c_uint8_t *data, c_uint32_t dataLen, int rollingCounter, updateE2eCallbackFunc f)
 {
     if(!f)
        return ERR_FUNCTION_WRONG_PARAMIT;
-    wbByteArray middata(data,data+dataLen);
+    uByteArray middata(data,data+dataLen);
     f(frameName,canId,rollingCounter,middata.data(),middata.size());
-    return wbSendCanDataMsg(chnName,canId,middata.data(),middata.size(),option);
+    return SDev_SendCanDataMsg(chnName,canId,middata.data(),middata.size(),option);
 }
 
-int wbAddCalcE2eOption(const char *chnName, const char *frameName, const CanE2EOption *option)
+int SDev_AddCalcE2eOption(const char *chnName, const char *frameName, const CanE2EOption *option)
 {
     typedef int(*FUNC)(const char *, const char*,const CanE2EOption*);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("setCalcE2eOption");
@@ -1482,20 +1355,20 @@ int wbAddCalcE2eOption(const char *chnName, const char *frameName, const CanE2EO
     return func(chnName,frameName,option);
 }
 
-int wbSendCanFrameHasE2eExt(const char *chnName, const char *frameName, wb_uint8_t option, int rollingCounter)
+int SDev_SendCanFrameHasE2eExt(const char *chnName, const char *frameName, c_uint8_t option, int rollingCounter)
 {
-    typedef int(*FUNC)(const char *, const char*,wizbus::MessageID& id,
-                        wbByteArray &data );
+    typedef int(*FUNC)(const char *, const char*,MessageID& id,
+                        uByteArray &data );
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("MakeCanMsgByName");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     MessageID id;
-    wbByteArray middata;
+    uByteArray middata;
     int ret=func(chnName,frameName,id,middata);
     if(ret==SUCCESS)
     {
-        typedef int(*FUNC2)(const char *, const char*, wb_uint8_t*,
-                             wb_uint32_t,
+        typedef int(*FUNC2)(const char *, const char*, c_uint8_t*,
+                             c_uint32_t,
                              int);
         FUNC2 f=(FUNC2)Usermanager->getDatabaseFuncAddr("calCanE2eData");
         if(!f)
@@ -1503,29 +1376,29 @@ int wbSendCanFrameHasE2eExt(const char *chnName, const char *frameName, wb_uint8
         ret=f(chnName,frameName,middata.data(),middata.size(),rollingCounter);
         if(ret)
             return ret;
-        return wbSendCanDataMsg(chnName,id.canId,middata.data(),middata.size(),option);
+        return SDev_SendCanDataMsg(chnName,id.canId,middata.data(),middata.size(),option);
     }
     return ret;
 }
 
-int wbSendCanDataHasE2eExt(const char *chnName, const char *frameName, wb_uint32_t canId, wb_uint8_t option, const wb_uint8_t *data, wb_uint32_t dataLen, int rollingCounter)
+int SDev_SendCanDataHasE2eExt(const char *chnName, const char *frameName, c_uint32_t canId, c_uint8_t option, const c_uint8_t *data, c_uint32_t dataLen, int rollingCounter)
 {
-    typedef int(*FUNC2)(const char *, const char*, wb_uint8_t*,
-                         wb_uint32_t,
+    typedef int(*FUNC2)(const char *, const char*, c_uint8_t*,
+                         c_uint32_t,
                          int);
     FUNC2 f=(FUNC2)Usermanager->getDatabaseFuncAddr("calCanE2eData");
     if(!f)
         return  GET_DLL_FUNC_ERROR;
-    wbByteArray middata(data,data+dataLen);
+    uByteArray middata(data,data+dataLen);
     int ret=f(chnName,frameName,middata.data(),middata.size(),rollingCounter);
     if(ret)
         return ret;
-    return wbSendCanDataMsg(chnName,canId,middata.data(),middata.size(),option);
+    return SDev_SendCanDataMsg(chnName,canId,middata.data(),middata.size(),option);
 }
 
 
 
-void setE2EOptionE2ESigName(CanE2EOption *option, const char *e2eSigName,
+void SDev_SetE2EOptionE2ESigName(CanE2EOption *option, const char *e2eSigName,
                             const char *sigsToCalE2e,const char* sigsPosition)
 {
     option->e2eSignalName=  e2eSigName;
@@ -1533,33 +1406,33 @@ void setE2EOptionE2ESigName(CanE2EOption *option, const char *e2eSigName,
     option->e2eSignalKeyPosition=sigsPosition;
 }
 
-void sendTesterPresent(const string& chn,wb_uint8_t option){
-    wb_uint8_t tester[2]={0x3e,0x80};
-    wbSendDoCanData(chn.c_str(),tester,2,option);
+void sendTesterPresent(const string& chn,c_uint8_t option){
+    c_uint8_t tester[2]={0x3e,0x80};
+    SDev_SendDoCanData(chn.c_str(),tester,2,option);
 
 }
 
-int    wbSetDoCanAutoTesterPresent(const wb_int8_t *chnName,
+int    wbSetDoCanAutoTesterPresent(const c_int8_t *chnName,
                                 bool enable,
-                                wb_uint32_t cycle,
-                                wb_uint8_t option)
+                                c_uint32_t cycle,
+                                c_uint8_t option)
 {
     string nm(chnName);
     auto cb=std::bind(sendTesterPresent,nm,option);
     return  Usermanager->setAutoTesterPresent(nm,enable,cycle,cb);
 }
 
-int wbSendDoCanDataWaitResp(const wb_int8_t *chnName,
-                            wb_uint8_t*  data,
-                            wb_uint16_t  dataLen,
-                            wb_uint8_t   option,
-                            wb_uint32_t  maxSendReqTime, //ms
-                            wb_uint8_t   needResp,
-                            wb_uint32_t  maxRecvRespTime, //ms
-                            wb_uint32_t  maxTimeIfNRC78,//ms
-                            wb_uint8_t*  recvNRC78,
-                            wb_uint8_t*  respData,
-                            wb_uint16_t* respDataLen
+int SDev_SendDoCanDataWaitResp(const c_int8_t *chnName,
+                            c_uint8_t*  data,
+                            c_uint16_t  dataLen,
+                            c_uint8_t   option,
+                            c_uint32_t  maxSendReqTime, //ms
+                            c_uint8_t   needResp,
+                            c_uint32_t  maxRecvRespTime, //ms
+                            c_uint32_t  maxTimeIfNRC78,//ms
+                            c_uint8_t*  recvNRC78,
+                            c_uint8_t*  respData,
+                            c_uint16_t* respDataLen
                             )
 {
     std::string port(chnName);
@@ -1567,7 +1440,7 @@ int wbSendDoCanDataWaitResp(const wb_int8_t *chnName,
     message.data=data;
     message.dataLen=dataLen;
     message.option.CanOption.option=option<<6;
-    wbByteArray resp;
+    uByteArray resp;
     uint8_t nrc78=0;
     int ret=Usermanager->sendDiagnoseMessageWaitResp(port,WizbusCAN,
                                                        &message,
@@ -1583,11 +1456,11 @@ int wbSendDoCanDataWaitResp(const wb_int8_t *chnName,
     }
     if(!needResp)
         return SUCCESS;
-    wbByteArray last(resp.end()-8-2,resp.end());
+    uByteArray last(resp.end()-8-2,resp.end());
     if(last.at(1)) //下位机返回错误
     {
         *respDataLen=0;
-        return changeEndian(*(wb_uint16_t*)(last.data()));
+        return changeEndian(*(c_uint16_t*)(last.data()));
     }
     resp.erase(resp.begin(),
               resp.begin()+2/*协议头和实例*/+1/*控制字节*/+4/*id字段*/);
@@ -1599,8 +1472,34 @@ int wbSendDoCanDataWaitResp(const wb_int8_t *chnName,
     return SUCCESS;
 }
 
-int    wbClearDoCanRespBuffer(const wb_int8_t *chnName)
+int    SDev_ClearDoCanRespBuffer(const c_int8_t *chnName)
 {
     std::string port(chnName);
     return Usermanager->clearDiagRespBuffer(port,NOT_CERTAIN);
+}
+
+int SDev_EnableDoCanByChn2(const c_int8_t *chnName, c_uint8_t enable, c_uint8_t enableDoCanOnFd, c_uint8_t DocanfdDLC)
+{
+    int ret=SDev_EnableDoCanByChn(chnName,enable);
+    if(ret)
+        return ret;
+    ret=SDev_EnableDoCanCanfd(chnName,enableDoCanOnFd,DocanfdDLC);
+    return ret;
+}
+
+
+int SDev_SetDoCanExtId2(const c_int8_t *chnName, c_uint8_t enableReqExtId, c_uint8_t reqExtId, c_uint8_t enableRespExtId, c_uint8_t respExtId)
+{
+    int ret=SDev_SetDoCanReqExtId(chnName,reqExtId,enableReqExtId);
+    if(ret)
+        return ret;
+    return SDev_SetDoCanRespExtId(chnName,respExtId,enableRespExtId);
+}
+
+int SDev_SetDoCanPadding2(const c_int8_t *chnName, c_uint8_t enableReqPadding, c_uint8_t reqPadding, c_uint8_t enableFCPadding, c_uint8_t fcPadding)
+{
+    int ret=SDev_SetDoCanReqPadding(chnName,reqPadding,enableReqPadding);
+    if(ret)
+        return ret;
+    return SDev_SetDoCanFlowControlPadding(chnName,fcPadding,enableFCPadding);
 }

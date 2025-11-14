@@ -1,6 +1,6 @@
 ﻿#include "linport.h"
 #include "factoryglobal.h"
-#include "wizbus_error.h"
+#include "SDev_Types.h"
 #include "icommunication.h"
 #include "log.h"
 LinPort::LinPort(const std::string &portname, const PortOption &opt, uint16_t maxbuffer):
@@ -27,7 +27,7 @@ bool LinPort::protocolMatch(WizbusProtocol type)
 void LinPort::recvDiagnoseMessage(const SPData &data)
 {
     bool isReqReturn=data->at(1)&0x40; //发送请求下位机的反馈
-    wbByteArray arr(data->end()-8-2,data->end());
+    uByteArray arr(data->end()-8-2,data->end());
     if(isReqReturn) //
     {
         //处理发送完3C下位机反馈
@@ -55,10 +55,10 @@ void LinPort::recvDiagnoseMessage(const SPData &data)
 
     if(doLinRecvCallBack)
     {
-        wb_uint8_t nad=data->at(6);
-        wb_uint8_t id=data->at(5);
-        wbByteArray arr(data->begin()+7,data->end()-8-2);
-        wbByteArray err(data->end()-8-2,data->end()-8);
+        c_uint8_t nad=data->at(6);
+        c_uint8_t id=data->at(5);
+        uByteArray arr(data->begin()+7,data->end()-8-2);
+        uByteArray err(data->end()-8-2,data->end()-8);
         doLinRecvCallBack(id,nad,arr.data(),arr.size(),err.at(1));
         return;
     }
@@ -80,7 +80,7 @@ int LinPort::sendDiagnoseData(TxDataMessage *message, uint32_t maxWaitTime)
 {
     if(!CommInstance->isPortNameValid(m_portName))
         return NO_PORT_FOUND;
-    TxDataArray tx=std::make_shared<wbByteArray>(0);
+    TxDataArray tx=std::make_shared<uByteArray>(0);
     tx->reserve(1024);
     packSendDiagnoseData(message,*tx);
 
@@ -112,14 +112,14 @@ int LinPort::sendDiagnoseDataWaitResp(TxDataMessage *message,
                                       uint32_t maxSendReqTime,
                                       bool needResp,
                                       uint32_t usedForLin,
-                                      wbByteArray &resp,
+                                      uByteArray &resp,
                                       uint8_t &recvNRC78,
                                       uint32_t maxRecvTime,
                                       uint32_t NRC78WaitTime)
 {
     if(!CommInstance->isPortNameValid(m_portName))
         return NO_PORT_FOUND;
-    TxDataArray tx=std::make_shared<wbByteArray>(0);
+    TxDataArray tx=std::make_shared<uByteArray>(0);
     tx->reserve(1024);
     std::unique_lock <std::mutex> lock(diagnoseMutex);
     packSendDiagnoseData(message,*tx);   //3C
@@ -144,7 +144,7 @@ int LinPort::sendDiagnoseDataWaitResp(TxDataMessage *message,
         std::this_thread::sleep_for(std::chrono::milliseconds(usedForLin));
         //发3D
         TxDataMessage msg3D{MessageID{0},0,nullptr,OPTION{0}};
-        TxDataArray tx2=std::make_shared<wbByteArray>(0);
+        TxDataArray tx2=std::make_shared<uByteArray>(0);
         packSendDiagnoseData(&msg3D,*tx2);
         ret=CommInstance->addDataToTxList(tx2);
         if(ret)
@@ -249,7 +249,7 @@ int LinPort::removeScheduleData(const std::string &name, const std::string &diag
     return SCHEDULE_NOT_FOUND;
 }
 
-int LinPort::changeScheduleData(const std::string &name, const std::string &diagName, wbByteArray &data)
+int LinPort::changeScheduleData(const std::string &name, const std::string &diagName, uByteArray &data)
 {
     for(auto iter=ScheduTableList.begin();iter!=ScheduTableList.end();iter++){
         if(iter->tableName==name){
@@ -292,7 +292,7 @@ int LinPort::startSchedule()
     return SUCCESS;
 }
 
-void LinPort::packDataFrame(const TxDataMessage *message, wbByteArray &dest)
+void LinPort::packDataFrame(const TxDataMessage *message, uByteArray &dest)
 {
     dest.emplace_back(WizbusLIN);
     packInstance(false, dest);
@@ -304,12 +304,12 @@ void LinPort::packDataFrame(const TxDataMessage *message, wbByteArray &dest)
     {
         dest.emplace_back(char(0x0)); //告诉下位机不需要计算校验和
     }
-    wb_uint32_t id=changeEndian(message->m_Id.msgid);
-    dest.insert(dest.end(),(wb_uint8_t*)&id,(wb_uint8_t*)&id+4);
+    c_uint32_t id=changeEndian(message->m_Id.msgid);
+    dest.insert(dest.end(),(c_uint8_t*)&id,(c_uint8_t*)&id+4);
     dest.insert(dest.end(),message->data,message->data+message->dataLen);
 }
 
-void LinPort::packDiagnoseDataFrame(const TxDataMessage *message, wbByteArray &dest)
+void LinPort::packDiagnoseDataFrame(const TxDataMessage *message, uByteArray &dest)
 {
     dest.emplace_back(WizbusDOLIN);
     packInstance(false, dest);
@@ -321,12 +321,12 @@ void LinPort::packDiagnoseDataFrame(const TxDataMessage *message, wbByteArray &d
     {
         dest.emplace_back(char(0x0)); //告诉下位机不需要计算校验和
     }
-    wb_uint32_t id=changeEndian(message->m_Id.msgid);
-    dest.insert(dest.end(),(wb_uint8_t*)&id,(wb_uint8_t*)&id+4);
+    c_uint32_t id=changeEndian(message->m_Id.msgid);
+    dest.insert(dest.end(),(c_uint8_t*)&id,(c_uint8_t*)&id+4);
     dest.insert(dest.end(),message->data,message->data+message->dataLen);
 }
 
-wbByteArray LinPort::packSendCommand(const wbByteArray &command, bool isDiagnose, wbByteArray &dest)
+uByteArray LinPort::packSendCommand(const uByteArray &command, bool isDiagnose, uByteArray &dest)
 {
     packDataHead(dest);
     int size=dest.size();
@@ -336,7 +336,7 @@ wbByteArray LinPort::packSendCommand(const wbByteArray &command, bool isDiagnose
         dest.emplace_back(WizbusLIN);
     packInstance(true, dest);
     dest.insert(dest.end(),command.begin(),command.end());
-    return wbByteArray(dest.begin()+size,dest.begin()+size+3);
+    return uByteArray(dest.begin()+size,dest.begin()+size+3);
 }
 
 void LinPort::runSchedule()
@@ -373,7 +373,7 @@ void LinPort::runSchedule()
                     msg.dataLen=msgdiag->reqData.size();
                     msg.m_Id.msgid=0;
                     msg.option.LinOption.needAddChecksum=msgdiag->useNad7f;
-                    wbByteArray resp;
+                    uByteArray resp;
                     uint8_t recvNRC78=0;
                     int ret=sendDiagnoseDataWaitResp(&msg,msgdiag->maxSendReqTime,msgdiag->needResp,msgdiag->recvRespDelay,resp,recvNRC78,
                                                        msgdiag->maxRecvRespTime,msgdiag->maxTimeIfNRC78);
@@ -385,11 +385,11 @@ void LinPort::runSchedule()
                         respData.recvNRC78Times=recvNRC78;
                         if(ret==SUCCESS)
                         {
-                            wbByteArray last(resp.end()-8-2,resp.end());
+                            uByteArray last(resp.end()-8-2,resp.end());
                             if(last.at(1))
                             {
                                 respData.respDataLen=0;
-                                respData.errorcode.errCodeRaw=changeEndian(*(wb_uint16_t*)(last.data()));
+                                respData.errorcode.errCodeRaw=changeEndian(*(c_uint16_t*)(last.data()));
                             }
                             else
                             {
@@ -422,14 +422,14 @@ void LinPort::runSchedule()
     }
 }
 
-int LinPort::dealDiagResp(const TxDataMessage &msg3d,unique_lock<mutex>& lock, wbByteArray &respData, uint8_t &recv78Times, int nrc78tm)
+int LinPort::dealDiagResp(const TxDataMessage &msg3d,unique_lock<mutex>& lock, uByteArray &respData, uint8_t &recv78Times, int nrc78tm)
 {
     if(diagRespDataThisTime->at(7)==0x7f&&diagRespDataThisTime->at(9)==0x78)
     {
         if(++recv78Times>=5)
             return RECV_NRC78_OVER_TIMES;
         //再发一次3D
-        TxDataArray tx3=std::make_shared<wbByteArray>(0);
+        TxDataArray tx3=std::make_shared<uByteArray>(0);
         packSendDiagnoseData(&msg3d,*tx3);
         int ret=CommInstance->addDataToTxList(tx3);
         if(ret)

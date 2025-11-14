@@ -1,7 +1,7 @@
 ﻿#include "canport.h"
 #include "factoryglobal.h"
 
-CanPort::CanPort(const std::string &portname, const PortOption &op, wb_uint16_t maxbuffer):
+CanPort::CanPort(const std::string &portname, const PortOption &op, c_uint16_t maxbuffer):
     ListenSendPort(portname,op,maxbuffer)
 {
 
@@ -12,7 +12,7 @@ CanPort::~CanPort()
 
 }
 
-void CanPort::packDataFrame(const TxDataMessage *message, wbByteArray &dest)
+void CanPort::packDataFrame(const TxDataMessage *message, uByteArray &dest)
 {   
     dest.emplace_back(WizbusCAN);//协议头
     packInstance(false, dest);
@@ -24,7 +24,7 @@ void CanPort::packDataFrame(const TxDataMessage *message, wbByteArray &dest)
     dest.insert(dest.end(),message->data,message->data+message->dataLen);
 }
 
-void CanPort::packDiagnoseDataFrame(const TxDataMessage *message, wbByteArray &dest)
+void CanPort::packDiagnoseDataFrame(const TxDataMessage *message, uByteArray &dest)
 {
     uint32_t mid=0;
     dest.emplace_back(WizbusISO15765);//协议头
@@ -34,7 +34,7 @@ void CanPort::packDiagnoseDataFrame(const TxDataMessage *message, wbByteArray &d
     dest.insert(dest.end(),message->data,message->data+message->dataLen);
 }
 
-wbByteArray CanPort::packSendCommand(const wbByteArray &command, bool isDiagnose, wbByteArray &dest)
+uByteArray CanPort::packSendCommand(const uByteArray &command, bool isDiagnose, uByteArray &dest)
 {
     packDataHead(dest);
     int size=dest.size();
@@ -45,7 +45,7 @@ wbByteArray CanPort::packSendCommand(const wbByteArray &command, bool isDiagnose
 
     packInstance(true, dest);
     dest.insert(dest.end(),command.begin(),command.end());
-    return wbByteArray(dest.begin()+size,dest.begin()+size+3);
+    return uByteArray(dest.begin()+size,dest.begin()+size+3);
 }
 
 bool CanPort::protocolMatch(WizbusProtocol type)
@@ -85,7 +85,7 @@ bool CanPort::ifMessageMatchFilter(const SPData &data)
     default:;
     }
 
-    wb_uint32_t id;
+    c_uint32_t id;
     memcpy(&id,data->data()+3,sizeof(MessageID));
     id=changeEndian(id);
     switch (filter->filterType) {
@@ -133,7 +133,7 @@ void CanPort::clearDoCanRecvFunc()
 void CanPort::recvDiagnoseMessage(const SPData &data)
 {
     bool isReqReturn=data->at(1)&0x40; //发送请求下位机的反馈
-    wbByteArray arr(data->end()-8-2,data->end());
+    uByteArray arr(data->end()-8-2,data->end());
     if(isReqReturn) //
     {
             //处理下位机反馈        
@@ -164,8 +164,8 @@ void CanPort::recvDiagnoseMessage(const SPData &data)
 
     if(f_DiagnoseData)
     {
-            wbByteArray arr(data->begin()+7,data->end()-8-2);
-            wbByteArray errcode(data->end()-8-2,data->end()-8);
+            uByteArray arr(data->begin()+7,data->end()-8-2);
+            uByteArray errcode(data->end()-8-2,data->end()-8);
             f_DiagnoseData(arr.data(),arr.size(),errcode.at(1));
             return;
     }

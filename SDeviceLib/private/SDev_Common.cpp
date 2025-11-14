@@ -1,10 +1,10 @@
-﻿#include "wizbus_basic.h"
+﻿#include "SDev_Common.h"
 #include "app_version.h"
 #include <string>
 #include <vector>
 #include <memory>
 #include <cstring>
-#include "wizbus_error.h"
+#include "SDev_Types.h"
 #include "usermanager.h"
 #include "icommunication.h"
 #include "factoryglobal.h"
@@ -23,7 +23,7 @@
 #include "log.h"
 
 //#define API_DEBUG
-using namespace wizbus;
+using namespace SDevice;
 
 
 #define LOG_FILE_SIZE       (64*1024*1024)
@@ -120,7 +120,7 @@ static std::wstring getLogFilePathW()
 }
 #endif
 
-int wbGetAvaliableChns(wb_int8_t *Chns, wb_uint16_t length)
+int SDev_GetAvaliableChns(c_int8_t *Chns, c_uint16_t length)
 {
     std::list<std::string> list;
     auto ret=CommInstance->getAllPorts(WizbusUNKNOWN,list);
@@ -139,7 +139,7 @@ int wbGetAvaliableChns(wb_int8_t *Chns, wb_uint16_t length)
     return SUCCESS;
 }
 
-int wbOpenChn(const wb_int8_t *portname, wb_uint16_t maxBuffer)
+int SDev_OpenChn(const c_int8_t *portname, c_uint16_t maxBuffer)
 {
     std::string port(portname);
     if(Usermanager->portIsOpen(portname))
@@ -147,19 +147,19 @@ int wbOpenChn(const wb_int8_t *portname, wb_uint16_t maxBuffer)
     return Usermanager->OpenPort(port,maxBuffer);
 }
 
-int wbCloseChn(const wb_int8_t *chnName)
+int SDev_CloseChn(const c_int8_t *chnName)
 {
     std::string port(chnName);
     return Usermanager->ClosePort(port);
 }
 
-int wbClearRecvFilter(const wb_int8_t *portname)
+int SDev_ClearRecvFilter(const c_int8_t *portname)
 {
     std::string port(portname);
     return Usermanager->clearMessageFilter(port,NOT_CERTAIN);
 }
 
-int wbSendMsg(const wb_int8_t *portname, TxDataMessage* mess)
+int SDev_SendMsg(const c_int8_t *portname, TxDataMessage* mess)
 {
     std::string port(portname);
     return Usermanager->sendMessage(port,NOT_CERTAIN,mess,false);
@@ -169,20 +169,20 @@ static void dealMsgRecvCallBakc(FUNCTIONCALLBACK callback,PRxMsg&& msg){
     callback(msg.get());
 }
 
-int wbSetMsgRecvCallBack(const wb_int8_t *chnName, FUNCTIONCALLBACK callback)
+int SDev_SetMsgRecvCallBack(const c_int8_t *chnName, FUNCTIONCALLBACK callback)
 {
     std::string port(chnName);
     RECV_FUNCITON_OBJECT obj=std::bind(dealMsgRecvCallBakc,callback,std::placeholders::_1);
     return Usermanager->setRxMessageCallBack(port,NOT_CERTAIN,obj);
 }
 
-int wbClearMsgRecvCallBack(const wb_int8_t *portname)
+int SDev_ClearMsgRecvCallBack(const c_int8_t *portname)
 {
     std::string port(portname);
     return Usermanager->clearRxMessageCallBack(port,NOT_CERTAIN);
 }
 
-int wbGetLibVersion(wb_int8_t *version, wb_uint16_t length)
+int SDev_GetLibVersion(c_int8_t *version, c_uint16_t length)
 {
     if(length<strlen(Core::Constants::APP_VERSION_LONG)+1)
         return ERR_NO_ENOUGH_SPACE;
@@ -191,7 +191,7 @@ int wbGetLibVersion(wb_int8_t *version, wb_uint16_t length)
     return SUCCESS;
 }
 
-int wbLibExit()
+int SDev_LibExit()
 {
     if(CommInstance)
         CommInstance->closeIengineComm();
@@ -206,7 +206,7 @@ int wbLibExit()
    return SUCCESS;
 }
 
-int wbClearRecvQueue(const wb_int8_t *portname)
+int SDev_ClearRecvQueue(const c_int8_t *portname)
 {
     std::string port(portname);
     return Usermanager->clearRxMessageBuffer(port,NOT_CERTAIN);
@@ -246,7 +246,7 @@ __attribute__((destructor)) void lib_cleanup() {
 #endif
 #endif
 
-int wbLibInit()
+int SDev_LibInit()
 {
   if(!Usermanager)
         Usermanager=std::make_shared<UserManager>();
@@ -255,13 +255,13 @@ int wbLibInit()
   return SUCCESS;
 }
 
-int wbRecvMsg(const wb_int8_t *portname, RxDataMessage *message, wb_uint32_t *realReadNum, wb_uint32_t maxWaitTime)
+int SDev_RecvMsg(const c_int8_t *portname, RxDataMessage *message, c_uint32_t *realReadNum, c_uint32_t maxWaitTime)
 {
     std::string port(portname);
   return Usermanager->readMessage(port,NOT_CERTAIN,message,realReadNum,maxWaitTime);
 }
 
-int wbSetLogLevel(wb_uint8_t level,const char* logDir)
+int SDev_SetLogLevel(c_uint8_t level,const char* logDir)
 {
     if (isSpdLogUsed) {
         return SUCCESS;
@@ -286,44 +286,44 @@ int wbSetLogLevel(wb_uint8_t level,const char* logDir)
     }
 }
 
-int wbSetRecvFilter(const wb_int8_t *portname, const wbMessageFilter *filter)
+int SDev_SetRecvFilter(const c_int8_t *portname, const wbMessageFilter *filter)
 {
   std::string name(portname);
   return Usermanager->addmessageFilter(name,NOT_CERTAIN,filter);
 
 }
 
-int wbGetRecvFilter(const wb_int8_t *portname, wbMessageFilter *filter)
+int SDev_GetRecvFilter(const c_int8_t *portname, wbMessageFilter *filter)
 {
    std::string name(portname);
    return Usermanager->getmessageFilter(name,NOT_CERTAIN,filter);
 }
 
-int wbCreateRecvHandle(WB_HANDLE *h, wb_uint16_t maxBuffer)
+int SDev_CreateRecvHandle(C_HANDLE *h, c_uint16_t maxBuffer)
 {
    return  Usermanager->creatRecvHandel(h,maxBuffer);
 }
 
-int wbDestroyRecvHandle(const WB_HANDLE handle)
+int SDev_DestroyRecvHandle(const C_HANDLE handle)
 {
    Usermanager->removeRecvHandle(handle);
    return SUCCESS;
 }
 
-int wbBindChnToHandle(const WB_HANDLE handle, const wb_int8_t *portname)
+int SDev_BindChnToHandle(const C_HANDLE handle, const c_int8_t *portname)
 {
    std::string name(portname);
    return Usermanager->addListenPort(handle,name);
 }
 
-int wbUnbindChnFromHandle(const WB_HANDLE handle, const wb_int8_t *portname)
+int SDev_UnbindChnFromHandle(const C_HANDLE handle, const c_int8_t *portname)
 {
    std::string name(portname);
    return Usermanager->removeListenPort(handle,name);
 
 }
 
-int wbBindFilterToHandle(const WB_HANDLE handle, PROTOCOL pt, const wbMessageFilter *filter)
+int SDev_BindFilterToHandle(const C_HANDLE handle, PROTOCOL pt, const wbMessageFilter *filter)
 {
    auto p=getBusProtocol(pt);
     if(p==WizbusUNKNOWN)
@@ -331,32 +331,32 @@ int wbBindFilterToHandle(const WB_HANDLE handle, PROTOCOL pt, const wbMessageFil
    return Usermanager->setHandleMessageFilter(handle,p,filter);
 }
 
-int wbUnbindFilterFromHandle(const WB_HANDLE handle)
+int SDev_UnbindFilterFromHandle(const C_HANDLE handle)
 {
    return Usermanager->clearHandleMessageFilter(handle);
 }
 
-int wbClearRecvQueueByHandle(const WB_HANDLE handle)
+int SDev_ClearRecvQueueByHandle(const C_HANDLE handle)
 {
    return Usermanager->clearHandleRxBuffer(handle);
 }
 
-int wbSetRecvCallBackToHandle(const WB_HANDLE handle,
+int SDev_SetRecvCallBackToHandle(const C_HANDLE handle,
                             FUNCTIONCALLBACK callback)
 {
     auto cb=std::bind(dealMsgRecvCallBakc,callback,std::placeholders::_1);
    return Usermanager->setHandleRxCallBack(handle,cb);
 }
 
-int wbClearRecvCallBackFromHandle(const WB_HANDLE handle)
+int SDev_ClearRecvCallBackFromHandle(const C_HANDLE handle)
 {
    return Usermanager->clearHandleRxCallBack(handle);
 }
 
-int wbRecvMsgByHandle(const WB_HANDLE handle,
+int SDev_RecvMsgByHandle(const C_HANDLE handle,
                         RxDataMessage* message, /*接收消息的数组*/
-                        wb_uint32_t *bufferlen, /*接收数组长度*/
-                        wb_uint32_t maxWaitTime /*最长等待时间，为0时读取10ms*/
+                        c_uint32_t *bufferlen, /*接收数组长度*/
+                        c_uint32_t maxWaitTime /*最长等待时间，为0时读取10ms*/
                         )
 {
   return Usermanager->readMessage(handle,message,bufferlen,maxWaitTime);
@@ -364,7 +364,7 @@ int wbRecvMsgByHandle(const WB_HANDLE handle,
 
 
 
-int wbGetProtocolByChnName(const wb_int8_t *chnName, wb_uint8_t *protocol)
+int SDev_GetProtocolByChnName(const c_int8_t *chnName, c_uint8_t *protocol)
 {
  std::string port(chnName);
  auto porto=CommInstance->getPortProtocol(port);
@@ -378,7 +378,7 @@ int wbGetProtocolByChnName(const wb_int8_t *chnName, wb_uint8_t *protocol)
  }
 }
 
-int wbGetPortCommWithIengine(wb_uint16_t *port, wb_uint8_t *state)
+int SDev_GetPortCommWithSDevManager(c_uint16_t *port, c_uint8_t *state)
 {
  bool mstate=false;
  int ret=CommInstance->getConnectPortState(*port,mstate);
@@ -386,37 +386,37 @@ int wbGetPortCommWithIengine(wb_uint16_t *port, wb_uint8_t *state)
  return ret;
 }
 
-int wbSetChnsChangeCallBack(PortInfoCallBack callback)
+int SDev_SetChnsChangeCallBack(PortInfoCallBack callback)
 {
  auto func=std::bind(callback,std::placeholders::_1);
  return CommInstance->setPortInfoChangedCallback(func);
 }
 
-int wbClearChnsChangeCallBack()
+int SDev_ClearChnsChangeCallBack()
 {
  return CommInstance->clearPortInfoChangedCallback();
 }
 
-int setCommWithIengineStateCallBack(CommStateCallBack callback)
+int setCommWithSDevManagerStateCallBack(CommStateCallBack callback)
 {
  auto func=std::bind(callback,std::placeholders::_1);
  return CommInstance->setCommStateCallBack(func);
 }
 
-int clearCommWithIengineStateCallBack()
+int clearCommWithSDevManagerStateCallBack()
 {
  return CommInstance->clearCommStateCallBack();
 }
 
-int wbDestroyAllRecvHandle()
+int SDev_DestroyAllRecvHandle()
 {
  Usermanager->clearRecvHandle();
  return SUCCESS;
 }
 
-int wbGetLastDeviceErrorCode(wb_uint8_t *errorH, wb_uint8_t *errorL)
+int SDev_GetLastDeviceErrorCode(c_uint8_t *errorH, c_uint8_t *errorL)
 {
- wbByteArray DeviceErrorExecCommandCode=Usermanager->getLastDeviceErrorCode();
+ uByteArray DeviceErrorExecCommandCode=Usermanager->getLastDeviceErrorCode();
  if(!DeviceErrorExecCommandCode.empty())
  {
          *errorH= DeviceErrorExecCommandCode.at(0);
@@ -426,13 +426,13 @@ int wbGetLastDeviceErrorCode(wb_uint8_t *errorH, wb_uint8_t *errorL)
 }
 
 
-int wbSetRecvFilterParamit(const wb_int8_t *chnName,
-                      wb_uint8_t direction,
-                      wb_uint8_t filterType,
-                      wb_uint8_t filterMode,
+int SDev_SetRecvFilterParamit(const c_int8_t *chnName,
+                      c_uint8_t direction,
+                      c_uint8_t filterType,
+                      c_uint8_t filterMode,
                       MessageID *idList,
-                      wb_uint32_t idLen,
-                      wb_uint8_t protocol)
+                      c_uint32_t idLen,
+                      c_uint8_t protocol)
 {
      std::string name(chnName);
      wbMessageFilter filter;
@@ -445,7 +445,7 @@ int wbSetRecvFilterParamit(const wb_int8_t *chnName,
      return Usermanager->addmessageFilter(name,NOT_CERTAIN,&filter);
 }
 
-int wbSetFilterParaOfHandle(const WB_HANDLE handle, PROTOCOL pt, wb_uint8_t direction, wb_uint8_t filterType, wb_uint8_t filterMode, MessageID *idList, wb_uint32_t idLen, wb_uint8_t protocol)
+int SDdev_SetFilterParaOfHandle(const C_HANDLE handle, PROTOCOL pt, c_uint8_t direction, c_uint8_t filterType, c_uint8_t filterMode, MessageID *idList, c_uint32_t idLen, c_uint8_t protocol)
 {
     auto p=getBusProtocol(pt);
     if(p==WizbusUNKNOWN)
@@ -460,20 +460,20 @@ int wbSetFilterParaOfHandle(const WB_HANDLE handle, PROTOCOL pt, wb_uint8_t dire
    return Usermanager->setHandleMessageFilter(handle,p,&filter);
 }
 
-int wbEnableRecvByChn(const wb_int8_t *chnName, wb_int8_t value)
+int SDev_EnableRecvByChn(const c_int8_t *chnName, c_int8_t value)
 {
    std::string port(chnName);
    return Usermanager->setEnablePolling(port,NOT_CERTAIN,value);
 }
 
-int    wbEnableCycleMsgInHw(const wb_int8_t *portname,
-                         wb_int16_t  index,
-                         wb_uint8_t enable
+int    SDev_EnableCycleMsgInHw(const c_int8_t *portname,
+                         c_int16_t  index,
+                         c_uint8_t enable
                          )
 {
     if(index>15)
         return ERR_FUNCTION_WRONG_PARAMIT;
-    wbByteArray data{0xd1};
+    uByteArray data{0xd1};
 
     if(index>=0)
         data.emplace_back(index);
@@ -483,10 +483,10 @@ int    wbEnableCycleMsgInHw(const wb_int8_t *portname,
     return Usermanager->sendChnSetCommand(portname,NOT_CERTAIN,data,false);
 }
 
-int  wbSetCycleMsgInHw(const wb_int8_t *portname,
-                         wb_int16_t  index,  //index
-                         wb_uint16_t cycle,//消息周期，ms，flexray消息此参数无用
-                         wb_uint16_t delay,//消息延迟，ms，flexray消息此参数无用
+int  SDev_SetCycleMsgInHw(const c_int8_t *portname,
+                         c_int16_t  index,  //index
+                         c_uint16_t cycle,//消息周期，ms，flexray消息此参数无用
+                         c_uint16_t delay,//消息延迟，ms，flexray消息此参数无用
                          TxDataMessage* message//消息内容
                          )
 {
@@ -494,12 +494,12 @@ int  wbSetCycleMsgInHw(const wb_int8_t *portname,
         return ERR_FUNCTION_WRONG_PARAMIT;
 
     std::string name(portname);
-    wbByteArray data{0xd2};
+    uByteArray data{0xd2};
     data.emplace_back(index);
-    wb_uint16_t t=changeEndian(cycle);
-    data.insert(data.end(),(wb_uint8_t*)&t,(wb_uint8_t*)&t+2);
+    c_uint16_t t=changeEndian(cycle);
+    data.insert(data.end(),(c_uint8_t*)&t,(c_uint8_t*)&t+2);
     t=changeEndian(delay);
-    data.insert(data.end(),(wb_uint8_t*)&t,(wb_uint8_t*)&t+2);
+    data.insert(data.end(),(c_uint8_t*)&t,(c_uint8_t*)&t+2);
     int ret=Usermanager->packDataMessage(name,message,data) ;
     if(ret)
         return ret;
@@ -507,13 +507,13 @@ int  wbSetCycleMsgInHw(const wb_int8_t *portname,
     return ret;
 }
 
-int    wbDelCycleMsgInHw(const wb_int8_t *portname,
-                         wb_int16_t  index
+int    SDev_DelCycleMsgInHw(const c_int8_t *portname,
+                         c_int16_t  index
                          )
 {
     if(index>15)
         return ERR_FUNCTION_WRONG_PARAMIT;
-    wbByteArray data{0xd3};
+    uByteArray data{0xd3};
     if(index>=0)
         data.emplace_back(index);
     else
@@ -521,20 +521,20 @@ int    wbDelCycleMsgInHw(const wb_int8_t *portname,
     return Usermanager->sendChnSetCommand(portname,NOT_CERTAIN,data,false);
 }
 
-int    wbGetCycleMsgInHw(const wb_int8_t *portname,
-                      wb_int16_t  index,  
-                      wb_uint8_t* enable,
-                      wb_uint16_t *cycle,
-                      wb_uint16_t *delay,
+int    SDev_GetCycleMsgInHw(const c_int8_t *portname,
+                      c_int16_t  index,  
+                      c_uint8_t* enable,
+                      c_uint16_t *cycle,
+                      c_uint16_t *delay,
                       RxDataMessage* msg
                       )
 {
     if(index>15||index<0)
         return ERR_FUNCTION_WRONG_PARAMIT;
     std::string name(portname);
-    wbByteArray data{0xd4};
+    uByteArray data{0xd4};
     data.emplace_back(index);
-    wbByteArray repsonse;
+    uByteArray repsonse;
     int ret=Usermanager->sendChnSetCommandWaitAnswer(name,NOT_CERTAIN,data,false,repsonse,MAX_RESPONSE_TIME);
     if(ret==SUCCESS)
     {
@@ -543,7 +543,7 @@ int    wbGetCycleMsgInHw(const wb_int8_t *portname,
         repsonse.erase(repsonse.end()-8,repsonse.end());
         if(repsonse.at(repsonse.size()-1)!=0)
         {
-            Usermanager->setLastErrorCode(wbByteArray(repsonse.end()-2,repsonse.end()));
+            Usermanager->setLastErrorCode(uByteArray(repsonse.end()-2,repsonse.end()));
             return ERR_DEVICE_EXEC_COMMAND_FAIL;
         }
         repsonse.erase(repsonse.end()-2,repsonse.end());
@@ -553,10 +553,10 @@ int    wbGetCycleMsgInHw(const wb_int8_t *portname,
         if(repsonse.size()<13)
             return ERR_DEVICE_RESPONSE_INVALID;
         *enable=repsonse.at(1);
-        *cycle=changeEndian(*(static_cast<wb_uint16_t*>((void*)(repsonse.data()+2))));
-        *delay=changeEndian(*(static_cast<wb_uint16_t*>((void*)(repsonse.data()+4))));
+        *cycle=changeEndian(*(static_cast<c_uint16_t*>((void*)(repsonse.data()+2))));
+        *delay=changeEndian(*(static_cast<c_uint16_t*>((void*)(repsonse.data()+4))));
         msg->option.CanOption.option=repsonse.at(8);
-        msg->m_Id.msgid=changeEndian(*(static_cast<wb_uint32_t*>((void*)(repsonse.data()+9))));
+        msg->m_Id.msgid=changeEndian(*(static_cast<c_uint32_t*>((void*)(repsonse.data()+9))));
         repsonse.erase(repsonse.begin(),repsonse.begin()+13);
         msg->dataLeng=repsonse.size();
         memcpy(msg->data,repsonse.data(),repsonse.size()>256?256:repsonse.size());
@@ -566,23 +566,23 @@ int    wbGetCycleMsgInHw(const wb_int8_t *portname,
 }
 
 
-int wbGetMsgNumInRecvQueue(const wb_int8_t *chnName, wb_uint32_t *number)
+int SDev_GetMsgNumInRecvQueue(const c_int8_t *chnName, c_uint32_t *number)
 {
     return Usermanager->getRxMsgNum(chnName,number);
 }
 
-int wbGetMsgNumInRecvQueueByHandle(const WB_HANDLE handle, wb_uint32_t *num)
+int SDev_GetMsgNumInRecvQueueByHandle(const C_HANDLE handle, c_uint32_t *num)
 {
     return Usermanager->getHandleRxMsgNum(handle,num);
 }
 
 
 
-int wbSendChnSetCmdWaitResponse(const wb_int8_t *chnName, const wb_uint8_t *cmd, wb_uint32_t cmdLen, wb_uint8_t *resp, wb_uint32_t *respLen, wb_uint32_t maxWaitTime)
+int SDev_SendChnSetCmdWaitResponse(const c_int8_t *chnName, const c_uint8_t *cmd, c_uint32_t cmdLen, c_uint8_t *resp, c_uint32_t *respLen, c_uint32_t maxWaitTime)
 {
     std::string name(chnName);
-    wbByteArray data(cmd,cmd+cmdLen);
-    wbByteArray repsonse;
+    uByteArray data(cmd,cmd+cmdLen);
+    uByteArray repsonse;
     int ret=Usermanager->sendChnSetCommandWaitAnswer(name,NOT_CERTAIN,data,false,repsonse,MAX_RESPONSE_TIME);
     if(ret==SUCCESS)
     {
@@ -592,7 +592,7 @@ int wbSendChnSetCmdWaitResponse(const wb_int8_t *chnName, const wb_uint8_t *cmd,
         repsonse.erase(repsonse.begin(),repsonse.begin()+3);
         if(repsonse.at(repsonse.size()-1)!=0)
         {
-            Usermanager->setLastErrorCode(wbByteArray(repsonse.end()-2,repsonse.end()));
+            Usermanager->setLastErrorCode(uByteArray(repsonse.end()-2,repsonse.end()));
             return ERR_DEVICE_EXEC_COMMAND_FAIL;
         }
         repsonse.erase(repsonse.end()-2,repsonse.end());
@@ -605,27 +605,27 @@ int wbSendChnSetCmdWaitResponse(const wb_int8_t *chnName, const wb_uint8_t *cmd,
     return ret;
 }
 
-int wbSendChnSetCmd(const wb_int8_t *chnName, const wb_uint8_t *cmd, wb_uint32_t cmdLen)
+int SDev_SendChnSetCmd(const c_int8_t *chnName, const c_uint8_t *cmd, c_uint32_t cmdLen)
 {
     std::string name(chnName);
-    wbByteArray data(cmd,cmd+cmdLen);
+    uByteArray data(cmd,cmd+cmdLen);
     return Usermanager->sendChnSetCommand(name,NOT_CERTAIN,data,false);
 }
 
-int wbSetCycleMsgInHw_2(const wb_int8_t *chnName, wb_int16_t index, wb_uint16_t cycle, wb_uint16_t delay, MessageID id, wb_uint16_t dataLen, wb_uint8_t *dataPtr, OPTION option)
+int SDev_SetCycleMsgInHw_2(const c_int8_t *chnName, c_int16_t index, c_uint16_t cycle, c_uint16_t delay, MessageID id, c_uint16_t dataLen, c_uint8_t *dataPtr, OPTION option)
 {
     TxDataMessage msg;
     msg.m_Id=id;
     msg.dataLen=dataLen;
     msg.data=dataPtr;
     msg.option=option;
-    return wbSetCycleMsgInHw(chnName,index,cycle,delay,&msg);
+    return SDev_SetCycleMsgInHw(chnName,index,cycle,delay,&msg);
 }
 
-int wbGetCycleMsgInHw_2(const wb_int8_t *portname, wb_int16_t index, wb_uint8_t *enable, wb_uint16_t *cycle, wb_uint16_t *delay, MessageID *id, wb_uint8_t *data, wb_uint16_t *dataLen, OPTION *option)
+int SDev_GetCycleMsgInHw_2(const c_int8_t *portname, c_int16_t index, c_uint8_t *enable, c_uint16_t *cycle, c_uint16_t *delay, MessageID *id, c_uint8_t *data, c_uint16_t *dataLen, OPTION *option)
 {
     RxDataMessage msg;
-    int ret=wbGetCycleMsgInHw(portname,index,enable,cycle,delay,&msg);
+    int ret=SDev_GetCycleMsgInHw(portname,index,enable,cycle,delay,&msg);
     if(ret==SUCCESS)
     {
         *id=msg.m_Id;
@@ -641,12 +641,12 @@ int wbGetCycleMsgInHw_2(const wb_int8_t *portname, wb_int16_t index, wb_uint8_t 
     return ret;
 }
 
-int wbSetCycleMsgE2EOptionInHw(const wb_int8_t *chnName, wb_int16_t index, wb_uint8_t enable, wb_uint8_t *crcValue)
+int SDev_SetCycleMsgE2EOptionInHw(const c_int8_t *chnName, c_int16_t index, c_uint8_t enable, c_uint8_t *crcValue)
 {
     if(index>15||index<0)
         return ERR_FUNCTION_WRONG_PARAMIT;
     std::string name(chnName);
-    wbByteArray data{0xd5};
+    uByteArray data{0xd5};
     data.emplace_back(index);
     data.emplace_back(enable);
     if(enable)
@@ -657,14 +657,14 @@ int wbSetCycleMsgE2EOptionInHw(const wb_int8_t *chnName, wb_int16_t index, wb_ui
     return ret;
 }
 
-int wbGetCycleMsgE2EOptionInHw(const wb_int8_t *chnName, wb_int16_t index, wb_uint8_t *enable)
+int SDev_GetCycleMsgE2EOptionInHw(const c_int8_t *chnName, c_int16_t index, c_uint8_t *enable)
 {
     if(index>15||index<0)
         return ERR_FUNCTION_WRONG_PARAMIT;
     std::string name(chnName);
-    wbByteArray data{0xd5};
+    uByteArray data{0xd5};
     data.emplace_back(index);
-    wbByteArray repsonse;
+    uByteArray repsonse;
     int ret=Usermanager->sendChnSetCommandWaitAnswer(name,NOT_CERTAIN,data,false,repsonse,MAX_RESPONSE_TIME);
     if(ret==SUCCESS)
     {
@@ -673,7 +673,7 @@ int wbGetCycleMsgE2EOptionInHw(const wb_int8_t *chnName, wb_int16_t index, wb_ui
         repsonse.erase(repsonse.end()-8,repsonse.end());
         if(repsonse.at(repsonse.size()-1)!=0)
         {
-            Usermanager->setLastErrorCode(wbByteArray(repsonse.end()-2,repsonse.end()));
+            Usermanager->setLastErrorCode(uByteArray(repsonse.end()-2,repsonse.end()));
             return ERR_DEVICE_EXEC_COMMAND_FAIL;
         }
         repsonse.erase(repsonse.end()-2,repsonse.end());
@@ -721,7 +721,7 @@ typedef StlDllLoad::StlFunction<bool,HANDLE> ClseBlHandleObject;
 typedef StlDllLoad::StlFunction<bool,HANDLE , const LPSYSTEMTIME > BlSetMeasurementStartTimeObject;
 typedef StlDllLoad::StlFunction<bool,HANDLE, VBLObjectHeaderBase* > BLWriteObjectObject;
 
-int wbCreatBlfLog(const wb_int8_t *filePath, BLF_FILE_HANDLE *fileHandle)
+int SDev_CreatBlfLog(const c_int8_t *filePath, BLF_FILE_HANDLE *fileHandle)
 {
     int m_bSuccess;
     isfirstTime = true;
@@ -754,7 +754,7 @@ int wbCreatBlfLog(const wb_int8_t *filePath, BLF_FILE_HANDLE *fileHandle)
     m_bSuccess = m_bSuccess && setWriteOptionObj(*fileHandle, 6, 0);
 
     if (m_bSuccess == 0) {       
-        wbCloseBlfLog(*fileHandle);
+        SDev_CloseBlfLog(*fileHandle);
         return ERR_BLF_CREATE_FAIL;
     }
 
@@ -894,7 +894,7 @@ int writeCanFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
 
     if(!m_bSuccess)
     {
-        wbCloseBlfLog(fileHandle);
+        SDev_CloseBlfLog(fileHandle);
         return ERR_BLF_WRITE_FRAME;
     }
 
@@ -930,7 +930,7 @@ int writeLinFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
 
     if(! m_bSuccess)
     {
-        wbCloseBlfLog(fileHandle);
+        SDev_CloseBlfLog(fileHandle);
         return ERR_BLF_WRITE_FRAME;
     }
 
@@ -991,14 +991,14 @@ int writeFxrFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
 
     if(! m_bSuccess)
     {
-        wbCloseBlfLog(fileHandle);
+        SDev_CloseBlfLog(fileHandle);
         return ERR_BLF_WRITE_FRAME;
     }
 
     return SUCCESS;
 }
 
-int wbWriteBlfLog(BLF_FILE_HANDLE fileHandle, const RxDataMessage* msg, int chnIndex)
+int SDev_WriteBlfLog(BLF_FILE_HANDLE fileHandle, const RxDataMessage* msg, int chnIndex)
 {
     if(INVALID_HANDLE_VALUE == fileHandle)
         return ERR_BLF_CREATE_FAIL;
@@ -1014,7 +1014,7 @@ int wbWriteBlfLog(BLF_FILE_HANDLE fileHandle, const RxDataMessage* msg, int chnI
     return SUCCESS;
 }
 
-int wbCloseBlfLog(BLF_FILE_HANDLE fileHandle)
+int SDev_CloseBlfLog(BLF_FILE_HANDLE fileHandle)
 {
     if (INVALID_HANDLE_VALUE != fileHandle) {
 
@@ -1033,7 +1033,7 @@ int wbCloseBlfLog(BLF_FILE_HANDLE fileHandle)
     return SUCCESS;
 }
 
-int wbWriteBlfLogEx(BLF_FILE_HANDLE fileHandle, wb_uint32_t id, wb_uint8_t *data, wb_uint16_t dataLen, wb_uint64_t time, wb_uint8_t isTx, wb_uint16_t option, wb_uint8_t protocol, int chnIndex)
+int SDev_WriteBlfLogEx(BLF_FILE_HANDLE fileHandle, c_uint32_t id, c_uint8_t *data, c_uint16_t dataLen, c_uint64_t time, c_uint8_t isTx, c_uint16_t option, c_uint8_t protocol, int chnIndex)
 {
     RxDataMessage msg;
     msg.m_Id.msgid = id;
@@ -1045,12 +1045,12 @@ int wbWriteBlfLogEx(BLF_FILE_HANDLE fileHandle, wb_uint32_t id, wb_uint8_t *data
     msg.protocol = (PROTOCOL)protocol;
     msg.m_timestamp.alltime = time;
 
-    return wbWriteBlfLog(fileHandle,&msg,chnIndex);
+    return SDev_WriteBlfLog(fileHandle,&msg,chnIndex);
 }
 
 #endif
 
-int wbGetDeviceNameByChn(const wb_int8_t *ChnName, wb_int8_t *DevName, wb_uint8_t devNameLen)
+int SDev_GetDeviceNameByChn(const c_int8_t *ChnName, c_int8_t *DevName, c_uint8_t devNameLen)
 {
     std::string port(ChnName);
 
@@ -1066,7 +1066,7 @@ int wbGetDeviceNameByChn(const wb_int8_t *ChnName, wb_int8_t *DevName, wb_uint8_
     return SUCCESS;
 }
 
-int getDllPath(char *path, wb_uint16_t len)
+int getDllPath(char *path, c_uint16_t len)
 {
     string apath=GetDynamicLibraryPath();
     if(apath.size()+1>=len)
@@ -1075,20 +1075,20 @@ int getDllPath(char *path, wb_uint16_t len)
     return SUCCESS;
 }
 
-bool wbGetChnOpenState(const wb_int8_t *chnName)
+bool SDev_GetChnOpenState(const c_int8_t *chnName)
 {
     std::string port(chnName);
     return Usermanager->portIsOpen(port);
 }
 
-int wbLibInitAndStartIengine(const char *ienginePath, bool asWindService)
+int SDev_LibInitExt(const char *ienginePath, bool asWindService)
 {
     int reslut=SUCCESS;
     if(ienginePath)
     {
         bool ret=launch_iEngine(ienginePath,asWindService);
         if(!ret)
-           reslut=LAUCH_IENGINE_FAIL;
+           reslut=LAUCH_SDEVICEMANAGER_FAIL;
     }
 
     if(!Usermanager)
@@ -1098,11 +1098,11 @@ int wbLibInitAndStartIengine(const char *ienginePath, bool asWindService)
     return reslut;
 }
 
-int encodeDataByRaw(wb_uint8_t *dest,
-                    wb_uint32_t startBit,
-                    wb_uint8_t bitSize,
-                    wb_uint8_t isBigEndian,
-                    wb_uint64_t rawValue)
+int encodeDataByRaw(c_uint8_t *dest,
+                    c_uint32_t startBit,
+                    c_uint8_t bitSize,
+                    c_uint8_t isBigEndian,
+                    c_uint64_t rawValue)
 {
     unsigned int size = bitSize;
 
@@ -1150,22 +1150,22 @@ int encodeDataByRaw(wb_uint8_t *dest,
     return SUCCESS;
 }
 
-int encodeDataByPhy(wb_uint8_t *dest, wb_uint32_t startBit, wb_uint8_t bitSize, wb_uint8_t isBigEndian, double factor, double offset, double phy)
+int encodeDataByPhy(c_uint8_t *dest, c_uint32_t startBit, c_uint8_t bitSize, c_uint8_t isBigEndian, double factor, double offset, double phy)
 {
     if(factor<0.000000001&&factor>-0.000000001)
         return ERR_FUNCTION_WRONG_PARAMIT;
-    wb_uint64_t raw=(phy-offset)/factor;
+    c_uint64_t raw=(phy-offset)/factor;
     return encodeDataByRaw(dest,startBit,bitSize,isBigEndian,raw);
 
 }
 
-int wbRecvMsgBlocked(const wb_int8_t *chnName, RxDataMessage *msg, wb_uint32_t *msgNum, wb_uint32_t maxWaitTime)
+int SDev_RecvMsgBlocked(const c_int8_t *chnName, RxDataMessage *msg, c_uint32_t *msgNum, c_uint32_t maxWaitTime)
 {
     std::string port(chnName);
     return Usermanager->readMessageBlocked(port,NOT_CERTAIN,msg,msgNum,maxWaitTime);
 }
 
-int wbRecvMsgBlockedByHandle(const WB_HANDLE handle, RxDataMessage *msg, wb_uint32_t *msgNum, wb_uint32_t maxWaitTime)
+int SDev_RecvMsgBlockedByHandle(const C_HANDLE handle, RxDataMessage *msg, c_uint32_t *msgNum, c_uint32_t maxWaitTime)
 {
     return Usermanager->readMessageBlocked(handle,msg,msgNum,maxWaitTime);
 }
@@ -1185,7 +1185,7 @@ void parseReturnCodeToString(int ret, CodeString str)
     case NO_DEVICE_FOUND:
         sprintf(str, "NO_DEVICE_FOUND");
          return;
-    case IENGINE_CONNECT_FAIL:
+    case DRIVER_CONNECT_FAIL:
         sprintf(str, "IENGINE_CONNECT_FAIL");
          return;
     case NO_MESSAGE_RECIEVED:
@@ -1194,7 +1194,7 @@ void parseReturnCodeToString(int ret, CodeString str)
     case DEVICE_NOT_SUPORT:
         sprintf(str, "DEVICE_NOT_SUPORT");
          return;
-    case LAUCH_IENGINE_FAIL:
+    case LAUCH_SDEVICEMANAGER_FAIL:
         sprintf(str, "LAUCH_IENGINE_FAIL");
          return;
     case INIT_SPDLOG_FAIL:
@@ -1311,25 +1311,25 @@ void parseReturnCodeToString(int ret, CodeString str)
 
     switch ((emErrorCode)ret)
     {
-    case WB_FAIL:
+    case EXEC_FAIL:
         sprintf(str, "WB_FAIL");
         return;
-    case WB_FRAME_LEN_TOO_LONG:
+    case FRAME_LEN_TOO_LONG:
         sprintf(str, "WB_FRAME_LEN_TOO_LONG");
         return;
-    case WB_FRAME_LEN_TOO_SMALL:
+    case FRAME_LEN_TOO_SMALL:
         sprintf(str, "WB_FRAME_LEN_TOO_SMALL");
         return;
-    case WB_FRAME_WRONG_FORMAT:
+    case FRAME_WRONG_FORMAT:
         sprintf(str, "WB_FRAME_WRONG_FORMAT");
         return;
-    case WB_FRAME_WRONG_SEQ_NUM:
+    case FRAME_WRONG_SEQ_NUM:
         sprintf(str, "WB_FRAME_WRONG_SEQ_NUM");
         return;
-    case WB_FRAME_WRONG_PRO_VER:
+    case FRAME_WRONG_PRO_VER:
         sprintf(str, "WB_FRAME_WRONG_PRO_VER");
         return;
-    case WB_FRAME_WRONG_PRO_ID:
+    case FRAME_WRONG_PRO_ID:
         sprintf(str, "WB_FRAME_WRONG_PRO_ID");
         return;
     case GET_MSG_128_NULL:
@@ -1344,7 +1344,7 @@ void parseReturnCodeToString(int ret, CodeString str)
     case GET_MSG_CFG_NULL:
         sprintf(str, "GET_MSG_CFG_NULL");
         return;
-    case WB_QUEUE_FULL:
+    case QUEUE_FULL:
         sprintf(str, "WB_QUEUE_FULL");
         return;
     case HOST_TX_QUEUE_FULL:
@@ -1539,7 +1539,7 @@ void parseReturnCodeToString(int ret, CodeString str)
     case LWIP_IS_NOT_INIT:
         sprintf(str, "LWIP_IS_NOT_INIT");
         return;
-    case WB_ERROR_UNEXPECT:
+    case ERROR_UNEXPECT:
         sprintf(str, "WB_ERROR_UNEXPECT");
         return;
     case PERIOD_MSG_INDEX_ERROR:
@@ -1557,7 +1557,7 @@ void parseReturnCodeToString(int ret, CodeString str)
     case LWIP_CLIENT_FROM_ERR:
         sprintf(str, "LWIP_CLIENT_FROM_ERR");
         return;
-    case WB_FRAME_LEN_IS_ZERO:
+    case FRAME_LEN_IS_ZERO:
         sprintf(str, "WB_FRAME_LEN_IS_ZERO");
         return;
     case LIN_WRONG_BAUDRATE:
@@ -1643,11 +1643,11 @@ void parseErrorCodeToString(emErrorCode code, CodeString str)
     parseReturnCodeToString(int(code),str);
 }
 
-int calcUdsKeyFromSeed(const char *dllPath, wb_uint8_t *seed, wb_uint16_t seedLen, wb_uint32_t accType, const char* variantData,wb_int32_t *calRet, wb_uint8_t *keyBuffer, wb_uint16_t keyBufferLen, wb_uint16_t *keyLen)
+int calcUdsKeyFromSeed(const char *dllPath, c_uint8_t *seed, c_uint16_t seedLen, c_uint32_t accType, const char* variantData,c_int32_t *calRet, c_uint8_t *keyBuffer, c_uint16_t keyBufferLen, c_uint16_t *keyLen)
 {
     string var=variantData?string(variantData):string();
-    wbByteArray key(keyBuffer,keyBuffer+keyBufferLen);
-    int ret= Usermanager->generateUDSkeyFromSeed(string(dllPath),wbByteArray(seed,seed+seedLen)
+    uByteArray key(keyBuffer,keyBuffer+keyBufferLen);
+    int ret= Usermanager->generateUDSkeyFromSeed(string(dllPath),uByteArray(seed,seed+seedLen)
                                                ,accType,var,*calRet,key);
     *keyLen=key.size();
     memcpy(keyBuffer,key.data(),key.size());

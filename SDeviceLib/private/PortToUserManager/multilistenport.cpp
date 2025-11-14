@@ -1,7 +1,7 @@
 ﻿#include "multilistenport.h"
 #include "global/factoryglobal.h"
 #include "icommunication.h"
-MultiListenPort::MultiListenPort(wb_uint16_t maxBuffer):PortBasic(maxBuffer,true)
+MultiListenPort::MultiListenPort(c_uint16_t maxBuffer):PortBasic(maxBuffer,true)
 {
 
 }
@@ -72,7 +72,7 @@ bool MultiListenPort::ifMessageMatchFilter(const SPData &data)
         }
     }
 
-    wb_uint32_t id;
+    c_uint32_t id;
     memcpy(&id,data->data()+3,sizeof(MessageID));
     id=changeEndian(id);
     switch (filter->filterType) {

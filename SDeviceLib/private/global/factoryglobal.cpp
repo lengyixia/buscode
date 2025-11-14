@@ -8,7 +8,7 @@ FactoryGlobal::FactoryGlobal()
 {
 
 }
-bool anlysDeviceRespFunction(const std::string& recvName, const SPData &data, wbByteArray &answer, const std::string& willname, const wbByteArray &head, bool* ret, std::condition_variable* cv)
+bool anlysDeviceRespFunction(const std::string& recvName, const SPData &data, uByteArray &answer, const std::string& willname, const uByteArray &head, bool* ret, std::condition_variable* cv)
 {
     if(recvName!=willname)
         return false;
@@ -16,7 +16,7 @@ bool anlysDeviceRespFunction(const std::string& recvName, const SPData &data, wb
         return false;
     /// @date: 2024.10.23 change by mahg
     /// @brief:不再交换，因为可能收到端口数据
-//    answer.swap(const_cast<wbByteArray&>(*data));
+//    answer.swap(const_cast<uByteArray&>(*data));
     //改为
     answer=*data;
     //---------------
@@ -25,10 +25,10 @@ bool anlysDeviceRespFunction(const std::string& recvName, const SPData &data, wb
     return true;
 }
 
-bool anlysDiagnoseFunction(const SPData &data, wbByteArray &answer, std::condition_variable *cv, bool *ret)
+bool anlysDiagnoseFunction(const SPData &data, uByteArray &answer, std::condition_variable *cv, bool *ret)
 {
   *ret=!data->empty();
-  answer.swap(const_cast<wbByteArray&>(*data));   
+  answer.swap(const_cast<uByteArray&>(*data));   
   cv->notify_all();
   return false;
 }
@@ -41,11 +41,11 @@ void coutVectorData(const std::vector<uint8_t> &data, const std::string &head)
   std::cout<<head<<ss.str()<<std::endl;
 }
 
-bool anlysRespFunction(const SPData& data,wbByteArray& answer,const wbByteArray& head,bool* ret,std::condition_variable* cv)
+bool anlysRespFunction(const SPData& data,uByteArray& answer,const uByteArray& head,bool* ret,std::condition_variable* cv)
 {
   if(!beginWith(*data,head))
         return false;
-  answer.swap(const_cast<wbByteArray&>(*data));
+  answer.swap(const_cast<uByteArray&>(*data));
   *ret=true;
   cv->notify_all();
   return true;
@@ -114,7 +114,7 @@ PROTOCOL_T getBusFromProtocol(WizbusProtocol p)
   }
 }
 
-ListenSendPort *CreatPort(const std::string &portname, PortOption option, wb_uint16_t maxbuffer)
+ListenSendPort *CreatPort(const std::string &portname, PortOption option, c_uint16_t maxbuffer)
 {
     ListenSendPort * basic=nullptr;
     switch (std::get<0>(option)) {

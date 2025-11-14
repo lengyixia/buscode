@@ -1,20 +1,20 @@
-﻿#include "wizbus_flexray.h"
+﻿#include "SDev_FLEXRAY.h"
 #include <list>
 #include <string>
-#include "wizbus_error.h"
+#include "SDev_Types.h"
 #include "usermanager.h"
 #include "icommunication.h"
 
 
-static int sendFrSetCommandCheckOk(const std::string &portname,const wbByteArray& command,bool isDiagnose)
+static int sendFrSetCommandCheckOk(const std::string &portname,const uByteArray& command,bool isDiagnose)
 {
-    wbByteArray response;
+    uByteArray response;
     int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,WizbusFLEXRAY,command,isDiagnose,response,MAX_RESPONSE_TIME);
     if(ret)
         return ret;
     if(response.size()<13)
         return ERR_DEVICE_RESPONSE_INVALID;
-    wbByteArray errcode(response.end()-10,response.end()-8);
+    uByteArray errcode(response.end()-10,response.end()-8);
     if(errcode.at(1)!=0)//命令执行错误
     {
         Usermanager->setLastErrorCode(errcode);
@@ -24,7 +24,7 @@ static int sendFrSetCommandCheckOk(const std::string &portname,const wbByteArray
 }
 
 
-int wbGetAvaliableFrChns(wb_int8_t *portinfo, wb_uint16_t len)
+int SDev_GetFrChns(c_int8_t *portinfo, c_uint16_t len)
 {
     std::list<std::string> list;
     auto ret=CommInstance->getAllPorts(WizbusFLEXRAY,list);
@@ -43,7 +43,7 @@ int wbGetAvaliableFrChns(wb_int8_t *portinfo, wb_uint16_t len)
     return SUCCESS;
 }
 
-int wbOpenFrChn(const wb_int8_t *portname, wb_uint16_t buffersize)
+int SDev_OpenFrChn(const c_int8_t *portname, c_uint16_t buffersize)
 {
 
     std::string port(portname);
@@ -59,13 +59,13 @@ int wbOpenFrChn(const wb_int8_t *portname, wb_uint16_t buffersize)
     return Usermanager->OpenPort(port,buffersize);
 }
 
-int wbEnableRecvByFrChn(const wb_int8_t *chnName, wb_int8_t enable)
+int SDev_EnableRecvByFrChn(const c_int8_t *chnName, c_int8_t enable)
 {
     std::string port(chnName);
     return Usermanager->setEnablePolling(port,WizbusFLEXRAY,enable);
 }
 
-int wbCloseFrChn(const wb_int8_t *portname)
+int SDev_CloseFrChn(const c_int8_t *portname)
 {
     std::string port(portname);
     auto protocol=Usermanager->getPortProtol(port);
@@ -74,16 +74,16 @@ int wbCloseFrChn(const wb_int8_t *portname)
     return Usermanager->ClosePort(port);
 }
 
-int wbSetFrControllerState(const wb_int8_t *chnName, wb_int8_t state)
+int SDev_SetFrControllerState(const c_int8_t *chnName, c_int8_t state)
 {
     std::string port(chnName);
-    wbByteArray arr{0x01};
+    uByteArray arr{0x01};
     arr.emplace_back(state);
 
     return sendFrSetCommandCheckOk(port,arr,false);
 }
 
-int wbSendFrMsg(const wb_int8_t *portname, wb_uint8_t option, wb_uint16_t slotid, wb_uint8_t offset, wb_uint8_t repetition, wb_uint8_t *data, wb_uint8_t datalen)
+int SDev_SendFrMsg(const c_int8_t *portname, c_uint8_t option, c_uint16_t slotid, c_uint8_t offset, c_uint8_t repetition, c_uint8_t *data, c_uint8_t datalen)
 {
     std::string port(portname);
     TxDataMessage txmess;
@@ -98,7 +98,7 @@ int wbSendFrMsg(const wb_int8_t *portname, wb_uint8_t option, wb_uint16_t slotid
 
 static void analysisFrdata(FrRecvCallBack callback,PRxMsg&& messag)
 {
-    wb_uint8_t ff=0;
+    c_uint8_t ff=0;
     ff=messag->option.CanOption.option;
     messag->isTx?SET_BIT(ff,0):ff;
     uint16_t ecode=messag->m_errCode.errCodeRaw;
@@ -106,14 +106,14 @@ static void analysisFrdata(FrRecvCallBack callback,PRxMsg&& messag)
              ,messag->m_timestamp.alltime,ecode,messag->frameName,messag->chnName);
 }
 
-int wbSetFrRecvCallBack(const wb_int8_t *portname, FrRecvCallBack cb)
+int SDev_SetFrRecvCallBack(const c_int8_t *portname, FrRecvCallBack cb)
 {
     std::string port(portname);
     auto func=std::bind(analysisFrdata,cb,std::placeholders::_1);
     return Usermanager->setRxMessageCallBack(port,WizbusFLEXRAY,func);
 }
 
-int wbEnableFrTimeTriggerMsg(const wb_int8_t *portname, wb_uint16_t slotid, wb_uint8_t offset, wb_uint8_t repetition, wb_uint8_t enable)
+int SDev_EnableFrTimeTriggerMsg(const c_int8_t *portname, c_uint16_t slotid, c_uint8_t offset, c_uint8_t repetition, c_uint8_t enable)
 {
     std::string port(portname);
     MessageID id;
@@ -126,7 +126,7 @@ int wbEnableFrTimeTriggerMsg(const wb_int8_t *portname, wb_uint16_t slotid, wb_u
         return ret;
     if(idex==-1)
         return  ERR_FR_MSG_NOT_CONFIG;
-    wbByteArray cmd{0x10};
+    uByteArray cmd{0x10};
     //flexray设定的index字段
     cmd.emplace_back(0x01);
     cmd.emplace_back(idex);
@@ -144,23 +144,23 @@ int wbEnableFrTimeTriggerMsg(const wb_int8_t *portname, wb_uint16_t slotid, wb_u
     return Usermanager->sendChnSetCommand(portname,WizbusFLEXRAY,cmd,false);
 }
 
-int wbRecvFrMsg(const wb_int8_t *portname,
-                     wb_uint8_t *option,
-                     wb_uint16_t *id,
-                     wb_uint8_t *offset,
-                     wb_uint8_t *repetition,
-                     wb_uint8_t* cycleCount, //flexray消息的cycle count
-                     wb_uint8_t *dataptr,
-                     wb_uint8_t *readDataLen,
-                     wb_uint64_t *timeinfo,
-                     wb_uint16_t *errcode,
-                     wb_int8_t*   msgName , //用户至少分配120字节的数组
-                     wb_uint32_t maxWaitTime)
+int SDev_RecvFrMsg(const c_int8_t *portname,
+                     c_uint8_t *option,
+                     c_uint16_t *id,
+                     c_uint8_t *offset,
+                     c_uint8_t *repetition,
+                     c_uint8_t* cycleCount, //flexray消息的cycle count
+                     c_uint8_t *dataptr,
+                     c_uint8_t *readDataLen,
+                     c_uint64_t *timeinfo,
+                     c_uint16_t *errcode,
+                     c_int8_t*   msgName , //用户至少分配120字节的数组
+                     c_uint32_t maxWaitTime)
 {
     std::string port(portname);
     RxDataMessage rxMess;
     memset(&rxMess,0,sizeof(RxDataMessage));
-    wb_uint32_t leng=1;
+    c_uint32_t leng=1;
     int ret=Usermanager->readMessage(port,WizbusFLEXRAY,&rxMess,&leng,maxWaitTime);
     if(ret)
         return ret;
@@ -168,7 +168,7 @@ int wbRecvFrMsg(const wb_int8_t *portname,
     {
         return ERR_NO_ENOUGH_SPACE;
     }
-    wb_uint8_t ff=0;
+    c_uint8_t ff=0;
     ff=rxMess.option.FrOption.frOption;
     rxMess.isTx?SET_BIT(ff,0):ff;
     *option=ff;
@@ -178,164 +178,25 @@ int wbRecvFrMsg(const wb_int8_t *portname,
     * cycleCount=rxMess.option.FrOption.cycleCount;
     memcpy(dataptr,rxMess.data,rxMess.dataLeng);
     * readDataLen=rxMess.dataLeng;
-    memcpy(timeinfo,&rxMess.m_timestamp,sizeof(wb_uint64_t));
+    memcpy(timeinfo,&rxMess.m_timestamp,sizeof(c_uint64_t));
     *errcode=rxMess.m_errCode.errCodeRaw;
     strcpy(msgName,rxMess.frameName);
     return SUCCESS;
 }
 
-int wbClearFrRecvQueue(const wb_int8_t *portname)
+int SDev_ClearFrRecvQueue(const c_int8_t *portname)
 {
     std::string port(portname);
     return Usermanager->clearRxMessageBuffer(port,WizbusFLEXRAY);
 }
 
-int wbClearFrReadCallBack(const wb_int8_t *portname)
+int SDev_ClearFrRecvCallBack(const c_int8_t *portname)
 {
     std::string port(portname);
     return Usermanager->clearRxMessageCallBack(port,WizbusFLEXRAY);
 }
 
-int wbSetFrRecvFilter(const wb_int8_t *chnName, const wbMessageFilter *filter)
-{
-    std::string port(chnName);
-    return Usermanager->addmessageFilter(port,WizbusFLEXRAY,filter);
-}
-
-int wbSetFrRecvFilterParamit(const wb_int8_t *chnName, wb_uint8_t direction, wb_uint8_t filterType, wb_uint8_t filterMode, MessageID *filterPara1, wb_uint32_t filterPara2, wb_uint8_t protocol)
-{
-    std::string port(chnName);
-    wbMessageFilter filter;
-    filter.directionFilter=(FilterDirection)direction;
-    filter.filterType=(FilterType)filterType;
-    filter.filterMode=(FilterMode)filterMode;
-    filter.idList=filterPara1;
-    filter.idLeng=filterPara2;
-    filter.protocol=(FilterProtocol)protocol;
-    return Usermanager->addmessageFilter(port,WizbusFLEXRAY,&filter);
-}
-
-int wbGetFrRecvFilter(const wb_int8_t *chnName, wbMessageFilter *filter)
-{
-    std::string port(chnName);
-    return Usermanager->getmessageFilter(port,WizbusFLEXRAY,filter);
-}
-
-int wbClearFrRecvFilter(const wb_int8_t *chnName)
-{
-    std::string port(chnName);
-    return Usermanager->clearMessageFilter(port,WizbusFLEXRAY);
-}
-
-int wbCreateFrRecvHandle(WB_HANDLE *phandle, wb_uint16_t bufferSize)
-{
-    return Usermanager->creatRecvHandel(phandle,bufferSize);
-}
-
-int wbDestroyFrRecvHandle(WB_HANDLE handle)
-{
-    Usermanager->removeRecvHandle(handle);
-    return SUCCESS;
-}
-
-int wbBindChnToFrHandle(const WB_HANDLE handle, const wb_int8_t *chnName)
-{
-    std::string port(chnName);
-    return Usermanager->addListenPort(handle,port);
-}
-
-int wbUnbindChnFromFrHandle(const WB_HANDLE handle, const wb_int8_t *chnName)
-{
-    std::string port(chnName);
-    return Usermanager->removeListenPort(handle,port);
-}
-
-int wbBindFilterToFrHandle(const WB_HANDLE handle, const wbMessageFilter *filter)
-{
-    return Usermanager->setHandleMessageFilter(handle,WizbusFLEXRAY,filter);
-}
-
-int wbSetFilterParaOfFrHandle(const WB_HANDLE handle,
-                                wb_uint8_t direction,
-                                wb_uint8_t filterType,
-                                wb_uint8_t filterMode,
-                                MessageID *filterPara1,
-                                wb_uint32_t filterPara2,
-                                wb_uint8_t protocol)
-{
-    wbMessageFilter filter;
-    filter.directionFilter=(FilterDirection)direction;
-    filter.filterType=(FilterType)filterType;
-    filter.filterMode=(FilterMode)filterMode;
-    filter.idList=filterPara1;
-    filter.idLeng=filterPara2;
-    filter.protocol=(FilterProtocol)protocol;
-    return Usermanager->setHandleMessageFilter(handle,WizbusFLEXRAY,&filter);
-}
-
-int wbUnbindFilterFromFrHandle(const WB_HANDLE handle)
-{
-    return Usermanager->clearHandleMessageFilter(handle);
-}
-
-int wbClearRecvQueueByFrHandle(const WB_HANDLE handle)
-{
-    return Usermanager->clearHandleRxBuffer(handle);
-}
-
-int wbSetRecvCallBackToFrHandle(const WB_HANDLE handle, FrRecvCallBack callback)
-{
-    auto func=std::bind(analysisFrdata,callback,std::placeholders::_1);
-    return Usermanager->setHandleRxCallBack(handle,func);
-}
-
-int wbClearRecvCallBackFromFrHandle(const WB_HANDLE handle)
-{
-    return Usermanager->clearHandleRxCallBack(handle);
-}
-
-int wbRecvMsgByFrHandle(const WB_HANDLE handle,
-                            wb_uint8_t *option,
-                            wb_uint16_t *id,
-                            wb_uint8_t *offset,
-                            wb_uint8_t *repetition,
-                            wb_uint8_t* cycleCount, //flexray消息cyclecount
-                            wb_uint8_t *dataptr,
-                            wb_uint8_t *readDataLen,
-                            wb_uint64_t *timeinfo,
-                            wb_uint16_t* errcode , //错误码
-                            wb_int8_t msgName[120],   // 此消息的端口名
-                            wb_int8_t chnName[20],   // 此消息的端口名
-                            wb_uint32_t maxWaitTime //最长读取时间 ms
-                            )
-{
-    RxDataMessage rxMess;
-    wb_uint32_t leng=1;
-    int ret=Usermanager->readMessage(handle,&rxMess,&leng,maxWaitTime);
-    if(ret)
-        return ret;
-    if(*readDataLen<rxMess.dataLeng)
-        return ERR_NO_ENOUGH_SPACE;
-    wb_uint8_t ff=0;
-    ff=rxMess.option.FrOption.frOption;
-    rxMess.isTx?SET_BIT(ff,0):ff;
-    *option=ff;
-    * id=rxMess.m_Id.flexrayId.slotId;
-    * offset=rxMess.m_Id.flexrayId.offset;
-    * repetition=rxMess.m_Id.flexrayId.repetition;
-    * cycleCount=rxMess.option.FrOption.cycleCount;
-
-    memcpy(dataptr,rxMess.data,rxMess.dataLeng);
-    * readDataLen=rxMess.dataLeng;
-
-    memcpy(timeinfo,&rxMess.m_timestamp,sizeof(wb_uint64_t));
-    *errcode=rxMess.m_errCode.errCodeRaw;
-    strncpy(chnName,rxMess.chnName,MAX_PORTNAME_LEN);
-    strcpy(msgName,rxMess.frameName);
-    return SUCCESS;
-}
-
-int wbSetFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint8_t option, wb_uint16_t slotid, wb_uint8_t offset, wb_uint8_t repetition, wb_uint8_t *data, wb_uint8_t datalen)
+int SDev_SetFrTimeTriggerMsg(const c_int8_t *chnName, c_uint8_t option, c_uint16_t slotid, c_uint8_t offset, c_uint8_t repetition, c_uint8_t *data, c_uint8_t datalen)
 {
     std::string port(chnName);
     MessageID id;
@@ -348,12 +209,12 @@ int wbSetFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint8_t option, wb_uint16
         return ret;
     if(idex==-1)
         return  ERR_TOO_MANY_FR_MSG;
-    typedef int(*FUNC2)(const char*,int,wb_uint8_t,wb_uint8_t,int,wb_uint8_t,const wbByteArray&,std::vector<wbByteArray>&);
+    typedef int(*FUNC2)(const char*,int,c_uint8_t,c_uint8_t,int,c_uint8_t,const uByteArray&,std::vector<uByteArray>&);
     FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("mkStartSendFrameDataCmd");
     if(fun2)
     {
-        wbByteArray dataarr(data,data+datalen);
-        std::vector<wbByteArray> cmdList;
+        uByteArray dataarr(data,data+datalen);
+        std::vector<uByteArray> cmdList;
         int ret= fun2(chnName,slotid,offset,repetition,idex,option,dataarr,cmdList);
         if(ret==SUCCESS)
         {
@@ -367,7 +228,7 @@ int wbSetFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint8_t option, wb_uint16
         }
     }
 
-    wbByteArray cmd{0x10};
+    uByteArray cmd{0x10};
     //flexray设定的index字段
     cmd.emplace_back(0x01);
     cmd.emplace_back(idex);
@@ -415,7 +276,7 @@ int wbSetFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint8_t option, wb_uint16
     return Usermanager->sendChnSetCommand(port,WizbusFLEXRAY,cmd,false);
 }
 
-int wbDelFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint16_t slotid, wb_uint8_t offset, wb_uint8_t repetition)
+int SDev_DelFrTimeTriggerMsg(const c_int8_t *chnName, c_uint16_t slotid, c_uint8_t offset, c_uint8_t repetition)
 {
     std::string port(chnName);
     MessageID id;
@@ -429,7 +290,7 @@ int wbDelFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint16_t slotid, wb_uint8
     if(idex==-1)
         return  ERR_FR_MSG_NOT_CONFIG;
     Usermanager->removeFrMsgIndex(port,id);
-    wbByteArray cmd{0x10};
+    uByteArray cmd{0x10};
     //flexray设定的index字段
     cmd.emplace_back(0x01);
     cmd.emplace_back(idex);
@@ -447,11 +308,11 @@ int wbDelFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint16_t slotid, wb_uint8
     return Usermanager->sendChnSetCommand(port,WizbusFLEXRAY,cmd,false);
 }
 
-int wbDelAllFrTimeTriggerMsg(const wb_int8_t *chnName)
+int SDev_DelAllFrTimeTriggerMsg(const c_int8_t *chnName)
 {
     std::string port(chnName);
 
-    wbByteArray cmd{0x10};
+    uByteArray cmd{0x10};
     //flexray设定的index字段
     cmd.emplace_back(0x01);
     cmd.emplace_back(0x00);
@@ -469,8 +330,9 @@ int wbDelAllFrTimeTriggerMsg(const wb_int8_t *chnName)
     return Usermanager->sendChnSetCommand(port,WizbusFLEXRAY,cmd,false);
 }
 
-int wbLoadFibexFile(const char *chnName, const char *fibexPath)
+int SDev_LoadFrDbFile(const char *chnName, const char *fibexPath)
 {
+    using namespace SDevice;
     if(!CommInstance->isPortNameValid(chnName))
         return NO_PORT_FOUND;
     typedef int(*FUNC)(const char*,const char*);
@@ -482,9 +344,9 @@ int wbLoadFibexFile(const char *chnName, const char *fibexPath)
     if(ret)
         return ret;
 
-    typedef int(*FUNC2)(const char*,std::function<void (int,wizbus::MessageID &,std::string &)>& func);
+    typedef int(*FUNC2)(const char*,std::function<void (int,MessageID &,std::string &)>& func);
     FUNC2 fun2=(FUNC2)Usermanager->getDatabaseFuncAddr("getChnCalcIdFunc");
-    std::function<void (int,wizbus::MessageID &id,std::string &framename)> funccallback=nullptr;
+    std::function<void (int,MessageID &id,std::string &framename)> funccallback=nullptr;
     if(!fun2)
         return GET_DLL_FUNC_ERROR;
     ret=fun2(chnName,funccallback);
@@ -493,7 +355,7 @@ int wbLoadFibexFile(const char *chnName, const char *fibexPath)
     return ret;
 }
 
-int wbUnloadFibexFile(const char *chnName)
+int SDev_UnloadFrDbFile(const char *chnName)
 {
     typedef int(*FUNC)(const char*);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("UnloadFibexFile");
@@ -504,9 +366,9 @@ int wbUnloadFibexFile(const char *chnName)
     return ret;
 }
 
-int wbGetFibexEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
+int SDev_GetFrEcuListInDb(const char *chnName, char *ecuName, c_uint16_t length)
 {
-    typedef int(*FUNC)(const char*,char*,wb_uint16_t);
+    typedef int(*FUNC)(const char*,char*,c_uint16_t);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetFibexEcuList");
     if(!func)
         return GET_DLL_FUNC_ERROR;
@@ -514,7 +376,7 @@ int wbGetFibexEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
    return  func(chnName,ecuName,length);
 }
 
-int wbExportEcuParaToFile(const char *chnName, const char *ecuName, const char *filePath)
+int SDev_ExportEcuParaToFile(const char *chnName, const char *ecuName, const char *filePath)
 {
     typedef int(*FUNC)(const char*,const char*,const char*);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("ExportEcuParaToFile");
@@ -524,7 +386,7 @@ int wbExportEcuParaToFile(const char *chnName, const char *ecuName, const char *
     return  func(chnName,ecuName,filePath);
 }
 
-int wbImportEcuParaFromFile(const char *chnName, const char *filePath)
+int SDev_ImportEcuParaFromFile(const char *chnName, const char *filePath)
 {
     typedef int(*FUNC)(const char*,const char*);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("ImportEcuParaFromFile");
@@ -533,17 +395,17 @@ int wbImportEcuParaFromFile(const char *chnName, const char *filePath)
 
     return  func(chnName,filePath);
 }
-int   wbSetFrProtocolPara( const char *chnName,
+int   SDev_SetFrProtocolPara( const char *chnName,
                         const char* ecuName,
-                        wb_uint8_t toSlave //0：设定主机参数，1：设定从机参数
+                        c_uint8_t toSlave //0：设定主机参数，1：设定从机参数
                         )
 {
     std::string port(chnName);
-    typedef int(*FUNC)(const char*,const char*,wb_uint8_t,std::vector<wbByteArray>&);
+    typedef int(*FUNC)(const char*,const char*,c_uint8_t,std::vector<uByteArray>&);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("mkSetFrProtocolParaCmd");
     if(!func)
         return GET_DLL_FUNC_ERROR;
-    std::vector<wbByteArray> cmdlist;
+    std::vector<uByteArray> cmdlist;
     int ret=  func(chnName,ecuName,toSlave,cmdlist);
     if(!ret)
     {
@@ -556,7 +418,7 @@ int   wbSetFrProtocolPara( const char *chnName,
     }
 
     //set ecu name
-    wbByteArray nm;
+    uByteArray nm;
     if(toSlave)
     {
         nm.emplace_back(0xEE);
@@ -570,9 +432,9 @@ int   wbSetFrProtocolPara( const char *chnName,
 
 }
 
-int wbChangeFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_int64_t rawValue)
+int SDev_ChangeFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_int64_t rawValue)
 {
-    typedef int(*FUNC)(const char*,const char*,const char*,wb_int64_t);
+    typedef int(*FUNC)(const char*,const char*,const char*,c_int64_t);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("ChangeFrSignalRawValue");
     if(!func)
         return GET_DLL_FUNC_ERROR;
@@ -580,7 +442,7 @@ int wbChangeFrSignalRawValue(const char *chnName, const char *frameName, const c
     return ret;
 }
 
-int wbChangeFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phyNalue)
+int SDev_ChangeFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phyNalue)
 {
     typedef int(*FUNC)(const char*,const char*,const char*,double);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("ChangeFrSignalPhyValue");
@@ -590,7 +452,7 @@ int wbChangeFrSignalPhyValue(const char *chnName, const char *frameName, const c
     return ret;
 }
 
-int wbStartSendFrFrame(const char *chnName, const char *frameName, wb_uint8_t option)
+int SDev_StartSendFrFrame(const char *chnName, const char *frameName, c_uint8_t option)
 {
     std::string port(chnName);
     MessageID id;
@@ -604,11 +466,11 @@ int wbStartSendFrFrame(const char *chnName, const char *frameName, wb_uint8_t op
         int index=-1;
         ret=Usermanager->requestFrMsgIndex(port,id,index);
         if(!ret&&index!=-1){
-            typedef int(*FUNC3)(const char*,const char*,int,wb_uint8_t,std::vector<wbByteArray>&);
+            typedef int(*FUNC3)(const char*,const char*,int,c_uint8_t,std::vector<uByteArray>&);
             FUNC3 fun3= (FUNC3)Usermanager->getDatabaseFuncAddr("mkStartSendFrFrameCmd");
             if(fun3)
             {
-                std::vector<wbByteArray> cmdList;
+                std::vector<uByteArray> cmdList;
                 fun3(chnName,frameName,index,option,cmdList);
                 for(auto& cmd:cmdList)
                 {
@@ -622,7 +484,7 @@ int wbStartSendFrFrame(const char *chnName, const char *frameName, wb_uint8_t op
     return ret;
 }
 
-int wbStopSendFrFrame(const char *chnName, const char *frameName)
+int SDev_StopSendFrFrame(const char *chnName, const char *frameName)
 {
     MessageID id;
     typedef int(*FUNC2)(const char*,const char*,MessageID&);
@@ -632,12 +494,12 @@ int wbStopSendFrFrame(const char *chnName, const char *frameName)
     int ret=fun2(chnName,frameName,id);
     if(!ret)
     {
-        ret=wbEnableFrTimeTriggerMsg(chnName,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition,false);
+        ret=SDev_EnableFrTimeTriggerMsg(chnName,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition,false);
     }
     return ret;
 }
 
-int wbSaveFrFrameToDevice(const char *chnName, const char *frameName)
+int SDev_SaveFrFrameToDevice(const char *chnName, const char *frameName)
 {
     MessageID id;
     typedef int(*FUNC2)(const char*,const char*,MessageID&);
@@ -647,15 +509,15 @@ int wbSaveFrFrameToDevice(const char *chnName, const char *frameName)
     int ret=fun2(chnName,frameName,id);
     if(!ret)
     {
-        ret=wbSaveFrTimeTriggerMsg(chnName,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition);
+        ret=SDev_SaveFrTimeTriggerMsg(chnName,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition);
     }
     return ret;
 }
 
-int wbSaveFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint16_t slotid, wb_uint8_t offset, wb_uint8_t repetition)
+int SDev_SaveFrTimeTriggerMsg(const c_int8_t *chnName, c_uint16_t slotid, c_uint8_t offset, c_uint8_t repetition)
 {
     std::string port(chnName);
-    wbByteArray cmd{0x10};
+    uByteArray cmd{0x10};
     //flexray设定的index字段
     cmd.emplace_back(0x01);
     MessageID id;
@@ -683,7 +545,7 @@ int wbSaveFrTimeTriggerMsg(const wb_int8_t *chnName, wb_uint16_t slotid, wb_uint
     return Usermanager->sendChnSetCommand(port,WizbusFLEXRAY,cmd,false);
 }
 
-int  wbDelFrFrameFromDevice(const char* chnName,
+int  SDev_DelFrFrameFromDevice(const char* chnName,
                            const char *frameName)
 {
 
@@ -695,17 +557,17 @@ int  wbDelFrFrameFromDevice(const char* chnName,
     int ret=fun2(chnName,frameName,id);
     if(!ret)
     {
-        ret=wbDelFrTimeTriggerMsg(chnName,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition);
+        ret=SDev_DelFrTimeTriggerMsg(chnName,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition);
     }
     return ret;
 }
 
-int  wbGetFrSignalRawValue(const char* chnName,
+int  SDev_GetFrSignalRawValue(const char* chnName,
                           const char *frameName,
                           const char *signalName,
-                          wb_uint64_t* rawValue)
+                          c_uint64_t* rawValue)
 {
-    typedef int(*FUNC2)(const char*,const char*,const char*,wb_uint64_t*);
+    typedef int(*FUNC2)(const char*,const char*,const char*,c_uint64_t*);
     FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("GetFrSignalRawValue");
     if(!fun2)
         return GET_DLL_FUNC_ERROR;
@@ -713,7 +575,7 @@ int  wbGetFrSignalRawValue(const char* chnName,
 
 }
 
-int wbGetFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
+int SDev_GetFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
 {
     typedef int(*FUNC2)(const char*,const char*,const char*,double*);
     FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("GetFrSignalPhyValue");
@@ -722,7 +584,7 @@ int wbGetFrSignalPhyValue(const char *chnName, const char *frameName, const char
     return fun2(chnName,frameName,signalName,phyValue);
 }
 
-int wbGetAllFrFrameNames(const char *chnName, char msgsName[][FRAMENAME_LEN], int *number)
+int SDev_GetAllFrFrameNames(const char *chnName, char msgsName[][FRAMENAME_LEN], int *number)
 {
     typedef int(*FUNC2)(const char*,char msgsName[][FRAMENAME_LEN],int*);
     FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("GetAllFrFrameNames");
@@ -731,7 +593,7 @@ int wbGetAllFrFrameNames(const char *chnName, char msgsName[][FRAMENAME_LEN], in
     return fun2(chnName,msgsName,number);
 }
 
-int wbGetAllFrSignalNames(const char *chnName, char signalNames[][FRAMENAME_LEN], int *number)
+int SDev_GetAllFrSignalNames(const char *chnName, char signalNames[][FRAMENAME_LEN], int *number)
 {
     typedef int(*FUNC2)(const char*,char msgsName[][FRAMENAME_LEN],int*);
     FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("GetAllFrSignalNames");
@@ -740,7 +602,7 @@ int wbGetAllFrSignalNames(const char *chnName, char signalNames[][FRAMENAME_LEN]
     return fun2(chnName,signalNames,number);
 }
 
-int wbGetFrSignalsInFrame(const char* chnName,
+int SDev_GetFrSignalsInFrame(const char* chnName,
                         const char* frameName,
                         char signalNames[][120],
                         int *length)
@@ -752,7 +614,7 @@ int wbGetFrSignalsInFrame(const char* chnName,
     return fun2(chnName,frameName,signalNames,length);
 }
 
-int wbGetFrFrameInfo(const char *chnName, const char *frameName, FibexFrameInfo *msgInfo)
+int SDev_GetFrFrameInfo(const char *chnName, const char *frameName, FibexFrameInfo *msgInfo)
 {
     typedef int(*FUNC2)(const char*,const char*,FibexFrameInfo*);
     FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("GetFrFrameInfo");
@@ -762,7 +624,7 @@ int wbGetFrFrameInfo(const char *chnName, const char *frameName, FibexFrameInfo 
 
 }
 
-int wbGetFrSignalInfo(const char *chnName, const char *signalName, FibexSignalInfo *signalInfo)
+int SDev_GetFrSignalInfo(const char *chnName, const char *signalName, FibexSignalInfo *signalInfo)
 {
     typedef int(*FUNC2)(const char*,const char*,FibexSignalInfo*);
     FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("GetFrSignalInfo");
@@ -771,7 +633,7 @@ int wbGetFrSignalInfo(const char *chnName, const char *signalName, FibexSignalIn
     return fun2(chnName,signalName,signalInfo);
 }
 
-int wbSendFrFrameOnce(const char *chnName, const char *frameName, wb_uint8_t option)
+int SDev_SendFrFrameOnce(const char *chnName, const char *frameName, c_uint8_t option)
 {
     typedef int(*FUNC2)(const char*,const char*,MessageID&);
     FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("getMsgIdByName");
@@ -788,34 +650,34 @@ int wbSendFrFrameOnce(const char *chnName, const char *frameName, wb_uint8_t opt
     if(ret)
         return ret;
 
-    typedef int(*FUNC3)(const char*,const char*,wbByteArray&);
+    typedef int(*FUNC3)(const char*,const char*,uByteArray&);
     FUNC3 fun3=(FUNC3)Usermanager->getDatabaseFuncAddr("getFrameRawData");
     if(!fun3)
         return GET_DLL_FUNC_ERROR;
-    wbByteArray data;
+    uByteArray data;
 
     ret=fun3(chnName,frameName,data);
     if(ret==SUCCESS)
     {
-        return wbSendFrMsg(chnName,0x04,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition,data.data(),data.size());
+        return SDev_SendFrMsg(chnName,0x04,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition,data.data(),data.size());
     }
     return ret;
 }
 
-int wbGetFibexHandle(const char *chnName, PFibex *handle)
+int SDev_GetFrDbHandle(const char *chnName, PDatabase *handle,int* type)
 {
-  typedef int(*FUNC)(const char*, PFibex *);
+  typedef int(*FUNC)(const char*, PDatabase *);
   FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetFibexByChn");
   if(!func)
       return GET_DLL_FUNC_ERROR;
   return func(chnName,handle);
 }
 
-int wbSetFibexHandle(const char *chnName, PFibex handle)
+int SDev_SetFrDbHandle(const char *chnName, PDatabase handle,int type)
 {
     if(!CommInstance->isPortNameValid(chnName))
         return NO_PORT_FOUND;
-    typedef int(*FUNC)(const char*, PFibex);
+    typedef int(*FUNC)(const char*, PDatabase);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("SetFibexByChn");
     if(!func)
         return GET_DLL_FUNC_ERROR;
@@ -823,9 +685,9 @@ int wbSetFibexHandle(const char *chnName, PFibex handle)
     if(ret)
         return ret;
 
-    typedef int(*FUNC2)(const char*,std::function<void (int,wizbus::MessageID &,std::string &)>& func);
+    typedef int(*FUNC2)(const char*,std::function<void (int,MessageID &,std::string &)>& func);
     FUNC2 fun2=(FUNC2)Usermanager->getDatabaseFuncAddr("getChnCalcIdFunc");
-    std::function<void (int,wizbus::MessageID &id,std::string &framename)> funccallback=nullptr;
+    std::function<void (int,MessageID &id,std::string &framename)> funccallback=nullptr;
     if(!fun2)
         return GET_DLL_FUNC_ERROR;
     ret=fun2(chnName,funccallback);
@@ -834,7 +696,7 @@ int wbSetFibexHandle(const char *chnName, PFibex handle)
     return ret;
 }
 
-int wbGetAllFrFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][FRAMENAME_LEN], int *number, bool getOutputFrame)
+int SDev_GetAllFrFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][FRAMENAME_LEN], int *number, bool getOutputFrame)
 {
     typedef int(*FUNC2)(const char*,const char*,char msgsName[][FRAMENAME_LEN],int*,bool);
     FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("GetAllFrFrameNamesInEcu");
@@ -843,9 +705,9 @@ int wbGetAllFrFrameNamesInEcu(const char *chnName, const char *ecuName, char msg
     return fun2(chnName,ecuName,msgsName,number,getOutputFrame);
 }
 
-int wbGetFrSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, wb_uint16_t rawDataLen, double *phyValue)
+int SDev_GetFrSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t rawDataLen, double *phyValue)
 {
-    typedef int(*FUNC)(const char *chnName, const char *frameName, const char *signalName, const char *rawData, wb_uint16_t dataLen, double *phyValue);
+    typedef int(*FUNC)(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, double *phyValue);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("CalcFrSignalPhyValueFromRaw");
     if(!func)
         return GET_DLL_FUNC_ERROR;
@@ -853,9 +715,9 @@ int wbGetFrSignalPhyValueFromRaw(const char *chnName, const char *frameName, con
     return ret;
 }
 
-int wbSetFrSignalPhyValueToFrameRaw(const char *chnName, wb_uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
+int SDev_SetFrSignalPhyValueToFrameRaw(const char *chnName, c_uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
 {
-    typedef int(*FUNC)(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue);
+    typedef int(*FUNC)(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("SetFrSignalPhyValueToFrameRaw");
     if(!func)
         return GET_DLL_FUNC_ERROR;
@@ -863,9 +725,9 @@ int wbSetFrSignalPhyValueToFrameRaw(const char *chnName, wb_uint8_t *rawData, wb
     return ret;
 }
 
-int wbSetFrSignalRawValueToFrameRaw(const char *chnName, wb_uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, wb_uint64_t rawValue)
+int SDev_SetFrSignalRawValueToFrameRaw(const char *chnName, c_uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t rawValue)
 {
-    typedef int(*FUNC)(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, wb_uint64_t phyValue);
+    typedef int(*FUNC)(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t phyValue);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("SetFrSignalRawValueToFrameRaw");
     if(!func)
         return GET_DLL_FUNC_ERROR;
@@ -873,20 +735,20 @@ int wbSetFrSignalRawValueToFrameRaw(const char *chnName, wb_uint8_t *rawData, wb
     return ret;
 }
 
-int wbSetInsideAssistNodeEnable(const wb_int8_t *chnName, wb_int8_t enable)
+int SDev_SetInsideAssistNodeEnable(const c_int8_t *chnName, c_int8_t enable)
 {
     std::string port(chnName);
-    wbByteArray arr{0xee,0xe4,0x12};
+    uByteArray arr{0xee,0xe4,0x12};
     arr.emplace_back(enable?0x01:0x00);
 
     return sendFrSetCommandCheckOk(port,arr,false);
 }
 
-int wbGetInsideAssistNodeEnable(const wb_int8_t *chnName, wb_int8_t *enable)
+int SDev_GetInsideAssistNodeEnable(const c_int8_t *chnName, c_int8_t *enable)
 {
     std::string port(chnName);
-    wbByteArray arr{0xee,0xe4,0x12};
-    wbByteArray response;
+    uByteArray arr{0xee,0xe4,0x12};
+    uByteArray response;
     int ret=Usermanager->sendChnSetCommandWaitAnswer(port,WizbusFLEXRAY,arr,false,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
