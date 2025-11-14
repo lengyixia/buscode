@@ -8,35 +8,35 @@
 #include <memory>
 #include <mutex>
 
-
 /*
  * 本Demo演示使用SDK的API开发LIN诊断的流程。用户可基于此DEMO流程，添加自己的业务逻辑。
 具体实现功能：
-1.初始化设备：打开LIN通道，设定通信参数。
-2.请求进入扩展会话.请求密钥，计算key并发送，解锁扩展会话。
-3.启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）.
-4.读取一百次DTC数据.(19服务)
-5.结束诊断，退出程序
+1.初始化库并启动驱动程序
+2.初始化设备：打开LIN通道，设定通信参数
+3.设定诊断传输层相关的参数
+4.请求进入扩展会话.请求密钥，计算key并发送，解锁扩展会话
+5.启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）
+6.读取一百次DTC数据.(19服务)
+7.结束诊断，退出程序
 
 Demo运行条件：
 1.连接上鼎煜汽车Wizbus盒子并打开iEngine
 2.其中一个通道的名称为LIN1
 3.LIN1通道连接着被诊断ECU(如无实际ECU可使用鼎煜汽车模拟ECU代替)
 4.编译条件：C++11及以上版本
-
 */
 
 using  namespace std;
 std::atomic<bool> diagFinished{false};//诊断结束标志位
 std::atomic<bool> g_enableTesterPresent{false};//是否使能发送Tester present 命令
+//保存最新的通信时间或者最新一次的保持会话命令发送时间
 std::chrono::steady_clock::time_point g_lastTesterPresentTimePoint{std::chrono::steady_clock::now()};
 std::mutex g_timePointMutex;
 
 /**
  * @brief sendDoLinData 发送诊断数据
  * @param channelName LIN 通道名
- * @param data 诊断数据指针
- * @param dataLen 诊断数据长度，即字节数
+ * @param requestData 诊断请求数据
  * @return 接收到的诊断回复数据
  */
 vector<wb_uint8_t> sendDoLinData(const string channelName,vector<wb_uint8_t> &requestData)
@@ -46,7 +46,7 @@ vector<wb_uint8_t> sendDoLinData(const string channelName,vector<wb_uint8_t> &re
         g_lastTesterPresentTimePoint=std::chrono::steady_clock::now();
     }
 
-    wb_uint8_t enableNad7f{true};//使用CAN FD时是否使用可变波特率
+    wb_uint8_t enableNad7f{true};//发送请求时使用NAD 7f功能
     wb_uint32_t  maxSendReqTime{1000};//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
     wb_uint8_t   needResp{true};//需要ECU回复切换成功的消息
     wb_uint16_t recvRespDelay{200};//ms，发送完3C数据到发送3D等待的时间
@@ -72,16 +72,16 @@ vector<wb_uint8_t> sendDoLinData(const string channelName,vector<wb_uint8_t> &re
 /**
  * @brief openAndConfigureLinChannel 打开LIN通道并配置参数
  * @param channelName LIN通道名称
- * @return 成功返回0，失败返回1
+ * @return 成功返回0，失败返回其他
  */
 int openAndConfigureLinChannel(const string &channelName)
 {
-    wb_uint16_t bufferSize = 1000;//通道可缓存1000帧消息
-    auto ret{wbOpenLinChn(channelName.c_str(),bufferSize)};//打开”LIN1“通道
+    wb_uint16_t bufferSize{1000};//通道可缓存1000帧消息
+    auto &&ret{wbOpenLinChn(channelName.c_str(),bufferSize)};//打开”LIN1“通道
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbOpenLinChn:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
 
     //设置LIN总线波特率：范围1K-20Kbps,出厂默认19.2Kbps
@@ -89,7 +89,7 @@ int openAndConfigureLinChannel(const string &channelName)
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbSetLinBaudrate:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
     //设置LIN总线协议版本，支持1.3和2.x版本，出厂默认版本是2.0
     LinVersion versionn{LinVersion::VERSION2_0};
@@ -97,12 +97,16 @@ int openAndConfigureLinChannel(const string &channelName)
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbSetLinVersion:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
 
     return FunctionReturnCode::SUCCESS;
 }
 
+/**
+ * @brief exitDemo 关闭通道，退出wizbus_lib库
+ * @param channelName LIN通道
+ */
 void exitDemo(const string &channelName)
 {
     wb_uint8_t enableDoLin{false};
@@ -118,18 +122,18 @@ void exitDemo(const string &channelName)
 
 /**
  * @brief initLibAndStartIengine 初始化wizbus_lib库函数并启动Wizbus的驱动程序iEngine_Pro
- * @return 0=成功，1=失败
+ * @return 0=成功，其他=失败
  */
 int initLibAndStartIengine()
 {
     //根据dll所在路径获取iEngine_pro路径，实际使用需根据wizbus_lib.dll和iEngine_Pro相对路径改为iengine_pro实际的目录
     char iEnginePathBuffer[1000]{0};
     wb_uint16_t iEnginePathBufferLen{1000};
-    auto ret{getDllPath(iEnginePathBuffer,iEnginePathBufferLen)};
+    auto &&ret{getDllPath(iEnginePathBuffer,iEnginePathBufferLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
     std::string iEnginePath{iEnginePathBuffer};
     iEnginePath.append("\\..\\IEngine_Pro\\iEngine_Pro.exe");//iEngine_Pro相对路径
@@ -139,7 +143,7 @@ int initLibAndStartIengine()
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbLibInitAndStartIengine:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
 
     return FunctionReturnCode::SUCCESS;
@@ -148,16 +152,16 @@ int initLibAndStartIengine()
 /**
  * @brief setDoLinParameters 设置LIN诊断相关参数
  * @param channelName LIN通道名称
- * @return 0=成功，1=失败
+ * @return 0=成功，其他=失败
  */
 int setDoLinParameters(const string &channelName)
 {
     wb_uint8_t enableDoLin{true};
-    auto ret{wbEnableDoLin(channelName.c_str(),enableDoLin)};//使能LIN1通道DoLin功能
+    auto &&ret{wbEnableDoLin(channelName.c_str(),enableDoLin)};//使能LIN1通道DoLin功能
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbEnableDoLin:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
 
     wb_uint8_t enablePadding{true};//使能诊断帧填充
@@ -166,7 +170,7 @@ int setDoLinParameters(const string &channelName)
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbSetDoLinPadding:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
 
     //设定LIN诊断模式，默认运行在Master模式，除非有Slave模式需求，否则不需要设置
@@ -184,17 +188,23 @@ int setDoLinParameters(const string &channelName)
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbSetDoLinMasterNad:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
 
     return FunctionReturnCode::SUCCESS;
 }
 
+/**
+ * @brief unlock 解锁功能
+ * @param channelName LIN通道名
+ * @param dllPath 计算Key的dll路径
+ * @return true=解锁成功，false=解锁失败
+ */
 bool unlock(const string &channelName,const string &dllPath)
 {
     wb_uint8_t data[]{0x27,0x01};//诊断数据,切换到扩展会话
     const wb_uint16_t &dataLen{sizeof(data)};
-    wb_uint8_t enableNad7f{true};//使用CAN FD时是否使用可变波特率
+    wb_uint8_t enableNad7f{true};//启用NAD 7F功能，即在wbSendDoLinDataWaitResp里自动处理等待命令
     wb_uint32_t  maxSendReqTime{1000};//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
     wb_uint8_t   needResp{true};//需要ECU回复切换成功的消息
     wb_uint16_t recvRespDelay{200};//ms，发送万3C数据到发送3D等待的时间
@@ -287,7 +297,7 @@ bool unlock(const string &channelName,const string &dllPath)
 /**
  * @brief enterExtendedDiagnosticSession 进入扩展会话，解锁
  * @param channelName 通道名称
- * @return 是否进入扩展会话成功
+ * @return true=进入成功，false=进入失败
  */
 bool enterExtendedDiagnosticSession(const string &channelName)//回复数据返回出去
 {
@@ -304,7 +314,7 @@ bool enterExtendedDiagnosticSession(const string &channelName)//回复数据返�
     wb_uint8_t  respData[4095]{0};//响应数据缓冲区，UDS一包最长为4095字节，所以此处一次性申请足够的空间存储
     wb_uint16_t respDataLen{4095};//响应数据长度，必须和respData数组长度一致
     //请求进入扩展会话
-    auto ret{wbSendDoLinDataWaitResp(channelName.c_str(),data,dataLen,enableNad7f,maxSendReqTime,needResp,recvRespDelay,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78Times,&respNad,respData,&respDataLen)};
+    auto &&ret{wbSendDoLinDataWaitResp(channelName.c_str(),data,dataLen,enableNad7f,maxSendReqTime,needResp,recvRespDelay,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78Times,&respNad,respData,&respDataLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         //处理诊断错误
@@ -341,7 +351,7 @@ bool enterExtendedDiagnosticSession(const string &channelName)//回复数据返�
 
 /**
  * @brief getLastTime 加锁获取上一次发送诊断消息时间
- * @return
+ * @return Unix时间戳
  */
 std::chrono::steady_clock::time_point getLastTime()
 {
@@ -360,7 +370,7 @@ void setLastTime()
 
 /**
  * @brief testerPresent 保持扩展会话，间隔一秒钟发送一次保持数据
- * @param channel CAN 通道名
+ * @param channelName LIN 通道名
  */
 void testerPresent(const string channelName)
 {
@@ -381,7 +391,7 @@ void testerPresent(const string channelName)
         if((std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-getLastTime()).count()>3800))
         {
             //请求进入扩展会话
-            auto ret{wbSendDoLinDataWaitResp(channelName.c_str(),requestData,dataLen,enableNad7f,maxSendReqTime,needResp,recvRespDelay,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78Times,&respNad,respData,&respDataLen)};
+            auto &&ret{wbSendDoLinDataWaitResp(channelName.c_str(),requestData,dataLen,enableNad7f,maxSendReqTime,needResp,recvRespDelay,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78Times,&respNad,respData,&respDataLen)};
             if(ret!=FunctionReturnCode::SUCCESS)
             {
                 cout<<"Send tester present failed.error code="<<ret<<endl;
@@ -400,8 +410,8 @@ void testerPresent(const string channelName)
 
 /**
  * @brief startTesterPresent 启动会话保持子线程
- * @param channelName 会话保持命令发送CAN通道
- * @return
+ * @param channelName 会话保持命令发送LIN通道
+ * @return 指向子线程对象的智能指针
  */
 shared_ptr<thread> startTesterPresent(const string &channelName)
 {
@@ -448,13 +458,12 @@ void startReadDtc(const string &channelName)
         //std::this_thread::sleep_for(std::chrono::milliseconds(5000));
         --cycleCount;
     }
-    //如果还要继续诊断则继续调用 wbSendDoCanDataWaitResp
+    //如果还要继续诊断则继续调用 wbSendDoLinDataWaitResp
 }
-
 
 /**
  * @brief runDiagnosticWork 开始诊断部分
- * @param channelName 进行诊断的CAN 通道
+ * @param channelName 进行诊断的LIN 通道
  */
 void runDiagnosticWork(const string &channelName)
 {
@@ -465,12 +474,14 @@ void runDiagnosticWork(const string &channelName)
         cout<<"wbEnableRecvByLinChn:"<<ret<<endl;
         return;
     }
-
+    //4.请求进入扩展会话.请求密钥，计算key并发送，解锁扩展会话
     if(enterExtendedDiagnosticSession(channelName))//进入扩展会话
     {
         cout<<"Enter extended diagnostics session success."<<endl;
+        //5.启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）
         auto &&testerPresentThread{startTesterPresent(channelName)};
 
+        //6.读取一百次DTC数据.(19服务)
         startReadDtc(channelName);//读取DTC
 
         diagFinished=true;//设置标志位，结束会话保持子线程
@@ -482,6 +493,7 @@ void runDiagnosticWork(const string &channelName)
     }
 }
 
+//本Demo演示使用SDK的API开发LIN诊断的流程。用户可基于此DEMO流程，添加自己的业务逻辑。
 int main()
 {
     int ret{-1};//接口返回值，0为成功，其他请详细查阅wizbus_error.h
@@ -493,7 +505,7 @@ int main()
         return 1;
     }
 
-    //2.使用通道名称为“LIN1”的通道进行诊断,打开将用于诊断的通道并设置通信参数
+    //2.初始化设备：打开LIN通道，设定通信参数。
     string lin1{"LIN1"};
     ret=openAndConfigureLinChannel(lin1);
     if(ret)
@@ -512,10 +524,10 @@ int main()
         return 3;
     }
 
-    //4.开始诊断
+    //开始诊断
     runDiagnosticWork(lin1);
 
-    //5.诊断任务结束，清理资源，退出
+    //7.结束诊断，退出程序
     exitDemo(lin1);
     return 0;
 }
