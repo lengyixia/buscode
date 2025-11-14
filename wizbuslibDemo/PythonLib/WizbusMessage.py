@@ -287,7 +287,7 @@ class TxDataMessage(Structure):
 
 
 
-class CanBaudrate(Enum):
+class CanBaudrate(c_uint8):
     # 仲裁段和数据段可设置的波特率
     BAUDRATE_50000  = 50000  #50k
     BAUDRATE_100000 = 100000 #100k
@@ -302,11 +302,11 @@ class CanBaudrate(Enum):
     
     # 以下为CANFD数据段可设置的波特率
     BAUDRATE_1250000 =1250000  # 1.25M
-    BAUDRATE_1600000 =1600000, # 1.6M
-    BAUDRATE_2000000 =2000000, # 2.0M
-    BAUDRATE_2500000 =2500000, # 2.5M
-    BAUDRATE_4000000 =4000000, # 4.0M
-    BAUDRATE_5000000 =5000000, # 5.0M
+    BAUDRATE_1600000 =1600000 # 1.6M
+    BAUDRATE_2000000 =2000000 # 2.0M
+    BAUDRATE_2500000 =2500000 # 2.5M
+    BAUDRATE_4000000 =4000000 # 4.0M
+    BAUDRATE_5000000 =5000000 # 5.0M
 
 
 
