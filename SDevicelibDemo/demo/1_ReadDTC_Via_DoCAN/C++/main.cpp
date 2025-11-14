@@ -14,11 +14,14 @@
  * Demo实现的功能：展示使用Wizbus SDK的API开发CAN诊断的流程。
  * 用户可基于此DEMO流程，开发自己的业务逻辑。
 具体实现：
-1.初始化设备：打开CAN通道，设定通信参数。
-2.请求进入扩展会话.请求密钥，计算key并发送，解锁扩展会话。
-3.启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）.
-4.读取一百次DTC数据.(19服务)
-5.结束诊断，退出程序
+1.初始化库并启动驱动程序
+2.初始化设备：打开CAN通道，设定通信参数
+3.检查总线通信状态（如果用户通过其他途径确认总线正常，此步可忽略）
+4.设定诊断传输层ISO15765-2相关的参数
+5.请求进入扩展会话.请求密钥，计算key并发送，解锁扩展会话
+6.启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）
+7.读取一百次DTC数据(19服务)
+8.结束诊断，退出程序
 
 Demo运行条件：
 1.连接上鼎煜汽车Wizbus设备
@@ -108,7 +111,7 @@ void testerPresent(const string channelName,const bool enableDoCanFdBrs)//改成
     {
         if((std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-getLastTime()).count()>3800))
         {
-            auto ret{wbSendDoCanDataWaitResp(channelName.c_str(),requestData.data(),requestData.size(),enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen)};
+            auto &&ret{wbSendDoCanDataWaitResp(channelName.c_str(),requestData.data(),requestData.size(),enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen)};
             if(ret!=0)
             {
                 cout<<"Send tester present failed.error code="<<ret<<endl;
@@ -134,11 +137,11 @@ int openAndConfigureCanChannel(const string &channelName)
 {
     wb_uint16_t bufferSize{2000};//CAN1通道可缓存2000帧消息
     //打开CAN通道
-    auto ret{wbOpenCanChn(channelName.c_str(),bufferSize)};
+    auto &&ret{wbOpenCanChn(channelName.c_str(),bufferSize)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbOpenCanChn:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
 
     //设定是否启用CAN FD和BRS.设备出厂时默认启动CANFD和BRS
@@ -148,21 +151,21 @@ int openAndConfigureCanChannel(const string &channelName)
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbEnableRecvByCanChn:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
     //设置CAN总线仲裁段波特率,设备出厂时默认值500Kbps，如果波特率与ECU不匹配将导致通信失败可选
     ret=wbSetCanBaudrate(channelName.c_str(),BAUDRATE_500000);
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbSetCanBaudrate:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
     //设置CAN FD数据段波特率，默认2Mbps
     ret=wbSetCanDataBaudrate(channelName.c_str(),BAUDRATE_2000000);
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbSetCanDataBaudrate:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
 
     //设置采样点的过程为可选，如被诊断ECU和WIZBUS总线已经可正常通信，可跳过这一步，
@@ -187,7 +190,7 @@ int openAndConfigureCanChannel(const string &channelName)
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbSetCanSamplePoint:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
     //设置数据段采样点为80%
     isDataField=true;
@@ -202,7 +205,7 @@ int openAndConfigureCanChannel(const string &channelName)
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbSetCanSamplePoint:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
 
     return FunctionReturnCode::SUCCESS;
@@ -304,7 +307,7 @@ bool unlock(const string &channelName,const string &dllPath,const bool &enableCa
     wb_uint8_t requestSeedData[]{0x27,0x01};//请求种子
     wb_uint16_t requestSeedDataLen{sizeof(requestSeedData)};
     //发送请求种子请求
-    auto ret{wbSendDoCanDataWaitResp(channelName.c_str(),requestSeedData,requestSeedDataLen,enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen)};
+    auto &&ret{wbSendDoCanDataWaitResp(channelName.c_str(),requestSeedData,requestSeedDataLen,enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"Request seed failed.error code="<<ret<<endl;
@@ -401,7 +404,7 @@ bool enterExtendedDiagnosticSession(const string &channelName,const bool &enable
     wb_uint8_t  respData[64]{0};//响应数据缓冲区
     wb_uint16_t respDataLen{64};//响应数据长度
     //请求进入扩展会话
-    auto ret{wbSendDoCanDataWaitResp(channelName.c_str(),data,dataLen,enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen)};
+    auto &&ret{wbSendDoCanDataWaitResp(channelName.c_str(),data,dataLen,enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         //处理诊断错误
@@ -417,7 +420,7 @@ bool enterExtendedDiagnosticSession(const string &channelName,const bool &enable
         }
         else if(respDataLen>2&&((respData[0]==0x7f)&&(respData[1]==0x10)&&(respData[2]==0x33)))//否定响应，明确返回需要解锁才能进入扩展会话
         {
-             //----------在demo程序中计算密钥的GenerateKey.dll放在SDL路径的上一层，
+            //----------在demo程序中计算密钥的GenerateKey.dll放在SDL路径的上一层，
             //在demo中使用的相对路径去查找dll，用户在使用时,需替换成自己的密钥dll，
             //也可以直接指定绝对路径
             char dllPathBuffer[1000]{0};
@@ -431,6 +434,7 @@ bool enterExtendedDiagnosticSession(const string &channelName,const bool &enable
             std::string seedAndKeyDllPath{dllPathBuffer};
             //根据wizbus_lib.dll和GenerateKey.dll相对路径获取GenerateKey.dll的绝对路径
             seedAndKeyDllPath.append("\\..\\GenerateKey.dll");
+            cout<<"seedAndKeyDllPath:"<<seedAndKeyDllPath<<endl;
             //---------------------------
             return unlock(channelName,seedAndKeyDllPath,enableCanFdBrs);
         }
@@ -444,7 +448,7 @@ bool enterExtendedDiagnosticSession(const string &channelName,const bool &enable
 /**
  * @brief setDoCanParameters 设置诊断数据
  * @param channelName 通道名称
- * @return WB_SUCCESS=都设置成功，WB_FAIL=设置失败
+ * @return 0=都设置成功，其他=设置失败
  */
 int setDoCanParameters(const string &channelName)
 {
@@ -453,11 +457,11 @@ int setDoCanParameters(const string &channelName)
     wb_uint8_t enableDoCanFd{true};
     //DLC:设定在发送诊断帧时每帧帧的DLC，CAN通常为8，CAN FD时设定需符合CAN FD帧长度规则
     wb_uint8_t dataLengthCode{64};
-    auto ret{DyEnableDoCANByChn(channelName.c_str(),enableDoCan,enableDoCanFd,dataLengthCode)};
+    auto &&ret{DyEnableDoCANByChn(channelName.c_str(),enableDoCan,enableDoCanFd,dataLengthCode)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"DyEnableDoCANByChn:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
 
     //设置诊断通信的CAN ID
@@ -467,7 +471,7 @@ int setDoCanParameters(const string &channelName)
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbSetDoCanIds:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
 
     //设置诊断通信中的padding
@@ -479,7 +483,7 @@ int setDoCanParameters(const string &channelName)
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"DySetDoCANPadding:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
 
     //如需设置扩展ID
@@ -513,7 +517,7 @@ void exitDemo(const string &channelName)
     //结束诊断流程
     wb_uint8_t dataLengthCode{64};//一帧消息的字节数
     bool openDoCanfd{false};//关闭CAN FD诊断功能
-    auto ret{wbEnableDoCanCanfd(channelName.c_str(),openDoCanfd,dataLengthCode)};
+    auto &&ret{wbEnableDoCanCanfd(channelName.c_str(),openDoCanfd,dataLengthCode)};
     cout<<"wbEnableDoCanCanfd:"<<std::dec<<(wb_int32_t)ret<<endl;
 
     wb_uint8_t enableDoCan{false};
@@ -550,7 +554,7 @@ void startReadDtc(const string &channelName,const bool &enableDoCanFdBrs)
     vector<wb_uint8_t> readDtcCmd{0x19,0x03,0x08};//诊断数据,读取DTC
     while (cycleCount>0)
     {
-        auto ret{sendDocanData(channelName,readDtcCmd,enableDoCanFdBrs)};
+        auto &&ret{sendDocanData(channelName,readDtcCmd,enableDoCanFdBrs)};
         if(ret.empty())
         {
             cout<<"Read DTC Failed."<<endl;
@@ -589,7 +593,7 @@ void startReadDtc(const string &channelName,const bool &enableDoCanFdBrs)
 void runDiagnosticWork(const string &channelName)
 {
     wb_int8_t enableReceive{true};
-    auto ret{wbEnableRecvByCanChn(channelName.c_str(),enableReceive)};//使能通道接收数据
+    auto &&ret{wbEnableRecvByCanChn(channelName.c_str(),enableReceive)};//使能通道接收数据
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbEnableRecvByCanChn:"<<ret<<endl;
@@ -597,11 +601,14 @@ void runDiagnosticWork(const string &channelName)
     }
 
     bool enableDoCanFdBrs{true};//针对CAN FD诊断时是否启用可变波特率
+    //5.请求进入扩展会话.请求密钥，计算key并发送，解锁扩展会话
     if(enterExtendedDiagnosticSession(channelName,enableDoCanFdBrs))//进入扩展会话
     {
         cout<<"Enter extended diagnostics session success."<<endl;
+        //6.启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）
         auto testerPresentThread=startTesterPresent(channelName,enableDoCanFdBrs);
 
+        //7.读取一百次DTC数据(19服务)
         startReadDtc(channelName,enableDoCanFdBrs);
 
         g_DiagFinished=true;//设置标志位，结束会话保持子线程
@@ -616,7 +623,7 @@ void runDiagnosticWork(const string &channelName)
 
 /**
  * @brief initLibAndStartIengine 初始化wizbus_lib库函数并启动iEngine_Pro
- * @return 0=成功，1=失败
+ * @return 0=成功，其他=失败
  */
 int initLibAndStartIengine()
 {
@@ -624,11 +631,11 @@ int initLibAndStartIengine()
     //也可以直接使用BusInsight_Pro目录下的iEngine_pro程序
     char iEnginePathBuffer[1000]{0};
     wb_uint16_t iEnginePathBufferLen{1000};
-    auto ret{getDllPath(iEnginePathBuffer,iEnginePathBufferLen)};
+    auto &&ret{getDllPath(iEnginePathBuffer,iEnginePathBufferLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
     std::string iEnginePath{iEnginePathBuffer};
     iEnginePath.append("\\..\\IEngine_Pro\\iEngine_Pro.exe");//iEngine_Pro相对路径
@@ -638,13 +645,13 @@ int initLibAndStartIengine()
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbLibInitAndStartIengine:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
 
     return FunctionReturnCode::SUCCESS;
 }
 
-
+//Demo实现的功能：展示使用Wizbus SDK的API开发CAN诊断的流程,用户可基于此DEMO流程，开发自己的业务逻辑。
 int main()
 {
     int ret{-1};//接口返回值，0为成功，其他请详细查阅wizbus_error.h
@@ -656,7 +663,7 @@ int main()
         return 1;
     }
 
-    //2.使用通道名称为“CAN1”的通道进行诊断,打开将用于诊断的通道并设置通信参数
+    //2.初始化设备：打开CAN通道，设定通信参数
     string can1{"CAN1"};
     ret=openAndConfigureCanChannel(can1);
     if(ret)
@@ -685,10 +692,10 @@ int main()
         return 4;
     }
 
-    //5.开始诊断
+    //开始诊断
     runDiagnosticWork(can1);
 
-    //6.诊断任务结束，清理资源，退出
+    //8.结束诊断，退出程序
     exitDemo(can1);
     return 0;
 }
