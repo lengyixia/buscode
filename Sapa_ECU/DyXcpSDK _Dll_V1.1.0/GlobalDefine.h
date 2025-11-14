@@ -3,7 +3,10 @@
 #include <stdint.h>
 #include <functional>
 #include <vector>
+<<<<<<< HEAD
 #include "wizbus_message.h"
+=======
+>>>>>>> a1c237aeae9ef2cf0e2cc7e55e19c260578099a8
 
 typedef  void* XCPHandle;
 struct XcpFrameLen{
@@ -493,8 +496,14 @@ enum DaqMeasureState{
     DaqMeasuredRecvOverTime =2
 };
 
+<<<<<<< HEAD
 typedef void (* RawDataCallback)(const wizbus::RxDataMessage*);
 typedef std::function<void(const wizbus::RxDataMessage*)> RawDataCallbackObj;
+=======
+//把rxDataMessage 强转为wizbus::RxDataMessage 进行处理（见wizbuslib库）
+typedef void (* RawDataCallback)(const void* rxDataMessage);
+typedef std::function<void(const void* rxDataMessage)> RawDataCallbackObj;
+>>>>>>> a1c237aeae9ef2cf0e2cc7e55e19c260578099a8
 //时间为UTS时间，单位ms
 typedef std::function<void(const char*,const Variant* v,uint64_t time)> DaqCalcValueCallBack;
 

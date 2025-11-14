@@ -1,6 +1,4 @@
 {
-  "workbench.colorTheme": "Visual Studio 2019 Dark",
-  "workbench.preferredDarkColorTheme": "Solarized Dark",
   "C_Cpp_Runner.cCompilerPath": "gcc",
   "C_Cpp_Runner.cppCompilerPath": "g++",
   "C_Cpp_Runner.debuggerPath": "gdb",

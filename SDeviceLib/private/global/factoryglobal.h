@@ -1,0 +1,134 @@
+﻿#ifndef FACTORYGLOBAL_H
+#define FACTORYGLOBAL_H
+
+#include <condition_variable>
+#include "functional"
+#include "GlobalDefine.h"
+#include "listensendport.h"
+#include <sstream>
+#include <cstdlib>
+#include <iomanip>
+#include <iostream>
+bool anlysRespFunction(const SPData& data,wbByteArray& answer,const wbByteArray& head,bool* ret,std::condition_variable* cv);
+bool anlysDeviceRespFunction(const std::string& recvName,const SPData& data,wbByteArray& answer,const std::string& willname,const wbByteArray& head,bool* ret,std::condition_variable* cv);
+bool anlysDiagnoseFunction(const SPData& data,wbByteArray& answer,std::condition_variable* cv,bool *ret);
+class FactoryGlobal
+{
+public:
+    FactoryGlobal();
+
+    static inline auto makeResponseFunction(wbByteArray &answer,
+                                   const wbByteArray& head,
+                                   bool* ret,
+                                   std::condition_variable *cv
+                                   )
+        {
+        return std::bind(anlysRespFunction,std::placeholders::_1,std::ref(answer),head,ret,cv);
+    }
+
+        static inline auto makeResponseFunction(wbByteArray &answer,
+                                            std::condition_variable *cv,
+                                            bool* ret)
+    {
+        return std::bind(anlysDiagnoseFunction,std::placeholders::_1,std::ref(answer),cv,ret);
+        }
+
+    static inline auto makeResponseFunction(const std::string& name,
+                                                wbByteArray &answer,
+                                                const wbByteArray& head,
+                                                bool* ret,
+                                                std::condition_variable *cv)
+        {
+        return std::bind(anlysDeviceRespFunction,std::placeholders::_1,
+                         std::placeholders::_2,
+                         std::ref(answer),name,
+                         head,ret,cv
+                            );
+    }
+};
+
+template <typename T>
+T changeEndian(T& t){
+    T t1(t);
+    std::reverse((char*)&t1,(char*)&t1+sizeof(T));
+    return t1;
+}
+
+template <typename T>
+void changeEndianSelf(T& t){
+    std::reverse((char*)&t,(char*)&t+sizeof(T));
+}
+
+template <typename T>
+void changeEndian(T& t,wbByteArray& dest)
+{
+    std::vector<uint8_t> vec(sizeof(T),0);
+    memcpy(vec.data(),&t,vec.size());
+    std::reverse(vec.begin(),vec.end());
+    dest.swap(vec);
+}
+
+template <typename T>
+bool beginWith(const T& t1,const T& t2)
+{
+    if(t1.empty())
+        return false;
+    if(t1.size()<t2.size())
+        return false;
+    T t3(t1.begin(),t1.begin()+t2.size());
+    return t3==t2;
+}
+
+template <typename T>
+bool endWith(const T& t1,const T& t2)
+{
+    if(t1.size()<t2.size())
+        return false;
+    T t3(t1.end()-t2.size(),t1.end());
+    return t3==t2;
+}
+
+template <typename T>
+bool contains(const T& t1,const T& t2)
+{
+    return std::find(t1.begin(),t1.end(),t2)!=t1.end();
+//    if(t1.empty())
+//        return false;
+//    return std::search(t1.begin(),t1.end(),t2.begin(),t2.end())!=t1.end();
+}
+
+template <typename T1,typename T2>
+bool contains(const T1& t1,const T2& t2)
+{
+    return std::find(t1.begin(),t1.end(),t2)!=t1.end();
+}
+
+WizbusProtocol getBusProtocol(PROTOCOL_T t);
+
+PROTOCOL_T getBusFromProtocol(WizbusProtocol p);
+
+void Stringsplit(const std::string& str, const std::string& split, std::vector<std::string>& res);
+
+void coutVectorData(const std::vector<uint8_t>& data,const std::string& head );
+
+ListenSendPort* CreatPort(const std::string &portname, PortOption option, wb_uint16_t maxbuffer);
+
+//获取动态库模块的路径
+#ifdef _WIN32  // Windows平台
+#include <Windows.h>
+std::wstring GetDynamicLibraryPathW();
+std::string  GetDynamicLibraryPath();
+#elif __linux__  // Linux平台
+
+#include <dlfcn.h>
+#include <unistd.h>
+
+std::string GetDynamicLibraryPath();
+
+#else
+
+#error Unsupported platform
+
+#endif
+
+#endif // FACTORYGLOBAL_H
