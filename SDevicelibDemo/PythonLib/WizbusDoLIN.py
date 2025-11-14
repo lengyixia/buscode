@@ -29,7 +29,7 @@ class WizbusDoLIN:
     # 设置Dolin的工作参数
     # 参数:mode:见DoLINWorkMode(Master:0, Slave:1)  nad:诊断设备与Ecu要有相同的Nad
     # 返回值:RespResult.py见
-    def setDolinMode(self, mode: DoLINWorkMode, nad: int):
+    def setDolinParameters(self, mode: DoLINWorkMode, nad: int):
         name = self.__LINChannel.channelName
         nm = bytes(name, 'utf-8')
         ret = self.__LINChannel.dll.wbSetDoLinMode(c_char_p(nm), c_uint8(mode.value))
@@ -112,3 +112,18 @@ class WizbusDoLIN:
         nm = bytes(self.__LINChannel.channelName, 'utf-8')
         resp = self.__LINChannel.dll.wbClearRecvDoLinDataCallBack(c_char_p(nm))
         return RESULT(resp)
+    
+    def send_dolindata_waitresp(self, data: bytes, use_nad7f: c_uint8, max_send_reqtime: c_uint32, need_resp: c_uint8, 
+                                recv_respdelay: c_uint16, max_recpresp_time: c_uint32, maxtime_if_nrc78: c_uint8, recvnrc78_times: c_uint8, 
+                                resp_nad: c_uint8, resp_data: bytearray):
+        resp_data.clear()
+        port_bytes = bytes(self.__LINChannel.channelName, 'utf-8')
+        resp_bytes = b'\x00' * 4096
+        resp_len = c_uint16(4096)
+        ret = self.__LINChannel.dll.wbSendDoLinDataWaitResp(port_bytes, data, len(data), use_nad7f, max_send_reqtime, need_resp, recv_respdelay, max_recpresp_time, maxtime_if_nrc78, byref(recvnrc78_times),
+                                                            byref(resp_nad), c_char_p(resp_bytes), byref(resp_len))
+        if ret == RESULT.SUCCESS.value:
+            resp_data.extend(resp_bytes[:resp_len.value])
+        
+        return RESULT(ret)
+    

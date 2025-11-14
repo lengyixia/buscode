@@ -2,7 +2,7 @@
 message("CMake version: ${CMAKE_VERSION}")
 
 
-set(PROJECT_NAME doCanReadDTC)
+set(PROJECT_NAME 1_ReadDTC_Via_DoCAN)
 project(${PROJECT_NAME} LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 11)
@@ -12,7 +12,7 @@ add_executable(${PROJECT_NAME}
   main.cpp
 )
 
-set(LIB_DIR ${CMAKE_SOURCE_DIR}/../../../lib)
+set(LIB_DIR ${CMAKE_SOURCE_DIR}/../../../SDK/C++/)
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${LIB_DIR}/headfiles)
 

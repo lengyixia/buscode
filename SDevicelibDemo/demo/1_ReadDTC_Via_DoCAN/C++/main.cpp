@@ -420,7 +420,7 @@ bool enterExtendedDiagnosticSession(const string &channelName,const bool &enable
         }
         else if(respDataLen>2&&((respData[0]==0x7f)&&(respData[1]==0x10)&&(respData[2]==0x33)))//否定响应，明确返回需要解锁才能进入扩展会话
         {
-            //----------在demo程序中计算密钥的GenerateKey.dll放在SDL路径的上一层，
+            //----------在demo程序中计算密钥的DemoGenerateKey.dll放在SDL路径的上一层，
             //在demo中使用的相对路径去查找dll，用户在使用时,需替换成自己的密钥dll，
             //也可以直接指定绝对路径
             char dllPathBuffer[1000]{0};
@@ -432,8 +432,8 @@ bool enterExtendedDiagnosticSession(const string &channelName,const bool &enable
                 return false;
             }
             std::string seedAndKeyDllPath{dllPathBuffer};
-            //根据wizbus_lib.dll和GenerateKey.dll相对路径获取GenerateKey.dll的绝对路径
-            seedAndKeyDllPath.append("\\..\\GenerateKey.dll");
+            //根据wizbus_lib.dll和DemoGenerateKey.dll相对路径获取DemoGenerateKey.dll的绝对路径
+            seedAndKeyDllPath.append("\\..\\..\\..\\demodatabase\\DemoGenerateKey.dll");
             cout<<"seedAndKeyDllPath:"<<seedAndKeyDllPath<<endl;
             //---------------------------
             return unlock(channelName,seedAndKeyDllPath,enableCanFdBrs);
@@ -638,7 +638,7 @@ int initLibAndStartIengine()
         return ret;
     }
     std::string iEnginePath{iEnginePathBuffer};
-    iEnginePath.append("\\..\\IEngine_Pro\\iEngine_Pro.exe");//iEngine_Pro相对路径
+    iEnginePath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//iEngine_Pro相对路径
 
     bool hideIengineGui{true};//以后台服务的形式启动iEngine_Pro
     ret = wbLibInitAndStartIengine(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
