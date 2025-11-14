@@ -5,25 +5,27 @@
 #include <string>
 
 /*
+ * Demo功能：
+1.展示使用Wizbus SDK永久设置盒子的CAN周期性消息
+2.初始化库并启动驱动程序
+3.先清空原有周期性消息
+4.逐个设置周期性消息，从0到8
+5.周期性消息永久保存
+6.关闭通道，退出库
+
 运行条件：
 1.连接上鼎煜汽车Wizbus盒子并打开iEngine
 2.有名称为CAN1的通道
 3.在BusInsight_Pro 的Trace上查看发送的周期性消息
 4.CAN和LIN的周期性消息配置方法一致，以CAN为例
-5.编译条件：MSVC2019或者MSVC2022
-Demo功能：
-1.展示使用Wizbus SDK永久设置盒子的CAN周期性消息
-2.先清空原有周期性消息
-3.逐个设置周期性消息，从0到8
-4.周期性消息永久保存
-5.退出库
+5.编译条件：C++11及以上
 */
 
 using namespace std;
 
 /**
  * @brief initLibAndStartIengine 初始化wizbus_lib库函数并启动iEngine_Pro
- * @return 0=成功，1=失败
+ * @return 0=成功，其他=失败
  */
 int initLibAndStartIengine()
 {
@@ -34,7 +36,7 @@ int initLibAndStartIengine()
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
     std::string iEnginePath{iEnginePathBuffer};
     iEnginePath.append("\\..\\IEngine_Pro\\iEngine_Pro.exe");//iEngine_Pro相对路径
@@ -44,7 +46,7 @@ int initLibAndStartIengine()
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"wbLibInitAndStartIengine:"<<ret<<endl;
-        return WB_FAIL;
+        return ret;
     }
 
     return FunctionReturnCode::SUCCESS;
@@ -64,8 +66,14 @@ void exitDemo(const wb_int8_t *channelName)
     cout<<"wbLibExit:"<<std::dec<<ret<<endl;
 }
 
+/**
+ * @brief setCycleMsg 配置周期性消息
+ * @param channel 通道名称
+ * @return true=配置成功，false=配置失败
+ */
 bool setCycleMsg(const wb_int8_t *channel)
 {
+    //3.先清空原有周期性消息
     auto ret{wbDelCycleMsgInHw(channel,-1)};//清空CAN1通道所有周期性消息
     if(ret)
     {
@@ -86,6 +94,7 @@ bool setCycleMsg(const wb_int8_t *channel)
     message.data = data;
     message.option = op;
 
+    //4.逐个设置周期性消息，从0到8
     ret=wbSetCycleMsgInHw(channel,0,500,15,&message);//设置第0帧周期性消息，周期为500毫秒，延时为15毫秒
     if(ret)
     {
@@ -221,9 +230,13 @@ bool setCycleMsg(const wb_int8_t *channel)
     return true;
 }
 
+/**
+ * @brief saveCyclicMessageToHardware 永久保存周期性消息到下位机
+ * @param channelName 通道名称
+ */
 void saveCyclicMessageToHardware(const char *channelName)
 {
-    char deviceName[100];
+    char deviceName[100]{0};
     auto ret{wbGetDeviceNameByChn(channelName,deviceName,sizeof(deviceName))};//获取CAN1通道所属设备名
     cout<<"wbGetDeviceNameByChn:"<<ret<<endl;
 
@@ -231,11 +244,11 @@ void saveCyclicMessageToHardware(const char *channelName)
     cout<<"wbSaveUserConfig:"<<ret<<endl;
 }
 
-
+//1.展示使用Wizbus SDK永久设置盒子的CAN周期性消息
 int main(int argc, char *argv[])
 {
     int ret{-1};//接口返回值，0为成功，其他请详细查阅wizbus_error.h
-    //1.初始化库并启动驱动程序
+    //2.初始化库并启动驱动程序
     ret=initLibAndStartIengine();
     if(ret)
     {
@@ -243,8 +256,8 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    wb_int8_t can1[] = "CAN1";//假设获取到的通道名有CAN1
-    wb_uint16_t queueSize = 3000; //设置CAN1通道可缓存3000帧消息
+    wb_int8_t can1[]{"CAN1"};//假设获取到的通道名有CAN1
+    wb_uint16_t queueSize{3000}; //设置CAN1通道可缓存3000帧消息
     ret = wbOpenCanChn(can1,queueSize);// 打开"CAN1"通道,即使能该通道
     if(ret)
     {
@@ -258,8 +271,10 @@ int main(int argc, char *argv[])
         cout<<"wbCloseCanChn:"<<ret<<endl;
     }
 
+    //5.周期性消息永久保存
     saveCyclicMessageToHardware(can1);
 
+    //6.关闭通道，退出库
     exitDemo(can1);
 
     return 0;
