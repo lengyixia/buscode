@@ -1,4 +1,4 @@
-#include "include/qtcsv/writer.h"
+﻿#include "include/qtcsv/writer.h"
 
 #include <limits>
 
@@ -169,7 +169,7 @@ bool WriterPrivate::writeToIODevice(QIODevice& ioDevice,
 
     stream.flush();
 
-#ifdef SAPA_SUPPORT
+#ifdef NOTIFY_SUPPORT
     if (content.isCanceled()) {
         return false;
     }
@@ -200,7 +200,7 @@ QString WriterPrivate::getTempFileName()
     return QString();
 }
 
-#ifdef SAPA_SUPPORT
+#ifdef NOTIFY_SUPPORT
 bool Writer::write(const QString& filePath,
                    const AbstractData& data,
                    Notifier &ntf,

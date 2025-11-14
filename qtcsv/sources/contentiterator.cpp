@@ -6,7 +6,7 @@
 #include <QTimer>
 
 #include "include/qtcsv/abstractdata.h"
-#ifdef SAPA_SUPPORT
+#ifdef NOTIFY_SUPPORT
 #include "include/qtcsv/notifier.h"
 #endif
 #include "sources/symbols.h"
@@ -21,7 +21,7 @@ using namespace QtCSV;
 // - header - strings that will be placed on the first line
 // - footer - strings that will be placed on the last line
 // - chunkSize - size (in rows) of chunk of data
-#ifdef SAPA_SUPPORT
+#ifdef NOTIFY_SUPPORT
 ContentIterator::ContentIterator(const AbstractData& data,
                                  Notifier& ntf,
                                  const QString& separator,
@@ -71,7 +71,7 @@ bool ContentIterator::hasNext() const
 // return, function will return empty string
 QString ContentIterator::getNext()
 {
-#ifdef SAPA_SUPPORT
+#ifdef NOTIFY_SUPPORT
     if (m_notifier.isCanceled()) {
         atEnd = true;
         return QString();
@@ -115,7 +115,7 @@ QString ContentIterator::getNext()
         }
     }
 
-#ifdef SAPA_SUPPORT
+#ifdef NOTIFY_SUPPORT
     emit m_notifier.progressUpdated(m_dataRow * 100 / m_notifier.maxCount());
 #endif
 
@@ -136,7 +136,7 @@ QString ContentIterator::getNext()
     return content;
 }
 
-#ifdef SAPA_SUPPORT
+#ifdef NOTIFY_SUPPORT
 bool ContentIterator::isCanceled() const
 {
     return m_notifier.isCanceled();

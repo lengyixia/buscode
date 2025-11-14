@@ -1,0 +1,643 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*  Description:   LIN Description file                                       */
+/*  System:        DMTERST                                                   */
+/*  Variant:       XXXXX                                       */
+/*  Cluster:       DY_LIN1                                                   */
+/*  Master:        DY_LIN1                                                   */
+/*  Generated at:  NONE                                           */
+/*                                                                            */
+/* ************************************************************************** */
+
+LIN_description_file;
+LIN_protocol_version = "2.1";
+LIN_language_version = "2.1";
+LIN_speed = 19.2 kbps;
+
+Channel_name = "";
+
+Nodes {
+	Master: DIHUY, 5.000 ms, 1.000 ms;
+	Slaves: HUUD, ASWSL, ASWSR;
+}
+
+Signals {
+	ActvnOfSteerWhlIllmn: 1, 0, DIHUY, ASWSL, ASWSR;
+	AmbIllmnFwdStsAmblillmn1: 9, 0, DIHUY, HUUD;
+	AmbIllmnFwdStsAmblillmn2: 8, 0, DIHUY, HUUD;
+	AmbIllmnFwdStsChks: 8, 0, DIHUY, HUUD;
+	AmbIllmnFwdStsCntr: 4, 0, DIHUY, HUUD;
+	AsyALatIndcr: 3, 0, DIHUY, ASWSR;
+	AsyALgtIndcr: 3, 0, DIHUY, ASWSR;
+	AsyInformForDrvr: 4, 0, DIHUY, ASWSR;
+	AsyLgtCtrlTakeOverReq: 1, 0, DIHUY, ASWSR;
+	AsySteerApplyRqrd: 2, 0, DIHUY, ASWSR;
+	BacklightDrvrFlt: 1, 0, HUUD, DIHUY;
+	BtnL1ReqSteerWhlLeBtnExtReq1: 1, 0, ASWSL, DIHUY;
+	BtnL1ReqSteerWhlLeBtnExtReqChks: 8, 0, ASWSL, DIHUY;
+	BtnL1ReqSteerWhlLeBtnExtReqCntr: 4, 0, ASWSL, DIHUY;
+	BtnL1ReqSteerWhlLeBtnExtReqToUpdQf: 2, 1, ASWSL, DIHUY;
+	BtnL2ReqSteerWhlLeBtnExtReq1: 1, 0, ASWSL, DIHUY;
+	BtnL2ReqSteerWhlLeBtnExtReqChks: 8, 0, ASWSL, DIHUY;
+	BtnL2ReqSteerWhlLeBtnExtReqCntr: 4, 0, ASWSL, DIHUY;
+	BtnL2ReqSteerWhlLeBtnExtReqToUpdQf: 2, 1, ASWSL, DIHUY;
+	BtnL3Req: 1, 0, ASWSL, DIHUY;
+	BtnL4Req: 1, 0, ASWSL, DIHUY;
+	BtnL5Req: 1, 0, ASWSL, DIHUY;
+	BtnL6Req: 1, 0, ASWSL, DIHUY;
+	BtnL7Req: 1, 0, ASWSL, DIHUY;
+	BtnL8Req: 1, 0, ASWSL, DIHUY;
+	BtnL9Req: 1, 0, ASWSL, DIHUY;
+	CustomizationButton: 1, 0, ASWSR, DIHUY;
+	DiagcFailrSWSM: 2, 0, ASWSL, DIHUY;
+	DrvModRotyDirReq: 2, 0, ASWSL, DIHUY;
+	DrvModRotyPosReq: 5, 0, ASWSL, DIHUY;
+	GspL1Req: 1, 0, ASWSL, DIHUY;
+	GspL2Req: 1, 0, ASWSL, DIHUY;
+	GspR1Req: 1, 0, ASWSR, DIHUY;
+	GspR2Req: 1, 0, ASWSR, DIHUY;
+	HUUDActvReq: 1, 0, DIHUY, HUUD;
+	HUUDActvSts: 1, 0, HUUD, DIHUY;
+	HUUDErgoAdjmtReq: 3, 0, DIHUY, HUUD;
+	HUUDIllmnReqActvInActv: 1, 0, DIHUY, HUUD;
+	HUUDIllmnReqIllmnSts1: 5, 10, DIHUY, HUUD;
+	HUUDIllmnSts: 5, 10, HUUD, DIHUY;
+	HUUDImgRotAdjmtReq: 2, 0, DIHUY, HUUD;
+	HUUDIntrErr: 1, 0, HUUD, DIHUY;
+	HUUDMemPosnToHUUDllmn: 5, 10, DIHUY, HUUD;
+	HUUDMemPosnToHUUDPosY: 8, 0, DIHUY, HUUD;
+	HUUDMemPosnToHUUDRot: 8, 0, DIHUY, HUUD;
+	HUUDPosnReq: 3, 0, DIHUY, HUUD;
+	HUUDPosnUpldToDIMllmn: 5, 20, HUUD, DIHUY;
+	HUUDPosnUpldToDIMPosY: 8, 0, HUUD, DIHUY;
+	HUUDPosnUpldToDIMRot: 8, 0, HUUD, DIHUY;
+	HUUDPwrSplyHi: 1, 0, HUUD, DIHUY;
+	HUUDPwrSplyLo: 1, 0, HUUD, DIHUY;
+	HUUDRstForSetgAndData: 1, 0, DIHUY, HUUD;
+	HUUDSnsrErrParChk: 1, 0, DIHUY, HUUD;
+	HUUDSnsrErrSnsrErr: 1, 0, DIHUY, HUUD;
+	HUUDSts: 3, 0, HUUD, DIHUY;
+	HUUDStsCtrl: 2, 0, DIHUY, HUUD;
+	IntrBriLvlCtrlStsIdPen1: 4, 0, DIHUY;
+	IntrBriLvlCtrlStsIntrBriSts: 4, 0, DIHUY;
+	IntrBriSts: 4, 0, DIHUY, ASWSL, ASWSR;
+	LeBtnL1ReqSteerWhlLeBtnExtReq1: 1, 0, ASWSL, DIHUY;
+	LeBtnL1ReqSteerWhlLeBtnExtReqChks: 8, 0, ASWSL, DIHUY;
+	LeBtnL1ReqSteerWhlLeBtnExtReqCntr: 4, 0, ASWSL, DIHUY;
+	LeBtnL1ReqSteerWhlLeBtnExtReqToUpdQf: 2, 0, ASWSL, DIHUY;
+	LeBtnL2Req: 1, 0, ASWSL, DIHUY;
+	LeBtnL3ReqSteerWhlLeBtnExtReq1: 1, 0, ASWSL, DIHUY;
+	LeBtnL3ReqSteerWhlLeBtnExtReqChks: 8, 0, ASWSL, DIHUY;
+	LeBtnL3ReqSteerWhlLeBtnExtReqCntr: 4, 0, ASWSL, DIHUY;
+	LeBtnL3ReqSteerWhlLeBtnExtReqToUpdQf: 2, 1, ASWSL, DIHUY;
+	LeBtnL4Req: 1, 0, ASWSL, DIHUY;
+	LeBtnL5Req: 1, 0, ASWSL, DIHUY;
+	LeBtnL6Req: 1, 0, ASWSL, DIHUY;
+	LeBtnL7Req: 1, 0, ASWSL, DIHUY;
+	LeBtnL8Req: 1, 0, ASWSL, DIHUY;
+	MotFlt: 1, 0, HUUD, DIHUY;
+	RiBtnR1Req: 1, 0, ASWSR, DIHUY;
+	RiBtnR2Req: 1, 0, ASWSR, DIHUY;
+	RiBtnR3Req: 1, 0, ASWSR, DIHUY;
+	RiBtnR4Req: 1, 0, ASWSR, DIHUY;
+	RiBtnR5Req: 1, 0, ASWSR, DIHUY;
+	RiBtnR6Req: 1, 0, ASWSR, DIHUY;
+	RiBtnR7Req: 1, 0, ASWSR, DIHUY;
+	RiBtnR8Req: 1, 0, ASWSR, DIHUY;
+	ASWSLPartNo10CmplEndSgn1: 8, 0, ASWSL, DIHUY;
+	ASWSLPartNo10CmplEndSgn2: 8, 0, ASWSL, DIHUY;
+	ASWSLPartNo10CmplEndSgn3: 8, 0, ASWSL, DIHUY;
+	ASWSLPartNo10CmplNr1: 8, 0, ASWSL, DIHUY;
+	ASWSLPartNo10CmplNr2: 8, 0, ASWSL, DIHUY;
+	ASWSLPartNo10CmplNr3: 8, 0, ASWSL, DIHUY;
+	ASWSLPartNo10CmplNr4: 8, 0, ASWSL, DIHUY;
+	ASWSLPartNo10CmplNr5: 8, 0, ASWSL, DIHUY;
+	ASWSLPartNoCmplEndSgn1: 8, 0, ASWSL, DIHUY;
+	ASWSLPartNoCmplEndSgn2: 8, 0, ASWSL, DIHUY;
+	ASWSLPartNoCmplEndSgn3: 8, 0, ASWSL, DIHUY;
+	ASWSLPartNoCmplNr1: 8, 0, ASWSL, DIHUY;
+	ASWSLPartNoCmplNr2: 8, 0, ASWSL, DIHUY;
+	ASWSLPartNoCmplNr3: 8, 0, ASWSL, DIHUY;
+	ASWSLPartNoCmplNr4: 8, 0, ASWSL, DIHUY;
+	ASWSLSerNoNr1: 8, 0, ASWSL, DIHUY;
+	ASWSLSerNoNr2: 8, 0, ASWSL, DIHUY;
+	ASWSLSerNoNr3: 8, 0, ASWSL, DIHUY;
+	ASWSLSerNoNr4: 8, 0, ASWSL, DIHUY;
+	ASWSRPartNo10CmplEndSgn1: 8, 0, ASWSR, DIHUY;
+	ASWSRPartNo10CmplEndSgn2: 8, 0, ASWSR, DIHUY;
+	ASWSRPartNo10CmplEndSgn3: 8, 0, ASWSR, DIHUY;
+	ASWSRPartNo10CmplNr1: 8, 0, ASWSR, DIHUY;
+	ASWSRPartNo10CmplNr2: 8, 0, ASWSR, DIHUY;
+	ASWSRPartNo10CmplNr3: 8, 0, ASWSR, DIHUY;
+	ASWSRPartNo10CmplNr4: 8, 0, ASWSR, DIHUY;
+	ASWSRPartNo10CmplNr5: 8, 0, ASWSR, DIHUY;
+	ASWSRPartNoCmplEndSgn1: 8, 0, ASWSR, DIHUY;
+	ASWSRPartNoCmplEndSgn2: 8, 0, ASWSR, DIHUY;
+	ASWSRPartNoCmplEndSgn3: 8, 0, ASWSR, DIHUY;
+	ASWSRPartNoCmplNr1: 8, 0, ASWSR, DIHUY;
+	ASWSRPartNoCmplNr2: 8, 0, ASWSR, DIHUY;
+	ASWSRPartNoCmplNr3: 8, 0, ASWSR, DIHUY;
+	ASWSRPartNoCmplNr4: 8, 0, ASWSR, DIHUY;
+	ASWSRSerNoNr1: 8, 0, ASWSR, DIHUY;
+	ASWSRSerNoNr2: 8, 0, ASWSR, DIHUY;
+	ASWSRSerNoNr3: 8, 0, ASWSR, DIHUY;
+	ASWSRSerNoNr4: 8, 0, ASWSR, DIHUY;
+	ThermistorFlt: 1, 0, HUUD, DIHUY;
+	TwliBriSts: 1, 0, DIHUY, HUUD, ASWSL, ASWSR;
+	WarpingFctFlt: 1, 0, HUUD, DIHUY;
+	ErrRespHUUD: 1, 0, HUUD, DIHUY;
+	ErrRespASWSL: 1, 0, ASWSL, DIHUY;
+	ErrRespASWSR: 1, 0, ASWSR, DIHUY;
+}
+
+
+Diagnostic_signals {
+	MasterReqB0: 8, 0;
+	MasterReqB1: 8, 0;
+	MasterReqB2: 8, 0;
+	MasterReqB3: 8, 0;
+	MasterReqB4: 8, 0;
+	MasterReqB5: 8, 0;
+	MasterReqB6: 8, 0;
+	MasterReqB7: 8, 0;
+	SlaveRespB0: 8, 0;
+	SlaveRespB1: 8, 0;
+	SlaveRespB2: 8, 0;
+	SlaveRespB3: 8, 0;
+	SlaveRespB4: 8, 0;
+	SlaveRespB5: 8, 0;
+	SlaveRespB6: 8, 0;
+	SlaveRespB7: 8, 0;
+}
+
+Frames {
+	DimDim_Lin1Fr01: 0x03, DIHUY, 8 {
+		ActvnOfSteerWhlIllmn, 55;
+		HUUDActvReq, 48;
+		HUUDImgRotAdjmtReq, 38;
+		HUUDPosnReq, 49;
+		HUUDSnsrErrParChk, 62;
+		HUUDSnsrErrSnsrErr, 63;
+		HUUDStsCtrl, 60;
+		IntrBriSts, 56;
+		TwliBriSts, 36;
+	}
+	DimDim_Lin1Fr02: 0x2F, DIHUY, 7 {
+		AmbIllmnFwdStsAmblillmn1, 7;
+		AmbIllmnFwdStsAmblillmn2, 16;
+		AmbIllmnFwdStsChks, 24;
+		AmbIllmnFwdStsCntr, 32;
+		HUUDErgoAdjmtReq, 45;
+		HUUDIllmnReqActvInActv, 5;
+		HUUDIllmnReqIllmnSts1, 0;
+		HUUDRstForSetgAndData, 39;
+		IntrBriLvlCtrlStsIdPen1, 52;
+		IntrBriLvlCtrlStsIntrBriSts, 48;
+	}
+	DimDim_Lin1Fr07: 0x20, DIHUY, 7 {
+		HUUDMemPosnToHUUDllmn, 16;
+		HUUDMemPosnToHUUDPosY, 0;
+		HUUDMemPosnToHUUDRot, 8;
+	}
+	DimDim_Lin1Fr08: 0x1C, DIHUY, 7 {
+		AsyALatIndcr, 43;
+		AsyALgtIndcr, 48;
+		AsyInformForDrvr, 52;
+		AsyLgtCtrlTakeOverReq, 51;
+		AsySteerApplyRqrd, 46;
+	}
+	HUUDDim_Lin1Fr01: 0x21, HUUD, 7 {
+		BacklightDrvrFlt, 9;
+		HUUDActvSts, 0;
+		HUUDIllmnSts, 40;
+		HUUDIntrErr, 37;
+		HUUDPwrSplyHi, 45;
+		HUUDPwrSplyLo, 46;
+		HUUDSts, 1;
+		MotFlt, 6;
+		ThermistorFlt, 8;
+		WarpingFctFlt, 5;
+		ErrRespHUUD, 55; 
+	}
+	HUUDDim_Lin1Fr02: 0x22, HUUD, 7 {
+		HUUDPosnUpldToDIMllmn, 16;
+		HUUDPosnUpldToDIMPosY, 0;
+		HUUDPosnUpldToDIMRot, 8;
+	}
+	ASWSLDim_Lin1Fr01: 0x24, ASWSL, 7 {
+		DrvModRotyDirReq, 24;
+		DrvModRotyPosReq, 26;
+		GspL1Req, 7;
+		GspL2Req, 23;
+		LeBtnL1ReqSteerWhlLeBtnExtReq1, 32;
+		LeBtnL1ReqSteerWhlLeBtnExtReqChks, 40;
+		LeBtnL1ReqSteerWhlLeBtnExtReqCntr, 33;
+		LeBtnL1ReqSteerWhlLeBtnExtReqToUpdQf, 37;
+		LeBtnL2Req, 1;
+		LeBtnL3ReqSteerWhlLeBtnExtReq1, 20;
+		LeBtnL3ReqSteerWhlLeBtnExtReqChks, 8;
+		LeBtnL3ReqSteerWhlLeBtnExtReqCntr, 16;
+		LeBtnL3ReqSteerWhlLeBtnExtReqToUpdQf, 21;
+		LeBtnL4Req, 2;
+		LeBtnL5Req, 3;
+		LeBtnL6Req, 4;
+		LeBtnL7Req, 5;
+		LeBtnL8Req, 6;
+		ErrRespASWSL, 55; 
+	}
+	ASWSLDim_Lin1PartNrFr01: 0x25, ASWSL, 8 {
+		ASWSLPartNo10CmplEndSgn1, 40;
+		ASWSLPartNo10CmplEndSgn2, 48;
+		ASWSLPartNo10CmplEndSgn3, 56;
+		ASWSLPartNo10CmplNr1, 0;
+		ASWSLPartNo10CmplNr2, 8;
+		ASWSLPartNo10CmplNr3, 16;
+		ASWSLPartNo10CmplNr4, 24;
+		ASWSLPartNo10CmplNr5, 32;
+	}
+	ASWSLDim_Lin1PartNrFr02: 0x26, ASWSL, 7 {
+		ASWSLPartNoCmplEndSgn1, 32;
+		ASWSLPartNoCmplEndSgn2, 40;
+		ASWSLPartNoCmplEndSgn3, 48;
+		ASWSLPartNoCmplNr1, 0;
+		ASWSLPartNoCmplNr2, 8;
+		ASWSLPartNoCmplNr3, 16;
+		ASWSLPartNoCmplNr4, 24;
+	}
+	ASWSLDim_Lin1SerNrFr01: 0x27, ASWSL, 4 {
+		ASWSLSerNoNr1, 0;
+		ASWSLSerNoNr2, 8;
+		ASWSLSerNoNr3, 16;
+		ASWSLSerNoNr4, 24;
+	}
+	SwsmDim_Lin1Fr01: 0x07, ASWSL, 7 {
+		BtnL3Req, 38;
+		BtnL4Req, 13;
+		BtnL5Req, 39;
+		BtnL6Req, 14;
+		BtnL7Req, 15;
+		BtnL8Req, 53;
+		BtnL9Req, 54;
+		DiagcFailrSWSM, 36;
+	}
+	SwsmDim_Lin1Fr05: 0x12, ASWSL, 7 {
+		BtnL1ReqSteerWhlLeBtnExtReq1, 9;
+		BtnL1ReqSteerWhlLeBtnExtReqChks, 16;
+		BtnL1ReqSteerWhlLeBtnExtReqCntr, 12;
+		BtnL1ReqSteerWhlLeBtnExtReqToUpdQf, 10;
+		BtnL2ReqSteerWhlLeBtnExtReq1, 25;
+		BtnL2ReqSteerWhlLeBtnExtReqChks, 32;
+		BtnL2ReqSteerWhlLeBtnExtReqCntr, 28;
+		BtnL2ReqSteerWhlLeBtnExtReqToUpdQf, 26;
+	}
+	ASWSRDim_Lin1Fr01: 0x28, ASWSR, 7 {
+		CustomizationButton, 12;
+		GspR1Req, 8;
+		GspR2Req, 9;
+		RiBtnR1Req, 0;
+		RiBtnR2Req, 1;
+		RiBtnR3Req, 2;
+		RiBtnR4Req, 3;
+		RiBtnR5Req, 4;
+		RiBtnR6Req, 5;
+		RiBtnR7Req, 6;
+		RiBtnR8Req, 7;
+		ErrRespASWSR, 55; 
+	}
+	ASWSRDim_Lin1PartNrFr01: 0x2D, ASWSR, 8 {
+		ASWSRPartNo10CmplEndSgn1, 40;
+		ASWSRPartNo10CmplEndSgn2, 48;
+		ASWSRPartNo10CmplEndSgn3, 56;
+		ASWSRPartNo10CmplNr1, 0;
+		ASWSRPartNo10CmplNr2, 8;
+		ASWSRPartNo10CmplNr3, 16;
+		ASWSRPartNo10CmplNr4, 24;
+		ASWSRPartNo10CmplNr5, 32;
+	}
+	ASWSRDim_Lin1PartNrFr02: 0x2C, ASWSR, 7 {
+		ASWSRPartNoCmplEndSgn1, 32;
+		ASWSRPartNoCmplEndSgn2, 40;
+		ASWSRPartNoCmplEndSgn3, 48;
+		ASWSRPartNoCmplNr1, 0;
+		ASWSRPartNoCmplNr2, 8;
+		ASWSRPartNoCmplNr3, 16;
+		ASWSRPartNoCmplNr4, 24;
+	}
+	ASWSRDim_Lin1SerNrFr01: 0x2B, ASWSR, 4 {
+		ASWSRSerNoNr1, 0;
+		ASWSRSerNoNr2, 8;
+		ASWSRSerNoNr3, 16;
+		ASWSRSerNoNr4, 24;
+	}
+}
+
+Diagnostic_frames {
+	MasterReq: 60 {
+		MasterReqB0, 0;
+		MasterReqB1, 8;
+		MasterReqB2, 16;
+		MasterReqB3, 24;
+		MasterReqB4, 32;
+		MasterReqB5, 40;
+		MasterReqB6, 48;
+		MasterReqB7, 56;
+	}
+	SlaveResp: 61 {
+		SlaveRespB0, 0;
+		SlaveRespB1, 8;
+		SlaveRespB2, 16;
+		SlaveRespB3, 24;
+		SlaveRespB4, 32;
+		SlaveRespB5, 40;
+		SlaveRespB6, 48;
+		SlaveRespB7, 56;
+	}
+}
+
+Node_attributes {
+	HUUD {
+		LIN_protocol = "2.1";
+		configured_NAD = 0x51;
+		initial_NAD = 0x51;
+		product_id = 0x00, 0x00, 0;
+		response_error = ErrRespHUUD;
+		configurable_frames {
+			DimDim_Lin1Fr01;
+			DimDim_Lin1Fr02;
+			DimDim_Lin1Fr07;
+			HUUDDim_Lin1Fr01;
+			HUUDDim_Lin1Fr02;
+		}
+	}
+	ASWSL {
+		LIN_protocol = "2.1";
+		configured_NAD = 0x79;
+		initial_NAD = 0x79;
+		product_id = 0x00, 0x00, 0;
+		response_error = ErrRespASWSL;
+		configurable_frames {
+			ASWSLDim_Lin1Fr01;
+			ASWSLDim_Lin1PartNrFr01;
+			ASWSLDim_Lin1PartNrFr02;
+			ASWSLDim_Lin1SerNrFr01;
+			DimDim_Lin1Fr01;
+			DimDim_Lin1Fr07;
+			SwsmDim_Lin1Fr01;
+			SwsmDim_Lin1Fr05;
+		}
+	}
+	ASWSR {
+		LIN_protocol = "2.1";
+		configured_NAD = 0x7B;
+		initial_NAD = 0x7B;
+		product_id = 0x00, 0x00, 0;
+		response_error = ErrRespASWSR;
+		configurable_frames {
+			ASWSRDim_Lin1Fr01;
+			ASWSRDim_Lin1PartNrFr01;
+			ASWSRDim_Lin1PartNrFr02;
+			ASWSRDim_Lin1SerNrFr01;
+			DimDim_Lin1Fr01;
+			DimDim_Lin1Fr07;
+			DimDim_Lin1Fr08;
+		}
+	}
+}
+
+Schedule_tables {
+	Dim_Lin1DiagRequestSchedule {
+		MasterReq delay 15.000 ms;
+	}
+	Dim_Lin1DiagResponseSchedule {
+		SlaveResp delay 15.000 ms;
+	}
+	Dim_Lin1Schedule01 {
+		SwsmDim_Lin1Fr01 delay 10.000 ms;
+		SwsmDim_Lin1Fr05 delay 10.000 ms;
+		ASWSRDim_Lin1Fr01 delay 10.000 ms;
+		DimDim_Lin1Fr01 delay 15.000 ms;
+		DimDim_Lin1Fr02 delay 10.000 ms;
+		SwsmDim_Lin1Fr01 delay 10.000 ms;
+		SwsmDim_Lin1Fr05 delay 10.000 ms;
+		ASWSRDim_Lin1Fr01 delay 10.000 ms;
+		DimDim_Lin1Fr07 delay 10.000 ms;
+		DimDim_Lin1Fr08 delay 10.000 ms;
+		SwsmDim_Lin1Fr01 delay 10.000 ms;
+		SwsmDim_Lin1Fr05 delay 10.000 ms;
+		ASWSRDim_Lin1Fr01 delay 10.000 ms;
+		HodDim_Lin1Fr04 delay 10.000 ms;
+		DisDim_Lin1Fr01 delay 10.000 ms;
+		SwsmDim_Lin1Fr01 delay 10.000 ms;
+		SwsmDim_Lin1Fr05 delay 10.000 ms;
+		ASWSRDim_Lin1Fr01 delay 10.000 ms;
+		HodDim_Lin1Fr05 delay 15.000 ms;
+		HUUDDim_Lin1Fr01 delay 10.000 ms;
+		HUUDDim_Lin1Fr02 delay 10.000 ms;
+		SwsmDim_Lin1Fr01 delay 10.000 ms;
+		SwsmDim_Lin1Fr05 delay 10.000 ms;
+		ASWSRDim_Lin1Fr01 delay 10.000 ms;
+		ASWSLDim_Lin1Fr01 delay 10.000 ms;
+		SwsmDim_Lin1Fr02 delay 15.000 ms;
+	}
+	Dim_Lin1ScheduleSerNrPartNr {
+		SwsmDim_Lin1PartNrFr05 delay 15.000 ms;
+		SwsmDim_Lin1PartNrFr08 delay 10.000 ms;
+		SwsmDim_Lin1SerNrFr01 delay 10.000 ms;
+		ASWSLDim_Lin1PartNrFr01 delay 15.000 ms;
+		ASWSLDim_Lin1PartNrFr02 delay 10.000 ms;
+		ASWSLDim_Lin1SerNrFr01 delay 10.000 ms;
+		ASWSRDim_Lin1PartNrFr01 delay 15.000 ms;
+		ASWSRDim_Lin1PartNrFr02 delay 10.000 ms;
+		ASWSRDim_Lin1SerNrFr01 delay 10.000 ms;
+	}
+}
+
+Signal_encoding_types {
+	ActvInActv {
+		logical_value, 0, "ActvInActv_Active";
+		logical_value, 1, "ActvInActv_Inactive";
+	}
+	AsyIndcrDispSts {
+		logical_value, 0, "AsyIndcrDispSts_NoDisp";
+		logical_value, 1, "AsyIndcrDispSts_OffDisp";
+		logical_value, 2, "AsyIndcrDispSts_StandByDisp";
+		logical_value, 3, "AsyIndcrDispSts_ActiveDisp";
+		logical_value, 4, "AsyIndcrDispSts_OverrideDisp";
+		logical_value, 5, "AsyIndcrDispSts_FailureDisp";
+		logical_value, 6, "AsyIndcrDispSts_Passive";
+	}
+	Boolean {
+		logical_value, 0, "Boolean_FALSE";
+		logical_value, 1, "Boolean_TRUE";
+	}
+	DiagcFailrSWSM {
+		logical_value, 0, "DiagcFailrSWSM_NoFailr";
+		logical_value, 1, "DiagcFailrSWSM_CmnFailr";
+		logical_value, 2, "DiagcFailrSWSM_CoupldFailr";
+		logical_value, 3, "DiagcFailrSWSM_Spare";
+	}
+	EveMemPosn {
+		logical_value, 0, "EveMemPosn_Idle";
+		logical_value, 1, "EveMemPosn_Store";
+		logical_value, 2, "EveMemPosn_Load";
+		logical_value, 3, "EveMemPosn_Stop";
+		logical_value, 4, "EveMemPosn_AutMovmt";
+		logical_value, 5, "EveMemPosn_Upload";
+		logical_value, 6, "EveMemPosn_Download";
+		logical_value, 7, "EveMemPosn_Clear";
+	}
+	FltStsSlaveBasc {
+		logical_value, 0, "FltStsSlaveBasc_FltStsTestPassd";
+		logical_value, 1, "FltStsSlaveBasc_FltStsTestFaild";
+	}
+	HUUDErgoAdjmt {
+		logical_value, 0, "HUUDErgoAdjmt_NoAdjmt";
+		logical_value, 1, "HUUDErgoAdjmt_AdjmtUp";
+		logical_value, 2, "HUUDErgoAdjmt_AdjmtDwn";
+		logical_value, 3, "HUUDErgoAdjmt_AdjmtLe";
+		logical_value, 4, "HUUDErgoAdjmt_AdjmtRi";
+	}
+	HUUDStsForHmi {
+		logical_value, 0, "HUUDStsForHmi_HUUDStsAvl";
+		logical_value, 1, "HUUDStsForHmi_HUUDStsCalMod";
+		logical_value, 2, "HUUDStsForHmi_HUUDStsTmpNotAvl";
+		logical_value, 3, "HUUDStsForHmi_HUUDStsErr";
+		logical_value, 4, "HUUDStsForHmi_Resd1";
+		logical_value, 5, "HUUDStsForHmi_Resd2";
+		logical_value, 6, "HUUDStsForHmi_Resd3";
+	}
+	IdPen {
+		logical_value, 0, "IdPen_ProfUkwn";
+		logical_value, 1, "IdPen_Prof1";
+		logical_value, 2, "IdPen_Prof2";
+		logical_value, 3, "IdPen_Prof3";
+		logical_value, 4, "IdPen_Prof4";
+		logical_value, 5, "IdPen_Prof5";
+		logical_value, 6, "IdPen_Prof6";
+		logical_value, 7, "IdPen_Prof7";
+		logical_value, 8, "IdPen_Prof8";
+		logical_value, 9, "IdPen_Prof9";
+		logical_value, 10, "IdPen_Prof10";
+		logical_value, 11, "IdPen_Prof11";
+		logical_value, 12, "IdPen_Prof12";
+		logical_value, 13, "IdPen_Prof13";
+		logical_value, 14, "IdPen_Resd14";
+		logical_value, 15, "IdPen_ProfAll";
+	}
+	IllmnSts1 {
+		physical_value, 0, 20, 1.0, -10.0, "Unitless";
+	}
+	ImgRotAdjmtReq {
+		logical_value, 0, "NoAdjmt";
+		logical_value, 1, "ClockwiseAdjmt";
+		logical_value, 2, "AntiClockwiseAdjmt";
+	}
+	IntrBriSts1 {
+		physical_value, 0, 15, 1.0, 0.0, "Unitless";
+	}
+	Liner32 {
+		physical_value, 0, 511, 1.0, 0.0, "Unitless";
+	}
+	LvlWarn1 {
+		logical_value, 0, "LvlWarn1_NoWarn";
+		logical_value, 1, "LvlWarn1_Lvl1";
+		logical_value, 2, "LvlWarn1_Lvl2";
+	}
+	MvBattSwVersAct {
+		physical_value, 0, 255, 1.0, 0.0, "Unitless";
+	}
+	NoYes1 {
+		logical_value, 0, "NoYes1_No";
+		logical_value, 1, "NoYes1_Yes";
+	}
+	OnOff1 {
+		logical_value, 0, "OnOff1_Off";
+		logical_value, 1, "OnOff1_On";
+	}
+	ParChks1 {
+		logical_value, 0, "ParChks1_Unevennrof1";
+		logical_value, 1, "ParChks1_Evennrof1";
+	}
+	PsdNotPsd {
+		logical_value, 0, "PsdNotPsd_NotPsd";
+		logical_value, 1, "PsdNotPsd_Psd";
+	}
+	Qf1 {
+		logical_value, 0, "Qf1_DevOfDataUndefd";
+		logical_value, 1, "Qf1_DataTmpUndefdAndEvlnInProgs";
+		logical_value, 2, "Qf1_DevOfDataNotWithinRngAllwd";
+		logical_value, 3, "Qf1_DataCalcdWithDevDefd";
+	}
+	RotyDirUI {
+		logical_value, 0, "RotyDirUI_Idle";
+		logical_value, 1, "RotyDirUI_CW";
+		logical_value, 2, "RotyDirUI_CCW";
+		logical_value, 3, "RotyDirUI_Failr";
+	}
+	RotyPos {
+		physical_value, 0, 31, 1.0, 0.0, "Unitless";
+	}
+	StsCtrl {
+		logical_value, 0, "StsCtrl_Sleep";
+		logical_value, 1, "StsCtrl_Standby";
+		logical_value, 2, "StsCtrl_Active";
+		logical_value, 3, "StsCtrl_Reserve";
+	}
+	TwliBriSts1 {
+		logical_value, 0, "TwliBriSts1_Night";
+		logical_value, 1, "TwliBriSts1_Day";
+	}
+	UInt4 {
+		physical_value, 0, 15, 1.0, 0.0, "Unitless";
+	}
+	UInt8 {
+		physical_value, 0, 255, 1.0, 0.0, "Unitless";
+	}
+}
+
+Signal_representation {
+	ActvInActv : HUUDIllmnReqActvInActv;
+	AsyIndcrDispSts : AsyALatIndcr, AsyALgtIndcr;
+	Boolean : ActvnOfSteerWhlIllmn;
+	DiagcFailrSWSM : DiagcFailrSWSM;
+	EveMemPosn : HUUDPosnReq;
+	FltStsSlaveBasc : HUUDSnsrErrSnsrErr;
+	HUUDErgoAdjmt : HUUDErgoAdjmtReq;
+	HUUDStsForHmi : HUUDSts;
+	IdPen : IntrBriLvlCtrlStsIdPen1;
+	IllmnSts1 : HUUDIllmnReqIllmnSts1, HUUDIllmnSts, HUUDMemPosnToHUUDllmn, HUUDPosnUpldToDIMllmn;
+	ImgRotAdjmtReq : HUUDImgRotAdjmtReq;
+	IntrBriSts1 : IntrBriLvlCtrlStsIntrBriSts, IntrBriSts;
+	Liner32 : AmbIllmnFwdStsAmblillmn1;
+	LvlWarn1 : AsySteerApplyRqrd;
+	MvBattSwVersAct : AmbIllmnFwdStsAmblillmn2;
+	NoYes1 : AsyLgtCtrlTakeOverReq;
+	OnOff1 : BacklightDrvrFlt, HUUDActvReq, HUUDActvSts, HUUDIntrErr, HUUDPwrSplyHi, HUUDPwrSplyLo,
+		HUUDRstForSetgAndData, MotFlt, ThermistorFlt, WarpingFctFlt;
+	ParChks1 : HUUDSnsrErrParChk;
+	PsdNotPsd : BtnL1ReqSteerWhlLeBtnExtReq1, BtnL2ReqSteerWhlLeBtnExtReq1, BtnL3Req, BtnL4Req, BtnL5Req,
+		BtnL6Req, BtnL7Req, BtnL8Req, BtnL9Req, CustomizationButton, GspL1Req, GspL2Req, GspR1Req, GspR2Req,
+		LeBtnL1ReqSteerWhlLeBtnExtReq1, LeBtnL2Req, LeBtnL3ReqSteerWhlLeBtnExtReq1, LeBtnL4Req, LeBtnL5Req,
+		LeBtnL6Req, LeBtnL7Req, LeBtnL8Req, RiBtnR1Req, RiBtnR2Req, RiBtnR3Req, RiBtnR4Req, RiBtnR5Req, RiBtnR6Req,
+		RiBtnR7Req, RiBtnR8Req;
+	Qf1 : BtnL1ReqSteerWhlLeBtnExtReqToUpdQf, BtnL2ReqSteerWhlLeBtnExtReqToUpdQf,
+		LeBtnL1ReqSteerWhlLeBtnExtReqToUpdQf, LeBtnL3ReqSteerWhlLeBtnExtReqToUpdQf;
+	RotyDirUI : DrvModRotyDirReq;
+	RotyPos : DrvModRotyPosReq;
+	StsCtrl : HUUDStsCtrl;
+	TwliBriSts1 : TwliBriSts;
+	UInt4 : AmbIllmnFwdStsCntr, AsyInformForDrvr, BtnL1ReqSteerWhlLeBtnExtReqCntr,
+		BtnL2ReqSteerWhlLeBtnExtReqCntr, LeBtnL1ReqSteerWhlLeBtnExtReqCntr, LeBtnL3ReqSteerWhlLeBtnExtReqCntr;
+	UInt8 : AmbIllmnFwdStsChks, BtnL1ReqSteerWhlLeBtnExtReqChks, BtnL2ReqSteerWhlLeBtnExtReqChks,
+		HUUDMemPosnToHUUDPosY, HUUDMemPosnToHUUDRot, HUUDPosnUpldToDIMPosY, HUUDPosnUpldToDIMRot,
+		LeBtnL1ReqSteerWhlLeBtnExtReqChks, LeBtnL3ReqSteerWhlLeBtnExtReqChks, ASWSLPartNo10CmplEndSgn1,
+		ASWSLPartNo10CmplEndSgn2, ASWSLPartNo10CmplEndSgn3, ASWSLPartNo10CmplNr1, ASWSLPartNo10CmplNr2,
+		ASWSLPartNo10CmplNr3, ASWSLPartNo10CmplNr4, ASWSLPartNo10CmplNr5, ASWSLPartNoCmplEndSgn1, ASWSLPartNoCmplEndSgn2,
+		ASWSLPartNoCmplEndSgn3, ASWSLPartNoCmplNr1, ASWSLPartNoCmplNr2, ASWSLPartNoCmplNr3, ASWSLPartNoCmplNr4,
+		ASWSLSerNoNr1, ASWSLSerNoNr2, ASWSLSerNoNr3, ASWSLSerNoNr4, ASWSRPartNo10CmplEndSgn1, ASWSRPartNo10CmplEndSgn2,
+		ASWSRPartNo10CmplEndSgn3, ASWSRPartNo10CmplNr1, ASWSRPartNo10CmplNr2, ASWSRPartNo10CmplNr3, ASWSRPartNo10CmplNr4,
+		ASWSRPartNo10CmplNr5, ASWSRPartNoCmplEndSgn1, ASWSRPartNoCmplEndSgn2, ASWSRPartNoCmplEndSgn3, ASWSRPartNoCmplNr1,
+		ASWSRPartNoCmplNr2, ASWSRPartNoCmplNr3, ASWSRPartNoCmplNr4, ASWSRSerNoNr1, ASWSRSerNoNr2, ASWSRSerNoNr3,
+		ASWSRSerNoNr4;
+}
+

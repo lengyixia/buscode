@@ -9,7 +9,7 @@ class QStringList;
 namespace QtCSV
 {
     class AbstractData;
-#ifdef SAPA_SUPPORT
+#ifdef NOTIFY_SUPPORT
     class Notifier;
 #endif
     // ContentIterator is a class that holds references to containers with
@@ -21,7 +21,7 @@ namespace QtCSV
     // You can use this class with csv-writer class. ContentIterator will join
     // elements of one row with separator symbol and then join rows with
     // new line symbol.
-#ifdef SAPA_SUPPORT
+#ifdef NOTIFY_SUPPORT
     class ContentIterator : public QObject
     {
         Q_OBJECT

@@ -8,7 +8,6 @@
 #include <memory>
 #include <mutex>
 
-
 /*
  * 本Demo演示使用SDK的API开发LIN诊断的流程。用户可基于此DEMO流程，添加自己的业务逻辑。
 具体实现功能：
@@ -76,7 +75,7 @@ vector<wb_uint8_t> sendDoLinData(const string channelName,vector<wb_uint8_t> &re
  */
 int openAndConfigureLinChannel(const string &channelName)
 {
-    wb_uint16_t bufferSize = 1000;//通道可缓存1000帧消息
+    wb_uint16_t bufferSize = 1000;
     auto ret{wbOpenLinChn(channelName.c_str(),bufferSize)};//打开”LIN1“通道
     if(ret!=FunctionReturnCode::SUCCESS)
     {
@@ -122,7 +121,9 @@ void exitDemo(const string &channelName)
  */
 int initLibAndStartIengine()
 {
-    //根据dll所在路径获取iEngine_pro路径，实际使用需根据wizbus_lib.dll和iEngine_Pro相对路径改为iengine_pro实际的目录
+    //根据dll所在路径获取iEngine_pro路径，
+    //实际使用需根据wizbus_lib.dll和iEngine_Pro相对路径改为iengine_pro实际的目录
+    //用户也可以直接传入软件安装目录下的iengine_pro 路径
     char iEnginePathBuffer[1000]{0};
     wb_uint16_t iEnginePathBufferLen{1000};
     auto ret{getDllPath(iEnginePathBuffer,iEnginePathBufferLen)};
@@ -133,6 +134,7 @@ int initLibAndStartIengine()
     }
     std::string iEnginePath{iEnginePathBuffer};
     iEnginePath.append("\\..\\IEngine_Pro\\iEngine_Pro.exe");//iEngine_Pro相对路径
+    //-------------------------------------------
 
     bool hideIengineGui{true};//以后台服务的形式启动iEngine_Pro
     ret = wbLibInitAndStartIengine(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数

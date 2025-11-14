@@ -12,7 +12,7 @@ namespace QtCSV
 {
     class AbstractData;
     class ContentIterator;
-#ifdef SAPA_SUPPORT
+#ifdef NOTIFY_SUPPORT
     class Notifier;
 #endif
     // Writer is a data-writer class that works with csv-files and IO Devices.
@@ -34,7 +34,7 @@ namespace QtCSV
             APPEND
         };
 
-#ifdef SAPA_SUPPORT
+#ifdef NOTIFY_SUPPORT
         static bool write(const QString& filePath,
                           const AbstractData& data,
                           Notifier &ntf,
