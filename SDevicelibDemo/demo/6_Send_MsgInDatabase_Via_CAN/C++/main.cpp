@@ -185,6 +185,77 @@ void unloadDbc(const string &channel1,const string &channel2)
     cout<<"wbUnloadDbcFile2:"<<ret<<endl;
 }
 
+int sendAndReceiveFrame(const string &channel1,const string &channel2,const char *frameName)
+{
+    wb_uint8_t enableCanFdAndBrs{0xc0};//bit7: =1表示使用了canfd传输, bit6: =1 表示使用了可变波特率
+    auto &&ret{wbSendCanFrame(channel1.c_str(),frameName/*帧名称*/,enableCanFdAndBrs)};//使用消息在数据库中的名称发送一帧消息
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbSendCanFrame:"<<ret<<endl;
+        return ret;
+    }
+
+    wb_uint8_t flag{0};//用于获取接收到的消息标志，bit7: =1表示使用了canfd传输, bit6: =1 表示使用了可变波特率, bit0: =1传输方向为发送)
+    wb_uint32_t id{0};
+    wb_uint8_t data[64];
+    wb_uint8_t dataLen{sizeof(data)};
+    wb_uint64_t timeStamp{0};//时间戳
+    wb_uint16_t errCode{0};//用于获取接收消息时是否发生错误，0没有发生，其他见wizbus_error.h tagErrCode
+    wb_int8_t   msgNameBuffer[120]{0} ;
+    wb_uint32_t maxWaitTime{5000};//当接收缓冲区没有数据时最长等待5秒然后返回
+    ret=wbRecvCanMsgExt(channel2.c_str(),&flag,&id,data,&dataLen,&timeStamp,&errCode,msgNameBuffer,maxWaitTime);
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbRecvCanMsgExt:"<<dec<<ret<<endl;
+        return ret;
+    }
+    //打印接收到的帧名和数据
+    string msgName{msgNameBuffer};
+    cout<<"--------------------------------Received msgName:"<<msgName<<",";
+    cout<<"data:";
+    for(int i{0};i!=dataLen;++i)
+    {
+        cout<<hex<<(int)data[i];
+    }
+    cout<<endl;
+    return FunctionReturnCode::SUCCESS;
+}
+
+int changeFirstSignalInFrame(const string &channel1,const char *frameName)
+{
+    char signalsName[500][120]{{0}};//dbc数据库中所有消息的帧名称缓冲区，帧名称最长为120字节
+    int signalsNameLen{500};//缓冲长度
+    auto &&ret{wbGetCanSignalsInFrame(channel1.c_str(),frameName,signalsName,&signalsNameLen)};
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbGetCanSignalsInFrame:"<<dec<<ret<<endl;
+        return ret;
+    }
+    if(signalsNameLen>0)
+    {
+        wb_int64_t signalNewRawValue{10};
+        cout<<"signalsName[0]:"<<string{signalsName[0]}<<endl;
+        ret=wbChangeCanSignalRawValue(channel1.c_str(),frameName,signalsName[0],signalNewRawValue);
+        if(ret!=FunctionReturnCode::SUCCESS)
+        {
+            cout<<"wbChangeCanSignalRawValue:"<<dec<<ret<<endl;
+            return ret;
+        }
+        // wb_uint64_t signalRawValue{0};
+        // ret=wbGetCanSignalRawValue(channel1.c_str(),frameName,signalsName[0],&signalRawValue);
+        // if(ret!=FunctionReturnCode::SUCCESS)
+        // {
+        //     cout<<"wbChangeCanSignalRawValue:"<<dec<<ret<<endl;
+        //     return ret;
+        // }
+        // cout<<"signalRawValue:"<<signalRawValue<<endl;
+    }
+    else
+    {
+        cout<<"Empty frame:"<<frameName<<endl;
+    }
+    return FunctionReturnCode::SUCCESS;
+}
 /**
  * @brief sendAndRecvDbcMsg 收发数据中的消息
  * @param channel1 发送数据的通道名称
@@ -208,40 +279,26 @@ void sendAndRecvDbcMsg(const string &channel1,const string &channel2)
         return;
     }
 
-    wb_uint8_t flag{0};//用于获取接收到的消息标志，bit7: =1表示使用了canfd传输, bit6: =1 表示使用了可变波特率, bit0: =1传输方向为发送)
-    wb_uint32_t id{0};
-    wb_uint8_t data[64];
-    wb_uint8_t dataLen{sizeof(data)};
-    wb_uint64_t timeStamp{0};//时间戳
-    wb_uint16_t errCode{0};//用于获取接收消息时是否发生错误，0没有发生，其他见wizbus_error.h tagErrCode
-    wb_int8_t   msgNameBuffer[120]{0} ;
-    wb_uint32_t maxWaitTime{5000};//当接收缓冲区没有数据时最长等待5秒然后返回
     for(int i{0};i!=msgNumber-1;++i)
-    {        
-        wb_uint8_t enableCanFdAndBrs{0xc0};//发送消息时使用CAN FD并启用可变波特率
-        ret=wbSendCanFrame(channel1.c_str(),msgsName[i]/*帧名称*/,enableCanFdAndBrs);//使用消息在数据库中的名称发送一帧消息
+    {
+        ret=sendAndReceiveFrame(channel1,channel2,msgsName[i]);
         if(ret!=FunctionReturnCode::SUCCESS)
         {
-            cout<<"wbSendCanFrame:"<<ret<<endl;
+            cout<<"sendAndReceiveFrame:"<<dec<<ret<<endl;
             return;
         }
-
-        dataLen=sizeof(data);//获取消息前重置为实际缓冲区长度
-        ret=wbRecvCanMsgExt(channel2.c_str(),&flag,&id,data,&dataLen,&timeStamp,&errCode,msgNameBuffer,maxWaitTime);
+        ret=changeFirstSignalInFrame(channel1,msgsName[i]);
         if(ret!=FunctionReturnCode::SUCCESS)
         {
-            cout<<"wbRecvCanMsgExt:"<<dec<<ret<<endl;
+            cout<<"sendAndReceiveFrame:"<<dec<<ret<<endl;
             return;
         }
-        //打印接收到的帧名和数据
-        string msgName{msgNameBuffer};
-        cout<<"Received msgName:"<<msgName<<",";
-        cout<<"data:";
-        for(int i{0};i!=dataLen;++i)
+        ret=sendAndReceiveFrame(channel1,channel2,msgsName[i]);
+        if(ret!=FunctionReturnCode::SUCCESS)
         {
-            cout<<hex<<(int)data[i];
+            cout<<"sendAndReceiveFrame:"<<dec<<ret<<endl;
+            return;
         }
-        cout<<endl;
     }
 }
 
