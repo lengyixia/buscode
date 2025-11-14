@@ -36,11 +36,11 @@ public:
     std::string name;
     std::vector<uint8_t> reqData;
     bool useNad7f;
-    wb_uint32_t  maxSendReqTime; //ms，发送3C和数据最长等待时间
+    c_uint32_t  maxSendReqTime; //ms，发送3C和数据最长等待时间
     bool   needResp;      //是否需要接收回复
-    wb_uint16_t  recvRespDelay; //ms，发送万3C数据到发送3D等待的时间
-    wb_uint32_t  maxRecvRespTime; //ms，第一次接收到回复最长等待时间
-    wb_uint32_t  maxTimeIfNRC78;//ms，回复78时继续等待的时间
+    c_uint16_t  recvRespDelay; //ms，发送万3C数据到发送3D等待的时间
+    c_uint32_t  maxRecvRespTime; //ms，第一次接收到回复最长等待时间
+    c_uint32_t  maxTimeIfNRC78;//ms，回复78时继续等待的时间
     uint32_t m_delay;
     LinDiagScheduleRespCb respCallBack;
     DiagScheduleData(const char* diagName,const LinDiagScheduleTableMsg* msg):
@@ -83,7 +83,7 @@ public:
                                          uint32_t maxSendReqTime,
                                          bool needResp,
                                          uint32_t usedForLin,
-                                         wbByteArray& resp,
+                                         uByteArray& resp,
                                          uint8_t &recvNRC78,
                                          uint32_t maxRecvTime,
                                          uint32_t NRC78WaitTime)override;
@@ -94,14 +94,14 @@ public:
     int addScheduleData(const std::string& name,PScheduleData& data);
     int removeScheduleData(const std::string& name ,LINID id);
     int removeScheduleData(const std::string& name ,const std::string& diagName);
-    int changeScheduleData(const std::string& name ,const std::string& diagName,wbByteArray& data);
+    int changeScheduleData(const std::string& name ,const std::string& diagName,uByteArray& data);
     int setSchetableEnabled(const std::string& name, bool enable);
     int startSchedule();
     void stopSchedule();
 private:
-    virtual void packDataFrame(const TxDataMessage* message,wbByteArray& dest)override;
-    void packDiagnoseDataFrame(const TxDataMessage* message,wbByteArray& dest)override;
-    virtual wbByteArray packSendCommand(const wbByteArray& command,bool isDiagnose,wbByteArray& dest)override;
+    virtual void packDataFrame(const TxDataMessage* message,uByteArray& dest)override;
+    void packDiagnoseDataFrame(const TxDataMessage* message,uByteArray& dest)override;
+    virtual uByteArray packSendCommand(const uByteArray& command,bool isDiagnose,uByteArray& dest)override;
     DOLINDATA_FUNCTION_OBJ doLinRecvCallBack;
 
     std::vector<Pst> ScheduTableList;
@@ -111,7 +111,7 @@ private:
     std::mutex ScheduleMutex;
 
     void runSchedule();
-    int dealDiagResp(const TxDataMessage& msg3d,std::unique_lock<std::mutex>& lock,wbByteArray& respData,uint8_t& recv78Times,int nrc78waitime);
+    int dealDiagResp(const TxDataMessage& msg3d,std::unique_lock<std::mutex>& lock,uByteArray& respData,uint8_t& recv78Times,int nrc78waitime);
 };
 
 #endif // LINPORT_H

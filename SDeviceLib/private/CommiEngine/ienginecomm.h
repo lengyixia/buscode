@@ -22,7 +22,7 @@ typedef int SOCKET;
 #define  RXBODYSIZE   1024*32
 
 //和engine建立连接并通信
-namespace wizbus {
+namespace SDevice {
 class ICommunication;
 
 class IEngineConnect
@@ -40,7 +40,7 @@ public:
     void disconnectToServer();
     ConnectState getConnectState()const;
     void startRead();
-    int  writeData(const wbByteArray& data);
+    int  writeData(const uByteArray& data);
     std::pair<uint16_t,bool> getPortAndState()const;
 
     void stopRead();

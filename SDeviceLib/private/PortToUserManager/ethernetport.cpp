@@ -1,6 +1,6 @@
 #include "ethernetport.h"
 
-EthernetPort::EthernetPort(const std::string &portname, const PortOption &opt, wb_uint16_t maxbuffer):
+EthernetPort::EthernetPort(const std::string &portname, const PortOption &opt, c_uint16_t maxbuffer):
 ListenSendPort(portname,opt,maxbuffer)
 {
 
@@ -11,18 +11,18 @@ EthernetPort::~EthernetPort()
 
 }
 
-void EthernetPort::packDataFrame(const TxDataMessage *message, wbByteArray &dest)
+void EthernetPort::packDataFrame(const TxDataMessage *message, uByteArray &dest)
 {
     //ETHERNET 待补充
 }
 
-void EthernetPort::packDiagnoseDataFrame(const TxDataMessage *message, wbByteArray &dest)
+void EthernetPort::packDiagnoseDataFrame(const TxDataMessage *message, uByteArray &dest)
 {
 
 }
 
 
-wbByteArray EthernetPort::packSendCommand(const wbByteArray &command, bool isDiagnose, wbByteArray &dest)
+uByteArray EthernetPort::packSendCommand(const uByteArray &command, bool isDiagnose, uByteArray &dest)
 {
     packDataHead(dest);
     int size=dest.size();
@@ -33,7 +33,7 @@ wbByteArray EthernetPort::packSendCommand(const wbByteArray &command, bool isDia
 
     packInstance(true, dest);
     dest.insert(dest.end(),command.begin(),command.end());
-    return wbByteArray(dest.begin()+size,dest.begin()+size+3);
+    return uByteArray(dest.begin()+size,dest.begin()+size+3);
 }
 
 bool EthernetPort::protocolMatch(WizbusProtocol type)

@@ -1,5 +1,5 @@
 ﻿#include "portbasic.h"
-#include "wizbus_error.h"
+#include "SDev_Types.h"
 #include "global/factoryglobal.h"
 #include <string.h>
 #include "usermanager.h"
@@ -51,8 +51,8 @@ PortBasic::RecvResult PortBasic::recvDataMessage(const SPData &data, const std::
     if(data->size()<17)
         return DataLengthError;
     //下位机上传值为时间戳的微秒值
-    wb_uint64_t time_Us;
-    time_Us=changeEndian(*(wb_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
+    c_uint64_t time_Us;
+    time_Us=changeEndian(*(c_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
     if(data->at(0)==WizbusFLEXRAY)
     {
         if(!ifMessageMatchFilter(data))
@@ -73,7 +73,7 @@ PortBasic::RecvResult PortBasic::recvDataMessage(const SPData &data, const std::
                 //改为
                 /// @date: 2024.12.30 change by mahg
                 /// @brief:高低字节序和过去反掉了,添加 changendian
-                msg->m_errCode.errCodeRaw=changeEndian(*(wb_uint16_t*)(data->data()+data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
+                msg->m_errCode.errCodeRaw=changeEndian(*(c_uint16_t*)(data->data()+data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
 
                 //---------------------------------------------------
                 msg->isTx=data->at(1)&0x40;
@@ -138,7 +138,7 @@ PortBasic::RecvResult PortBasic::recvDataMessage(const SPData &data, const std::
             // msg->m_errCode.codeNumber=(emErrorCode)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
             /// @date: 2024.12.30 change by mahg
             /// @brief:高低字节序和过去反掉了
-            msg->m_errCode.errCodeRaw=changeEndian(*(wb_uint16_t*)(data->data()+data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
+            msg->m_errCode.errCodeRaw=changeEndian(*(c_uint16_t*)(data->data()+data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
 
 
             msg->isTx=data->at(1)&0x40;
@@ -177,9 +177,9 @@ void PortBasic::recvBusLoadMessage(const SPData &data, const std::string &portNa
         return;
     if(busLoadCallback)
     {
-        wb_uint64_t time_Us;
-        time_Us=changeEndian(*(wb_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
-        wb_uint16_t busload=*(wb_uint16_t*)(data->data()+7);
+        c_uint64_t time_Us;
+        time_Us=changeEndian(*(c_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
+        c_uint16_t busload=*(c_uint16_t*)(data->data()+7);
         busload=changeEndian(busload);
         TIMESTAMP stamp;
         stamp.stamp.time_t=time_Us/1000000;
@@ -199,15 +199,15 @@ void PortBasic::recvBusErrorMessage(const SPData &data, const std::string &portN
         return;
       if(effCallback)
         {
-          wb_uint64_t time_Us;
-          time_Us=changeEndian(*(wb_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
+          c_uint64_t time_Us;
+          time_Us=changeEndian(*(c_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
           TIMESTAMP stamp;
           stamp.stamp.time_t=time_Us/1000000;
           stamp.stamp.millisecond=(time_Us/1000)%1000;
           stamp.stamp.microsecond=time_Us%1000;
-          wb_uint8_t rxErr=*(data->data()+7);
-          wb_uint8_t txErr=*(data->data()+8);
-          wb_uint32_t lostNum=*(wb_uint32_t*)(data->data()+9);
+          c_uint8_t rxErr=*(data->data()+7);
+          c_uint8_t txErr=*(data->data()+8);
+          c_uint32_t lostNum=*(c_uint32_t*)(data->data()+9);
           lostNum=changeEndian(lostNum);
             effCallback(rxErr,txErr,lostNum,stamp,(char*)portName.c_str());
             return;
@@ -274,7 +274,7 @@ void PortBasic::recvBusStatisticMessage(const SPData &data, const std::string &p
     return;
 }
 
-int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint32_t *realnum, uint64_t waitTime)
+int PortBasic::readDataMessages(RxDataMessage *msg, c_uint32_t *realnum, uint64_t waitTime)
 {
     if(!msg||!realnum||*realnum==0)
             return ERR_FUNCTION_WRONG_PARAMIT;
@@ -288,8 +288,8 @@ int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint32_t *realnum, uint64
             auto& pdt=data[i]->second;
             if(pdt->size()<17) //数据不符合规则，丢弃
                 continue;
-            wb_uint64_t time_Us;
-            time_Us=changeEndian(*(wb_uint64_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)));
+            c_uint64_t time_Us;
+            time_Us=changeEndian(*(c_uint64_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)));
             msg[i].isTx=pdt->at(1)&0x40;
 
             if(pdt->at(0)==WizbusFLEXRAY)
@@ -340,7 +340,7 @@ int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint32_t *realnum, uint64
             //改为
             /// @date: 2024.12.30 change by mahg
             /// @brief:高低字节序和过去反掉了,添加changeEndian
-            msg[i].m_errCode.errCodeRaw=changeEndian(*(wb_uint16_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
+            msg[i].m_errCode.errCodeRaw=changeEndian(*(c_uint16_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
 
 
             int dataleng=pdt->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
@@ -357,7 +357,7 @@ int PortBasic::readDataMessages(RxDataMessage *msg, wb_uint32_t *realnum, uint64
     return NO_MESSAGE_RECIEVED;
 }
 
-int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint32_t *realnum, uint64_t waitTime)
+int PortBasic::readDataMessages(PRxMsgVec &vec, c_uint32_t *realnum, uint64_t waitTime)
 {
     if(*realnum==0)
     *realnum=1;
@@ -381,8 +381,8 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint32_t *realnum, uint64_t w
                 return  ERR_NO_ENOUGH_MEMORY;
             }
 
-            wb_uint64_t time_Us;
-            time_Us=changeEndian(*(wb_uint64_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)));
+            c_uint64_t time_Us;
+            time_Us=changeEndian(*(c_uint64_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)));
             msg->isTx=pdt->at(1)&0x40;
             msg->protocol=getBusFromProtocol((WizbusProtocol)pdt->at(0));
 
@@ -434,7 +434,7 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint32_t *realnum, uint64_t w
             //改为
             /// @date: 2024.12.30 change by mahg
             /// @brief:高低字节序和过去反掉了
-            msg->m_errCode.errCodeRaw=changeEndian(*(wb_uint16_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
+            msg->m_errCode.errCodeRaw=changeEndian(*(c_uint16_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
 
             int dataleng=pdt->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
             msg->dataLeng=dataleng;
@@ -451,7 +451,7 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, wb_uint32_t *realnum, uint64_t w
     return NO_MESSAGE_RECIEVED;
 }
 
-int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, wb_uint32_t *realnum, uint64_t waitTime)
+int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, c_uint32_t *realnum, uint64_t waitTime)
 {
     if(!msg||!realnum||*realnum==0)
         return ERR_FUNCTION_WRONG_PARAMIT;
@@ -470,8 +470,8 @@ int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, wb_uint32_t *realnum,
                 auto& pdt=pda->second;
                 if(pdt->size()<17) //数据不符合规则，丢弃
                     continue;
-                wb_uint64_t time_Us;
-                time_Us=changeEndian(*(wb_uint64_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)));
+                c_uint64_t time_Us;
+                time_Us=changeEndian(*(c_uint64_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)));
                 auto index=truenumber+m;
                 msg[index].isTx=pdt->at(1)&0x40;
 
@@ -523,7 +523,7 @@ int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, wb_uint32_t *realnum,
                 //改为
                 /// @date: 2024.12.30 change by mahg
                 /// @brief:高低字节序和过去反掉了,添加changeEndian
-                msg[index].m_errCode.errCodeRaw=changeEndian(*(wb_uint16_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
+                msg[index].m_errCode.errCodeRaw=changeEndian(*(c_uint16_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
 
 
                 int dataleng=pdt->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
@@ -546,7 +546,7 @@ int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, wb_uint32_t *realnum,
     return SUCCESS;
 }
 
-int PortBasic::readDataMessagesBlocked(PRxMsgVec &vec, wb_uint32_t *realnum, uint64_t waitTime)
+int PortBasic::readDataMessagesBlocked(PRxMsgVec &vec, c_uint32_t *realnum, uint64_t waitTime)
 {
     if(*realnum==0)
         *realnum=1;
@@ -572,8 +572,8 @@ int PortBasic::readDataMessagesBlocked(PRxMsgVec &vec, wb_uint32_t *realnum, uin
                     return  ERR_NO_ENOUGH_MEMORY;
                 }
 
-                wb_uint64_t time_Us;
-                time_Us=changeEndian(*(wb_uint64_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)));
+                c_uint64_t time_Us;
+                time_Us=changeEndian(*(c_uint64_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)));
                 msg->isTx=pdt->at(1)&0x40;
                 msg->protocol=getBusFromProtocol((WizbusProtocol)pdt->at(0));
 
@@ -625,7 +625,7 @@ int PortBasic::readDataMessagesBlocked(PRxMsgVec &vec, wb_uint32_t *realnum, uin
                 //改为
                 /// @date: 2024.12.30 change by mahg
                 /// @brief:高低字节序和过去反掉了
-                msg->m_errCode.errCodeRaw=changeEndian(*(wb_uint16_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
+                msg->m_errCode.errCodeRaw=changeEndian(*(c_uint16_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
 
                 int dataleng=pdt->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
                 msg->dataLeng=dataleng;
@@ -674,13 +674,13 @@ void PortBasic::setBusStatisticCallBack(EthDataStatisticCbObj obj)
     busStatisticCallback=obj;
 }
 
-void PortBasic::readBusLoad(wb_uint64_t *time, wb_uint16_t *rate)
+void PortBasic::readBusLoad(c_uint64_t *time, c_uint16_t *rate)
 {
     if(!busLoad)
         return;
-    wb_uint64_t time_Us;
-    time_Us=changeEndian(*(wb_uint64_t*)(busLoad->data()+busLoad->size()-sizeof(TIMESTAMP)));
-    wb_uint16_t busload=*(wb_uint16_t*)(busLoad->data()+7);
+    c_uint64_t time_Us;
+    time_Us=changeEndian(*(c_uint64_t*)(busLoad->data()+busLoad->size()-sizeof(TIMESTAMP)));
+    c_uint16_t busload=*(c_uint16_t*)(busLoad->data()+7);
     *rate=changeEndian(busload);
     TIMESTAMP stamp;
     stamp.stamp.time_t=time_Us/1000000;
@@ -689,19 +689,19 @@ void PortBasic::readBusLoad(wb_uint64_t *time, wb_uint16_t *rate)
     * time=stamp.alltime;
 }
 
-void PortBasic::readBusError(wb_uint64_t * time, wb_uint8_t * rxeff,wb_uint8_t * txeff,wb_uint32_t* lost)
+void PortBasic::readBusError(c_uint64_t * time, c_uint8_t * rxeff,c_uint8_t * txeff,c_uint32_t* lost)
 {
     if(!busError)
         return;
-    wb_uint64_t time_Us;
-    time_Us=changeEndian(*(wb_uint64_t*)(busError->data()+busError->size()-sizeof(TIMESTAMP)));
+    c_uint64_t time_Us;
+    time_Us=changeEndian(*(c_uint64_t*)(busError->data()+busError->size()-sizeof(TIMESTAMP)));
     TIMESTAMP stamp;
     stamp.stamp.time_t=time_Us/1000000;
     stamp.stamp.millisecond=(time_Us/1000)%1000;
     stamp.stamp.microsecond=time_Us%1000;
     *rxeff=*(busError->data()+7);
     *txeff=*(busError->data()+8);
-    wb_uint32_t lostNum=*(wb_uint32_t*)(busError->data()+9);
+    c_uint32_t lostNum=*(c_uint32_t*)(busError->data()+9);
     *lost=changeEndian(lostNum);
     *time=stamp.alltime;
 }
@@ -780,7 +780,7 @@ bool PortBasic::ifMessageMatchFilter(const SPData &data)
     default:
             break;
     }
-    wb_uint32_t id;
+    c_uint32_t id;
     memcpy(&id,data->data()+3,sizeof(MessageID));
     id=changeEndian(id);
     switch (filter->filterType) {

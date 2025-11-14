@@ -6,7 +6,7 @@
 class MultiListenPort : public PortBasic
 {
 public:
-    MultiListenPort(wb_uint16_t maxBuffer);
+    MultiListenPort(c_uint16_t maxBuffer);
     ~MultiListenPort();
     void clearRxBuffer()override;
     void addListenPort(const std::string& str)override;

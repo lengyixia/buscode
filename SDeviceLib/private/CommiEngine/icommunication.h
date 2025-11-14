@@ -2,20 +2,20 @@
 #define ICOMMUNICATION_H
 
 #include "ienginecomm.h"
-#include "wizbus_types.h"
+#include "SDev_Types.h"
 #include "concurrentqueue.h"
 #include <list>
 #include <condition_variable>
 #include <mutex>
 #include <map>
 #include "GlobalDefine.h"
-#include "wizbus_basic_c++.h"
+#include "SDev_Common_C++.h"
 #include <shared_mutex>
 #include <atomic>
 
 
 using namespace std;
-namespace wizbus {
+namespace SDevice {
 
 typedef map<string,DevInfo> DMap;
 class UserManager;
@@ -53,7 +53,7 @@ public:
     bool getPortOption(const std::string& name,PortOption&);
     WizbusProtocol getPortProtocol(const std::string& name);
     bool isPortNameValid(const std::string & portname)const;
-    int getConnectPortState(wb_uint16_t& port,bool&)const;
+    int getConnectPortState(c_uint16_t& port,bool&)const;
     int setPortInfoChangedCallback(PortInfoCallbackObj callback);
     int clearPortInfoChangedCallback();
     int setDevInfoChangedCallback(PortInfoCallbackObj callback);
@@ -83,7 +83,7 @@ private:
     void SendData();
     void startSend();
     std::thread sendthread;
-    void dealRecievedData(wbByteArray& data,int start,int dataLen,wbByteArray& left);
+    void dealRecievedData(uByteArray& data,int start,int dataLen,uByteArray& left);
     //当iengine重启，sdk的应用程序每重启时，连接上iengine后通知iengine当前监听的端口
     void startReAddNowPort();
     void getAllDevices();

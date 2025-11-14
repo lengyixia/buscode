@@ -5,7 +5,7 @@ DEPENDPATH  += $$PWD
 
 
 SOURCES += \
-    $$PWD/private/WbDocan_Ext.cpp \
+    $$PWD/private/SDev_CAN.cpp \
     $$PWD/private/CommiEngine/ienginecomm.cpp \
     $$PWD/private/CommiEngine/ienginecommprotocol.cpp \
     $$PWD/private/PortToUserManager/DecodeDataToMyPdu.cpp \
@@ -17,20 +17,17 @@ SOURCES += \
     $$PWD/private/PortToUserManager/multilistenport.cpp \
     $$PWD/private/PortToUserManager/portbasic.cpp \
     $$PWD/private/PortToUserManager/usermanager.cpp \
+    $$PWD/private/SDev_Common.cpp \
+    $$PWD/private/SDev_Common_C++.cpp \
+    $$PWD/private/SDev_DeviceSetting.cpp \
+    $$PWD/private/SDev_ETHERNET.cpp \
+    $$PWD/private/SDev_FLEXRAY.cpp \
+    $$PWD/private/SDev_LIN.cpp \
     $$PWD/private/encrypt/md5/md5.c \
     $$PWD/private/global/factoryglobal.cpp \
     $$PWD/private/processmanager.cpp \
     $$PWD/private/CommiEngine/icommunication.cpp \
     $$PWD/private/utils.cpp \
-    $$PWD/private/wizbus_J1939.cpp \
-    $$PWD/private/wizbus_basic.cpp \
-    $$PWD/private/wizbus_basic_c++.cpp \
-    $$PWD/private/wizbus_can.cpp \
-    $$PWD/private/wizbus_devsetting.cpp \
-    $$PWD/private/wizbus_dolin.cpp \
-    $$PWD/private/wizbus_ethernet.cpp \
-    $$PWD/private/wizbus_flexray.cpp \
-    $$PWD/private/wizbus_lin.cpp \
 
 HEADERS += \
     $$PWD/private/CommiEngine/ienginecomm.h \
@@ -55,22 +52,14 @@ HEADERS += \
     $$PWD/private/utils.h \
     $$PWD/private/app_version.h \
     $$PWD/private/CommiEngine/icommunication.h \
-    $$PWD/publicheader/wizbus_FixbexType.h \
-    $$PWD/publicheader/wizbus_J1939.h \
-    $$PWD/publicheader/wizbus_basic.h \
-    $$PWD/publicheader/wizbus_basic_c++.h \
-    $$PWD/publicheader/wizbus_can.h \
-    $$PWD/publicheader/wizbus_devsetting.h \
-    $$PWD/publicheader/wizbus_docan.h \
-    $$PWD/publicheader/wizbus_dolin.h \
-    $$PWD/publicheader/wizbus_error.h \
-    $$PWD/publicheader/wizbus_eth_data.h \
-    $$PWD/publicheader/wizbus_ethernet.h \
-    $$PWD/publicheader/wizbus_flexray.h \
-    $$PWD/publicheader/wizbus_lin.h \
-    $$PWD/publicheader/wizbus_message.h \
-    $$PWD/publicheader/wizbus_types.h \
-    $$PWD/publicheader/WbDocan_Ext.h \
+    $$PWD/publicheader/SDev_CAN.h \
+    $$PWD/publicheader/SDev_Common.h \
+    $$PWD/publicheader/SDev_Common_C++.h \
+    $$PWD/publicheader/SDev_DeviceSetting.h \
+    $$PWD/publicheader/SDev_ETHERNET.h \
+    $$PWD/publicheader/SDev_FLEXRAY.h \
+    $$PWD/publicheader/SDev_LIN.h \
+    $$PWD/publicheader/SDev_Types.h \
 
 win32{
     LIBS += -lws2_32 -lshell32

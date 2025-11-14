@@ -6,10 +6,10 @@
 #include <memory>
 #include <map>
 #include <condition_variable>
-#include "wizbus_types.h"
+#include "SDev_Types.h"
 #include <string.h>
 
-typedef std::shared_ptr<wbByteArray> TxDataArray;
+typedef std::shared_ptr<uByteArray> TxDataArray;
 
 #define DEBUG(x)  std::cout<<x<<std::endl
 

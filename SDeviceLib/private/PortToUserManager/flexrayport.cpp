@@ -1,6 +1,6 @@
 ﻿#include "flexrayport.h"
 #include "global/factoryglobal.h"
-FlexrayPort::FlexrayPort(const std::string &portname, const PortOption & opti, wb_uint16_t maxbuffer):
+FlexrayPort::FlexrayPort(const std::string &portname, const PortOption & opti, c_uint16_t maxbuffer):
 ListenSendPort(portname,opti,maxbuffer)
 {
     for(int i=0;i<MAXINDEX;i++)
@@ -125,12 +125,12 @@ int FlexrayPort::getMsgIndex(const MessageID &id)
     return index;
 }
 
-void FlexrayPort::packDataFrame(const TxDataMessage *message, wbByteArray &dest)
+void FlexrayPort::packDataFrame(const TxDataMessage *message, uByteArray &dest)
 {
     dest.emplace_back(WizbusFLEXRAY);
     packInstance(false, dest);
 
-    wb_uint8_t op=message->option.FrOption.frOption;
+    c_uint8_t op=message->option.FrOption.frOption;
     op=(op<<3)|(message->m_Id.flexrayId.slotId>>8&0x7);
     dest.emplace_back(op);
     dest.emplace_back(message->m_Id.flexrayId.slotId);
@@ -141,19 +141,19 @@ void FlexrayPort::packDataFrame(const TxDataMessage *message, wbByteArray &dest)
     // - bit1: Channel A
     // - bit0: Channel B
 
-    wb_uint8_t flag=0x02;
+    c_uint8_t flag=0x02;
     dest.emplace_back(flag);
     dest.emplace_back(message->m_Id.flexrayId.offset);
     dest.emplace_back(message->m_Id.flexrayId.repetition);
     dest.insert(dest.end(),message->data,message->data+message->dataLen);
 }
 
-void FlexrayPort::packDiagnoseDataFrame(const TxDataMessage *message, wbByteArray &dest)
+void FlexrayPort::packDiagnoseDataFrame(const TxDataMessage *message, uByteArray &dest)
 {
 
 }
 
-wbByteArray FlexrayPort::packSendCommand(const wbByteArray &command, bool isDiagnose, wbByteArray &dest)
+uByteArray FlexrayPort::packSendCommand(const uByteArray &command, bool isDiagnose, uByteArray &dest)
 {    
     packDataHead(dest);
     int size=dest.size();
@@ -164,5 +164,5 @@ wbByteArray FlexrayPort::packSendCommand(const wbByteArray &command, bool isDiag
 
     packInstance(true, dest);
     dest.insert(dest.end(),command.begin(),command.end());
-    return wbByteArray(dest.begin()+size,dest.begin()+size+3);
+    return uByteArray(dest.begin()+size,dest.begin()+size+3);
 }
