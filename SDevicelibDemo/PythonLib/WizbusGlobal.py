@@ -173,3 +173,9 @@ class WizbusGlobal:
         code_bytes = b'\x00' * 1024
         WizbusGlobal.dll.parseErrorCodeToString(code, code_bytes)
         code_string.extend(code_bytes.rstrip(b'\x00'))
+        
+    @staticmethod
+    def save_user_config(device_name: str):
+        device_bytes = bytes(device_name, 'utf-8')
+        ret = WizbusGlobal.dll.wbSaveUserConfig(device_bytes)
+        return RESULT(ret)

@@ -43,6 +43,11 @@ class WizbusChannel:
     def setRecieveEanbled(self):
         resp = self.dll.wbEnableRecvByChn(bytes(self.channelName,encoding = "utf-8"),True)
         return RESULT(resp)
+    
+    def setRecieveDisabled(self):
+        port_bytes = bytes(self.channelName, 'utf-8')
+        resp = self.dll.wbEnableRecvByChn(port_bytes, False)
+        return RESULT(resp)
 
     # 打开端口并使能通过端口名接收数据
     # 返回值:RespResult.py见
