@@ -16,7 +16,9 @@ void CanPort::packDataFrame(const TxDataMessage *message, wbByteArray &dest)
 {   
     dest.emplace_back(WizbusCAN);//协议头
     packInstance(false, dest);
-    dest.emplace_back(message->option.CanOption.option);  //控制是否为canfd
+    /// @date: 2025.11.13 change by mahg
+    /// @brief:如果用户错把bit0 置为1，下位机上传时不会修改，会当成负载率数据
+    dest.emplace_back(message->option.CanOption.option&0xc0);  //控制是否为canfd
     uint32_t mid=changeEndian(message->m_Id.canId);
     dest.insert(dest.end(),(char*)&mid,(char*)&mid+sizeof(mid));
     dest.insert(dest.end(),message->data,message->data+message->dataLen);
@@ -27,7 +29,7 @@ void CanPort::packDiagnoseDataFrame(const TxDataMessage *message, wbByteArray &d
     uint32_t mid=0;
     dest.emplace_back(WizbusISO15765);//协议头
     packInstance(false, dest);
-    dest.emplace_back(message->option.CanOption.option);  //控制是否为canfd
+    dest.emplace_back(message->option.CanOption.option&0xc0);  //控制是否为canfd
     dest.insert(dest.end(),(char*)&mid,(char*)&mid+sizeof(mid));
     dest.insert(dest.end(),message->data,message->data+message->dataLen);
 }

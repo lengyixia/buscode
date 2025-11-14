@@ -50,7 +50,7 @@ QString transformString(const QString& input) {
 
 QString getTmpDir()
 {
-    QString dirPath=QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)+"/"+"SapaProject/"+"test0xfd";
+    QString dirPath=QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)+"/"+"DySapaProject/"+"test0xfd";
     QDir dir;
     dir.mkdir(dirPath);
     return dirPath;
@@ -86,10 +86,10 @@ EcuWidget::EcuWidget(QWidget *parent)
 {
     ui->setupUi(this);
     setWindowTitle(tr("ECU Simulation"));
-    m_projectFilePath=m_settings.value("m_projectFilePath",QApplication::applicationDirPath()+"/Sapa_Ecu setting.ini").toString();
+    m_projectFilePath=m_settings.value("m_projectFilePath",QApplication::applicationDirPath()+"/EcuSimulationInit.ini").toString();
     if(!QFile::exists(m_projectFilePath))
     {
-        m_projectFilePath=QApplication::applicationDirPath()+"/Sapa_Ecu setting.ini";
+        m_projectFilePath=QApplication::applicationDirPath()+"/EcuSimulationInit.ini";
     }
     mp_setting=new QSettings{m_projectFilePath,QSettings::IniFormat,this};
     ui->tableWidget_canData->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -3021,7 +3021,7 @@ void EcuWidget::on_toolButton_hideToolBar_toggled(bool checked)
 void EcuWidget::on_toolButton_saveAsProject_clicked()
 {
     saveSetting();
-    auto projectPath{QApplication::applicationDirPath()+"/Sapa_Ecu setting.ini"};
+    auto projectPath{QApplication::applicationDirPath()+"/EcuSimulationInit.ini"};
     QString fileName = QFileDialog::getSaveFileName(this,"Project Save As",m_projectFilePath,"(*.ini)");
     if(fileName.isEmpty())
     {
