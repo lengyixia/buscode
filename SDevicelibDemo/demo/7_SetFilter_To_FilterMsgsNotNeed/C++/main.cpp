@@ -40,7 +40,7 @@ int initLibAndStartIengine()
         return ret;
     }
     std::string iEnginePath{iEnginePathBuffer};
-    iEnginePath.append("\\..\\IEngine_Pro\\iEngine_Pro.exe");//iEngine_Pro相对路径
+    iEnginePath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//iEngine_Pro相对路径
 
     bool hideIengineGui{true};//以后台服务的形式启动iEngine_Pro
     ret = wbLibInitAndStartIengine(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
@@ -52,7 +52,6 @@ int initLibAndStartIengine()
 
     return FunctionReturnCode::SUCCESS;
 }
-
 
 /**
  * @brief openCanChannel 打开用于诊断的端口并设置总线参数

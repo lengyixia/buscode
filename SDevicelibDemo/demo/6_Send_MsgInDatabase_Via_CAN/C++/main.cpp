@@ -37,7 +37,7 @@ int initLibAndStartIengine()
         return ret;
     }
     std::string iEnginePath{iEnginePathBuffer};
-    iEnginePath.append("\\..\\IEngine_Pro\\iEngine_Pro.exe");//iEngine_Pro相对路径
+    iEnginePath.append("\\..\\..\\..\\demodatabase\\DemoGenerateKey.dll");//iEngine_Pro相对路径
 
     bool hideIengineGui{true};//以后台服务的形式启动iEngine_Pro
     ret = wbLibInitAndStartIengine(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
@@ -263,7 +263,7 @@ int loadDbc(const string &channel1,const string &channel2)
     }
 
     string dllPath{dllPathBuffer};
-    auto dbcPath{dllPath+"\\..\\db\\demoDBC.dbc"};//使用wizbus_lib.dll路径获取dbc数据库路径
+    auto dbcPath{dllPath+"\\..\\..\\..\\demodatabase\\demoDBC.dbc"};//使用wizbus_lib.dll路径获取dbc数据库路径
     ret=wbLoadDbcFile(channel1.c_str(),dbcPath.c_str());//通道1加载数据库
     if(ret!=FunctionReturnCode::SUCCESS)
     {

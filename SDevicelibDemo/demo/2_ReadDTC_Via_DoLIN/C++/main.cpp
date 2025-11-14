@@ -138,7 +138,7 @@ int initLibAndStartIengine()
         return ret;
     }
     std::string iEnginePath{iEnginePathBuffer};
-    iEnginePath.append("\\..\\IEngine_Pro\\iEngine_Pro.exe");//iEngine_Pro相对路径
+    iEnginePath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//iEngine_Pro相对路径
     //-------------------------------------------
 
     bool hideIengineGui{true};//以后台服务的形式启动iEngine_Pro
@@ -342,7 +342,7 @@ bool enterExtendedDiagnosticSession(const string &channelName)//回复数据返�
                 return false;
             }
             std::string seedAndKeyDllPath{dllPathBuffer};
-            seedAndKeyDllPath.append("\\..\\GenerateKey.dll");//根据wizbus_lib.dll和GenerateKey.dll相对路径获取GenerateKey.dll的绝对路径
+            seedAndKeyDllPath.append("\\..\\..\\..\\demodatabase\\DemoGenerateKey.dll");
             return unlock(channelName,seedAndKeyDllPath);
         }
         else//只是返回普通否定响应则判断为进入扩展会话失败

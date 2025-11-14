@@ -1,6 +1,6 @@
 ﻿cmake_minimum_required(VERSION 3.16)
 
-set(PROJECT_NAME canTransmission)
+set(PROJECT_NAME 5_Send_UserDefineMsg_Via_CAN)
 project(${PROJECT_NAME} LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 11)
@@ -10,7 +10,7 @@ add_executable(${PROJECT_NAME}
   main.cpp
 )
 
-set(LIB_DIR ${CMAKE_SOURCE_DIR}/../../../lib)
+set(LIB_DIR ${CMAKE_SOURCE_DIR}/../../../SDK/C++/)
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${LIB_DIR}/headfiles)
 
