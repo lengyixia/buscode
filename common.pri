@@ -63,10 +63,18 @@ dirver_out_dir = $$fin_out_dir
 # }
 
 mid_out_dir = $$out_dir/mid
-
+TARGETEXTNAME =
 contains(TEMPLATE, app ) {
+win32{
+TARGETEXTNAME=exe
+}
 DESTDIR = $$fin_out_dir
 }else {
+win32{
+TARGETEXTNAME=dll
+}else{
+TARGETEXTNAME=.so
+}
 DESTDIR =  $$lib_out_dir
 }
 
@@ -111,3 +119,29 @@ message("lib out path:"$$APP_LIB_PATH)
 message("dirver out path:"$$APP_DRIVER_PATH)
 message("intall target path:"$$target.path)
 
+##定义拷贝文件函数模板
+defineTest(copy_file_to_deploy) {
+    src = $$1  # 子项目传递的源文件路径
+    dest = $$2  # 子项目传递的目标路径
+    win32 {
+        # Windows 拷贝命令（/Y 表示覆盖）
+        return("copy /Y $$quote($$src) $$quote($$dest)")
+    }
+    unix {
+        # Linux/macOS 拷贝命令（-f 表示强制覆盖）
+        return("cp -f $$src $$dest")
+    }
+}
+
+DEST_COPY_DIR = $$PWD/../make-out/SimulyzerRelease
+
+release{
+##在链接开始前先创建目标目录
+QMAKE_PRE_LINK += mkdir $$quote($$DEST_COPY_DIR) 2>nul &
+message(DEST_COPY_DIR:$$DEST_COPY_DIR)
+# 编译后执行拷贝（或编译前，根据需求调整 QMAKE_PRE_LINK/QMAKE_POST_LINK）
+FILENAME=$${TARGET}.$${TARGETEXTNAME}
+FILEFULLPATH=$${fin_out_dir}/$${FILENAME}
+message(destfilename:$$FILENAME)
+QMAKE_POST_LINK += $$quote(robocopy $${fin_out_dir} $${DEST_COPY_DIR} $${FILENAME} || exit 0)
+}
