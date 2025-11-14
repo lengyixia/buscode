@@ -5,29 +5,27 @@
 #include <string>
 #include <iomanip>
 #include <atomic>
+#define  RECVMSG_BY_HANDLE
 
 /*
  * Demo功能：
 1.展示发送CAN消息，并使用通道名或者句柄方式接收消息。使用一个句柄可以同时接收多个通道的消息，
   用户可以根据实际需求选择使用哪种方式。
-2.打开CAN1 CAN2两个通道,并设置通信参数
-3.将CAN1 CAN2绑定到一个句柄上
-4.启动使用句柄接收消息的子线程
-5.启动发送消息的子线程
-6.启动使用通道名接收消息的子线程
-7.等待发送和接收完成
-8.等待子线程结束
-9.关闭CAN1 CAN2
-10.退出库
+2.初始化库并启动驱动程序
+3.打开CAN1 CAN2两个通道,并设置通信参数
+4.将CAN1 CAN2绑定到一个句柄上
+5.启动使用句柄接收消息的子线程
+6.启动发送消息的子线程
+7.启动使用通道名接收消息的子线程
+8.等待发送和接收完成
+9.等待子线程结束
+10.关闭CAN1 CAN2,退出库
 
 运行条件：
 1.连接上鼎煜汽车Wizbus盒子并打开iEngine
 2.有名称为CAN1和CAN2的两个通道，且可互相通信
-3.编译条件：MSVC2019或者MSVC2022
-
+3.编译条件：C++11及以上
 */
-
-#define  RECVMSG_BY_HANDLE
 
 using namespace std;
 std::atomic<bool> stop_flag(false); // 线程安全的标志位
@@ -38,24 +36,28 @@ std::atomic<bool> stop_flag(false); // 线程安全的标志位
  */
 void handleRecv(const WB_HANDLE handle)//handle接收线程，一个Handle可以同时接收多个通道的消息
 {
-    int ret{0};
-    RxDataMessage message[100];//接收消息缓冲数组
-    wb_uint32_t bufferLen = 100;
-    wb_uint32_t maxWaitTime = 2000;//接收消息最长等待时间为2000ms，若为0则默认为10ms
+    int ret{-1};
+    RxDataMessage message[100]{0};//接收消息缓冲数组
+    wb_uint32_t bufferLen{100};
+    wb_uint32_t maxWaitTime{2000};//接收消息最长等待时间为2000ms，若为0则默认为10ms
     while(1)
     {
         if(stop_flag)//一直接收，直到该标志位被置位
             break;
         ret = wbRecvMsgByHandle(handle,message,&bufferLen,maxWaitTime);//接收绑定到该句柄上的所有消息，一次性接收多帧消息
-        cout<<"wbRecvMsgByHandle:"<<ret<<endl;
-        if(ret == -5)//未接收到消息则继续循环，使用枚举
+        if(ret == FunctionReturnCode::NO_MESSAGE_RECIEVED)//未接收到消息则继续循环，使用枚举
         {
             continue;
+        }
+        if(ret != FunctionReturnCode::SUCCESS)
+        {
+            cout<<"wbRecvMsgByHandle:"<<ret<<endl;
+            return;
         }
         //打印接收到的消息
         for (auto i = 0; i!= bufferLen; i++)
         {
-            cout << "handle recv message : ";
+            cout << "handle receive message : ";
             for (auto j = 0; j < message[i].dataLeng; ++j)
             {
                 cout << hex << setw(2) << setfill('0') << (int)message[i].data[j];
@@ -68,7 +70,8 @@ void handleRecv(const WB_HANDLE handle)//handle接收线程，一个Handle可以
 }
 
 /**
- * @brief sendData在子线程中执行发送消息的功能
+ * @brief sendData 在子线程中执行发送消息的功能
+ * @param channelName 通道名称
  */
 void sendData(const string &channelName)
 {
@@ -85,11 +88,15 @@ void sendData(const string &channelName)
     message.dataLen = dataLeng;
     message.data = data;
     message.option = op;
-    int ret{0};
-    for(int i = 0;i < 5 ;i++)
+    int ret{-1};
+    for(int i = 0;i < 50 ;i++)
     {
         ret = wbSendMsg(channelName.c_str(),&message);//发送数据
-        cout<<"wbSendMsg1:"<<ret<<endl;
+        if(ret != FunctionReturnCode::SUCCESS)
+        {
+            cout<<"wbSendMsg:"<<ret<<endl;
+            return;
+        }
     }
     std::this_thread::sleep_for(std::chrono::seconds(2));//发送完5帧消息后线程休眠2秒
     stop_flag=true;//原子操作，设置发送完标志，结束接收线程
@@ -100,7 +107,7 @@ void sendData(const string &channelName)
  */
 void recvData(const string &channelName)
 {
-    wb_uint32_t maxWaitTime = 0;//最大等待时间，0默认为10ms
+    wb_uint32_t maxWaitTime{0};//最大等待时间，0默认为10ms
     while(1)
     {
         if(stop_flag)//一直循环接收，直到标志位被置位
@@ -108,16 +115,19 @@ void recvData(const string &channelName)
         wb_uint32_t bufferLen{100};
         RxDataMessage message[100];//接收帧数组
         auto ret = wbRecvMsg(channelName.c_str(),message,&bufferLen,maxWaitTime);
-        cout<<"wbRecvMsg++:"<<dec<<ret<<endl;
-        if(ret == -5)//返回值-5，为没有接收到数据
+        if(ret == FunctionReturnCode::NO_MESSAGE_RECIEVED)//未接收到消息则继续循环，使用枚举
         {
-            std::this_thread::sleep_for(std::chrono::milliseconds(200));
             continue;
+        }
+        if(ret != FunctionReturnCode::SUCCESS)
+        {
+            cout<<"wbRecvMsg by channel:"<<ret<<endl;
+            return;
         }
 
         for (auto i = 0; i < bufferLen; i++)
         {
-            cout << "recvData recv message : ";
+            cout << "channel receive message : ";
             for (auto j = 0; j < message[i].dataLeng; j++)
             {
                 cout << hex << setw(2) << setfill('0') << (int)message[i].data[j];
@@ -134,9 +144,9 @@ void recvData(const string &channelName)
  */
 int initLibAndStartIengine()
 {
-    //根据dll所在路径获取iEngine_pro路径，实际使用需根据wizbus_lib.dll和iEngine_Pro相对路径改为iengine_pro实际的目录
-    char iEnginePathBuffer[1000]{0};
-    wb_uint16_t iEnginePathBufferLen{1000};
+    //根据dll所在路径获取iEngine_pro路径，实际使用需根据wizbus_lib.dll和iEngine_Pro相对路径改为iengine_pro实际的路径
+    char iEnginePathBuffer[1000]{0};//缓冲区
+    wb_uint16_t iEnginePathBufferLen{1000};//缓冲大小
     auto ret{getDllPath(iEnginePathBuffer,iEnginePathBufferLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
@@ -160,19 +170,19 @@ int initLibAndStartIengine()
 /**
  * @brief openCanChannel 打开用于诊断的端口并设置总线参数
  * @param channelNames 通道名
- * @return 成功返回0，失败返回1
+ * @return 成功返回0，失败返回其他
  */
 int openAndConfigureCanChannel(const vector<string> &channelNames)
 {
+    wb_uint16_t bufferSize{2000};//CAN1通道可缓存2000帧消息
     for(const auto &channelName:channelNames)
     {
-        wb_uint16_t bufferSize{2000};//CAN1通道可缓存2000帧消息
         //打开CAN通道
-        auto ret{wbOpenCanChn(channelName.c_str(),bufferSize)};
+        auto &&ret{wbOpenCanChn(channelName.c_str(),bufferSize)};
         if(ret!=FunctionReturnCode::SUCCESS)
         {
             cout<<"wbOpenCanChn:"<<ret<<endl;
-            return WB_FAIL;
+            return ret;
         }
 
         //设定是否启用CAN FD和BRS.设备出厂时默认启动CANFD和BRS
@@ -182,7 +192,7 @@ int openAndConfigureCanChannel(const vector<string> &channelNames)
         if(ret!=FunctionReturnCode::SUCCESS)
         {
             cout<<"wbEnableRecvByCanChn:"<<ret<<endl;
-            return WB_FAIL;
+            return ret;
         }
 
         //设置CAN总线仲裁段波特率,设备出厂时默认值500Kbps，如果波特率与ECU不匹配将导致通信失败可选
@@ -190,14 +200,14 @@ int openAndConfigureCanChannel(const vector<string> &channelNames)
         if(ret!=FunctionReturnCode::SUCCESS)
         {
             cout<<"wbSetCanBaudrate:"<<ret<<endl;
-            return WB_FAIL;
+            return ret;
         }
         //设置CAN FD数据段波特率，默认2Mbps
         ret=wbSetCanDataBaudrate(channelName.c_str(),BAUDRATE_2000000);
         if(ret!=FunctionReturnCode::SUCCESS)
         {
             cout<<"wbSetCanDataBaudrate:"<<ret<<endl;
-            return WB_FAIL;
+            return ret;
         }
 
         //设置采样点的过程为可选，如被诊断ECU和WIZBUS总线已经可正常通信，可跳过这一步，
@@ -222,7 +232,7 @@ int openAndConfigureCanChannel(const vector<string> &channelNames)
         if(ret!=FunctionReturnCode::SUCCESS)
         {
             cout<<"wbSetCanSamplePoint:"<<ret<<endl;
-            return WB_FAIL;
+            return ret;
         }
         //设置数据段采样点为80%
         isDataField=true;
@@ -237,7 +247,7 @@ int openAndConfigureCanChannel(const vector<string> &channelNames)
         if(ret!=FunctionReturnCode::SUCCESS)
         {
             cout<<"wbSetCanSamplePoint:"<<ret<<endl;
-            return WB_FAIL;
+            return ret;
         }
     }
     return FunctionReturnCode::SUCCESS;
@@ -274,31 +284,48 @@ int enableChannelReceive(const vector<string> &channelNames)
     return FunctionReturnCode::SUCCESS;
 }
 
+/**
+ * @brief sendAndRecvRawMsg 收发自定义报文
+ * @param channel1 发送通道
+ * @param channel2 接收通道
+ */
 void sendAndRecvRawMsg(const string &channel1,const string &channel2)
 {
+    //4.将CAN1 CAN2绑定到一个句柄上
     WB_HANDLE  handle;
     wb_uint16_t maxbuffer{1000}; //handle接收缓冲区大小
     auto ret{wbCreateRecvHandle(&handle,maxbuffer)}; //创建Handle用于接收消息
-    cout<<"wbCreateRecvHandle:"<<ret<<endl;
+    if(ret != FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbCreateRecvHandle:"<<ret<<endl;
+        return;
+    }
+    ret=wbBindChnToHandle(handle,channel1.c_str());//绑定通道1到handle上
+    if(ret != FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbBindChnToHandle:"<<ret<<endl;
+        return;
+    }
+    ret=wbBindChnToHandle(handle,channel2.c_str());//绑定通道2到handle上
+    if(ret != FunctionReturnCode::SUCCESS)
+    {
+        cout<<"wbBindChnToHandle2:"<<ret<<endl;
+        return;
+    }
 
-    ret=wbBindChnToHandle(handle,channel1.c_str());//绑定CAN1到handle上
-    cout<<"wbBindChnToHandle1:"<<ret<<endl;
-
-    ret=wbBindChnToHandle(handle,channel2.c_str());//绑定CAN2到handle上
-    cout << "AddChnToHandle2:" << ret <<endl;
-    //启动线程用handle接收消息
+    //5.启动使用句柄接收消息的子线程
     std::thread handlethread([handle]() {handleRecv(handle);});
-    //启动发送消息线程
+    //6.启动发送消息的子线程
     std::thread sendthread(sendData,channel1);
-    //启动接收消息线程
+    //7.启动使用通道名接收消息的子线程
     std::thread recvthread(recvData,channel2);
 
     while(1)
     {
-        if(stop_flag)//等待发送结束
+        if(stop_flag)//8.等待发送和接收完成
             break;
     }
-    //等待所有子线程结束
+    //9.等待子线程结束
     handlethread.join();
     sendthread.join();
     recvthread.join();
@@ -312,95 +339,15 @@ void unloadDbc(const string &channel1,const string &channel2)
     cout<<"wbUnloadDbcFile2:"<<ret<<endl;
 }
 
-void sendAndRecvDbcMsg(const string &channel1,const string &channel2)
-{
-    wb_int8_t dllPathBuffer[500]{0};
-    wb_uint16_t bufferLen{sizeof(dllPathBuffer)};
-    auto ret{getDllPath(dllPathBuffer,bufferLen)};
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"getDllPath:"<<ret<<endl;
-        return;
-    }
 
-    string dllPath{dllPathBuffer};
-    auto dbcPath{dllPath+"\\..\\db\\demoDBC.dbc"};
-    ret=wbLoadDbcFile(channel1.c_str(),dbcPath.c_str());
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"wbLoadDbcFile1:"<<ret<<endl;
-        return;
-    }
-
-    ret=wbLoadDbcFile(channel2.c_str(),dbcPath.c_str());
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"wbLoadDbcFile2:"<<ret<<endl;
-        wbUnloadDbcFile(channel1.c_str());
-        return;
-    }
-    char msgsName[1000][120]{{0}};
-    int msgNumber{1000};
-
-    ret=wbGetAllCanFrameNames(channel1.c_str(),msgsName,&msgNumber);
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"wbGetAllCanFrameNames:"<<ret<<endl;
-        return unloadDbc(channel1,channel2);
-    }
-    for(int i{0};i!=msgNumber;++i)
-    {
-        string name{msgsName[i]};
-        cout<<"Message Name"<<i<<":"<<name<<endl;
-    }
-
-    ret=wbClearRecvQueue(channel2.c_str());
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"wbClearRecvQueue:"<<ret<<endl;
-        return unloadDbc(channel1,channel2);
-    }
-
-    ret=wbSendCanFrame(channel1.c_str(),msgsName[0],true);
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"wbSendCanFrame:"<<ret<<endl;
-        return unloadDbc(channel1,channel2);
-    }
-
-    wb_uint8_t flag{0};
-    wb_uint32_t id{0};
-    wb_uint8_t data[64];
-    wb_uint8_t dataLen{sizeof(data)};
-    wb_uint64_t timeStamp{0};
-    wb_uint16_t errCode{0};
-    wb_int8_t   msgNameBuffer[120]{0} ;
-    wb_uint32_t maxWaitTime{5000};
-    ret=wbRecvCanMsgExt(channel2.c_str(),&flag,&id,data,&dataLen,&timeStamp,&errCode,msgNameBuffer,maxWaitTime);
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"wbRecvCanMsgExt:"<<ret<<endl;
-        return unloadDbc(channel1,channel2);
-    }
-
-    string msgName{msgNameBuffer};
-    cout<<"msgName:"<<msgName<<endl;
-
-    cout<<"data:";
-    for(int i{0};i!=dataLen;++i)
-    {
-        cout<<hex<<(int)data[i];
-    }
-    cout<<endl;
-
-    unloadDbc(channel1,channel2);
-}
-
-
+/*
+ * 1.展示发送CAN消息，并使用通道名或者句柄方式接收消息。使用一个句柄可以同时接收多个通道的消息，
+  用户可以根据实际需求选择使用哪种方式。
+*/
 int main(int argc, char *argv[])
 {
     int ret{-1};//接口返回值，0为成功，其他请详细查阅wizbus_error.h
-    //1.初始化库并启动驱动程序
+    //2.初始化库并启动驱动程序
     ret=initLibAndStartIengine();
     if(ret)
     {
@@ -408,7 +355,8 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    //上面打印出的通道名中，假设有CAN1和CAN2两个通道名
+    //3.打开CAN1 CAN2两个通道,并设置通信参数
+    //假设有CAN1和CAN2两个通道名
     string can1{"CAN1"};
     string can2{"CAN2"};
     vector<string> channelNames{can1,can2};
@@ -420,11 +368,9 @@ int main(int argc, char *argv[])
         return 2;
     }
 
-#ifdef RECVMSG_BY_HANDLE
-
+#ifdef RECVMSG_BY_HANDLE//使用宏定义控制是否使用端口接收消息
 
 #else
-
     ret=enableChannelReceive(channelNames);
     if(ret)
     {
@@ -433,11 +379,9 @@ int main(int argc, char *argv[])
         return 3;
     }
 #endif
-
     sendAndRecvRawMsg(can1,can2);
 
-    sendAndRecvDbcMsg(can1,can2);
-
+    //10.关闭CAN1 CAN2,退出库
     exitDemo(channelNames);
     return 0;
 }

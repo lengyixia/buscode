@@ -718,11 +718,11 @@ INCLUDEPATH += $$PWD/../libqxtbase
 INCLUDEPATH += $$PWD/../qtcsv/include/qtcsv
 INCLUDEPATH += $$PWD/../wizbuslib/publicheader
 INCLUDEPATH += $$PWD/../DyDoip
-INCLUDEPATH += $$PWD/../libArxml
-INCLUDEPATH += $$PWD/../libArxml/libxml
+INCLUDEPATH += $$PWD/../EthernetArxmlParser
+INCLUDEPATH += $$PWD/../EthernetArxmlParser/libxml
 INCLUDEPATH += $$PWD/../DySomeIp/public
 INCLUDEPATH += $$PWD/../DySomeIp/private
-INCLUDEPATH += $$PWD/../ArxmlLib
+INCLUDEPATH += $$PWD/../AutosarArxmlParser
 
 include($$PWD/../common.pri)
 
@@ -735,9 +735,9 @@ LIBS += -L$$lib_out_dir \
         -lqtcsv         \
         -lwizbus_lib    \
         -lDyDoip        \       
-        -llibArxml      \
+        -lAutosarArxmlParser      \
         -lDySomeIp      \
-        -lArxmlLib
+        -lEthernetArxmlParser
 
 PLAT= x86
 PYTHON_PATH = $$(PYTHON_PATH)
@@ -795,3 +795,12 @@ message(fin_out_dir:$$fin_out_dir)
 # QMAKE_POST_LINK += xcopy /Y /S /I $$shell_path($${TargetPy}\\\*.py) $$shell_path($$fin_out_dir\\)
 QMAKE_POST_LINK += robocopy $$shell_path($${TargetPy}) $$shell_path($$fin_out_dir) *.py /E || exit 0
 
+#使用DEPLOY编译后拷贝文件
+contains(CONFIG,build_for_deploy){
+# 调用父项目的命令模板，用 eval 解析函数调用，传入子项目的参数（执行拷贝）
+COPY_SRC=$$DESTDIR_TARGET
+COPY_DST=$$DEST_COPY_DIR
+eval(COPY_CMD = $$COPY_TEMPLATE($$COPY_SRC, $$COPY_DST))
+# 编译后执行拷贝（或编译前，根据需求调整 QMAKE_PRE_LINK/QMAKE_POST_LINK）
+QMAKE_POST_LINK += $$COPY_CMD
+}

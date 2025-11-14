@@ -51,7 +51,9 @@ LIBS += -lws2_32 \
 
 include(../common.pri)
 LIBS += -L$$lib_out_dir \
-        -llibArxml      \
+        -lEthernetArxmlParser      \
 
-INCLUDEPATH += $$PWD/../libArxml \
+INCLUDEPATH += $$PWD/../EthernetArxmlParser \
                $$PWD/../wizbuslib/publicheader
+
+

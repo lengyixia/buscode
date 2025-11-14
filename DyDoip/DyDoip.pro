@@ -42,3 +42,5 @@ unix {
 include($$PWD/../common.pri)
 
 LIBS += -lws2_32 -lshell32
+
+

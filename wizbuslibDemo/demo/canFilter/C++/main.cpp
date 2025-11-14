@@ -6,25 +6,27 @@
 #include <iomanip>
 
 /*
+ * Demo功能：
+1.展示对CAN通道接收到的消息使用ID进行过滤
+2.初始化库并启动驱动程序
+3.向总线安装消息过滤器
+4.清空接收队列
+5.接收1000帧消息，从Console中查看是否实现了过滤效果
+6.关闭通道，退出库
+
 运行条件：
 1.连接上鼎煜汽车Wizbus盒子并打开iEngine
 2.有名称为CAN1和CAN2的两个通道，且可互相通信
 3.先运行cyclicMessage demo从CAN1发送周期性消息
 4.CAN和LIN的消息过滤方式一样，以CAN为例
 5.编译条件：MSVC2019或者MSVC2022
-Demo功能：
-1.展示对CAN通道接收到的消息使用ID进行过滤
-2.向总线安装消息过滤器
-3.清空接收队列
-4.接收1000帧消息，从Console中查看是否实现了过滤效果
-5.退出库
 */
 
 using namespace std;
 
 /**
  * @brief initLibAndStartIengine 初始化wizbus_lib库函数并启动iEngine_Pro
- * @return 0=成功，1=失败
+ * @return 0=成功，其他=失败
  */
 int initLibAndStartIengine()
 {
@@ -55,7 +57,7 @@ int initLibAndStartIengine()
 /**
  * @brief openCanChannel 打开用于诊断的端口并设置总线参数
  * @param channelName 通道名
- * @return 成功返回0，失败返回1
+ * @return 成功返回0，失败返回其他
  */
 int openAndConfigureCanChannel(const string &channelName)
 {
@@ -135,9 +137,8 @@ int openAndConfigureCanChannel(const string &channelName)
     return FunctionReturnCode::SUCCESS;
 }
 
-
 /**
- * @brief exitDemo 退出应用
+ * @brief exitDemo 退出库
  * @param channelName CAN通道名称
  */
 void exitDemo(const char *channelName)
@@ -149,6 +150,11 @@ void exitDemo(const char *channelName)
     cout<<"wbLibExit:"<<std::dec<<ret<<endl;
 }
 
+/**
+ * @brief setFilter 安装过滤器
+ * @param channelName 被安装过滤器的通道名称
+ * @return
+ */
 int setFilter(const char *channelName)
 {
     //添加消息过滤
@@ -156,7 +162,7 @@ int setFilter(const char *channelName)
     filter.filterMode=FilterMode::Black;//黑名单模式，ID名单中的不接收
     filter.directionFilter=FilterDirection::BothRxAndTx;//RX和TX都可以通过
     MessageID idBlacklist[2];
-    uint8_t filterType{2};//0=id段过滤，1=mask过滤，2=用户指定id列表过滤
+    wb_uint8_t filterType{2};//0=id段过滤，1=mask过滤，2=用户指定id列表过滤
     switch (filterType)
     {
     case 0://id段过滤
@@ -190,7 +196,6 @@ int setFilter(const char *channelName)
         // idBlacklist[0].canId=0x05;//模板
         // idBlacklist[1].canId=0x0D;//掩码，此组合过滤掉ID的bit2和bit0为1,bit3为0的所有帧
 
-
         filter.idList=idBlacklist;
         break;
     }
@@ -199,7 +204,7 @@ int setFilter(const char *channelName)
         cout<<"IdList"<<endl;
         filter.filterType=FilterType::IdList;
         idBlacklist[0].canId=0x03;
-        idBlacklist[1].canId=0x05;
+        idBlacklist[1].canId=0x05;//过滤掉ID为0x03和0x05的帧
         filter.idLeng=sizeof(idBlacklist);
         filter.idList=idBlacklist;
         break;
@@ -213,6 +218,7 @@ int setFilter(const char *channelName)
         cout<<"wbSetRecvFilter:"<<ret<<endl;
         return ret;
     }
+    //4.清空接收队列
     ret=wbClearRecvQueue(channelName);//清空CAN2接收队列
     if(ret)
     {
@@ -222,6 +228,11 @@ int setFilter(const char *channelName)
     return FunctionReturnCode::SUCCESS;
 }
 
+/**
+ * @brief checkFilterResult 检验过滤效果，即查看是否接收到周期性消息demo配置好的0x03 和0x05消息
+ * @param channelName 安装了过滤器的通道
+ * @return 0=安装过滤器成功，其他失败
+ */
 int checkFilterResult(const char *channelName)
 {
     wb_uint8_t enableReceive{true};
@@ -258,11 +269,11 @@ int checkFilterResult(const char *channelName)
     return FunctionReturnCode::SUCCESS;
 }
 
-
+//1.展示对CAN通道接收到的消息使用ID进行过滤
 int main(int argc, char *argv[])
 {
     int ret{-1};//接口返回值，0为成功，其他请详细查阅wizbus_error.h
-    //1.初始化库并启动驱动程序
+    //2.初始化库并启动驱动程序
     ret=initLibAndStartIengine();
     if(ret)
     {
@@ -270,7 +281,7 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    wb_int8_t can2[] = "CAN2";//假设获取到的通道名有CAN2
+    wb_int8_t can2[]{"CAN2"};//假设获取到的通道名有CAN2
     ret=openAndConfigureCanChannel(can2);
     if(ret)
     {
@@ -279,6 +290,7 @@ int main(int argc, char *argv[])
         return 2;
     }
 
+    //3.向总线安装消息过滤器
     ret=setFilter(can2);
     if(ret)
     {
@@ -286,7 +298,7 @@ int main(int argc, char *argv[])
         exitDemo(can2);
         return 3;
     }
-
+    //5.接收1000帧消息，从Console中查看是否实现了过滤效果
     ret=checkFilterResult(can2);
     if(ret)
     {
@@ -295,6 +307,7 @@ int main(int argc, char *argv[])
         return 4;
     }
 
+    //6.关闭通道，退出库
     exitDemo(can2);
     return 0;
 }

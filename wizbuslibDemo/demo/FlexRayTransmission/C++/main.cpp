@@ -42,19 +42,18 @@ void sendData(string channelName)
     for(auto i = 0;i < 20;++i)
     {
         auto &&ret = wbSendFrMsg(channelName.c_str(),option,slotid,offset,repetition,data,datalen);
-        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
     }
     //发送数据库中的消息
     wb_int8_t frameName[] = "CemBackBoneFr02";//数据库中消息名称
-    auto &&ret = wbStartSendFrFrame(channelName.c_str(),frameName,0);//发送冷启动帧
+    auto &&ret = wbStartSendFrFrame(channelName.c_str(),frameName,1);//发送冷启动帧
     cout << "wbStartSendFrFrame:" <<ret << endl;
 
-    std::this_thread::sleep_for(std::chrono::seconds(10));//线程休眠两秒
+    std::this_thread::sleep_for(std::chrono::seconds(2));//线程休眠两秒
 
     ret = wbStopSendFrFrame(channelName.c_str(),frameName);//停止发送消息
     cout << "wbStopSendFrFrame:" <<ret << endl;
     g_sendFinished=true;
-    cout<<"send finished"<<endl;
 }
 
 
@@ -142,15 +141,27 @@ int openAndConfigureFrChannel(const char* channelName)
     }
 
     //实际运行时需要替换路径，数据库在样例路径下
-    wb_int8_t fibexPath[] = "C:/Users/lai/Desktop/BusInsight_Pro/businsight4/wizbuslibDemo/demo/FlexRayTransmission/C++/FlexRayDataBase.xml";
-    ret = wbLoadFibexFile(channelName,fibexPath);//加载数据库文件
+    //wb_int8_t fibexPath[] = "C:/Users/lai/Desktop/BusInsight_Pro/businsight4/wizbuslibDemo/demo/FlexRayTransmission/C++/FlexRayDataBase.xml";
+    wb_int8_t dllPathBuffer[500]{0};
+    wb_uint16_t dllPathBufferLen{sizeof(dllPathBuffer)};
+    ret=getDllPath(dllPathBuffer,dllPathBufferLen);
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"getDllPath:"<<ret<<endl;
+        return ret;
+    }
+
+    string dllPath{dllPathBuffer};
+    auto fibexPath{dllPath+"\\..\\db\\FlexRayDataBase.xml"};
+
+    ret = wbLoadFibexFile(channelName,fibexPath.c_str());//加载数据库文件
     if(ret)
     {
         cout << "wbLoadFibexFile:" <<ret << endl;
         return ret;
     }
 
-    wb_int8_t ecusNameBuffer[100]{0};
+    wb_int8_t ecusNameBuffer[1000]{0};
     wb_uint16_t bufferLen{sizeof(ecusNameBuffer)};
     ret = wbGetFibexEcuList(channelName,ecusNameBuffer,bufferLen);//获取数据库中的ECU名称
     if(ret)
@@ -163,22 +174,33 @@ int openAndConfigureFrChannel(const char* channelName)
 
     wb_int8_t ecuName0[]{"CEM"};//假设解析出的数据库节点中有CEM和VGM两个冷启动节点
     wb_int8_t ecuName1[]{"VGM"};
-    wb_uint8_t setToSlaveNode{0};//0：设定主机参数，1：设定从机参数
+
+
+    wb_uint8_t setToMasterNode{0};//0：设定主机参数，1：设定从机参数
+
     //设定主从节点，唤醒flexray通道
-    ret = wbSetFrProtocolPara(channelName,ecuName0,setToSlaveNode);
+    ret = wbSetFrProtocolPara(channelName,ecuName0,setToMasterNode);
     if(ret)
     {
         cout << "wbSetFrProtocolPara0:" <<ret << endl;
         return ret;
     }
-    wb_uint8_t setToMasterNode{1};//0：设定主机参数，1：设定从机参数
-    ret = wbSetFrProtocolPara(channelName,ecuName1,setToMasterNode);
+    wb_uint8_t setToSlaveNode{1};//0：设定主机参数，1：设定从机参数
+    ret = wbSetFrProtocolPara(channelName,ecuName1,setToSlaveNode);
     if(ret)
     {
         cout << "wbSetFrProtocolPara1:" <<ret << endl;
         return ret;
     }
 
+    char framesBuffer[1000][120]{0};
+    int framesBufferLen{1000};
+    wbGetAllFrFrameNamesInEcu(channelName,ecuName0,framesBuffer,&framesBufferLen,true);
+    for(int i{0};i!=framesBufferLen;++i)
+    {
+        string frame{framesBuffer[i]};
+        cout<<"frame:"<<frame<<endl;
+    }
     return FunctionReturnCode::SUCCESS;
 }
 
