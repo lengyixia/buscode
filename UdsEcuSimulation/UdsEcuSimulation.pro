@@ -63,10 +63,10 @@ FORMS += \
 
 include($$PWD/../common.pri)
 
-win32: LIBS += -L$$APP_LIB_PATH/ -lwizbus_lib
+win32: LIBS += -L$$APP_LIB_PATH/ -lSDeviceLib
 
-INCLUDEPATH += $$PWD/../wizbuslib/publicheader
-DEPENDPATH += $$PWD/../wizbuslib/publicheader
+INCLUDEPATH += $$PWD/../SDeviceLib/publicheader
+DEPENDPATH += $$PWD/../SDeviceLib/publicheader
 
 
 
@@ -75,8 +75,8 @@ RESOURCES += \
 
 win32: LIBS += -L$$PWD/'DyXcpSDK _Dll_V1.1.0/dll_x64/' -lDyXcplib
 
-INCLUDEPATH += $$PWD/'DyXcpSDK _Dll_V1.1.0'
-DEPENDPATH += $$PWD/'DyXcpSDK _Dll_V1.1.0'
+INCLUDEPATH += $$PWD/XCP_SDK_V1.1.0/head
+DEPENDPATH += $$PWD/XCP_SDK_V1.1.0
 
 
 #使用DEPLOY编译后拷贝文件
