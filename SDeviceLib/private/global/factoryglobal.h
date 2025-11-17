@@ -9,16 +9,16 @@
 #include <cstdlib>
 #include <iomanip>
 #include <iostream>
-bool anlysRespFunction(const SPData& data,wbByteArray& answer,const wbByteArray& head,bool* ret,std::condition_variable* cv);
-bool anlysDeviceRespFunction(const std::string& recvName,const SPData& data,wbByteArray& answer,const std::string& willname,const wbByteArray& head,bool* ret,std::condition_variable* cv);
-bool anlysDiagnoseFunction(const SPData& data,wbByteArray& answer,std::condition_variable* cv,bool *ret);
+bool anlysRespFunction(const SPData& data,uByteArray& answer,const uByteArray& head,bool* ret,std::condition_variable* cv);
+bool anlysDeviceRespFunction(const std::string& recvName,const SPData& data,uByteArray& answer,const std::string& willname,const uByteArray& head,bool* ret,std::condition_variable* cv);
+bool anlysDiagnoseFunction(const SPData& data,uByteArray& answer,std::condition_variable* cv,bool *ret);
 class FactoryGlobal
 {
 public:
     FactoryGlobal();
 
-    static inline auto makeResponseFunction(wbByteArray &answer,
-                                   const wbByteArray& head,
+    static inline auto makeResponseFunction(uByteArray &answer,
+                                   const uByteArray& head,
                                    bool* ret,
                                    std::condition_variable *cv
                                    )
@@ -26,7 +26,7 @@ public:
         return std::bind(anlysRespFunction,std::placeholders::_1,std::ref(answer),head,ret,cv);
     }
 
-        static inline auto makeResponseFunction(wbByteArray &answer,
+        static inline auto makeResponseFunction(uByteArray &answer,
                                             std::condition_variable *cv,
                                             bool* ret)
     {
@@ -34,8 +34,8 @@ public:
         }
 
     static inline auto makeResponseFunction(const std::string& name,
-                                                wbByteArray &answer,
-                                                const wbByteArray& head,
+                                                uByteArray &answer,
+                                                const uByteArray& head,
                                                 bool* ret,
                                                 std::condition_variable *cv)
         {
@@ -60,7 +60,7 @@ void changeEndianSelf(T& t){
 }
 
 template <typename T>
-void changeEndian(T& t,wbByteArray& dest)
+void changeEndian(T& t,uByteArray& dest)
 {
     std::vector<uint8_t> vec(sizeof(T),0);
     memcpy(vec.data(),&t,vec.size());
@@ -111,7 +111,7 @@ void Stringsplit(const std::string& str, const std::string& split, std::vector<s
 
 void coutVectorData(const std::vector<uint8_t>& data,const std::string& head );
 
-ListenSendPort* CreatPort(const std::string &portname, PortOption option, wb_uint16_t maxbuffer);
+ListenSendPort* CreatPort(const std::string &portname, PortOption option, c_uint16_t maxbuffer);
 
 //获取动态库模块的路径
 #ifdef _WIN32  // Windows平台

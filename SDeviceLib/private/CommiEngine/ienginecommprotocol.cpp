@@ -6,8 +6,8 @@
 #include "icommunication.h"
 
 
-const wbByteArray IengineCommProtocol::endOfFrame={0xFF,0xBB};
-const wbByteArray IengineCommProtocol::startOfFrame={0xFF,0xAA};
+const uByteArray IengineCommProtocol::endOfFrame={0xFF,0xBB};
+const uByteArray IengineCommProtocol::startOfFrame={0xFF,0xAA};
 
 constexpr int headleng=2;//startOfFrame.size();
 constexpr int tailLeng=2;
@@ -25,7 +25,7 @@ IengineCommProtocol::IengineCommProtocol()
 
 }
 
-void IengineCommProtocol::packDataToEngine(const wbByteArray &data, wbByteArray &ret)
+void IengineCommProtocol::packDataToEngine(const uByteArray &data, uByteArray &ret)
 {
     ret.emplace_back(0xff);
     ret.emplace_back(0xaa);
@@ -38,7 +38,7 @@ void IengineCommProtocol::packDataToEngine(const wbByteArray &data, wbByteArray 
     ret.emplace_back(0xbb);
 }
 
-void IengineCommProtocol::unpackDataFromEngine(wbByteArray &buffer, int begin, int dataLen, std::vector<SMessage> &dest, wbByteArray &left)
+void IengineCommProtocol::unpackDataFromEngine(uByteArray &buffer, int begin, int dataLen, std::vector<SMessage> &dest, uByteArray &left)
 {
     using namespace std;
     decltype(buffer.begin()) end=buffer.begin()+begin+dataLen;
@@ -64,14 +64,14 @@ void IengineCommProtocol::unpackDataFromEngine(wbByteArray &buffer, int begin, i
         //判断缓冲区总长度是否符合
         if(iter+willDataLeng>end)//长度过短,等待继续收
             break;
-        wbByteArray midarr(iter,iter+willDataLeng);
+        uByteArray midarr(iter,iter+willDataLeng);
         if(endWith(midarr,IengineCommProtocol::endOfFrame))//数据正确
         {
             //移除头部和长度字节
             midarr.erase(midarr.begin(),midarr.begin()+allHeadLen);
             //移除尾部
             midarr.erase(midarr.end()-tailLeng,midarr.end());
-            SPData data=std::make_shared<wbByteArray>(std::move(midarr));
+            SPData data=std::make_shared<uByteArray>(std::move(midarr));
             dest.emplace_back(data);
             lastUseIter=iter+willDataLeng;
             iter=std::search(lastUseIter,end,IengineCommProtocol::startOfFrame.begin(),IengineCommProtocol::startOfFrame.end());
@@ -85,7 +85,7 @@ void IengineCommProtocol::unpackDataFromEngine(wbByteArray &buffer, int begin, i
     }
 
     //把解析剩下的放入剩余的数组里
-    left=wbByteArray(lastUseIter,end);
+    left=uByteArray(lastUseIter,end);
 }
 
 

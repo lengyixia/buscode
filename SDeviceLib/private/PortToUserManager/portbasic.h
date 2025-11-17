@@ -1,11 +1,11 @@
 ﻿#ifndef USERTOPORT_H
 #define USERTOPORT_H
-#include "wizbus_basic_c++.h"
+#include "SDev_Common_C++.h"
 #include "blockingconcurrentqueue.h"
 #include "GlobalDefine.h"
 #include <shared_mutex>
 #include <unordered_map>
-using namespace wizbus;
+using namespace SDevice;
 
 
 
@@ -29,7 +29,7 @@ public:
         :directionFilter(f->directionFilter),filterType(f->filterType),filterMode(f->filterMode)
         ,protocol(f->protocol)
     {
-        wb_uint32_t idLen=2;
+        c_uint32_t idLen=2;
         if(filterType==2)
             idLen= f->idLeng;
 
@@ -38,12 +38,12 @@ public:
             idList.insert(idList.end(),(uint32_t*)f->idList,(uint32_t*)f->idList+idLen);
              break;
         case WizbusLIN:
-            for(wb_uint32_t i=0;i<idLen;i++){
+            for(c_uint32_t i=0;i<idLen;i++){
                 idList.emplace_back((uint32_t)f->idList[i].linId.linId);
             }
             break;
         case WizbusFLEXRAY:
-            for(wb_uint32_t i=0;i<idLen;i++){
+            for(c_uint32_t i=0;i<idLen;i++){
                 idList.emplace_back((uint32_t)f->idList[i].flexrayId.slotId);
             }
             break;
@@ -57,7 +57,7 @@ public:
     FilterMode filterMode;
     FilterProtocol  protocol;
     std::vector<uint32_t> idList;
-    wb_uint32_t reserved[4]; //保留字节,扩展用
+    c_uint32_t reserved[4]; //保留字节,扩展用
 };
 
 //用户连接端口/设备的实例
@@ -79,10 +79,10 @@ public:
     void recvBusLoadMessage(const SPData& data,const std::string& portName);
     void recvBusErrorMessage(const SPData& data,const std::string& portName);
     void recvBusStatisticMessage(const SPData& data,const std::string& portName);
-    int readDataMessages(RxDataMessage* msg, wb_uint32_t *realnum, uint64_t waitTime);//读取数据
-    int readDataMessages(PRxMsgVec& vec,wb_uint32_t *realnum,uint64_t waitTime);//读取数据
-    int readDataMessagesBlocked(RxDataMessage* msg, wb_uint32_t *realnum, uint64_t waitTime);//堵塞读取数据，一直等到读取到最多，或返回超时（每读到最大个数）
-    int readDataMessagesBlocked(PRxMsgVec& vec,wb_uint32_t *realnum,uint64_t waitTime);//堵塞读取数据，一直等到读取到最多，或返回超时（每读到最大个数）
+    int readDataMessages(RxDataMessage* msg, c_uint32_t *realnum, uint64_t waitTime);//读取数据
+    int readDataMessages(PRxMsgVec& vec,c_uint32_t *realnum,uint64_t waitTime);//读取数据
+    int readDataMessagesBlocked(RxDataMessage* msg, c_uint32_t *realnum, uint64_t waitTime);//堵塞读取数据，一直等到读取到最多，或返回超时（每读到最大个数）
+    int readDataMessagesBlocked(PRxMsgVec& vec,c_uint32_t *realnum,uint64_t waitTime);//堵塞读取数据，一直等到读取到最多，或返回超时（每读到最大个数）
     int getMsgNum()const;
     void setRecvCallBack(RECV_FUNCITON_OBJECT obj);
     virtual void setEnalbePolling(bool v){m_enablePolling=v;}
@@ -91,8 +91,8 @@ public:
     void setBusEffCallBack(BUS_ERROR_FUNCTION_OBJ);
     void setBusStatisticCallBack(EthDataStatisticCbObj obj);
 
-    void readBusLoad(wb_uint64_t* time,wb_uint16_t*);
-    void readBusError(wb_uint64_t* time, wb_uint8_t*rxeff, wb_uint8_t *txeff, wb_uint32_t *lost);
+    void readBusLoad(c_uint64_t* time,c_uint16_t*);
+    void readBusError(c_uint64_t* time, c_uint8_t*rxeff, c_uint8_t *txeff, c_uint32_t *lost);
     int readBusStatistic(TIMESTAMP* time,EthStaticsticData* statistic);
 
     virtual void clearRxBuffer()=0;//清空当前缓冲区数据

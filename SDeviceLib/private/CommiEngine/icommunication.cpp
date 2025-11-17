@@ -1,6 +1,6 @@
 ﻿#include "icommunication.h"
 #include "ienginecommprotocol.h"
-#include "wizbus_error.h"
+#include "SDev_Types.h"
 #include "GlobalDefine.h"
 
 #include <iostream>
@@ -36,11 +36,11 @@ PROTOCOL_T getLineNumFromProtocolType(WizbusProtocol pType)
     }
 }
 
-namespace wizbus {
+namespace SDevice {
 std::shared_ptr<ICommunication> CommInstance=nullptr;
 
 
-void ICommunication::dealRecievedData(wbByteArray &buffer, int start, int dataLen, wbByteArray &left)
+void ICommunication::dealRecievedData(uByteArray &buffer, int start, int dataLen, uByteArray &left)
 {
     std::vector<SMessage> msgArr;
     IengineCommProtocol::unpackDataFromEngine(buffer,start,dataLen,msgArr,left);
@@ -206,7 +206,7 @@ void ICommunication::startReAddNowPort()
 {
     for(auto& li:portListended)
     {
-        TxDataArray data(new wbByteArray);
+        TxDataArray data(new uByteArray);
         makeIengineFuncData(AddListenPort,data,li.first);
         addDataToTxList(data);
     }
@@ -228,10 +228,10 @@ int ICommunication::getAllPorts(WizbusProtocol type, std::list<std::string> &lis
     }
     if(getConnectState()==IEngineConnect::ConnectFail)
     {
-        return IENGINE_CONNECT_FAIL;
+        return DRIVER_CONNECT_FAIL;
     }
     getAllDevices();
-    TxDataArray txarr(new wbByteArray());
+    TxDataArray txarr(new uByteArray());
     makeIengineFuncData(RequestPort,txarr);
     addDataToTxList(txarr);
     std::unique_lock<std::mutex> lock(getInfoMutex);
@@ -264,10 +264,10 @@ int ICommunication::getAllPorts()
     }
     if(getConnectState()==IEngineConnect::ConnectFail)
     {
-        return IENGINE_CONNECT_FAIL;
+        return DRIVER_CONNECT_FAIL;
     }
     getAllDevices();
-    TxDataArray txarr(new wbByteArray());
+    TxDataArray txarr(new uByteArray());
     makeIengineFuncData(RequestPort,txarr);
     addDataToTxList(txarr);
     std::unique_lock<std::mutex> lock(getInfoMutex);
@@ -286,7 +286,7 @@ int ICommunication::getAllDevices(std::list<std::string> &list)
     }
     if(getConnectState()==IEngineConnect::ConnectFail)
     {
-        return IENGINE_CONNECT_FAIL;
+        return DRIVER_CONNECT_FAIL;
     }
     getAllDevices();
     std::unique_lock<std::mutex> lock(getInfoMutex);
@@ -324,7 +324,7 @@ int ICommunication::getDevFunction(const string &name)
 
 void ICommunication::getAllDevices()
 {
-    TxDataArray txarr(new wbByteArray());
+    TxDataArray txarr(new uByteArray());
     makeIengineFuncData(RequestDevice,txarr);
     addDataToTxList(txarr);
 }
@@ -332,7 +332,7 @@ void ICommunication::getAllDevices()
 int ICommunication::addDataToTxList(TxDataArray data)
 {
     if(m_EngConnect->getConnectState()!=IEngineConnect::ConnectSuccess)
-        return IENGINE_CONNECT_FAIL;
+        return DRIVER_CONNECT_FAIL;
     moodycamel::ProducerToken ptok(dataToTxDev);
     dataToTxDev.enqueue(ptok,data);
     needSend.store(true,std::memory_order_acq_rel);
@@ -379,7 +379,7 @@ bool ICommunication::isPortNameValid(const std::string &portname) const
     return m_PortMap.find(portname)!=m_PortMap.end();
 }
 
-int ICommunication::getConnectPortState(wb_uint16_t &port, bool & state) const
+int ICommunication::getConnectPortState(c_uint16_t &port, bool & state) const
 {
     auto ret= m_EngConnect->getPortAndState();
     port=ret.first;
@@ -470,7 +470,7 @@ void ICommunication::getDevChnInfo(const std::string &devName, std::vector<Chann
 
 int ICommunication::setiEngineDeviceHighSpeedEnable(const string &devName, bool b)
 {
-    TxDataArray txarr(new wbByteArray());
+    TxDataArray txarr(new uByteArray());
     makeIengineFuncData(b?EnableHighSpeedMode:DisableHighSpeedMode,txarr,devName);
     return addDataToTxList(txarr);
 }
@@ -489,7 +489,7 @@ ICommunication::ICommunication(UserManager * mna):dataToTxDev(1000),m_usermanage
 
 int ICommunication::sendDataToIengine(const TxDataArray &data)
 {
-    wbByteArray arr;
+    uByteArray arr;
     arr.reserve(1024);
     IengineCommProtocol::packDataToEngine(*data,arr);
 
@@ -499,7 +499,7 @@ int ICommunication::sendDataToIengine(const TxDataArray &data)
 
 int ICommunication::sendDataToIengine(const std::vector<TxDataArray> &data, int count)
 {
-    wbByteArray arr;
+    uByteArray arr;
     arr.reserve(1024);
     for(int i=0;i<count;i++)
         {
@@ -584,7 +584,7 @@ void ICommunication::addListenPort(const std::string &name)
     else
     {
         portListended[name]=1;
-        TxDataArray txarr(new wbByteArray());
+        TxDataArray txarr(new uByteArray());
         makeIengineFuncData(AddListenPort,txarr,name);
         addDataToTxList(txarr);
     }
@@ -598,7 +598,7 @@ void ICommunication::removeListenPort(const std::string &name)
    {
        if(--portListended[name]==0)
        {
-           TxDataArray txarr(new wbByteArray());
+           TxDataArray txarr(new uByteArray());
            makeIengineFuncData(RmListenPort,txarr,name);
            addDataToTxList(txarr);
            portListended.erase(name);

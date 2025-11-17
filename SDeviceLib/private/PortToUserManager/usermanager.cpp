@@ -1,5 +1,5 @@
 ﻿#include "usermanager.h"
-#include "wizbus_error.h"
+#include "SDev_Types.h"
 #include "factoryglobal.h"
 #include "multilistenport.h"
 #include "canport.h"
@@ -12,7 +12,7 @@
 
 using namespace  std ;
 
-namespace wizbus{
+namespace SDevice{
 
 std::shared_ptr<UserManager> Usermanager=nullptr;
 
@@ -82,8 +82,8 @@ int UserManager::sendDiagnoseMessageWaitResp(const string &port,
                                              uint32_t sendRequestTime,
                                              bool needResp,
                                              uint32_t linSend3DDelay,
-                                             wbByteArray &resp,
-                                             wb_uint8_t & recvNRC78,
+                                             uByteArray &resp,
+                                             c_uint8_t & recvNRC78,
                                              uint32_t recvRespTime,
                                              uint32_t recvRespTimeIfNRC78)
 {
@@ -104,7 +104,7 @@ int UserManager::sendDiagnoseMessageWaitResp(const string &port,
     return p->sendDiagnoseDataWaitResp(message,sendRequestTime,needResp,linSend3DDelay,resp,recvNRC78,recvRespTime,recvRespTimeIfNRC78);
 }
 
-int UserManager::readMessage(const std::string &port,WizbusProtocol_T prtc, RxDataMessage *message, wb_uint32_t *realread, int maxtime)
+int UserManager::readMessage(const std::string &port,WizbusProtocol_T prtc, RxDataMessage *message, c_uint32_t *realread, int maxtime)
 {
   if(!message)
         return ERR_FUNCTION_WRONG_PARAMIT;
@@ -122,7 +122,7 @@ int UserManager::readMessage(const std::string &port,WizbusProtocol_T prtc, RxDa
   return p->readDataMessages(message,realread,maxtime*1000);
 }
 
-int UserManager::readMessage(const std::string &port, WizbusProtocol_T prtc, PRxMsgVec &vec, wb_uint32_t *realread, int maxtime)
+int UserManager::readMessage(const std::string &port, WizbusProtocol_T prtc, PRxMsgVec &vec, c_uint32_t *realread, int maxtime)
 {
   ListenAndSendPort p=nullptr;
   {
@@ -138,7 +138,7 @@ int UserManager::readMessage(const std::string &port, WizbusProtocol_T prtc, PRx
   return p->readDataMessages(vec,realread,maxtime*1000);
 }
 
-int UserManager::readMessageBlocked(const string &port, WizbusProtocol_T prtc, RxDataMessage *message, wb_uint32_t *realread, int maxtime)
+int UserManager::readMessageBlocked(const string &port, WizbusProtocol_T prtc, RxDataMessage *message, c_uint32_t *realread, int maxtime)
 {
     if(!message)
         return ERR_FUNCTION_WRONG_PARAMIT;
@@ -156,7 +156,7 @@ int UserManager::readMessageBlocked(const string &port, WizbusProtocol_T prtc, R
     return p->readDataMessagesBlocked(message,realread,maxtime);
 }
 
-int UserManager::readMessageBlocked(const string &port, WizbusProtocol_T prtc, PRxMsgVec &vec, wb_uint32_t *realread, int maxtime)
+int UserManager::readMessageBlocked(const string &port, WizbusProtocol_T prtc, PRxMsgVec &vec, c_uint32_t *realread, int maxtime)
 {
     ListenAndSendPort p=nullptr;
     {
@@ -172,7 +172,7 @@ int UserManager::readMessageBlocked(const string &port, WizbusProtocol_T prtc, P
     return p->readDataMessagesBlocked(vec,realread,maxtime);
 }
 
-int UserManager::readOneDiagnoseMessage(const std::string &port, wbByteArray &message, int maxtime)
+int UserManager::readOneDiagnoseMessage(const std::string &port, uByteArray &message, int maxtime)
 {
   ListenAndSendPort p=nullptr;
     {
@@ -186,7 +186,7 @@ int UserManager::readOneDiagnoseMessage(const std::string &port, wbByteArray &me
   return p->readOneDiagnoseMessages(message,maxtime);
 }
 
-int UserManager::sendChnSetCommand(const std::string &port,WizbusProtocol_T prtc, const wbByteArray &command, bool isDiagnose)
+int UserManager::sendChnSetCommand(const std::string &port,WizbusProtocol_T prtc, const uByteArray &command, bool isDiagnose)
 {
   ListenAndSendPort p=nullptr;
   {
@@ -424,7 +424,7 @@ int UserManager::setRecvBusLoadCallback(const std::string & port, BUSLOAD_FUNCTI
   return SUCCESS;
 }
 
-int UserManager::readCurrentBusLoad(const std::string & port, wb_uint16_t *percent, wb_uint64_t *time)
+int UserManager::readCurrentBusLoad(const std::string & port, c_uint16_t *percent, c_uint64_t *time)
 {
   ListenAndSendPort p=nullptr;
   {
@@ -445,7 +445,7 @@ int UserManager::getDiinputData(const string & name)
     return DIInputMap[name];
 }
 
-int UserManager::readCanErrors(const std::string& port,wb_uint8_t* rxnum,wb_uint8_t* txnum,wb_uint32_t* lost,wb_uint64_t* time)
+int UserManager::readCanErrors(const std::string& port,c_uint8_t* rxnum,c_uint8_t* txnum,c_uint32_t* lost,c_uint64_t* time)
 {
   ListenAndSendPort p=nullptr;
   {
@@ -494,7 +494,7 @@ int UserManager::clearRecvErrCallback(const std::string & port)
   return SUCCESS;
 }
 
-int UserManager::creatRecvHandel(WB_HANDLE *h, uint16_t maxbuffer)
+int UserManager::creatRecvHandel(C_HANDLE *h, uint16_t maxbuffer)
 {
   if(RecvHandleMap.size()>MAX_HANDLE_NUM)
     return ERR_TOO_MANY_HANDLE_CREATED;
@@ -505,7 +505,7 @@ int UserManager::creatRecvHandel(WB_HANDLE *h, uint16_t maxbuffer)
   return SUCCESS;
 }
 
-void UserManager::removeRecvHandle(WB_HANDLE handle)
+void UserManager::removeRecvHandle(C_HANDLE handle)
 {
   auto us=static_cast<PortBasic*>(handle);
   auto index=RecvHandleMap.find(us);
@@ -520,7 +520,7 @@ void UserManager::clearRecvHandle()
   RecvHandleMap.clear();
 }
 
-int UserManager::addListenPort(WB_HANDLE handel, const std::string &portname)
+int UserManager::addListenPort(C_HANDLE handel, const std::string &portname)
 {
     auto us=static_cast<PortBasic*>(handel);
     auto iter=RecvHandleMap.find(us);
@@ -537,7 +537,7 @@ int UserManager::addListenPort(WB_HANDLE handel, const std::string &portname)
   return SUCCESS;
 }
 
-int UserManager::removeListenPort(WB_HANDLE handle, const std::string &portname)
+int UserManager::removeListenPort(C_HANDLE handle, const std::string &portname)
 {
   auto us=static_cast<PortBasic*>(handle);
   auto iter=RecvHandleMap.find(us);
@@ -547,7 +547,7 @@ int UserManager::removeListenPort(WB_HANDLE handle, const std::string &portname)
   return SUCCESS;
 }
 
-int UserManager::setHandleMessageFilter(WB_HANDLE hanle, WizbusProtocol p, const wbMessageFilter *filter)
+int UserManager::setHandleMessageFilter(C_HANDLE hanle, WizbusProtocol p, const wbMessageFilter *filter)
 {
   auto us=static_cast<PortBasic*>(hanle);
   auto iter=RecvHandleMap.find(us);
@@ -557,7 +557,7 @@ int UserManager::setHandleMessageFilter(WB_HANDLE hanle, WizbusProtocol p, const
   return SUCCESS;
 }
 
-int UserManager::getHandleMessageFilter(WB_HANDLE handle, WizbusProtocol p, wbMessageFilter *filter)
+int UserManager::getHandleMessageFilter(C_HANDLE handle, WizbusProtocol p, wbMessageFilter *filter)
 {
   auto us=static_cast<PortBasic*>(handle);
   auto iter=RecvHandleMap.find(us);
@@ -567,7 +567,7 @@ int UserManager::getHandleMessageFilter(WB_HANDLE handle, WizbusProtocol p, wbMe
   return SUCCESS;
 }
 
-int UserManager::clearHandleMessageFilter(WB_HANDLE handel)
+int UserManager::clearHandleMessageFilter(C_HANDLE handel)
 {
   auto us=static_cast<PortBasic*>(handel);
   auto iter=RecvHandleMap.find(us);
@@ -577,7 +577,7 @@ int UserManager::clearHandleMessageFilter(WB_HANDLE handel)
   return SUCCESS;
 }
 
-int UserManager::clearHandleRxBuffer(WB_HANDLE handel)
+int UserManager::clearHandleRxBuffer(C_HANDLE handel)
 {
   auto us=static_cast<PortBasic*>(handel);
   auto iter=RecvHandleMap.find(us);
@@ -587,7 +587,7 @@ int UserManager::clearHandleRxBuffer(WB_HANDLE handel)
   return SUCCESS;
 }
 
-int UserManager::setHandleRxCallBack(WB_HANDLE handle, RECV_FUNCITON_OBJECT fobj)
+int UserManager::setHandleRxCallBack(C_HANDLE handle, RECV_FUNCITON_OBJECT fobj)
 {
   auto us=static_cast<PortBasic*>(handle);
   auto iter=RecvHandleMap.find(us);
@@ -597,7 +597,7 @@ int UserManager::setHandleRxCallBack(WB_HANDLE handle, RECV_FUNCITON_OBJECT fobj
   return SUCCESS;
 }
 
-int UserManager::clearHandleRxCallBack(WB_HANDLE handle)
+int UserManager::clearHandleRxCallBack(C_HANDLE handle)
 {
   auto us=static_cast<PortBasic*>(handle);
   auto iter=RecvHandleMap.find(us);
@@ -607,7 +607,7 @@ int UserManager::clearHandleRxCallBack(WB_HANDLE handle)
   return SUCCESS;
 }
 
-int UserManager::getHandleRxMsgNum(WB_HANDLE handle, wb_uint32_t * num)
+int UserManager::getHandleRxMsgNum(C_HANDLE handle, c_uint32_t * num)
 {
     auto us=static_cast<PortBasic*>(handle);
     auto iter=RecvHandleMap.find(us);
@@ -617,7 +617,7 @@ int UserManager::getHandleRxMsgNum(WB_HANDLE handle, wb_uint32_t * num)
     return SUCCESS;
 }
 
-int UserManager::readMessage(WB_HANDLE handle, RxDataMessage *message, wb_uint32_t *realread, int maxtime)
+int UserManager::readMessage(C_HANDLE handle, RxDataMessage *message, c_uint32_t *realread, int maxtime)
 {
   auto us=static_cast<PortBasic*>(handle);
   auto iter=RecvHandleMap.find(us);
@@ -626,7 +626,7 @@ int UserManager::readMessage(WB_HANDLE handle, RxDataMessage *message, wb_uint32
   return us->readDataMessages(message,realread,maxtime*1000);
 }
 
-int UserManager::readMessageBlocked(WB_HANDLE handle, RxDataMessage *message, wb_uint32_t *realread, int maxtime)
+int UserManager::readMessageBlocked(C_HANDLE handle, RxDataMessage *message, c_uint32_t *realread, int maxtime)
 {
     auto us=static_cast<PortBasic*>(handle);
     auto iter=RecvHandleMap.find(us);
@@ -635,7 +635,7 @@ int UserManager::readMessageBlocked(WB_HANDLE handle, RxDataMessage *message, wb
     return us->readDataMessagesBlocked(message,realread,maxtime*1000);
 }
 
-int UserManager::readMessage(WB_HANDLE handle, PRxMsgVec &vec, wb_uint32_t *realread, int maxtime)
+int UserManager::readMessage(C_HANDLE handle, PRxMsgVec &vec, c_uint32_t *realread, int maxtime)
 {
   auto us=static_cast<PortBasic*>(handle);
   auto iter=RecvHandleMap.find(us);
@@ -644,7 +644,7 @@ int UserManager::readMessage(WB_HANDLE handle, PRxMsgVec &vec, wb_uint32_t *real
   return us->readDataMessages(vec,realread,maxtime*1000);
 }
 
-int UserManager::readMessageBlocked(WB_HANDLE handle, PRxMsgVec &vec, wb_uint32_t *realread, int maxtime)
+int UserManager::readMessageBlocked(C_HANDLE handle, PRxMsgVec &vec, c_uint32_t *realread, int maxtime)
 {
     auto us=static_cast<PortBasic*>(handle);
     auto iter=RecvHandleMap.find(us);
@@ -653,7 +653,7 @@ int UserManager::readMessageBlocked(WB_HANDLE handle, PRxMsgVec &vec, wb_uint32_
     return us->readDataMessagesBlocked(vec,realread,maxtime*1000);
 }
 
-int UserManager::setHandleRecvBusLoadCallback(WB_HANDLE handle, BUSLOAD_FUNCTION_OBJ obj)
+int UserManager::setHandleRecvBusLoadCallback(C_HANDLE handle, BUSLOAD_FUNCTION_OBJ obj)
 {
   auto us=static_cast<PortBasic*>(handle);
   auto iter=RecvHandleMap.find(us);
@@ -663,7 +663,7 @@ int UserManager::setHandleRecvBusLoadCallback(WB_HANDLE handle, BUSLOAD_FUNCTION
   return SUCCESS;
 }
 
-int UserManager::clearHandleRecvBusLoadCallback(WB_HANDLE handle)
+int UserManager::clearHandleRecvBusLoadCallback(C_HANDLE handle)
 {
   auto us=static_cast<PortBasic*>(handle);
   auto iter=RecvHandleMap.find(us);
@@ -785,7 +785,7 @@ int UserManager::clearDoLinRecvCallBack(const string & port)
   return SUCCESS;
 }
 
-void UserManager::setLastErrorCode(const wbByteArray &code)
+void UserManager::setLastErrorCode(const uByteArray &code)
 {
   lastDeviceErrorCode=code;
 }
@@ -800,7 +800,7 @@ void UserManager::updatePortsInfo()
   }
 }
 
-int UserManager::packDataMessage(const std::string & port, TxDataMessage *msg, std::vector<wb_uint8_t> &ret)
+int UserManager::packDataMessage(const std::string & port, TxDataMessage *msg, std::vector<c_uint8_t> &ret)
 {
     if(!msg)
         return ERR_FUNCTION_WRONG_PARAMIT;
@@ -818,13 +818,13 @@ int UserManager::packDataMessage(const std::string & port, TxDataMessage *msg, s
     return SUCCESS;
 }
 
-void UserManager::packCanDataMsg(int chnNum, const TxDataMessage *msg, std::vector<wb_uint8_t> &ret)
+void UserManager::packCanDataMsg(int chnNum, const TxDataMessage *msg, std::vector<c_uint8_t> &ret)
 {
   ret.push_back(0xa0);
   char instance=0x40+ chnNum;
   ret.emplace_back(instance);
   ret.emplace_back(msg->option.CanOption.option);
-  wbByteArray id;
+  uByteArray id;
   changeEndian(msg->m_Id.canId,id);
   ret.insert(ret.end(),id.begin(),id.end());
   ret.insert(ret.end(),msg->data,msg->data+msg->dataLen);
@@ -988,7 +988,7 @@ CalcCanE2eCallbackFuncObj UserManager::getCalcCanE2eCallback(const string &name)
 }
 
 int UserManager::setAutoTesterPresent(const string &name, bool enable,
-                                      wb_uint32_t cycle,FCallback sendTesterPresnent)
+                                      c_uint32_t cycle,FCallback sendTesterPresnent)
 {
     if(!enable){
         AutoTesterPresentMap.erase(name);
@@ -1165,7 +1165,7 @@ int exec(const char* cmd,std::string& result) {
 
 #endif
 
-std::string vectorToHexString(const std::vector<wb_uint8_t>& data) {
+std::string vectorToHexString(const std::vector<c_uint8_t>& data) {
     std::stringstream ss;
     // 设置 16 进制输出、填充字符为 '0'、每个字节输出两位
     ss << std::hex << std::setfill('0');
@@ -1195,7 +1195,7 @@ bool UserManager::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResult &
         std::cout<<"dll path:"<<binLogFilepath<<std::endl;
 #endif
 
-    wbByteArray paramit=wbByteArray((wb_uint8_t*)&seed,(wb_uint8_t*)&seed+sizeof(tagCalSeedInfo));
+    uByteArray paramit=uByteArray((c_uint8_t*)&seed,(c_uint8_t*)&seed+sizeof(tagCalSeedInfo));
     auto hexArr=vectorToHexString(paramit);
     wstring whexarr(hexArr.begin(),hexArr.end());
     exe32path += L" ";
@@ -1204,14 +1204,14 @@ bool UserManager::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResult &
     bool ret=false;
     if(exec(exe32path.c_str(),exeCout)==0)
     {
-        wbByteArray arr=wizbus::utils::hexString2Vector(exeCout);
+        uByteArray arr=SDevice::utils::hexString2Vector(exeCout);
         memcpy(&key,arr.data(),sizeof(tagCalKeyResult));
         ret=true;
     }
     return ret;
 }
 
-int UserManager::generateUDSkeyFromSeed(const string &dllPath, const wbByteArray &seed, uint32_t acctype,const string& variant,int& dllRret,wbByteArray &retKey)
+int UserManager::generateUDSkeyFromSeed(const string &dllPath, const uByteArray &seed, uint32_t acctype,const string& variant,int& dllRret,uByteArray &retKey)
 {
     string  funName("GenerateKeyEx");
     dllFuncEx funcex(dllPath.c_str(),funName.c_str());
@@ -1223,7 +1223,7 @@ int UserManager::generateUDSkeyFromSeed(const string &dllPath, const wbByteArray
 
     if(funcex.adress())
     {
-        wbByteArray keyData(64, 0); //assume the size of the key equals size of seed
+        uByteArray keyData(64, 0); //assume the size of the key equals size of seed
         unsigned int oActualKeyArraySize = 0;
         VKeyGenResultEx ret = funcex(reinterpret_cast<const unsigned char*>(seed.data()),seed.size(),acctype,variant.c_str(), (unsigned char*)keyData.data(), keyData.size(), oActualKeyArraySize);
         dllRret=ret;
@@ -1233,7 +1233,7 @@ int UserManager::generateUDSkeyFromSeed(const string &dllPath, const wbByteArray
     }
     else if(func.adress())
     {
-        wbByteArray key(64,0);
+        uByteArray key(64,0);
         int calret=func(seed.data(),seed.size(),
              key.data(),key.size());
         if(calret>0)
@@ -1433,7 +1433,7 @@ int UserManager::clearDiagRespBuffer(const string &portname, WizbusProtocol_T pr
     return SUCCESS;
 }
 
-int UserManager::getRxMsgNum(const std::string &portname, wb_uint32_t *number)
+int UserManager::getRxMsgNum(const std::string &portname, c_uint32_t *number)
 {
     ListenAndSendPort p=nullptr;
     {
@@ -1448,7 +1448,7 @@ int UserManager::getRxMsgNum(const std::string &portname, wb_uint32_t *number)
     return SUCCESS;
 }
 
-int UserManager::sendChnSetCommandWaitAnswer(const std::string &portname, WizbusProtocol_T prtc,const wbByteArray &command, bool isDiagnose, wbByteArray &answer, uint32_t maxwaittime)
+int UserManager::sendChnSetCommandWaitAnswer(const std::string &portname, WizbusProtocol_T prtc,const uByteArray &command, bool isDiagnose, uByteArray &answer, uint32_t maxwaittime)
 {
     ListenAndSendPort p=nullptr;
     {
@@ -1461,7 +1461,7 @@ int UserManager::sendChnSetCommandWaitAnswer(const std::string &portname, Wizbus
             return ERR_OPERATE_NOT_MATCH_PROTOCOL;
         p=openedPort.second;
     }
-    wbByteArray mans;
+    uByteArray mans;
     int result=p->sendCommandWaitAnswer(command,isDiagnose,mans,maxwaittime);
     if(!result)
     {
@@ -1470,23 +1470,23 @@ int UserManager::sendChnSetCommandWaitAnswer(const std::string &portname, Wizbus
     return result;
 }
 
-int UserManager::sendDevSettingCommand(const string &name, const wbByteArray &command)
+int UserManager::sendDevSettingCommand(const string &name, const uByteArray &command)
 {
   auto key=CommInstance->getDeviceKey(name);
-  SPData data=std::make_shared<wbByteArray>(0);
+  SPData data=std::make_shared<uByteArray>(0);
   packSendDeviceCmd(key,command,*data);
   return CommInstance->addDataToTxList(data);
 }
 
-int UserManager::sendDevSettingCommandWaitAnswer(const string &nm, const wbByteArray &command, wbByteArray &answer, uint32_t maxwaittime)
+int UserManager::sendDevSettingCommandWaitAnswer(const string &nm, const uByteArray &command, uByteArray &answer, uint32_t maxwaittime)
 {
   auto key=CommInstance->getDeviceKey(nm);
-  SPData data=std::make_shared<wbByteArray>(0);
+  SPData data=std::make_shared<uByteArray>(0);
   packSendDeviceCmd(key,command,*data);
   int txret=CommInstance->addDataToTxList(data);
   if(txret)
         return txret;
-  wbByteArray head(command.begin(),command.begin()+3);  //配置命令左边3字节发送和返回相同
+  uByteArray head(command.begin(),command.begin()+3);  //配置命令左边3字节发送和返回相同
   bool ret=false;
   std::condition_variable cv;
   std::mutex mutex;
@@ -1534,7 +1534,7 @@ void UserManager::recvDeviceResponse(const string &name, SPData &data, bool isde
   }
 }
 
-void UserManager::packSendDeviceCmd(const string &key, const wbByteArray &data, wbByteArray &ret)
+void UserManager::packSendDeviceCmd(const string &key, const uByteArray &data, uByteArray &ret)
 {
   ret.emplace_back(0);
   ret.insert(ret.end(),key.begin(),key.end());

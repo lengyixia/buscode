@@ -1,6 +1,6 @@
 ﻿#include "DecodeDataToMyPdu.h"
 
-void parseDataToPara(wbByteArray &srcData, int beginIndex)
+void parseDataToPara(uByteArray &srcData, int beginIndex)
 {
     return;
 }

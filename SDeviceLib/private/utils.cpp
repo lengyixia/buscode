@@ -9,7 +9,7 @@
 #include <iostream>
 #include <regex>
 
-namespace wizbus {
+namespace SDevice {
 namespace utils {
 
 std::vector<std::string> ulSplit(const char *phrase, std::string delimiter)

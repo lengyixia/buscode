@@ -28,7 +28,7 @@ typedef struct sockaddr SOCKADDR;
 #endif
 
 
-using namespace wizbus;
+using namespace SDevice;
 using namespace std;
 
 //和iengine共享内存的结构体，需和iengine中定义保持一致,其他程序通过共享内存发现 iengine的监听端口
@@ -145,7 +145,7 @@ void IEngineConnect::startRead()
     readThread=std::thread(&IEngineConnect::readTask,this);
 }
 
-int IEngineConnect::writeData(const wbByteArray &data)
+int IEngineConnect::writeData(const uByteArray &data)
 {
     if(ConnectSuccess!=connectState.load(std::memory_order_relaxed))
     {
@@ -202,7 +202,7 @@ void IEngineConnect::readTask()
                     len = recv(m_socket, (char*)rxVector.data()+RXHEADERSIZE,RXBODYSIZE , 0);
                     if (len > 0)
                     {
-                        //coutVectorData(wbByteArray(rxVector.begin()+RXHEADERSIZE,rxVector.begin()+RXHEADERSIZE+len),"rx device data:");
+                        //coutVectorData(uByteArray(rxVector.begin()+RXHEADERSIZE,rxVector.begin()+RXHEADERSIZE+len),"rx device data:");
                         int leftsize=lastTimeLeft.size();
                         int coeff=RXHEADERSIZE;
                         if(!lastTimeLeft.empty()&&leftsize<=RXHEADERSIZE)
