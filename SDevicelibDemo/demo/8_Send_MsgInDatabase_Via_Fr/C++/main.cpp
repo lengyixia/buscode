@@ -160,7 +160,7 @@ int openAndConfigureFrChannel(const char* channelName)
 {
     //3.使能通道fr1
     wb_uint16_t bufferSize{1000};//通道可缓存1000帧消息
-    auto ret{wbOpenFrChn(channelName,bufferSize)};//打开"CAN1"通道,即使能该通道
+    auto ret{wbOpenFrChn(channelName,bufferSize)};//打开FlexRay通道,即使能该通道
     if(ret)
     {
         cout << "wbOpenFrChn:" <<ret << endl;
@@ -240,7 +240,7 @@ int openAndConfigureFrChannel(const char* channelName)
 
 /**
  * @brief exitDemo 退出应用
- * @param channelNames CAN通道名称
+ * @param channelNames FlexRay通道名称
  */
 void exitDemo(const char *channelName)
 {
