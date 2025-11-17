@@ -3,7 +3,7 @@
 #include"lasaLog.h"
 #include"someiphelp.h"
 #include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "AutosarArxmlHandle.h"
 #include<QMouseEvent>
 #include<QMenu>
 #include<QComboBox>
@@ -213,10 +213,10 @@ void ComboBox::onComboBoxTextChanged()
             auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_sig.m_vname));
             if(isArxml)
             {
-                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(m_sig.m_vname);
-                if(!arxmlHandle)
+                auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_sig.m_vname);
+                if(!AutosarArxmlHandle)
                     return;
-                auto signal=arxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
+                auto signal=AutosarArxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
                 if(!signal)
                     return;
                 PanelNeedPara para;
@@ -250,10 +250,10 @@ void ComboBox::onComboBoxTextChanged()
             auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,m_sig.m_vname));
             if(isArxml)
             {
-                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(m_sig.m_vname);
-                if(!arxmlHandle)
+                auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(m_sig.m_vname);
+                if(!AutosarArxmlHandle)
                     return;
-                auto signal=arxmlHandle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data());
+                auto signal=AutosarArxmlHandle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data());
                 if(!signal)
                     return;
                 PanelNeedPara para;

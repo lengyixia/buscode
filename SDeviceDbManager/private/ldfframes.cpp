@@ -1,5 +1,5 @@
-#include "ldfframes.h"
-#include "wizbus_error.h"
+﻿#include "ldfframes.h"
+#include "SDev_Types.h"
 LdfFrames::LdfFrames(const QString &chnName):m_chnName(chnName) {
 
 }
@@ -20,7 +20,7 @@ bool LdfFrames::loadLdf(const char *ldfPath)
     return ldfFile->load(QString(ldfPath));
 }
 
-std::function<void (int, wizbus::MessageID &, std::string &)> LdfFrames::getCalcIdFunc()
+std::function<void (int, MessageID &, std::string &)> LdfFrames::getCalcIdFunc()
 {
      return std::bind(&LdfFrames::CalcLinMsgById,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3);
 }
@@ -69,7 +69,7 @@ int LdfFrames::calSignalPhyValue(const QString frameName, const QString sigName,
     return SUCCESS;
 }
 
-int LdfFrames::getSignalRawValue(const QString frameName, const QString sigName, wb_uint64_t &ret)
+int LdfFrames::getSignalRawValue(const QString frameName, const QString sigName, c_uint64_t &ret)
 {
     if(!ldfFile)
         return DATABASE_NOT_LOADED;
@@ -113,7 +113,7 @@ int LdfFrames::generateData(const QString &frameName, uint32_t &id, std::vector<
     return SUCCESS;
 }
 
-int LdfFrames::setSigRawValue(const QString frameName, const QString sigName, wb_uint64_t value)
+int LdfFrames::setSigRawValue(const QString frameName, const QString sigName, c_uint64_t value)
 {
     if(!ldfFile)
         return DATABASE_NOT_LOADED;
@@ -171,7 +171,7 @@ int LdfFrames::setSigRawValueToFrameRaw(const QString frameName, const QString s
     return SUCCESS;
 }
 
-void LdfFrames::CalcLinMsgById(int, const wizbus::MessageID & id, std::string &msgName)
+void LdfFrames::CalcLinMsgById(int, const MessageID &id, std::string &msgName)
 {
     if(!ldfFile)
         return;

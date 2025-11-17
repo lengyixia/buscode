@@ -25,7 +25,7 @@
 #include "appsingleton.h"
 #include "bscore.h"
 #include "PanelWindow.h"
-#include "arxmlserviceinfo.h"
+#include "etharxmlserviceinfo.h"
 #include "someipserverclientsettingwindow.h"
 #include "pythonhandlercontrol.h"
 #include "mainwindow.h"

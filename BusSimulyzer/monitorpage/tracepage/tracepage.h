@@ -1,6 +1,6 @@
 #ifndef TRACEPAGE_H
 #define TRACEPAGE_H
-#include "wizbus_basic.h"
+#include "SDev_Common.h"
 #include "tracefilterdata.h"
 #include "diagnosewindow.h"
 #include"xmodule.h"

@@ -1,15 +1,15 @@
-#ifndef DYDOIP_GLOBAL_H
-#define DYDOIP_GLOBAL_H
+#ifndef SDEVDOIP_GLOBAL_H
+#define SDEVDOIP_GLOBAL_H
 
 #ifndef Q_DECL_EXPORT
 #  define Q_DECL_EXPORT     __declspec(dllexport)
 #  define Q_DECL_IMPORT     __declspec(dllimport)
 #endif
 
-#ifdef DYDOIP_LIBRARY
-#  define DYDOIP_EXPORT Q_DECL_EXPORT
+#ifdef SDEV_DOIP_LIBRARY
+#  define SDEV_DOIP_EXPORT Q_DECL_EXPORT
 #else
-#  define DYDOIP_EXPORT Q_DECL_IMPORT
+#  define SDEV_DOIP_EXPORT Q_DECL_IMPORT
 #endif
 
 enum DoipReturnCode{
@@ -82,4 +82,4 @@ typedef unsigned short UINT16;
 
 typedef long long Instance;
 
-#endif // DYDOIP_GLOBAL_H
+#endif // SDEVDOIP_GLOBAL_H

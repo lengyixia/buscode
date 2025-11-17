@@ -2,7 +2,7 @@ QT -= gui
 QT -= core
 
 TEMPLATE = lib
-DEFINES += DYDOIP_LIBRARY
+DEFINES += SDEV_DOIP_LIBRARY
 
 CONFIG += c++11
 
@@ -18,17 +18,17 @@ DEFINES += QT_DEPRECATED_WARNINGS
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    SDeviceDoip.cpp \
     doip/doipadu.cpp \
     doip/doipmanager.cpp \
-    doip/prot_iso13400.cpp \
-    dydoip.cpp
+    doip/prot_iso13400.cpp
 
 HEADERS += \
-    DyDoip_global.h \
+    SDeviceDoip.h \
+    SdevDoip_global.h \
     doip/doipadu.h \
     doip/doipmanager.h \
     doip/prot_iso13400.h \
-    dydoip.h \
     log.h
 
 INCLUDEPATH += $$PWD/spdlog

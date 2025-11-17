@@ -1,5 +1,5 @@
 ﻿#include "mainwindow.h"
-#include "wizbus_basic.h"
+#include "SDev_Common.h"
 #include "channel.h"
 #include "busdataframe.h"
 #include "globalconstants.h"
@@ -7,7 +7,7 @@
 #include "SettingsManager.h"
 #include "periodicmsgreceiver.h"
 #include "someipmanager.h"
-#include "dydoip.h"
+#include "SDeviceDoip.h"
 #include <QStyleFactory>
 #include <QThread>
 #include <QTranslator>
@@ -116,7 +116,7 @@ int main(int argc, char *argv[])
     //openBusEngine();
     registerAll();
     QString appPath=qApp->applicationDirPath()+"/"+ICITS_ENGINE_NAME;  //IENGINE 和businsight 放在同一个目录下
-    wbLibInitAndStartIengine(appPath.toUtf8().data(),true);
+    SDev_LibInitExt(appPath.toUtf8().data(),true);
     doIpInit();
     pMsgReciever=new PeriodicMsgReceiver(nullptr);
 

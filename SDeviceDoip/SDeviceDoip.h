@@ -1,43 +1,43 @@
-#ifndef DYDOIP_H
-#define DYDOIP_H
+﻿#ifndef SDEVICEDOIP_H
+#define SDEVICEDOIP_H
 
-#include "DyDoip_global.h"
+#include "SdevDoip_global.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 typedef char CodeString[128];
-void DYDOIP_EXPORT parseDoIpReturnCodeToString(int ret,CodeString str);
+void SDEV_DOIP_EXPORT parseDoIpReturnCodeToString(int ret,CodeString str);
 /**
  * @brief doIpInit：初始化库，先初始化再调用其他函数
  */
-void DYDOIP_EXPORT doIpInit();
+void SDEV_DOIP_EXPORT doIpInit();
 
 /**
  * @brief doIpSetLogLevel：设置日志级别
  * @param level：0~6,分别对应trace debug info warn err critical off
  */
-void DYDOIP_EXPORT doIpSetLogLevel(int level);
+void SDEV_DOIP_EXPORT doIpSetLogLevel(int level);
 
 /**
  * @brief dopIpExit：退出库，最后调用
  */
-void DYDOIP_EXPORT dopIpExit();
+void SDEV_DOIP_EXPORT dopIpExit();
 
 /**
  * @brief createDoipInstance：创建一个doip实例
  * @param ins：指向实例的指针
  * @param reserved：保持和老接口兼容，无用
  */
-void DYDOIP_EXPORT createDoipInstance(Instance* ins,bool reserved=false);
+void SDEV_DOIP_EXPORT createDoipInstance(Instance* ins,bool reserved=false);
 
 
 /**
  * @brief destroyDoipInstance：销毁某个创建好的实例，释放内存
  * @param ins：指向被销毁实例的指针
  */
-void DYDOIP_EXPORT destroyDoipInstance(Instance ins);
+void SDEV_DOIP_EXPORT destroyDoipInstance(Instance ins);
 
 /**
  * @brief setMaxRespTime：设置诊断响应超时时间
@@ -45,7 +45,7 @@ void DYDOIP_EXPORT destroyDoipInstance(Instance ins);
  * @param ms：响应超时时间，单位毫秒
  * @return
  */
-int DYDOIP_EXPORT setMaxRespTime(Instance ins,int ms);
+int SDEV_DOIP_EXPORT setMaxRespTime(Instance ins,int ms);
 
 /**
  * @brief setDoipAddress：设置诊断实例逻辑目标地址和逻辑源地址
@@ -54,7 +54,7 @@ int DYDOIP_EXPORT setMaxRespTime(Instance ins,int ms);
  * @param targetAddr：逻辑目标地址
  * @return
  */
-int DYDOIP_EXPORT setDoipAddress(Instance ins,int srcAddr,int targetAddr);
+int SDEV_DOIP_EXPORT setDoipAddress(Instance ins,int srcAddr,int targetAddr);
 
 /**
  * @brief setConnectTcpType：设置TCP建立连接模式，
@@ -62,7 +62,7 @@ int DYDOIP_EXPORT setDoipAddress(Instance ins,int srcAddr,int targetAddr);
  * @param isBlocked：true=阻塞连接，false=不阻塞
  * @return
  */
-int DYDOIP_EXPORT setConnectTcpType(Instance ins,bool isBlocked);
+int SDEV_DOIP_EXPORT setConnectTcpType(Instance ins,bool isBlocked);
 
 /**
  * @brief setUserSrcIp：设置Tester 绑定的本地IP和端口
@@ -72,7 +72,7 @@ int DYDOIP_EXPORT setConnectTcpType(Instance ins,bool isBlocked);
  * @param port：端口
  * @return
  */
-int DYDOIP_EXPORT setUserSrcIp(Instance ins,bool enable,const char* ip,int port);
+int SDEV_DOIP_EXPORT setUserSrcIp(Instance ins,bool enable,const char* ip,int port);
 
 /**
  * @brief setRoatingActiveType：设置路由激活类型
@@ -80,7 +80,7 @@ int DYDOIP_EXPORT setUserSrcIp(Instance ins,bool enable,const char* ip,int port)
  * @param type：0=默认类型，1=WWH-OBD类型
  * @return
  */
-int DYDOIP_EXPORT setRoatingActiveType(Instance ins,UINT8 type=0);
+int SDEV_DOIP_EXPORT setRoatingActiveType(Instance ins,UINT8 type=0);
 
 /**
  * @brief setECUForDiagnostic：设置要诊断的ECU VIN码
@@ -88,7 +88,7 @@ int DYDOIP_EXPORT setRoatingActiveType(Instance ins,UINT8 type=0);
  * @param VIN：车辆识别号
  * @return
  */
-int DYDOIP_EXPORT setECUForDiagnostic(Instance ins,const char* VIN);
+int SDEV_DOIP_EXPORT setECUForDiagnostic(Instance ins,const char* VIN);
 
 /**
  * @brief setConnectECUDirectly：设置直连模式，跳过车辆发现过程
@@ -98,7 +98,7 @@ int DYDOIP_EXPORT setECUForDiagnostic(Instance ins,const char* VIN);
  * @param port：端口号
  * @return
  */
-int DYDOIP_EXPORT setConnectECUDirectly(Instance ins,bool enable,char* ip,int port=13400);
+int SDEV_DOIP_EXPORT setConnectECUDirectly(Instance ins,bool enable,char* ip,int port=13400);
 
 /**
  * @brief requestVehicle：请求车辆信息
@@ -106,7 +106,7 @@ int DYDOIP_EXPORT setConnectECUDirectly(Instance ins,bool enable,char* ip,int po
  * @param port：目标端口
  * @return
  */
-int DYDOIP_EXPORT requestVehicle(char* addr,int port=13400);
+int SDEV_DOIP_EXPORT requestVehicle(char* addr,int port=13400);
 
 /**
  * @brief getDeviceInfo：获取诊断实体信息
@@ -115,14 +115,14 @@ int DYDOIP_EXPORT requestVehicle(char* addr,int port=13400);
  * @param realNumber：实际填充到缓冲区的VehicleInfo个数
  * @return
  */
-int DYDOIP_EXPORT getDeviceInfo(VehicleInfo* info, int number, int* realNumber);
+int SDEV_DOIP_EXPORT getDeviceInfo(VehicleInfo* info, int number, int* realNumber);
 
 /**
  * @brief setFoundVehicleCallback：注册发现车辆后处理车辆信息的回调函数
  * @param cb：用户自定义回调函数
  * @return
  */
-int DYDOIP_EXPORT setFoundVehicleCallback(uint64_t id, foundVehicleCallback cb);
+int SDEV_DOIP_EXPORT setFoundVehicleCallback(uint64_t id, foundVehicleCallback cb);
 
 /**
  * @brief sendRequestWaitResponse：发送诊断消息，阻塞等待诊断响应
@@ -137,7 +137,7 @@ int DYDOIP_EXPORT setFoundVehicleCallback(uint64_t id, foundVehicleCallback cb);
  * @param realResponseLen：实际填充到响应数据缓冲区的字节数
  * @return
  */
-int DYDOIP_EXPORT sendRequestWaitResponse(Instance ins,
+int SDEV_DOIP_EXPORT sendRequestWaitResponse(Instance ins,
                                           int serviceId,
                                           char* requestData,
                                           int requestDataLen,
@@ -156,7 +156,7 @@ int DYDOIP_EXPORT sendRequestWaitResponse(Instance ins,
  * @param realResponseLen：实际填充到响应数据缓冲区的字节数
  * @return
  */
-int DYDOIP_EXPORT readLastResponseData(Instance ins,
+int SDEV_DOIP_EXPORT readLastResponseData(Instance ins,
                                           char* response,
                                           int responseLen,
                                           int* realResponseLen
@@ -167,10 +167,10 @@ int DYDOIP_EXPORT readLastResponseData(Instance ins,
  * @param ins：实例指针
  * @return
  */
-int DYDOIP_EXPORT sendKeepAliveResponse(Instance ins);
+int SDEV_DOIP_EXPORT sendKeepAliveResponse(Instance ins);
 
 //设定接收原始数据的回调函数
-int DYDOIP_EXPORT setDoIpRawDataCallBack(DoIpRawDataCb cb);
+int SDEV_DOIP_EXPORT setDoIpRawDataCallBack(DoIpRawDataCb cb);
 
 //interface for C++
 /**
@@ -179,11 +179,11 @@ int DYDOIP_EXPORT setDoIpRawDataCallBack(DoIpRawDataCb cb);
  * @param cb：回调函数
  * @return
  */
-int DYDOIP_EXPORT setFoundVehicleCallbackObj(uint64_t id,VehicleInfoCallbakObj cb);
-int DYDOIP_EXPORT setDoIpRawDataCallBackObj(DoIpRawDataCbObj cb);
+int SDEV_DOIP_EXPORT setFoundVehicleCallbackObj(uint64_t id,VehicleInfoCallbakObj cb);
+int SDEV_DOIP_EXPORT setDoIpRawDataCallBackObj(DoIpRawDataCbObj cb);
 
 #ifdef __cplusplus
 } // extern "C"
 #endif
 
-#endif // DYDOIP_H
+#endif // SDEVICEDOIP_H

@@ -3,7 +3,7 @@
 
 #include <QTimer>
 #include "appsingleton.h"
-#include "arxmlserviceinfo.h"
+#include "etharxmlserviceinfo.h"
 
 FieldProperties::FieldProperties(const QString &fileNm, const QString &fieldName, QWidget *parent)
     : QDialog(parent)

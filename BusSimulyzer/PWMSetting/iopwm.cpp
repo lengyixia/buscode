@@ -1,9 +1,8 @@
-#include "iopwm.h"
+﻿#include "iopwm.h"
 #include "ui_iopwm.h"
 
-#include "wizbus_basic.h"
-#include "wizbus_devsetting.h"
-#include "wizbus_basic_c++.h"
+#include "SDev_Common_C++.h"
+#include "SDev_DeviceSetting.h"
 #include "hexeditdialog.h"
 #include "utils.h"
 
@@ -112,7 +111,7 @@ IOPWM::~IOPWM()
 void IOPWM::initDeviceList()
 {
     char chnNameList[1024] = {0};
-    wbGetDevNames(chnNameList,sizeof(chnNameList));
+    SDev_GetDevNames(chnNameList,sizeof(chnNameList));
     QString names{chnNameList};
     if(names.isEmpty())
     {
@@ -125,12 +124,12 @@ void IOPWM::initDeviceList()
 
     ui->devComBox->addItems(nameList);
 
-    auto ret{wbSetDevChangeCallBackOBj([&](const char* deviceNames){
+    auto ret{SDev_SetDevChangeCallBackOBj([&](const char* deviceNames){
             QString names{deviceNames};
             emit deviceNumChanged(names);})};
     if(ret!=0)
     {
-        QMessageBox::warning(this,tr("Hardware Setting"),tr("wbSetDevChangeCallBackOBj failed.\nError code:%1").arg(ret));
+        QMessageBox::warning(this,tr("Hardware Setting"),tr("SDev_SetDevChangeCallBackOBj failed.\nError code:%1").arg(ret));
         return;
     }
 }
@@ -142,37 +141,37 @@ void IOPWM::initSettings()
     ui->tableWidget_2->setEnabled(false);
 
     //第一路
-    wb_uint8_t outMode=false;
-    wbGetTriggerOutMode(devName.toLatin1().data(),0,&outMode);
+    c_uint8_t outMode=false;
+    SDev_GetTriggerOutMode(devName.toLatin1().data(),0,&outMode);
     ui->radioButton_2->setChecked(outMode);
     ui->radioButton->setChecked(!outMode);
-    wb_uint16_t frequency=1;
-    wbGetPwmFrequency(devName.toLatin1().data(),0,&frequency);
+    c_uint16_t frequency=1;
+    SDev_GetPwmFrequency(devName.toLatin1().data(),0,&frequency);
     ui->spinBox->setValue(frequency);
-    wbGetPwmDutyRadio(devName.toLatin1().data(),0,&outMode);
+    SDev_GetPwmDutyRadio(devName.toLatin1().data(),0,&outMode);
     ui->spinBox_2->setValue(outMode);
-    wbGetTriggerOutState(devName.toLatin1().data(),0,&outMode);
+    SDev_GetTriggerOutState(devName.toLatin1().data(),0,&outMode);
     ui->checkBox_2->setChecked(outMode==1);
 
     //第二路
-    wbGetTriggerOutMode(devName.toLatin1().data(),1,&outMode);
+    SDev_GetTriggerOutMode(devName.toLatin1().data(),1,&outMode);
     ui->radioButton_4->setChecked(outMode);
     ui->radioButton_3->setChecked(!outMode);
     frequency=1;
-    wbGetPwmFrequency(devName.toLatin1().data(),1,&frequency);
+    SDev_GetPwmFrequency(devName.toLatin1().data(),1,&frequency);
     ui->spinBox_4->setValue(frequency);
-    wbGetPwmDutyRadio(devName.toLatin1().data(),1,&outMode);
+    SDev_GetPwmDutyRadio(devName.toLatin1().data(),1,&outMode);
     ui->spinBox_3->setValue(outMode);
-    wbGetTriggerOutState(devName.toLatin1().data(),1,&outMode);
+    SDev_GetTriggerOutState(devName.toLatin1().data(),1,&outMode);
     ui->checkBox_3->setChecked(outMode==1);
 
     //trigger in
     outMode=false;
-    wbGetTrggerInEnable(devName.toLatin1().data(),&outMode);
+    SDev_GetTrggerInEnable(devName.toLatin1().data(),&outMode);
     ui->checkBox->setChecked(outMode);
 
-    wb_uint32_t sts=0;
-    wbReadTriggerInState(devName.toLatin1().data(),&sts);
+    c_uint32_t sts=0;
+    SDev_ReadTriggerInState(devName.toLatin1().data(),&sts);
     ui->label_47->setText(sts&0x1?"On":"Off");
     ui->label_48->setText(sts&0x02?"On":"Off");
 
@@ -180,8 +179,8 @@ void IOPWM::initSettings()
         ui->label_47->setText(value&0x1?"On":"Off");
         ui->label_48->setText(value&0x02?"On":"Off");
     };
-    wbClearAllTriggerInStateChangeCallback();
-    wbSetDIInputChangeCallBackObj(devName.toLatin1().data(),std::bind(lambda,std::placeholders::_1));
+    SDev_ClearAllTriggerInStateChangeCallback();
+    SDev_SetDIInputChangeCallBackObj(devName.toLatin1().data(),std::bind(lambda,std::placeholders::_1));
 }
 
 void IOPWM::initMsgTable()
@@ -375,42 +374,42 @@ void IOPWM::initMsgTable2()
 
 void IOPWM::on_radioButton_2_toggled(bool checked)
 {
-    wbSetTriggerOutMode(devName.toLatin1().data(),0,checked);
+    SDev_SetTriggerOutMode(devName.toLatin1().data(),0,checked);
 }
 
 void IOPWM::on_spinBox_valueChanged(int arg1)
 {
-    wbSetPwmFrequency(devName.toLatin1().data(),0,arg1);
+    SDev_SetPwmFrequency(devName.toLatin1().data(),0,arg1);
 }
 
 void IOPWM::on_spinBox_2_valueChanged(int arg1)
 {
-    wbSetPwmDutyRadio(devName.toLatin1().data(),0,arg1);
+    SDev_SetPwmDutyRadio(devName.toLatin1().data(),0,arg1);
 }
 
 void IOPWM::on_checkBox_2_clicked(bool checked)
 {
-    wbTriggerOut(devName.toLatin1().data(),0,checked);
+    SDev_TriggerOut(devName.toLatin1().data(),0,checked);
 }
 
 void IOPWM::on_radioButton_4_toggled(bool checked)
 {
-    wbSetTriggerOutMode(devName.toLatin1().data(),1,checked);
+    SDev_SetTriggerOutMode(devName.toLatin1().data(),1,checked);
 }
 
 void IOPWM::on_spinBox_4_valueChanged(int arg1)
 {
-    wbSetPwmFrequency(devName.toLatin1().data(),1,arg1);
+    SDev_SetPwmFrequency(devName.toLatin1().data(),1,arg1);
 }
 
 void IOPWM::on_spinBox_3_valueChanged(int arg1)
 {
-    wbSetPwmDutyRadio(devName.toLatin1().data(),1,arg1);
+    SDev_SetPwmDutyRadio(devName.toLatin1().data(),1,arg1);
 }
 
 void IOPWM::on_checkBox_3_clicked(bool checked)
 {
-    wbTriggerOut(devName.toLatin1().data(),1,checked);
+    SDev_TriggerOut(devName.toLatin1().data(),1,checked);
 }
 
 void IOPWM::handleCellDoubleClicked(int row, int column)
@@ -469,9 +468,9 @@ void IOPWM::on_devComBox_currentTextChanged(const QString &arg1)
 {
     devName = arg1;
     //获取DI/DO 的一些状态
-    wb_uint8_t modelName[128]={0};
-    wb_uint8_t sz=sizeof(modelName);
-    wbGetModelName(devName.toLatin1().data(),modelName,&sz);
+    c_uint8_t modelName[128]={0};
+    c_uint8_t sz=sizeof(modelName);
+    SDev_GetModelName(devName.toLatin1().data(),modelName,&sz);
     QString modelStr((char*)modelName);
     if(modelStr.contains("6220")||modelStr.contains("6200"))
     {
@@ -543,7 +542,7 @@ void IOPWM::on_pushButton_2_clicked()
         TxDataMessage txMsg;
 
         // 根据选中的 RadioButton 设置 option
-        wb_uint8_t option = 0;
+        c_uint8_t option = 0;
         if (rb1->isChecked())
             option = 0;
         else if (rb2->isChecked())
@@ -551,7 +550,7 @@ void IOPWM::on_pushButton_2_clicked()
         else if (rb3->isChecked())
             option = 2;
         if(!option)
-            wbSetPwmTrgCanMsg(devName.toLatin1().data(), chn, option, 0, &txMsg);
+            SDev_SetPwmTrgCanMsg(devName.toLatin1().data(), chn, option, 0, &txMsg);
         else
         {
             // 获取并检查 delay
@@ -587,7 +586,7 @@ void IOPWM::on_pushButton_2_clicked()
             txMsg.data = reinterpret_cast<quint8*>(dataBa.data());
 
             // 发送 PWM 消息
-            int ret = wbSetPwmTrgCanMsg(devName.toLatin1().data(), chn, option, delay, &txMsg);
+            int ret = SDev_SetPwmTrgCanMsg(devName.toLatin1().data(), chn, option, delay, &txMsg);
             if (ret != 0) qDebug() << __LINE__ << ret;
         }
     };
@@ -599,17 +598,17 @@ void IOPWM::on_pushButton_2_clicked()
         sendPwmMessage(ui->tableWidget_3, ui->radioButton_12, ui->radioButton_11, ui->radioButton_13,1);
 
 
-    wbSaveUserConfig(devName.toLatin1().data());
+    SDev_SaveUserConfig(devName.toLatin1().data());
 
 }
 
 void IOPWM::on_pushButton_3_clicked()
 {
     /*pwm can 第1路*/
-    wb_uint8_t option0;
-    wb_uint16_t delay0;
+    c_uint8_t option0;
+    c_uint16_t delay0;
     RxDataMessage canMsg0;
-    int ret = wbGetPwmTrgCanMsg(devName.toLatin1().data(), 0, &option0, &delay0, &canMsg0);
+    int ret = SDev_GetPwmTrgCanMsg(devName.toLatin1().data(), 0, &option0, &delay0, &canMsg0);
     if (ret != 0)
         return;
 
@@ -645,10 +644,10 @@ void IOPWM::on_pushButton_3_clicked()
     dataItem0->setText(QByteArray((char*)canMsg0.data, canMsg0.dataLeng).toHex());
 
     /*pwm can 第2路*/
-    wb_uint8_t option1;
-    wb_uint16_t delay1;
+    c_uint8_t option1;
+    c_uint16_t delay1;
     RxDataMessage canMsg1;
-    ret = wbGetPwmTrgCanMsg(devName.toLatin1().data(), 1, &option1, &delay1, &canMsg1);
+    ret = SDev_GetPwmTrgCanMsg(devName.toLatin1().data(), 1, &option1, &delay1, &canMsg1);
     if (ret != 0)
         return;
 
@@ -808,6 +807,6 @@ void IOPWM::on_tableWidget_2_itemChanged(QTableWidgetItem *item)
 
 void IOPWM::on_checkBox_clicked(bool checked)
 {
-   wbSetTrggerInEnable(devName.toLatin1().data(),checked);
+   SDev_SetTrggerInEnable(devName.toLatin1().data(),checked);
 }
 

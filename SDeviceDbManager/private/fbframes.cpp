@@ -1,5 +1,5 @@
 ﻿#include "fbframes.h"
-#include "wizbus_error.h"
+#include "SDev_Types.h".h"
 #include <QDebug>
 using namespace ASAM::FIBEX;
 
@@ -45,7 +45,7 @@ bool isSignalEalear(FBSignal* siga,FBSignal* sigb)
     return siga->name()<sigb->name();
 }
 
-ChnFibex::ChnFibex(const std::string &chname):fibexFile(nullptr),arxmlFile(nullptr),m_ChnName(chname)
+ChnFibex::ChnFibex(const std::string &chname):fibexFile(nullptr),autosarArxmlFile(nullptr),m_ChnName(chname)
 {
 
 }
@@ -58,8 +58,8 @@ ChnFibex::~ChnFibex()
     {
         if(fibexFile)
             delete fibexFile;
-        if(arxmlFile)
-            delete arxmlFile;
+        if(autosarArxmlFile)
+            delete autosarArxmlFile;
     }
 }
 
@@ -68,10 +68,10 @@ bool ChnFibex::loadFibex(const char *fibexPath)
     QString path(fibexPath);
     if(path.endsWith(".xml"))
     {
-        if(arxmlFile&&!isUserFibex)
+        if(autosarArxmlFile&&!isUserFibex)
         {
-            delete arxmlFile;
-            arxmlFile=nullptr;
+            delete autosarArxmlFile;
+            autosarArxmlFile=nullptr;
         }
 
         FBFramesInfoMap.clear();
@@ -105,14 +105,14 @@ bool ChnFibex::loadFibex(const char *fibexPath)
             delete fibexFile;
             fibexFile=nullptr;
         }
-        if(!arxmlFile)
-            arxmlFile=new ArxmlHandle;
-        return arxmlFile->parse(fibexPath)?false:true;
+        if(!autosarArxmlFile)
+            autosarArxmlFile=new AutosarArxmlHandle;
+        return autosarArxmlFile->parse(fibexPath)?false:true;
     }
     return false;
 }
 
-std::function<void (int,wizbus::MessageID &, std::string &)> ChnFibex::getCalcIdFunc()
+std::function<void (int,MessageID &, std::string &)> ChnFibex::getCalcIdFunc()
 {
     return std::bind(&ChnFibex::CalcFrMesageId,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3);
 }
@@ -132,9 +132,9 @@ int ChnFibex::calSignalRawValue(const QString &frameName, const QString &sigName
         ret=pSig->decode(data);
         return SUCCESS;
     }
-    else if(arxmlFile)
+    else if(autosarArxmlFile)
     {
-        auto sigptr=arxmlFile->getFlexraySignalByName(sigName.toStdString());
+        auto sigptr=autosarArxmlFile->getFlexraySignalByName(sigName.toStdString());
         if(!sigptr)
             return SIGNAL_NAME_NOT_FOUND;
         auto pduptr=sigptr->belongPdu.lock();
@@ -164,9 +164,9 @@ int ChnFibex::calSignalPhyValue(const QString &frameName, const QString &sigName
         ret=pSig->decodePhy(data);
         return SUCCESS;
     }
-    else if(arxmlFile)
+    else if(autosarArxmlFile)
     {
-        auto sigptr=arxmlFile->getFlexraySignalByName(sigName.toStdString());
+        auto sigptr=autosarArxmlFile->getFlexraySignalByName(sigName.toStdString());
         if(!sigptr)
             return SIGNAL_NAME_NOT_FOUND;
         auto pduptr=sigptr->belongPdu.lock();
@@ -195,10 +195,10 @@ void ChnFibex::setFibex(File *file)
 
     if(!isUserFibex&&fibexFile)
         delete fibexFile;
-    if(!isUserFibex&&arxmlFile)
+    if(!isUserFibex&&autosarArxmlFile)
     {
-        delete arxmlFile;
-        arxmlFile=nullptr;
+        delete autosarArxmlFile;
+        autosarArxmlFile=nullptr;
     }
 
     fibexFile=file;
@@ -216,7 +216,7 @@ void ChnFibex::setFibex(File *file)
     isUserFibex=true;
 }
 
-void ChnFibex::setArxmlHandle(ArxmlHandle *file)
+void ChnFibex::setAutosarArxmlHandle(AutosarArxmlHandle *file)
 {
     FBFramesInfoMap.clear();
     FBFrmsInNodeMap.clear();
@@ -226,12 +226,12 @@ void ChnFibex::setArxmlHandle(ArxmlHandle *file)
         delete fibexFile;
         fibexFile=nullptr;
     }
-    if(!isUserFibex&&arxmlFile)
+    if(!isUserFibex&&autosarArxmlFile)
     {
-        delete arxmlFile;
+        delete autosarArxmlFile;
     }
 
-    arxmlFile=file;
+    autosarArxmlFile=file;
     isUserFibex=true;
 }
 
@@ -255,16 +255,16 @@ void ChnFibex::getFrEcuList(QStringList& list)
             list<<ecu->name();
         }
     }
-    else if(arxmlFile)
+    else if(autosarArxmlFile)
     {
-        auto && mp=arxmlFile->getEcuFlexrayMap();
+        auto && mp=autosarArxmlFile->getEcuFlexrayMap();
         for(auto& p:mp){
             list<<QString::fromStdString(p.first);
         }
     }
 }
 
-int ChnFibex::mkSendFrameCmd(const QString &frameName, int index,wb_uint8_t option ,std::vector<wbByteArray>& cmdList)
+int ChnFibex::mkSendFrameCmd(const QString &frameName, int index,c_uint8_t option ,std::vector<uByteArray>& cmdList)
 {
     if(fibexFile)
     {
@@ -283,7 +283,7 @@ int ChnFibex::mkSendFrameCmd(const QString &frameName, int index,wb_uint8_t opti
         if (aliveCounterSignals.empty()) {
             cmdList.push_back(mkNoCounterMsgCmd(fbFrame,index,option));
         } else {
-            wbByteArray data;
+            uByteArray data;
             generateData(frameName,data);
             for (int counter = 0; counter <= 0x0E; counter++) {
                 // counter and signal should be a pair, counter changes, signal change
@@ -357,12 +357,12 @@ int ChnFibex::mkSendFrameCmd(const QString &frameName, int index,wb_uint8_t opti
         }
         return SUCCESS;
     }
-    else if(arxmlFile)
+    else if(autosarArxmlFile)
     {
-        auto fbframes=arxmlFile->getFbFrame(frameName.toStdString());
+        auto fbframes=autosarArxmlFile->getFbFrame(frameName.toStdString());
         if(!fbframes)
             return NAME_NOT_FOUND_IN_DATABASE;
-        wbByteArray data(fbframes->length,0);
+        uByteArray data(fbframes->length,0);
         for(auto & pdu:fbframes->containPdus)
         {
             pdu->encodeToFrameData(data.data(),data.size());
@@ -376,9 +376,9 @@ int ChnFibex::mkSendFrameCmd(const QString &frameName, int index,wb_uint8_t opti
 
 int ChnFibex::mkSendFrameCmd(const FibexFrameKey &key,
                              int index,
-                             wb_uint8_t option,
-                             const wbByteArray &txdata,
-                             std::vector<wbByteArray> &cmdList)
+                             c_uint8_t option,
+                             const uByteArray &txdata,
+                             std::vector<uByteArray> &cmdList)
 {
     if(fibexFile)
     {
@@ -488,7 +488,7 @@ int ChnFibex::mkSendFrameCmd(const FibexFrameKey &key,
 }
 
 
-void ChnFibex::CalcFrMesageId(int cyclecount, wizbus::MessageID &id, std::string &framename)
+void ChnFibex::CalcFrMesageId(int cyclecount, SDevice::MessageID &id, std::string &framename)
 {
     if(fibexFile)
     {
@@ -536,17 +536,17 @@ void ChnFibex::CalcFrMesageId(int cyclecount, wizbus::MessageID &id, std::string
             }
         }
     }
-    else if(arxmlFile)
+    else if(autosarArxmlFile)
     {
         if(id.flexrayId.repetition) //repetition有值，为接收的帧
         {
-            auto fbFrame=arxmlFile->getFbFrame(id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition);
+            auto fbFrame=autosarArxmlFile->getFbFrame(id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition);
             if(fbFrame)
                 framename=fbFrame->name;
         }
         else
         {
-            auto fbFrame=arxmlFile->getFbFrame(id.flexrayId.slotId,cyclecount);
+            auto fbFrame=autosarArxmlFile->getFbFrame(id.flexrayId.slotId,cyclecount);
             if(fbFrame)
                 framename=fbFrame->name;
         }
@@ -554,9 +554,9 @@ void ChnFibex::CalcFrMesageId(int cyclecount, wizbus::MessageID &id, std::string
 }
 
 
-std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, int index, wb_uint8_t option)
+std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, int index, c_uint8_t option)
 {
-    wbByteArray cmd{0x10};
+    uByteArray cmd{0x10};
     //flexray设定的index字段
     cmd.emplace_back(0x01);
     cmd.emplace_back(index);
@@ -600,7 +600,7 @@ std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, 
     cmd.emplace_back(fbFrame->m_cycleRepetition);
 
     //BYTE[9-N]:数据
-    wbByteArray data;
+    uByteArray data;
     generateData(fbFrame->name(),data);
     cmd.insert(cmd.end(),data.begin(),data.end());
     if(data.size()>64)
@@ -613,9 +613,9 @@ std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, 
     return cmd;
 }
 
-std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(const FibexFrameKey &key, int index, wb_uint8_t option, const wbByteArray &data)
+std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(const FibexFrameKey &key, int index, c_uint8_t option, const uByteArray &data)
 {
-    wbByteArray cmd{0x10};
+    uByteArray cmd{0x10};
     //flexray设定的index字段
     cmd.emplace_back(0x01);
     cmd.emplace_back(index);
@@ -672,9 +672,9 @@ std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(const FibexFrameKey &key, int i
     return cmd;
 }
 
-std::vector<uint8_t> ChnFibex::mkCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, int index, int counter,wb_uint8_t option ,const std::vector<uint8_t> &data)
+std::vector<uint8_t> ChnFibex::mkCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, int index, int counter,c_uint8_t option ,const std::vector<uint8_t> &data)
 {
-    wbByteArray cmd{0x10};
+    uByteArray cmd{0x10};
     //flexray设定的index字段
     cmd.emplace_back(0x01);
     cmd.emplace_back(index);
@@ -731,7 +731,7 @@ std::vector<uint8_t> ChnFibex::mkCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, in
     return cmd;
 }
 
-int ChnFibex::generateData(const QString &frameName,wbByteArray& arr)
+int ChnFibex::generateData(const QString &frameName, uByteArray &arr)
 {
     if(fibexFile)
     {
@@ -746,11 +746,11 @@ int ChnFibex::generateData(const QString &frameName,wbByteArray& arr)
         }
         return SUCCESS;
     }
-    else if(arxmlFile){
-        auto fb=arxmlFile->getFbFrame(frameName.toStdString());
+    else if(autosarArxmlFile){
+        auto fb=autosarArxmlFile->getFbFrame(frameName.toStdString());
         if(!fb)
             return NAME_NOT_FOUND_IN_DATABASE;
-        wbByteArray data(fb->length,0);
+        uByteArray data(fb->length,0);
         for(auto & pdu:fb->containPdus)
         {
             pdu->encodeToFrameData(data.data(),data.size());
@@ -776,9 +776,9 @@ int ChnFibex::setSigPhyValueToFrameRaw(const QString &frameName, const QString &
         pSig->encodePhy(data,value);
         return SUCCESS;
     }
-    else if(arxmlFile)
+    else if(autosarArxmlFile)
     {
-        auto ptr= arxmlFile->getFlexraySignalByName(sigName.toStdString());
+        auto ptr= autosarArxmlFile->getFlexraySignalByName(sigName.toStdString());
         if(!ptr)
             return  SIGNAL_NAME_NOT_FOUND;
         auto pduptr=ptr->belongPdu.lock();
@@ -807,9 +807,9 @@ int ChnFibex::setSigRawValueToFrameRaw(const QString &frameName, const QString &
         pSig->encode(data,value);
         return SUCCESS;
     }
-    else if(arxmlFile)
+    else if(autosarArxmlFile)
     {
-        auto ptr= arxmlFile->getFlexraySignalByName(sigName.toStdString());
+        auto ptr= autosarArxmlFile->getFlexraySignalByName(sigName.toStdString());
         if(!ptr)
             return  SIGNAL_NAME_NOT_FOUND;
         auto pduptr=ptr->belongPdu.lock();
@@ -837,8 +837,8 @@ int ChnFibex::setSigPhyValue(const QString &frameName, const QString &sigName, d
         pSignal->setSigPhyValue(phyvalue);
         return SUCCESS;
     }
-    else if(arxmlFile){
-        auto sig=arxmlFile->getFlexraySignalByName(sigName.toStdString());
+    else if(autosarArxmlFile){
+        auto sig=autosarArxmlFile->getFlexraySignalByName(sigName.toStdString());
         if(!sig)
             return SIGNAL_NAME_NOT_FOUND;
         sig->initRawValue.uintRaw=sig->convertPhysicalToRaw(phyvalue);
@@ -863,8 +863,8 @@ int ChnFibex::setSigRawValue(const QString &frameName, const QString &sigName, u
         pSignal->setSigPhyValue(pSignal->rawToPhysicalValue(rawValue));
         return SUCCESS;
     }
-    else if(arxmlFile){
-        auto sig=arxmlFile->getFlexraySignalByName(sigName.toStdString());
+    else if(autosarArxmlFile){
+        auto sig=autosarArxmlFile->getFlexraySignalByName(sigName.toStdString());
         if(!sig)
             return SIGNAL_NAME_NOT_FOUND;
         sig->initRawValue.uintRaw=rawValue;
@@ -886,8 +886,8 @@ int ChnFibex::getSigPhyValue(const QString &frameName, const QString &sigName, d
         *value= pSignal->getSigCurPhyValue();
         return SUCCESS;
     }
-    else if(arxmlFile){
-        auto sig=arxmlFile->getFlexraySignalByName(sigName.toStdString());
+    else if(autosarArxmlFile){
+        auto sig=autosarArxmlFile->getFlexraySignalByName(sigName.toStdString());
         if(!sig)
             return SIGNAL_NAME_NOT_FOUND;
         *value=sig->convertRawToPhysical(sig->initRawValue.uintRaw);
@@ -911,8 +911,8 @@ int ChnFibex::getSigRawValue(const QString &frameName, const QString &sigName, u
     *value=raw;
     return SUCCESS;
     }
-    else if(arxmlFile){
-        auto sig=arxmlFile->getFlexraySignalByName(sigName.toStdString());
+    else if(autosarArxmlFile){
+        auto sig=autosarArxmlFile->getFlexraySignalByName(sigName.toStdString());
         if(!sig)
             return SIGNAL_NAME_NOT_FOUND;
         *value=sig->initRawValue.uintRaw;
@@ -929,8 +929,8 @@ void ChnFibex::getAllFrameNames(QStringList &list)
             list<<fr->name();
         }
     }
-    else if(arxmlFile){
-        auto& frs=arxmlFile->getAllFlexrayFrames();
+    else if(autosarArxmlFile){
+        auto& frs=autosarArxmlFile->getAllFlexrayFrames();
         for(auto&fr: frs)
         {
             list<<QString::fromStdString(fr.second->name);
@@ -955,8 +955,8 @@ void ChnFibex::getAllFrameNamesInEcu(const QString &ecuname, QStringList &list, 
             }
         }
     }
-    else if(arxmlFile){
-        auto ecu=arxmlFile->getFlexrayNodeByName(ecuname.toStdString());
+    else if(autosarArxmlFile){
+        auto ecu=autosarArxmlFile->getFlexrayNodeByName(ecuname.toStdString());
         if(!ecu)
             return;
         if(isOut){
@@ -985,9 +985,9 @@ void ChnFibex::getAllSignalNames(QStringList &list)
             }
         }
     }
-    else if(arxmlFile)
+    else if(autosarArxmlFile)
     {
-        auto& fms=arxmlFile->getAllFlexrayFrames();
+        auto& fms=autosarArxmlFile->getAllFlexrayFrames();
         for(auto& fb:fms){
             for(auto& pdu:fb.second->containPdus)
             {
@@ -1008,8 +1008,8 @@ int ChnFibex::getSigsInFrame(const QString &frameName, QStringList &list)
             list<<FBSig->name();
         }
     }
-    else if(arxmlFile){
-        auto fm=arxmlFile->getFbFrame(frameName.toStdString());
+    else if(autosarArxmlFile){
+        auto fm=autosarArxmlFile->getFbFrame(frameName.toStdString());
         if(!fm)
             return  NAME_NOT_FOUND_IN_DATABASE;
         for(auto& pdu:fm->containPdus)
@@ -1131,7 +1131,7 @@ int ChnFibex::getFrFrameInfo(const QString &frameName, FibexFrameInfo *msgInfo)
         }
         return SUCCESS;
     }
-    else if(arxmlFile){
+    else if(autosarArxmlFile){
         return UNKNOWN_DATABASE_TYPE;
     }
     return DATABASE_NOT_LOADED;
@@ -1185,13 +1185,13 @@ int ChnFibex::getFrSignalInfo(const QString &sigName, FibexSignalInfo *sigInfo)
         sigInfo->receiversNum = k;
         return SUCCESS;
     }
-    else if(arxmlFile){
+    else if(autosarArxmlFile){
         return UNKNOWN_DATABASE_TYPE;
     }
     return DATABASE_NOT_LOADED;
 }
 
-int ChnFibex::getFrMsgIdByName(const QString &frameName, wizbus::MessageID &id)
+int ChnFibex::getFrMsgIdByName(const QString &frameName, MessageID &id)
 {
     if(fibexFile)
     {
@@ -1206,8 +1206,8 @@ int ChnFibex::getFrMsgIdByName(const QString &frameName, wizbus::MessageID &id)
 
         return SUCCESS;
     }
-    else if(arxmlFile){
-        auto fm=arxmlFile->getFbFrame(frameName.toStdString());
+    else if(autosarArxmlFile){
+        auto fm=autosarArxmlFile->getFbFrame(frameName.toStdString());
         if(!fm)
             return NAME_NOT_FOUND_IN_DATABASE;
         id.flexrayId.slotId=fm->slotId;

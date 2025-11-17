@@ -1,4 +1,4 @@
-﻿#include "wizbusDbMng.h"
+﻿#include "SDevDbMng.h"
 #include <QTextStream>
 #include <QDomDocument>
 #include <QFile>
@@ -6,8 +6,7 @@
 #include <QPair>
 #include "FibexFile.h"
 #include "fbframes.h"
-#include "wizbus_types.h"
-#include "wizbus_error.h"
+#include "SDev_Types.h"
 #include "FibexKey.h"
 #include "dbcframes.h"
 #include "ldfframes.h"
@@ -204,7 +203,7 @@ int LoadFibexFile(const char *chnName, const char *fibexPath)
     return DATABASE_PARSE_FAIL;
 }
 
-int getChnCalcIdFunc(const char *chnName,std::function<void (int,wizbus::MessageID &id, std::string &framename)>& func)
+int getChnCalcIdFunc(const char *chnName,std::function<void (int,MessageID &id, std::string &framename)>& func)
 {
     QString name(chnName);
     if(!ChnFibexMap.contains(name))
@@ -232,7 +231,7 @@ int GetFibexByChn(const char *chnName, PFibex *pfibex)
     return SUCCESS;
 }
 
-int GetFibexEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
+int GetFibexEcuList(const char *chnName, char *ecuName, c_uint16_t length)
 {
     QString name(chnName);
     if(!ChnFibexMap.contains(name))
@@ -569,7 +568,7 @@ int ImportEcuParaFromFile(const char *chnName, const char *filePath)
     return 0;
 }
 
-int mkSetFrProtocolParaCmd(const char *portname, const char *ecuname, wb_uint8_t toSlave,std::vector<wbByteArray>& cmdlist)
+int mkSetFrProtocolParaCmd(const char *portname, const char *ecuname, c_uint8_t toSlave,std::vector<uByteArray>& cmdlist)
 {
     QString name(portname);
     if(!ChnFibexMap.contains(name))
@@ -584,7 +583,7 @@ int mkSetFrProtocolParaCmd(const char *portname, const char *ecuname, wb_uint8_t
         return DATABASE_PARSE_FAIL;
     auto frCluster=cluster->m_frCluster;
 
-    wbByteArray cmd;
+    uByteArray cmd;
     cmd=buildFlexRayCmdSetParam(eFrPcCluster,eFrCp_gColdstartAttempts,frCluster->m_coldStartAttempts,toSlave);
     cmdlist.emplace_back(cmd);
 
@@ -758,7 +757,7 @@ int mkSetFrProtocolParaCmd(const char *portname, const char *ecuname, wb_uint8_t
     return 0;
 }
 
-int ChangeFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_int64_t raw_Value)
+int ChangeFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_int64_t raw_Value)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -774,7 +773,7 @@ int ChangeFrSignalPhyValue(const char *chnName, const char *frameName, const cha
     return pf->setSigPhyValue(frameName,signalName,phy_Nalue);
 }
 
-int mkStartSendFrFrameCmd(const char *chnName, const char *frameName, int index, wb_uint8_t option, std::vector<wbByteArray> &cmdList)
+int mkStartSendFrFrameCmd(const char *chnName, const char *frameName, int index, c_uint8_t option, std::vector<uByteArray> &cmdList)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -782,7 +781,7 @@ int mkStartSendFrFrameCmd(const char *chnName, const char *frameName, int index,
     return pf->mkSendFrameCmd(frameName,index,option,cmdList);
 }
 
-int GetFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_uint64_t *rawValue)
+int GetFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_uint64_t *rawValue)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -874,7 +873,7 @@ int GetFrSignalInfo(const char *chnName, const char *signalName, FibexSignalInfo
     return pf->getFrSignalInfo(signalName,sigInfo);
 }
 
-int getMsgIdByName(const char *chnName, const char *frameName, wizbus::MessageID &id)
+int getMsgIdByName(const char *chnName, const char *frameName, MessageID &id)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -883,7 +882,7 @@ int getMsgIdByName(const char *chnName, const char *frameName, wizbus::MessageID
 }
 
 
-int getFrameRawData(const char *chnName, const char *frameName, wbByteArray &data)
+int getFrameRawData(const char *chnName, const char *frameName, uByteArray &data)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -904,12 +903,12 @@ int SetFibexByChn(const char *chnName, PFibex pfibex)
 
 int mkStartSendFrameDataCmd(const char *chnName,
                           int slotid,
-                          wb_uint8_t offset,
-                          wb_uint8_t repetition,
+                          c_uint8_t offset,
+                          c_uint8_t repetition,
                           int index,
-                          wb_uint8_t option,
-                          const wbByteArray &data,
-                          std::vector<wbByteArray> &cmdList
+                          c_uint8_t option,
+                          const uByteArray &data,
+                          std::vector<uByteArray> &cmdList
                           )
 {
     auto pf=ChnFibexMap.value(QString(chnName));
@@ -989,7 +988,7 @@ int GetDbcByChn(const char *chnName, PDbc *pdbc)
 }
 
 
-int GetDbcEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
+int GetDbcEcuList(const char *chnName, char *ecuName, c_uint16_t length)
 {
     QString name(chnName);
     if(!ChnDbcMap.contains(name))
@@ -1006,7 +1005,7 @@ int GetDbcEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
 }
 
 
-int ChangeCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_int64_t rawValue)
+int ChangeCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_int64_t rawValue)
 {
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
@@ -1022,7 +1021,7 @@ int ChangeCanSignalPhyValue(const char *chnName, const char *frameName, const ch
     return pf->setSigPhyValue(frameName,signalName,phyNalue);
 }
 
-int GetCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_uint64_t *rawValue)
+int GetCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_uint64_t *rawValue)
 {
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
@@ -1149,7 +1148,7 @@ int GetCanSignalsInFrame(const char *chnName, const char *frameName, char signal
     return SUCCESS;
 }
 
-int getCanChnCalcIdFunc(const char *chnName, std::function<void (int, wizbus::MessageID &, std::string &)> &func)
+int getCanChnCalcIdFunc(const char *chnName, std::function<void (int, MessageID &, std::string &)> &func)
 {
     QString name(chnName);
     if(!ChnDbcMap.contains(name))
@@ -1158,7 +1157,7 @@ int getCanChnCalcIdFunc(const char *chnName, std::function<void (int, wizbus::Me
     return SUCCESS;
 }
 
-int MakeCanMsgByName(const char *chnName, const char *frameName,wizbus::MessageID &id, wbByteArray& data)
+int MakeCanMsgByName(const char *chnName, const char *frameName, MessageID &id, uByteArray& data)
 {
     QString name(chnName);
     if(!ChnDbcMap.contains(name))
@@ -1190,7 +1189,7 @@ int UnloadLdfFile(const char *chnName)
     return SUCCESS;
 }
 
-int GetLdfEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
+int GetLdfEcuList(const char *chnName, char *ecuName, c_uint16_t length)
 {
     QString name(chnName);
     if(!ChnLdfMap.contains(name))
@@ -1230,7 +1229,7 @@ int GetLdfHandle(const char *chnName, PLdf *handle)
     return SUCCESS;
 }
 
-int ChangeLinSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_int64_t rawValue)
+int ChangeLinSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_int64_t rawValue)
 {
     auto pf=ChnLdfMap.value(QString(chnName));
     if(!pf)
@@ -1246,7 +1245,7 @@ int ChangeLinSignalPhyValue(const char *chnName, const char *frameName, const ch
     return pf->setSigPhyValue(frameName,signalName,phyNalue);
 }
 
-int GetLinSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_uint64_t *rawValue)
+int GetLinSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_uint64_t *rawValue)
 {
     auto pf=ChnLdfMap.value(QString(chnName));
     if(!pf)
@@ -1374,7 +1373,7 @@ int GetLinSignalsInFrame(const char *chnName, const char *frameName, char signal
     return SUCCESS;
 }
 
-int getLinChnCalcIdFunc(const char *chnName, std::function<void (int, wizbus::MessageID &, std::string &)> &func)
+int getLinChnCalcIdFunc(const char *chnName, std::function<void (int, MessageID &, std::string &)> &func)
 {
     QString name(chnName);
     if(!ChnLdfMap.contains(name))
@@ -1383,7 +1382,7 @@ int getLinChnCalcIdFunc(const char *chnName, std::function<void (int, wizbus::Me
     return SUCCESS;
 }
 
-int MakeLinMsgByName(const char *chnName, const char *frameName, wizbus::MessageID &id, wbByteArray &data)
+int MakeLinMsgByName(const char *chnName, const char *frameName, MessageID &id, uByteArray &data)
 {
     QString name(chnName);
     if(!ChnLdfMap.contains(name))
@@ -1399,7 +1398,7 @@ int CalcFrSignalPhyValueFromRaw(const char *chnName, const char *frameName, cons
     return pf->calSignalPhyValue(frameName,signalName,rawData,rawDataLen,*phyValue);
 }
 
-int SetCanSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
+int SetCanSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
 {
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
@@ -1407,7 +1406,7 @@ int SetCanSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, wb_uin
     return pf->setSigPhyValueToFrameRaw(frameName,signalName,phyValue,rawData,dataLen);
 }
 
-int SetCanSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, wb_uint64_t phyValue)
+int SetCanSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t phyValue)
 {
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
@@ -1415,7 +1414,7 @@ int SetCanSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, wb_uin
     return pf->setSigRawValueToFrameRaw(frameName,signalName,phyValue,rawData,dataLen);
 }
 
-int SetFrSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
+int SetFrSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -1423,7 +1422,7 @@ int SetFrSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, wb_uint
     return pf->setSigPhyValueToFrameRaw(frameName,signalName,phyValue,rawData,dataLen);
 }
 
-int SetFrSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, wb_uint64_t rawValue)
+int SetFrSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t rawValue)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -1431,7 +1430,7 @@ int SetFrSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, wb_uint
     return pf->setSigRawValueToFrameRaw(frameName,signalName,rawValue,rawData,dataLen);
 }
 
-int SetLinSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
+int SetLinSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
 {
     auto pf=ChnLdfMap.value(QString(chnName));
     if(!pf)
@@ -1440,7 +1439,7 @@ int SetLinSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, wb_uin
     return ret;
 }
 
-int SetLinSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, wb_uint16_t dataLen, const char *frameName, const char *signalName, wb_uint64_t rawValue)
+int SetLinSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t rawValue)
 {
     auto pf=ChnLdfMap.value(QString(chnName));
     if(!pf)
@@ -1459,7 +1458,7 @@ int setCalcE2eOption(const char *chnName, const char *frameName, const CanE2EOpt
     return pf->setFrameE2eOption(QString(frameName),option);
 }
 
-int calCanE2eData(const char *chnName, const char *frameName, wb_uint8_t *data, wb_uint32_t dataLen, int rollingCounter)
+int calCanE2eData(const char *chnName, const char *frameName, c_uint8_t *data, c_uint32_t dataLen, int rollingCounter)
 {
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)

@@ -19,7 +19,7 @@
 #include "mainwindow.h"
 #include "bscore.h"
 #include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "AutosarArxmlHandle.h"
 
 #include <QTimer>
 #include <QDebug>
@@ -112,10 +112,10 @@ void FxrConfigurationWidget::delesignal(QString chnName, quint32 id, QString sig
             auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnName));
             if(isArxml)
             {
-                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnName);
-                if(!arxmlHandle)
+                auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnName);
+                if(!AutosarArxmlHandle)
                     return;
-                auto [signal,frame]=arxmlHandle->findFlexraySignalAndFrameByName(signalName.toUtf8().data());
+                auto [signal,frame]=AutosarArxmlHandle->findFlexraySignalAndFrameByName(signalName.toUtf8().data());
                 if(!signal)
                     return;
                 if(frame->offset==m->getOffset()&&frame->repetation==m->getRepetition())

@@ -1,4 +1,4 @@
-﻿#include "arxmlhandle.h"
+﻿#include "autosararxmlhandle.h"
 #include <iostream>
 #include <cmath>
 #include "Utility.h"
@@ -6,9 +6,10 @@
 #include <sstream>
 #include <iomanip>  // 包含此头文件以使用 std::setprecision
 #include <limits>
-#include "arxmllib.h"
-#include "wizbus_message.h"
+#include "autosararxmllib.h"
+#include "SDev_Types.h"
 
+using namespace SDevice;
 int getDecimalPlace(double factor)
 {
     // 将 double 转换为字符串
@@ -35,52 +36,52 @@ int getDecimalPlace(double factor)
     return decimalPlaces;
 }
 
-ArxmlHandle::ArxmlHandle()
+AutosarArxmlHandle::AutosarArxmlHandle()
 {
 
 }
 
-int ArxmlHandle::parse(const std::string& path)
+int AutosarArxmlHandle::parse(const std::string& path)
 {
-    arxmlParser.reset(new ArxmlLib);
-    auto ret= arxmlParser->parse(path);
+    p_autosarArxmlParser.reset(new AutosarArxmlLib);
+    auto ret= p_autosarArxmlParser->parse(path);
     analysisCanModule();
     analysisLinModule();
     analysisFrModule();
     return ret;
 }
 
-std::unordered_map<std::string, AutosarEcuPtr> &ArxmlHandle::getEcuCanMap()
+std::unordered_map<std::string, AutosarEcuPtr> &AutosarArxmlHandle::getEcuCanMap()
 {
     return m_ecuCanMap;
 }
 
-std::unordered_map<std::string, AutosarEcuPtr> &ArxmlHandle::getEcuLinMap()
+std::unordered_map<std::string, AutosarEcuPtr> &AutosarArxmlHandle::getEcuLinMap()
 {
     return m_ecuLinMap;
 }
 
-std::unordered_map<std::string, AutosarEcuPtr> &ArxmlHandle::getEcuFlexrayMap()
+std::unordered_map<std::string, AutosarEcuPtr> &AutosarArxmlHandle::getEcuFlexrayMap()
 {
     return m_ecuFlexrayMap;
 }
 
-std::unordered_map<uint32_t, AutosarFramePtr> &ArxmlHandle::getAllCanFrames()
+std::unordered_map<uint32_t, AutosarFramePtr> &AutosarArxmlHandle::getAllCanFrames()
 {
     return m_canFrameMap;
 }
 
-std::unordered_map<uint32_t, AutosarFramePtr> &ArxmlHandle::getAllLinFrames()
+std::unordered_map<uint32_t, AutosarFramePtr> &AutosarArxmlHandle::getAllLinFrames()
 {
     return m_linFrameMap;
 }
 
-std::unordered_map<std::string, AutosarFramePtr> &ArxmlHandle::getAllFlexrayFrames()
+std::unordered_map<std::string, AutosarFramePtr> &AutosarArxmlHandle::getAllFlexrayFrames()
 {
     return m_flexraynameFrameMap;
 }
 
-std::unordered_map<std::string, AutosarSignalGroupPtr> ArxmlHandle::getAllFlexraySignalGroups()
+std::unordered_map<std::string, AutosarSignalGroupPtr> AutosarArxmlHandle::getAllFlexraySignalGroups()
 {
     std::unordered_map<std::string, AutosarSignalGroupPtr> result;
     for(const auto &flexrayFrameMp:m_flexraynameFrameMap)
@@ -102,14 +103,14 @@ std::unordered_map<std::string, AutosarSignalGroupPtr> ArxmlHandle::getAllFlexra
     return result;
 }
 
-AutosarFramePtr ArxmlHandle::getCanFrameById(uint32_t id)
+AutosarFramePtr AutosarArxmlHandle::getCanFrameById(uint32_t id)
 {
     if(m_canFrameMap.find(id)!=m_canFrameMap.end())
         return m_canFrameMap[id];
     return nullptr;
 }
 
-std::vector<uint32_t> ArxmlHandle::getIdByDbNodeName(const std::string &nodeName)
+std::vector<uint32_t> AutosarArxmlHandle::getIdByDbNodeName(const std::string &nodeName)
 {
     std::vector<uint32_t> result;
     if(m_ecuCanMap.find(nodeName)!=m_ecuCanMap.end())
@@ -121,7 +122,7 @@ std::vector<uint32_t> ArxmlHandle::getIdByDbNodeName(const std::string &nodeName
     return result;
 }
 
-std::vector<uint32_t> ArxmlHandle::getLinIdByDbNodeName(const std::string &nodeName)
+std::vector<uint32_t> AutosarArxmlHandle::getLinIdByDbNodeName(const std::string &nodeName)
 {
     std::vector<uint32_t> result;
     if(m_ecuLinMap.find(nodeName)!=m_ecuLinMap.end())
@@ -133,9 +134,9 @@ std::vector<uint32_t> ArxmlHandle::getLinIdByDbNodeName(const std::string &nodeN
     return result;
 }
 
-AutosarFramePtr ArxmlHandle::getFbFrame(uint32_t slotId, uint16_t baseCycle, uint16_t cycleRepetition)
+AutosarFramePtr AutosarArxmlHandle::getFbFrame(uint32_t slotId, uint16_t baseCycle, uint16_t cycleRepetition)
 {
-    wizbus::MessageID messageId;
+    MessageID messageId;
     messageId.flexrayId.slotId=slotId;
     messageId.flexrayId.offset=baseCycle;
     messageId.flexrayId.repetition=cycleRepetition;
@@ -144,7 +145,7 @@ AutosarFramePtr ArxmlHandle::getFbFrame(uint32_t slotId, uint16_t baseCycle, uin
     return nullptr;
 }
 
-AutosarFramePtr ArxmlHandle::getFbFrame(int slotId, quint8 cycle)
+AutosarFramePtr AutosarArxmlHandle::getFbFrame(int slotId, quint8 cycle)
 {
     for(const auto &frame:m_flexrayIdFrameMap)
     {
@@ -158,7 +159,7 @@ AutosarFramePtr ArxmlHandle::getFbFrame(int slotId, quint8 cycle)
     return nullptr;
 }
 
-AutosarFramePtr ArxmlHandle::getFbFrame(const std::string &name)
+AutosarFramePtr AutosarArxmlHandle::getFbFrame(const std::string &name)
 {
     auto iter=m_flexraynameFrameMap.find(name);
     if(iter==m_flexraynameFrameMap.end())
@@ -166,7 +167,7 @@ AutosarFramePtr ArxmlHandle::getFbFrame(const std::string &name)
     return iter->second;
 }
 
-AutosarEcuPtr ArxmlHandle::getFlexrayNodeByName(const std::string &node)
+AutosarEcuPtr AutosarArxmlHandle::getFlexrayNodeByName(const std::string &node)
 {
     if(m_ecuFlexrayMap.find(node)!=m_ecuFlexrayMap.end())
     {
@@ -175,7 +176,7 @@ AutosarEcuPtr ArxmlHandle::getFlexrayNodeByName(const std::string &node)
     return nullptr;
 }
 
-AutosarSignalPtr ArxmlHandle::getCanSignalByName(const std::string &name)
+AutosarSignalPtr AutosarArxmlHandle::getCanSignalByName(const std::string &name)
 {
     for(const auto &frame:m_canFrameMap)
     {
@@ -193,7 +194,7 @@ AutosarSignalPtr ArxmlHandle::getCanSignalByName(const std::string &name)
     return nullptr;
 }
 
-AutosarSignalPtr ArxmlHandle::getLinSignalByName(const std::string &name)
+AutosarSignalPtr AutosarArxmlHandle::getLinSignalByName(const std::string &name)
 {
     for(const auto &frame:m_linFrameMap)
     {
@@ -211,7 +212,7 @@ AutosarSignalPtr ArxmlHandle::getLinSignalByName(const std::string &name)
     return nullptr;
 }
 
-AutosarSignalPtr ArxmlHandle::getFlexraySignalByName(const std::string &name)
+AutosarSignalPtr AutosarArxmlHandle::getFlexraySignalByName(const std::string &name)
 {
     for(const auto &frame:m_flexraynameFrameMap)
     {
@@ -229,7 +230,7 @@ AutosarSignalPtr ArxmlHandle::getFlexraySignalByName(const std::string &name)
     return nullptr;
 }
 
-std::pair<AutosarSignalPtr, AutosarFramePtr> ArxmlHandle::findFlexraySignalAndFrameByName(const std::string &name)
+std::pair<AutosarSignalPtr, AutosarFramePtr> AutosarArxmlHandle::findFlexraySignalAndFrameByName(const std::string &name)
 {
     std::pair<AutosarSignalPtr, AutosarFramePtr> result={nullptr,nullptr};
     for(const auto &frame:m_flexraynameFrameMap)
@@ -246,22 +247,22 @@ std::pair<AutosarSignalPtr, AutosarFramePtr> ArxmlHandle::findFlexraySignalAndFr
     return result;
 }
 
-std::vector<Autosar::FlexrayClusterPtr> ArxmlHandle::getAllFlexrayClusters()
+std::vector<Autosar::FlexrayClusterPtr> AutosarArxmlHandle::getAllFlexrayClusters()
 {
     std::vector<Autosar::FlexrayClusterPtr> result;
-    if(!arxmlParser)
+    if(!p_autosarArxmlParser)
         return result;
-    return arxmlParser->getFlexrayCluster();
+    return p_autosarArxmlParser->getFlexrayCluster();
 }
 
-Autosar::FlexrayClusterPtr ArxmlHandle::getFirstFlexrayCluster()
+Autosar::FlexrayClusterPtr AutosarArxmlHandle::getFirstFlexrayCluster()
 {
-    if(!arxmlParser||!arxmlParser->getFlexrayCluster().size())
+    if(!p_autosarArxmlParser||!p_autosarArxmlParser->getFlexrayCluster().size())
         return nullptr;
-    return arxmlParser->getFlexrayCluster()[0];
+    return p_autosarArxmlParser->getFlexrayCluster()[0];
 }
 
-void ArxmlHandle::dealSignalsContainUB()
+void AutosarArxmlHandle::dealSignalsContainUB()
 {
     for(auto& flexrayFrame:m_flexraynameFrameMap)
     {
@@ -276,9 +277,9 @@ void ArxmlHandle::dealSignalsContainUB()
     }
 }
 
-void ArxmlHandle::analysisCanModule()
+void AutosarArxmlHandle::analysisCanModule()
 {
-    auto canClusters=arxmlParser->getCanCluster();
+    auto canClusters=p_autosarArxmlParser->getCanCluster();
     for(auto& canCluster:canClusters)
     {
         auto physicalChannels=canCluster->physicalChannels;
@@ -410,9 +411,9 @@ void ArxmlHandle::analysisCanModule()
     }
 }
 
-void ArxmlHandle::analysisLinModule()
+void AutosarArxmlHandle::analysisLinModule()
 {
-    auto linClusters=arxmlParser->getLinCluster();
+    auto linClusters=p_autosarArxmlParser->getLinCluster();
     for(const auto &linCluster:linClusters)
     {
         auto physicalChannels=linCluster->physicalChannels;
@@ -519,9 +520,9 @@ void ArxmlHandle::analysisLinModule()
     }
 }
 
-void ArxmlHandle::analysisFrModule()
+void AutosarArxmlHandle::analysisFrModule()
 {
-    auto flexrayClusters=arxmlParser->getFlexrayCluster();
+    auto flexrayClusters=p_autosarArxmlParser->getFlexrayCluster();
     for(const auto &flexrayCluster:flexrayClusters)
     {
         auto physicalChannels=flexrayCluster->physicalChannels;
@@ -685,7 +686,7 @@ void ArxmlHandle::analysisFrModule()
                         }
                         m_ecuFlexrayMap.insert({ecu->ecuName,ecu});
                     }
-                    wizbus::MessageID messageId;
+                    MessageID messageId;
                     messageId.flexrayId.slotId=framePtr->slotId;
                     messageId.flexrayId.offset=framePtr->offset;
                     messageId.flexrayId.repetition=framePtr->repetation;
@@ -1169,7 +1170,7 @@ double AutosarSignal::getInitValue()
     return minRaw;
 }
 
-AutosarFramePtr ArxmlHandle::getLinFrameById(uint32_t id)
+AutosarFramePtr AutosarArxmlHandle::getLinFrameById(uint32_t id)
 {
     if(m_linFrameMap.find(id)!=m_linFrameMap.end())
         return m_linFrameMap[id];

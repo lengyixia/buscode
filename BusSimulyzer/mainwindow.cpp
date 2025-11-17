@@ -51,10 +51,10 @@
 #include "busyindicator.h"
 #include <qtconcurrentrun.h>
 
-#include "wizbus_lin.h"
-#include "wizbus_flexray.h"
-#include "wizbus_can.h"
-#include "wizbus_ethernet.h"
+#include "SDev_LIN.h"
+#include "SDev_FLEXRAY.h"
+#include "SDev_CAN.h"
+#include "SDev_ETHERNET.h"
 //python
 #include "pythonIDE.h"
 #include "pythonConsoleWindow.h"

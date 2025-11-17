@@ -22,7 +22,7 @@
 #include<QSettings>
 #include<QMessageBox>
 #include "someipmanager.h"
-#include "arxmlserviceinfo.h"
+#include "etharxmlserviceinfo.h"
 #include "someiphelp.h"
 #include<QTime>
 

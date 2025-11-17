@@ -1,5 +1,5 @@
-﻿#include "arxmlfile.h"
-#include "libarxml.h"
+﻿#include "ethernetarxmlfile.h"
+#include "etharxmlparser.h"
 #include <string>
 
 using namespace std;
@@ -76,25 +76,25 @@ void swapEndian(std::vector<char>& data)
     std::reverse(data.begin(), data.end());
 }
 
-ArxmlFile::ArxmlFile(const char * filePath)
+EthArxmlFile::EthArxmlFile(const char * filePath)
 {
-    libArxml.reset(new LibArxml(filePath));
+    p_ethArxmlParser.reset(new EthArxmlParser(filePath));
 }
 
-LibArxml *ArxmlFile::getArxml() const
+EthArxmlParser *EthArxmlFile::getArxml() const
 {
-    return libArxml.get();
+    return p_ethArxmlParser.get();
 }
 
-int ArxmlFile::parse()
+int EthArxmlFile::parse()
 {
-    return libArxml->parse();
+    return p_ethArxmlParser->parse();
 }
 
-int ArxmlFile::getAllServiceInterfaceNames(std::vector<std::string> &serviceInterfaceNames)
+int EthArxmlFile::getAllServiceInterfaceNames(std::vector<std::string> &serviceInterfaceNames)
 {
     std::shared_ptr<std::vector<std::string>> allServiceInterfaceNames=std::make_shared<std::vector<std::string>>();
-    libArxml->getAllServiceInterfaceNames(allServiceInterfaceNames);
+    p_ethArxmlParser->getAllServiceInterfaceNames(allServiceInterfaceNames);
     for(int i=0;i<allServiceInterfaceNames->size();i++)
     {
         serviceInterfaceNames.push_back(allServiceInterfaceNames->at(i));
@@ -102,10 +102,10 @@ int ArxmlFile::getAllServiceInterfaceNames(std::vector<std::string> &serviceInte
     return 0;
 }
 
-int ArxmlFile::getAllRequiredServiceInstaceNames(std::vector<std::string> &requiredServiceInstanceNames)
+int EthArxmlFile::getAllRequiredServiceInstaceNames(std::vector<std::string> &requiredServiceInstanceNames)
 {
     std::shared_ptr<std::vector<std::string>> allServiceInterfaceNames=make_shared<std::vector<std::string>>();
-    libArxml->findRequiredServiceInstaceNames(allServiceInterfaceNames);
+    p_ethArxmlParser->findRequiredServiceInstaceNames(allServiceInterfaceNames);
     for(int i=0;i<allServiceInterfaceNames->size();i++)
     {
         requiredServiceInstanceNames.push_back(allServiceInterfaceNames->at(i));
@@ -114,11 +114,11 @@ int ArxmlFile::getAllRequiredServiceInstaceNames(std::vector<std::string> &requi
 
 }
 
-int ArxmlFile::getAllProvidedServiceInstaceNames(std::vector<std::string> &providedServiceInstanceNames)
+int EthArxmlFile::getAllProvidedServiceInstaceNames(std::vector<std::string> &providedServiceInstanceNames)
 {
 
     std::shared_ptr<std::vector<std::string>> allServiceInterfaceNames=make_shared<std::vector<std::string>>();
-    libArxml->findProvidedServiceInstaceNames(allServiceInterfaceNames);
+    p_ethArxmlParser->findProvidedServiceInstaceNames(allServiceInterfaceNames);
     for(int i=0;i<allServiceInterfaceNames->size();i++)
     {
         providedServiceInstanceNames.push_back(allServiceInterfaceNames->at(i));
@@ -126,9 +126,9 @@ int ArxmlFile::getAllProvidedServiceInstaceNames(std::vector<std::string> &provi
     return 0;
 }
 
-int ArxmlFile::getServiceRequiredInstance(const wb_int8_t * interfaceName,std::vector<std::shared_ptr<RequiredServiceInstaceInfo>> &requiredServiceInstace)
+int EthArxmlFile::getServiceRequiredInstance(const wb_int8_t * interfaceName,std::vector<std::shared_ptr<RequiredServiceInstaceInfo>> &requiredServiceInstace)
 {
-    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=libArxml->getInterfaceInformation();
+    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=p_ethArxmlParser->getInterfaceInformation();
     auto it=InterfaceInformationMap->find(interfaceName);
     if(it!=InterfaceInformationMap->end())
     {
@@ -144,9 +144,9 @@ int ArxmlFile::getServiceRequiredInstance(const wb_int8_t * interfaceName,std::v
     return 1;
 }
 
-int ArxmlFile::getServiceProvidedInstance(const wb_int8_t * interfaceName,std::vector<std::shared_ptr<ProvidedServiceInstaceInfo>> &providedServiceInstace)
+int EthArxmlFile::getServiceProvidedInstance(const wb_int8_t * interfaceName,std::vector<std::shared_ptr<ProvidedServiceInstaceInfo>> &providedServiceInstace)
 {
-    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=libArxml->getInterfaceInformation();
+    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=p_ethArxmlParser->getInterfaceInformation();
     auto it=InterfaceInformationMap->find(interfaceName);
     if(it!=InterfaceInformationMap->end())
     {
@@ -161,7 +161,7 @@ int ArxmlFile::getServiceProvidedInstance(const wb_int8_t * interfaceName,std::v
     }
 }
 
-//int ArxmlFile::getServiceInterfaceEndpoint(const wb_int8_t * interfaceNames,std::shared_ptr<Endpoint> &endpoint)
+//int EthArxmlFile::getServiceInterfaceEndpoint(const wb_int8_t * interfaceNames,std::shared_ptr<Endpoint> &endpoint)
 //{
 //    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=this->getInterfaceInformation();
 //    auto it=InterfaceInformationMap->find(interfaceNames);
@@ -175,9 +175,9 @@ int ArxmlFile::getServiceProvidedInstance(const wb_int8_t * interfaceName,std::v
 //    }
 //}
 
-int ArxmlFile::getServiceInterfaceTransformationProset(const wb_int8_t * interfaceNames, std::shared_ptr<TransformationPropSet> &transformationPropSet)
+int EthArxmlFile::getServiceInterfaceTransformationProset(const wb_int8_t * interfaceNames, std::shared_ptr<TransformationPropSet> &transformationPropSet)
 {
-    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=libArxml->getInterfaceInformation();
+    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=p_ethArxmlParser->getInterfaceInformation();
     auto it=InterfaceInformationMap->find(interfaceNames);
     if(it!=InterfaceInformationMap->end())
     {
@@ -189,10 +189,10 @@ int ArxmlFile::getServiceInterfaceTransformationProset(const wb_int8_t * interfa
     }
 }
 
-int ArxmlFile::getServiceInterfaceEventGroup(const wb_int8_t * interfaceNames,std::vector< std::shared_ptr<EventGroup>> &eventGroup)
+int EthArxmlFile::getServiceInterfaceEventGroup(const wb_int8_t * interfaceNames,std::vector< std::shared_ptr<EventGroup>> &eventGroup)
 {
 
-    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=libArxml->getInterfaceInformation();
+    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=p_ethArxmlParser->getInterfaceInformation();
     auto it=InterfaceInformationMap->find(interfaceNames);
     if(it!=InterfaceInformationMap->end())
     {
@@ -208,9 +208,9 @@ int ArxmlFile::getServiceInterfaceEventGroup(const wb_int8_t * interfaceNames,st
     }
 }
 
-int ArxmlFile::getServiceInterfaceFiled(const wb_int8_t * interfaceNames, std::vector<std::shared_ptr<FieldInfo>> &interfaceFiled)
+int EthArxmlFile::getServiceInterfaceFiled(const wb_int8_t * interfaceNames, std::vector<std::shared_ptr<FieldInfo>> &interfaceFiled)
 {
-    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=libArxml->getInterfaceInformation();
+    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=p_ethArxmlParser->getInterfaceInformation();
     auto it=InterfaceInformationMap->find(interfaceNames);
     if(it!=InterfaceInformationMap->end())
     {
@@ -226,9 +226,9 @@ int ArxmlFile::getServiceInterfaceFiled(const wb_int8_t * interfaceNames, std::v
     }
 }
 
-int ArxmlFile::getServiceInterfaceMethod(const wb_int8_t * interfaceNames, std::vector<std::shared_ptr<MethodInfo>> &interfaceMethod)
+int EthArxmlFile::getServiceInterfaceMethod(const wb_int8_t * interfaceNames, std::vector<std::shared_ptr<MethodInfo>> &interfaceMethod)
 {
-    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=libArxml->getInterfaceInformation();
+    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=p_ethArxmlParser->getInterfaceInformation();
     auto it=InterfaceInformationMap->find(interfaceNames);
     if(it!=InterfaceInformationMap->end())
     {
@@ -244,15 +244,15 @@ int ArxmlFile::getServiceInterfaceMethod(const wb_int8_t * interfaceNames, std::
     }
 }
 
-int ArxmlFile::getCppStruct(const wb_int8_t * fieldName,std::shared_ptr<Cpp> &cpp)
+int EthArxmlFile::getCppStruct(const wb_int8_t * fieldName,std::shared_ptr<Cpp> &cpp)
 {
     cpp=std::make_shared<Cpp>();
-    int res=libArxml->getCppStruct(fieldName,cpp);
+    int res=p_ethArxmlParser->getCppStruct(fieldName,cpp);
 //    cpp=cpp2;
     return res;
 }
 
-int ArxmlFile::getCppStructByPathName(const wb_int8_t *pathName, std::shared_ptr<Cpp> &cpp)
+int EthArxmlFile::getCppStructByPathName(const wb_int8_t *pathName, std::shared_ptr<Cpp> &cpp)
 {
     string pathStr(pathName);
     vector<string> pathList=Stringsplit(pathStr,".");
@@ -276,9 +276,9 @@ int ArxmlFile::getCppStructByPathName(const wb_int8_t *pathName, std::shared_ptr
     return 0;
 }
 
-int ArxmlFile::getServiceInterfaceInformation(const wb_int8_t * fieldName,std::shared_ptr<InterfaceInformation> &interfaceInfo)
+int EthArxmlFile::getServiceInterfaceInformation(const wb_int8_t * fieldName,std::shared_ptr<InterfaceInformation> &interfaceInfo)
 {
-    interfaceInfo=libArxml->getInterfaceInformationByName(fieldName);
+    interfaceInfo=p_ethArxmlParser->getInterfaceInformationByName(fieldName);
 
     if(interfaceInfo==nullptr)
     {
@@ -289,7 +289,7 @@ int ArxmlFile::getServiceInterfaceInformation(const wb_int8_t * fieldName,std::s
     }
 }
 
-int ArxmlFile::getFieldInfoByName(const wb_int8_t * fieldName,std::shared_ptr<FieldInfo> &fieldInfo)
+int EthArxmlFile::getFieldInfoByName(const wb_int8_t * fieldName,std::shared_ptr<FieldInfo> &fieldInfo)
 {
     std::vector<std::string> names;
     this->getAllServiceInterfaceNames(names);
@@ -310,7 +310,7 @@ int ArxmlFile::getFieldInfoByName(const wb_int8_t * fieldName,std::shared_ptr<Fi
     return 1;
 }
 
-int ArxmlFile::getMethodInfoByName(const wb_int8_t * methodName,std::shared_ptr<MethodInfo> &methodInfo)
+int EthArxmlFile::getMethodInfoByName(const wb_int8_t * methodName,std::shared_ptr<MethodInfo> &methodInfo)
 {
     std::vector<std::string> names;
     this->getAllServiceInterfaceNames(names);
@@ -332,14 +332,14 @@ int ArxmlFile::getMethodInfoByName(const wb_int8_t * methodName,std::shared_ptr<
 
 }
 //通过ServiceInstance获取服务
-int ArxmlFile::getServiceInterfacebyServiceIntanceName(const wb_int8_t * instanceName,std::shared_ptr<InterfaceInformation> &interfaceInfo)
+int EthArxmlFile::getServiceInterfacebyServiceIntanceName(const wb_int8_t * instanceName,std::shared_ptr<InterfaceInformation> &interfaceInfo)
 {
-    auto interfaceDeploymrnt=libArxml->getinterfaceMptoDeployment();
+    auto interfaceDeploymrnt=p_ethArxmlParser->getinterfaceMptoDeployment();
     if(!interfaceDeploymrnt)
         return 1;
     std::string interfaceName;
-    auto requiredServiceInstaceMap=libArxml->getRequiredServiceInstaceMap();
-    auto providedServiceInstaceMap=libArxml->getProvidedServiceInstaceMap();
+    auto requiredServiceInstaceMap=p_ethArxmlParser->getRequiredServiceInstaceMap();
+    auto providedServiceInstaceMap=p_ethArxmlParser->getProvidedServiceInstaceMap();
     auto it=requiredServiceInstaceMap->find(instanceName);
     if(it!=requiredServiceInstaceMap->end())
     {
@@ -365,7 +365,7 @@ int ArxmlFile::getServiceInterfacebyServiceIntanceName(const wb_int8_t * instanc
     return getServiceInterfaceInformation(interfaceName.data(),interfaceInfo);
 }
 //通过服务实例判断服务实例是provided还是required,参数isRequired为true就是Required类型，反之为Provided
-int ArxmlFile::getServiceInstanceType(const wb_int8_t * instanceName,bool &isRequired)
+int EthArxmlFile::getServiceInstanceType(const wb_int8_t * instanceName,bool &isRequired)
 {
     std::shared_ptr<InterfaceInformation> interfaceInfo;
     this->getServiceInterfacebyServiceIntanceName(instanceName,interfaceInfo);
@@ -394,7 +394,7 @@ int ArxmlFile::getServiceInstanceType(const wb_int8_t * instanceName,bool &isReq
     return 1;
 }
 
-int ArxmlFile::getEventGroupByName(const wb_int8_t * eventGroupName,std::shared_ptr<EventGroup> &eventGroup)
+int EthArxmlFile::getEventGroupByName(const wb_int8_t * eventGroupName,std::shared_ptr<EventGroup> &eventGroup)
 {
     //std::shared_ptr<EventGroup> res=nullptr;
     std::vector<std::string> names;
@@ -426,9 +426,9 @@ int ArxmlFile::getEventGroupByName(const wb_int8_t * eventGroupName,std::shared_
     return 1;
 }
 
-int ArxmlFile::getRequiredInstanceByRequiredInstance(const wb_int8_t * serviceInstanceName,std::shared_ptr<RequiredServiceInstaceInfo> &requiredServiceInstaces)
+int EthArxmlFile::getRequiredInstanceByRequiredInstance(const wb_int8_t * serviceInstanceName,std::shared_ptr<RequiredServiceInstaceInfo> &requiredServiceInstaces)
 {
-    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<RequiredServiceInstaceInfo>>> requiredServiceInstaceInfoMap=libArxml->getRequiredServiceInstaceInfoMap();
+    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<RequiredServiceInstaceInfo>>> requiredServiceInstaceInfoMap=p_ethArxmlParser->getRequiredServiceInstaceInfoMap();
     auto it=requiredServiceInstaceInfoMap->find(serviceInstanceName);
     if(it!=requiredServiceInstaceInfoMap->end())
     {
@@ -439,9 +439,9 @@ int ArxmlFile::getRequiredInstanceByRequiredInstance(const wb_int8_t * serviceIn
 
 }
 //通过RequiredInstance名字获取RequiredInstance
-int ArxmlFile:: getProvidedInstanceByProvidedInstance(const wb_int8_t * serviceInstanceName,std::shared_ptr<ProvidedServiceInstaceInfo> &providedServiceInstaces)
+int EthArxmlFile:: getProvidedInstanceByProvidedInstance(const wb_int8_t * serviceInstanceName,std::shared_ptr<ProvidedServiceInstaceInfo> &providedServiceInstaces)
 {
-    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ProvidedServiceInstaceInfo>>> providedServiceInstaceInfoMap=libArxml->getProvidedServiceInstaceInfoMap();
+    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ProvidedServiceInstaceInfo>>> providedServiceInstaceInfoMap=p_ethArxmlParser->getProvidedServiceInstaceInfoMap();
     auto it=providedServiceInstaceInfoMap->find(serviceInstanceName);
     if(it!=providedServiceInstaceInfoMap->end())
     {

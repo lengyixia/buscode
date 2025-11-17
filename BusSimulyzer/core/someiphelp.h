@@ -1,9 +1,9 @@
-#ifndef SOMEIPHELP_H
+﻿#ifndef SOMEIPHELP_H
 #define SOMEIPHELP_H
 
 #include <cstdint>
 #include <vector>
-#include "wizbus_eth_data.h"
+#include "SDev_ETHERNET.h"
 #include "SomeIpDefine.h"
 #include <QtCore>
 #include <string>

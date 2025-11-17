@@ -547,7 +547,7 @@ int UserManager::removeListenPort(C_HANDLE handle, const std::string &portname)
   return SUCCESS;
 }
 
-int UserManager::setHandleMessageFilter(C_HANDLE hanle, WizbusProtocol p, const wbMessageFilter *filter)
+int UserManager::setHandleMessageFilter(C_HANDLE hanle, WizbusProtocol p, const SDevMessageFilter *filter)
 {
   auto us=static_cast<PortBasic*>(hanle);
   auto iter=RecvHandleMap.find(us);
@@ -557,7 +557,7 @@ int UserManager::setHandleMessageFilter(C_HANDLE hanle, WizbusProtocol p, const 
   return SUCCESS;
 }
 
-int UserManager::getHandleMessageFilter(C_HANDLE handle, WizbusProtocol p, wbMessageFilter *filter)
+int UserManager::getHandleMessageFilter(C_HANDLE handle, WizbusProtocol p, SDevMessageFilter *filter)
 {
   auto us=static_cast<PortBasic*>(handle);
   auto iter=RecvHandleMap.find(us);
@@ -902,20 +902,20 @@ void* UserManager::getDatabaseFuncAddr(const char *name)
 {
     if(!WizbusDbMngHandle)
     {
-        if(wizbusLibDllPath.empty())
+        if(thisDllRunPath.empty())
         {
 #ifdef _WIN32  // Windows平台
-          wizbusLibDllPath=GetDynamicLibraryPathW();
+          thisDllRunPath=GetDynamicLibraryPathW();
 #elif __linux__
-          wizbusLibDllPath=GetDynamicLibraryPath();
+          thisDllRunPath=GetDynamicLibraryPath();
 #endif
         }
         //设置动态库搜索路径
 #ifdef _WIN32  // Windows平台
-        SetDllDirectoryW(wizbusLibDllPath.c_str());
-        std::wstring LibPath=wizbusLibDllPath+L"\\wizbus_database_manager.dll";
+        SetDllDirectoryW(thisDllRunPath.c_str());
+        std::wstring LibPath=thisDllRunPath+L"\\SDeviceDbManager.dll";
 #elif __linux__
-        std::string LibPath=wizbusLibDllPath+"/libwizbus_database_manager.so";
+        std::string LibPath=thisDllRunPath+"/SDeviceDbManager.so";
         std::cout<<"so path:"<<LibPath<<std::endl;
 #endif
 
@@ -938,21 +938,21 @@ MODULE_HANDLE UserManager::getBinLogHandle()
 {
     if(!binLogHandle)
     {
-        if(wizbusLibDllPath.empty())
+        if(thisDllRunPath.empty())
         {
 #ifdef _WIN32  // Windows平台
-            wizbusLibDllPath=GetDynamicLibraryPathW();
+            thisDllRunPath=GetDynamicLibraryPathW();
 #elif __linux__
-            wizbusLibDllPath=GetDynamicLibraryPath();
+            thisDllRunPath=GetDynamicLibraryPath();
 #endif
         }
         //设置动态库搜索路径
 #ifdef _WIN32  // Windows平台
-        SetDllDirectoryW(wizbusLibDllPath.c_str());
-        std::wstring binLogFilepath=wizbusLibDllPath+L"\\binlog.dll";
+        SetDllDirectoryW(thisDllRunPath.c_str());
+        std::wstring binLogFilepath=thisDllRunPath+L"\\binlog.dll";
         std::wcout<<"dll path:"<<binLogFilepath<<std::endl;
 #elif __linux__
-        std::string binLogFilepath=wizbusLibDllPath+"/libbinlog.so";
+        std::string binLogFilepath=thisDllRunPath+"/libbinlog.so";
         std::cout<<"dll path:"<<binLogFilepath<<std::endl;
 #endif
 
@@ -1177,21 +1177,21 @@ std::string vectorToHexString(const std::vector<c_uint8_t>& data) {
 
 bool UserManager::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResult &key)
 {
-        if(wizbusLibDllPath.empty())
+        if(thisDllRunPath.empty())
         {
 #ifdef _WIN32  // Windows平台
-            wizbusLibDllPath=GetDynamicLibraryPathW();
+            thisDllRunPath=GetDynamicLibraryPathW();
 #elif __linux__
-            wizbusLibDllPath=GetDynamicLibraryPath();
+            thisDllRunPath=GetDynamicLibraryPath();
 #endif
         }
         //设置动态库搜索路径
 #ifdef _WIN32  // Windows平台
-        SetDllDirectoryW(wizbusLibDllPath.c_str());
-        std::wstring exe32path=wizbusLibDllPath+L"\\exe32\\CalKeyFromSeed32.exe";
+        SetDllDirectoryW(thisDllRunPath.c_str());
+        std::wstring exe32path=thisDllRunPath+L"\\exe32\\CalKeyFromSeed32.exe";
         std::wcout<<"exe32path:"<<exe32path<<std::endl;
 #elif __linux__
-        std::string binLogFilepath=wizbusLibDllPath+"/exe32/CalKeyFromSeed32";
+        std::string binLogFilepath=thisDllRunPath+"/exe32/CalKeyFromSeed32";
         std::cout<<"dll path:"<<binLogFilepath<<std::endl;
 #endif
 
@@ -1314,7 +1314,7 @@ WizbusProtocol_T UserManager::getPortProtol(const string &port)
     return CommInstance->getPortProtocol(port);
 }
 
-int UserManager::addmessageFilter(const std::string &port,WizbusProtocol_T prot, const wbMessageFilter * filter)
+int UserManager::addmessageFilter(const std::string &port,WizbusProtocol_T prot, const SDevMessageFilter * filter)
 {
   OpenedPort openedPort;
   {
@@ -1330,7 +1330,7 @@ int UserManager::addmessageFilter(const std::string &port,WizbusProtocol_T prot,
   return SUCCESS;
 }
 
-int UserManager::getmessageFilter(const std::string &port,WizbusProtocol_T prot, wbMessageFilter * filter)
+int UserManager::getmessageFilter(const std::string &port,WizbusProtocol_T prot, SDevMessageFilter * filter)
 {
     OpenedPort openedPort;
     {

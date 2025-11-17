@@ -1,7 +1,7 @@
-#include "someiphelp.h"
+﻿#include "someiphelp.h"
 #include <QHostAddress>
 #include <QString>
-#include "arxmlfile.h"
+#include "ethernetarxmlfile.h"
 #include "projectobject.h"
 
 QString ipToString(const uint8_t* ip, uint8_t ipLen)

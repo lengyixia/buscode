@@ -3,7 +3,7 @@
 #include "databasemanager.h"
 #include "utils.h"
 #include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "AutosarArxmlHandle.h"
 
 LinMsgModel::LinMsgModel(const QString &chnName, QList<LinPeriodicMessage *> &linPeriodicMsgs,bool isMaster,QObject *parent)
     : QAbstractTableModel(parent)
@@ -61,10 +61,10 @@ QVariant LinMsgModel::data(const QModelIndex &index, int role) const
             bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,linMsg->getChnName()));
             if(isArxml)
             {
-                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(linMsg->getChnName());
-                if(arxmlHandle)
+                auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(linMsg->getChnName());
+                if(AutosarArxmlHandle)
                 {
-                    auto frame=arxmlHandle->getLinFrameById(id);
+                    auto frame=AutosarArxmlHandle->getLinFrameById(id);
                     if(frame)
                         return frame->name.data();
                 }

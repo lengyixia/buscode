@@ -1,10 +1,10 @@
-#ifndef TRACEMODEL_H
+﻿#ifndef TRACEMODEL_H
 #define TRACEMODEL_H
 
 #include <QAbstractItemModel>
 #include <memory>
 #include <QTreeView>
-#include "wizbus_eth_data.h"
+#include "SDev_ETHERNET.h"
 class SigValueInfo;
 class BusDataFrame;
 class TraceItem;

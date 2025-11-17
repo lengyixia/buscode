@@ -33,7 +33,7 @@ private slots:
 //    void on_msgsendfile_clicked();
 //    void recshowdata(QByteArray m_rdata);
 
-//    void handleCmdResponse5(wb_uint8_t *datalen,wb_uint16_t dll);
+//    void handleCmdResponse5(c_uint8_t *datalen,c_uint16_t dll);
     void onRecvDevResponse(const QByteArray &ba);
 
     void on_refreshBtn_clicked();

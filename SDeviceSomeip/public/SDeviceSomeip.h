@@ -1,10 +1,10 @@
-﻿#ifndef DYSOMEIP_H
-#define DYSOMEIP_H
+﻿#ifndef SDEVICESOMEIP_H
+#define SDEVICESOMEIP_H
 
-#include "SomeipForDy_global.h"
+#include "SDevSomeip_global.h"
 #include "SomeIpDefine.h"
-#include "arxmldefine.h"
-#include "wizbus_eth_data.h"
+#include "etharxmldefine.h"
+#include "SDev_ETHERNET.h"
 
 #define SIGNAME_LEN      120
 #define SHORTNAME_LEN    120;
@@ -208,4 +208,4 @@ public:
 #ifdef __cplusplus
 } // extern "C"
 #endif
-#endif // DYSOMEIP_H
+#endif // SDEVICESOMEIP_H

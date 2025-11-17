@@ -1,5 +1,5 @@
 ﻿#include "globalconstants.h"
-#include "wizbus_basic.h"
+#include "SDev_Common.h"
 #include <QDir>
 
 /// @date: 2023.08.30 change by name

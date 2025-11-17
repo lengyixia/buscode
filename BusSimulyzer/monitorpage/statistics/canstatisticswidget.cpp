@@ -1,4 +1,4 @@
-#include "canstatisticswidget.h"
+﻿#include "canstatisticswidget.h"
 #include "ui_canstatisticswidget.h"
 #include "projectobject.h"
 #include "devicelinkmanager.h"
@@ -6,9 +6,8 @@
 #include "appmessagebox.h"
 #include "busdataframe.h"
 
-#include "wizbus_error.h"
-#include "wizbus_can.h"
-#include "wizbus_basic_c++.h"
+#include "SDev_CAN.h"
+#include "SDev_Common_c++.h"
 #include <QDebug>
 #include <QTimer>
 #include <QCheckBox>
@@ -218,7 +217,7 @@ void CanStatisticsWidget::updateRowData(int row)
 bool CanStatisticsWidget::setBusLoadCallback(const QString &rname)
 {
     QByteArray tmp = rname.toLatin1();
-    const wb_int8_t *chnName = tmp.data();
+    const c_int8_t *chnName = tmp.data();
     int ret = 0;
     ret = wbEnableCanBusloadCal(chnName,1);
     if(ret==DEVICE_NOT_SUPORT)
@@ -247,7 +246,7 @@ bool CanStatisticsWidget::setBusLoadCallback(const QString &rname)
 bool CanStatisticsWidget::setDiscardFrameCallback(const QString &rname)
 {
     QByteArray tmp = rname.toLatin1();
-    const wb_int8_t *chnName = tmp.data();
+    const c_int8_t *chnName = tmp.data();
     int ret = 0;
     ret = wbSetCanErrorCallBackObj(chnName,std::bind(&CanStatisticsWidget::discardFrameCbHelp,this,std::placeholders::_1,
                                                                                                    std::placeholders::_2,
@@ -266,7 +265,7 @@ bool CanStatisticsWidget::setDiscardFrameCallback(const QString &rname)
 void CanStatisticsWidget::unsetBusLoadCallback(const QString &rname)
 {
     QByteArray tmp = rname.toLatin1();
-    const wb_int8_t *chnName = tmp.data();
+    const c_int8_t *chnName = tmp.data();
     int ret = 0;
     ret = wbEnableCanBusloadCal(chnName,0);
     ret = wbClearCanBusloadCallback(chnName);
@@ -275,7 +274,7 @@ void CanStatisticsWidget::unsetBusLoadCallback(const QString &rname)
 void CanStatisticsWidget::unsetDiscardFrameCallback(const QString &rname)
 {
     QByteArray tmp = rname.toLatin1();
-    const wb_int8_t *chnName = tmp.data();
+    const c_int8_t *chnName = tmp.data();
     int ret = 0;
     ret = wbClearCanErrorCallback(chnName);
 }
@@ -375,7 +374,7 @@ void CanStatisticsWidget::onDataFrameReadyRead(const PDataFrames &dataframes)
             if(!frame->rxMsg->isTx) ++d.allRecvCount;
             frame->rxMsg->option.CanOption.option & 0x80 ? ++d.fdFrmaeCount : ++d.stdFrameCount;
             (frame->rxMsg->m_Id.canId & 0x1FFFF800U) ? ++d.extendedFrameCount : ++d.standardFrameCount;
-            if(frame->rxMsg->m_errCode.errCode.codeNumber != WB_SUCCESS) ++d.errorFrameCount;
+            if(frame->rxMsg->m_errCode.errCode.codeNumber != SUCCESS) ++d.errorFrameCount;
         }
     }
 }

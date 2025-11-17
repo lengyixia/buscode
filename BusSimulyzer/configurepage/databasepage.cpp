@@ -4,7 +4,7 @@
 #include "databaseloadrow.h"
 #include "appmessagebox.h"
 #include "arxmlfiledialog.h"
-#include "arxmlserviceinfo.h"
+#include "etharxmlserviceinfo.h"
 #include "bscore.h"
 #include "lasaLog.h"
 

@@ -1,9 +1,9 @@
-#ifndef LIBARXML_H
-#define LIBARXML_H
-#include "arxmlparse.h"
-#include "libArxml_global.h"
-#include "ArxmlGlobalDefine.h"
-class LIBARXML_EXPORT LibArxml :public ArxmlParse
+﻿#ifndef ETHARXMLPARSER_H
+#define ETHARXMLPARSER_H
+#include "ethernetarxmlparse.h"
+#include "libEthArxml_global.h"
+#include "EthArxmlGlobalDefine.h"
+class ETHERNET_ARXML_EXPORT EthArxmlParser :public ArxmlParse
 {
 private:
     //通过serviceInstance名称找到对应的Machine相应的endpoint(地址信息)
@@ -44,10 +44,10 @@ public:
     std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<RequiredServiceInstaceInformation []>>> GetRuiredServiceInstaceInformationMap();
    // std::shared_ptr<Argument[]> argumentMap;
 
-    LibArxml();
-    ~LibArxml();
+    EthArxmlParser();
+    ~EthArxmlParser();
     //构造函数传入文件路径
-    LibArxml(const char* filePath );
+    EthArxmlParser(const char* filePath );
     //初始化解析所有标签
     int parse();
     //获取服务的有关的所有信息
@@ -80,4 +80,4 @@ public:
 
 };
 
-#endif // LIBARXML_H
+#endif // ETHARXMLPARSER_H

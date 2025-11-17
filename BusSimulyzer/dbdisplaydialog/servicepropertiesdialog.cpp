@@ -1,11 +1,11 @@
-#include "servicepropertiesdialog.h"
+﻿#include "servicepropertiesdialog.h"
 #include "ui_servicepropertiesdialog.h"
 #include <QStandardItemModel>
 #include <QHeaderView>
 #include <QTimer>
-#include "arxmlserviceinfo.h"
+#include "etharxmlserviceinfo.h"
 #include "appsingleton.h"
-#include "libarxml.h"
+#include "etharxmlparser.h"
 
 ServicePropertiesDialog::ServicePropertiesDialog(const QString &fileNm, const QString &serviceName, QWidget *parent)
     : QDialog(parent),

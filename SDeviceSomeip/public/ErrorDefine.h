@@ -1,8 +1,8 @@
-#ifndef ERRORDEFINE_H
+﻿#ifndef ERRORDEFINE_H
 #define ERRORDEFINE_H
 
 enum SomeIpError{
-    SUCCESS = 0,
+    SOMEIP_SUCCESS = 0,
     SOMEIP_NOT_START = -1,
     METHOD_NOT_FOUND =-2,
     SERVICE_NOT_FOUND =-3,

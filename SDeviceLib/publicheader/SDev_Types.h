@@ -15,7 +15,7 @@
 #endif
 #endif
 
-#if defined(WIZBUS_LIBRARY)
+#if defined(SDEVICE_LIBRARY)
 #  define SDEVICE_EXPORT Q_DECL_EXPORT
 #else
 #  define SDEVICE_EXPORT Q_DECL_IMPORT
@@ -57,6 +57,7 @@ typedef unsigned int c_uint32_t;       ///< 32-bit unsigned integer
 typedef long long c_int64_t;
 typedef unsigned long long c_uint64_t;
 typedef float c_float32_t;
+
 typedef void* C_HANDLE;
 
 typedef std::vector<c_uint8_t> uByteArray;
@@ -93,7 +94,7 @@ enum FunctionReturnCode{
     DRIVER_CONNECT_FAIL=                -4,             //连接IENGINE失败
     NO_MESSAGE_RECIEVED=                 -5,             //在读取消息时，在waittime时间内未收到任何消息
     DEVICE_NOT_SUPORT  =                 -6,             //下位机不支持此功能
-    LAUCH_SDEVICEMANAGER_FAIL =                 -7,             //下位机不支持此功能
+    LAUCH_SDEVICEMANAGER_FAIL =          -7,             //下位机不支持此功能
     INIT_SPDLOG_FAIL   =                 -8,             //
     NOT_ENOUGH_MSG_RECV_IN_TIME =        -9,             //在等待时间内没收取到足够的消息
 
@@ -468,7 +469,7 @@ enum FilterProtocol:c_uint8_t{
 };
 
 //消息过滤规则结构体
-struct wbMessageFilter {
+struct SDevMessageFilter {
     //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
     FilterDirection directionFilter;
 

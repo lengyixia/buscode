@@ -10,7 +10,7 @@
 #include "appmessagebox.h"
 #include "devicelinkmanager.h"
 
-#include "wizbus_basic.h"
+#include "SDev_Common.h"
 #include "wizbus_error.h"
 
 MappingLoadRow::MappingLoadRow(const Channel &chn,QWidget *parent)

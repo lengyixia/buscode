@@ -1,5 +1,5 @@
 #pragma once
-#include "wizbus_types.h"
+#include "SDev_Types.h"
 #include <QObject>
 #include <QMap>
 #include <QHash>

@@ -1,5 +1,7 @@
-#ifndef LIBARXML_GLOBAL_H
-#define LIBARXML_GLOBAL_H
+#ifndef AUTOSARARXMLLIB_GLOBAL_H
+#define AUTOSARARXMLLIB_GLOBAL_H
+
+#include <QtCore/qglobal.h>
 
 #ifndef Q_DECL_EXPORT
 #if defined(__WIN32__)
@@ -11,10 +13,10 @@
 #endif
 #endif
 
-#if defined(LIBARXML_LIBRARY)
-#  define LIBARXML_EXPORT Q_DECL_EXPORT
+#if defined(AUTOSAR_ARXML_LIBRARY)
+#  define AUTOSAR_ARXML_EXPORT Q_DECL_EXPORT
 #else
-#  define LIBARXML_EXPORT Q_DECL_IMPORT
+#  define AUTOSAR_ARXML_EXPORT Q_DECL_IMPORT
 #endif
 
-#endif // LIBARXML_GLOBAL_H
+#endif // AUTOSARARXMLLIB_GLOBAL_H

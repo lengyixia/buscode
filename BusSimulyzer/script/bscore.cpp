@@ -9,8 +9,8 @@
 #include "mainwindow.h"
 #include "xcommdefine.h"
 #include <QMutexLocker>
-#include "wizbus_basic.h"
-#include "wizbus_can.h"
+#include "SDev_Common.h"
+#include "SDev_CAN.h"
 #include "devicelinkmanager.h"
 #include "sendcanmsgwidget.h"
 #include "canconfigurationwidget.h"
@@ -21,11 +21,11 @@
 #include "busdataframe.h"
 #include "fxrperiodicmessage.h"
 #include "projectsavehelper.h"
-#include "wizbus_docan.h"
-#include "wizbus_can.h"
+#include "SDev_CAN.h"
+#include "SDev_CAN.h"
 #include "wizbus_error.h"
-#include "wizbus_dolin.h"
-#include "wizbus_lin.h"
+#include "SDev_LIN.h"
+#include "SDev_LIN.h"
 #include "DyDoip_global.h"
 #include "pycontainer.h"
 #include "msgfilter.h"
@@ -37,7 +37,7 @@
 #include "SysVar.h"
 #include "framedata.h"
 #include "udstracemodel.h"
-#include "wizbus_dolin.h"
+#include "SDev_LIN.h"
 
 int BsMessageWrapper::getSignalRawValue(BsMessage* o, const QString &signalName)
 {
@@ -182,7 +182,7 @@ int BsCore::sendFrame(QString busName, quint32 slotID, QByteArray data)
     TxDataMessage message;
     message.m_Id.canId = slotID;
     message.dataLen = data.count();
-    message.data = (wb_uint8_t*)data.data();
+    message.data = (c_uint8_t*)data.data();
     if(busName.startsWith("CAN"))
     {
         message.option.CanOption.option = 0;
@@ -485,7 +485,7 @@ int BsCore::setCanFdOption(QString busName, bool canFdEnable, bool brsEnable, in
     }
     int ret;
     QByteArray byteArray = realChannel.toUtf8();
-    wb_int8_t* name = byteArray.data();
+    c_int8_t* name = byteArray.data();
     ret = wbSetCanfdOption(name,canFdEnable,brsEnable);
     if(ret != 0)
         return -1;
@@ -508,7 +508,7 @@ int BsCore::setCanEnable(QString busName, bool enable)
     }
     int ret;
     QByteArray byteArray = realChannel.toUtf8();
-    wb_int8_t* name = byteArray.data();
+    c_int8_t* name = byteArray.data();
     if(enable)
     {
         ret = wbOpenChn(name,10);
@@ -517,7 +517,7 @@ int BsCore::setCanEnable(QString busName, bool enable)
     }
     else
     {
-        ret = wbCloseChn(name);
+        ret = SDev_CloseChn(name);
         if(ret != 0)
             return -1;
     }

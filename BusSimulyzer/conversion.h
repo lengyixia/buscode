@@ -1,7 +1,7 @@
-#ifndef CONVERSION_H
+﻿#ifndef CONVERSION_H
 #define CONVERSION_H
 
-#include "wizbus_basic.h"
+#include "SDev_Common.h"
 #include <QVariant>
 #include <QList>
 #include <memory>

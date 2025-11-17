@@ -3,7 +3,7 @@
 
 #include "someipsd.h"
 #include "someipmessagehead.h"
-#include "SomeipForDy_global.h"
+#include "SDevSomeip_global.h"
 
 using namespace DySomeIp;
 

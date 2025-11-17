@@ -1,17 +1,17 @@
-#include "dysomeip.h"
+﻿#include "SDeviceSomeip.h"
 #include "someipmanager.h"
 #include "ErrorDefine.h"
 #include <Iphlpapi.h>
 #include <iostream>
 #include <set>
-#include "arxmlfile.h"
-#include "libarxml.h"
+#include "ethernetArxmlFile.h"
+#include "ethernetarxmlparse.h"
 #include "SomeipRawDataParsed.h"
 using namespace DySomeIp;
 typedef set<string> AdapterIps;
 
 std::shared_mutex handleMutex;
-std::unordered_map<ArxmlFile*,PArxmlFile> RecvHandleMap;
+std::unordered_map<EthArxmlFile*,PEthArxmlFile> RecvHandleMap;
 
 #define WRITELOCKMAP std::unique_lock<shared_mutex>lock(handleMutex)
 #define READLOCKMAP std::shared_lock<shared_mutex>lock(handleMutex)
@@ -42,13 +42,13 @@ std::vector<std::string> Stringsplit(const std::string& str, const std::string& 
 
 int  creatArxmlParser(HANDLE *h,const wb_int8_t * filePath)
 {
-    ArxmlFile *handle=new ArxmlFile(filePath);
+    EthArxmlFile *handle=new EthArxmlFile(filePath);
     int ret=handle->parse();
     if(ret)
         return ret;
     {
         WRITELOCKMAP;
-        RecvHandleMap.insert(std::make_pair(handle,PArxmlFile(handle)));
+        RecvHandleMap.insert(std::make_pair(handle,PEthArxmlFile(handle)));
     }
     *h=handle;
     return 0;
@@ -58,7 +58,7 @@ int getAllServiceInterfaceNames(HANDLE handle,wb_int8_t* msgsName, wb_uint16_t l
 {
     int ret=0;
     std::vector<std::string> serviceInterfaceNames;
-    auto us=static_cast<ArxmlFile*>(handle);
+    auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto index=RecvHandleMap.find(us);
     if(index==RecvHandleMap.end())
@@ -86,7 +86,7 @@ int getAllRequiredServiceInstanceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint
 {
     int ret=0;
     std::vector<std::string> requiredServiceInstanceNames;
-    auto us=static_cast<ArxmlFile*>(handle);
+    auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto index=RecvHandleMap.find(us);
     if(index==RecvHandleMap.end())
@@ -112,7 +112,7 @@ int getAllRequiredServiceInstanceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint
 int getAllProvidedServiceInstanceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint16_t length)
 {
     std::vector<std::string> providedServiceInstanceNames;
-    auto us=static_cast<ArxmlFile*>(handle);
+    auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto index=RecvHandleMap.find(us);
     if(index==RecvHandleMap.end())
@@ -138,7 +138,7 @@ int getAllProvidedServiceInstanceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint
 /*
 int makeCppTag(HANDLE handle,std::shared_ptr<CppTag> cppTag, std::shared_ptr<Cpp> cpp)
 {
-    auto us=static_cast<ArxmlFile*>(handle);
+    auto us=static_cast<EthArxmlFile*>(handle);
     {
         READLOCKMAP;
         auto index=RecvHandleMap.find(us);
@@ -241,7 +241,7 @@ int ServerConfigToServerTimerConfig(std::shared_ptr<ServerConfig> config,ServerT
 //通过服务名称获取服务的client实例
 int getServiceRequiredInstance(HANDLE handle,const wb_int8_t * interfaceName,RequiredServiceInstaceInformation requiredServiceInstaces[],wb_uint16_t *number)
 {
-    auto us=static_cast<ArxmlFile*>(handle);
+    auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto index=RecvHandleMap.find(us);
     if(index==RecvHandleMap.end())
@@ -278,7 +278,7 @@ int getServiceRequiredInstance(HANDLE handle,const wb_int8_t * interfaceName,Req
 //通过服务名称获取服务的server实例
 int getServiceProvidedInstance(HANDLE handle,const wb_int8_t * interfaceName,ProvidedServiceInstaceInformation providedServiceInstaces[],wb_uint16_t *number)
 {
-    auto us=static_cast<ArxmlFile*>(handle);
+    auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto index=RecvHandleMap.find(us);
     if(index==RecvHandleMap.end())
@@ -311,7 +311,7 @@ int getServiceProvidedInstance(HANDLE handle,const wb_int8_t * interfaceName,Pro
 //通过服务名称获取服务的所有信息
 int getServiceInterfaceInformation(HANDLE handle, const wb_int8_t * interfaceName,InterfaceInfo *interfaceInfo)
 {
-    auto us=static_cast<ArxmlFile*>(handle);
+    auto us=static_cast<EthArxmlFile*>(handle);
     {
     READLOCKMAP;
     auto index=RecvHandleMap.find(us);
@@ -468,7 +468,7 @@ int getServiceInterfaceInformation(HANDLE handle, const wb_int8_t * interfaceNam
 
 int  rawToPhyString(HANDLE handle,long long raw,char * phy,const char * cppName)
 {
-    auto us=static_cast<ArxmlFile*>(handle);
+    auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto index=RecvHandleMap.find(us);
     if(index==RecvHandleMap.end())
@@ -488,7 +488,7 @@ int  rawToPhyString(HANDLE handle,long long raw,char * phy,const char * cppName)
 
 int destroyArxmlParser(HANDLE handle)
 {
-    auto us=static_cast<ArxmlFile*>(handle);
+    auto us=static_cast<EthArxmlFile*>(handle);
     WRITELOCKMAP;
     auto index=RecvHandleMap.find(us);
     if(index!=RecvHandleMap.end())
@@ -625,7 +625,7 @@ int libStartSomeIp(const char* netWorkInterface,int udpPort,int tcpServerPort,in
         return ret;
     SomeIpMng->startTcpServer();
     SomeIpMng->startSomeIp();
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 int libStopSomeIp()
@@ -634,7 +634,7 @@ int libStopSomeIp()
        return LIB_NOT_INIT;
     SomeIpMng->stopSomeIp();
 
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 
@@ -651,7 +651,7 @@ int removeOfferService(ServiceId serviceId)
     if(!SomeIpMng)
         return SOMEIP_NOT_START;
     SomeIpMng->removeOfferService(serviceId);
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 int addRequiredService(const RequiredServiceInfo *info, const char *SdIpAddr, const EndPoint *ipAddr)
@@ -659,7 +659,7 @@ int addRequiredService(const RequiredServiceInfo *info, const char *SdIpAddr, co
     if(!SomeIpMng)
         return SOMEIP_NOT_START;
     SomeIpMng->addRequestServiceInfo(*info,SdIpAddr,ipAddr);
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 int removeRequiredService(ServiceId serviceId)
@@ -667,7 +667,7 @@ int removeRequiredService(ServiceId serviceId)
     if(!SomeIpMng)
         return SOMEIP_NOT_START;
     SomeIpMng->removeRequestService(serviceId);
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 int readServiceFieldValue(ServiceId serviceId, const char *fieldName, FieldValue *value)
@@ -690,7 +690,7 @@ int setServiceFieldValueCallBackObj(FiedValueCallBackObj obj)
     if(!SomeIpMng)
         return SOMEIP_NOT_START;
     SomeIpMng->setServiceMethodCallCallBackObj(obj);
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 int setLibSomeIpLogLevel()
@@ -712,7 +712,7 @@ int setServiceFiledValueCallBack(ValueCallBack cb)
     using namespace std::placeholders;
     auto obj=std::bind(cb,_1,_2,_3,_4);
     SomeIpMng->setServiceMethodCallCallBackObj(obj);
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 int callServiceMethod(ServiceId serviceId, MethodId methodId, const FieldValue *paramit, bool needResp)
@@ -755,7 +755,7 @@ bool isFieldHasNotifier(uint8_t state)
 
 int addOfferServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName, const wb_int8_t *interfaceName, const EndPoint *GateWayMappedipAddr)
 {
-    auto us=static_cast<ArxmlFile*>(handle);
+    auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto iter=RecvHandleMap.find(us);
     if(iter==RecvHandleMap.end())
@@ -794,7 +794,7 @@ int addOfferServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName, co
     }
     std::shared_ptr<ProvidedServiceInstaceInfo> providedServiceInstaces;
     auto ret=us->getProvidedInstanceByProvidedInstance(instanceName,providedServiceInstaces);
-    if(ret==SUCCESS)
+    if(ret==SOMEIP_SUCCESS)
     {
 
         OfferServiceInfo offer;
@@ -828,12 +828,12 @@ int addOfferServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName, co
         offer.eventGroup=eventGroups.data();
         offer.eventGroupNumber=eventGroups.size();
         addOfferService(&offer, UseUdpOnly, providedServiceInstaces->sd->endpoint->address.data(), GateWayMappedipAddr);
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
     }
     else{
         std::shared_ptr<RequiredServiceInstaceInfo> requiredServiceInstaces;
         ret=us->getRequiredInstanceByRequiredInstance(instanceName,requiredServiceInstaces);
-        if(ret==SUCCESS){
+        if(ret==SOMEIP_SUCCESS){
             OfferServiceInfo offer;
             offer.serviceId=iface->serviceInterfaceId;
             offer.instanceId=requiredServiceInstaces->requiredServiceInstanceId;
@@ -864,7 +864,7 @@ int addOfferServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName, co
             offer.eventGroup=eventGroups.data();
             offer.eventGroupNumber=eventGroups.size();
             addOfferService(&offer, UseUdpOnly, requiredServiceInstaces->sd->endpoint->address.data(), GateWayMappedipAddr);
-            return SUCCESS;
+            return SOMEIP_SUCCESS;
         }
         else
             return SERVICE_NAME_NOT_FOUND;
@@ -873,7 +873,7 @@ int addOfferServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName, co
 
 int addRequiredServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName, const wb_int8_t *interfaceName, EventGroupInfoForSuscript groupToSubcript, const EndPoint *GateWayMappedipAddr)
 {
-    auto us=static_cast<ArxmlFile*>(handle);
+    auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto iter=RecvHandleMap.find(us);
     if(iter==RecvHandleMap.end())
@@ -907,7 +907,7 @@ int addRequiredServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName,
     }
     std::shared_ptr<ProvidedServiceInstaceInfo> providedServiceInstaces;
     auto ret=us->getProvidedInstanceByProvidedInstance(instanceName,providedServiceInstaces);
-    if(ret==SUCCESS)
+    if(ret==SOMEIP_SUCCESS)
     {
         struct RequiredServiceInfo rqsInfo;
         rqsInfo.serviceId = iface->serviceInterfaceId;
@@ -930,7 +930,7 @@ int addRequiredServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName,
         }
         rqsInfo.groupToSubscript=groupToSubcript;
         addRequiredService(&rqsInfo, providedServiceInstaces->sd->endpoint->address.data(),GateWayMappedipAddr);
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
     }
     else
     {
@@ -959,7 +959,7 @@ int addRequiredServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName,
             rqsInfo.groupToSubscript=groupToSubcript;
 
             addRequiredService(&rqsInfo, requiredServiceInstaces->sd->endpoint->address.data(),GateWayMappedipAddr);
-            return SUCCESS;
+            return SOMEIP_SUCCESS;
         }
         else
             return SERVICE_NAME_NOT_FOUND;
@@ -1014,7 +1014,7 @@ std::shared_ptr<Cpp> findNextLevelCppByName(std::shared_ptr<Cpp> cpp,const strin
 
 int getElementInfoInFieldPath(HANDLE handle, const wb_int8_t *namePath, CppValueTemplateInfo *info, wb_uint32_t infoNumber, wb_uint32_t *realNumber)
 {
-    auto us=static_cast<ArxmlFile*>(handle);
+    auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto iter=RecvHandleMap.find(us);
     if(iter==RecvHandleMap.end())
@@ -1039,7 +1039,7 @@ int getElementInfoInFieldPath(HANDLE handle, const wb_int8_t *namePath, CppValue
             strncpy(info->name,vec->shortName.c_str(),MAX_NAME_LEN);
             info->categorgy=vec->Cpp->categry;
         }
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
     }
     else //路径到field 层
     {
@@ -1069,13 +1069,13 @@ int getElementInfoInFieldPath(HANDLE handle, const wb_int8_t *namePath, CppValue
             info[i].categorgy=emp->categry;
             i++;
         }
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
     }
 }
 
 int getServiceInterfaceFieldNames(HANDLE handle, const wb_int8_t *serviceName, char *name, wb_uint32_t nameLen)
 {
-    auto us=static_cast<ArxmlFile*>(handle);
+    auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto iter=RecvHandleMap.find(us);
     if(iter==RecvHandleMap.end())
@@ -1094,7 +1094,7 @@ int getServiceInterfaceFieldNames(HANDLE handle, const wb_int8_t *serviceName, c
     if(nameStr.size()>=nameLen)
         return NEED_MORE_SPACE;
     strncpy(name,nameStr.c_str(),nameLen);
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 std::shared_ptr<Cpp> makeCppFromTemplate(std::shared_ptr<Cpp>& temp){
@@ -1105,7 +1105,7 @@ std::shared_ptr<Cpp> makeCppFromTemplate(std::shared_ptr<Cpp>& temp){
 
 int getPathCpp(HANDLE handle, const wb_int8_t *namePath,std::shared_ptr<Cpp> &cppRet)
 {
-    auto us=static_cast<ArxmlFile*>(handle);
+    auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto iter=RecvHandleMap.find(us);
     if(iter==RecvHandleMap.end())
@@ -1131,7 +1131,7 @@ int getPathCpp(HANDLE handle, const wb_int8_t *namePath,std::shared_ptr<Cpp> &cp
 
     }
     cppRet=cpp;
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 int setServiceValueVectorSize(HANDLE handle, const wb_int8_t *namePath, wb_uint32_t size)
@@ -1154,14 +1154,14 @@ int setServiceValueVectorSize(HANDLE handle, const wb_int8_t *namePath, wb_uint3
             cpp->elementTemplate=std::move(cpp->subElements->at(0));
             cpp->subElements->clear();
         }
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
     }
     while(cpp->subElements->size()<size)
     {
         cpp->subElements->emplace_back(makeCppFromTemplate(cpp->elementTemplate));
     }
     cpp->subElements->resize(size);
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 int getCppPhyType(std::shared_ptr<Cpp>& cpp){
@@ -1236,7 +1236,7 @@ int getElementPhysicalType(HANDLE handle, const wb_int8_t *namePath, wb_uint8_t 
     if(!cpp)
         return PATH_IS_INVALID;
     *type=getCppPhyType(cpp);
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 
@@ -1253,51 +1253,51 @@ int getElementPhysicalValue(HANDLE handle, const wb_int8_t *namePath, ElementVal
     switch (value->elementType) {
     case E_BOOL:
         value->Data.boolData=cpp->currntValue;
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
         break;
     case E_UCHAR:
         value->Data.uchData=cpp->currntValue;
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
         break;
     case E_CHAR:
         value->Data.chData=cpp->currntValue;
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
         break;
     case E_UWORD:
         value->Data.ushData=cpp->currntValue;
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
         break;
     case E_WORD:
         value->Data.shData=cpp->currntValue;
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
         break;
     case E_UDWORD:
         value->Data.uinData=cpp->currntValue;
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
         break;
     case E_DWORD:
         value->Data.inData=cpp->currntValue;
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
         break;
     case E_ULONGLONG:
         value->Data.ullData=cpp->currntValue;
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
         break;
     case E_LONGLONG:
         value->Data.llData=cpp->currntValue;
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
         break;
     case E_FLOAT:
         value->Data.flData=cpp->currntValue;
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
         break;
     case E_DOUBLE:
         value->Data.dbData=cpp->currntValue;
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
         break;
     case E_STRING:
         value->Data.stringData=cpp->string.c_str();
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
         break;
     default:
         break;
@@ -1307,7 +1307,7 @@ int getElementPhysicalValue(HANDLE handle, const wb_int8_t *namePath, ElementVal
 
 int modifyFieldValueToNetWork(HANDLE handle, const wb_int8_t *serviceName, const wb_int8_t *fieldName,const FieldValue* value)
 {
-    auto us=static_cast<ArxmlFile*>(handle);
+    auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto iter=RecvHandleMap.find(us);
     if(iter==RecvHandleMap.end())
@@ -1326,7 +1326,7 @@ int modifyFieldValueToNetWork(HANDLE handle, const wb_int8_t *serviceName, const
 
 int makeDataArrayFromDb(HANDLE handle, const wb_int8_t *serviceName, const wb_int8_t *fieldName, char *buffer, wb_uint32_t bufferSize, wb_uint32_t *realSize)
 {
-    auto us=static_cast<ArxmlFile*>(handle);
+    auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto iter=RecvHandleMap.find(us);
     if(iter==RecvHandleMap.end())
@@ -1348,14 +1348,14 @@ int makeDataArrayFromDb(HANDLE handle, const wb_int8_t *serviceName, const wb_in
     if(rawData.size()>bufferSize)
         return NEED_MORE_SPACE;
     memcpy(buffer,rawData.data(),rawData.size());
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 
 }
 
 int getElementValueFromRaw(HANDLE handle, const wb_int8_t *namePath, const FieldValue *fieldValue, ElementValue *value)
 {
 
-    auto us=static_cast<ArxmlFile*>(handle);
+    auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto iter=RecvHandleMap.find(us);
     if(iter==RecvHandleMap.end())
@@ -1389,7 +1389,7 @@ int getElementValueFromRaw(HANDLE handle, const wb_int8_t *namePath, const Field
 
 int setElementValueToRaw(HANDLE handle, const wb_int8_t *namePath, char *rawData, wb_uint32_t rawDataSize, ElementValue elementValue)
 {
-    auto us=static_cast<ArxmlFile*>(handle);
+    auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto iter=RecvHandleMap.find(us);
     if(iter==RecvHandleMap.end())
@@ -1425,7 +1425,7 @@ int setMethodCallRespCallbackObj(MethodCallRespCallbackObj obj)
     if(!SomeIpMng)
         return SOMEIP_NOT_START;
     SomeIpMng->setServiceMethodCallRespCallBackObj(obj);
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 int setMethodCallRespCallback(MethodCallRespCallBack cb)
@@ -1434,7 +1434,7 @@ int setMethodCallRespCallback(MethodCallRespCallBack cb)
         return SOMEIP_NOT_START;
     auto f=std::bind(cb,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3,std::placeholders::_4);
     SomeIpMng->setServiceMethodCallRespCallBackObj(f);
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 int getEventGroupsSubscripted(ServiceId serviceId, vector<EventGroupId> &ret)
@@ -1446,7 +1446,7 @@ int getEventGroupsSubscripted(ServiceId serviceId, vector<EventGroupId> &ret)
 
 int modifyVectorCppByRawData(HANDLE handle, const wb_int8_t *namePath, const FieldValue *fieldValue)
 {
-    auto us=static_cast<ArxmlFile*>(handle);
+    auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto iter=RecvHandleMap.find(us);
     if(iter==RecvHandleMap.end())
@@ -1472,7 +1472,7 @@ int modifyVectorCppByRawData(HANDLE handle, const wb_int8_t *namePath, const Fie
         return ret;
     auto cpp=fieldInfo->Cpp;
     if(cpp->categry != VECTOR)
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
     if(!cpp)
         return PATH_IS_INVALID;
     return cpp->modifyVectorCppByRawData(fieldValue);
@@ -1489,7 +1489,7 @@ int readLastMethodCallInfo(ServiceId serviceId, MethodId methodId, FieldValue *i
 
 int getServiceIdByName(HANDLE handle, const wb_int8_t *interfaceName, ServiceId *id)
 {
-    auto us=static_cast<ArxmlFile*>(handle);
+    auto us=static_cast<EthArxmlFile*>(handle);
     {
         READLOCKMAP;
         auto index=RecvHandleMap.find(us);
@@ -1500,7 +1500,7 @@ int getServiceIdByName(HANDLE handle, const wb_int8_t *interfaceName, ServiceId 
     auto it=InterfaceInformationMap->find(interfaceName);
     if(it!=InterfaceInformationMap->end()){
       *id=it->second->serviceInterfaceId;
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
     }
     return SERVICE_NAME_NOT_FOUND;
 
@@ -1524,14 +1524,14 @@ int setSomeIpRawDataCallbackObj(EthRawDataCallbackObj cb)
     if(!SomeIpMng)
         return SOMEIP_NOT_START;
      SomeIpMng->setSomeipRawDataRecvCb(cb);
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 int parseSomeIpRawData(const wb_int8_t *data, wb_uint64_t datalen, SomeIpRawDataParsedVec &result)
 {
     ByteArray raw(data,data+datalen);
     SomeIpManager::parseSomeIpRawData(raw,result);;
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 int sendSomeIpDataToDisplay(const EthRawData *data)
@@ -1546,7 +1546,7 @@ int setSubscripteStateCallbackObj(SubscripteStateCallbackObj obj)
     if(!SomeIpMng)
         return SOMEIP_NOT_START;
      SomeIpMng->setSubscriptCb(obj);
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 int getSubscripteState(SubscriptState *OffersState, int *OffersStateNumber, SubscriptState *requiresState, int *requiresNumber)
@@ -1575,14 +1575,14 @@ int getCurrentSdMuticastAddrs(char *addr, uint32_t len)
     if(len<s.size()+1)
         return NEED_MORE_SPACE;
     strcpy(addr,s.c_str());
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 int sdJoinNewMultiAddr(char *addr)
 {
     if(!SomeIpMng)
         return SOMEIP_NOT_START;
-    return SomeIpMng->AddNewSdMultiAddr(addr)?SUCCESS:UDP_JOIN_MULTICAST_FAIL;
+    return SomeIpMng->AddNewSdMultiAddr(addr)?SOMEIP_SUCCESS:UDP_JOIN_MULTICAST_FAIL;
 }
 
 int getServicesNotified(ServiceNotify *offerServices, uint32_t *offerNumber, ServiceNotify *findServices, uint32_t *findNumber)
@@ -1595,9 +1595,9 @@ int getServicesNotified(ServiceNotify *offerServices, uint32_t *offerNumber, Ser
 int libSomeIpInit(int clientId)
 {
     if(SomeIpMng)
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
     SomeIpMng.reset(new SomeIpManager(clientId));
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 int libSomeIpExit()
@@ -1608,5 +1608,5 @@ int libSomeIpExit()
         SomeIpMng->stopSomeIp();
     }
     SomeIpMng.reset();
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }

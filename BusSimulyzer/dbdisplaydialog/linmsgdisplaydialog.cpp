@@ -1,9 +1,9 @@
-#include "linmsgdisplaydialog.h"
+﻿#include "linmsgdisplaydialog.h"
 #include "ui_dbdisplaydialog.h"
 #include "databasemanager.h"
 #include "utils.h"
-#include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "autosararxmllib.h"
+#include "autosarArxmlHandle.h"
 
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
@@ -55,12 +55,12 @@ void LinMsgDisplayDialog::createLinMessagesItem(QStandardItem *chnNameItem)
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(chnNameItem->text());
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(chnNameItem->text());
+        if(!AutosarArxmlHandle)
             return;
         QStandardItem *messagesItem = new QStandardItem("Messages");
         chnNameItem->appendRow(messagesItem);
-        for(const auto &frameMp:arxmlHandle->getAllLinFrames())
+        for(const auto &frameMp:AutosarArxmlHandle->getAllLinFrames())
         {
             auto frame=frameMp.second;
             if(!frame)
@@ -91,12 +91,12 @@ void LinMsgDisplayDialog::createLinNodesItem(QStandardItem *chnNameItem)
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(chnNameItem->text());
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(chnNameItem->text());
+        if(!AutosarArxmlHandle)
             return;
         QStandardItem *nodesItem = new QStandardItem("Nodes");
         chnNameItem->appendRow(nodesItem);
-        auto linEcus=arxmlHandle->getEcuLinMap();
+        auto linEcus=AutosarArxmlHandle->getEcuLinMap();
         for(const auto &pair:linEcus)
         {
             auto ecuName=pair.first;

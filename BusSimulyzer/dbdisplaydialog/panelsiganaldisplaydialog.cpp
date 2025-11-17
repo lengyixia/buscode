@@ -1,13 +1,13 @@
-#include "panelsiganaldisplaydialog.h"
+﻿#include "panelsiganaldisplaydialog.h"
 #include "ui_dbdisplaydialog.h"
 #include "databasemanager.h"
 #include "utils.h"
 #include "lasaLog.h"
 #include "bscore.h"
-#include "arxmlserviceinfo.h"
+#include "etharxmlserviceinfo.h"
 #include "appsingleton.h"
-#include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "AutosarArxmlLib.h"
+#include "AutosarArxmlHandle.h"
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
 #include <DBCHelper.h>
@@ -131,8 +131,8 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
         auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,vname));
         if(isArxml)
         {
-            auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(vname);
-            auto signal=arxmlHandle->getCanSignalByName(signame.toUtf8().data());
+            auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(vname);
+            auto signal=AutosarArxmlHandle->getCanSignalByName(signame.toUtf8().data());
             if(!signal)
                 return;
             double rawvalue=signal->getInitValue();
@@ -189,8 +189,8 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
         auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vname));
         if(isArxml)
         {
-            auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(vname);
-            auto [signal,flexrayFrame]=arxmlHandle->findFlexraySignalAndFrameByName(signame.toUtf8().data());
+            auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(vname);
+            auto [signal,flexrayFrame]=AutosarArxmlHandle->findFlexraySignalAndFrameByName(signame.toUtf8().data());
             if(!signal||!flexrayFrame)
                 return;
             sigInfo.m_msgId=flexrayFrame->slotId;
@@ -677,10 +677,10 @@ void PanelSiganalDisplayDialog::createCanMessageDispersedItem(QStandardItem *chn
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnNameItem->text());
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnNameItem->text());
         QStandardItem *messagesItem=new QStandardItem("Discrete Signals");
         chnNameItem->appendRow(messagesItem);
-        auto canFrames=arxmlHandle->getAllCanFrames();
+        auto canFrames=AutosarArxmlHandle->getAllCanFrames();
         for(const auto &canFrameMp:canFrames)
         {
             auto canFrame=canFrameMp.second;
@@ -732,10 +732,10 @@ void PanelSiganalDisplayDialog::createCanMessageSimulationItem(QStandardItem *ch
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnNameItem->text());
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnNameItem->text());
         QStandardItem *messagesItem=new QStandardItem("Analog Signals");
         chnNameItem->appendRow(messagesItem);
-        auto canFrames=arxmlHandle->getAllCanFrames();
+        auto canFrames=AutosarArxmlHandle->getAllCanFrames();
         for(const auto &canFrameMp:canFrames)
         {
             auto canFrame=canFrameMp.second;
@@ -781,11 +781,11 @@ void PanelSiganalDisplayDialog::createCanMessageSigGroupItem(QStandardItem *chnN
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnNameItem->text());
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnNameItem->text());
         QStandardItem *messagesItem = new QStandardItem("Signal Groups");
         messagesItem->setData(signalType::signalGroup,Qt::UserRole+2);
         chnNameItem->appendRow(messagesItem);
-        auto canFrames=arxmlHandle->getAllCanFrames();
+        auto canFrames=AutosarArxmlHandle->getAllCanFrames();
         for(const auto &canFrameMp:canFrames)
         {
             auto canFrame=canFrameMp.second;
@@ -849,10 +849,10 @@ void PanelSiganalDisplayDialog::createCanSignalItem(QStandardItem *chnNameItem)
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnNameItem->text());
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnNameItem->text());
         QStandardItem *signalsItem=new QStandardItem("Signals");
         chnNameItem->appendRow(signalsItem);
-        auto canFrames=arxmlHandle->getAllCanFrames();
+        auto canFrames=AutosarArxmlHandle->getAllCanFrames();
         for(const auto &canFrameMp:canFrames)
         {
             auto canFrame=canFrameMp.second;
@@ -893,10 +893,10 @@ void PanelSiganalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnNameItem->text());
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnNameItem->text());
         QStandardItem *messagesItem=new QStandardItem("Messages");
         chnNameItem->appendRow(messagesItem);
-        for(const auto &canFrameMp:arxmlHandle->getAllCanFrames())
+        for(const auto &canFrameMp:AutosarArxmlHandle->getAllCanFrames())
         {
             auto canFrame=canFrameMp.second;
             QStandardItem *msgItem=new QStandardItem(canFrame->name.data());
@@ -961,12 +961,12 @@ void PanelSiganalDisplayDialog::createFxrMessageDispersedItem(QStandardItem *chn
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnNameItem->text());
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnNameItem->text());
+        if(!AutosarArxmlHandle)
             return;
         QStandardItem *messagesItem = new QStandardItem("Discrete Signals");
         chnNameItem->appendRow(messagesItem);
-        auto flexrayFrames=arxmlHandle->getAllFlexrayFrames();
+        auto flexrayFrames=AutosarArxmlHandle->getAllFlexrayFrames();
         for(const auto &flexrayFrameMp:flexrayFrames)
         {
             auto flexrayFrame=flexrayFrameMp.second;
@@ -1016,10 +1016,10 @@ void PanelSiganalDisplayDialog::createFxrMessageSimulationItem(QStandardItem *ch
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(chnNameItem->text());
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnNameItem->text());
         QStandardItem *messagesItem=new QStandardItem("Analog Signals");
         chnNameItem->appendRow(messagesItem);
-        auto flexrayFrames=arxmlHandle->getAllFlexrayFrames();
+        auto flexrayFrames=AutosarArxmlHandle->getAllFlexrayFrames();
         for(const auto &flexrayFrameMp:flexrayFrames)
         {
             auto flexrayFrame=flexrayFrameMp.second;
@@ -1065,10 +1065,10 @@ void PanelSiganalDisplayDialog::createFxrMessageSigGroupItem(QStandardItem *chnN
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(chnNameItem->text());
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnNameItem->text());
         QStandardItem *messagesItem=new QStandardItem("Signal Groups");
         chnNameItem->appendRow(messagesItem);
-        auto signalGroups=arxmlHandle->getAllFlexraySignalGroups();
+        auto signalGroups=AutosarArxmlHandle->getAllFlexraySignalGroups();
         for(const auto &signalGroupMp:signalGroups)
         {
             auto signalGroup=signalGroupMp.second;
@@ -1113,12 +1113,12 @@ void PanelSiganalDisplayDialog::createFxrSignalItem(QStandardItem *chnNameItem)
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(chnNameItem->text());
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnNameItem->text());
+        if(!AutosarArxmlHandle)
             return;
         QStandardItem *signalsItem = new QStandardItem("Signals");
         chnNameItem->appendRow(signalsItem);
-        for(const auto &flexrayFrameMp:arxmlHandle->getAllFlexrayFrames())
+        for(const auto &flexrayFrameMp:AutosarArxmlHandle->getAllFlexrayFrames())
         {
             auto flexrayFrame=flexrayFrameMp.second;
             if(!flexrayFrame)
@@ -1158,12 +1158,12 @@ void PanelSiganalDisplayDialog::createFrxMessageItem(QStandardItem *chnNameItem)
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(chnNameItem->text());
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnNameItem->text());
+        if(!AutosarArxmlHandle)
             return;
         QStandardItem *messagesItem=new QStandardItem("Messages");
         chnNameItem->appendRow(messagesItem);
-        for(const auto &flexrayFrameMp:arxmlHandle->getAllFlexrayFrames())
+        for(const auto &flexrayFrameMp:AutosarArxmlHandle->getAllFlexrayFrames())
         {
             auto flexrayFrame=flexrayFrameMp.second;
             if(!flexrayFrame)

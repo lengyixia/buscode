@@ -25,7 +25,7 @@ using PStaticsticData=std::shared_ptr<StaticsticData>;
 class Filter
 {
 public:
-    Filter(WizbusProtocol p,const wbMessageFilter* f)
+    Filter(WizbusProtocol p,const SDevMessageFilter* f)
         :directionFilter(f->directionFilter),filterType(f->filterType),filterMode(f->filterMode)
         ,protocol(f->protocol)
     {
@@ -72,8 +72,8 @@ public:
     };
     PortBasic(uint16_t maxbuffer,bool enablePolling);
     virtual ~PortBasic();
-    void addMessageFilter(WizbusProtocol,const wbMessageFilter*);
-    bool getMessageFilter(WizbusProtocol p, wbMessageFilter*);
+    void addMessageFilter(WizbusProtocol,const SDevMessageFilter*);
+    bool getMessageFilter(WizbusProtocol p, SDevMessageFilter*);
     void clearFilter();
     RecvResult recvDataMessage(const SPData& data,const std::string& portName);
     void recvBusLoadMessage(const SPData& data,const std::string& portName);

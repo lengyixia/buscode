@@ -2,12 +2,12 @@
 #define DBCFRAMES_H
 
 #include "DbcFile.h"
-#include "wizbus_message.h"
+#include "SDev_Types.h"
 #include <QString>
 #include <QSharedPointer>
-#include "arxmlhandle.h"
+#include "autosarArxmlHandle.h"
 
-using namespace wizbus;
+using namespace SDevice;
 typedef Vector::DBC::Signal DyDbcSignal;
 
 class QCanE2EOption{
@@ -38,36 +38,37 @@ public:
     DbcFrames(const QString& chnName);
     ~DbcFrames();
     bool loadDbc(const char* dbcPath);
-    std::function<void (int,wizbus::MessageID &, std::string &)> getCalcIdFunc();
+    std::function<void (int,SDevice::MessageID &, std::string &)> getCalcIdFunc();
 
     Vector::DBC::DbcFile *getDbc()const;
     void setDbc(Vector::DBC::DbcFile * file);
 
     int calSignalRawValue(const QString& frameName, const QString& sigName,
-                          const uint8_t *data,const uint16_t len,wb_uint64_t& ret);
+                          const uint8_t *data,const uint16_t len,c_uint64_t& ret);
     int calSignalPhyValue(const QString& frameName, const QString& sigName,
                           const uint8_t *data,const uint16_t len,double& ret);
 
     int getSignalRawValue(const QString& frameName, const QString& sigName,
-                          wb_uint64_t &ret);
+                          c_uint64_t &ret);
     int getSignalPhyValue(const QString& frameName, const QString& sigName,
                           double& ret);
 
     int generateData(const QString& frameName,uint32_t& id,std::vector<uint8_t>&);
-    int setSigRawValue(const QString& frameName, const QString& sigName, wb_uint64_t value);
+    int setSigRawValue(const QString& frameName, const QString& sigName, c_uint64_t value);
     int setSigPhyValue(const QString& frameName, const QString& sigName, double value);
     int setSigPhyValueToFrameRaw(const QString& frameName, const QString& sigName, double value,uint8_t *data,const uint16_t len);
-    int setSigRawValueToFrameRaw(const QString& frameName, const QString& sigName, wb_uint64_t value,uint8_t *data,const uint16_t len);
+    int setSigRawValueToFrameRaw(const QString& frameName, const QString& sigName,
+                                 c_uint64_t value,uint8_t *data,const uint16_t len);
 
     int setFrameE2eOption(const QString&,const CanE2EOption*);
     int calcFrameE2eData(const QString&, int rollCount, uint8_t *data, int dataLen);
 private:
     QString m_chnName;
     Vector::DBC::DbcFile * pDbcFile=nullptr;
-    ArxmlHandle* arxmlFile;
+    AutosarArxmlHandle* autosarArxmlFile;
     bool isUserDbc=false;
 
-    void CalcCanMsgById(int,const wizbus::MessageID &, std::string & msgName);
+    void CalcCanMsgById(int, const MessageID &, std::string & msgName);
     QMap<QString/*frameName*/,PQCanE2EOption> FrameE2eOption;
 };
 

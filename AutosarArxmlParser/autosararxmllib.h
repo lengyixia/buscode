@@ -1,16 +1,16 @@
-﻿#ifndef ARXMLLIB_H
-#define ARXMLLIB_H
+﻿#ifndef AUTOSARARXMLLIB_H
+#define AUTOSARARXMLLIB_H
 #include <libxml/tree.h>
 #include <libxml/xpath.h>
 #include <unordered_map>
 
 #include "data_structures.h"
 
-class  ArxmlLib
+class  AutosarArxmlLib
 {
 public:
-    ArxmlLib();
-    ~ArxmlLib();
+    AutosarArxmlLib();
+    ~AutosarArxmlLib();
     int parse(const std::string &filePath);
 
     // 用于测试的接口
@@ -70,4 +70,4 @@ private:
     std::string getXmlElementTagText(const std::string& path,const std::string &target,xmlXPathContextPtr ptr);
     std::vector<double> getVValueContents(const std::string& path,xmlXPathContextPtr ptr);
 };
-#endif // ARXMLLIB_H
+#endif // AUTOSARARXMLLIB_H

@@ -1,4 +1,4 @@
-#include "processmanager.h"
+﻿#include "processmanager.h"
 #include <string>
 
 #include <stdio.h>
@@ -8,7 +8,7 @@ using namespace std;
 
 
 #if defined(__WIN32__)
-const char* iEngineName="iEngine_Pro.exe";
+const char* DevManagerName="SDeviceManager.exe";
 #include <windows.h>
 #include <tlhelp32.h>
 
@@ -22,7 +22,7 @@ std::wstring Utf8ToWchar(const std::string& utf8Str) {
     return wstr;
 }
 
-bool launch_iEngine(const char *iEnginePath,bool asService) {
+bool launch_SDeviceManager(const char *iEnginePath,bool asService) {
     bool res = false;
     HANDLE hToolHelp32Snapshot;
     hToolHelp32Snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
@@ -34,7 +34,7 @@ bool launch_iEngine(const char *iEnginePath,bool asService) {
         char *des = (char *)malloc(sizeof(char) * (len + 1));
         WideCharToMultiByte(CP_ACP, 0, pe.szExeFile, wcslen(pe.szExeFile), des, len, NULL, NULL);
         des[len] = '\0';
-        if (!strcmp(des, iEngineName))
+        if (!strcmp(des, DevManagerName))
         {
             res = true;
             free(des);
@@ -101,7 +101,7 @@ bool launch_iEngine(const char *iEnginePath,bool asService) {
 #include <stdlib.h>
 #include <dirent.h>
 #include <string.h>
-const char* iEngineName="iEngine_Pro";
+const char* DevManagerName="SDeviceManager";
 bool checkIengineRun()
 {
     DIR           *dir;
@@ -152,7 +152,7 @@ bool checkIengineRun()
     return false;
 }
 
-bool launch_iEngine(const char *iEnginePath,bool asService) {
+bool launch_SDeviceManager(const char *iEnginePath,bool asService) {
 
     if(checkIengineRun())
         return true;
@@ -168,7 +168,7 @@ bool launch_iEngine(const char *iEnginePath,bool asService) {
     {
         string para=asService?"-hide":"";
         //这是在子进程中，调用execlp切换为ps进程
-        int ret=execl(iEnginePath,iEngineName,para.c_str(),NULL);
+        int ret=execl(iEnginePath,DevManagerName,para.c_str(),NULL);
         if(ret==-1)
             exit(-1);
         break;

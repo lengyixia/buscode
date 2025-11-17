@@ -6,7 +6,7 @@
 #include"globalconstants.h"
 #include"someiphelp.h"
 #include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "AutosarArxmlHandle.h"
 #include<QSizePolicy>
 #include<QDir>
 #include<QSettings>
@@ -119,10 +119,10 @@ void VerticalTrackBar::displayRealValue(double trueValue)
         auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,m_sig.m_vname));
         if(isArxml)
         {
-            auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(m_sig.m_vname);
-            if(!arxmlHandle)
+            auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(m_sig.m_vname);
+            if(!AutosarArxmlHandle)
                 return;
-            auto signal=arxmlHandle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data());
+            auto signal=AutosarArxmlHandle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data());
             if(!signal)
                 return;
             auto rawvalue=signal->convertPhysicalToRaw(trueValue);
@@ -157,10 +157,10 @@ void VerticalTrackBar::displayRealValue(double trueValue)
         auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_sig.m_vname));
         if(isArxml)
         {
-            auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(m_sig.m_vname);
-            if(!arxmlHandle)
+            auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_sig.m_vname);
+            if(!AutosarArxmlHandle)
                 return;
-            auto signal=arxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
+            auto signal=AutosarArxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
             if(!signal)
                 return;
             auto rawvalue=signal->convertPhysicalToRaw(trueValue);
@@ -398,10 +398,10 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
             auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_sig.m_vname));
             if(isArxml)
             {
-                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(m_sig.m_vname);
-                if(!arxmlHandle)
+                auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_sig.m_vname);
+                if(!AutosarArxmlHandle)
                     return;
-                auto signal=arxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
+                auto signal=AutosarArxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
                 if(!signal)
                     return;
                 PanelNeedPara para;
@@ -438,10 +438,10 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
             auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,m_sig.m_vname));
             if(isArxml)
             {
-                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(m_sig.m_vname);
-                if(!arxmlHandle)
+                auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(m_sig.m_vname);
+                if(!AutosarArxmlHandle)
                     return;
-                auto signal=arxmlHandle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data());
+                auto signal=AutosarArxmlHandle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data());
                 if(!signal)
                     return;
                 PanelNeedPara para;
@@ -534,10 +534,10 @@ void VerticalTrackBar::on_doubleSpinBox_valueChanged(double trueValue)
             auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_sig.m_vname));
             if(isArxml)
             {
-                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(m_sig.m_vname);
-                if(!arxmlHandle)
+                auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_sig.m_vname);
+                if(!AutosarArxmlHandle)
                     return;
-                auto signal=arxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
+                auto signal=AutosarArxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
                 if(!signal)
                     return;
                 PanelNeedPara para;
@@ -574,10 +574,10 @@ void VerticalTrackBar::on_doubleSpinBox_valueChanged(double trueValue)
             auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,m_sig.m_vname));
             if(isArxml)
             {
-                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(m_sig.m_vname);
-                if(!arxmlHandle)
+                auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(m_sig.m_vname);
+                if(!AutosarArxmlHandle)
                     return;
-                auto signal=arxmlHandle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data());
+                auto signal=AutosarArxmlHandle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data());
                 if(!signal)
                     return;
                 PanelNeedPara para;

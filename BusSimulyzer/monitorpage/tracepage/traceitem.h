@@ -1,10 +1,10 @@
-#ifndef TRACEITEM_H
+﻿#ifndef TRACEITEM_H
 #define TRACEITEM_H
 
 #include <QVariant>
 #include <QString>
 #include <memory>
-#include "wizbus_eth_data.h"
+#include "SDev_ETHERNET.h"
 class BusDataFrame;
 class DgDoIpData;
 class SomeIpRawData;

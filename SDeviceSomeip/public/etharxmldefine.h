@@ -1,5 +1,5 @@
-﻿#ifndef ARXMLDEFINE_H
-#define ARXMLDEFINE_H
+#ifndef ETHARXMLDEFINE_H
+#define ETHARXMLDEFINE_H
 
 #include <string>
 #include <vector>
@@ -369,4 +369,4 @@ struct CppValueTemplateInfo{
 };
 
 
-#endif // ARXMLDEFINE_H
+#endif // ETHARXMLDEFINE_H

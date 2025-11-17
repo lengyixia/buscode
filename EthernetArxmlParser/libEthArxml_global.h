@@ -1,7 +1,5 @@
-#ifndef ARXMLLIB_GLOBAL_H
-#define ARXMLLIB_GLOBAL_H
-
-#include <QtCore/qglobal.h>
+#ifndef LIBETHARXML_GLOBAL_H
+#define LIBETHARXML_GLOBAL_H
 
 #ifndef Q_DECL_EXPORT
 #if defined(__WIN32__)
@@ -13,10 +11,10 @@
 #endif
 #endif
 
-#if defined(LIBARXML_LIBRARY)
-#  define LIBARXML_EXPORT Q_DECL_EXPORT
+#if defined(ETHERNET_ARXML_LIBRARY)
+#  define ETHERNET_ARXML_EXPORT Q_DECL_EXPORT
 #else
-#  define LIBARXML_EXPORT Q_DECL_IMPORT
+#  define ETHERNET_ARXML_EXPORT Q_DECL_IMPORT
 #endif
 
-#endif // ARXMLLIB_GLOBAL_H
+#endif // LIBETHARXML_GLOBAL_H
