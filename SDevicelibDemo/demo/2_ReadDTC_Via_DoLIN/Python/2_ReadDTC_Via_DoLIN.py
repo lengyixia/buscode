@@ -74,7 +74,7 @@ def send_dolin_data(dolin: WizbusDoLIN, request_data: bytes):
         return resp_data
     
 """
-    @brief getLastTime 加锁获取上一次发送CAN 消息时间
+    @brief get_last_time 加锁获取上一次发送CAN 消息时间
     @return 取上一次发送CAN 消息时间
 """
 def get_last_time():
@@ -85,7 +85,7 @@ def get_last_time():
         return g_last_tester_present_time_point
 
 """
-    @brief setLastTime 加锁更新时间
+    @brief set_last_time 加锁更新时间
 """
 def set_last_time():
     global g_time_point_mutex
@@ -127,7 +127,7 @@ def tester_present(dolin: WizbusDoLIN):
  * @param channelName LIN通道名称
  * @return 返回 result, WizbusCAN实例对象，用户可以根据result判断函数执行结果
 """
-def open_and_configure_can_channel(chn_name: str):
+def open_and_configure_lin_channel(chn_name: str):
     buffer_size = 1000  # 通道可缓存1000帧消息
     chn_lin1 = WizbusLIN(chn_name, buffer_size) # 打开”LIN1“通道
     result = chn_lin1.open()
@@ -151,8 +151,8 @@ def open_and_configure_can_channel(chn_name: str):
     return result, chn_lin1
 
 '''
- * @brief exitDemo 关闭通道，退出wizbus_lib库
- * @param channelName LIN通道
+ * @brief exit_demo 关闭通道，退出wizbus_lib库
+ * @param dolin WizbusDoLIN实例对象 lin_chn WizbusLIN实例对象
 '''
 def exit_demo(dolin: WizbusDoLIN, lin_chn: WizbusLIN):
     if dolin is not None:
@@ -210,7 +210,7 @@ def unlock(dolin: WizbusDoLIN, dll_path: str):
             
             send_key_data = b'\x27\x02' + key_buffer
             
-            result = dolin.send_dolindata_waitresp(key_buffer, enable_nad7f, max_sendreq_time, need_resp, recvresp_delay, 
+            result = dolin.send_dolindata_waitresp(send_key_data, enable_nad7f, max_sendreq_time, need_resp, recvresp_delay, 
                                            max_recvresp_time, maxtime_if_nrc78, recv_nrc78, resp_nad, resp_data)
             if result != RESULT.SUCCESS:
                 print('Send key failed.error code=', result)
@@ -261,13 +261,13 @@ def enter_extended_diagnostic_session(dolin: WizbusDoLIN):
             # 根据wizbus_lib.dll和GenerateKey.dll相对路径获取GenerateKey.dll的绝对路径
             seedAndKeyDllPath += "\\..\\GenerateKey.dll"
             return unlock(dolin, seed_and_key_path)
-        else:
+        else: # 只是返回普通否定响应则判断为进入扩展会话失败
             return False
 
 """
-    @brief setDoCanParameters 设置诊断数据
-    @param channelName 通道名称
-    @return WB_SUCCESS=都设置成功，WB_FAIL=设置失败
+    @brief set_dolin_parameters 设置诊断数据
+    @param lin_chn WizbusLIN实例对象
+    @return dolin: WizbusDoLIN实例对象， result详见RespResult
 """
 def set_dolin_parameters(lin_chn: WizbusLIN):
     # 实例化dolin对象，并使能LIN1通道DoLIN功能
@@ -279,6 +279,7 @@ def set_dolin_parameters(lin_chn: WizbusLIN):
     if result != RESULT.SUCCESS:
         print('setDoLinPadding', result)
         return result, dolin
+    
     # 设定LIN诊断模式，默认运行在Master模式，除非有Slave模式需求，否则不需要设置
     mode = 0 # 1:slave 0:master
     nad_value = 0x2 # 设置发送DoLin数据使用的NAD
@@ -289,8 +290,8 @@ def set_dolin_parameters(lin_chn: WizbusLIN):
     return result, dolin
     
 """
-    @brief exitDemo 退出应用
-    @param channelName CAN通道名称
+    @brief exit_demo 退出应用
+    @param dolin WizbusDoLIN实例对象 lin_chn WizbusLIN实例对象
 """
 def exit_demo(dolin: WizbusDoLIN, lin_chn: WizbusLIN):
     if dolin is not None:
@@ -303,15 +304,15 @@ def exit_demo(dolin: WizbusDoLIN, lin_chn: WizbusLIN):
     print('LibExit', result)
 
 """
-    @brief startTesterPresent 启动会话保持子线程
-    @param channelName 会话保持命令发送CAN通道
-    @param enableDoCanFdBrs 是否使能CAN FD可变波特率
+    @brief start_tester_present 启动会话保持子线程
+    @param chn_name 会话保持命令发送CAN通道
+    @param ena_docan_fdbrs 是否使能CAN FD可变波特率
     @return
 """
-def start_tester_present(chn_name: str, ena_docan_fdbrs):
+def start_tester_present(chn_name: str):
     tester_thread = threading.Thread(
-        target=tester_present,
-        args=(chn_name, ena_docan_fdbrs)
+        target = tester_present,
+        args = (chn_name)
     )
     # 启动线程（对应 C++ 中 thread 的自动启动）
     tester_thread.start()
@@ -319,9 +320,8 @@ def start_tester_present(chn_name: str, ena_docan_fdbrs):
     return tester_thread
 
 """
-    @brief startReadDtc 读取DTC
-    @param channelName 通道名称
-    @param enableDoCanFdBrs 是否启用CAN FD可变波特率
+    @brief start_read_dtc 读取DTC
+    @param dolin WizbusDoLIN实例对象
 """
 def start_read_dtc(dolin: WizbusDoLIN):
     cycle_count = 100 # 读取100次DTC
@@ -336,31 +336,34 @@ def start_read_dtc(dolin: WizbusDoLIN):
             else:
                 print('Read DTC failed.response=', result)
         cycle_count = cycle_count - 1
-    # 如果还要继续诊断则继续调用 send_docan_data_waitresp
+    # 如果还要继续诊断则继续调用 send_dolin_data_waitresp
     
 """
-    @brief runDiagnosticWork 开始诊断部分
-    @param channelName 进行诊断的CAN 通道
+    @brief run_diagnostic_work 开始诊断部分
+    @param lin_chn WizbusLIN实例对象 dolin WizbusDoLIN实例对象
 """
 def run_diagnostic_work(lin_chn: WizbusLIN, dolin: WizbusDoLIN):
     result = lin_chn.setRecieveEanbled() # 使能通道接收数据
     if result != RESULT.SUCCESS:
         print('setRecieveEanbled', result)
         return
-    enable_docan_fdbrs = True 
+    # 4.请求进入扩展会话.请求密钥，计算key并发送，解锁扩展会话
     if enter_extended_diagnostic_session(dolin): # 进入扩展会话
         print('Enter extended diagnostics session success.')
-        tester_present_thread = start_tester_present(lin_chn.channelName, enable_docan_fdbrs)
+        # 5.启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）
+        tester_present_thread = start_tester_present(lin_chn.channelName)
+        # 6.读取一百次DTC数据.(19服务)
         start_read_dtc(dolin)
         global g_diag_finished
         g_diag_finished.set()# 设置标志位，结束会话保持子线程
         tester_present_thread.join() # 等待子线程执行完成
     else:
         print('Enter extended diagnostics session failed.')
-        
+
+# 本Demo演示使用SDK的API开发LIN诊断的流程。用户可基于此DEMO流程，添加自己的业务逻辑。 
 def main():
     # 1.初始化库并启动驱动程序
-    result = WizbusGlobal.LibInit('lib\lib\Dll_x64\wizbus_lib.dll')
+    result = WizbusGlobal.LibInitAndStartIEngineAsWinService()
     if result != RESULT.SUCCESS:
         exit_demo(None, None)
         print("启动iEngine_Pro失败，请检查路径是否有误")
@@ -368,31 +371,24 @@ def main():
     chn_list = []
     WizbusGlobal.getAvaliableChannel(Protocol.BusCAN, chn_list)
         
-    # 2.使用通道名称为“CAN1”的通道进行诊断,打开将用于诊断的通道并设置通信参数
-    result, lin_chn = open_and_configure_can_channel('CAN1')
+    # 2.初始化设备：打开LIN通道，设定通信参数。
+    result, lin_chn = open_and_configure_can_channel('LIN1')
     if result != RESULT.SUCCESS:
         exit_demo(None, None)
         print("打开端口失败，请检查端口是否存在")
         return 2
     
-    # # 3.检查总线通信状态（如果用户通过其他途径确认总线正常，此步可忽略）
-    # if_use_canfd_todiag = False
-    # result = check_canbus_state(can_chn, if_use_canfd_todiag)
-    # if result != RESULT.SUCCESS:
-    #     print("检测到通信不正常，请确认总线参数是否和被诊断设备一致")
-    #     return 3
-    
-    # 4.设定诊断传输层ISO15765-2相关的参数
+    # 3.设定诊断传输层相关的参数
     result, dolin = set_dolin_parameters(lin_chn)
     if result != RESULT.SUCCESS:
         exit_demo(None, lin_chn)
         print("设置诊断参数失败，请检查设备连接状态")
         return 4
     
-    # 5.开始诊断
+    # 开始诊断
     run_diagnostic_work(lin_chn, dolin)
     
-    # 6.诊断任务结束，清理资源，退出
+    # 7.结束诊断，退出程序
     exit_demo(dolin, lin_chn)
     return 0
 

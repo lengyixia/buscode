@@ -484,3 +484,42 @@ class Fr_ControllerParamit(Structure):
         ("frNodePara",fr_NodeParameters)
     ]
     
+class LinScheduleTableMsg(Structure):
+    _fields_ = [
+        ('id', LINID),
+        ('data', c_char_p),
+        ('dataLen', c_uint8),
+        ('useUserCheckSum', c_uint8),
+        ('UserCheckSum', c_uint8),
+        ('delay', c_uint16),
+    ]
+    
+class LinDiagScheduleRespData(Structure):
+    _fields_ = [
+        ('diagName', c_char_p),
+        ('errorcode', emErrorCode),
+        ('recvNRC78Times', c_uint8),
+        ('respNad', c_uint8),
+        ('respData', POINTER(c_uint8)),
+        ('respDataLen', c_uint16),
+        ('time', TIMESTAMP)
+    ]
+    
+LinDiagScheduleRespCb = CFUNCTYPE(
+    None,                                   # 无返回值（void）
+    POINTER(LinDiagScheduleRespData) # 参数：LinDiagScheduleRespData*
+)
+    
+class LinDiagScheduleTableMsg(Structure):
+    _fields_ = [
+        ("reqData", c_char_p),
+        ("reqDataLen", c_uint8),
+        ("useNad7f", c_uint8), # 是否使用0x7f作为NAD发送request
+        ("maxSendReqTime", c_uint32), # ms，发送3C和数据最长等待时间
+        ("needResp", c_uint8), # 是否需要接收回复
+        ("recvRespDelay", c_uint16), # 是否需要接收回复
+        ("maxRecvRespTime", c_uint32), # 是否需要接收回复
+        ("maxTimeIfNRC78", c_uint32), # 是否需要接收回复
+        ("delay", c_uint16), # 是否需要接收回复
+        ("respCallBack", LinDiagScheduleRespCb), # 是否需要接收回复
+    ]
