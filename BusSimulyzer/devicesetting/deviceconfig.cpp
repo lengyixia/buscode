@@ -28,6 +28,7 @@
 #include "SDev_FLEXRAY.h"
 #include "SDev_DeviceSetting.h"
 #include "SDev_Common_c++.h"
+#include "SDev_Types.h"
 #include "SDev_ETHERNET.h"
 #include "autosararxmllib.h"
 #include "autosarArxmlHandle.h"

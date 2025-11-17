@@ -468,7 +468,7 @@ enum FilterProtocol:c_uint8_t{
 };
 
 //消息过滤规则结构体
-struct wbMessageFilter {
+struct SDevMessageFilter {
     //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
     FilterDirection directionFilter;
 
