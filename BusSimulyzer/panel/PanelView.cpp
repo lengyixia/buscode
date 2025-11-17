@@ -36,7 +36,7 @@
 #include"PanelWindow.h"
 #include"someiphelp.h"
 #include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "AutosarArxmlHandle.h"
 #include<QKeyEvent>
 #include<QMouseEvent>
 #include<QGraphicsScene>
@@ -834,10 +834,10 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
         auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,vName));
         if(isArxml)
         {
-            auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(vName);
-            if(!arxmlHandle)
+            auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(vName);
+            if(!AutosarArxmlHandle)
                 return;
-            auto signal=arxmlHandle->getCanSignalByName(sigName.toUtf8().data());
+            auto signal=AutosarArxmlHandle->getCanSignalByName(sigName.toUtf8().data());
             if(!signal)
                 return;
             bool ok;
@@ -925,10 +925,10 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
         auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vName));
         if(isArxml)
         {
-            auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(vName);
-            if(!arxmlHandle)
+            auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(vName);
+            if(!AutosarArxmlHandle)
                 return;
-            auto [signal,frame]=arxmlHandle->findFlexraySignalAndFrameByName(sigName.toUtf8().data());
+            auto [signal,frame]=AutosarArxmlHandle->findFlexraySignalAndFrameByName(sigName.toUtf8().data());
             if(!signal||!frame)
                 return;
             bool ok;
@@ -1118,10 +1118,10 @@ void PanelView::sigSendBand(const QString &chnName, quint32 id,const QString &si
             auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnName));
             if(isArxml)
             {
-                auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(chnName);
-                if(!arxmlHandle)
+                auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnName);
+                if(!AutosarArxmlHandle)
                     return;
-                const auto [signal,frame]=arxmlHandle->findFlexraySignalAndFrameByName(signalName.toUtf8().data());
+                const auto [signal,frame]=AutosarArxmlHandle->findFlexraySignalAndFrameByName(signalName.toUtf8().data());
                 if(!signal||!frame)
                     return;
                 m_FlexconfigWidget->addMessage(chnName, FibexFrameKey(frame->slotId,frame->offset,frame->repetation));

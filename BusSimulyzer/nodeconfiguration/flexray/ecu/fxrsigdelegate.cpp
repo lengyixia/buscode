@@ -3,7 +3,7 @@
 #include "fxrsigmodel.h"
 #include "databasemanager.h"
 #include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "AutosarArxmlHandle.h"
 
 #include <QLineEdit>
 #include <QComboBox>
@@ -29,10 +29,10 @@ QWidget *FxrSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
     QWidget *editor = nullptr;
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(fxrMsg->getChnName());
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(fxrMsg->getChnName());
+        if(!AutosarArxmlHandle)
             return editor;
-        auto fbFrame=arxmlHandle->getFbFrame(fxrMsg->getId(),fxrMsg->getOffset(),fxrMsg->getRepetition());
+        auto fbFrame=AutosarArxmlHandle->getFbFrame(fxrMsg->getId(),fxrMsg->getOffset(),fxrMsg->getRepetition());
         if(!fbFrame)
             return editor;
         int count=0;

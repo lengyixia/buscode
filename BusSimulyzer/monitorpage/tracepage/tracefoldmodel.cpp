@@ -7,10 +7,10 @@
 #include "diagnosewindow.h"
 #include "DiagnosticParser.h"
 #include "someiphelp.h"
-#include "wizbus_eth_data.h"
-#include "dysomeip.h"
+#include "SDev_ETHERNET.h"
+#include "SDeviceSomeip.h"
 #include "SomeipRawDataParsed.h"
-#include "arxmlserviceinfo.h"
+#include "etharxmlserviceinfo.h"
 
 TraceFoldModel::TraceFoldModel(QTreeView *view,TraceProxyModel *prxModel,QObject *parent,bool hasLimit)
     : TraceModel(view,parent,hasLimit)
@@ -279,7 +279,7 @@ void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
             curItem->removeChilds();
             endRemoveRows();
             SomeIpRawDataParsedVec parseResultVec;
-            int ret=parseSomeIpRawData((wb_int8_t*)someipData->m_pethRawData->data,someipData->getDataLen(),parseResultVec);
+            int ret=parseSomeIpRawData((c_int8_t*)someipData->m_pethRawData->data,someipData->getDataLen(),parseResultVec);
             if(ret)
                 return;
             // 首先判断报文是否是SD报文

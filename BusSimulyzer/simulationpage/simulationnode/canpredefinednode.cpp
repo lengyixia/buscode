@@ -7,7 +7,7 @@
 #include "appsingleton.h"
 #include "DBC.h"
 #include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "AutosarArxmlHandle.h"
 
 CanPredefinedNode::CanPredefinedNode(const QString &chnName, const QString &dbNodeName, QWidget *parent)
     : VirtualNode(chnName,parent)
@@ -90,10 +90,10 @@ void CanPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(channel);
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(m_chnName);
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_chnName);
+        if(!AutosarArxmlHandle)
             return;
-        std::vector<uint32_t> idList=arxmlHandle->getIdByDbNodeName(dbNodeName.toUtf8().data());
+        std::vector<uint32_t> idList=AutosarArxmlHandle->getIdByDbNodeName(dbNodeName.toUtf8().data());
         for(const auto &id:idList)
         {
             CanPeriodicMessage *cpm = new CanPeriodicMessage;

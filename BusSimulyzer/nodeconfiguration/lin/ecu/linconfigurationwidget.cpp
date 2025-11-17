@@ -8,7 +8,7 @@
 #include "linsigdelegate.h"
 #include "projectobject.h"
 #include "devicelinkmanager.h"
-#include "wizbus_lin.h"
+#include "SDev_LIN.h"
 #include "projectsavehelper.h"
 #include "graphicwidget.h"
 #include "datawindow.h"
@@ -118,7 +118,7 @@ void LinConfigurationWidget::setActive(bool active)
                 int ret = 0;
                 ret = wbSetLinSlaveData(realName.toLatin1().data(),
                                         m_linPeriodicMsgs[i]->getId(),
-                                        (wb_uint8_t *)m_linPeriodicMsgs[i]->getMessage().data(),
+                                        (c_uint8_t *)m_linPeriodicMsgs[i]->getMessage().data(),
                                         m_linPeriodicMsgs[i]->getMessageLen(),1);
                 ret = wbEnableLinSlaveData(realName.toLatin1().data(),
                                            m_linPeriodicMsgs[i]->getId(),

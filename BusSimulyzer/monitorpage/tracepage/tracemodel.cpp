@@ -11,9 +11,9 @@
 #include <QtMath>
 #include <QScrollBar>
 #include "someiphelp.h"
-#include "dysomeip.h"
+#include "SDeviceSomeip.h"
 #include "SomeipRawDataParsed.h"
-#include "arxmlserviceinfo.h"
+#include "etharxmlserviceinfo.h"
 
 
 TraceModel::TraceModel(QTreeView *view, QObject *parent, bool hasLimit)
@@ -332,7 +332,7 @@ void TraceModel::expanded(const QModelIndex &index)
         if(someIpFrame)
         {
             SomeIpRawDataParsedVec parseResultVec;
-            int ret=parseSomeIpRawData((wb_int8_t*)someIpFrame->m_pethRawData->data,someIpFrame->getDataLen(),parseResultVec);
+            int ret=parseSomeIpRawData((c_int8_t*)someIpFrame->m_pethRawData->data,someIpFrame->getDataLen(),parseResultVec);
             if(ret)
                 return;
             // 首先判断报文是否是SD报文

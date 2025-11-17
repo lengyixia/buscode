@@ -1,9 +1,9 @@
-#include "service_FB.h"
+﻿#include "service_FB.h"
 #include "ui_service_FB.h"
-#include "wizbus_basic.h"
-#include "wizbus_docan.h"
-#include "wizbus_dolin.h"
-#include "dydoip.h"
+#include "SDev_Common.h"
+#include "SDev_CAN.h"
+#include "SDev_LIN.h"
+#include "SDeviceDoip.h"
 #include "diagnosewindow.h"
 #include "ServiceInfo.h"
 #include <QStandardItem>
@@ -112,13 +112,13 @@ void Service_FB::startDiagnose(int protocol,const QByteArray &name,int option,Di
         switch(protocol){
         case 0:
         {
-            wbSetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
+            SDev_SetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
             uint8_t recvNRC78=0;
             uint8_t respData[4096];
             uint16_t respLen=4096;
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-            wbSetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
-            int ret=wbSendDoCanDataWaitResp(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option,
+            SDev_SetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
+            int ret=SDev_SendDoCanDataWaitResp(name.data(),(c_uint8_t*)arr.data(),arr.size(),option,
                                             1000,true,1000,10000,&recvNRC78,respData,&respLen);
 
             parseReturnCodeToString(ret,resultCode);
@@ -155,13 +155,13 @@ void Service_FB::startDiagnose(int protocol,const QByteArray &name,int option,Di
         break;
         case 1:
         {
-            wb_uint8_t nrcTimes=0;
-            wb_uint8_t nad;
-            wb_uint8_t response[4096];
-            wb_uint16_t respSz=sizeof(response);
+            c_uint8_t nrcTimes=0;
+            c_uint8_t nad;
+            c_uint8_t response[4096];
+            c_uint16_t respSz=sizeof(response);
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-            int ret=wbSendDoLinDataWaitResp(name.data(),
-                                              (wb_uint8_t*)arr.data(),
+            int ret=SDev_SendDoLinDataWaitResp(name.data(),
+                                              (c_uint8_t*)arr.data(),
                                               arr.size(),false,1000*30,!tmpitem->noResponse,option,
                                               maxRecvTime,maxRecvTime*5,&nrcTimes,&nad,response,&respSz);
             parseReturnCodeToString(ret,resultCode);

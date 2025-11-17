@@ -3,18 +3,18 @@
 #include <string>
 #include <vector>
 #include "data_enums.h"
-#include "arxmlLib_global.h"
+#include "autosararxmlLib_global.h"
 
 namespace Autosar
 {
-LIBARXML_EXPORT EnodingType encodeingTypeFromStringToEnum(std::string type);
-LIBARXML_EXPORT std::string encodeingTypeFromEnumToString(EnodingType type);
-LIBARXML_EXPORT CompuMethodCategory compuMethodCategoryFromStringToEnum(std::string type);
-LIBARXML_EXPORT std::string compuMethodCategoryFromEnumToString(CompuMethodCategory type);
-LIBARXML_EXPORT DataType dataTypeFromStringToEnum(std::string type);
-LIBARXML_EXPORT std::string dataTypeFromEnumToString(DataType type);
-LIBARXML_EXPORT ByteOrder byteOrderFromStringToEnum(std::string type);
-LIBARXML_EXPORT std::string byteOrderFromEnumToString(ByteOrder type);
+AUTOSAR_ARXML_EXPORT EnodingType encodeingTypeFromStringToEnum(std::string type);
+AUTOSAR_ARXML_EXPORT std::string encodeingTypeFromEnumToString(EnodingType type);
+AUTOSAR_ARXML_EXPORT CompuMethodCategory compuMethodCategoryFromStringToEnum(std::string type);
+AUTOSAR_ARXML_EXPORT std::string compuMethodCategoryFromEnumToString(CompuMethodCategory type);
+AUTOSAR_ARXML_EXPORT DataType dataTypeFromStringToEnum(std::string type);
+AUTOSAR_ARXML_EXPORT std::string dataTypeFromEnumToString(DataType type);
+AUTOSAR_ARXML_EXPORT ByteOrder byteOrderFromStringToEnum(std::string type);
+AUTOSAR_ARXML_EXPORT std::string byteOrderFromEnumToString(ByteOrder type);
 std::vector<std::string> Stringsplit(const std::string& str, const std::string& split);
 
 }

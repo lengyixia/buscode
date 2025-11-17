@@ -17,13 +17,13 @@ PortBasic::~PortBasic()
 
 }
 
-void PortBasic::addMessageFilter(WizbusProtocol p, const wbMessageFilter *filter)
+void PortBasic::addMessageFilter(WizbusProtocol p, const SDevMessageFilter *filter)
 {
     std::unique_lock<std::mutex> lock(filterMutex);
     msgFilterMap[p]=std::make_shared<Filter>(p,filter);
 }
 
-bool PortBasic::getMessageFilter(WizbusProtocol p, wbMessageFilter * filter)
+bool PortBasic::getMessageFilter(WizbusProtocol p, SDevMessageFilter * filter)
 {
     std::unique_lock<std::mutex> lock(filterMutex);
     auto mfilter=msgFilterMap[p];

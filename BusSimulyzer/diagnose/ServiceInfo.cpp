@@ -3,9 +3,9 @@
 #include <QDebug>
 #include <windows.h>
 #include "diagnosewindow.h"
-#include "wizbus_docan.h"
-#include "wizbus_dolin.h"
-#include "wizbus_basic.h"
+#include "SDev_CAN.h"
+#include "SDev_LIN.h"
+#include "SDev_Common.h"
 #include <qdatetime.h>
 #include <QFileInfo>
 #include "srecfile.h"
@@ -14,7 +14,7 @@
 #include "qprocess.h"
 #include "lasaLog.h"
 #include "checkdiagnosisnamecollision.h"
-#include "wizbus_basic.h"
+#include "SDev_Common.h"
 #include "service_FB.h"
 #include "service_FC.h"
 #include "service_FD.h"
@@ -338,11 +338,11 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
     {
         wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
         QByteArray data=getTxData(serviceDataFromScript);
-        wb_uint8_t nrcTimes=0;
-        wb_uint8_t response[4096];
-        wb_uint16_t sz=sizeof(response);
+        c_uint8_t nrcTimes=0;
+        c_uint8_t response[4096];
+        c_uint16_t sz=sizeof(response);
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        int ret=wbSendDoCanDataWaitResp(name.data(),(wb_uint8_t*)data.data(),
+        int ret=wbSendDoCanDataWaitResp(name.data(),(c_uint8_t*)data.data(),
                                           data.size(),
                                           option,maxSendReqTime,!noResponse,
                                           maxRecvTime,1000*10,&nrcTimes,response,&sz);
@@ -411,14 +411,14 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         break;
     case 1:
     {
-        wb_uint8_t nrcTimes=0;
-        wb_uint8_t nad;
-        wb_uint8_t response[4096];
-        wb_uint16_t respSz=sizeof(response);
+        c_uint8_t nrcTimes=0;
+        c_uint8_t nad;
+        c_uint8_t response[4096];
+        c_uint16_t respSz=sizeof(response);
         QByteArray data=getTxData(serviceDataFromScript);
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
         int ret=wbSendDoLinDataWaitResp(name.data(),
-                                          (wb_uint8_t*)data.data(),
+                                          (c_uint8_t*)data.data(),
                                           data.size(),enableNad7f,1000*30,!noResponse,option,
                                           maxRecvTime,maxRecvTime*5,&nrcTimes,&nad,response,&respSz);
 

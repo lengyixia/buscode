@@ -8,10 +8,10 @@
 #include <QDebug>
 #include <QElapsedTimer>
 
-#include "wizbus_lin.h"
+#include "SDev_LIN.h"
 #include "wizbus_error.h"
 #include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "AutosarArxmlHandle.h"
 
 extern bool isChinese;
 LinPeriodicMessage::LinPeriodicMessage()
@@ -231,7 +231,7 @@ void LinPeriodicMessage::sendMasterMessage()
     {
         wbLinMasterSendHeadWithData(realName.toLatin1().data(),
                                     m_id,
-                                    reinterpret_cast<wb_uint8_t*>(tmpMessage.data()),
+                                    reinterpret_cast<c_uint8_t*>(tmpMessage.data()),
                                     size,
                                     !m_useUserChecksum);
     }
@@ -264,7 +264,7 @@ void LinPeriodicMessage::configureSlaveMessage()
     }
     ret = wbSetLinSlaveData(realName.toLatin1().data(),
                             m_id,
-                            (wb_uint8_t*)(tmpMessage.data()),
+                            (c_uint8_t*)(tmpMessage.data()),
                             tmpMessage.size(),
                             !m_useUserChecksum);
 
@@ -293,10 +293,10 @@ void LinPeriodicMessage::setDataFromDb(const QString &chnName, quint8 id)
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,m_chnName));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(m_chnName);
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(m_chnName);
+        if(!AutosarArxmlHandle)
             return;
-        auto linFrame=arxmlHandle->getLinFrameById(id);
+        auto linFrame=AutosarArxmlHandle->getLinFrameById(id);
         if(!linFrame)
             return;
         setMessageLen(linFrame->length);

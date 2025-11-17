@@ -16,7 +16,7 @@
 #include <string>
 #include <algorithm>
 #include <iostream>
-#include "DyDoip_global.h"
+#include "SdevDoip_global.h"
 
 typedef std::vector<char> ByteArray;
 

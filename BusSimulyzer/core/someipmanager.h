@@ -1,4 +1,4 @@
-#ifndef SOMEIPMANAGER_H
+﻿#ifndef SOMEIPMANAGER_H
 #define SOMEIPMANAGER_H
 
 #include <QObject>
@@ -7,9 +7,9 @@
 #include <QMutex>
 #include <vector>
 #include <memory>
-#include "libarxml.h"
-#include "arxmlfile.h"
-#include "wizbus_eth_data.h"
+#include "ethernetarxmlparse.h"
+#include "ethernetarxmlfile.h"
+#include "SDev_ETHERNET.h".
 
 
 typedef std::vector<char> RawDataType;

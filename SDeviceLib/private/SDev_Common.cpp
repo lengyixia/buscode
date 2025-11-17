@@ -286,14 +286,14 @@ int SDev_SetLogLevel(c_uint8_t level,const char* logDir)
     }
 }
 
-int SDev_SetRecvFilter(const c_int8_t *portname, const wbMessageFilter *filter)
+int SDev_SetRecvFilter(const c_int8_t *portname, const SDevMessageFilter *filter)
 {
   std::string name(portname);
   return Usermanager->addmessageFilter(name,NOT_CERTAIN,filter);
 
 }
 
-int SDev_GetRecvFilter(const c_int8_t *portname, wbMessageFilter *filter)
+int SDev_GetRecvFilter(const c_int8_t *portname, SDevMessageFilter *filter)
 {
    std::string name(portname);
    return Usermanager->getmessageFilter(name,NOT_CERTAIN,filter);
@@ -323,7 +323,7 @@ int SDev_UnbindChnFromHandle(const C_HANDLE handle, const c_int8_t *portname)
 
 }
 
-int SDev_BindFilterToHandle(const C_HANDLE handle, PROTOCOL pt, const wbMessageFilter *filter)
+int SDev_BindFilterToHandle(const C_HANDLE handle, PROTOCOL pt, const SDevMessageFilter *filter)
 {
    auto p=getBusProtocol(pt);
     if(p==WizbusUNKNOWN)
@@ -435,7 +435,7 @@ int SDev_SetRecvFilterParamit(const c_int8_t *chnName,
                       c_uint8_t protocol)
 {
      std::string name(chnName);
-     wbMessageFilter filter;
+     SDevMessageFilter filter;
      filter.directionFilter=(FilterDirection)direction;
      filter.filterType=(FilterType)filterType;
      filter.filterMode=(FilterMode)filterMode;
@@ -450,7 +450,7 @@ int SDdev_SetFilterParaOfHandle(const C_HANDLE handle, PROTOCOL pt, c_uint8_t di
     auto p=getBusProtocol(pt);
     if(p==WizbusUNKNOWN)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-     wbMessageFilter filter;
+     SDevMessageFilter filter;
      filter.directionFilter=(FilterDirection)direction;
      filter.filterType=(FilterType)filterType;
      filter.filterMode=(FilterMode)filterMode;
@@ -1086,7 +1086,7 @@ int SDev_LibInitExt(const char *ienginePath, bool asWindService)
     int reslut=SUCCESS;
     if(ienginePath)
     {
-        bool ret=launch_iEngine(ienginePath,asWindService);
+        bool ret=launch_SDeviceManager(ienginePath,asWindService);
         if(!ret)
            reslut=LAUCH_SDEVICEMANAGER_FAIL;
     }

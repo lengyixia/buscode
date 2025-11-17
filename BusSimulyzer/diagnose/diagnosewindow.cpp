@@ -3,15 +3,15 @@
 #include "devicelinkmanager.h"
 #include "servicemnu.h"
 #include "servicegroupsetting.h"
-#include "wizbus_devsetting.h"
+#include "SDev_DeviceSetting.h"
 #include <QDebug>
 #include <QThread>
 #include <QTime>
 #include <QMessageBox>
 #include <QMenu>
 #include <QClipboard>
-#include "wizbus_docan.h"
-#include "wizbus_dolin.h"
+#include "SDev_CAN.h"
+#include "SDev_LIN.h"
 #include "service_84.h"
 #include "service_85.h"
 #include "service_28.h"
@@ -55,7 +55,7 @@
 #include "QFileDialog"
 #include "checkdiagnosisnamecollision.h"
 #include "bscore.h"
-#include "wizbus_message.h"
+#include "SDev_Types.h"
 #include "conversion.h"
 #include "appsingleton.h"
 
@@ -817,22 +817,22 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
         QByteArray data;
         if(ui->ckSuppressPosRes0x3E_Cyclic->isChecked())
         {
-            data.append((wb_uint8_t)0x3e);
-            data.append((wb_uint8_t)0x80);
+            data.append((c_uint8_t)0x3e);
+            data.append((c_uint8_t)0x80);
 
         }
         else
         {
-            data.append((wb_uint8_t)0x3e);
-            data.append((wb_uint8_t)0x00);
+            data.append((c_uint8_t)0x3e);
+            data.append((c_uint8_t)0x00);
         }
-        wb_uint8_t nrc78times=0;
-        wb_uint8_t respData[128];
-        wb_uint16_t sz=sizeof(respData);
+        c_uint8_t nrc78times=0;
+        c_uint8_t respData[128];
+        c_uint16_t sz=sizeof(respData);
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
 
         int ret=wbSendDoCanDataWaitResp(name.data(),
-                        (wb_uint8_t*)data.data(),
+                        (c_uint8_t*)data.data(),
                         data.size(),
                         ui->enableCanfdBrs->isChecked(),
                         1000,!ui->ckSuppressPosRes0x3E_Cyclic->isChecked(),2000,2000*5,&nrc78times,
@@ -855,24 +855,24 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
         QByteArray data;
         if(ui->ckSuppressPosRes0x3E_Cyclic->isChecked())
         {
-            data.append((wb_uint8_t)0x3e);
-            data.append((wb_uint8_t)0x80);
+            data.append((c_uint8_t)0x3e);
+            data.append((c_uint8_t)0x80);
         }
         else
         {
-            data.append((wb_uint8_t)0x3e);
-            data.append((wb_uint8_t)0x00);
+            data.append((c_uint8_t)0x3e);
+            data.append((c_uint8_t)0x00);
         }
         if(name.isEmpty())
             return ;
-        wb_uint8_t nrc78times=0;
-        wb_uint8_t nad=0;
-        wb_uint8_t respData[128];
-        wb_uint16_t sz=sizeof(respData);
+        c_uint8_t nrc78times=0;
+        c_uint8_t nad=0;
+        c_uint8_t respData[128];
+        c_uint16_t sz=sizeof(respData);
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
 
         int ret=wbSendDoLinDataWaitResp(name.data(),
-                                          (wb_uint8_t*)data.data(),
+                                          (c_uint8_t*)data.data(),
                                           data.size(),
                                           false,
                                           1000,
@@ -2740,8 +2740,8 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
         QMessageBox::information(this,tr("Refresh Failed!"),tr("Get real channel name failed.\nPlease check the connection status of device."));
         return;
     }
-    wb_uint32_t reqId{0};
-    wb_uint32_t respId {0};
+    c_uint32_t reqId{0};
+    c_uint32_t respId {0};
     auto &&ret{wbGetDoCanIds(realChannel.data(),&reqId,&respId)};
     if(ret==SUCCESS)
     {
@@ -2753,8 +2753,8 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
         QMessageBox::information(this,tr("Refresh Failed!"),tr("Get IDs failed.\n%1.").arg(getReturnCodeStr(ret)));
         return;
     }
-    wb_uint8_t enable{0};
-    wb_uint8_t dlc {0};
+    c_uint8_t enable{0};
+    c_uint8_t dlc {0};
     ret=wbGetDoCanCanfdState(realChannel.data(),&enable,&dlc);
     if(ret==SUCCESS)
     {
@@ -2770,7 +2770,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
         return;
     }
 
-    wb_uint8_t padding{0};
+    c_uint8_t padding{0};
     ret=wbGetDoCanFlowControlPaddingData(realChannel.data(),&padding,&enable);
     if(ret==SUCCESS)
     {
@@ -2783,7 +2783,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
         return;
     }
 
-    wb_uint8_t reqExtId{0};
+    c_uint8_t reqExtId{0};
     ret=wbGetDoCanReqExtId(realChannel.data(),&reqExtId,&enable);
     if(ret==SUCCESS)
     {
@@ -2796,7 +2796,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
         return;
     }
 
-    wb_uint8_t reqPadding{0};
+    c_uint8_t reqPadding{0};
     ret=wbGetDoCanReqPaddingData(realChannel.data(),&reqPadding,&enable);
     if(ret==SUCCESS)
     {
@@ -2809,7 +2809,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
         return;
     }
 
-    wb_uint8_t respExtId{0};
+    c_uint8_t respExtId{0};
     ret=wbGetDoCanRespExtId(realChannel.data(),&respExtId,&enable);
     if(ret==SUCCESS)
     {
@@ -2822,7 +2822,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
         return;
     }
 
-    wb_uint8_t blocksize{0};
+    c_uint8_t blocksize{0};
     ret=wbGetDoCanFlowControlBlockSize(realChannel.data(),&blocksize);
     if(ret==SUCCESS)
     {
@@ -2834,7 +2834,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
         return;
     }
 
-    wb_uint8_t stmin{0};
+    c_uint8_t stmin{0};
     ret=wbGetDoCanFlowControlSTmin(realChannel.data(),&stmin);
     if(ret==SUCCESS)
     {
@@ -2861,7 +2861,7 @@ void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
         return;
     }
 
-    wb_uint8_t mode {0};
+    c_uint8_t mode {0};
     auto &&ret{wbGetDoLinMode(realChannel.data(),&mode)};
     if(ret==SUCCESS)
     {
@@ -2880,7 +2880,7 @@ void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
         return;
     }
 
-    wb_uint8_t nadValue{0};
+    c_uint8_t nadValue{0};
     if(1==mode)
     {
         ret=wbGetDoLinSlaveNad(realChannel.data(),&nadValue);
@@ -2900,7 +2900,7 @@ void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
         return;
     }
 
-    wb_uint8_t stValue{0};
+    c_uint8_t stValue{0};
     ret=wbGetDoLinStMin(realChannel.data(),&stValue);
     if(ret==SUCCESS)
     {
@@ -2912,8 +2912,8 @@ void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
         return;
     }
 
-    wb_uint8_t enable{0};
-    wb_uint8_t padding{0};
+    c_uint8_t enable{0};
+    c_uint8_t padding{0};
     ret=wbGetDoLinPadding(realChannel.data(),&enable,&padding);
     if(ret==SUCCESS)
     {

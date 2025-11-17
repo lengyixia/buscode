@@ -1,9 +1,9 @@
-﻿#ifndef ARXMLFILE_H
-#define ARXMLFILE_H
-#include "arxmldefine.h"
-#include "libArxml_global.h"
-#include "ArxmlGlobalDefine.h"
-#include "libarxml.h"
+﻿#ifndef ETHERNETARXMLFILE_H
+#define ETHERNETARXMLFILE_H
+#include "etharxmldefine.h"
+#include "libEthArxml_global.h"
+#include "EthArxmlGlobalDefine.h"
+#include "etharxmlparser.h"
 
 //函数返回码
 // 0:正常
@@ -17,7 +17,7 @@ enum CppError
 
 };
 
-class LIBARXML_EXPORT Cpp
+class ETHERNET_ARXML_EXPORT Cpp
 {
 public:
     Cpp();
@@ -83,13 +83,13 @@ private:
     static bool getLengthData(std::vector<char> &rawData, int &len);
 };
 
-class  LibArxml;
+class  EthArxmlParser;
 
-class LIBARXML_EXPORT ArxmlFile
+class ETHERNET_ARXML_EXPORT EthArxmlFile
 {
 public:
-    ArxmlFile(const char * filePath);
-    LibArxml* getArxml()const;
+    EthArxmlFile(const char * filePath);
+    EthArxmlParser* getArxml()const;
     int parse();
     //获取服务的所有名称
     int getAllServiceInterfaceNames(std::vector<std::string> &serviceInterfaceNames);
@@ -133,11 +133,11 @@ public:
     int getProvidedInstanceByProvidedInstance(const wb_int8_t * serviceInstanceName,std::shared_ptr<ProvidedServiceInstaceInfo> &providedServiceInstaces);
 
 private:
-    std::unique_ptr<LibArxml> libArxml=nullptr;
+    std::unique_ptr<EthArxmlParser> p_ethArxmlParser=nullptr;
 };
 
-typedef std::shared_ptr<ArxmlFile> PArxmlFile;
+typedef std::shared_ptr<EthArxmlFile> PEthArxmlFile;
 
 //extern PArxmlFile arxmlFile;
 //}
-#endif // ARXMLFILE_H
+#endif // ETHERNETARXMLFILE_H

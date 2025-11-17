@@ -1,7 +1,7 @@
 #ifndef DOIPMANAGER_H
 #define DOIPMANAGER_H
 #include <map>
-#include "DyDoip_global.h"
+#include "SdevDoip_global.h"
 #include "prot_iso13400.h"
 #include <mutex>
 #include <map>

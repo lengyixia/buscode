@@ -1,11 +1,11 @@
-﻿#include "arxmllib.h"
+﻿#include "autosararxmllib.h"
 
 #include <libxml/xpathInternals.h>
 #include <libxml/parser.h>
 #include <libxml/tree.h>
 #include "return_value_defs.h"
 #include "public_functions.h"
-#include "arxmlhandle.h"
+#include "autosararxmlhandle.h"
 #include "iostream"
 
 std::string getFileXmlns(xmlNodePtr root)
@@ -24,15 +24,15 @@ std::string getFileXmlns(xmlNodePtr root)
     return xlms;
 }
 
-ArxmlLib::ArxmlLib()
+AutosarArxmlLib::AutosarArxmlLib()
 {}
 
-ArxmlLib::~ArxmlLib()
+AutosarArxmlLib::~AutosarArxmlLib()
 {
 
 }
 
-int ArxmlLib::parse(const std::string &filePath)
+int AutosarArxmlLib::parse(const std::string &filePath)
 {
     xmlDoc* doc=xmlReadFile(filePath.data(), nullptr, 0);
     if (doc==nullptr) {
@@ -80,7 +80,7 @@ int ArxmlLib::parse(const std::string &filePath)
     return ArxmlLibReturnType::ArxmlLib_SUCCESS;
 }
 
-std::vector<Autosar::FramePtr> ArxmlLib::getCanFrame()
+std::vector<Autosar::FramePtr> AutosarArxmlLib::getCanFrame()
 {
     std::vector<Autosar::FramePtr> result;
     for(auto it=m_canFrameMap.begin();it!=m_canFrameMap.end();it++)
@@ -90,7 +90,7 @@ std::vector<Autosar::FramePtr> ArxmlLib::getCanFrame()
     return result;
 }
 
-std::vector<Autosar::CanFrameTriggeringPtr> ArxmlLib::getCanFrameTriggerings()
+std::vector<Autosar::CanFrameTriggeringPtr> AutosarArxmlLib::getCanFrameTriggerings()
 {
     std::vector<Autosar::CanFrameTriggeringPtr> result;
     for(auto it=m_canClusterMap.begin();it!=m_canClusterMap.end();it++)
@@ -106,7 +106,7 @@ std::vector<Autosar::CanFrameTriggeringPtr> ArxmlLib::getCanFrameTriggerings()
     return result;
 }
 
-std::vector<Autosar::CanClusterPtr> ArxmlLib::getCanCluster()
+std::vector<Autosar::CanClusterPtr> AutosarArxmlLib::getCanCluster()
 {
     std::vector<Autosar::CanClusterPtr> result;
     for(auto it=m_canClusterMap.begin();it!=m_canClusterMap.end();it++)
@@ -116,7 +116,7 @@ std::vector<Autosar::CanClusterPtr> ArxmlLib::getCanCluster()
     return result;
 }
 
-std::vector<Autosar::LinClusterPtr> ArxmlLib::getLinCluster()
+std::vector<Autosar::LinClusterPtr> AutosarArxmlLib::getLinCluster()
 {
     std::vector<Autosar::LinClusterPtr> result;
     for(auto it=m_linClusterMap.begin();it!=m_linClusterMap.end();it++)
@@ -126,7 +126,7 @@ std::vector<Autosar::LinClusterPtr> ArxmlLib::getLinCluster()
     return result;
 }
 
-std::vector<Autosar::FlexrayClusterPtr> ArxmlLib::getFlexrayCluster()
+std::vector<Autosar::FlexrayClusterPtr> AutosarArxmlLib::getFlexrayCluster()
 {
     std::vector<Autosar::FlexrayClusterPtr> result;
     for(auto it=m_flexrayClusterMap.begin();it!=m_flexrayClusterMap.end();it++)
@@ -136,7 +136,7 @@ std::vector<Autosar::FlexrayClusterPtr> ArxmlLib::getFlexrayCluster()
     return result;
 }
 
-std::vector<Autosar::EcuInstancePtr> ArxmlLib::getEcuInstance()
+std::vector<Autosar::EcuInstancePtr> AutosarArxmlLib::getEcuInstance()
 {
     std::vector<Autosar::EcuInstancePtr> result;
     for(auto it=m_ecuMap.begin();it!=m_ecuMap.end();it++)
@@ -146,7 +146,7 @@ std::vector<Autosar::EcuInstancePtr> ArxmlLib::getEcuInstance()
     return result;
 }
 
-int ArxmlLib::parseBaseTypes()
+int AutosarArxmlLib::parseBaseTypes()
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -179,7 +179,7 @@ int ArxmlLib::parseBaseTypes()
     return ArxmlLib_SUCCESS;
 }
 
-int ArxmlLib::parseUnit()
+int AutosarArxmlLib::parseUnit()
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -204,7 +204,7 @@ int ArxmlLib::parseUnit()
     return ArxmlLib_SUCCESS;
 }
 
-int ArxmlLib::parseCompuMethods()
+int AutosarArxmlLib::parseCompuMethods()
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -303,7 +303,7 @@ int ArxmlLib::parseCompuMethods()
     return true;
 }
 
-int ArxmlLib::parseSystemSignal()
+int AutosarArxmlLib::parseSystemSignal()
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -341,7 +341,7 @@ int ArxmlLib::parseSystemSignal()
     return ArxmlLib_SUCCESS;
 }
 
-int ArxmlLib::parseDataConstr()
+int AutosarArxmlLib::parseDataConstr()
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -370,7 +370,7 @@ int ArxmlLib::parseDataConstr()
     return ArxmlLib_SUCCESS;
 }
 
-int ArxmlLib::parseISignal()
+int AutosarArxmlLib::parseISignal()
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -451,7 +451,7 @@ int ArxmlLib::parseISignal()
     return ArxmlLib_SUCCESS;
 }
 
-int ArxmlLib::parseISignalGroup()
+int AutosarArxmlLib::parseISignalGroup()
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -494,7 +494,7 @@ int ArxmlLib::parseISignalGroup()
     return ArxmlLib_SUCCESS;
 }
 
-int ArxmlLib::parseISignalIPdu()
+int AutosarArxmlLib::parseISignalIPdu()
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -591,7 +591,7 @@ int ArxmlLib::parseISignalIPdu()
     return ArxmlLib_SUCCESS;
 }
 
-int ArxmlLib::parsePdu()
+int AutosarArxmlLib::parsePdu()
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -619,7 +619,7 @@ int ArxmlLib::parsePdu()
     return ArxmlLib_SUCCESS;
 }
 
-int ArxmlLib::parseCanFrame()
+int AutosarArxmlLib::parseCanFrame()
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -696,7 +696,7 @@ int ArxmlLib::parseCanFrame()
     return ArxmlLib_SUCCESS;
 }
 
-int ArxmlLib::parseFlexrayFrame()
+int AutosarArxmlLib::parseFlexrayFrame()
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -771,7 +771,7 @@ int ArxmlLib::parseFlexrayFrame()
     return ArxmlLib_SUCCESS;
 }
 
-int ArxmlLib::parseLinFrame()
+int AutosarArxmlLib::parseLinFrame()
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -847,7 +847,7 @@ int ArxmlLib::parseLinFrame()
     return ArxmlLib_SUCCESS;
 }
 
-int ArxmlLib::parseEcuInstance()
+int AutosarArxmlLib::parseEcuInstance()
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -1148,7 +1148,7 @@ int ArxmlLib::parseEcuInstance()
     return ArxmlLib_SUCCESS;
 }
 
-int ArxmlLib::parseFlexrayCluster()
+int AutosarArxmlLib::parseFlexrayCluster()
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -1443,7 +1443,7 @@ int ArxmlLib::parseFlexrayCluster()
     return ArxmlLib_SUCCESS;
 }
 
-int ArxmlLib::parseCanCluster()
+int AutosarArxmlLib::parseCanCluster()
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -1572,7 +1572,7 @@ int ArxmlLib::parseCanCluster()
     return ArxmlLib_SUCCESS;
 }
 
-int ArxmlLib::parseLinCluster()
+int AutosarArxmlLib::parseLinCluster()
 {
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -1699,7 +1699,7 @@ int ArxmlLib::parseLinCluster()
     return ArxmlLib_SUCCESS;
 }
 
-std::string ArxmlLib::getXmlElementText(const std::string &path, xmlXPathContextPtr ptr)
+std::string AutosarArxmlLib::getXmlElementText(const std::string &path, xmlXPathContextPtr ptr)
 {
     xmlXPathObject* xpathObjSn=xmlXPathEvalExpression((const xmlChar*)path.data(),ptr);
     if(!xpathObjSn||!xpathObjSn->nodesetval||!xpathObjSn->nodesetval->nodeNr)
@@ -1717,7 +1717,7 @@ std::string ArxmlLib::getXmlElementText(const std::string &path, xmlXPathContext
     return text;
 }
 
-std::string ArxmlLib::getXmlElementText(const std::string &path, xmlXPathObjectPtr ptr)
+std::string AutosarArxmlLib::getXmlElementText(const std::string &path, xmlXPathObjectPtr ptr)
 {
     if(!ptr||!ptr->nodesetval||ptr->nodesetval->nodeNr==0)
         return "";
@@ -1728,7 +1728,7 @@ std::string ArxmlLib::getXmlElementText(const std::string &path, xmlXPathObjectP
     return  valueStr;
 }
 
-std::string ArxmlLib::getXmlElementTagText(const std::string &path, const std::string &target, xmlXPathContextPtr ptr)
+std::string AutosarArxmlLib::getXmlElementTagText(const std::string &path, const std::string &target, xmlXPathContextPtr ptr)
 {
     xmlXPathObject* xpathObjSn=xmlXPathEvalExpression((const xmlChar*)path.data(),ptr);
     if(!xpathObjSn||!xpathObjSn->nodesetval||!xpathObjSn->nodesetval->nodeNr)
@@ -1746,7 +1746,7 @@ std::string ArxmlLib::getXmlElementTagText(const std::string &path, const std::s
     return text;
 }
 
-std::vector<double> ArxmlLib::getVValueContents(const std::string &path, xmlXPathContextPtr ptr)
+std::vector<double> AutosarArxmlLib::getVValueContents(const std::string &path, xmlXPathContextPtr ptr)
 {
     std::vector<double> results;
     xmlXPathObject* xpathObjSn=xmlXPathEvalExpression((const xmlChar*)path.data(),ptr);

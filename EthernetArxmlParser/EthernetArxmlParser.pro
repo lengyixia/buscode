@@ -1,7 +1,7 @@
 QT -= gui core
 
 TEMPLATE = lib
-DEFINES += LIBARXML_LIBRARY
+DEFINES += ETHERNET_ARXML_LIBRARY
 
 CONFIG += c++17
 
@@ -17,17 +17,17 @@ DEFINES += QT_DEPRECATED_WARNINGS
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
-    arxmlfile.cpp \
-    arxmlparse.cpp \
-    libarxml.cpp
+    etharxmlparser.cpp \
+    ethernetarxmlfile.cpp \
+    ethernetarxmlparse.cpp
 
 HEADERS += \
-    ArxmlGlobalDefine.h \
+    EthArxmlGlobalDefine.h \
     arxmldefine.h \
-    arxmlfile.h \
-    arxmlparse.h \
-    libArxml_global.h \
-    libarxml.h
+    etharxmlparser.h \
+    ethernetarxmlfile.h \
+    ethernetarxmlparse.h \
+    libEthArxml_global.h
 
 # Default rules for deployment.
 unix {

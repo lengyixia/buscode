@@ -353,7 +353,7 @@ SDEVICE_EXPORT int    SDev_GetCycleMsgInHw_2(const c_int8_t *portname,
  * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_SetRecvFilter(const c_int8_t *chnName,
-                                        const wbMessageFilter *filter);
+                                        const SDevMessageFilter *filter);
 /*!
  *  Set the filtering parameters for a port to receive messages. Only one filter can be set for each port at the same time,
  *  and the later settings will overwrite the earlier settings
@@ -376,7 +376,7 @@ SDEVICE_EXPORT int    SDev_SetRecvFilterParamit(const c_int8_t *chnName,
  * \param@in/out filter ：A pointer of a TxDataMessage whitch funciton will put the filter's details in it.
  * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-SDEVICE_EXPORT int    SDev_GetRecvFilter(const c_int8_t *chnName,wbMessageFilter* filter);
+SDEVICE_EXPORT int    SDev_GetRecvFilter(const c_int8_t *chnName,SDevMessageFilter* filter);
 
 /*!
  *  Clear the filter function of a port
@@ -495,7 +495,7 @@ SDEVICE_EXPORT int    SDev_UnbindChnFromHandle(const C_HANDLE handle,
  * */
 SDEVICE_EXPORT int    SDev_BindFilterToHandle(const C_HANDLE handle,
                                              PROTOCOL p,
-                                             const wbMessageFilter *filter
+                                             const SDevMessageFilter *filter
                                              );
 
 /*!

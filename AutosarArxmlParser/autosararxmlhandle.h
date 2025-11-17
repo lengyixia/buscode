@@ -1,10 +1,10 @@
-﻿#ifndef ARXMLHANDLE_H
-#define ARXMLHANDLE_H
+﻿#ifndef AUTOSARARXMLHANDLE_H
+#define AUTOSARARXMLHANDLE_H
 
-#include "arxmlLib_global.h"
+#include "autosararxmlLib_global.h"
 #include "data_structures.h"
 
-class ArxmlLib;
+class AutosarArxmlLib;
 
 struct AutosarEcu;
 class AutosarFrame;
@@ -30,7 +30,7 @@ struct  AutosarEcu
     std::vector<AutosarFramePtr> rxFrames;
 };
 
-class LIBARXML_EXPORT AutosarFrame
+class AUTOSAR_ARXML_EXPORT AutosarFrame
 {
 public:
     AutosarFrame(){}
@@ -48,7 +48,7 @@ public:
     bool hasSignalGroup();
 };
 
-class  LIBARXML_EXPORT AutosarPdu
+class  AUTOSAR_ARXML_EXPORT AutosarPdu
 {
 public:
     std::string                   packingByteOrder;  ///< 数据打包的字节序（如："LittleEndian"、"BigEndian"）
@@ -64,7 +64,7 @@ public:
     void encodeDataToFrameData(std::vector<uint8_t>& pduData,uint8_t* fmData,int32_t fmDataLen);
 };
 
-class LIBARXML_EXPORT AutosarSignal
+class AUTOSAR_ARXML_EXPORT AutosarSignal
 {
 public:
     AutosarSignal(){}
@@ -195,12 +195,12 @@ struct AutosarSignalGroup
     std::vector<AutosarSignalPtr> containSignals;
 };
 
-using PArxmlLib=std::shared_ptr<ArxmlLib>;
+using PAutosarArxmlLib=std::shared_ptr<AutosarArxmlLib>;
 
-class LIBARXML_EXPORT ArxmlHandle
+class AUTOSAR_ARXML_EXPORT AutosarArxmlHandle
 {
 public:
-    ArxmlHandle();
+    AutosarArxmlHandle();
     int parse(const std::string& path);
     std::unordered_map<std::string,AutosarEcuPtr>& getEcuCanMap();
     std::unordered_map<std::string,AutosarEcuPtr>& getEcuLinMap();
@@ -234,11 +234,11 @@ private:
     std::unordered_map<uint32_t,AutosarFramePtr> m_linFrameMap;
     std::unordered_map<std::string,AutosarFramePtr> m_flexraynameFrameMap;
     std::unordered_map<std::uint32_t,AutosarFramePtr> m_flexrayIdFrameMap;
-    PArxmlLib arxmlParser=nullptr;
+    PAutosarArxmlLib p_autosarArxmlParser=nullptr;
 
     void analysisCanModule();
     void analysisLinModule();
     void analysisFrModule();
 };
 
-#endif // ARXMLHANDLE_H
+#endif // AUTOSARARXMLHANDLE_H

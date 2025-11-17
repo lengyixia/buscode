@@ -1,19 +1,18 @@
-#include "arxmlserviceinfo.h"
+﻿#include "etharxmlserviceinfo.h"
 #include <QDir>
 #include <QFuture>
 #include <QFutureWatcher>
 #include <QtConcurrent>
 #include "appsingleton.h"
 #include "arxmlfiledialog.h"
-#include "dysomeip.h"
-#include "libarxml.h"
+#include "SDeviceSomeip.h"
+#include "etharxmlparser.h"
 #include "panelsiganaldisplaydialog.h"
 #include "databasepage.h"
 
 int arxmlFileInit(HANDLE* h, std::string name)
 {
     int ret =  creatArxmlParser(h, name.c_str());
-    ArxmlFile* arxml=(ArxmlFile*)*h;
     return ret;
 }
 
@@ -37,7 +36,7 @@ void ArxmlServiceInfo::loadArxmlFile(const QString &name, loadResultNotice notic
 
     if(isSync)
     {
-        ArxmlFile* arxml=nullptr;
+        EthArxmlFile* arxml=nullptr;
         if(!creatArxmlParser((void**)&arxml, name.toUtf8().data()))
         {
             noticeFunction(1);
@@ -65,9 +64,9 @@ void ArxmlServiceInfo::loadArxmlFile(const QString &name, loadResultNotice notic
             if(!result.result())
             {
                 noticeFunction(1);
-                m_FileLdSt[name] = qMakePair(Loaded, *(ArxmlFile**)h);
+                m_FileLdSt[name] = qMakePair(Loaded, *(EthArxmlFile**)h);
                 m_FileList.append(name);
-                m_ArxmlMp.insert(name, *(ArxmlFile**)h);
+                m_ArxmlMp.insert(name, *(EthArxmlFile**)h);
                 QStringList xmlFileList=m_FileList;
                 DatabasePage::setArxmlFileList(xmlFileList);
                 emit arxmlFileUpdate();
@@ -446,7 +445,7 @@ std::shared_ptr<ProvidedServiceInstaceInfo> ArxmlServiceInfo::getProvidedInstanc
     return std::shared_ptr<ProvidedServiceInstaceInfo>(nullptr);
 }
 
-ArxmlFile *ArxmlServiceInfo::getArxmlFileByFName(const QString &fileNm)
+EthArxmlFile *ArxmlServiceInfo::getArxmlFileByFName(const QString &fileNm)
 {
     if(!m_ArxmlMp.contains(fileNm)) return nullptr;
     return m_ArxmlMp[fileNm];

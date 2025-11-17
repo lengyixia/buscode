@@ -1,4 +1,4 @@
-#include "linstatisticswidget.h"
+﻿#include "linstatisticswidget.h"
 #include "ui_linstatisticswidget.h"
 #include "projectobject.h"
 #include "devicelinkmanager.h"
@@ -11,9 +11,8 @@
 #include <QCheckBox>
 #include <QPushButton>
 
-#include "wizbus_error.h"
-#include "wizbus_lin.h"
-#include "wizbus_basic_c++.h"
+#include "SDev_LIN.h"
+#include "SDev_Common_c++.h"
 
 LinStatisticsWidget::LinStatisticsWidget(QWidget *parent) :
     QWidget(parent),
@@ -154,7 +153,7 @@ void LinStatisticsWidget::updateRowData(int row)
 bool LinStatisticsWidget::setDiscardFrameCallback(const QString &rname)
 {
 //    QByteArray tmp = rname.toLatin1();
-//    const wb_int8_t *chnName = tmp.data();
+//    const c_int8_t *chnName = tmp.data();
 //    int ret = 0;
 //    ret = wbSetCanErrorCallBackObj(chnName,std::bind(&LinStatisticsWidget::discardFrameCbHelp,this,std::placeholders::_1,
 //                                                                                                   std::placeholders::_2,
@@ -173,7 +172,7 @@ bool LinStatisticsWidget::setDiscardFrameCallback(const QString &rname)
 void LinStatisticsWidget::unsetDiscardFrameCallback(const QString &rname)
 {
 //    QByteArray tmp = rname.toLatin1();
-//    const wb_int8_t *chnName = tmp.data();
+//    const c_int8_t *chnName = tmp.data();
 //    int ret = 0;
 //    ret = wbClearCanErrorCallback(chnName);
 //    qDebug() << __LINE__ << QString("wbClearCanErrorCallback(%1) = %2").arg(chnName).arg(ret);
@@ -237,7 +236,7 @@ void LinStatisticsWidget::onDataFrameReadyRead(const PDataFrames &dataframes)
         {
             LinStatisticsData &d = m_linDataVec[pair.second];
             frame->rxMsg->isTx ? ++d.allSendCount : ++d.allRecvCount;
-            if(frame->rxMsg->m_errCode.errCode.codeNumber != WB_SUCCESS) ++d.errorFrameCount;
+            if(frame->rxMsg->m_errCode.errCode.codeNumber != SUCCESS) ++d.errorFrameCount;
         }
     }
 }

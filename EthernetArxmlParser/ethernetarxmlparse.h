@@ -1,5 +1,5 @@
-#ifndef ARXMLPARSE_H
-#define ARXMLPARSE_H
+#ifndef ETHERNETARXMLPARSE_H
+#define ETHERNETARXMLPARSE_H
 
 //#include "arxmlfile.h"
 
@@ -16,8 +16,8 @@
 #include <libxml/tree.h>
 #include <libxml/xpath.h>
 
-#include "arxmldefine.h"
-#include "ArxmlGlobalDefine.h"
+#include "etharxmldefine.h"
+#include "EthArxmlGlobalDefine.h"
  class  ArxmlParse
 {
 private:
@@ -151,4 +151,4 @@ public:
     std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ServiceInterfaceDeployment>>> m_interfaceMptoDeployment;
 };
 
-#endif // ARXMLPARSE_H
+#endif // ETHERNETARXMLPARSE_H

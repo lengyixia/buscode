@@ -1,4 +1,4 @@
-#include "someipmanager.h"
+﻿#include "someipmanager.h"
 #include <string>
 #include <sstream>
 #include <ws2tcpip.h>
@@ -229,7 +229,7 @@ int SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo,const cha
 
     unique_lock<shared_mutex> lock(sdMutex);
     someIpSd.entryes.offerService[serviceInfo.serviceId]=ProviceServiceEntry(newEntry);
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 void SomeIpManager::removeOfferService(const ServiceId &serviceId)
@@ -287,7 +287,7 @@ int SomeIpManager::addRequestServiceInfo(const RequiredServiceInfo &required, co
 
     unique_lock<shared_mutex> lock(sdMutex);
     someIpSd.entryes.findService[required.serviceId]=RequiredServiceEntry(info);
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 
 }
 
@@ -302,7 +302,7 @@ int SomeIpManager::getEventGroupsHasBeenSubscripted(const ServiceId &e, vector<E
     try{
         auto service=someIpSd.entryes.findService.at(e);
         ids=service->eventGroupIdsToSubscript;
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
     }
     catch(std::out_of_range){
         return SERVICE_NOT_FOUND;
@@ -356,7 +356,7 @@ int SomeIpManager::setServiceMethodCallRunObj(ServiceId serviceId, MethodId meth
     try{
         auto service= someIpSd.entryes.offerService.at(serviceId);
         service->setServiceMethodCallRunObj(methodId,obj);
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
     }
     catch(std::out_of_range)
     {
@@ -369,12 +369,12 @@ int SomeIpManager::getServiceRole(ServiceId serviceId, ServiceRole *role)
     if(someIpSd.entryes.offerService.find(serviceId)!=someIpSd.entryes.offerService.end())
     {
         *role=OFFER;
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
     }
     if(someIpSd.entryes.findService.find(serviceId)!=someIpSd.entryes.findService.end())
     {
         *role=CUSTOMER;
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
     }
 
     return SERVICE_NOT_FOUND;
@@ -881,7 +881,7 @@ int SomeIpManager::sendSomeIpDataToIengine(const EthRawData *data)
     raw.clear();
     IengineCommProtocol::packDataToEngine(dataToTx,raw);
     m_EngConnect->writeData(raw);
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 void SomeIpManager::setSubscriptCb(SubscripteStateCallbackObj cb)
@@ -898,9 +898,9 @@ int SomeIpManager::getSubcriptState(SubscriptState *OffersState, int* OffersStat
         flushSubscriptState(offers,reqs);
         *OffersStateNumber=offers.size();
         *requiresNumber=reqs.size();
-        memcpy(OffersState,offers.data(),sizeof(SubscriptState)*offers.size());
-        memcpy(requiresState,reqs.data(),sizeof(SubscriptState)*reqs.size());
-        return SUCCESS;
+        memcpy((void*)OffersState,offers.data(),sizeof(SubscriptState)*offers.size());
+        memcpy((void*)requiresState,reqs.data(),sizeof(SubscriptState)*reqs.size());
+        return SOMEIP_SUCCESS;
     }
     return NEED_MORE_SPACE;
 }
@@ -946,7 +946,7 @@ int SomeIpManager::getNotifyService(ServiceNotify *offerServices, uint32_t *offe
     }
     *offerNumber=OfferServiceNotify.size();
     *findNumber=requiredServiceNotify.size();
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 vector<POption> SomeIpManager::getOptionForSd(DataTransmitProtocol type, const PUsedOptionIp &userIp)

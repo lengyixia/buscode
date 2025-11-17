@@ -1,6 +1,6 @@
 QT       += core gui
 TEMPLATE = lib
-DEFINES += LIBARXML_LIBRARY
+DEFINES += AUTOSAR_ARXML_LIBRARY
 
 CONFIG += c++17
 
@@ -17,15 +17,15 @@ DEFINES += QT_DEPRECATED_WARNINGS
 
 SOURCES += \
     Utility.cpp \
-    arxmlhandle.cpp \
-    arxmllib.cpp \
+    autosararxmlhandle.cpp \
+    autosararxmllib.cpp \
     public_functions.cpp
 
 HEADERS += \
     Utility.h \
-    arxmlLib_global.h \
-    arxmlhandle.h \
-    arxmllib.h \
+    autosararxmlLib_global.h \
+    autosararxmlhandle.h \
+    autosararxmllib.h \
     data_enums.h \
     data_structures.h \
     public_functions.h \
@@ -40,7 +40,7 @@ include(../common.pri)
 
 INCLUDEPATH += $$(XML2_INCLUDE)
 INCLUDEPATH += $$(TMP_INCLUDE)
-INCLUDEPATH += $$PWD/../wizbuslib/publicheader
+INCLUDEPATH += $$PWD/../SDeviceLib/publicheader
 
 INCLUDEPATH += $$PWD/../DySomeIp/public
 

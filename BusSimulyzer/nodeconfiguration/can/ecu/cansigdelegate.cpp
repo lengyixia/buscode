@@ -1,4 +1,4 @@
-#include "cansigdelegate.h"
+﻿#include "cansigdelegate.h"
 #include "canperiodicmessage.h"
 #include "cansigmodel.h"
 #include <QDebug>
@@ -7,8 +7,8 @@
 #include "DBCHelper.h"
 #include "databasemanager.h"
 #include "lasaLog.h"
-#include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "autosararxmllib.h"
+#include "AutosarArxmlHandle.h"
 
 CanSigDelegate::CanSigDelegate(QList<CanPeriodicMessage*> &periodicMessages, QObject *parent)
     : QStyledItemDelegate(parent)
@@ -28,10 +28,10 @@ QWidget *CanSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,msgdata->getChnName()));
     if(isArxml)
     {
-        auto arxmlHandle=dbObj.getCanArxmlHandle(msgdata->getChnName());
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=dbObj.getCanAutosarArxmlHandle(msgdata->getChnName());
+        if(!AutosarArxmlHandle)
             return nullptr;
-        auto frame=arxmlHandle->getCanFrameById(msgdata->getId());
+        auto frame=AutosarArxmlHandle->getCanFrameById(msgdata->getId());
         AutosarSignalPtr signalPtr=nullptr;
         int count=0;
         for(const auto &pdu:frame->containPdus)

@@ -1,11 +1,11 @@
-#include "canmsgmodel.h"
+﻿#include "canmsgmodel.h"
 #include "canperiodicmessage.h"
 #include "utils.h"
 #include "databasemanager.h"
 #include "appmessagebox.h"
 #include "projectobject.h"
-#include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "autosararxmllib.h"
+#include "AutosarArxmlHandle.h"
 
 CanMsgModel::CanMsgModel(const QString &chnName, QList<CanPeriodicMessage*> &periodicMessages, QObject *parent)
     : QAbstractTableModel(parent)
@@ -61,10 +61,10 @@ QVariant CanMsgModel::data(const QModelIndex &index, int role) const
                     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,msgdata->getChnName()));
                     if(isArxml)
                     {
-                        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(msgdata->getChnName());
-                        if(arxmlHandle)
+                        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(msgdata->getChnName());
+                        if(AutosarArxmlHandle)
                         {
-                            auto frame=arxmlHandle->getCanFrameById(id);
+                            auto frame=AutosarArxmlHandle->getCanFrameById(id);
                             if(frame)
                                 return frame->name.data();
                         }

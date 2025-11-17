@@ -1,12 +1,12 @@
 #include "canperiodicmessage.h"
-#include "wizbus_basic.h"
+#include "SDev_Common.h"
 #include "devicelinkmanager.h"
 #include "databasemanager.h"
 #include "projectobject.h"
 #include "DBCHelper.h"
 #include "canstatisticswidget.h"
 #include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "AutosarArxmlHandle.h"
 
 #include <DBCHelper.h>
 
@@ -153,7 +153,7 @@ void CanPeriodicMessage::sendMessage()
 
     }
 
-    message.data = (wb_uint8_t*)m_message.data();
+    message.data = (c_uint8_t*)m_message.data();
     message.dataLen = m_message.count();
     wbSendMsg(realChannel.toLatin1().data(),&message);
 
@@ -194,10 +194,10 @@ void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
     }
     else
     {
-        ArxmlHandle *arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnName);
-        if(arxmlHandle)
+        AutosarArxmlHandle *AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnName);
+        if(AutosarArxmlHandle)
         {
-            auto frame=arxmlHandle->getCanFrameById(id);
+            auto frame=AutosarArxmlHandle->getCanFrameById(id);
             if(!frame)
                 return;
             this->m_id=frame->identifier;

@@ -1,4 +1,4 @@
-#ifndef FIELDITEM_H
+﻿#ifndef FIELDITEM_H
 #define FIELDITEM_H
 #include <QObject>
 #include <QString>
@@ -6,7 +6,7 @@
 #include <QList>
 #include <memory>
 #include <QVariant>
-#include "arxmlfile.h"
+#include "ethernetarxmlfile.h"
 #include "SomeipItemType.h"
 
 

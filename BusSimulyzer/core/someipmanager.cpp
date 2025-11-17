@@ -1,10 +1,10 @@
-#include "someipmanager.h"
+﻿#include "someipmanager.h"
 #include "SettingsManager.h"
-#include "dysomeip.h"
+#include "SDeviceSomeip.h"
 #include "appsingleton.h"
-#include "arxmlserviceinfo.h"
+#include "etharxmlserviceinfo.h"
 #include "pythonhandlercontrol.h"
-#include "wizbus_basic_c++.h"
+#include "SDev_Common_C++.h"
 #include "projectobject.h"
 #include "someiphelp.h"
 #include "someipinterfacesettingdialog.h"
@@ -731,7 +731,7 @@ bool SomeIpManager::WillStartSomeIP()
         // 注册Trace窗口使用到的回调函数
         auto func2=std::bind(&SomeIpManager::ethernetRawDataCallBack,this,std::placeholders::_1);
         setSomeIpRawDataCallbackObj(EthRawDataCallbackObj(func2));
-        wbSetEthRawDataCallBackObj(EthRawDataCallbackObj(func2));
+        SDev_SetEthRawDataCallBackObj(EthRawDataCallbackObj(func2));
         // 设置服务订阅状态发生改变时用于通知的回调函数
         auto stateChangeFunc=std::bind(&SomeIpManager::SubscripteStateCallback,this,std::placeholders::_1
                                        ,std::placeholders::_2,std::placeholders::_3,std::placeholders::_4);

@@ -1,5 +1,4 @@
-#include "dbcframes.h"
-#include "wizbus_error.h"
+﻿#include "dbcframes.h"
 #include "SignalDbc.h"
 #include "CalcChecksum.h"
 #include "utils.h"
@@ -29,7 +28,7 @@ bool DbcFrames::loadDbc(const char *dbcPath)
     return true;
 }
 
-std::function<void (int,wizbus::MessageID &, std::string &)> DbcFrames::getCalcIdFunc()
+std::function<void (int,MessageID &, std::string &)> DbcFrames::getCalcIdFunc()
 {
     return std::bind(&DbcFrames::CalcCanMsgById,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3);
 }
@@ -47,7 +46,7 @@ void DbcFrames::setDbc(Vector::DBC::DbcFile *file)
     isUserDbc=true;
 }
 
-int DbcFrames::calSignalRawValue(const QString &frameName, const QString& sigName, const uint8_t *data, const uint16_t len, wb_uint64_t &ret)
+int DbcFrames::calSignalRawValue(const QString &frameName, const QString& sigName, const uint8_t *data, const uint16_t len, c_uint64_t &ret)
 {
     if(!pDbcFile)
         return DATABASE_NOT_LOADED;
@@ -79,7 +78,7 @@ int DbcFrames::calSignalPhyValue(const QString &frameName, const QString& sigNam
     return SUCCESS;
 }
 
-int DbcFrames::getSignalRawValue(const QString& frameName, const QString& sigName, wb_uint64_t &ret)
+int DbcFrames::getSignalRawValue(const QString& frameName, const QString& sigName, c_uint64_t &ret)
 {
     if(!pDbcFile)
         return DATABASE_NOT_LOADED;
@@ -125,7 +124,7 @@ int DbcFrames::generateData(const QString &frameName, uint32_t &id, std::vector<
 
 }
 
-int DbcFrames::setSigRawValue(const QString &frameName, const QString &sigName, wb_uint64_t value)
+int DbcFrames::setSigRawValue(const QString &frameName, const QString &sigName, c_uint64_t value)
 {
     if(!pDbcFile)
         return DATABASE_NOT_LOADED;
@@ -169,7 +168,7 @@ int DbcFrames::setSigPhyValueToFrameRaw(const QString &frameName, const QString 
     return SUCCESS;
 }
 
-int DbcFrames::setSigRawValueToFrameRaw(const QString &frameName, const QString &sigName, wb_uint64_t value, uint8_t *data, const uint16_t len)
+int DbcFrames::setSigRawValueToFrameRaw(const QString &frameName, const QString &sigName, c_uint64_t value, uint8_t *data, const uint16_t len)
 {
     if(!pDbcFile)
         return DATABASE_NOT_LOADED;
@@ -406,7 +405,7 @@ int DbcFrames::calcFrameE2eData(const QString & fname, int rollCount, uint8_t *d
     return SUCCESS;
 }
 
-void DbcFrames::CalcCanMsgById(int,const wizbus::MessageID & id, std::string &msgName)
+void DbcFrames::CalcCanMsgById(int,const MessageID & id, std::string &msgName)
 {
     if(!pDbcFile)
         return;

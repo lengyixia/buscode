@@ -4,12 +4,12 @@
 #include "projectobject.h"
 #include "databasemanager.h"
 
-#include "wizbus_basic.h"
-#include "wizbus_lin.h"
-#include "wizbus_flexray.h"
+#include "SDev_Common.h"
+#include "SDev_LIN.h"
+#include "SDev_FLEXRAY.h"
 #include "conversion.h"
-#include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "ethernetarxmlparse.h"
+#include "autosarArxmlHandle.h"
 
 static QMap<quint8,QString> errorMap {
     {0x00,"Success"},
@@ -157,7 +157,7 @@ bool BusDataFrame::isDiagnoseData()
     }
     else if(rxMsg->protocol==BusLIN)
     {
-        wb_uint32_t linId=rxMsg->m_Id.linId.linId;
+        c_uint32_t linId=rxMsg->m_Id.linId.linId;
         if(linId==0x3c||linId==0x3d)
         {
             return true;
@@ -248,10 +248,10 @@ void BusDataFrame::fillCanDbFrameNameInfo()
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,vChnName));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(vChnName);
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(vChnName);
+        if(!AutosarArxmlHandle)
             return;
-        auto frame=arxmlHandle->getCanFrameById(rxMsg->m_Id.canId);
+        auto frame=AutosarArxmlHandle->getCanFrameById(rxMsg->m_Id.canId);
         if(!frame)
             return;
         nodeName = frame->name.data();
@@ -269,10 +269,10 @@ void BusDataFrame::fillLinDbFrameNameInfo()
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,vChnName));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(vChnName);
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(vChnName);
+        if(!AutosarArxmlHandle)
             return;
-        auto frame=arxmlHandle->getLinFrameById(rxMsg->m_Id.linId.linId);
+        auto frame=AutosarArxmlHandle->getLinFrameById(rxMsg->m_Id.linId.linId);
         if(!frame)
             return;
         nodeName=frame->name.data();
@@ -290,10 +290,10 @@ void BusDataFrame::fillFxrDbFrameNameInfo()
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vChnName));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(vChnName);
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(vChnName);
+        if(!AutosarArxmlHandle)
             return;
-        auto fbFrame=arxmlHandle->getFbFrame(rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
+        auto fbFrame=AutosarArxmlHandle->getFbFrame(rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
         if(!fbFrame)
             return;
         nodeName = fbFrame->name.data();
@@ -316,10 +316,10 @@ void BusDataFrame::fillCanDbSigInfo()
     Channel chn(Channel::CanChannel,vChnName);
     if(AppSingleton<DataBaseManager>::instance().isLoadArxml(chn))
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(vChnName);
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(vChnName);
+        if(!AutosarArxmlHandle)
             return;
-        auto objFrame=arxmlHandle->getCanFrameById(rxMsg->m_Id.canId);
+        auto objFrame=AutosarArxmlHandle->getCanFrameById(rxMsg->m_Id.canId);
         if(!objFrame)
             return;
         for(const auto &pdu:objFrame->containPdus)
@@ -371,10 +371,10 @@ void BusDataFrame::fillLinDbSigInfo()
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,vChnName));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(vChnName);
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(vChnName);
+        if(!AutosarArxmlHandle)
             return;
-        auto linFrame=arxmlHandle->getLinFrameById(rxMsg->m_Id.linId.linId);
+        auto linFrame=AutosarArxmlHandle->getLinFrameById(rxMsg->m_Id.linId.linId);
         if(!linFrame)
             return;
         for(const auto &pdu:linFrame->containPdus)
@@ -421,10 +421,10 @@ void BusDataFrame::fillFxrDbSigInfo()
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vChnName));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(vChnName);
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(vChnName);
+        if(!AutosarArxmlHandle)
             return;
-        auto fbFrame=arxmlHandle->getFbFrame(rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
+        auto fbFrame=AutosarArxmlHandle->getFbFrame(rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
         if(!fbFrame)
             return;
         if(fbFrame->length<=rxMsg->dataLeng)
@@ -494,11 +494,11 @@ void BusDataFrame::sendCanMessage()
 //                                 AppSingleton<ProjectObject>::instance().e2ePram.xorout);
 
 //        message.dataLen = rawData.length();
-//        message.data = new wb_uint8_t[rawData.size()];
+//        message.data = new c_uint8_t[rawData.size()];
 //        memcpy(message.data, rawData.constData(), rawData.size());
 //    }
 
-    wbSendMsg(realChannel.toLatin1().data(),&message);
+    SDev_SendMsg(realChannel.toLatin1().data(),&message);
 
 //    if (network)
 //    {
@@ -510,7 +510,7 @@ void BusDataFrame::sendLinMessage()
 {
     QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(realChannel.isEmpty()) return;
-    wbLinMasterSendHeadWithData(realChannel.toLatin1().data(),
+    SDev_LinMasterSendHeadWithData(realChannel.toLatin1().data(),
                                 rxMsg->m_Id.linId.linId,
                                 rxMsg->data,
                                 rxMsg->dataLeng,
@@ -540,7 +540,7 @@ void BusDataFrame::sendFxrMessage()
     repetition = fxrFrame->m_cycleRepetition;
 
     int ret = 0;
-    ret = wbSendFrMsg(realChannel.toLatin1().data(),
+    ret = SDev_SendFrMsg(realChannel.toLatin1().data(),
                       option,
                       rxMsg->m_Id.flexrayId.slotId,
                       offset,

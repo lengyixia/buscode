@@ -85,5 +85,4 @@ INCLUDEPATH += $$PWD/private/PortToUserManager
 INCLUDEPATH += $$PWD/private/global
 INCLUDEPATH += $$PWD/third-party/include/binlog
 
-INCLUDEPATH += $$PWD/../wizbusFrFibex/publichead
 

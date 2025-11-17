@@ -1,8 +1,8 @@
-#include "nodedisplaydialog.h"
+﻿#include "nodedisplaydialog.h"
 #include "ui_dbdisplaydialog.h"
 #include "databasemanager.h"
-#include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "autosararxmllib.h"
+#include "autosarArxmlHandle.h"
 
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
@@ -55,12 +55,12 @@ void NodeDisplayDialog::createCanNodeItem(QStandardItem *chnNameItem)
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(channel);
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnNameItem->text());
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnNameItem->text());
+        if(!AutosarArxmlHandle)
             return;
         QStandardItem *nodesItem = new QStandardItem("Nodes");
         chnNameItem->appendRow(nodesItem);
-        for(const auto &node:arxmlHandle->getEcuCanMap())
+        for(const auto &node:AutosarArxmlHandle->getEcuCanMap())
         {
             QStandardItem *nodeItem = new QStandardItem(node.first.data());
             nodeItem->setData(node.first.data(),Qt::UserRole+1);
@@ -86,12 +86,12 @@ void NodeDisplayDialog::createLinNodeItem(QStandardItem *chnNameItem)
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(chnNameItem->text());
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(chnNameItem->text());
+        if(!AutosarArxmlHandle)
             return;
         QStandardItem *nodesItem = new QStandardItem("Nodes");
         chnNameItem->appendRow(nodesItem);
-        for(const auto &node:arxmlHandle->getEcuLinMap())
+        for(const auto &node:AutosarArxmlHandle->getEcuLinMap())
         {
             QStandardItem *nodeItem = new QStandardItem(node.first.data());
             nodeItem->setData(node.first.data(),Qt::UserRole+1);
@@ -117,10 +117,10 @@ void NodeDisplayDialog::createFxrNodeItem(QStandardItem *chnNameItem)
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(chnNameItem->text());
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnNameItem->text());
         QStandardItem *nodesItem = new QStandardItem("Nodes");
         chnNameItem->appendRow(nodesItem);
-        for(const auto &node:arxmlHandle->getEcuFlexrayMap())
+        for(const auto &node:AutosarArxmlHandle->getEcuFlexrayMap())
         {
             QStandardItem *nodeItem = new QStandardItem(node.first.data());
             nodeItem->setData(node.first.data(),Qt::UserRole+1);

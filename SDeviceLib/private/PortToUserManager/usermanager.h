@@ -76,8 +76,8 @@ public:
     bool portIsOpen(const std::string& port)const;
     WizbusProtocol_T getPortProtol(const std::string& port);
 
-    int addmessageFilter(const std::string& port, WizbusProtocol_T p, const wbMessageFilter *);
-    int getmessageFilter(const std::string& port, WizbusProtocol_T p, wbMessageFilter*filter);
+    int addmessageFilter(const std::string& port, WizbusProtocol_T p, const SDevMessageFilter *);
+    int getmessageFilter(const std::string& port, WizbusProtocol_T p, SDevMessageFilter*filter);
     int clearMessageFilter(const std::string&, WizbusProtocol_T p);
 
     int setRxMessageCallBack(const std::string&,WizbusProtocol_T,RECV_FUNCITON_OBJECT);
@@ -99,8 +99,8 @@ public:
     void clearRecvHandle();
     int addListenPort(C_HANDLE,const std::string& portname);
     int removeListenPort(C_HANDLE,const std::string& portname);
-    int setHandleMessageFilter(C_HANDLE, WizbusProtocol p,const wbMessageFilter *filter);
-    int getHandleMessageFilter(C_HANDLE, WizbusProtocol p,wbMessageFilter*filter);
+    int setHandleMessageFilter(C_HANDLE, WizbusProtocol p,const SDevMessageFilter *filter);
+    int getHandleMessageFilter(C_HANDLE, WizbusProtocol p,SDevMessageFilter*filter);
     int clearHandleMessageFilter(C_HANDLE);
     int clearHandleRxBuffer(C_HANDLE);
     int setHandleRxCallBack(C_HANDLE,RECV_FUNCITON_OBJECT);
@@ -197,9 +197,9 @@ private:
     LDERRCODE gdl_GetLastError();
 
 #ifdef _WIN32  // Windows平台
-    std::wstring wizbusLibDllPath; //运行时dll所在的路径
+    std::wstring thisDllRunPath; //运行时dll所在的路径
 #elif __linux__
-    std::string wizbusLibDllPath; //运行时dll所在的路径
+    std::string thisDllRunPath; //运行时dll所在的路径
 #endif
 
     //处理下位机主动上传的数据，如DI端口采集的数据

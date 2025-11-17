@@ -1,4 +1,4 @@
-#include "dydoip.h"
+#include "SDeviceDoip.h"
 #include "doip/prot_iso13400.h"
 #define SPDLOG_WCHAR_FILENAMES
 #include "log.h"

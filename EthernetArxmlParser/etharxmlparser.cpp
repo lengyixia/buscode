@@ -1,8 +1,8 @@
-﻿#include "libarxml.h"
-#include "arxmlfile.h"
+﻿#include "etharxmlparser.h"
+#include "ethernetarxmlfile.h"
 
 using namespace std;
-int LibArxml::parse()
+int EthArxmlParser::parse()
 {
     parseFile();
     this->makeInterfaceInformation(this->interfaceInformationMap);
@@ -11,7 +11,7 @@ int LibArxml::parse()
 
 }
 
-LibArxml:: ~LibArxml()
+EthArxmlParser:: ~EthArxmlParser()
 {
 //    for(auto it=this->interfaceDelpoymentToRequiredServiceInstanceMap->begin();it!=this->interfaceDelpoymentToRequiredServiceInstanceMap->end();++it)
 //    {
@@ -33,7 +33,7 @@ LibArxml:: ~LibArxml()
 
 }
 
-LibArxml:: LibArxml(const char* filePath ):ArxmlParse(filePath)
+EthArxmlParser:: EthArxmlParser(const char* filePath ):ArxmlParse(filePath)
 {
     this->interfaceInformationMap=std::make_shared<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>>();
     this->providedServiceInstaceInfoMap=std::make_shared<std::unordered_map<std::string,std::shared_ptr<ProvidedServiceInstaceInfo>>>();
@@ -53,7 +53,7 @@ LibArxml:: LibArxml(const char* filePath ):ArxmlParse(filePath)
 
 }
 
-int LibArxml::findRequiredServiceInstaceNames(std::shared_ptr<std::vector<std::string>>requiredServiceInstaceNames)
+int EthArxmlParser::findRequiredServiceInstaceNames(std::shared_ptr<std::vector<std::string>>requiredServiceInstaceNames)
 {
     std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<RequiredServiceInstace >>> requiredServiceInstaceMap=this->getRequiredServiceInstaceMap();
     for(auto it=requiredServiceInstaceMap->begin();it!=requiredServiceInstaceMap->end();it++)
@@ -63,7 +63,7 @@ int LibArxml::findRequiredServiceInstaceNames(std::shared_ptr<std::vector<std::s
     return 0;
 }
 
-int LibArxml::findProvidedServiceInstaceNames(std::shared_ptr<std::vector<std::string >>providedServiceInstaceNames)
+int EthArxmlParser::findProvidedServiceInstaceNames(std::shared_ptr<std::vector<std::string >>providedServiceInstaceNames)
 {
     std::shared_ptr<std::unordered_map <std::string,std::shared_ptr< ProvidedServiceInstace >>> providedServiceInstaceMap=this->getProvidedServiceInstaceMap();
     for(auto it=providedServiceInstaceMap->begin();it!=providedServiceInstaceMap->end();it++)
@@ -73,7 +73,7 @@ int LibArxml::findProvidedServiceInstaceNames(std::shared_ptr<std::vector<std::s
     return 0;
 }
 
-std::shared_ptr<ServiceInterface> LibArxml::interfaceDeploymentToserviceInterface(std::string shortName)
+std::shared_ptr<ServiceInterface> EthArxmlParser::interfaceDeploymentToserviceInterface(std::string shortName)
 {
      std::shared_ptr<ServiceInterface> serviceInterface=nullptr;
      std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInterfaceDeployment>>> serviceInterfaceDeploymentMap=this->getServiceInterfaceDeploymentMap();
@@ -85,14 +85,14 @@ std::shared_ptr<ServiceInterface> LibArxml::interfaceDeploymentToserviceInterfac
      return serviceInterface;
 }
 
-std::shared_ptr<ServiceInterfaceDeployment> LibArxml::serviceInterfaceToInterfaceDeployment(std::string shortName)
+std::shared_ptr<ServiceInterfaceDeployment> EthArxmlParser::serviceInterfaceToInterfaceDeployment(std::string shortName)
 {
      if(m_interfaceMptoDeployment->find(shortName)!=m_interfaceMptoDeployment->end())
          return m_interfaceMptoDeployment->at(shortName);
      return nullptr;
 }
 
-int LibArxml::makeInterfaceInformation(std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> interfaceInformationMap)
+int EthArxmlParser::makeInterfaceInformation(std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> interfaceInformationMap)
 {
     std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ServiceInterface>>> serviceInterface= this->getServiceInterfaceMap();
     for(auto it=serviceInterface->begin();it!=serviceInterface->end();it++)
@@ -275,7 +275,7 @@ int LibArxml::makeInterfaceInformation(std::shared_ptr<std::unordered_map<std::s
      return 0;
 }
 
-std::shared_ptr<Endpoint> LibArxml::serviceInstanceNameToEndpint(std::string serviceInstanceName)
+std::shared_ptr<Endpoint> EthArxmlParser::serviceInstanceNameToEndpint(std::string serviceInstanceName)
 {
     std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ServiceInstanceToMachineMappings>>> mapping =this->getmapping();
     int n=0;
@@ -306,7 +306,7 @@ std::shared_ptr<Endpoint> LibArxml::serviceInstanceNameToEndpint(std::string ser
     return endpoint;
 }
 
-std::shared_ptr<ServiceDiscocery> LibArxml::serviceInstanceNameToSd(std::string serviceInstanceName)
+std::shared_ptr<ServiceDiscocery> EthArxmlParser::serviceInstanceNameToSd(std::string serviceInstanceName)
  {
 
      std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ServiceInstanceToMachineMappings>>> mapping =this->getmapping();
@@ -331,22 +331,22 @@ std::shared_ptr<ServiceDiscocery> LibArxml::serviceInstanceNameToSd(std::string 
      return sd;
  }
 
-std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> LibArxml:: getInterfaceInformation()
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> EthArxmlParser:: getInterfaceInformation()
 {
     return this->interfaceInformationMap;
 }
 
-std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ProvidedServiceInstaceInfo>>> LibArxml::getProvidedServiceInstaceInfoMap()
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ProvidedServiceInstaceInfo>>> EthArxmlParser::getProvidedServiceInstaceInfoMap()
 {
     return this->providedServiceInstaceInfoMap;
 }
 
-std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<RequiredServiceInstaceInfo>>> LibArxml::getRequiredServiceInstaceInfoMap()
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<RequiredServiceInstaceInfo>>> EthArxmlParser::getRequiredServiceInstaceInfoMap()
 {
     return this->requiredServiceInstaceInfoMap;
 }
 
-int LibArxml::getAllServiceInterfaceNames(std::shared_ptr<std::vector<std::string>> allServiceInterfaceNames)
+int EthArxmlParser::getAllServiceInterfaceNames(std::shared_ptr<std::vector<std::string>> allServiceInterfaceNames)
 {
     std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ServiceInterface>>> ser=this->getServiceInterfaceMap();
     for(auto it =ser->begin();it!=ser->end();it++)
@@ -356,7 +356,7 @@ int LibArxml::getAllServiceInterfaceNames(std::shared_ptr<std::vector<std::strin
     return 0;
 }
 
-std::shared_ptr<InterfaceInformation> LibArxml::getInterfaceInformationByName(std::string name)
+std::shared_ptr<InterfaceInformation> EthArxmlParser::getInterfaceInformationByName(std::string name)
 {
     std::shared_ptr<InterfaceInformation> info=nullptr;
     auto it = this->interfaceInformationMap->find(name);
@@ -367,7 +367,7 @@ std::shared_ptr<InterfaceInformation> LibArxml::getInterfaceInformationByName(st
     return info;
 }
 
-int LibArxml::makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppImplementationDataType> cppImplementationDataType )
+int EthArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppImplementationDataType> cppImplementationDataType )
 {
 
     cpp->arraySize=cppImplementationDataType->arraySize;
@@ -495,7 +495,7 @@ int LibArxml::makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppImplemen
     return 0;
 }
 
-int LibArxml::getCppStruct(const wb_int8_t * fieldName,std::shared_ptr<Cpp> cpp)
+int EthArxmlParser::getCppStruct(const wb_int8_t * fieldName,std::shared_ptr<Cpp> cpp)
 {
     //std::shared_ptr<FieldSturct> field = std::make_shared<FieldSturct>();
     //从map中找到interfaceField
@@ -520,7 +520,7 @@ int LibArxml::getCppStruct(const wb_int8_t * fieldName,std::shared_ptr<Cpp> cpp)
 
 }
 
-int LibArxml::makefieldMap()
+int EthArxmlParser::makefieldMap()
 {
     for (auto it = this->interfaceInformationMap->begin(); it != this->interfaceInformationMap->end(); ++it) {
             std::shared_ptr<std::vector<std::shared_ptr<FieldInfo>>> fieldInfo=it->second->field;
@@ -556,47 +556,47 @@ int LibArxml::makefieldMap()
 }
 
 
-std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<Field []>>> LibArxml::GetFieldMap()
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<Field []>>> EthArxmlParser::GetFieldMap()
 {
     return  this->fieldMap;
 }
-std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<Get>>> LibArxml::getGetMap()
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<Get>>> EthArxmlParser::getGetMap()
 {
     return this->getMap;
 }
-std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<Set>>> LibArxml::getSetMap()
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<Set>>> EthArxmlParser::getSetMap()
 {
     return this->setMap;
 }
-std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<Notified>>> LibArxml::getNotifiedMap()
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<Notified>>> EthArxmlParser::getNotifiedMap()
 {
     return this->notifiedMap;
 }
-std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<Method []>>> LibArxml::getMethodMap()
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<Method []>>> EthArxmlParser::getMethodMap()
 {
     return  this->methodMap;
 }
-std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<EventGroupInfomation []>>> LibArxml::getEventGroupMap()
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<EventGroupInfomation []>>> EthArxmlParser::getEventGroupMap()
 {
     return  this->eventGroupMap;
 }
-std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<CppTag>>>LibArxml:: getCppTagMap()
+std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<CppTag>>>EthArxmlParser:: getCppTagMap()
 {
     return  this->cppTagMap;
 }
-std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<Argument[]>>>LibArxml:: getArgumentMap()
+std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<Argument[]>>>EthArxmlParser:: getArgumentMap()
 {
     return this->argumentMap;
 }
- std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<Notified[]>>>LibArxml:: getNotifiedListMap()
+ std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<Notified[]>>>EthArxmlParser:: getNotifiedListMap()
  {
      return this->notifiedListMap;
  }
- std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ProvidedServiceInstaceInformation []>>> LibArxml::GetProvidedServiceInstaceInformation()
+ std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<ProvidedServiceInstaceInformation []>>> EthArxmlParser::GetProvidedServiceInstaceInformation()
  {
      return  this->providedServiceInstaceInformationMap;
  }
- std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<RequiredServiceInstaceInformation []>>> LibArxml::GetRuiredServiceInstaceInformationMap()
+ std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<RequiredServiceInstaceInformation []>>> EthArxmlParser::GetRuiredServiceInstaceInformationMap()
  {
      return this->requiredServiceInstaceInformationMap;
  }

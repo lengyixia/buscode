@@ -1,9 +1,9 @@
-#include "fxrmsgdisplaydialog.h"
+﻿#include "fxrmsgdisplaydialog.h"
 #include "ui_dbdisplaydialog.h"
 #include "databasemanager.h"
 #include "utils.h"
-#include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "autosararxmllib.h"
+#include "autosarArxmlHandle.h"
 
 #include <QVariant>
 #include <QStandardItemModel>
@@ -56,11 +56,11 @@ void FxrMsgDisplayDialog::createFxrMessagesItem(QStandardItem *chnNameItem)
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(chnNameItem->text());
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnNameItem->text());
+        if(!AutosarArxmlHandle)
             return;
         QStandardItem *messagesItem = new QStandardItem("Messages");
-        auto frames=arxmlHandle->getAllFlexrayFrames();
+        auto frames=AutosarArxmlHandle->getAllFlexrayFrames();
         if(frames.size()!=0)
         {
             chnNameItem->appendRow(messagesItem);
@@ -101,12 +101,12 @@ void FxrMsgDisplayDialog::createFxrNodesItem(QStandardItem *chnNameItem)
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(chnNameItem->text());
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnNameItem->text());
+        if(!AutosarArxmlHandle)
             return;
         QStandardItem *nodesItem = new QStandardItem("Nodes");
         chnNameItem->appendRow(nodesItem);
-        auto ecus=arxmlHandle->getEcuFlexrayMap();
+        auto ecus=AutosarArxmlHandle->getEcuFlexrayMap();
         for(auto ecu:ecus)
         {
             auto ecuName=ecu.first;

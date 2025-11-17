@@ -1,13 +1,13 @@
-#include "canmsgdisplaydialog.h"
+﻿#include "canmsgdisplaydialog.h"
 #include "ui_dbdisplaydialog.h"
 #include "utils.h"
 #include "DBCHelper.h"
 #include "bscore.h"
 #include "lasaLog.h"
-#include "arxmllib.h"
+#include "autosararxmllib.h"
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
-#include "arxmlhandle.h"
+#include "autosarArxmlHandle.h"
 
 CanMsgDisplayDialog::CanMsgDisplayDialog(QWidget *parent)
     : DbDisplayDialog(parent)
@@ -67,10 +67,10 @@ void CanMsgDisplayDialog::createCanMessagesItem(QStandardItem *chnNameItem)
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(msg->id)));
         }
     }
-    auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnNameItem->text());
-    if(!arxmlHandle)
+    auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnNameItem->text());
+    if(!AutosarArxmlHandle)
         return;
-    auto frames=arxmlHandle->getAllCanFrames();
+    auto frames=AutosarArxmlHandle->getAllCanFrames();
     if(frames.size()!=0)
     {
         chnNameItem->appendRow(messagesItem);
@@ -119,10 +119,10 @@ void CanMsgDisplayDialog::createCanNodesItem(QStandardItem *chnNameItem)
             }
         }
     }
-    auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnNameItem->text());
-    if(!arxmlHandle)
+    auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnNameItem->text());
+    if(!AutosarArxmlHandle)
         return;
-    auto ecus=arxmlHandle->getEcuCanMap();
+    auto ecus=AutosarArxmlHandle->getEcuCanMap();
     for(auto ecu:ecus)
     {
         auto ecuName=ecu.first;

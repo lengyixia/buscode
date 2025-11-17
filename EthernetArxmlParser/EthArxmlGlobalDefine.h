@@ -1,7 +1,7 @@
-﻿#ifndef ARXMLGLOBALDEFINE_H
-#define ARXMLGLOBALDEFINE_H
+#ifndef ETHARXMLGLOBALDEFINE_H
+#define ETHARXMLGLOBALDEFINE_H
 
-#include "arxmldefine.h"
+#include "etharxmldefine.h"
 #include <variant>
 
 using ValueVariant = std::variant<bool,uint8_t,int8_t,uint16_t,int16_t,uint32_t,int32_t,uint64_t,int64_t,float,double,std::string>;
@@ -739,4 +739,4 @@ struct InterfaceInformation
     std::uint32_t interfaceMinorVersion;
 };
 
-#endif // ARXMLGLOBALDEFINE_H
+#endif // ETHARXMLGLOBALDEFINE_H

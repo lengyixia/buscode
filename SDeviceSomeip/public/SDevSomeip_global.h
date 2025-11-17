@@ -1,5 +1,5 @@
-#ifndef SOMEIPFORDY_GLOBAL_H
-#define SOMEIPFORDY_GLOBAL_H
+#ifndef SDEVSOMEIP_GLOBAL_H
+#define SDEVSOMEIP_GLOBAL_H
 
 #  ifdef _WIN32
 #    define Q_DECL_EXPORT     __declspec(dllexport)
@@ -16,4 +16,4 @@
 #define SOMEIPFORDY_EXPORT Q_DECL_IMPORT
 #endif
 
-#endif // SOMEIPFORDY_GLOBAL_H
+#endif // SDEVSOMEIP_GLOBAL_H

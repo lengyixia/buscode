@@ -3,7 +3,7 @@
 #include "linsigmodel.h"
 #include "databasemanager.h"
 #include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "AutosarArxmlHandle.h"
 
 #include <QLineEdit>
 #include <QComboBox>
@@ -26,10 +26,10 @@ QWidget *LinSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,linMsg->getChnName()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(linMsg->getChnName());
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(linMsg->getChnName());
+        if(!AutosarArxmlHandle)
             return editor;
-        auto frame=arxmlHandle->getLinFrameById(linMsg->getId());
+        auto frame=AutosarArxmlHandle->getLinFrameById(linMsg->getId());
         if(!frame)
             return editor;
         int count=0;

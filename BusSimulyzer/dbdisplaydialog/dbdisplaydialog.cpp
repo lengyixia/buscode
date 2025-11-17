@@ -1,4 +1,4 @@
-#include "dbdisplaydialog.h"
+﻿#include "dbdisplaydialog.h"
 #include "ui_dbdisplaydialog.h"
 #include "appmessagebox.h"
 #include "projectsavehelper.h"
@@ -6,10 +6,10 @@
 #include "databasemanager.h"
 #include "projectobject.h"
 #include "configvectorsizedialog.h"
-#include "arxmlserviceinfo.h"
+#include "etharxmlserviceinfo.h"
 #include "utils.h"
 #include"bscore.h"
-#include "dysomeip.h"
+#include "SDeviceSomeip.h"
 #include "someiphelp.h"
 #include <QStandardItemModel>
 #include "projectsavehelper.h"

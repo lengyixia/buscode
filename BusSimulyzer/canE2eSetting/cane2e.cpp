@@ -1,9 +1,9 @@
-#include "cane2e.h"
+﻿#include "cane2e.h"
 #include "ui_cane2e.h"
 #include "projectobject.h"
 
-#include "wizbus_basic.h"
-#include "wizbus_devsetting.h"
+#include "SDev_Common.h"
+#include "SDev_DeviceSetting.h"
 #include "periodicmsgreceiver.h"
 
 //sdk测试会经常用这个类做测试（jyq）

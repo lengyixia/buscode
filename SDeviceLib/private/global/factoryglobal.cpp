@@ -1,4 +1,4 @@
-#include "factoryglobal.h"
+﻿#include "factoryglobal.h"
 #include "canport.h"
 #include "linport.h"
 #include "flexrayport.h"
@@ -139,7 +139,7 @@ ListenSendPort *CreatPort(const std::string &portname, PortOption option, c_uint
 #ifdef _WIN32  // Windows平台
 std::wstring GetDynamicLibraryPathW()
 {
-    HMODULE hModule = GetModuleHandle(L"wizbus_lib.dll");
+    HMODULE hModule = GetModuleHandle(L"SDeviceLib.dll");
     WCHAR path[MAX_PATH];
     GetModuleFileName(hModule, path, MAX_PATH);
     std::wstring fullPath(path);

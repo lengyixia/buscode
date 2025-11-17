@@ -3,7 +3,7 @@
 #include "linconfigurationwidget.h"
 #include "lintransmitter.h"
 #include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "AutosarArxmlHandle.h"
 
 LinPredefinedNode::LinPredefinedNode(const QString &chnName, const QString &dbNodeName, QWidget *parent)
     : VirtualNode(chnName,parent)
@@ -51,10 +51,10 @@ void LinPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,m_chnName));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(m_chnName);
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(m_chnName);
+        if(!AutosarArxmlHandle)
             return;
-        auto idList=arxmlHandle->getLinIdByDbNodeName(dbNodeName.toUtf8().data());
+        auto idList=AutosarArxmlHandle->getLinIdByDbNodeName(dbNodeName.toUtf8().data());
 
         for(const auto &id : idList)
         {

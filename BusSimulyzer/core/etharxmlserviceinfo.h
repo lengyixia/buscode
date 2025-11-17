@@ -1,11 +1,11 @@
-#ifndef ARXMLSERVICEINFO_H
-#define ARXMLSERVICEINFO_H
+#ifndef ETHARXMLSERVICEINFO_H
+#define ETHARXMLSERVICEINFO_H
 
 #include <QObject>
 #include <QList>
 #include <QMap>
 
-#include "arxmlfile.h"
+#include "ethernetarxmlfile.h"
 #include "databasemanager.h"
 #include "SomeIpDefine.h"
 
@@ -57,7 +57,7 @@ public:
     InstanceType getInstanceType(const QString &fileNm, const QString &name);
     std::shared_ptr<RequiredServiceInstaceInfo> getRequiredInstanceByRIName(const QString &fileNm, const QString &name);
     std::shared_ptr<ProvidedServiceInstaceInfo> getProvidedInstanceByPIName(const QString &fileNm, const QString &name);
-    ArxmlFile* getArxmlFileByFName(const QString &fileNm);
+    EthArxmlFile* getArxmlFileByFName(const QString &fileNm);
 
     QString getServiceNameByServiceId(quint16 serviceId);
     QString getMethodNameByMethodId(quint16 serviceId,quint16 methodId);
@@ -73,12 +73,12 @@ signals:
 
 
 private:
-    QMap<QString, ArxmlFile*> m_ArxmlMp;
+    QMap<QString, EthArxmlFile*> m_ArxmlMp;
     QList<QString> m_FileList;
-    QMap<QString, QPair<DataBaseLoadState, ArxmlFile*>> m_FileLdSt;
-    ArxmlFile* arxml=nullptr;
+    QMap<QString, QPair<DataBaseLoadState, EthArxmlFile*>> m_FileLdSt;
+    EthArxmlFile* arxml=nullptr;
 
 };
 
 
-#endif // ARXMLSERVICEINFO_H
+#endif // ETHARXMLSERVICEINFO_H
