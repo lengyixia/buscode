@@ -1,12 +1,10 @@
 ﻿#include"EcuWidget.h"
 #include"ui_EcuWidget.h"
-#include"wizbus_basic.h"
+#include"SDev_Types.h"
 #include"lasaLog.h"
-#include"wizbus_can.h"
-#include"wizbus_error.h"
-#include"wizbus_docan.h"
-#include"wizbus_dolin.h"
-#include"wizbus_lin.h"
+#include"SDev_CAN.h"
+#include"SDev_LIN.h"
+#include"SDev_Common.h"
 #include"DataReceiver.h"
 #include"RequestWidget.h"
 #include"ResponseWidget.h"
@@ -230,11 +228,11 @@ void EcuWidget::onGetNewDiagData(const QString &requestData)
 void EcuWidget::enableCalibrationCanfd(const bool enable)
 {
 
-    auto canFdOptionRet{wbSetCanfdOption(ui->comboBox_curCanPort_2->currentText().toUtf8().data(),
+    auto canFdOptionRet{SDev_SetCanfdOption(ui->comboBox_curCanPort_2->currentText().toUtf8().data(),
                                          enable,
                                          ui->checkBox_calibrationEnableBrs->isChecked())};
     sainfo<<"wbSetCanfdOption:"<<canFdOptionRet;
-    auto enableDoCanFdRet{wbEnableDoCanCanfd(ui->comboBox_curCanPort_2->currentText().toUtf8().data(),
+    auto enableDoCanFdRet{SDev_EnableDoCanCanfd(ui->comboBox_curCanPort_2->currentText().toUtf8().data(),
                                              enable,
                                              ui->comboBox_calibrationCanFdDataLen->currentText().toUShort())};
     sainfo<<"wbEnableDoCanCanfd:"<<enableDoCanFdRet;
@@ -960,14 +958,14 @@ void EcuWidget::saveSetting()
 
 void EcuWidget::initDevice()
 {
-    wbSetChnsChangeCallBackOBj([&](const char* nameList)
+    SDev_SetChnsChangeCallBackOBj([&](const char* nameList)
     {
         QString nameListStr{nameList};
         emit sigChNamesChanged(nameListStr);
     });
 }
 
-void EcuWidget::recvDoCanDataCallBack(const wb_uint8_t* data, wb_uint16_t dataLen,int err)
+void EcuWidget::recvDoCanDataCallBack(const c_uint8_t* data, c_uint16_t dataLen,int err)
 {
     QByteArray byteArray{(char*)data,dataLen};
     QString str(byteArray.toHex());
@@ -1131,9 +1129,9 @@ void EcuWidget::onSendDaqResponseData(const QByteArray &resp)
         sawarn<<"data empty.";
         return;
     }
-    int ret= wbSendCanDataMsg(ui->comboBox_curCanPort_2->currentText().toUtf8().data(),
+    int ret= SDev_SendCanDataMsg(ui->comboBox_curCanPort_2->currentText().toUtf8().data(),
                               ui->lineEdit_canRequestID_2->text().toUInt(nullptr,16),
-                              (wb_uint8_t*)resp.data(),
+                              (c_uint8_t*)resp.data(),
                               resp.size(),
                               false);
     //    if(ret!=SUCCESS)
@@ -1212,7 +1210,7 @@ bool EcuWidget::broadInfo(const QHostAddress &targetAddr, const int &targetPort)
     return false;
 }
 
-void EcuWidget::recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t *data, wb_uint16_t dataLen,int error)
+void EcuWidget::recvDoLinDataCallBack(c_uint8_t id, c_uint8_t nad, c_uint8_t *data, c_uint16_t dataLen,int error)
 {
     Q_UNUSED(id);
     Q_UNUSED(nad);
@@ -1238,7 +1236,7 @@ void EcuWidget::onIdChanged()
         return;
     }
 
-    auto setDoCanIdRet{wbSetDoCanIds(ui->comboBox_curCanPort->currentText().toUtf8().data(),requestID,responseID)};
+    auto setDoCanIdRet{SDev_SetDoCanIds(ui->comboBox_curCanPort->currentText().toUtf8().data(),requestID,responseID)};
     sainfo<<"wbSetDoCanIds:"<<setDoCanIdRet;
 }
 
@@ -1254,8 +1252,8 @@ void EcuWidget::sendResponseData(const QString &resp)
     {
         sawarn<<"converting QString to QBtyeArray failed.";
     }
-    int ret=wbSendDoCanData(ui->comboBox_curCanPort->currentText().toUtf8().data(),
-                            (wb_uint8_t*)tx.data(),
+    int ret=SDev_SendDoCanData(ui->comboBox_curCanPort->currentText().toUtf8().data(),
+                            (c_uint8_t*)tx.data(),
                             tx.size(),
                             ui->checkBox_enableBrs->isChecked());
     sainfo<<"wbSendDoCanData:"<<ret;
@@ -1283,9 +1281,9 @@ void EcuWidget::sendCtoResponseData(const QString &resp)
     {
         sawarn<<"converting QString to QBtyeArray failed.";
     }
-    int ret= wbSendCanDataMsg(ui->comboBox_curCanPort_2->currentText().toUtf8().data(),
+    int ret= SDev_SendCanDataMsg(ui->comboBox_curCanPort_2->currentText().toUtf8().data(),
                               ui->lineEdit_canRequestID_2->text().toUInt(nullptr,16),
-                              (wb_uint8_t*)tx.data(),
+                              (c_uint8_t*)tx.data(),
                               tx.size(),
                               false);
     //sainfo<<"wbSendCanDataMsg:"<<ret;
@@ -1309,8 +1307,8 @@ void EcuWidget::sendLinResponseData(const QString &resp)
         sawarn<<"converting QString to QBtyeArray failed.";
     }
     auto &&linPort{ui->comboBox_curLinPort->currentText().toUtf8()};
-    int ret{wbSendDoLinData(linPort.data(),
-                            (wb_uint8_t*)tx.data(),
+    int ret{SDev_SendDoLinData(linPort.data(),
+                            (c_uint8_t*)tx.data(),
                             tx.length(),
                             2000)};
     sabug<<"wbSendDoLinData:"<<ret;
@@ -1542,12 +1540,12 @@ void EcuWidget::on_checkBox_enableCanFD_clicke(bool checked)
 {
     if(ui->checkBox_enableCanFD->isChecked())
     {
-        auto canFdOptionRet{wbSetCanfdOption(ui->comboBox_curCanPort->currentText().toUtf8().data(),
+        auto canFdOptionRet{SDev_SetCanfdOption(ui->comboBox_curCanPort->currentText().toUtf8().data(),
                                              true,
                                              ui->checkBox_enableBrs->isChecked())};
         sainfo<<"brs开没开？"<<ui->checkBox_enableBrs->isChecked();
         sainfo<<"wbSetCanfdOption:"<<canFdOptionRet;
-        auto enableDoCanFdRet{wbEnableDoCanCanfd(ui->comboBox_curCanPort->currentText().toUtf8().data(),
+        auto enableDoCanFdRet{SDev_EnableDoCanCanfd(ui->comboBox_curCanPort->currentText().toUtf8().data(),
                                                  checked,
                                                  ui->comboBox_canFdDataLen->currentText().toUShort())};
         sainfo<<"wbEnableDoCanCanfd:"<<enableDoCanFdRet;
@@ -1560,27 +1558,27 @@ void EcuWidget::on_pushButton_apply_clicked()
     auto &&portName{ui->comboBox_curCanPort->currentText()};
     if(m_doCanRunning)
     {
-        wbClearRecvDoCanDataCallBack(portName.toUtf8().data());
-        wbCloseCanChn(portName.toUtf8().data());
+        SDev_ClearRecvDoCanDataCallBack(portName.toUtf8().data());
+        SDev_CloseCanChn(portName.toUtf8().data());
         m_doCanRunning=false;
         ui->comboBox_curCanPort->setEnabled(true);
     }
     else
     {
-        int openCanChRet{wbOpenCanChn(portName.toUtf8().data(),1000)};
+        int openCanChRet{SDev_OpenCanChn(portName.toUtf8().data(),1000)};
         if(openCanChRet==SUCCESS)
         {
-            int clearRet{wbClearDoCanConfig(portName.toUtf8().data())};
+            int clearRet{SDev_ClearDoCanConfig(portName.toUtf8().data())};
             sainfo<<"wbClearDoCanConfig:"<<clearRet;
-            auto enableRecvByChn{wbEnableRecvByChn(portName.toUtf8().data(),1)};
+            auto enableRecvByChn{SDev_EnableRecvByCanChn(portName.toUtf8().data(),1)};
             sainfo<<"wbEnableRecvByChn:"<<enableRecvByChn;
-            auto enableDoCanRet{wbEnableDoCanByChn(portName.toUtf8().data(),true)};
+            auto enableDoCanRet{SDev_EnableDoCanByChn(portName.toUtf8().data(),true)};
             sainfo<<"wbEnableDoCanByChn:"<<enableDoCanRet;
             for(int i{0};i!=ui->comboBox_curCanPort->count();++i)
             {
-                wbClearRecvDoCanDataCallBack(ui->comboBox_curCanPort->itemText(i).toUtf8().data());
+                SDev_ClearRecvDoCanDataCallBack(ui->comboBox_curCanPort->itemText(i).toUtf8().data());
             }
-            auto setCallBackRet{wbSetDoCanRecvDataCallBackObj(portName.toUtf8().data(),[=](const wb_uint8_t* data,wb_uint16_t dataLen,int err)
+            auto setCallBackRet{SDev_SetDoCanRecvDataCallBackObj(portName.toUtf8().data(),[=](const c_uint8_t* data,c_uint16_t dataLen,int err)
                 {
                     recvDoCanDataCallBack(data,dataLen,err);
                 })};
@@ -1608,18 +1606,18 @@ void EcuWidget::on_pushButton_apply_2_clicked()
     auto &&portName{ui->comboBox_curCanPort_2->currentText()};
     if(m_isRunning)
     {
-        wbClearMsgRecvCallBack(portName.toUtf8().data());
-        wbCloseCanChn(currentOpenchn.toUtf8().data());
+        SDev_ClearMsgRecvCallBack(portName.toUtf8().data());
+        SDev_CloseCanChn(currentOpenchn.toUtf8().data());
         m_isRunning=false;
     }
     else
     {
-        int openCanChRet{wbOpenCanChn(portName.toUtf8().data(),1000)};
+        int openCanChRet{SDev_OpenCanChn(portName.toUtf8().data(),1000)};
         if(openCanChRet==SUCCESS)
         {
             currentOpenchn=portName;
-            wbEnableRecvByChn(portName.toUtf8().data(),1);
-            auto setCallBackRet{wbSetRecvCallBackObj(portName.toUtf8().data(),[&](PRxMsg par){
+            SDev_EnableRecvByChn(portName.toUtf8().data(),1);
+            auto setCallBackRet{SDev_SetRecvCallBackObj(portName.toUtf8().data(),[&](PRxMsg par){
                     QByteArray byteArray(reinterpret_cast<const char*>(par->data), par->dataLeng);
                     emit sigGetCalibrationCanData(par->m_Id.msgid,byteArray);
                 })};
@@ -1648,7 +1646,7 @@ void EcuWidget::on_lineEdit_canPadding_textChange(const QString &arg)
     auto data{arg1.toUShort(&ok,16)};
     if(ok)
     {
-        auto ret{wbSetDoCanReqPaddingData(ui->comboBox_curCanPort->currentText().toUtf8().data(),
+        auto ret{SDev_SetDoCanReqPadding(ui->comboBox_curCanPort->currentText().toUtf8().data(),
                                           data,
                                           ui->checkBox_canPadding->isChecked())};
         sainfo<<"wbSetDoCanReqPaddingData:"<<ret;
@@ -1669,7 +1667,7 @@ void EcuWidget::on_lineEdit_extdID_textChange(const QString &arg)
     auto data{arg1.toUShort(&ok,16)};
     if(ok)
     {
-        auto ret{wbSetDoCanReqExtId(ui->comboBox_curCanPort->currentText().toUtf8().data(),
+        auto ret{SDev_SetDoCanReqExtId(ui->comboBox_curCanPort->currentText().toUtf8().data(),
                                     data,
                                     ui->checkBox_extdID->isChecked())};
         sainfo<<"wbSetDoCanReqExtId:"<<ret;
@@ -1689,7 +1687,7 @@ void EcuWidget::on_lineEdit_respExtdID_textChange(const QString &arg)
     auto data{arg1.toUShort(&ok,16)};
     if(ok)
     {
-        auto ret{wbSetDoCanRespExtId(ui->comboBox_curCanPort->currentText().toUtf8().data(),
+        auto ret{SDev_SetDoCanRespExtId(ui->comboBox_curCanPort->currentText().toUtf8().data(),
                                      data,
                                      ui->checkBox_respExtdID->isChecked())};
         sainfo<<"wbSetDoCanRespExtId:"<<ret;
@@ -1718,7 +1716,7 @@ void EcuWidget::on_lineEdit_STmin_textChange(const QString &arg1)
     auto data{arg1.toUShort(&ok,16)};
     if(ok)
     {
-        auto ret{wbSetDoCanFlowControlSTmin(ui->comboBox_curCanPort->currentText().toUtf8().data(),
+        auto ret{SDev_SetDoCanFlowControlSTmin(ui->comboBox_curCanPort->currentText().toUtf8().data(),
                                             data)};
         sainfo<<"wbSetDoCanFlowControlSTmin:"<<ret;
     }
@@ -1736,7 +1734,7 @@ void EcuWidget::on_lineEdit_blockSize_textChange(const QString &arg1)
     auto data{arg1.toUShort(&ok,16)};
     if(ok)
     {
-        auto ret{wbSetDoCanFlowControlBlockSize(ui->comboBox_curCanPort->currentText().toUtf8().data(),
+        auto ret{SDev_SetDoCanFlowControlBlockSize(ui->comboBox_curCanPort->currentText().toUtf8().data(),
                                                 data)};
         sainfo<<"wbSetDoCanFlowControlBlockSize:"<<ret;
     }
@@ -1749,14 +1747,14 @@ void EcuWidget::setCanBaudrate()
 {
     bool ok=false;
     QString baudrateText=ui->comboBox_canBaudrate->currentText();
-    wb_uint64_t baudrate=0;
+    c_uint64_t baudrate=0;
     if(baudrateText.endsWith("K",Qt::CaseInsensitive))
     {
         QString numberString=baudrateText.left(baudrateText.length()-1);
         long long baseBaudrate=numberString.toULongLong(&ok);
         if(ok)
         {
-            baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000);
+            baudrate=static_cast<c_uint64_t>(baseBaudrate*1000);
         }
     }
     else if(baudrateText.endsWith("M",Qt::CaseInsensitive))
@@ -1765,10 +1763,10 @@ void EcuWidget::setCanBaudrate()
         long long baseBaudrate=numberString1.toULongLong(&ok);
         if(ok)
         {
-            baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000000);
+            baudrate=static_cast<c_uint64_t>(baseBaudrate*1000000);
         }
     }
-    auto ret{wbSetCanBaudrate(ui->comboBox_curCanPort->currentText().toUtf8().data(),
+    auto ret{SDev_SetCanBaudrate(ui->comboBox_curCanPort->currentText().toUtf8().data(),
                               baudrate)};
     sainfo<<"wbSetCanBaudrate:"<<ret;
     if(ret!=0)
@@ -1781,14 +1779,14 @@ void EcuWidget::setCalibrationCanBaudrate()
 {
     bool ok=false;
     QString baudrateText=ui->comboBox_calibrationCanBaudrate->currentText();
-    wb_uint64_t baudrate=0;
+    c_uint64_t baudrate=0;
     if(baudrateText.endsWith("K",Qt::CaseInsensitive))
     {
         QString numberString=baudrateText.left(baudrateText.length()-1);
         long long baseBaudrate=numberString.toULongLong(&ok);
         if(ok)
         {
-            baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000);
+            baudrate=static_cast<c_uint64_t>(baseBaudrate*1000);
         }
     }
     else if(baudrateText.endsWith("M",Qt::CaseInsensitive))
@@ -1797,10 +1795,10 @@ void EcuWidget::setCalibrationCanBaudrate()
         long long baseBaudrate=numberString1.toULongLong(&ok);
         if(ok)
         {
-            baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000000);
+            baudrate=static_cast<c_uint64_t>(baseBaudrate*1000000);
         }
     }
-    auto ret{wbSetCanBaudrate(ui->comboBox_curCanPort_2->currentText().toUtf8().data(),baudrate)};
+    auto ret{SDev_SetCanBaudrate(ui->comboBox_curCanPort_2->currentText().toUtf8().data(),baudrate)};
     sainfo<<"wbSetCanBaudrate:"<<ret;
     if(ret!=0)
     {
@@ -1812,14 +1810,14 @@ void EcuWidget::setCanfdBaudrate()
 {
     bool ok=false;
     QString fdbaudrateText=ui->comboBox_canFdBaudrate->currentText();
-    wb_uint64_t baudrate=0;
+    c_uint64_t baudrate=0;
     if(fdbaudrateText.endsWith("K",Qt::CaseInsensitive))
     {
         QString numberString=fdbaudrateText.left(fdbaudrateText.length()-1);
         long long baseBaudrate=numberString.toULongLong(&ok);
         if(ok)
         {
-            baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000);
+            baudrate=static_cast<c_uint64_t>(baseBaudrate*1000);
 
         }
     }
@@ -1833,7 +1831,7 @@ void EcuWidget::setCanfdBaudrate()
             double baseBaudrate1=numberString1.toDouble(&ok);
             if(ok)
             {
-                baudrate=static_cast<wb_uint64_t>(baseBaudrate1*1000000);
+                baudrate=static_cast<c_uint64_t>(baseBaudrate1*1000000);
             }
         }
         else
@@ -1841,11 +1839,11 @@ void EcuWidget::setCanfdBaudrate()
             long long baseBaudrate=numberString1.toULongLong(&ok);
             if(ok)
             {
-                baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000000);
+                baudrate=static_cast<c_uint64_t>(baseBaudrate*1000000);
             }
         }
     }
-    auto ret{wbSetCanDataBaudrate(ui->comboBox_curCanPort->currentText().toUtf8().data(),
+    auto ret{SDev_SetCanDataBaudrate(ui->comboBox_curCanPort->currentText().toUtf8().data(),
                                   baudrate)};
     if(ret!=0)
     {
@@ -1857,14 +1855,14 @@ void EcuWidget::setCalibrationCanfdBaudrate()
 {
     bool ok=false;
     QString fdbaudrateText=ui->comboBox_calibrationCanFdBaudrate->currentText();
-    wb_uint64_t baudrate=0;
+    c_uint64_t baudrate=0;
     if(fdbaudrateText.endsWith("K",Qt::CaseInsensitive))
     {
         QString numberString=fdbaudrateText.left(fdbaudrateText.length()-1);
         long long baseBaudrate=numberString.toULongLong(&ok);
         if(ok)
         {
-            baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000);
+            baudrate=static_cast<c_uint64_t>(baseBaudrate*1000);
 
         }
     }
@@ -1878,7 +1876,7 @@ void EcuWidget::setCalibrationCanfdBaudrate()
             double baseBaudrate1=numberString1.toDouble(&ok);
             if(ok)
             {
-                baudrate=static_cast<wb_uint64_t>(baseBaudrate1*1000000);
+                baudrate=static_cast<c_uint64_t>(baseBaudrate1*1000000);
             }
         }
         else
@@ -1886,11 +1884,11 @@ void EcuWidget::setCalibrationCanfdBaudrate()
             long long baseBaudrate=numberString1.toULongLong(&ok);
             if(ok)
             {
-                baudrate=static_cast<wb_uint64_t>(baseBaudrate*1000000);
+                baudrate=static_cast<c_uint64_t>(baseBaudrate*1000000);
             }
         }
     }
-    auto ret{wbSetCanDataBaudrate(ui->comboBox_curCanPort_2->currentText().toUtf8().data(),baudrate)};
+    auto ret{SDev_SetCanDataBaudrate(ui->comboBox_curCanPort_2->currentText().toUtf8().data(),baudrate)};
     if(ret!=0)
     {
         QMessageBox::information(this,tr("Information!"),tr("Set CAN FD baudrate failed.Error code=%1").arg(ret));
@@ -1901,7 +1899,7 @@ void EcuWidget::setLinBaudrate()
 {
     QString linbaudrateText=ui->lineEdit_linBaudrate->text();
     bool ok=false;
-    wb_uint16_t baudrate=0;
+    c_uint16_t baudrate=0;
     if(linbaudrateText.endsWith("K",Qt::CaseInsensitive))
     {
         QString numberString=linbaudrateText.left(linbaudrateText.length()-1);
@@ -1910,7 +1908,7 @@ void EcuWidget::setLinBaudrate()
             double baseBaudrate=numberString.toDouble(&ok);
             if(ok&&baseBaudrate>=1&&baseBaudrate<=20)
             {
-                baudrate=static_cast<wb_uint16_t>(baseBaudrate*1000);
+                baudrate=static_cast<c_uint16_t>(baseBaudrate*1000);
             }
             else
             {
@@ -1922,7 +1920,7 @@ void EcuWidget::setLinBaudrate()
             uint16_t baseBaudrate1=numberString.toUShort(&ok,10);
             if(ok&&baseBaudrate1>=1&&baseBaudrate1<=20)
             {
-                baudrate=static_cast<wb_uint16_t>(baseBaudrate1*1000);
+                baudrate=static_cast<c_uint16_t>(baseBaudrate1*1000);
             }
             else
             {
@@ -1938,7 +1936,7 @@ void EcuWidget::setLinBaudrate()
             QMessageBox::information(this,tr("lin波特率范围提示"),tr("请输入有效的波特率!"));
         }
     }
-    auto ret{wbSetLinBaudrate(ui->comboBox_curLinPort->currentText().toUtf8().data(),
+    auto ret{SDev_SetLinBaudrate(ui->comboBox_curLinPort->currentText().toUtf8().data(),
                               baudrate)};
     if(ret!=0)
     {
@@ -1955,7 +1953,7 @@ void EcuWidget::on_lineEdit_canFlowPadding_textChange(const QString &arg)
     auto data{arg1.toUShort(&ok,16)};
     if(ok)
     {
-        auto ret{wbSetDoCanFlowControlPaddingData(ui->comboBox_curCanPort->currentText().toUtf8().data(),
+        auto ret{SDev_SetDoCanFlowControlPadding(ui->comboBox_curCanPort->currentText().toUtf8().data(),
                                                   data,
                                                   ui->checkBox_canFlowPadding->isChecked())};
         sainfo<<"wbSetDoCanFlowControlPaddingData:"<<ret;
@@ -1979,7 +1977,7 @@ void EcuWidget::on_comboBox_canFdDataLen_currentIndexChange(const QString &arg1)
     auto data{arg1.toUShort(&ok,10)};
     if(ok)
     {
-        auto ret{wbEnableDoCanCanfd(ui->comboBox_curCanPort->currentText().toUtf8().data(),true,data)};
+        auto ret{SDev_EnableDoCanCanfd(ui->comboBox_curCanPort->currentText().toUtf8().data(),true,data)};
         sainfo<<"wbEnableDoCanCanfd:"<<ret;
     }
 }
@@ -1993,7 +1991,7 @@ void EcuWidget::setDoLinPadding(const char *chnName)
     auto data{arg1.toUShort(&ok,16)};
     if(ok)
     {
-        auto ret1{wbSetDoLinPadding(chnName,ui->checkBox_linPadding->isChecked(),data)};
+        auto ret1{SDev_SetDoLinPadding(chnName,ui->checkBox_linPadding->isChecked(),data)};
         sainfo<<"wbSetDoLinPadding:"<<ret1;
     }
     else
@@ -2011,7 +2009,7 @@ void EcuWidget::setDoLinStMin(const char *chnName)
     auto data{arg1.toUShort(&ok,16)};
     if(ok)
     {
-        auto ret{wbSetDoLinStMin(chnName,data)};
+        auto ret{SDev_SetDoLinStMin(chnName,data)};
         sainfo<<"wbSetDoLinStMin:"<<ret;
     }
     else
@@ -2029,7 +2027,7 @@ void EcuWidget::setSlaveNad(const char *chnName)
     auto data{arg1.toUShort(&ok,16)};
     if(ok)
     {
-        auto ret{wbSetDoLinSlaveNad(chnName,data)};
+        auto ret{SDev_SetDoLinSlaveNad(chnName,data)};
         sainfo<<"wbSetDoLinSlaveNad:"<<ret;
     }
     else
@@ -2131,36 +2129,36 @@ void EcuWidget::on_pushButton_linApply_clicked()
     const auto chnName{ui->comboBox_curLinPort->currentText().toUtf8()};
     if(m_doLinRunning)
     {
-        wbClearRecvDoLinDataCallBack(chnName.data());
-        wbEnableDoLin(chnName.data(),false);
-        wbCloseLinChn(chnName.data());
+        SDev_ClearRecvDoLinDataCallBack(chnName.data());
+        SDev_EnableDoLin(chnName.data(),false);
+        SDev_CloseLinChn(chnName.data());
         m_doLinRunning=false;
         ui->comboBox_curLinPort->setEnabled(true);
     }
     else
     {
-        int ret{wbOpenLinChn(chnName,1000)};
+        int ret{SDev_OpenLinChn(chnName,1000)};
         if(ret==SUCCESS)
         {
-            auto ret0{wbEnableRecvByChn(chnName.data(),1)};
+            auto ret0{SDev_EnableRecvByChn(chnName.data(),1)};
             sainfo<<"wbEnableRecvByChn:"<<ret0;
-            auto ret1{wbEnableDoLin(chnName.data(),true)};
+            auto ret1{SDev_EnableDoLin(chnName.data(),true)};
             sainfo<<"wbEnableDoLin:"<<ret1;
             for(int i{0};i!=ui->comboBox_curLinPort->count();++i)
             {
-                auto ret{wbClearRecvDoLinDataCallBack(ui->comboBox_curLinPort->itemText(i).toUtf8().data())};
+                auto ret{SDev_ClearRecvDoLinDataCallBack(ui->comboBox_curLinPort->itemText(i).toUtf8().data())};
                 sainfo<<"wbClearRecvDoLinDataCallBack:"<<ret;
             }
-            auto ret2{wbSetDoLinRecvDataCallBackObj(chnName.data(),[&](wb_uint8_t id,wb_uint8_t nad,wb_uint8_t* data,wb_uint16_t dataLen,int err){
+            auto ret2{SDev_SetDoLinRecvDataCallBackObj(chnName.data(),[&](c_uint8_t id,c_uint8_t nad,c_uint8_t* data,c_uint16_t dataLen,int err){
                     recvDoLinDataCallBack(id,nad,data,dataLen,err);
                 })};
 
             setLinBaudrate();
-            auto openRet{wbOpenLinChn(chnName.data(),1000)};
+            auto openRet{SDev_OpenLinChn(chnName.data(),1000)};
             sainfo<<"wbOpenLinChn:"<<openRet;
-            auto ret{wbEnableDoLin(chnName.data(),true)};
+            auto ret{SDev_EnableDoLin(chnName.data(),true)};
             sainfo<<"wbEnableDoLin:"<<ret;
-            wbSetDoLinMode(chnName.data(),ui->radioButton_slave->isChecked());//slave mode
+            SDev_SetDoLinMode(chnName.data(),ui->radioButton_slave->isChecked());//slave mode
             setDoLinPadding(chnName.data());
             setDoLinStMin(chnName.data());
             setSlaveNad(chnName.data());
@@ -2829,11 +2827,11 @@ void EcuWidget::on_radioButton_master_toggled(bool checked)
 {
     if(checked)//master mode
     {
-        auto ret{wbSetDoLinMode(ui->comboBox_curLinPort->currentText().toUtf8(),0)};
+        auto ret{SDev_SetDoLinMode(ui->comboBox_curLinPort->currentText().toUtf8(),0)};
     }
     else
     {
-        auto ret{wbSetDoLinMode(ui->comboBox_curLinPort->currentText().toUtf8(),1)};
+        auto ret{SDev_SetDoLinMode(ui->comboBox_curLinPort->currentText().toUtf8(),1)};
     }
 }
 

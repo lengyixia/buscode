@@ -144,13 +144,13 @@ def open_and_configure_can_channel(chn_name: str):
         return result, chn_can1
     
     # 设置CAN总线仲裁段波特率,设备出厂时默认值500Kbps，如果波特率与ECU不匹配将导致通信失败可选
-    result = chn_can1.setCanBaudrate(CanBaudrate.BAUDRATE_500000.value)
+    result = chn_can1.setCanBaudrate(CanBaudrate.BAUDRATE_500000)
     if result != RESULT.SUCCESS:
         print('setCanBaudrate', result)
         return result, chn_can1
     
     # 设置CAN FD数据段波特率，默认2Mbps
-    result = chn_can1.setCanDataBaudrate(CanFdBaudrate.BAUDRATE_2000000.value)
+    result = chn_can1.setCanDataBaudrate(CanBaudrate.BAUDRATE_2000000)
     if result != RESULT.SUCCESS:
         print('setCanDataBaudrate', result)
         return result, chn_can1
@@ -164,7 +164,7 @@ def open_and_configure_can_channel(chn_name: str):
     
     # 设置仲裁段采样点为80%
     samplePoint = SamplePoint()
-    samplePoint.baudrate = CanBaudrate.BAUDRATE_500000.value # 按自己的需求修改仲裁段波特率和采样点
+    samplePoint.baudrate = CanBaudrate.BAUDRATE_500000 # 按自己的需求修改仲裁段波特率和采样点
     samplePoint.sample = 80.0
     samplePoint.pro_seg = 0
     samplePoint.phase_seg1 = 14
@@ -180,7 +180,7 @@ def open_and_configure_can_channel(chn_name: str):
     
     # 设置数据段采样点为80%
     is_data_field = True
-    samplePoint.baudrate = CanFdBaudrate.BAUDRATE_2000000.value # 1，按自己的需求修改数据域波特率和采样点
+    samplePoint.baudrate = CanBaudrate.BAUDRATE_2000000 # 1，按自己的需求修改数据域波特率和采样点
     samplePoint.sample = 80.0
     samplePoint.pro_seg = 0
     samplePoint.phase_seg1 = 14
@@ -483,7 +483,7 @@ def run_diagnostic_work(can_chn: WizbusCAN, docan: WizbusDoCAN):
         
 def main():
     # 1.初始化库并启动驱动程序
-    result = WizbusGlobal.LibInit('SDK\C++\Dll_x64\wizbus_lib.dll')
+    result = WizbusGlobal.LibInitAndStartIEngineAsWinService()
     if result != RESULT.SUCCESS:
         exit_demo(None, None)
         print("启动iEngine_Pro失败，请检查路径是否有误")

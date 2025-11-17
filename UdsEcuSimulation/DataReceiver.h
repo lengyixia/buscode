@@ -1,5 +1,5 @@
 #pragma once
-#include"wizbus_types.h"
+#include"SDev_Types.h"
 #include <QObject>
 #define ARRAY_LEN 1024
 class DataReceiver : public QObject
@@ -14,8 +14,8 @@ public slots:
 
 private:
     QByteArray m_curPort;
-    wb_uint8_t m_receiveCache[ARRAY_LEN]{0};
-    wb_uint16_t m_dataLen{ARRAY_LEN};
+    c_uint8_t m_receiveCache[ARRAY_LEN]{0};
+    c_uint16_t m_dataLen{ARRAY_LEN};
 
 
 signals:

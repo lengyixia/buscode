@@ -5,29 +5,23 @@ import time
 class WizbusGlobal:
     def __init__(self):
         pass
-    startIengineAsSevice = False
     dll = None
 
     # Lib初始化并启动iEngine_Pro
     # 参数:path:填入时按传入路径加载 为空时按'当前项目位置\dll\wizbus_lib.dll'加载
     # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     @staticmethod
-    def LibInit(path = "lib/Dll_x64/wizbus_lib.dll"):#可换成32位dll路径
-        if not isinstance(path, str):
-            raise TypeError("path must be a str")
-
-        WizbusGlobal.dll = CDLL(path)
-        dllpath = (c_char * 512)()
-        length = c_uint16(512)
-        WizbusGlobal.dll.getDllPath(byref(dllpath), length)
-        dllpathstr = bytes(dllpath).decode('utf-8').rstrip('\x00')
-        iEnginePath = dllpathstr + "\\..\\iEngine_Pro\\iEngine_Pro.exe"
-        enginePath = iEnginePath.encode('utf-8')
-        ret = WizbusGlobal.dll.wbLibInitAndStartIengine(c_char_p(enginePath),c_bool(WizbusGlobal.startIengineAsSevice))
-        print(enginePath, WizbusGlobal.startIengineAsSevice)
-        if(ret == -7):
-            print('No iengine running')
-            return ret
+    def LibInitAndStartIEngine(dll_path: str = 'SDK\C++\Dll_x64\SDeviceLib.dll', iengine_path: str = 'D:\DingyuProject\businsight4\SDevicelibDemo\SDK\SDeviceManager\SDeviceManager.exe'):#可换成32位dll路径
+        WizbusGlobal.dll = CDLL(dll_path)
+        iengine_path = bytes(iengine_path, 'utf-8')
+        ret = WizbusGlobal.dll.SDev_LibInitExt(iengine_path, False)
+        return RESULT(ret)
+    
+    @staticmethod
+    def LibInitAndStartIEngineAsWinService(dll_path: str = 'SDK\C++\Dll_x64\SDeviceLib.dll', iengine_path: str = 'SDK\C++\SDeviceManager\SDeviceManager.exe'):#可换成32位dll路径
+        WizbusGlobal.dll = CDLL(dll_path)
+        iengine_path = bytes(iengine_path, 'utf-8')
+        ret = WizbusGlobal.dll.SDev_LibInitExt(iengine_path, False)
         return RESULT(ret)
     
     # 获取dll的版本
@@ -35,18 +29,16 @@ class WizbusGlobal:
     # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     @staticmethod
     def getLibVersion(libVersion: bytearray):
-        if not isinstance(libVersion, bytearray):
-            raise TypeError("libVersion must be a bytearray, ch = bytearray(b'')")
         libVersion.clear()
         version = (c_char * 128)()
         length = c_uint16(128)
-        resp = WizbusGlobal.dll.wbGetLibVersion(cast(version, c_char_p), length)
-        if resp == 0:
+        ret = WizbusGlobal.dll.SDev_GetLibVersion(cast(version, c_char_p), length)
+        if ret == RESULT.SUCCESS.value:
             result_str = 'wizbus版本号：' + bytes(version).decode('utf-8')
             # 使用 ctypes.memmove 修改 libVersion 指向的内容
             result_str = result_str.encode('utf-8')
             libVersion.extend(result_str[: length.value].rstrip(b'\x00'))
-        return RESULT(resp)
+        return RESULT(ret)
     
     # 根据接口类型获取可用接口
     # 参数: type: 接口类型  chns: 传出指定类型的所有可用接口
@@ -59,13 +51,13 @@ class WizbusGlobal:
         channel_length = 2048
         channels = b'0' * channel_length
         if type == Protocol.BusCAN:
-            ret = WizbusGlobal.dll.wbGetAvaliableCanChns(c_char_p(channels), channel_length)
+            ret = WizbusGlobal.dll.SDev_GetCanChns(c_char_p(channels), channel_length)
         elif type == Protocol.BusLIN:
-            ret = WizbusGlobal.dll.wbGetAvaliableLinChns(c_char_p(channels), channel_length)
+            ret = WizbusGlobal.dll.SDev_GetLinChns(c_char_p(channels), channel_length)
         elif type == Protocol.BusFLEXRAY:
-            ret = WizbusGlobal.dll.wbGetAvaliableFrChns(c_char_p(channels), channel_length)
+            ret = WizbusGlobal.dll.SDev_GetFrChns(c_char_p(channels), channel_length)
         elif type == Protocol.BusETHERNET:
-            ret = WizbusGlobal.dll.wbGetAvaliableEthChns(c_char_p(channels), channel_length)
+            ret = WizbusGlobal.dll.SDev_GetEthChns(c_char_p(channels), channel_length)
         else:
             return RESULT(-1)
 
@@ -87,12 +79,10 @@ class WizbusGlobal:
     @staticmethod
     def getDeviceNames(deviceList: list):
         deviceList.clear()
-        if not isinstance(deviceList, list):
-            raise TypeError("deviceList must be a list")
         
         length = 2048
         deviceNames = b'0' * length
-        ret = WizbusGlobal.dll.wbGetDevNames(c_char_p(deviceNames), length)
+        ret = WizbusGlobal.dll.SDev_GetDevNames(c_char_p(deviceNames), length)
         if ret == RESULT.SUCCESS.value:
             # 尝试解码并处理可能的异常
             try:
@@ -111,18 +101,15 @@ class WizbusGlobal:
     # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     @staticmethod
     def rebootDevice(name: str):
-        if not isinstance(name, str):
-            raise TypeError("name must be a string")
-        
         nm = bytes(name, 'utf-8')
-        ret = WizbusGlobal.dll.wbRebootDevice(c_char_p(nm))
+        ret = WizbusGlobal.dll.SDev_RebootDevice(c_char_p(nm))
         return RESULT(ret)
     
     # 在程序结束时调用，释放 SDK 中申请的资源
     # 返回值: 成功返回RESULT.SUCCESS，其他参见RespResult模块中RESULT定义
     @staticmethod
     def LibExit():
-        ret = WizbusGlobal.dll.wbLibExit()
+        ret = WizbusGlobal.dll.SDev_LibExit()
         return RESULT(ret)
     
     @staticmethod
