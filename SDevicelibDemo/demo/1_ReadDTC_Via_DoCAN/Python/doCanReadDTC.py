@@ -44,10 +44,10 @@ g_last_tester_present_time_point = time.monotonic()
 g_time_point_mutex = threading.Lock()
 
 """
-    @brief sendDocanData 发送诊断数据
-    @param channelName CAN 通道名称
-    @param requestData 请求数据
-    @param enableDoCanFdBrs 使用CAN FD诊断时是否使能可变波特率
+    @brief send_docan_data 发送诊断数据
+    @param docan WizbusDoCAN实例对象
+    @param request_data 请求数据
+    @param ena_docan_fd_brs 使用CAN FD诊断时是否使能可变波特率
     @return 诊断响应数据，诊断失败时返回空内容
 """
 def send_docan_data(docan: WizbusDoCAN, request_data: bytes, ena_docan_fd_brs: c_bool):
@@ -75,7 +75,7 @@ def send_docan_data(docan: WizbusDoCAN, request_data: bytes, ena_docan_fd_brs: c
         return resp_data
     
 """
-    @brief getLastTime 加锁获取上一次发送CAN 消息时间
+    @brief get_last_time 加锁获取上一次发送CAN 消息时间
     @return 取上一次发送CAN 消息时间
 """
 def get_last_time():
@@ -86,7 +86,7 @@ def get_last_time():
         return g_last_tester_present_time_point
 
 """
-    @brief setLastTime 加锁更新时间
+    @brief set_last_time 加锁更新时间
 """
 def set_last_time():
     global g_time_point_mutex
@@ -96,9 +96,9 @@ def set_last_time():
         g_last_tester_present_time_point = time.monotonic()
 
 """
-    @brief testerPresent 保持扩展会话，间隔一秒钟发送一次保持数据
-    @param channel CAN 通道名
-    @param enableDoCanFdBrs 是否使能CAN FD可变波特率
+    @brief tester_present 保持扩展会话，间隔一秒钟发送一次保持数据
+    @param docan WizbusDoCAN实例对象
+    @param ena_docan_fd_brs 是否使能CAN FD可变波特率
 """
 def tester_present(docan: WizbusDoCAN, ena_docan_fd_brs: c_bool):
     request_data = b'\x3e\x00'          # 诊断数据,保持会话
@@ -122,9 +122,9 @@ def tester_present(docan: WizbusDoCAN, ena_docan_fd_brs: c_bool):
             time.sleep(0.1) # 线程休眠100ms
 
 """
-    @brief openCanChannel 打开用于诊断的端口并设置总线参数
-    @param channelName 通道名
-    @return 成功/失败返回：函数返回值, CAN通道实例对象 配置是否成功通道函数返回值判断
+    @brief open_and_configure_can_channel 打开用于诊断的端口并设置总线参数，返回WizbusCAN实例对象
+    @param chn_name 通道名
+    @return 成功/失败返回：函数返回值, WizbusCAN实例对象 配置是否成功通道函数返回值判断
 """
 def open_and_configure_can_channel(chn_name: str):
     buffer_size = 2000  # CAN1通道可缓存2000帧消息
@@ -173,31 +173,31 @@ def open_and_configure_can_channel(chn_name: str):
     samplePoint.rJumpwidth = 1
     user_custom_sample_point = True # 使用用户自定义的采样点
     is_data_field = False # 设置仲裁段
-    result = chn_can1.setCanSamplePoint(samplePoint, user_custom_sample_point, is_data_field)
+    result = chn_can1.setCanSamplePoint(samplePoint, user_custom_sample_point, is_data_field) # 2，设置总线仲裁段波特率和采样点
     if result != RESULT.SUCCESS:
         print('setCanSamplePoint', result)
         return result, chn_can1
     
     # 设置数据段采样点为80%
     is_data_field = True
-    samplePoint.baudrate = CanFdBaudrate.BAUDRATE_2000000.value
+    samplePoint.baudrate = CanFdBaudrate.BAUDRATE_2000000.value # 1，按自己的需求修改数据域波特率和采样点
     samplePoint.sample = 80.0
     samplePoint.pro_seg = 0
     samplePoint.phase_seg1 = 14
     samplePoint.phase_seg2 = 3
     samplePoint.preDivider = 0
     samplePoint.rJumpwidth = 1
-    result = chn_can1.setCanSamplePoint(samplePoint, user_custom_sample_point, is_data_field)
+    result = chn_can1.setCanSamplePoint(samplePoint, user_custom_sample_point, is_data_field) # 2，设置总线仲裁段波特率和采样点
     if result != RESULT.SUCCESS:
         print('setCanSamplePoint', result)
         return result, chn_can1
     return result, chn_can1
 
 """
-    @brief checkBusState 检查总线是否通路，发送一千帧消息，然后检测是否有错误帧，如果没有错误帧则总线连接正常
-    @param channelName 通道名，比如CAN1
-    @param isCanfd 是否检验CAN FD
-    @return 0=总线连接正常，1=总线连接异常
+    @brief check_canbus_state 检查总线是否通路，发送一千帧消息，然后检测是否有错误帧，如果没有错误帧则总线连接正常
+    @param can_chn WizbusCAN实例对象
+    @param is_canfd 是否检验CAN FD
+    @return 参见RespResult.py定义
 """
 def check_canbus_state(can_chn: WizbusCAN, is_canfd: c_bool):
     filter = MessageFilter()
@@ -228,7 +228,7 @@ def check_canbus_state(can_chn: WizbusCAN, is_canfd: c_bool):
     max_wait_time = 3000
     isSuccess = RESULT.SUCCESS
     for i in range(0, 1000):
-        result = can_chn.sendCanMsg(msg_id, data1, send_canfd)
+        result = can_chn.sendCanMsg(msg_id, data1, send_canfd) # /发送一个消息，send_canfd=1，发送CAN FD，send_canfd=0发送CAN
         if result != RESULT.SUCCESS:
             print('sendCanMsg', result)
             isSuccess = result
@@ -245,7 +245,7 @@ def check_canbus_state(can_chn: WizbusCAN, is_canfd: c_bool):
             isSuccess = result
             break
         
-    result = can_chn.clearFilter()
+    result = can_chn.clearFilter() # 检验完成后清空总线过滤器
     if result != RESULT.SUCCESS:
         print('clearFilter', result)
         return result
@@ -253,9 +253,9 @@ def check_canbus_state(can_chn: WizbusCAN, is_canfd: c_bool):
 
 """
     @brief unlock 解锁ECU
-    @param channelName 通信CAN通道名称
-    @param dllPath 计算Key的dll路径
-    @param enableCanFdBrs 是否使用CAN FD可变波特率
+    @param docan WizbusDoCAN实例对象
+    @param dll_path 计算Key的dll路径
+    @param ena_canfd_brs 是否使用CAN FD可变波特率
     @return true=解锁成功，false=解锁失败
 """
 def unlock(docan: WizbusDoCAN, dll_path: str, ena_canfd_brs: c_bool):
@@ -293,35 +293,36 @@ def unlock(docan: WizbusDoCAN, dll_path: str, ena_canfd_brs: c_bool):
             
             send_key_data = b'\x27\x02' + key_buffer
             
+            # 发送Key
             result = docan.send_docan_data_waitresp(send_key_data, enable_brs, max_sendreq_time, need_resp, max_recvresp_time, maxtime_if_nrc78, recv_nrc78, resp_data)
             if result.value != 0:
                 print('Send key failed.error code=', result)
                 return False
-            elif len(resp_data) > 1:
-                if resp_data[0] == 0x67 and resp_data[1] == 0x02:
+            elif len(resp_data) > 1: # 发送Key有响应数据
+                if resp_data[0] == 0x67 and resp_data[1] == 0x02: # 正响应，解锁成功
                     return True
                 else:
-                    return False
-    else:
+                    return False # 解锁失败
+    else: # 请求种子负响应，请求种子失败
         return False
     return False
             
 
 """
-    @brief enterExtendedDiagnosticSession 进入扩展会话，解锁
-    @param channelName 通道名称
-    @param enableCanFdBrs 是否使能CAN FD可变波特率
+    @brief enter_extended_diagnostic_session 进入扩展会话，解锁
+    @param docan WizbusDoCAN实例对象
+    @param ena_canfd_brs 是否使能CAN FD可变波特率
     @return
 """
 def enter_extended_diagnostic_session(docan: WizbusDoCAN, ena_canfd_brs: c_bool):
-    data = b'\x10\x03'
-    enable_brs = ena_canfd_brs
-    max_sendreq_time = 1000
-    need_resp = True
-    max_recvresp_time = 3000
-    maxtime_if_nrc78 = 5000
-    recv_nrc78 = c_uint8(0)
-    resp_data = bytearray(b'')
+    data = b'\x10\x03' # 诊断数据,切换到扩展会话
+    enable_brs = ena_canfd_brs # 使用CAN FD时是否使用可变波特率
+    max_sendreq_time = 1000 # 如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
+    need_resp = True # 需要ECU回复切换成功的消息
+    max_recvresp_time = 3000 # 等待诊断响应的最长时间
+    maxtime_if_nrc78 = 5000 # 收到78命令后最长的等待时间，超时则判定为诊断失败
+    recv_nrc78 = c_uint8(0) # 在函数内部收到0x78的次数，即等待响应的次数
+    resp_data = bytearray(b'') # 响应数据缓冲区
     # 请求进入扩展会话
     result = docan.send_docan_data_waitresp(data, enable_brs, max_sendreq_time, need_resp, max_recvresp_time, maxtime_if_nrc78, recv_nrc78, resp_data)
     if result != RESULT.SUCCESS:
@@ -330,9 +331,12 @@ def enter_extended_diagnostic_session(docan: WizbusDoCAN, ena_canfd_brs: c_bool)
         return False
     else:
         # 判断肯定或者否定响应
-        if len(resp_data) > 0 and resp_data[0] == 0x50:
+        if len(resp_data) > 0 and resp_data[0] == 0x50: # 肯定响应
             return True
         elif len(resp_data) > 2 and (resp_data[0] == 0x7f and resp_data[1] == 0x10 and resp_data[2] == 0x33):
+            # ----------在demo程序中计算密钥的DemoGenerateKey.dll放在SDL路径的上一层，
+            # 在demo中使用的相对路径去查找dll，用户在使用时,需替换成自己的密钥dll，
+            # 也可以直接指定绝对路径
             dll_path_buffer = bytearray(b'')
             result = WizbusGlobal.get_dll_path(dll_path_buffer) # 获取wizbus_lib.dll路径
             if result != RESULT.SUCCESS:
@@ -342,13 +346,13 @@ def enter_extended_diagnostic_session(docan: WizbusDoCAN, ena_canfd_brs: c_bool)
             # 根据wizbus_lib.dll和GenerateKey.dll相对路径获取GenerateKey.dll的绝对路径
             seedAndKeyDllPath += "\\..\\GenerateKey.dll"
             return unlock(docan, seed_and_key_path, enable_brs)
-        else:
+        else: # 只是返回普通否定响应则判断为进入扩展会话失败
             return False
 
 """
-    @brief setDoCanParameters 设置诊断数据
-    @param channelName 通道名称
-    @return WB_SUCCESS=都设置成功，WB_FAIL=设置失败
+    @brief set_docan_parameters 实例化docan对象设置诊断参数
+    @param can_chn WizbusCAN实例对象
+    @return result参见RespResult，docan WizbusDocan类型对象
 """
 def set_docan_parameters(can_chn: WizbusCAN):
     docan = WizbusDoCAN(can_chn)
@@ -365,7 +369,7 @@ def set_docan_parameters(can_chn: WizbusCAN):
     # 设置诊断通信的CAN ID
     req_id = 0x1
     res_id = 0x2
-    result = docan.setDoCanIds(req_id, res_id)
+    result = docan.setDoCanIds(req_id, res_id) # 设置ID,必须与ECU对应
     if result != RESULT.SUCCESS:
         print('setDoCanIds', result)
         return result, docan
@@ -390,17 +394,19 @@ def set_docan_parameters(can_chn: WizbusCAN):
     
     resp_extid = 0x22 # 回复扩展ID
     enable_resp_extid = False # 不使能
-    result = docan.setDoCanRespExtId(resp_extid, enable_resp_extid)
+    result = docan.setDoCanRespExtId(resp_extid, enable_resp_extid) # 设置回复扩展ID，可选
     if result != RESULT.SUCCESS:
         print('setDoCanRespExtId', result)
         return result, docan
     return result, docan
 
 """
-    @brief exitDemo 退出应用
-    @param channelName CAN通道名称
+    @brief exit_demo 退出应用
+    @param docan WizbusDoCAN类型对象
+    @param can_chn WizbusCAN类型对象
 """
 def exit_demo(docan: WizbusDoCAN, can_chn: WizbusCAN):
+    # 结束诊断流程
     if docan is not None:
         data_length_code = 64
         open_docan_fd = False
@@ -419,9 +425,9 @@ def exit_demo(docan: WizbusDoCAN, can_chn: WizbusCAN):
     
 
 """
-    @brief startTesterPresent 启动会话保持子线程
-    @param channelName 会话保持命令发送CAN通道
-    @param enableDoCanFdBrs 是否使能CAN FD可变波特率
+    @brief start_tester_present 启动会话保持子线程
+    @param chn_name 会话保持命令发送CAN通道
+    @param ena_docan_fdbrs 是否使能CAN FD可变波特率
     @return
 """
 def start_tester_present(chn_name: str, ena_docan_fdbrs):
@@ -435,13 +441,13 @@ def start_tester_present(chn_name: str, ena_docan_fdbrs):
     return tester_thread
 
 """
-    @brief startReadDtc 读取DTC
-    @param channelName 通道名称
-    @param enableDoCanFdBrs 是否启用CAN FD可变波特率
+    @brief start_read_dtc 读取DTC
+    @param docan WizbusDoCAN 类型对象
+    @param ena_docan_fdbrs 是否启用CAN FD可变波特率
 """
 def start_read_dtc(docan: WizbusDoCAN, ena_docan_fdbrs):
-    cycle_count = 100
-    read_dtc_cmd = b'\x19\x03\x08'
+    cycle_count = 100 # 读取100次DTC
+    read_dtc_cmd = b'\x19\x03\x08' # 诊断数据,读取DTC
     while cycle_count > 0:
         result = send_docan_data(docan, read_dtc_cmd, ena_docan_fdbrs)
         if result == b'':
@@ -455,8 +461,9 @@ def start_read_dtc(docan: WizbusDoCAN, ena_docan_fdbrs):
     # 如果还要继续诊断则继续调用 send_docan_data_waitresp
     
 """
-    @brief runDiagnosticWork 开始诊断部分
-    @param channelName 进行诊断的CAN 通道
+    @brief run_diagnostic_work 开始诊断部分
+    @param can_chn WizbusCAN 类型实例对象
+    @param docan WizbusDoCAN 类型实例对象
 """
 def run_diagnostic_work(can_chn: WizbusCAN, docan: WizbusDoCAN):
     result = can_chn.setRecieveEanbled()
@@ -476,7 +483,7 @@ def run_diagnostic_work(can_chn: WizbusCAN, docan: WizbusDoCAN):
         
 def main():
     # 1.初始化库并启动驱动程序
-    result = WizbusGlobal.LibInit('lib\lib\Dll_x64\wizbus_lib.dll')
+    result = WizbusGlobal.LibInit('SDK\C++\Dll_x64\wizbus_lib.dll')
     if result != RESULT.SUCCESS:
         exit_demo(None, None)
         print("启动iEngine_Pro失败，请检查路径是否有误")
@@ -491,12 +498,12 @@ def main():
         print("打开端口失败，请检查端口是否存在")
         return 2
     
-    # # 3.检查总线通信状态（如果用户通过其他途径确认总线正常，此步可忽略）
-    # if_use_canfd_todiag = False
-    # result = check_canbus_state(can_chn, if_use_canfd_todiag)
-    # if result != RESULT.SUCCESS:
-    #     print("检测到通信不正常，请确认总线参数是否和被诊断设备一致")
-    #     return 3
+    # 3.检查总线通信状态（如果用户通过其他途径确认总线正常，此步可忽略）
+    if_use_canfd_todiag = False
+    result = check_canbus_state(can_chn, if_use_canfd_todiag)
+    if result != RESULT.SUCCESS:
+        print("检测到通信不正常，请确认总线参数是否和被诊断设备一致")
+        return 3
     
     # 4.设定诊断传输层ISO15765-2相关的参数
     result, docan = set_docan_parameters(can_chn)

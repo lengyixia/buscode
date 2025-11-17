@@ -71,6 +71,7 @@ def set_cycle_msg(lin_chn: WizbusLIN):
     
     message.messageID.canid.canid = 2 # 修改CAN ID
     data = b'\x02\x13\x11\x01\xe2\xf3'
+    message.data = data
     result = lin_chn.setCycleMsgInHw(1, 500, 15, message) # 设置第1帧周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
         print('setCycleMsgInHw', result)
@@ -82,6 +83,7 @@ def set_cycle_msg(lin_chn: WizbusLIN):
     
     message.messageID.canid.canid = 3 # 修改CAN ID
     data = b'\x03\x13\x11\x01\xe2\xf3'
+    message.data = data
     result = lin_chn.setCycleMsgInHw(2, 500, 15, message) # 设置第1帧周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
         print('setCycleMsgInHw', result)
@@ -93,6 +95,7 @@ def set_cycle_msg(lin_chn: WizbusLIN):
     
     message.messageID.canid.canid = 4 # 修改CAN ID
     data = b'\x04\x13\x11\x01\xe2\xf3'
+    message.data = data
     result = lin_chn.setCycleMsgInHw(3, 500, 15, message) # 设置第1帧周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
         print('setCycleMsgInHw', result)
@@ -104,6 +107,7 @@ def set_cycle_msg(lin_chn: WizbusLIN):
     
     message.messageID.canid.canid = 5 # 修改CAN ID
     data = b'\x05\x13\x11\x01\xe2\xf3'
+    message.data = data
     result = lin_chn.setCycleMsgInHw(4, 500, 15, message) # 设置第1帧周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
         print('setCycleMsgInHw', result)
@@ -115,6 +119,7 @@ def set_cycle_msg(lin_chn: WizbusLIN):
     
     message.messageID.canid.canid = 6 # 修改CAN ID
     data = b'\x06\x13\x11\x01\xe2\xf3'
+    message.data = data
     result = lin_chn.setCycleMsgInHw(5, 500, 15, message) # 设置第1帧周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
         print('setCycleMsgInHw', result)
@@ -126,6 +131,7 @@ def set_cycle_msg(lin_chn: WizbusLIN):
     
     message.messageID.canid.canid = 7 # 修改CAN ID
     data = b'\x07\x13\x11\x01\xe2\xf3'
+    message.data = data
     result = lin_chn.setCycleMsgInHw(6, 500, 15, message) # 设置第1帧周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
         print('setCycleMsgInHw', result)
@@ -137,6 +143,7 @@ def set_cycle_msg(lin_chn: WizbusLIN):
     
     message.messageID.canid.canid = 8 # 修改CAN ID
     data = b'\x08\x13\x11\x01\xe2\xf3'
+    message.data = data
     result = lin_chn.setCycleMsgInHw(7, 500, 15, message) # 设置第1帧周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
         print('setCycleMsgInHw', result)
@@ -148,6 +155,7 @@ def set_cycle_msg(lin_chn: WizbusLIN):
     
     message.messageID.canid.canid = 9 # 修改CAN ID
     data = b'\x09\x13\x11\x01\xe2\xf3'
+    message.data = data
     result = lin_chn.setCycleMsgInHw(8, 500, 15, message) # 设置第1帧周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
         print('setCycleMsgInHw', result)
@@ -156,3 +164,33 @@ def set_cycle_msg(lin_chn: WizbusLIN):
     if result != RESULT.SUCCESS:
         print('setCycleMsgEnabled', result)
         return False
+    
+'''
+ * @brief saveCyclicMessageToHardware 永久保存周期性消息到下位机
+ * @param channelName 通道名称
+'''
+def save_cyclicmessage_to_hardware(lin_chn: WizbusLIN):
+    device_name = bytearray(b'')
+    result = lin_chn.getDeviceName(device_name)
+    print('getDeviceName', result)
+    result = WizbusGlobal.save_user_config(device_name)
+    
+# 1.展示使用Wizbus SDK永久设置盒子的CAN周期性消息
+def main():
+    # 2.初始化库并启动驱动程序
+    result = WizbusGlobal.LibInit('')
+    if result != RESULT.SUCCESS:
+        print('启动iEngine_Pro失败，请检查路径是否有误')
+        return 1
+
+    can1_name = 'CAN1'
+    queue_size = 3000 # 设置CAN1通道可缓存3000帧消息
+    lin1 = WizbusLIN('CAN1')
+    lin1.open()
+    ret = wbOpenCanChn(can1,queueSize);// 打开"CAN1"通道,即使能该通道
+    if(ret)
+    {
+        cout<<"wbOpenCanChn:"<<ret<<endl;
+        return 2;
+    }
+        

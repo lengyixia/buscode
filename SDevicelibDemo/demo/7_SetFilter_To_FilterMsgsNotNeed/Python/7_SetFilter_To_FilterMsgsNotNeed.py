@@ -166,5 +166,27 @@ def check_filter_result(chn_can:WizbusCAN):
     message = RxDataMessage()
     while frame_count < 1000: # 循环接收1000帧消息
         buffer_len = 500
-        result = chn_can.recvMsg()
+        result = chn_can.recvMsgBlocked()
+
+# 1.展示对CAN通道接收到的消息使用ID进行过滤
+def main():
+    result = WizbusGlobal.LibInit('')
+    if result != RESULT.SUCCESS:
+        print('启动iEngine_Pro失败，请检查路径是否有误')
+        return 1
+    can2_chn = 'CAN2'
+    result, chn_can = open_and_configure_can_channel(can2_chn)
+    if result != RESULT.SUCCESS:
+        print('open_and_configure_can_channel', result)
+        return 2
+    # 3.向总线安装消息过滤器
+    
+    # 5.接收1000帧消息，从Console中查看是否实现了过滤效果
+    result = check_filter_result(chn_can)
+    if result != RESULT.SUCCESS:
+        print('check_filter_result', result)
+        exit_demo(chn_can)
+        return 4
+    exit_demo(chn_can)
+    return 0
         
