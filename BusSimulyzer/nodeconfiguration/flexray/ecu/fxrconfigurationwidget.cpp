@@ -1,4 +1,4 @@
-#include "fxrconfigurationwidget.h"
+﻿#include "fxrconfigurationwidget.h"
 #include "ui_fxrconfigurationwidget.h"
 #include "hierarchicalheaderview.h"
 #include "fxrperiodicmessage.h"
@@ -18,7 +18,7 @@
 #include "appmessagebox.h"
 #include "mainwindow.h"
 #include "bscore.h"
-#include "arxmllib.h"
+#include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"
 
 #include <QTimer>

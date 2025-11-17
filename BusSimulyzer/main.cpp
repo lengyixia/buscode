@@ -145,7 +145,7 @@ int main(int argc, char *argv[])
     }
     delete pMsgReciever;
 
-    wbLibExit();
+    SDev_LibExit();
 
     dopIpExit();
 

@@ -1,8 +1,8 @@
-#include "linpredefinednode.h"
+﻿#include "linpredefinednode.h"
 #include "databasemanager.h"
 #include "linconfigurationwidget.h"
 #include "lintransmitter.h"
-#include "arxmllib.h"
+#include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"
 
 LinPredefinedNode::LinPredefinedNode(const QString &chnName, const QString &dbNodeName, QWidget *parent)

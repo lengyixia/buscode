@@ -1356,14 +1356,14 @@ int SDev_GetEcuVlanIdIpv6(const c_int8_t *chnName, c_int8_t index, c_uint16_t *i
     return ret;
 }
 
-int SDev_SetEthRawDataCallBack(EthRawDataCallback cb)
+int SDev_SetEthRawDataCallBack(EthRawDataFromSomeipCallback cb)
 {
     if(!cb)
     {
         CommInstance->setEthRawDataCallback(nullptr);
         return SUCCESS;
     }
-    auto f = [=](const PEthRawData&& data)
+    auto f = [=](const PEthRawDataFromSomeIp&& data)
     {
         cb(data.get());
     };

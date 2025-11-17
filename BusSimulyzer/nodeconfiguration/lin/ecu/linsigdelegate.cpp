@@ -1,8 +1,8 @@
-#include "linsigdelegate.h"
+﻿#include "linsigdelegate.h"
 #include "linperiodicmessage.h"
 #include "linsigmodel.h"
 #include "databasemanager.h"
-#include "arxmllib.h"
+#include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"
 
 #include <QLineEdit>

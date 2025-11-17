@@ -1,7 +1,7 @@
-#ifndef METHODITEM_H
+﻿#ifndef METHODITEM_H
 #define METHODITEM_H
 
-#include "arxmlfile.h"
+#include "ethernetarxmlfile.h"
 #include "SomeipItemType.h"
 #include <QVariant>
 

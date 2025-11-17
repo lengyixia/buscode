@@ -1,8 +1,8 @@
-#include "fxrsigdelegate.h"
+﻿#include "fxrsigdelegate.h"
 #include "fxrperiodicmessage.h"
 #include "fxrsigmodel.h"
 #include "databasemanager.h"
-#include "arxmllib.h"
+#include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"
 
 #include <QLineEdit>

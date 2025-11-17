@@ -1,6 +1,6 @@
-#include "eventgroupitem.h"
+﻿#include "eventgroupitem.h"
 
-#include "arxmlfile.h"
+#include "ethernetarxmlfile.h"
 
 EventGroupItem::EventGroupItem(int level, const std::shared_ptr<EventGroup> &egPtr, EventGroupItem *pItem)
     : m_Level(level)

@@ -1,4 +1,4 @@
-#include "radiobutton.h"
+﻿#include "radiobutton.h"
 #include "ui_radiobutton.h"
 #include<QMouseEvent>
 #include<QMenu>
@@ -8,7 +8,7 @@
 #include"PanelView.h"
 #include"PanelWindow.h"
 #include"someiphelp.h"
-#include "arxmllib.h"
+#include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"
 
 int RadioButton::sm_widgetCount=-1;

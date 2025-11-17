@@ -813,7 +813,7 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
             emit showDiagnoseError(tr("Run diagnostic fail,please bind a port!"));
             return ;
         }
-        wbSetDoCanIds(name.data(),ui->leTxReqId->text().toInt(nullptr,16),ui->leRxId->text().toInt(nullptr,16));
+        SDev_SetDoCanIds(name.data(),ui->leTxReqId->text().toInt(nullptr,16),ui->leRxId->text().toInt(nullptr,16));
         QByteArray data;
         if(ui->ckSuppressPosRes0x3E_Cyclic->isChecked())
         {
@@ -831,7 +831,7 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
         c_uint16_t sz=sizeof(respData);
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
 
-        int ret=wbSendDoCanDataWaitResp(name.data(),
+        int ret=SDev_SendDoCanDataWaitResp(name.data(),
                         (c_uint8_t*)data.data(),
                         data.size(),
                         ui->enableCanfdBrs->isChecked(),
@@ -871,7 +871,7 @@ void DiagnoseWindow::sendCycServiceDiagnoseCmd()
         c_uint16_t sz=sizeof(respData);
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
 
-        int ret=wbSendDoLinDataWaitResp(name.data(),
+        int ret=SDev_SendDoLinDataWaitResp(name.data(),
                                           (c_uint8_t*)data.data(),
                                           data.size(),
                                           false,
@@ -1042,32 +1042,32 @@ void DiagnoseWindow::on_applySettings_clicked()
         QByteArray name=obj.getRealName(ui->busCanChannel->currentText()).toLatin1();
         if(name.isEmpty())
             return;
-        auto ret{wbEnableDoCanByChn(name.data(),true)};
+        auto ret{SDev_EnableDoCanByChn(name.data(),true)};
         if(ret==DEVICE_NOT_SUPORT)
         {
             //            QMessageBox::information(this,tr("Apply Information"),tr("Your WizBus not support Diagnostic."));
             return;
         }
-        wbEnableDoCanCanfd(name.data(),ui->CanfdDiagSetting->isChecked(),ui->canfdDLC->currentText().toInt());
-        wbSetDoCanIds(name.data(),ui->leTxReqId->text().toInt(nullptr,16),ui->leRxId->text().toInt(nullptr,16));
+        SDev_EnableDoCanCanfd(name.data(),ui->CanfdDiagSetting->isChecked(),ui->canfdDLC->currentText().toInt());
+        SDev_SetDoCanIds(name.data(),ui->leTxReqId->text().toInt(nullptr,16),ui->leRxId->text().toInt(nullptr,16));
         bool ok=false;
         int value=ui->leTxExtId->text().toInt(&ok,16);
         if(ok)
-            wbSetDoCanReqExtId(name.data(),value,ui->ckIsTxExtIdIncluded->isChecked());
+            SDev_SetDoCanReqExtId(name.data(),value,ui->ckIsTxExtIdIncluded->isChecked());
         value=ui->leTxPaddingValue->text().toInt(&ok,16);
         if(ok)
-            wbSetDoCanReqPaddingData(name.data(),value,ui->ckIsTxFramePadding->isChecked());
+            SDev_SetDoCanReqPadding(name.data(),value,ui->ckIsTxFramePadding->isChecked());
         value=ui->leRxExtId->text().toInt(&ok,16);
         if(ok)
-            wbSetDoCanRespExtId(name.data(),value,ui->ckIsRxExtIdIncluded->isChecked());
+            SDev_SetDoCanRespExtId(name.data(),value,ui->ckIsRxExtIdIncluded->isChecked());
 
         value=ui->leTxFcPaddingValue->text().toInt(&ok,16);
         if(ok)
-            wbSetDoCanFlowControlPaddingData(name.data(),value,ui->ckIsTxFcPadding->isChecked());
+            SDev_SetDoCanFlowControlPadding(name.data(),value,ui->ckIsTxFcPadding->isChecked());
 
-        wbSetDoCanFlowControlSTmin(name.data(),ui->Stmminvalue->value());
+        SDev_SetDoCanFlowControlSTmin(name.data(),ui->Stmminvalue->value());
 
-        wbSetDoCanFlowControlBlockSize(name.data(),ui->blocSize->value());
+        SDev_SetDoCanFlowControlBlockSize(name.data(),ui->blocSize->value());
 
         emit notifyCustomCheckBoxStateChanged(false);
         m_enableNad7f=false;
@@ -1078,19 +1078,19 @@ void DiagnoseWindow::on_applySettings_clicked()
         QByteArray name=obj.getRealName(ui->busLinChannel->currentText()).toLatin1();
         if(name.isEmpty())
             return;
-        wbEnableDoLin(name.data(),true);
-        wbSetDoLinMode(name.data(),ui->slave->isChecked());
+        SDev_EnableDoLin(name.data(),true);
+        SDev_SetDoLinMode(name.data(),ui->slave->isChecked());
         bool ok=false;
         int value=ui->padding->text().toInt(&ok,16);
         if(ok)
-            wbSetDoLinPadding(name.data(),ui->padding2->isChecked(),value);
+            SDev_SetDoLinPadding(name.data(),ui->padding2->isChecked(),value);
 
         value=ui->linstmin->value();
-        wbSetDoLinStMin(name.data(),value);
+        SDev_SetDoLinStMin(name.data(),value);
         if(ui->master->isChecked())
-            wbSetDoLinMasterNad(name.data(),ui->nad->text().toInt(nullptr,16));
+            SDev_SetDoLinMasterNad(name.data(),ui->nad->text().toInt(nullptr,16));
         else
-            wbSetDoLinSlaveNad(name.data(),ui->nad->text().toInt(nullptr,16));
+            SDev_SetDoLinSlaveNad(name.data(),ui->nad->text().toInt(nullptr,16));
         emit notifyCustomCheckBoxStateChanged(true);
         m_enableNad7f=true;
     }
@@ -2716,13 +2716,13 @@ void DiagnoseWindow::on_pushButtonSave_clicked()
     }
     char deviceNameBuffer[100]{0};
     quint8 bufferLen{100};
-    auto &&ret{wbGetDeviceNameByChn(realChannel.data(),deviceNameBuffer,bufferLen)};
+    auto &&ret{SDev_GetDeviceNameByChn(realChannel.data(),deviceNameBuffer,bufferLen)};
     if(ret!=SUCCESS)
     {
         QMessageBox::information(this,tr("Save Failed!"),tr("Get device name failed.%1").arg(getReturnCodeStr(ret)));
         return;
     }
-    ret = wbSaveUserConfig(deviceNameBuffer);
+    ret = SDev_SaveUserConfig(deviceNameBuffer);
     QString text=ret==SUCCESS?"Save config to device success!":"Save config fail!";
     QMessageBox::information(this,"Info",text);
 }
@@ -2742,7 +2742,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
     c_uint32_t reqId{0};
     c_uint32_t respId {0};
-    auto &&ret{wbGetDoCanIds(realChannel.data(),&reqId,&respId)};
+    auto &&ret{SDev_GetDoCanIds(realChannel.data(),&reqId,&respId)};
     if(ret==SUCCESS)
     {
         ui->leTxReqId->setText("0x"+QString::number(reqId,16));
@@ -2755,7 +2755,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
     c_uint8_t enable{0};
     c_uint8_t dlc {0};
-    ret=wbGetDoCanCanfdState(realChannel.data(),&enable,&dlc);
+    ret=SDev_GetDoCanCanfdState(realChannel.data(),&enable,&dlc);
     if(ret==SUCCESS)
     {
         ui->CanfdDiagSetting->setChecked(enable);
@@ -2771,7 +2771,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
 
     c_uint8_t padding{0};
-    ret=wbGetDoCanFlowControlPaddingData(realChannel.data(),&padding,&enable);
+    ret=SDev_GetDoCanFlowControlPadding(realChannel.data(),&padding,&enable);
     if(ret==SUCCESS)
     {
         ui->ckIsTxFcPadding->setChecked(enable);
@@ -2784,7 +2784,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
 
     c_uint8_t reqExtId{0};
-    ret=wbGetDoCanReqExtId(realChannel.data(),&reqExtId,&enable);
+    ret=SDev_GetDoCanReqExtId(realChannel.data(),&reqExtId,&enable);
     if(ret==SUCCESS)
     {
         ui->ckIsTxExtIdIncluded->setChecked(enable);
@@ -2797,7 +2797,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
 
     c_uint8_t reqPadding{0};
-    ret=wbGetDoCanReqPaddingData(realChannel.data(),&reqPadding,&enable);
+    ret=SDev_GetDoCanReqPadding(realChannel.data(),&reqPadding,&enable);
     if(ret==SUCCESS)
     {
         ui->ckIsTxFramePadding->setChecked(enable);
@@ -2810,7 +2810,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
 
     c_uint8_t respExtId{0};
-    ret=wbGetDoCanRespExtId(realChannel.data(),&respExtId,&enable);
+    ret=SDev_GetDoCanRespExtId(realChannel.data(),&respExtId,&enable);
     if(ret==SUCCESS)
     {
         ui->ckIsRxExtIdIncluded->setChecked(enable);
@@ -2823,7 +2823,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
 
     c_uint8_t blocksize{0};
-    ret=wbGetDoCanFlowControlBlockSize(realChannel.data(),&blocksize);
+    ret=SDev_GetDoCanFlowControlBlockSize(realChannel.data(),&blocksize);
     if(ret==SUCCESS)
     {
         ui->blocSize->setValue(blocksize);
@@ -2835,7 +2835,7 @@ void DiagnoseWindow::on_pushButtonRefreshCan_clicked()
     }
 
     c_uint8_t stmin{0};
-    ret=wbGetDoCanFlowControlSTmin(realChannel.data(),&stmin);
+    ret=SDev_GetDoCanFlowControlSTmin(realChannel.data(),&stmin);
     if(ret==SUCCESS)
     {
         ui->Stmminvalue->setValue(stmin);
@@ -2862,7 +2862,7 @@ void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
     }
 
     c_uint8_t mode {0};
-    auto &&ret{wbGetDoLinMode(realChannel.data(),&mode)};
+    auto &&ret{SDev_GetDoLinMode(realChannel.data(),&mode)};
     if(ret==SUCCESS)
     {
         if(1==mode)
@@ -2883,11 +2883,11 @@ void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
     c_uint8_t nadValue{0};
     if(1==mode)
     {
-        ret=wbGetDoLinSlaveNad(realChannel.data(),&nadValue);
+        ret=SDev_GetDoLinSlaveNad(realChannel.data(),&nadValue);
     }
     else
     {
-        ret=wbGetDoLinMasterNad(realChannel.data(),&nadValue);
+        ret=SDev_GetDoLinMasterNad(realChannel.data(),&nadValue);
     }
 
     if(ret==SUCCESS)
@@ -2901,7 +2901,7 @@ void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
     }
 
     c_uint8_t stValue{0};
-    ret=wbGetDoLinStMin(realChannel.data(),&stValue);
+    ret=SDev_GetDoLinStMin(realChannel.data(),&stValue);
     if(ret==SUCCESS)
     {
         ui->linstmin->setValue(stValue);
@@ -2914,7 +2914,7 @@ void DiagnoseWindow::on_pushButtonRefreshLin_clicked()
 
     c_uint8_t enable{0};
     c_uint8_t padding{0};
-    ret=wbGetDoLinPadding(realChannel.data(),&enable,&padding);
+    ret=SDev_GetDoLinPadding(realChannel.data(),&enable,&padding);
     if(ret==SUCCESS)
     {
         ui->padding2->setChecked(enable);

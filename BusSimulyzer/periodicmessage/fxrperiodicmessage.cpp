@@ -1,4 +1,4 @@
-#include "fxrperiodicmessage.h"
+﻿#include "fxrperiodicmessage.h"
 #include "projectobject.h"
 #include "devicelinkmanager.h"
 #include "FibexFile.h"
@@ -9,8 +9,7 @@
 #include <QThread>
 
 #include "SDev_FLEXRAY.h"
-#include "wizbus_error.h"
-#include "arxmllib.h"
+#include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"
 
 QVector<FxrPeriodicMessage*> FxrPeriodicMessage::m_allFxrMsg = initAllFxrMsg();
@@ -333,7 +332,7 @@ void FxrPeriodicMessage::sendEventFrame()
     if(m_pp) option |= 0x08;
 
     int ret = 0;
-    ret = wbSendFrMsg(rChnName.toLatin1().data(),
+    ret = SDev_SendFrMsg(rChnName.toLatin1().data(),
                       option,
                       m_id,
                       m_offset,
@@ -355,7 +354,7 @@ void FxrPeriodicMessage::configureToDev()
     if(m_pp) option |= 0x8;
 
     int ret = 0;
-    ret = wbSetFrTimeTriggerMsg(rChnName.toLatin1().data(),
+    ret = SDev_SetFrTimeTriggerMsg(rChnName.toLatin1().data(),
                                 option,
                                 m_id,
                                 m_offset,
@@ -371,7 +370,7 @@ void FxrPeriodicMessage::removeFromDev()
     if(rChnName.isEmpty()) return;
 
     int ret = 0;
-    ret = wbDelFrTimeTriggerMsg(rChnName.toLatin1().data(),
+    ret = SDev_DelFrTimeTriggerMsg(rChnName.toLatin1().data(),
                                 m_id,
                                 m_offset,
                                 m_repetition);

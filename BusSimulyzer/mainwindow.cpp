@@ -276,7 +276,7 @@ MainWindow::MainWindow(QWidget *parent)
     /// @date: 2024.05.18 change by MAHG
     /// @brief:添加端口自动绑定功能
     char ch[4096];
-    int ret=wbGetAvaliableCanChns(ch,4096);
+    int ret=SDev_GetCanChns(ch,4096);
     QStringList CanList,LinList,FrList,EthList;
     if(ret==SUCCESS)
     {
@@ -289,7 +289,7 @@ MainWindow::MainWindow(QWidget *parent)
         AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,2);
     }
 
-    ret=wbGetAvaliableLinChns(ch,4096);
+    ret=SDev_GetLinChns(ch,4096);
     if(ret==SUCCESS)
     {
         LinList=QString(ch).split(",");
@@ -302,7 +302,7 @@ MainWindow::MainWindow(QWidget *parent)
         AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::LinChannel,2);
     }
 
-    ret=wbGetAvaliableFrChns(ch,4096);
+    ret=SDev_GetFrChns(ch,4096);
     if(ret==SUCCESS)
     {
         FrList=QString(ch).split(",");
@@ -320,7 +320,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     /// @date: 2024.06.04 change by jyq
     /// @brief:增加ethernet端口
-    ret=wbGetAvaliableEthChns(ch,2048);
+    ret=SDev_GetEthChns(ch,2048);
     if(ret==SUCCESS)
     {
         EthList=QString(ch).split(",");
@@ -1291,7 +1291,7 @@ void MainWindow::on_newProject_clicked()
     /// @date: 2024.05.18 change by mahg
     /// @brief:添加端口自动绑定功能
     char ch[2048];
-    int ret=wbGetAvaliableCanChns(ch,2048);
+    int ret=SDev_GetCanChns(ch,2048);
     QStringList CanList,LinList,FrList,EthList;
     if(ret==SUCCESS)
     {
@@ -1304,7 +1304,7 @@ void MainWindow::on_newProject_clicked()
         AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,2);
     }
 
-    ret=wbGetAvaliableLinChns(ch,2048);
+    ret=SDev_GetLinChns(ch,2048);
     if(ret==SUCCESS)
     {
         LinList=QString(ch).split(",");
@@ -1317,7 +1317,7 @@ void MainWindow::on_newProject_clicked()
         AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::LinChannel,2);
     }
 
-    ret=wbGetAvaliableFrChns(ch,2048);
+    ret=SDev_GetFrChns(ch,2048);
     if(ret==SUCCESS)
     {
         FrList=QString(ch).split(",");
@@ -1333,7 +1333,7 @@ void MainWindow::on_newProject_clicked()
 
     /// @date: 2024.06.04 change by jyq
     /// @brief:增加ethnernet 端口获取
-    ret=wbGetAvaliableEthChns(ch,2048);
+    ret=SDev_GetEthChns(ch,2048);
     if(ret==SUCCESS)
     {
         EthList=QString(ch).split(",");
