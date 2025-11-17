@@ -1,4 +1,4 @@
-#include "someipsd.h"
+﻿#include "someipsd.h"
 #include "SomeIpDefine.h"
 #include "datastream.h"
 #include <iostream>
@@ -808,7 +808,7 @@ int ProvideServiceEntryInfo::getEventValuePhy(const char *name, FieldValue &valu
     try{
         auto v=notifierValueMap.at(nm);
         value=makeFieldValueFromByteArr(v->fieldValue);
-        return  SUCCESS;
+        return  SOMEIP_SUCCESS;
     }
     catch(std::out_of_range)
     {
@@ -1111,7 +1111,7 @@ int RequiredServiceEventEntryInfo::getEventValuePhy(const char *e, FieldValue &v
         if(v.second->fieldName==name)
         {
             value=makeFieldValueFromByteArr(v.second->fieldValue);
-            return SUCCESS;
+            return SOMEIP_SUCCESS;
         }
     }
     return METHOD_NOT_FOUND;
@@ -1128,7 +1128,7 @@ int RequiredServiceEventEntryInfo::setEventValuePhy(const char *e, const FieldVa
             v.second->fieldValue=makeByteArrFromFieldValue(value);
             if(v.second->setterId>0)
                 sendFieldData(v.second->setterId,v.second->fieldValue,true);
-            return SUCCESS;
+            return SOMEIP_SUCCESS;
         }
     }
 
@@ -1143,7 +1143,7 @@ int RequiredServiceEventEntryInfo::readLastMethodCallInfo(MethodId id, FieldValu
         in=makeFieldValueFromByteArr(para.inParamit);
         out=makeFieldValueFromByteArr(para.outParamit);
         returnCode=para.returnCode;
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
     }
     catch(std::out_of_range)
     {
@@ -1205,7 +1205,7 @@ int RequiredServiceEventEntryInfo::sendMethodCallMsg(MethodId id, ByteArray& dat
 
         }
     }
-    return SUCCESS;
+    return SOMEIP_SUCCESS;
 }
 
 int RequiredServiceEventEntryInfo::sendFieldData(MethodId id, ByteArray data, bool needResp)
@@ -1420,7 +1420,7 @@ int DySomeIp::ProvideServiceEntryInfo::setEventValuePhy(const char *name, const 
         //通知订阅了该事件的客户端
         for(auto &g:groups)
             SomeIpMng->sendNotifierDataMsg(makeEventKey(g),v->notifierId,majorVersion,v->fieldValue);
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
     }
     catch(std::out_of_range){
           return METHOD_NOT_FOUND;
@@ -1435,7 +1435,7 @@ int ProvideServiceEntryInfo::readLastMethodCallInfo(MethodId id, FieldValue &in,
         in=makeFieldValueFromByteArr(para.lastCallInfo.inParamit);
         out=makeFieldValueFromByteArr(para.lastCallInfo.outParamit);
         returnCode=para.lastCallInfo.returnCode;
-        return SUCCESS;
+        return SOMEIP_SUCCESS;
     }
     catch(std::out_of_range)
     {

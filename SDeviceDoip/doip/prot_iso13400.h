@@ -4,7 +4,7 @@
 /// @brief:
 
 #include "doipadu.h"
-#include "DyDoip_global.h"
+#include "SdevDoip_global.h"
 #include <cstdint>
 #include <memory>
 #include <vector>

@@ -3,7 +3,7 @@
 
 #include "someipmanager.h"
 #include "appsingleton.h"
-#include "arxmlserviceinfo.h"
+#include "etharxmlserviceinfo.h"
 #include "ArxmlGlobalDefine.h"
 #include "someiphelp.h"
 

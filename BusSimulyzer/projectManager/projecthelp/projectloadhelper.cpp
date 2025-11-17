@@ -25,7 +25,7 @@
 #include "someipserverclientsettingwindow.h"
 #include "signaldisplaydialog.h"
 #include "systemVariables/SysVarTableDialog.h"
-#include "arxmlserviceinfo.h"
+#include "etharxmlserviceinfo.h"
 
 using namespace WizbusPorject;
 extern bool isChinese;

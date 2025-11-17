@@ -1,8 +1,8 @@
 ﻿#ifndef ECUWIDGET_H
 #define ECUWIDGET_H
 #define MAX_LOG_COUNT 5000
-#include"wizbus_types.h"
-#include"wizbus_basic_c++.h"
+#include"SDev_Types.h"
+#include"SDev_Common_C++.h"
 #include"CellEditorDialog.h"
 #include"DaqEvent.h"
 #include"dyxcplib.h"
@@ -84,8 +84,8 @@ private:
     void loadSetting();
     void saveSetting();
     void initDevice();//注册端口变化回调函数
-    void recvDoCanDataCallBack(const wb_uint8_t *data, wb_uint16_t dataLen, int err);
-    void recvDoLinDataCallBack(wb_uint8_t id, wb_uint8_t nad, wb_uint8_t* data, wb_uint16_t dataLen, int error);
+    void recvDoCanDataCallBack(const c_uint8_t *data, c_uint16_t dataLen, int err);
+    void recvDoLinDataCallBack(c_uint8_t id, c_uint8_t nad, c_uint8_t* data, c_uint16_t dataLen, int error);
     void onIdChanged();//绑定requestID和responseID
     void sendResponseData(const QString& resp);//发送CAN诊断回复
     void sendLinResponseData(const QString& resp);//lin

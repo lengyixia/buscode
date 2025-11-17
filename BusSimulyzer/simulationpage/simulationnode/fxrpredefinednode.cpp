@@ -2,7 +2,7 @@
 #include "fxrconfigurationwidget.h"
 #include "fxrperiodicmessage.h"
 #include "databasemanager.h"
-#include "arxmlhandle.h"
+#include "AutosarArxmlHandle.h"
 
 FxrPredefinedNode::FxrPredefinedNode(const QString &chnName, const QString &dbNodeName, QWidget *parent)
     : VirtualNode(chnName,parent)
@@ -48,10 +48,10 @@ void FxrPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,m_chnName));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(m_chnName);
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(m_chnName);
+        if(!AutosarArxmlHandle)
             return;
-        auto fbEcu=arxmlHandle->getFlexrayNodeByName(dbNodeName.toUtf8().data());
+        auto fbEcu=AutosarArxmlHandle->getFlexrayNodeByName(dbNodeName.toUtf8().data());
         if(!fbEcu)
             return;
         QList<QPair<QString,FibexFrameKey>> sortList;

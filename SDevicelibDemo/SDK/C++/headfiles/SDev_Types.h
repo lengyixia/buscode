@@ -4,7 +4,6 @@
 #include <cstring>
 #include <functional>
 #include <memory>
-#include <cstdlib>
 
 #ifndef Q_DECL_EXPORT
 #if defined(_WIN32)

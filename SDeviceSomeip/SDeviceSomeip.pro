@@ -11,10 +11,10 @@ CONFIG += c++17
 
 SOURCES += \
     private/CommunicationEndPoint.cpp \
+    private/SDeviceSomeip.cpp \
     private/comwithiengine/ienginecomm.cpp \
     private/comwithiengine/ienginecommprotocol.cpp \
     private/datastream.cpp \
-    private/dysomeip.cpp \
     private/someipmanager.cpp \
     private/someipmessagehead.cpp \
     private/someipsd.cpp
@@ -30,11 +30,11 @@ HEADERS += \
     private/someipmanager.h \
     private/someipmessagehead.h \
     public/ErrorDefine.h \
+    public/SDevSomeip_global.h \
+    public/SDeviceSomeip.h \
     public/SomeIpDefine.h \
     private/someipsd.h \
-    public/SomeipForDy_global.h \
-    public/arxmldefine.h \
-    public/dysomeip.h
+    public/etharxmldefine.h
 
 # Default rules for deployment.
 unix {
@@ -54,6 +54,6 @@ LIBS += -L$$lib_out_dir \
         -lEthernetArxmlParser      \
 
 INCLUDEPATH += $$PWD/../EthernetArxmlParser \
-               $$PWD/../wizbuslib/publicheader
+               $$PWD/../SDeviceLib/publicheader
 
 INCLUDEPATH += $$(XML2_INCLUDE)

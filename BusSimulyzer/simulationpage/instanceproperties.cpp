@@ -1,6 +1,6 @@
 #include "instanceproperties.h"
 #include "ui_instanceproperties.h"
-#include "arxmlserviceinfo.h"
+#include "etharxmlserviceinfo.h"
 #include "appsingleton.h"
 #include <QTimer>
 

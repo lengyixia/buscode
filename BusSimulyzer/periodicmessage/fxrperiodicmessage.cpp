@@ -8,10 +8,10 @@
 #include <QDebug>
 #include <QThread>
 
-#include "wizbus_flexray.h"
+#include "SDev_FLEXRAY.h"
 #include "wizbus_error.h"
 #include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "AutosarArxmlHandle.h"
 
 QVector<FxrPeriodicMessage*> FxrPeriodicMessage::m_allFxrMsg = initAllFxrMsg();
 
@@ -200,10 +200,10 @@ void FxrPeriodicMessage::setDataFromDb(const QString &chnName,const FibexFrameKe
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnName));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(chnName.toUtf8().data());
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnName.toUtf8().data());
+        if(!AutosarArxmlHandle)
             return;
-        auto frame=arxmlHandle->getFbFrame(key.m_slotId,key.m_baseCycle,key.m_cycleRepetition);
+        auto frame=AutosarArxmlHandle->getFbFrame(key.m_slotId,key.m_baseCycle,key.m_cycleRepetition);
         if(frame)
         {
             setId(frame->slotId);

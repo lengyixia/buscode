@@ -3,7 +3,7 @@
 
 #include <QWidget>
 #include <QMap>
-#include "wizbus_message.h"
+#include "SDev_Types.h"
 #include "projectobject.h"
 #include "periodicmsgreceiver.h"
 

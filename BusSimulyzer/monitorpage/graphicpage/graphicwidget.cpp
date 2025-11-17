@@ -1,4 +1,4 @@
-#include "graphicwidget.h"
+﻿#include "graphicwidget.h"
 #include <QDebug>
 #include <QToolBar>
 #include <QAction>
@@ -17,10 +17,10 @@
 #include "projectobject.h"
 #include <QDateTime>
 #include "appsingleton.h"
-#include "dysomeip.h"
+#include "SDeviceSomeip.h"
 #include "someipmanager.h"
-#include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "autosararxmllib.h"
+#include "AutosarArxmlHandle.h"
 
 //static const QString deleteSignalStr = QObject::tr("Delete Signal");
 //static const QString changeValueStr = QObject::tr("Change Value");
@@ -60,10 +60,10 @@ static std::tuple<bool,double,double,QMap<int,QString>> getSigLimitsAndDescripti
     {
         if(type == Channel::CanChannel)
         {
-            auto arxmlHandle=obj.getCanArxmlHandle(chnName);
-            if(!arxmlHandle)
+            auto AutosarArxmlHandle=obj.getCanAutosarArxmlHandle(chnName);
+            if(!AutosarArxmlHandle)
                 return ret;
-            auto canSignal=arxmlHandle->getCanSignalByName(sigName.toUtf8().data());
+            auto canSignal=AutosarArxmlHandle->getCanSignalByName(sigName.toUtf8().data());
             if(!canSignal)
                 return ret;
             has=true;
@@ -77,10 +77,10 @@ static std::tuple<bool,double,double,QMap<int,QString>> getSigLimitsAndDescripti
         }
         else if(type==Channel::LinChannel)
         {
-            auto arxmlHandle=obj.getLinArxmlHandle(chnName);
-            if(!arxmlHandle)
+            auto AutosarArxmlHandle=obj.getLinAutosarArxmlHandle(chnName);
+            if(!AutosarArxmlHandle)
                 return ret;
-            auto linSignal=arxmlHandle->getLinSignalByName(sigName.toUtf8().data());
+            auto linSignal=AutosarArxmlHandle->getLinSignalByName(sigName.toUtf8().data());
             if(!linSignal)
                 return ret;
             has=true;
@@ -94,10 +94,10 @@ static std::tuple<bool,double,double,QMap<int,QString>> getSigLimitsAndDescripti
         }
         else if(type==Channel::FxrChannel)
         {
-            auto arxmlHandle=obj.getFlexrayArxmlHandle(chnName);
-            if(!arxmlHandle)
+            auto AutosarArxmlHandle=obj.getFlexrayAutosarArxmlHandle(chnName);
+            if(!AutosarArxmlHandle)
                 return ret;
-            auto fxrSignal=arxmlHandle->getFlexraySignalByName(sigName.toUtf8().data());
+            auto fxrSignal=AutosarArxmlHandle->getFlexraySignalByName(sigName.toUtf8().data());
             if(!fxrSignal)
                 return ret;
             has=true;

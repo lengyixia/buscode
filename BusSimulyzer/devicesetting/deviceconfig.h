@@ -1,7 +1,7 @@
 ﻿#ifndef DEVICECONFIG_H
 #define DEVICECONFIG_H
 
-#include "wizbus_message.h"
+#include "SDev_Types.h"
 #include <QDialog>
 #include <QLineEdit>
 #include <QApplication>
@@ -19,6 +19,7 @@ namespace Ui {
 class DeviceConfig;
 }
 
+using namespace SDevice;
 class ComboBoxEventFilter : public QObject
 {
     Q_OBJECT
@@ -184,7 +185,7 @@ private slots:
     void on_btnSaveConfig_clicked();		
     void on_cbFR1Controller_currentIndexChanged(int index);
 
-    int getSampleList(const QString &rChnName,wb_uint64_t rate,bool isDataField);
+    int getSampleList(const QString &rChnName,c_uint64_t rate,bool isDataField);
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:双击周期性消息的数据列表弹出数据编辑窗口
@@ -196,8 +197,8 @@ private:
     bool isUpload =false;
     bool isDownload =false;
 
-    std::vector<wizbus::SamplePoint_T> aSamplePoint;
-    std::vector<wizbus::SamplePoint_T> dSamplePoint;
+    std::vector<SamplePoint_T> aSamplePoint;
+    std::vector<SamplePoint_T> dSamplePoint;
     QSet<QString> interfaceConflictSet;
     QSet<QString> interfaceConflictSetIpv6;
 
@@ -281,15 +282,15 @@ private:
     int getEthChnLanIpv6(const QString &vChnName, QStringList& ipList);
     int getEcuVlanId(const QString &vChnName, QList<unsigned short> &vlanIdList);
     int getEcuVlanIdIpv6(const QString &vChnName, QList<unsigned short> &vlanIdList);
-    int getTargetEcuIpv6(const QString &vChnName, QStringList& ipList, QList<wb_int8_t>& v6MaskList);
+    int getTargetEcuIpv6(const QString &vChnName, QStringList& ipList, QList<c_int8_t>& v6MaskList);
     int setDutAddressMask(const QString &vChnName, int index, const QString &ip, const QString &mask);
     int setInterfaceIPv4Address(const QString &vChnName, int index, const QString &ip);
     int setSpecifyIpV4Address(const QString &vChnName, int index, const QString &ip);
     int setSpecifyIPv6Address(const QString &vChnName, int index, const QString &ip);
     int setEthChnLanIpv6(const QString &vChnName, int index, const QString &ip);
-    int setEcuVlanId(const QString &vChnName, int index, wb_uint16_t vlanId);
-    int setEcuVlanIdIpv6(const QString &vChnName, int index, wb_uint16_t vlanId);
-    int setTargetEcuIpv6(const QString &vChnName, int index, const QString &ip, wb_int8_t mask);
+    int setEcuVlanId(const QString &vChnName, int index, c_uint16_t vlanId);
+    int setEcuVlanIdIpv6(const QString &vChnName, int index, c_uint16_t vlanId);
+    int setTargetEcuIpv6(const QString &vChnName, int index, const QString &ip, c_int8_t mask);
     QString compressIpv6(const QString &ipV6Str);
     quint32 ipStrConvertToInt(const QString &ipStr);
     bool processCharacter(QString &macStr);
@@ -366,8 +367,6 @@ private slots:
 
     void on_pushButtonSave_clicked();
 
-    void on_tblFR1Protocol_itemChanged(QTableWidgetItem *item);
-
     void on_checkBox_stateChanged(int arg1);
 
     void on_cb_router_vlan_1_stateChanged(int arg1);
@@ -436,7 +435,6 @@ private slots:
 
     void on_cb_brageIpv6Vlan_8_stateChanged(int arg1);
     void setSpinBoxState(QCheckBox *checkbox,QSpinBox *spinbox,quint16 vlanId);
-    void setVlanIdBySpinBoxAndCheckBox(const QString &chn,QCheckBox *checkbox,QSpinBox *spinbox);
 
     void on_ckIsFR1DbUsed_stateChanged(int arg1);
 

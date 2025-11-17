@@ -1,4 +1,4 @@
-#ifndef DIAGNOSEWINDOW_H
+﻿#ifndef DIAGNOSEWINDOW_H
 #define DIAGNOSEWINDOW_H
 
 #include <QWidget>
@@ -8,11 +8,11 @@
 #include "xmodule.h"
 #include <QMutex>
 #include <QWaitCondition>
-#include "dydoip.h"
+#include "SDeviceDoip.h"
 #include <QStringList>
 #include <QMap>
 #include <QTimer>
-#include "wizbus_message.h"
+#include "SDev_Types.h"
 #include "appsingleton.h"
 #include "projectobject.h"
 #include "conversion.h"
@@ -144,7 +144,7 @@ struct DgDoIpData{
     QString srcIp;
     QString destIp;
     QByteArray rawData;
-    wizbus::TIMESTAMP time; //us时间戳
+    TIMESTAMP time; //us时间戳
     qint64 absoluteTime;
     qint64 relativeTime;
     short port;

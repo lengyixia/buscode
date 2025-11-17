@@ -4,9 +4,9 @@
 #include <QDebug>
 #include <QTimer>
 
-#include "wizbus_basic_c++.h"
+#include "SDev_Common_c++.h"
 #include "wizbus_error.h"
-#include "wizbus_basic.h"
+#include "SDev_Common.h"
 
 AllMsgRecver::AllMsgRecver(QObject *parent)
     : QObject(parent)
@@ -51,7 +51,7 @@ void AllMsgRecver::onRecvTimerTimeout()
 {
     int ret = 0;
     PRxhMsg rxMsgVec(new PRxMsgVec);
-    wb_uint32_t msglen;
+    c_uint32_t msglen;
     /// @date: 2025.05.29 change by mahg
     /// @brief:根据当前队列中有多少个数据进行读取
     wbGetMsgNumInRecvQueueByHandle(m_handle,&msglen);

@@ -2,7 +2,7 @@
 #include "linperiodicmessage.h"
 #include "databasemanager.h"
 #include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "AutosarArxmlHandle.h"
 
 LinSigModel::LinSigModel(const QString &chnName, QList<LinPeriodicMessage *> &linPeriodicMsgs, QObject *parent)
     : QAbstractTableModel(parent)
@@ -19,11 +19,11 @@ int LinSigModel::rowCount(const QModelIndex &parent) const
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,m_linPeriodicMsgs.at(m_activedMsgIdx)->getChnName()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(m_linPeriodicMsgs.at(m_activedMsgIdx)->getChnName());
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(m_linPeriodicMsgs.at(m_activedMsgIdx)->getChnName());
+        if(!AutosarArxmlHandle)
             return 0;
         int count=0;
-        auto linFrame=arxmlHandle->getLinFrameById(id);
+        auto linFrame=AutosarArxmlHandle->getLinFrameById(id);
         if(!linFrame)
             return 0;
         for(const auto &pdu:linFrame->containPdus)
@@ -70,11 +70,11 @@ QVariant LinSigModel::data(const QModelIndex &index, int role) const
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,linMsg->getChnName()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(linMsg->getChnName());
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(linMsg->getChnName());
+        if(!AutosarArxmlHandle)
             return QVariant();
         int count=0;
-        auto frame=arxmlHandle->getLinFrameById(linMsg->getId());
+        auto frame=AutosarArxmlHandle->getLinFrameById(linMsg->getId());
         if(!frame)
             return QVariant();
         AutosarSignalPtr objSignal=nullptr;
@@ -258,10 +258,10 @@ bool LinSigModel::setData(const QModelIndex &index, const QVariant &value, int r
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,linMsg->getChnName()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(linMsg->getChnName());
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(linMsg->getChnName());
+        if(!AutosarArxmlHandle)
             return false;
-        auto linFrame=arxmlHandle->getLinFrameById(linMsg->getId());
+        auto linFrame=AutosarArxmlHandle->getLinFrameById(linMsg->getId());
         if(!linFrame)
             return false;
         int count=0;

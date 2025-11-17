@@ -7,7 +7,7 @@
 #include"projectManager/xmodule.h"
 #include"bscore.h"
 #include"appmessagebox.h"
-#include"arxmlserviceinfo.h"
+#include"etharxmlserviceinfo.h"
 #include"appsingleton.h"
 #include<QTimer>
 #include<QFrame>

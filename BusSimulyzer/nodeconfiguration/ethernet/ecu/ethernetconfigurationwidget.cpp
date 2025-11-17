@@ -10,7 +10,7 @@
 #include "ethernetperiodicmessage.h"
 #include "projectobject.h"
 #include "ethernetmsgdisplaydialog.h"
-#include "arxmlserviceinfo.h"
+#include "etharxmlserviceinfo.h"
 #include "someipmanager.h"
 #include "ethernetservicedelegate.h"
 

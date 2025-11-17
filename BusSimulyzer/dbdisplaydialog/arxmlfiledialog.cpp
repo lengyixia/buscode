@@ -1,12 +1,12 @@
-#include "arxmlfiledialog.h"
+﻿#include "arxmlfiledialog.h"
 #include "ui_arxmlfiledialog.h"
-#include "libarxml.h"
+#include "ethernetarxmlparse.h"
 #include <QStandardItemModel>
 #include <QDebug>
 #include <QMenu>
 #include <QFileDialog>
 #include "appsingleton.h"
-#include "arxmlserviceinfo.h"
+#include "etharxmlserviceinfo.h"
 #include "servicepropertiesdialog.h"
 #include "appmessagebox.h"
 

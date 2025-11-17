@@ -1,11 +1,10 @@
-#include "service_FD.h"
+﻿#include "service_FD.h"
 #include "ui_service_FD.h"
 #include <QFileDialog>
 #include "appmessagebox.h"
 #include "diagnosewindow.h"
-#include "wizbus_can.h"
-#include "wizbus_docan.h"
-#include "wizbus_dolin.h"
+#include "SDev_CAN.h"
+#include "SDev_LIN.h"
 #include "ServiceInfo.h"
 #include "utils.h"
 #include <QTime>
@@ -103,7 +102,7 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,Di
             uint8_t respData[4096];
             uint16_t respLen=4096;
             wbSetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
-            int ret=wbSendDoCanDataWaitResp(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option,
+            int ret=wbSendDoCanDataWaitResp(name.data(),(c_uint8_t*)arr.data(),arr.size(),option,
                                             1000,true,1000,10000,&recvNRC78,respData,&respLen);
 
             parseReturnCodeToString(ret,resultCode);
@@ -381,7 +380,7 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,Di
                 uint8_t respData[4096];
                 uint16_t respLen=4096;
                 wbSetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
-                int ret=wbSendDoCanDataWaitResp(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option,
+                int ret=wbSendDoCanDataWaitResp(name.data(),(c_uint8_t*)arr.data(),arr.size(),option,
                                                 1000,true,1000,100000,&recvNRC78,respData,&respLen);
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 parseReturnCodeToString(ret,resultCode);
@@ -521,7 +520,7 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,Di
                 uint8_t respData[4096];
                 uint16_t respLen=4096;
                 wbSetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
-                int ret=wbSendDoCanDataWaitResp(name.data(),(wb_uint8_t*)arr.data(),arr.size(),option,
+                int ret=wbSendDoCanDataWaitResp(name.data(),(c_uint8_t*)arr.data(),arr.size(),option,
                                                 1000,true,1000,10000,&recvNRC78,respData,&respLen);
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
@@ -577,13 +576,13 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,Di
             break;
         case 1: //lin
         {
-            wb_uint8_t nrcTimes=0;
-            wb_uint8_t nad;
-            wb_uint8_t response[4096];
-            wb_uint16_t respSz=sizeof(response);
+            c_uint8_t nrcTimes=0;
+            c_uint8_t nad;
+            c_uint8_t response[4096];
+            c_uint16_t respSz=sizeof(response);
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
             int ret=wbSendDoLinDataWaitResp(name.data(),
-                                              (wb_uint8_t*)arr.data(),
+                                              (c_uint8_t*)arr.data(),
                                               arr.size(),false,1000*30,!tmpitem->noResponse,option,
                                               maxRecvTime,maxRecvTime*5,&nrcTimes,&nad,response,&respSz);
             parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
@@ -853,13 +852,13 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,Di
                 item.serviceData.append(rawData);
                 QByteArray arr=item.getTxData();
 
-                wb_uint8_t nrcTimes=0;
-                wb_uint8_t nad;
-                wb_uint8_t response[4096];
-                wb_uint16_t respSz=sizeof(response);
+                c_uint8_t nrcTimes=0;
+                c_uint8_t nad;
+                c_uint8_t response[4096];
+                c_uint16_t respSz=sizeof(response);
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 int ret=wbSendDoLinDataWaitResp(name.data(),
-                                                  (wb_uint8_t*)arr.data(),
+                                                  (c_uint8_t*)arr.data(),
                                                   arr.size(),false,1000*30,!tmpitem->noResponse,option,
                                                   maxRecvTime,maxRecvTime*5,&nrcTimes,&nad,response,&respSz);
                 parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
@@ -921,13 +920,13 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,Di
             item.serviceData.clear();
             QByteArray arr=item.getTxData();
             {
-                wb_uint8_t nrcTimes=0;
-                wb_uint8_t nad;
-                wb_uint8_t response[4096];
-                wb_uint16_t respSz=sizeof(response);
+                c_uint8_t nrcTimes=0;
+                c_uint8_t nad;
+                c_uint8_t response[4096];
+                c_uint16_t respSz=sizeof(response);
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 int ret=wbSendDoLinDataWaitResp(name.data(),
-                                                  (wb_uint8_t*)arr.data(),
+                                                  (c_uint8_t*)arr.data(),
                                                   arr.size(),false,1000*30,!tmpitem->noResponse,option,
                                                   maxRecvTime,maxRecvTime*5,&nrcTimes,&nad,response,&respSz);
                 parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));

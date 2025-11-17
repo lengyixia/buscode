@@ -3,7 +3,7 @@
 #include "databasemanager.h"
 
 #include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "AutosarArxmlHandle.h"
 
 FxrSigModel::FxrSigModel(const QString &chnName, QList<FxrPeriodicMessage *> &fxrPeriodicMsgs, QObject *parent)
     : QAbstractTableModel(parent)
@@ -21,10 +21,10 @@ int FxrSigModel::rowCount(const QModelIndex &parent) const
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,msg->getChnName()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(msg->getChnName());
-        if(arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(msg->getChnName());
+        if(AutosarArxmlHandle)
         {
-            auto fbFrame=arxmlHandle->getFbFrame(msg->getId(),msg->getOffset(),msg->getRepetition());
+            auto fbFrame=AutosarArxmlHandle->getFbFrame(msg->getId(),msg->getOffset(),msg->getRepetition());
             if(fbFrame)
             {
                 int count=0;
@@ -76,10 +76,10 @@ QVariant FxrSigModel::data(const QModelIndex &index, int role) const
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,msg->getChnName()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(msg->getChnName());
-        if(arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(msg->getChnName());
+        if(AutosarArxmlHandle)
         {
-            auto fbFrame=arxmlHandle->getFbFrame(msg->getId(),msg->getOffset(),msg->getRepetition());
+            auto fbFrame=AutosarArxmlHandle->getFbFrame(msg->getId(),msg->getOffset(),msg->getRepetition());
             AutosarSignalPtr objSignal=nullptr;
             if(fbFrame)
             {
@@ -296,11 +296,11 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,fpm->getChnName()));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(chnName);
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnName);
 
-        if(!arxmlHandle)
+        if(!AutosarArxmlHandle)
             return false;
-        auto fbFrame=arxmlHandle->getFbFrame(fpm->getId(),fpm->getOffset(),fpm->getRepetition());
+        auto fbFrame=AutosarArxmlHandle->getFbFrame(fpm->getId(),fpm->getOffset(),fpm->getRepetition());
         if(!fbFrame)
             return false;
         int count=0;

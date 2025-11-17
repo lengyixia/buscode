@@ -1,4 +1,4 @@
-#include "datawindow.h"
+﻿#include "datawindow.h"
 #include "framedata.h"
 #include "utils.h"
 #include "signaldisplaydialog.h"
@@ -12,11 +12,11 @@
 #include <QTimer>
 #include <QHeaderView>
 #include "appmessagebox.h"
-#include "arxmlfile.h"
+#include "ethernetarxmlfile.h"
 #include "someipmanager.h"
 #include "someiphelp.h"
-#include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "autosararxmllib.h"
+#include "AutosarArxmlHandle.h"
 
 #define  ROW_HEIGHT 30
 
@@ -627,10 +627,10 @@ std::tuple<bool, double, double, QString, double,char,double> DataWindow::getCan
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnName));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getCanArxmlHandle(chnName);
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnName);
+        if(!AutosarArxmlHandle)
             return sigInfo;
-        auto signal=arxmlHandle->getCanSignalByName(sigName.toUtf8().data());
+        auto signal=AutosarArxmlHandle->getCanSignalByName(sigName.toUtf8().data());
         if(!signal)
             return sigInfo;
         flag=true;
@@ -666,10 +666,10 @@ std::tuple<bool, double, double, QString, double,char,double> DataWindow::getLin
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnName));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getLinArxmlHandle(chnName);
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(chnName);
+        if(!AutosarArxmlHandle)
             return sigInfo;
-        auto signal=arxmlHandle->getLinSignalByName(sigName.toUtf8().data());
+        auto signal=AutosarArxmlHandle->getLinSignalByName(sigName.toUtf8().data());
         if(!signal)
             return sigInfo;
         flag=true;
@@ -705,10 +705,10 @@ std::tuple<bool, double, double, QString, double,char,double> DataWindow::getFxr
     auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnName));
     if(isArxml)
     {
-        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(chnName);
-        if(!arxmlHandle)
+        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnName);
+        if(!AutosarArxmlHandle)
             return sigInfo;
-        auto signal=arxmlHandle->getFlexraySignalByName(sigName.toUtf8().data());
+        auto signal=AutosarArxmlHandle->getFlexraySignalByName(sigName.toUtf8().data());
         if(!signal)
             return sigInfo;
         flag=true;

@@ -1,7 +1,7 @@
 #include "ethernetperiodicmessage.h"
-#include "wizbus_basic.h"
+#include "SDev_Common.h"
 #include "appsingleton.h"
-#include "arxmlserviceinfo.h"
+#include "etharxmlserviceinfo.h"
 #include "someipmanager.h"
 #include <QMessageBox>
 

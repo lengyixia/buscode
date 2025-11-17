@@ -23,7 +23,7 @@ class WizbusDoLIN:
         name = self.__LINChannel.channelName
         nm = bytes(name, 'utf-8')
         v = 1 if enable else 0
-        resp = self.__LINChannel.dll.wbEnableDoLin(c_char_p(nm), c_uint8(v))
+        resp = self.__LINChannel.dll.SDev_EnableDoLin(c_char_p(nm), c_uint8(v))
         return RESULT(resp)
     
     # 设置Dolin的工作参数
@@ -32,13 +32,13 @@ class WizbusDoLIN:
     def setDolinParameters(self, mode: DoLINWorkMode, nad: int):
         name = self.__LINChannel.channelName
         nm = bytes(name, 'utf-8')
-        ret = self.__LINChannel.dll.wbSetDoLinMode(c_char_p(nm), c_uint8(mode.value))
+        ret = self.__LINChannel.dll.SDev_SetDoLinMode(c_char_p(nm), c_uint8(mode.value))
         if (ret != RESULT.SUCCESS.value):
             return RESULT(ret)
         if (mode.value == 0):
-            ret = self.__LINChannel.dll.wbSetDoLinMasterNad(c_char_p(nm), c_uint8(nad))
+            ret = self.__LINChannel.dll.SDev_SetDoLinMasterNad(c_char_p(nm), c_uint8(nad))
         else:
-            ret= self.__LINChannel.dll.wbSetDoLinSlaveNad(c_char_p(nm), c_uint8(nad))
+            ret= self.__LINChannel.dll.SDev_SetDoLinSlaveNad(c_char_p(nm), c_uint8(nad))
         return RESULT(ret)
     
     # 设置Dolin的帧填充
@@ -47,7 +47,7 @@ class WizbusDoLIN:
     def setDoLinPadding(self, enable: bool, padding: c_uint8):
         name = self.__LINChannel.channelName
         nm = bytes(name, 'utf-8')
-        resp = self.__LINChannel.dll.wbSetDoLinPadding(c_char_p(nm), c_uint8(enable), c_uint8(padding))
+        resp = self.__LINChannel.dll.SDev_SetDoLinPadding(c_char_p(nm), c_uint8(enable), c_uint8(padding))
         return RESULT(resp)
     
     # 设置帧间隔
@@ -56,7 +56,7 @@ class WizbusDoLIN:
     def setDoLinStMin(self ,stMin: c_uint8):
         name = self.__LINChannel.channelName
         nm = bytes(name, 'utf-8')
-        resp = self.__LINChannel.dll.wbSetDoLinStMin(c_char_p(nm),c_uint8(stMin))
+        resp = self.__LINChannel.dll.SDev_SetDoLinStMin(c_char_p(nm),c_uint8(stMin))
         return RESULT(resp)
     
     # 发送Lin诊断数据
@@ -82,7 +82,7 @@ class WizbusDoLIN:
         data_ptr = (c_char * 4096)()
         length = c_uint16(4096)
         # 调用 C 函数
-        result = self.__LINChannel.dll.wbRecvDoLinData(c_char_p(nm), byref(linId), byref(Nad), cast(data_ptr, c_char_p), byref(length), maxWaitTime)
+        result = self.__LINChannel.dll.SDev_RecvDoLinData(c_char_p(nm), byref(linId), byref(Nad), cast(data_ptr, c_char_p), byref(length), maxWaitTime)
         data.extend(data_ptr[:length.value])
         return RESULT(result)
     
@@ -102,7 +102,7 @@ class WizbusDoLIN:
     # 返回值:RespResult.py见
     def setRecvDoLinDataCallBack(self, func):
         nm = bytes(self.__LINChannel.channelName, 'utf-8')
-        resp = self.__LINChannel.dll.wbSetRecvDoLinDataCallBack(c_char_p(nm),func)
+        resp = self.__LINChannel.dll.SDev_SetRecvDoLinDataCallBack(c_char_p(nm),func)
         return RESULT(resp)
     
     # 清除注册的回调函数
@@ -110,7 +110,7 @@ class WizbusDoLIN:
     # 返回值:RespResult.py见
     def clearRecvDoLinDataCallBack(self):
         nm = bytes(self.__LINChannel.channelName, 'utf-8')
-        resp = self.__LINChannel.dll.wbClearRecvDoLinDataCallBack(c_char_p(nm))
+        resp = self.__LINChannel.dll.SDev_ClearRecvDoLinDataCallBack(c_char_p(nm))
         return RESULT(resp)
     
     def send_dolindata_waitresp(self, data: bytes, use_nad7f: c_uint8, max_send_reqtime: c_uint32, need_resp: c_uint8, 
@@ -120,10 +120,30 @@ class WizbusDoLIN:
         port_bytes = bytes(self.__LINChannel.channelName, 'utf-8')
         resp_bytes = b'\x00' * 4096
         resp_len = c_uint16(4096)
-        ret = self.__LINChannel.dll.wbSendDoLinDataWaitResp(port_bytes, data, len(data), use_nad7f, max_send_reqtime, need_resp, recv_respdelay, max_recpresp_time, maxtime_if_nrc78, byref(recvnrc78_times),
+        ret = self.__LINChannel.dll.SDev_SendDoLinDataWaitResp(port_bytes, data, len(data), use_nad7f, max_send_reqtime, need_resp, recv_respdelay, max_recpresp_time, maxtime_if_nrc78, byref(recvnrc78_times),
                                                             byref(resp_nad), c_char_p(resp_bytes), byref(resp_len))
         if ret == RESULT.SUCCESS.value:
             resp_data.extend(resp_bytes[:resp_len.value])
         
         return RESULT(ret)
     
+    def add_diagnosticReq_to_schedule(self, schedule_tablename: str, diagnostic_name: str, diagnostic_msg: LinDiagScheduleTableMsg):
+        port_bytes = bytes(self.__LINChannel.channelName, 'utf-8')
+        sct_bytes = bytes(schedule_tablename, 'utf-8')
+        diagnostic_bytes = bytes(diagnostic_name, 'utf-8')
+        ret = self.__LINChannel.dll.SDev_AddDiagnosticReqToSchedule(port_bytes, sct_bytes, diagnostic_bytes, diagnostic_msg)
+        return RESULT(ret)
+    
+    def remove_diagnosticreq_from_schedule(self, schedule_tablename: str, dianostic_name: str):
+        port_bytes = bytes(self.__LINChannel.channelName, 'utf-8')
+        sct_bytes = bytes(schedule_tablename, 'utf-8')
+        diagnostic_bytes = bytes(dianostic_name, 'utf-8')
+        ret = self.__LINChannel.dll.SDev_RemoveDiagnosticReqFromSchedule(port_bytes, sct_bytes, diagnostic_bytes)
+        return RESULT(ret)
+    
+    def change_diagnosticreqdata_in_schedule(self, schedule_tablename: str, diagnostic_name: str, data: bytes):
+        port_bytes = bytes(self.__LINChannel.channelName, 'utf-8')
+        sct_bytes = bytes(schedule_tablename, 'utf-8')
+        diagnostic_bytes = bytes(diagnostic_name, 'utf-8')
+        ret = self.__LINChannel.dll.SDev_ChangeDiagnosticReqDataInSchedule(port_bytes, sct_bytes, diagnostic_bytes, data, len(data))
+        return RESULT(ret)

@@ -1,5 +1,5 @@
-#pragma once
-#include "wizbus_message.h"
+﻿#pragma once
+#include "SDev_Types.h"
 #include <QWidget>
 #include <QTreeWidgetItem>
 #include <QTimer>
@@ -10,7 +10,7 @@ class EthStatisticsWidget;
 }
 //class EthStaticsticData;
 //class TIMESTAMP;
-using namespace wizbus;
+using namespace SDevice;
 class EthStatisticsWidget : public QWidget
 {
     Q_OBJECT
@@ -34,9 +34,9 @@ private:
     void createOneDeviceUi(const QString &deviceName);
     QList<QTreeWidgetItem*> createPort(const QString &deviceName,
                                        QTreeWidgetItem *portItem,
-                                       const wizbus::EthStaticsticData &staticData);
-    inline void updatePort(const QList<QTreeWidgetItem*> &values,const wizbus::EthStaticsticData &staticData,const wizbus::TIMESTAMP &currentDateTime);
-    inline void updateTime(const QList<QTreeWidgetItem*> &values,const wizbus::TIMESTAMP &currentDateTime);
+                                       const EthStaticsticData &staticData);
+    inline void updatePort(const QList<QTreeWidgetItem*> &values,const EthStaticsticData &staticData,const TIMESTAMP &currentDateTime);
+    inline void updateTime(const QList<QTreeWidgetItem*> &values,const TIMESTAMP &currentDateTime);
     static void deviceChangeCallback(const char *deviceNames);
     void setItemsNull(const QList<QTreeWidgetItem*> &valueItems);
 

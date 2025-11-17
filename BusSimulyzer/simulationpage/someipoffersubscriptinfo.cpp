@@ -12,9 +12,9 @@
 #include "projectsavehelper.h"
 #include "ui_someipoffersubscriptinfo.h"
 #include "someipserverclientsettingwindow.h"
-#include "dysomeip.h"
+#include "SDeviceSomeip.h"
 #include "appsingleton.h"
-#include "arxmlserviceinfo.h"
+#include "etharxmlserviceinfo.h"
 #include "someiphelp.h"
 
 SomeipOfferSubscriptInfo::SomeipOfferSubscriptInfo(QWidget *parent) :

@@ -1,5 +1,5 @@
 #include"EcuWidget.h"
-#include"wizbus_basic.h"
+#include"SDev_Common.h"
 #include"lasaLog.h"
 #include"dyxcplib.h"
 #include<QApplication>
@@ -12,7 +12,7 @@
 #include<QThread>
 #include<QDebug>
 
-static const char ICITS_ENGINE_NAME[] = "iEngine_Pro.exe";
+static const char ICITS_ENGINE_NAME[] = "SDeviceManager.exe";
 
 //通过执行系统命令来检查任务是否存在
 static bool isTaskExist(QString taskName)
@@ -68,14 +68,14 @@ int main(int argc, char *argv[])
     QApplication a(argc, argv);
 
     openBusEngine();
-    auto initRet{wbLibInit()};
+    auto initRet{SDev_LibInit()};
     xcpDllInit();
     sainfo<<"wbLibInit:"<<initRet;
     EcuWidget w;
     w.showMaximized();
     auto ret{a.exec()};
     xcpDllExit();
-    auto exitRet{wbLibExit()};
+    auto exitRet{SDev_LibExit()};
     sainfo<<"wbLibExit:"<<exitRet;
     return ret;
 }

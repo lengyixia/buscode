@@ -1,13 +1,13 @@
-#include "ethernetmsgdisplaydialog.h"
+﻿#include "ethernetmsgdisplaydialog.h"
 #include "ui_dbdisplaydialog.h"
-#include "libarxml.h"
+#include "etharxmlparser.h"
 #include "utils.h"
 #include "DBCHelper.h"
 
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
 #include "appsingleton.h"
-#include "arxmlserviceinfo.h"
+#include "etharxmlserviceinfo.h"
 
 EthernetMsgDisplayDialog::EthernetMsgDisplayDialog(QWidget *parent)
     : DbDisplayDialog(parent)

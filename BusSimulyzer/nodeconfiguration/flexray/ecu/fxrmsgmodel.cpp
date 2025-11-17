@@ -4,7 +4,7 @@
 #include "FibexKey.h"
 #include "databasemanager.h"
 #include "arxmllib.h"
-#include "arxmlhandle.h"
+#include "AutosarArxmlHandle.h"
 
 static const QStringList syncList = { "None","Sync","Startup" };
 static const QStringList txFlagList = { "Event Triggered","Time Triggered" };
@@ -66,10 +66,10 @@ QVariant FxrMsgModel::data(const QModelIndex &index, int role) const
                     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,msgData->getChnName()));
                     if(isArxml)
                     {
-                        auto arxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayArxmlHandle(msgData->getChnName());
-                        if(arxmlHandle)
+                        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(msgData->getChnName());
+                        if(AutosarArxmlHandle)
                         {
-                            auto fbFrame=arxmlHandle->getFbFrame(msgData->getId(),msgData->getOffset(),msgData->getRepetition());
+                            auto fbFrame=AutosarArxmlHandle->getFbFrame(msgData->getId(),msgData->getOffset(),msgData->getRepetition());
                             if(fbFrame)
                             {
                                 return fbFrame->name.data();

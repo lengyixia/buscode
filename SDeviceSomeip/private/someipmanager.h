@@ -1,4 +1,4 @@
-#ifndef SOMEIPMANAGER_H
+﻿#ifndef SOMEIPMANAGER_H
 #define SOMEIPMANAGER_H
 
 #include <memory>
@@ -11,7 +11,7 @@
 #include "CommunicationEndPoint.h"
 #include <tuple>
 #include "SomeipRawDataParsed.h"
-#include "wizbus_eth_data.h"
+#include "SDev_ETHERNET.h"
 #include <string>
 
 namespace DySomeIp{
