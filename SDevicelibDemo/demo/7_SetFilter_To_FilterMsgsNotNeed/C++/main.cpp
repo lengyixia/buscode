@@ -1,6 +1,6 @@
-﻿#include "wizbus_basic.h"
-#include "wizbus_can.h"
-#include "wizbus_error.h"
+﻿#include "SDev_Common.h"
+#include "SDev_CAN.h"
+#include "SDev_Types.h"
 #include <iostream>
 #include <string>
 #include <iomanip>
@@ -32,7 +32,7 @@ int initLibAndStartIengine()
 {
     //根据dll所在路径获取iEngine_pro路径，实际使用需根据wizbus_lib.dll和iEngine_Pro相对路径改为iengine_pro实际的目录
     char iEnginePathBuffer[1000]{0};
-    wb_uint16_t iEnginePathBufferLen{1000};
+    c_uint16_t iEnginePathBufferLen{1000};
     auto ret{getDllPath(iEnginePathBuffer,iEnginePathBufferLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
@@ -43,10 +43,10 @@ int initLibAndStartIengine()
     iEnginePath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//iEngine_Pro相对路径
 
     bool hideIengineGui{true};//以后台服务的形式启动iEngine_Pro
-    ret = wbLibInitAndStartIengine(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
+    ret = SDev_LibInitExt(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbLibInitAndStartIengine:"<<ret<<endl;
+        cout<<"SDev_LibInitExt:"<<ret<<endl;
         return ret;
     }
 
@@ -60,36 +60,36 @@ int initLibAndStartIengine()
  */
 int openAndConfigureCanChannel(const string &channelName)
 {
-    wb_uint16_t bufferSize{2000};//CAN1通道可缓存2000帧消息
+    c_uint16_t bufferSize{2000};//CAN1通道可缓存2000帧消息
     //打开CAN通道
-    auto ret{wbOpenCanChn(channelName.c_str(),bufferSize)};
+    auto ret{SDev_OpenCanChn(channelName.c_str(),bufferSize)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbOpenCanChn:"<<ret<<endl;
+        cout<<"SDev_OpenCanChn:"<<ret<<endl;
         return ret;
     }
 
     //设定是否启用CAN FD和BRS.设备出厂时默认启动CANFD和BRS
-    wb_uint8_t enableCanfd{true};//启用CAN FD功能
-    wb_uint8_t enableCanfdBrs{true};//启用可变波特率功能
-    ret=wbSetCanfdOption(channelName.c_str(),enableCanfd,enableCanfdBrs);//使能CAN1 CANFD功能，启用数据域可变波特率
+    c_uint8_t enableCanfd{true};//启用CAN FD功能
+    c_uint8_t enableCanfdBrs{true};//启用可变波特率功能
+    ret=SDev_SetCanfdOption(channelName.c_str(),enableCanfd,enableCanfdBrs);//使能CAN1 CANFD功能，启用数据域可变波特率
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbEnableRecvByCanChn:"<<ret<<endl;
+        cout<<"SDev_EnableRecvByCanChn:"<<ret<<endl;
         return ret;
     }
     //设置CAN总线仲裁段波特率,设备出厂时默认值500Kbps，如果波特率与ECU不匹配将导致通信失败可选
-    ret=wbSetCanBaudrate(channelName.c_str(),BAUDRATE_500000);
+    ret=SDev_SetCanBaudrate(channelName.c_str(),BAUDRATE_500000);
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbSetCanBaudrate:"<<ret<<endl;
+        cout<<"SDev_SetCanBaudrate:"<<ret<<endl;
         return ret;
     }
     //设置CAN FD数据段波特率，默认2Mbps
-    ret=wbSetCanDataBaudrate(channelName.c_str(),BAUDRATE_2000000);
+    ret=SDev_SetCanDataBaudrate(channelName.c_str(),BAUDRATE_2000000);
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbSetCanDataBaudrate:"<<ret<<endl;
+        cout<<"SDev_SetCanDataBaudrate:"<<ret<<endl;
         return ret;
     }
 
@@ -107,14 +107,14 @@ int openAndConfigureCanChannel(const string &channelName)
     samplePoint.phase_seg2=3;
     samplePoint.preDivider=3;
     samplePoint.rJumpwidth=1;
-    wb_uint8_t userCustomSamplePoint{true};//使用用户自定义的采样点
-    wb_uint8_t isDataField{false};//设置仲裁段
+    c_uint8_t userCustomSamplePoint{true};//使用用户自定义的采样点
+    c_uint8_t isDataField{false};//设置仲裁段
 
     samplePoint.baudrate=BAUDRATE_500000;
-    ret=wbSetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//2，设置总线仲裁段波特率和采样点
+    ret=SDev_SetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//2，设置总线仲裁段波特率和采样点
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbSetCanSamplePoint:"<<ret<<endl;
+        cout<<"SDev_SetCanSamplePoint:"<<ret<<endl;
         return ret;
     }
     //设置数据段采样点为80%
@@ -126,10 +126,10 @@ int openAndConfigureCanChannel(const string &channelName)
     samplePoint.phase_seg2=3;
     samplePoint.preDivider=0;
     samplePoint.rJumpwidth=1;
-    ret=wbSetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//2，设置总线仲裁段波特率和采样点
+    ret=SDev_SetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//2，设置总线仲裁段波特率和采样点
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbSetCanSamplePoint:"<<ret<<endl;
+        cout<<"SDev_SetCanSamplePoint:"<<ret<<endl;
         return ret;
     }
 
@@ -142,11 +142,11 @@ int openAndConfigureCanChannel(const string &channelName)
  */
 void exitDemo(const char *channelName)
 {
-    auto ret{wbCloseCanChn(channelName)};//关闭通道
-    cout<<"wbCloseCanChn:"<<std::dec<<ret<<endl;
+    auto ret{SDev_CloseCanChn(channelName)};//关闭通道
+    cout<<"SDev_CloseCanChn:"<<std::dec<<ret<<endl;
 
-    ret=wbLibExit();//清除连接、结束后台线程等
-    cout<<"wbLibExit:"<<std::dec<<ret<<endl;
+    ret=SDev_LibExit();//清除连接、结束后台线程等
+    cout<<"SDev_LibExit:"<<std::dec<<ret<<endl;
 }
 
 /**
@@ -161,7 +161,7 @@ int setFilter(const char *channelName)
     filter.filterMode=FilterMode::Black;//黑名单模式，ID名单中的不接收
     filter.directionFilter=FilterDirection::BothRxAndTx;//RX和TX都可以通过
     MessageID idBlacklist[2];
-    wb_uint8_t filterType{2};//0=id段过滤，1=mask过滤，2=用户指定id列表过滤
+    c_uint8_t filterType{2};//0=id段过滤，1=mask过滤，2=用户指定id列表过滤
     switch (filterType)
     {
     case 0://id段过滤
@@ -211,17 +211,17 @@ int setFilter(const char *channelName)
     default:
         break;
     }
-    auto ret{wbSetRecvFilter(channelName,&filter)};//过滤器设置到总线上
+    auto ret{SDev_SetRecvFilter(channelName,&filter)};//过滤器设置到总线上
     if(ret)
     {
-        cout<<"wbSetRecvFilter:"<<ret<<endl;
+        cout<<"SDev_SetRecvFilter:"<<ret<<endl;
         return ret;
     }
     //4.清空接收队列
-    ret=wbClearRecvQueue(channelName);//清空CAN2接收队列
+    ret=SDev_ClearRecvQueue(channelName);//清空CAN2接收队列
     if(ret)
     {
-        cout<<"wbClearRecvQueue:"<<ret<<endl;
+        cout<<"SDev_ClearRecvQueue:"<<ret<<endl;
         return ret;
     }
     return FunctionReturnCode::SUCCESS;
@@ -234,22 +234,22 @@ int setFilter(const char *channelName)
  */
 int checkFilterResult(const char *channelName)
 {
-    wb_uint8_t enableReceive{true};
-    auto ret{wbEnableRecvByChn(channelName,enableReceive)};//使能通道接收数据
+    c_uint8_t enableReceive{true};
+    auto ret{SDev_EnableRecvByChn(channelName,enableReceive)};//使能通道接收数据
     if(ret)
     {
-        cout<<"wbEnableRecvByChn:"<<ret<<endl;
+        cout<<"SDev_EnableRecvByChn:"<<ret<<endl;
         return ret;
     }
 
     int frameCount{0};
     int maxWaitTime{500};
-    wb_uint32_t bufferLen{500};
+    c_uint32_t bufferLen{500};
     RxDataMessage message[500];//接收帧数组
     while(frameCount<1000)//循环接收1000帧消息
     {
         bufferLen=500;
-        auto ret = wbRecvMsg(channelName,message,&bufferLen,maxWaitTime);//读取存在缓存队列里的所有帧
+        auto ret = SDev_RecvMsg(channelName,message,&bufferLen,maxWaitTime);//读取存在缓存队列里的所有帧
         if(ret==0)
         {
             frameCount+=bufferLen;
@@ -280,7 +280,7 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    wb_int8_t can2[]{"CAN2"};//假设获取到的通道名有CAN2
+    c_int8_t can2[]{"CAN2"};//假设获取到的通道名有CAN2
     ret=openAndConfigureCanChannel(can2);
     if(ret)
     {

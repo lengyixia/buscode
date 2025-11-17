@@ -1,8 +1,7 @@
 ﻿#ifndef SPXLIBC_H
 #define SPXLIBC_H
 
-#include "wizbus_types.h"
-#include "wizbus_message.h"
+#include "SDev_Types.h"
 
 /* @author:
  * This file includes a universal interface for data transmission and reception.
@@ -12,7 +11,7 @@
  * If it is  from a CAN port, you should use the CAN protocol to parse this data, otherwise you may receive incorrect data.
 */
 
-using namespace wizbus;
+using namespace SDevice;
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -23,8 +22,8 @@ extern "C" {
  * \return const char*：指向字符串，用户只使用，不得修改，不得delete，
  */
 typedef char CodeString[128];
-WB_SHARED_EXPORT void parseReturnCodeToString(int ret,CodeString str);
-WB_SHARED_EXPORT void parseErrorCodeToString(emErrorCode code,CodeString str);
+SDEVICE_EXPORT void parseReturnCodeToString(int ret,CodeString str);
+SDEVICE_EXPORT void parseErrorCodeToString(emErrorCode code,CodeString str);
 
 /*!
  * \brief getDllPath get dll file path
@@ -33,85 +32,86 @@ WB_SHARED_EXPORT void parseErrorCodeToString(emErrorCode code,CodeString str);
  * \return
  */
 
-WB_SHARED_EXPORT int    getDllPath(char* path,wb_uint16_t len);
+SDEVICE_EXPORT int    getDllPath(char* path,c_uint16_t len);
 /*!
  *  Initialize the library, which must be called before starting to use the library function, otherwise the program will report an error.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbLibInit();
+SDEVICE_EXPORT int    SDev_LibInit();
 /*!
- *  Initialize the library and start the iengine programme, which must be called before starting to use the library function, otherwise the program will report an error.
- * \param ienginePath the iEngine_Pro programe path,the SDK will open iEngine_pro if the ienginePath is valid. The path must be utf-8 codec.
- * \param asWindService if true,start iengine as a windows service and did not show iengine window.
- * \return Function execution result，see wizbus_error.h defined.
+ *  Initialize the library and start the SDeviceManager programme, which must be called before starting to use the library function,
+ *  otherwise the program will report an error.
+ * \param sdevManagerPath the SDeviceManager programe path,the SDK will open SDeviceManager if the sdevManagerPath is valid. The path must be utf-8 codec.
+ * \param asWindService if true,start SDeviceManager as a windows service and did not show SDeviceManager window.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbLibInitAndStartIengine(const char* ienginePath,bool asWinService);
+SDEVICE_EXPORT int    SDev_LibInitExt(const char* sdevManagerPath,bool asWinService);
 
 /*!
  *  Call this function before the end of the program running to clear the connection and end the background thread.
  * \param none.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbLibExit();
+SDEVICE_EXPORT int    SDev_LibExit();
 
 
 
 /*!
- *  Query SDK communication port and connection status with IEngine
- * \param@in/out port: user input a pointer of a wb_uint16_t and function will put the result \port here.
- * \param@in/out state:  user input a pointer of a wb_uint8_t and function will put the result \state here.1:connect,0:unconnect
- * \return Function execution result，see wizbus_error.h defined.
+ *  Query SDK communication port and connection status with SDeviceManager
+ * \param@in/out port: user input a pointer of a c_uint16_t and function will put the result \port here.
+ * \param@in/out state:  user input a pointer of a c_uint8_t and function will put the result \state here.1:connect,0:unconnect
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbGetPortCommWithIengine(wb_uint16_t *port,
-                                                 wb_uint8_t* state);
+SDEVICE_EXPORT int    SDev_GetPortCommWithSDevManager(c_uint16_t *port,
+                                                 c_uint8_t* state);
 
 /*!
  *  Set the callback function to be called when the connection status with the engine changes, and the user can set it as needed.
  * \param@in cb:  a pointer of a callback
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    setCommWithIengineStateCallBack(CommStateCallBack cb);
+SDEVICE_EXPORT int    setCommWithSDevManagerStateCallBack(CommStateCallBack cb);
 
 /*!
  *  Clear the callback function called when the connection state of the engine changes.
  * \param none.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    clearCommWithIengineStateCallBack();
+SDEVICE_EXPORT int    clearCommWithSDevManagerStateCallBack();
 
 /*!
  *  Set the logging level of the SDK.
  * \param@in level: log level,range:0-7.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbSetLogLevel(wb_uint8_t level,const char* logDir="");
+SDEVICE_EXPORT int    SDev_SetLogLevel(c_uint8_t level,const char* logDir="");
 
 /*!
  *  Get the current version of the SDK and return a string.
- * \param@in/out version:  user input a pointer of a wb_int8_t array and function will put the result \version here.
+ * \param@in/out version:  user input a pointer of a c_int8_t array and function will put the result \version here.
  * \param@in len: the size of the array.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbGetLibVersion(wb_int8_t *version, wb_uint16_t len);
+SDEVICE_EXPORT int    SDev_GetLibVersion(c_int8_t *version, c_uint16_t len);
 
 /*!
  *  Obtain the last error when executing a command on the lower computer, when the command returns DEVICE_ EXEC_ COMMAND
  *  When there is an Error, this function can be used to view specific error information.
- * \param@in/out errorH: user input a pointer of a wb_int8_t and function will put the result \errorH here. the high byte of error code.
- * \param@in/out errorL: user input a pointer of a wb_int8_t and function will put the result \errorH here. the low byte of error code.
- * \return Function execution result，see wizbus_error.h defined.
+ * \param@in/out errorH: user input a pointer of a c_int8_t and function will put the result \errorH here. the high byte of error code.
+ * \param@in/out errorL: user input a pointer of a c_int8_t and function will put the result \errorH here. the low byte of error code.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbGetLastDeviceErrorCode(wb_uint8_t *errorH, wb_uint8_t* errorL);
+SDEVICE_EXPORT int    SDev_GetLastDeviceErrorCode(c_uint8_t *errorH, c_uint8_t* errorL);
 
 /*!
  *  Retrieve all interfaces of the current bus,
  *  and the list of port names returned is a comma separated string, such as "can1, can2, can3, lin1, lin2".
  *  The application layer parses each port name
- * \param@in/out Chns: user input a pointer of a wb_int8_t array and function will put the result \Chns here.
+ * \param@in/out Chns: user input a pointer of a c_int8_t array and function will put the result \Chns here.
  * \param@in len: the size of the array.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbGetAvaliableChns(wb_int8_t *Chns, wb_uint16_t len);
+SDEVICE_EXPORT int    SDev_GetAvaliableChns(c_int8_t *Chns, c_uint16_t len);
 
 /*!
  * \brief wbGetDeviceNameByChn Get the device name to which a certain channel belongs
@@ -120,41 +120,41 @@ WB_SHARED_EXPORT int    wbGetAvaliableChns(wb_int8_t *Chns, wb_uint16_t len);
  * \param devNameLen buffer length
  * \return
  */
-WB_SHARED_EXPORT int    wbGetDeviceNameByChn(const wb_int8_t *ChnName, wb_int8_t* DevName,wb_uint8_t devNameLen);
+SDEVICE_EXPORT int    SDev_GetDeviceNameByChn(const c_int8_t *ChnName, c_int8_t* DevName,c_uint8_t devNameLen);
 
 /*!
  *  Set the callback function that actively notifies when the bus port changes, and users can set it according to their needs.
  * \param@in callback: @in a pointer of a callback
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbSetChnsChangeCallBack(PortInfoCallBack callback);
+SDEVICE_EXPORT int    SDev_SetChnsChangeCallBack(PortInfoCallBack callback);
 
 /*!
  *  clear the callback that had been set.
  * \param none.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbClearChnsChangeCallBack();
+SDEVICE_EXPORT int    SDev_ClearChnsChangeCallBack();
 
 
 /*!
  *  Obtain the physical layer protocol of a port, which is located in PROTOCOL_TYPE Defined
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \param@in/out protocol：user input a pointer of a wb_int8_t and function will put the result \protocol here.
- * \return Function execution result，see wizbus_error.h defined.
+ * \param@in/out protocol：user input a pointer of a c_int8_t and function will put the result \protocol here.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbGetProtocolByChnName(const wb_int8_t *chnName, wb_uint8_t* protocol);
+SDEVICE_EXPORT int    SDev_GetProtocolByChnName(const c_int8_t *chnName, c_uint8_t* protocol);
 
 
 /*!
  *  Open a chn
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in rxQueueSize：The port receives a buffer size of up to 20000 frames and a minimum of 1 frame
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
 
-WB_SHARED_EXPORT int    wbOpenChn(const wb_int8_t *chnName,
-                                  wb_uint16_t rxQueueSize
+SDEVICE_EXPORT int    SDev_OpenChn(const c_int8_t *chnName,
+                                  c_uint16_t rxQueueSize
                                   );
 /*!
  *  Get if a channel is open
@@ -162,34 +162,34 @@ WB_SHARED_EXPORT int    wbOpenChn(const wb_int8_t *chnName,
  * \return true: is open,false: no open.
  * */
 
-WB_SHARED_EXPORT bool    wbGetChnOpenState(const wb_int8_t *chnName
+SDEVICE_EXPORT bool    SDev_GetChnOpenState(const c_int8_t *chnName
                                            );
 /*!
  *  Set whether data can be received through chn's name
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in enable：value to be set,0: Do not receive, 1: Receive
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbEnableRecvByChn(const wb_int8_t *chnName,
-                                          wb_int8_t enable );
+SDEVICE_EXPORT int    SDev_EnableRecvByChn(const c_int8_t *chnName,
+                                          c_int8_t enable );
 
 /*!
  *  Close an already opened chn
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbCloseChn(const wb_int8_t *chnName);
+SDEVICE_EXPORT int    SDev_CloseChn(const c_int8_t *chnName);
 
 
 /*!
  *  send a channel setting cmd and wait response
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in cmdLen：cmd len to be send
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbSendChnSetCmd(const wb_int8_t *chnName,
-                                        const wb_uint8_t* cmd,
-                                        wb_uint32_t cmdLen
+SDEVICE_EXPORT int    SDev_SendChnSetCmd(const c_int8_t *chnName,
+                                        const c_uint8_t* cmd,
+                                        c_uint32_t cmdLen
                                         );
 /*!
  *  send a channel setting cmd and wait response
@@ -198,14 +198,14 @@ WB_SHARED_EXPORT int    wbSendChnSetCmd(const wb_int8_t *chnName,
  * \param@in resp len to be send
  * \param@in respLen len to be send
  * \param@in maxWaitTime len to be send
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbSendChnSetCmdWaitResponse(const wb_int8_t *chnName,
-                                                    const wb_uint8_t* cmd,
-                                                    wb_uint32_t cmdLen,
-                                                    wb_uint8_t* resp,
-                                                    wb_uint32_t *respLen,
-                                                    wb_uint32_t maxWaitTime
+SDEVICE_EXPORT int    SDev_SendChnSetCmdWaitResponse(const c_int8_t *chnName,
+                                                    const c_uint8_t* cmd,
+                                                    c_uint32_t cmdLen,
+                                                    c_uint8_t* resp,
+                                                    c_uint32_t *respLen,
+                                                    c_uint32_t maxWaitTime
                                                     );
 /*!
  *  Set/modify periodic messages that can be stored in hardware.
@@ -216,13 +216,13 @@ WB_SHARED_EXPORT int    wbSendChnSetCmdWaitResponse(const wb_int8_t *chnName,
  * \param@in cycle：The repetition interval of periodic messages, in milliseconds
  * \param@in delay：The delay time of the first periodic message frame, in milliseconds
  * \param@in message：A pointer of a TxDataMessage that contains the periodic message details
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
 
-WB_SHARED_EXPORT int    wbSetCycleMsgInHw(const wb_int8_t *chnName,
-                                          wb_int16_t  index,
-                                          wb_uint16_t cycle,
-                                          wb_uint16_t delay,
+SDEVICE_EXPORT int    SDev_SetCycleMsgInHw(const c_int8_t *chnName,
+                                          c_int16_t  index,
+                                          c_uint16_t cycle,
+                                          c_uint16_t delay,
                                           TxDataMessage* message
                                           );
 
@@ -238,15 +238,15 @@ WB_SHARED_EXPORT int    wbSetCycleMsgInHw(const wb_int8_t *chnName,
  * \param dataLen data byte count
  * \param dataPtr data content
  * \param option message type(CAN LIN or FlexRay)
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbSetCycleMsgInHw_2(const wb_int8_t *chnName,
-                                            wb_int16_t  index,
-                                            wb_uint16_t cycle,
-                                            wb_uint16_t delay,
+SDEVICE_EXPORT int    SDev_SetCycleMsgInHw_2(const c_int8_t *chnName,
+                                            c_int16_t  index,
+                                            c_uint16_t cycle,
+                                            c_uint16_t delay,
                                             MessageID  id,
-                                            wb_uint16_t  dataLen,
-                                            wb_uint8_t* dataPtr,
+                                            c_uint16_t  dataLen,
+                                            c_uint8_t* dataPtr,
                                             OPTION option
                                             );
 
@@ -258,10 +258,11 @@ WB_SHARED_EXPORT int    wbSetCycleMsgInHw_2(const wb_int8_t *chnName,
  * @param crcValue  :the pointer of crc, which is a 512 byte array. the value can be nullptr when enable = 0
  * @return
  */
-WB_SHARED_EXPORT int    wbSetCycleMsgE2EOptionInHw(const wb_int8_t *chnName,
-                                                   wb_int16_t  index,
-                                                   wb_uint8_t  enable,
-                                                   wb_uint8_t* crcValue
+[[deprecated("will delete in future!")]]
+SDEVICE_EXPORT int    SDev_SetCycleMsgE2EOptionInHw(const c_int8_t *chnName,
+                                                   c_int16_t  index,
+                                                   c_uint8_t  enable,
+                                                   c_uint8_t* crcValue
                                                    );
 
 /**
@@ -271,9 +272,10 @@ WB_SHARED_EXPORT int    wbSetCycleMsgE2EOptionInHw(const wb_int8_t *chnName,
  * @param enable : e2e option buffer(0: disable,1:enable)
  * @return
  */
-WB_SHARED_EXPORT int    wbGetCycleMsgE2EOptionInHw(const wb_int8_t *chnName,
-                                                   wb_int16_t  index,
-                                                   wb_uint8_t*  enable
+[[deprecated("will delete in future!")]]
+SDEVICE_EXPORT int    SDev_GetCycleMsgE2EOptionInHw(const c_int8_t *chnName,
+                                                   c_int16_t  index,
+                                                   c_uint8_t*  enable
                                                    );
 
 /*!
@@ -282,11 +284,11 @@ WB_SHARED_EXPORT int    wbGetCycleMsgE2EOptionInHw(const wb_int8_t *chnName,
  * \param@in index：Cycle message number, when index<0, enable/disable all, when 0<=index<16, enable/disable the configuration of this index,
  * other values are invalid
  * \param@in enable：value to be set,0: diable, 1: enable
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbEnableCycleMsgInHw(const wb_int8_t *chnName,
-                                             wb_int16_t  index,
-                                             wb_uint8_t enable
+SDEVICE_EXPORT int    SDev_EnableCycleMsgInHw(const c_int8_t *chnName,
+                                             c_int16_t  index,
+                                             c_uint8_t enable
                                              );
 
 
@@ -295,28 +297,28 @@ WB_SHARED_EXPORT int    wbEnableCycleMsgInHw(const wb_int8_t *chnName,
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in index：Cycle message number. When index<0, delete all periodic messages of the channel.
  * When 0-15, delete the corresponding index message. Other values return errors
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbDelCycleMsgInHw(const wb_int8_t *chnName,
-                                          wb_int16_t  index);
+SDEVICE_EXPORT int    SDev_DelCycleMsgInHw(const c_int8_t *chnName,
+                                          c_int16_t  index);
 /*!
  *  Read configuration information for a periodic message
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in index：Cycle message number. When the index is 0-15, read the corresponding index message, and other values return errors
- * \param@in/out enable：user input a pointer of a wb_int8_t and function will put the result \enable here.
+ * \param@in/out enable：user input a pointer of a c_int8_t and function will put the result \enable here.
  *  the value indicator if the msg is enabled:1: enabled, 0: disabled
- * \param@in/out cycle：user input a pointer of a wb_uint16_t and function will put the result \cycle here.
+ * \param@in/out cycle：user input a pointer of a c_uint16_t and function will put the result \cycle here.
  * the value means the msg's cycle in milliseconds
- * \param@in/out delay：user input a pointer of a wb_uint16_t and function will put the result \delay here.
+ * \param@in/out delay：user input a pointer of a c_uint16_t and function will put the result \delay here.
  * the value means the msg's delay in milliseconds
  * \param@in/out message：user input a pointer of a RxDataMessage and function will put msg's detail to it.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbGetCycleMsgInHw(const wb_int8_t *portname,
-                                          wb_int16_t  index,
-                                          wb_uint8_t* enable,
-                                          wb_uint16_t *cycle,
-                                          wb_uint16_t *delay,
+SDEVICE_EXPORT int    SDev_GetCycleMsgInHw(const c_int8_t *portname,
+                                          c_int16_t  index,
+                                          c_uint8_t* enable,
+                                          c_uint16_t *cycle,
+                                          c_uint16_t *delay,
                                           RxDataMessage* msg
                                           );
 
@@ -330,16 +332,16 @@ WB_SHARED_EXPORT int    wbGetCycleMsgInHw(const wb_int8_t *portname,
  * \param dataLen data byte count
  * \param dataPtr data content
  * \param option message type(CAN LIN or FlexRay)
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbGetCycleMsgInHw_2(const wb_int8_t *portname,
-                                            wb_int16_t  index,
-                                            wb_uint8_t* enable,
-                                            wb_uint16_t *cycle,
-                                            wb_uint16_t *delay,
+SDEVICE_EXPORT int    SDev_GetCycleMsgInHw_2(const c_int8_t *portname,
+                                            c_int16_t  index,
+                                            c_uint8_t* enable,
+                                            c_uint16_t *cycle,
+                                            c_uint16_t *delay,
                                             MessageID* id,
-                                            wb_uint8_t* data,
-                                            wb_uint16_t* dataLen,
+                                            c_uint8_t* data,
+                                            c_uint16_t* dataLen,
                                             OPTION* option
                                             );
 
@@ -348,90 +350,63 @@ WB_SHARED_EXPORT int    wbGetCycleMsgInHw_2(const wb_int8_t *portname,
  *  and the later settings will overwrite the earlier settings
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in filter：A pointer of a TxDataMessage that contains the filter's details
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbSetRecvFilter(const wb_int8_t *chnName,
+SDEVICE_EXPORT int    SDev_SetRecvFilter(const c_int8_t *chnName,
                                         const wbMessageFilter *filter);
-
-/*!
- *  Set the filtering parameters in wizbus for a port to receive messages. Only one filter can be set for each port at the same time,
- *  and the later settings will overwrite the earlier settings
- * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \param@in filter：A pointer of a TxDataMessage that contains the filter's details
- * \return Function execution result，see wizbus_error.h defined.
- * */
-WB_SHARED_EXPORT int    wbSetRecvFilterInHw(const wb_int8_t *chnName,
-                                            const wbMessageFilter *filter);
-
 /*!
  *  Set the filtering parameters for a port to receive messages. Only one filter can be set for each port at the same time,
  *  and the later settings will overwrite the earlier settings
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in Expand the structure of wbMessage Filter, please refer to the description of wbMessage Filter for detailed functions
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbSetRecvFilterParamit(const wb_int8_t *chnName,
-                                               wb_uint8_t direction,
-                                               wb_uint8_t filterType,
-                                               wb_uint8_t filterMode,
+SDEVICE_EXPORT int    SDev_SetRecvFilterParamit(const c_int8_t *chnName,
+                                               c_uint8_t direction,
+                                               c_uint8_t filterType,
+                                               c_uint8_t filterMode,
                                                MessageID* idList,
-                                               wb_uint32_t idLen,
-                                               wb_uint8_t protocol
+                                               c_uint32_t idLen,
+                                               c_uint8_t protocol
                                                );
 
 /*!
  *  Obtain filter information for a port that has already been configured
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in/out filter ：A pointer of a TxDataMessage whitch funciton will put the filter's details in it.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbGetRecvFilter(const wb_int8_t *chnName,wbMessageFilter* filter);
-
-
-/*!
- *  Obtain filter information for a port that has already been configured in hardware
- * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \param@in/out filter ：A pointer of a TxDataMessage whitch funciton will put the filter's details in it.
- * \return Function execution result，see wizbus_error.h defined.
- * */
-WB_SHARED_EXPORT int    wbGetRecvFilterInHw(const wb_int8_t *chnName,wbMessageFilter* filter);
+SDEVICE_EXPORT int    SDev_GetRecvFilter(const c_int8_t *chnName,wbMessageFilter* filter);
 
 /*!
  *  Clear the filter function of a port
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbClearRecvFilter(const wb_int8_t *chnName); //清除过滤
-
-/*!
- *  Clear the filter function of a port that has been installed in hardware
- * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \return Function execution result，see wizbus_error.h defined.
- * */
-WB_SHARED_EXPORT int    wbClearRecvFilterInHw(const wb_int8_t *chnName); //清除过滤
+SDEVICE_EXPORT int    SDev_ClearRecvFilter(const c_int8_t *chnName); //清除过滤
 
 /*!
  *  Clear the receive buffer data of a port
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbGetMsgNumInRecvQueue(const wb_int8_t *chnName,wb_uint32_t* number);
+SDEVICE_EXPORT int    SDev_GetMsgNumInRecvQueue(const c_int8_t *chnName,c_uint32_t* number);
 
 /*!
  *  Clear the receive buffer data of a port
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbClearRecvQueue(const wb_int8_t *chnName);
+SDEVICE_EXPORT int    SDev_ClearRecvQueue(const c_int8_t *chnName);
 
 
 /*!
  *  send a message
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in msg：A pointer of a TxDataMessage whitch contains the msg's details paramitor.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbSendMsg(const wb_int8_t *chnName, TxDataMessage* msg);
+SDEVICE_EXPORT int    SDev_SendMsg(const c_int8_t *chnName, TxDataMessage* msg);
 
 /*!
  *  Read received messages
@@ -440,21 +415,21 @@ WB_SHARED_EXPORT int    wbSendMsg(const wb_int8_t *chnName, TxDataMessage* msg);
  * \param@in/out msgNum：When calling, the number of array elements is passed in,
  *  and when returning, the actual number of messages read is passed out
  * \param@in maxWaitTime：Maximum waiting time (in ms), infinite when 0
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
 /// @date: 2025.05.29 change by mahg
-/// @brief:为保持接口参数一致，msgNum 类型由wb_uint16_t 改为 wb_uint32_t
-WB_SHARED_EXPORT int    wbRecvMsg(const wb_int8_t *chnName,
+/// @brief:为保持接口参数一致，msgNum 类型由c_uint16_t 改为 c_uint32_t
+SDEVICE_EXPORT int    SDev_RecvMsg(const c_int8_t *chnName,
                                   RxDataMessage* msg,
-                                  wb_uint32_t *msgNum,
-                                  wb_uint32_t maxWaitTime
+                                  c_uint32_t *msgNum,
+                                  c_uint32_t maxWaitTime
                                   );
 /// @date: 2025.06.09 change by mahg
 /// @brief:block to recv max *msgNum msg or overtime.
-WB_SHARED_EXPORT int    wbRecvMsgBlocked(const wb_int8_t *chnName,
+SDEVICE_EXPORT int    SDev_RecvMsgBlocked(const c_int8_t *chnName,
                                          RxDataMessage* msg,
-                                         wb_uint32_t *msgNum,
-                                         wb_uint32_t maxWaitTime
+                                         c_uint32_t *msgNum,
+                                         c_uint32_t maxWaitTime
                                          );
 
 /*!
@@ -462,53 +437,53 @@ WB_SHARED_EXPORT int    wbRecvMsgBlocked(const wb_int8_t *chnName,
  *  After registering the function, using the wbRecvMsg function will not be able to read messages. Users can use it as needed
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in callback：A pointer of a callback.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbSetMsgRecvCallBack(const wb_int8_t *chnName,
+SDEVICE_EXPORT int    SDev_SetMsgRecvCallBack(const c_int8_t *chnName,
                                              FUNCTIONCALLBACK callback);
 
 /*!
  *  Clear the receive callback function of a port
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbClearMsgRecvCallBack(const wb_int8_t *chnName);
+SDEVICE_EXPORT int    SDev_ClearMsgRecvCallBack(const c_int8_t *chnName);
 
 
 /*!
  *  Create/delete received handles, through which a handle can receive messages from multiple ports,
  *  and the handle defaults to receiving enabled messages
- * \param@in recvHandle：A pointer of a WB_HANDLE whitch funciton will put the created handle in it.
+ * \param@in recvHandle：A pointer of a C_HANDLE whitch funciton will put the created handle in it.
  * \param@in rxQueueSize:The handle receives a buffer size of up to 20000 frames and a minimum of 1 frame
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbCreateRecvHandle(WB_HANDLE* recvHandle,
-                                           wb_uint16_t rxQueueSize);
+SDEVICE_EXPORT int    SDev_CreateRecvHandle(C_HANDLE* recvHandle,
+                                           c_uint16_t rxQueueSize);
 
 /*!
  *  Destroy a created handle
  * \param@in handle：a handle object
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbDestroyRecvHandle(const WB_HANDLE handle);
+SDEVICE_EXPORT int    SDev_DestroyRecvHandle(const C_HANDLE handle);
 
 /*!
  *  Destroy all created handles
  * \param none
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbDestroyAllRecvHandle();
+SDEVICE_EXPORT int    SDev_DestroyAllRecvHandle();
 
 /*!
  *  Add/Remove Listening Ports to Handle
  * \param@in handle：a handle object
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbBindChnToHandle(const WB_HANDLE handle,
-                                          const wb_int8_t *chnName);
-WB_SHARED_EXPORT int    wbUnbindChnFromHandle(const WB_HANDLE handle,
-                                              const wb_int8_t *chnName);
+SDEVICE_EXPORT int    SDev_BindChnToHandle(const C_HANDLE handle,
+                                          const c_int8_t *chnName);
+SDEVICE_EXPORT int    SDev_UnbindChnFromHandle(const C_HANDLE handle,
+                                              const c_int8_t *chnName);
 
 
 /*!
@@ -516,9 +491,9 @@ WB_SHARED_EXPORT int    wbUnbindChnFromHandle(const WB_HANDLE handle,
  *  and the later settings will overwrite the earlier settings
  * \param@in handle：a handle object
  * \param@in filter：A pointer of a TxDataMessage that contains the filter's details
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbBindFilterToHandle(const WB_HANDLE handle,
+SDEVICE_EXPORT int    SDev_BindFilterToHandle(const C_HANDLE handle,
                                              PROTOCOL p,
                                              const wbMessageFilter *filter
                                              );
@@ -528,47 +503,47 @@ WB_SHARED_EXPORT int    wbBindFilterToHandle(const WB_HANDLE handle,
  *  and the later settings will overwrite the earlier settings
  * \param@in handle：a handle object
  * \param@in Expand the structure of wbMessage Filter, please refer to the description of wbMessage Filter for detailed functions
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbSetFilterParaOfHandle(const WB_HANDLE handle,
+SDEVICE_EXPORT int    SDdev_SetFilterParaOfHandle(const C_HANDLE handle,
                                                 PROTOCOL p,
-                                                wb_uint8_t direction,
-                                                wb_uint8_t filterType,
-                                                wb_uint8_t filterMode,
+                                                c_uint8_t direction,
+                                                c_uint8_t filterType,
+                                                c_uint8_t filterMode,
                                                 MessageID* idList,
-                                                wb_uint32_t idLen,
-                                                wb_uint8_t protocol
+                                                c_uint32_t idLen,
+                                                c_uint8_t protocol
                                                 );
 
 /*!
  *  Clear the filter function of a handle
  * \param@in handle：a handle object
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbUnbindFilterFromHandle(const WB_HANDLE handle);
+SDEVICE_EXPORT int    SDev_UnbindFilterFromHandle(const C_HANDLE handle);
 
 /*!
  *  get current msg number in queue
  * \param@in handle：a handle object
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbGetMsgNumInRecvQueueByHandle(const WB_HANDLE handle,wb_uint32_t* num);
+SDEVICE_EXPORT int    SDev_GetMsgNumInRecvQueueByHandle(const C_HANDLE handle,c_uint32_t* num);
 /*!
  *  Clear the current data in the Handle buffer
  * \param@in handle：a handle object
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbClearRecvQueueByHandle(const WB_HANDLE handle);
+SDEVICE_EXPORT int    SDev_ClearRecvQueueByHandle(const C_HANDLE handle);
 
 /*!
  *  Register/clear receive callback function for handle
  * \param@in handle：a handle object
  * \param@in callback：A pointer of callback
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-WB_SHARED_EXPORT int    wbSetRecvCallBackToHandle(const WB_HANDLE handle,
+SDEVICE_EXPORT int    SDev_SetRecvCallBackToHandle(const C_HANDLE handle,
                                                   FUNCTIONCALLBACK callback);
-WB_SHARED_EXPORT int    wbClearRecvCallBackFromHandle(const WB_HANDLE handle);
+SDEVICE_EXPORT int    SDev_ClearRecvCallBackFromHandle(const C_HANDLE handle);
 
 
 /*!
@@ -578,14 +553,14 @@ WB_SHARED_EXPORT int    wbClearRecvCallBackFromHandle(const WB_HANDLE handle);
  * \param@in/out msgNum：When calling, the number of array elements is passed in,
  *  and when returning, the actual number of messages read is passed out
  * \param@in maxWaitTime：Maximum waiting time (in ms), infinite when 0
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
 /// @date: 2025.05.29 change by mahg
-/// @brief:为保持接口参数一致，msgNum 类型由wb_uint16_t 改为 wb_uint32_t
-WB_SHARED_EXPORT int    wbRecvMsgByHandle(const WB_HANDLE handle,
+/// @brief:为保持接口参数一致，msgNum 类型由c_uint16_t 改为 c_uint32_t
+SDEVICE_EXPORT int    SDev_RecvMsgByHandle(const C_HANDLE handle,
                                        RxDataMessage* msg,
-                                       wb_uint32_t *msgNum,
-                                       wb_uint32_t maxWaitTime
+                                       c_uint32_t *msgNum,
+                                       c_uint32_t maxWaitTime
                                        );
 /**
  * @brief wbRecvMsgBlockedByHandle：从句柄接收固定个数消息
@@ -595,10 +570,10 @@ WB_SHARED_EXPORT int    wbRecvMsgByHandle(const WB_HANDLE handle,
  * @param maxWaitTime：最长等待时间
  * @return
  */
-WB_SHARED_EXPORT int    wbRecvMsgBlockedByHandle(const WB_HANDLE handle,
+SDEVICE_EXPORT int    SDev_RecvMsgBlockedByHandle(const C_HANDLE handle,
                                        RxDataMessage* msg,
-                                       wb_uint32_t *msgNum,
-                                       wb_uint32_t maxWaitTime
+                                       c_uint32_t *msgNum,
+                                       c_uint32_t maxWaitTime
                                        );
 
 #if defined(WIN32)
@@ -612,7 +587,7 @@ typedef void* BLF_FILE_HANDLE;
  * \param fileHandle blf file handle for operating file
  * \return
  */
-WB_SHARED_EXPORT int    wbCreatBlfLog(const wb_int8_t *filePath,
+SDEVICE_EXPORT int    SDev_CreatBlfLog(const c_int8_t *filePath,
                                       BLF_FILE_HANDLE *fileHandle
                                       );
 
@@ -623,7 +598,7 @@ WB_SHARED_EXPORT int    wbCreatBlfLog(const wb_int8_t *filePath,
  * \param chnIndex channel index,for example:CAN1=1
  * \return
  */
-WB_SHARED_EXPORT int    wbWriteBlfLog(BLF_FILE_HANDLE fileHandle,
+SDEVICE_EXPORT int    SDev_WriteBlfLog(BLF_FILE_HANDLE fileHandle,
                                       const RxDataMessage* msg,
                                       int chnIndex);
 //write blf logEs
@@ -641,14 +616,14 @@ WB_SHARED_EXPORT int    wbWriteBlfLog(BLF_FILE_HANDLE fileHandle,
  * \param chnIndex channel index,for example:CAN1=1
  * \return
  */
-WB_SHARED_EXPORT int    wbWriteBlfLogEx(BLF_FILE_HANDLE fileHandle,
-                                        wb_uint32_t id,
-                                        wb_uint8_t* data,
-                                        wb_uint16_t dataLen,
-                                        wb_uint64_t time,
-                                        wb_uint8_t isTx,
-                                        wb_uint16_t option,
-                                        wb_uint8_t protocol,
+SDEVICE_EXPORT int    SDev_WriteBlfLogEx(BLF_FILE_HANDLE fileHandle,
+                                        c_uint32_t id,
+                                        c_uint8_t* data,
+                                        c_uint16_t dataLen,
+                                        c_uint64_t time,
+                                        c_uint8_t isTx,
+                                        c_uint16_t option,
+                                        c_uint8_t protocol,
                                         int chnIndex);
 
 
@@ -657,7 +632,7 @@ WB_SHARED_EXPORT int    wbWriteBlfLogEx(BLF_FILE_HANDLE fileHandle,
  * \param fileHandle blf file handle from wbCreatBlfLog
  * \return
  */
-WB_SHARED_EXPORT int    wbCloseBlfLog(BLF_FILE_HANDLE fileHandle);
+SDEVICE_EXPORT int    SDev_CloseBlfLog(BLF_FILE_HANDLE fileHandle);
 #endif
 
 /*!
@@ -669,7 +644,7 @@ WB_SHARED_EXPORT int    wbCloseBlfLog(BLF_FILE_HANDLE fileHandle);
  * \param rawData :信号值
  * \return
  */
-WB_SHARED_EXPORT int encodeDataByRaw(wb_uint8_t* dest,wb_uint32_t startBit,wb_uint8_t bitSize,wb_uint8_t isBigEndian,wb_uint64_t rawData);
+SDEVICE_EXPORT int encodeDataByRaw(c_uint8_t* dest,c_uint32_t startBit,c_uint8_t bitSize,c_uint8_t isBigEndian,c_uint64_t rawData);
 /*!
  * \brief encodeDataByPhy modify message data from physical value
  * \param dest :目标要编码的数据首地址
@@ -681,18 +656,18 @@ WB_SHARED_EXPORT int encodeDataByRaw(wb_uint8_t* dest,wb_uint32_t startBit,wb_ui
  * \param phy physical value
  * \return
  */
-WB_SHARED_EXPORT int encodeDataByPhy(wb_uint8_t* dest,wb_uint32_t startBit,wb_uint8_t bitSize,wb_uint8_t isBigEndian,double factor,double offset,double phy);
+SDEVICE_EXPORT int encodeDataByPhy(c_uint8_t* dest,c_uint32_t startBit,c_uint8_t bitSize,c_uint8_t isBigEndian,double factor,double offset,double phy);
 
 //UDS calc key from seed
-WB_SHARED_EXPORT int calcUdsKeyFromSeed(const char* dllPath,
-                                        wb_uint8_t* seed,
-                                        wb_uint16_t seedLen,
-                                        wb_uint32_t accType,
+SDEVICE_EXPORT int calcUdsKeyFromSeed(const char* dllPath,
+                                        c_uint8_t* seed,
+                                        c_uint16_t seedLen,
+                                        c_uint32_t accType,
                                         const char* variantData,
-                                        wb_int32_t* calRet,
-                                        wb_uint8_t* keyBuffer,
-                                        wb_uint16_t keyBufferLen,
-                                        wb_uint16_t* keyLen);
+                                        c_int32_t* calRet,
+                                        c_uint8_t* keyBuffer,
+                                        c_uint16_t keyBufferLen,
+                                        c_uint16_t* keyLen);
 
 #ifdef __cplusplus
 } // extern "C"

@@ -1,5 +1,5 @@
-﻿#include "wizbus_basic.h"
-#include "wizbus_flexray.h"
+﻿#include "SDev_Common.h"
+#include "SDev_FLEXRAY.h"
 #include <iostream>
 #include <thread>
 #include <string>
@@ -20,7 +20,7 @@
 
 运行条件：
 1.连接上鼎煜汽车Wizbus盒子并打开iEngine
-2.有可用的fr1通道（需能自组网的5282盒子)
+2.有可用的fr1通道（需要5282盒子)
 3.编译条件：C++11及以上
 */
 
@@ -31,19 +31,21 @@ int changeFirstSignalInFrame(const char *channelName,const char *frameName)
 {
     char signalsNameBuffer[500][120]{0};
     int signalsNameBufferLen{500};
-    auto &&ret{wbGetFrSignalsInFrame(channelName,frameName,signalsNameBuffer,&signalsNameBufferLen)};
+    cout<<"channelName:"<<string{channelName}<<endl;
+    cout<<"frameName:"<<string{frameName}<<endl;
+    auto &&ret{SDev_GetFrSignalsInFrame(channelName,frameName,signalsNameBuffer,&signalsNameBufferLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbGetFrSignalsInFrame:"<<dec<<ret<<endl;
+        cout<<"SDev_GetFrSignalsInFrame:"<<dec<<ret<<endl;
         return ret;
     }
     if(signalsNameBufferLen>0)
     {
-        wb_int64_t newRawValue{10};
-        ret=wbChangeFrSignalRawValue(channelName,frameName,signalsNameBuffer[0],newRawValue);
+        c_int64_t newRawValue{1};
+        ret=SDev_ChangeFrSignalRawValue(channelName,frameName,signalsNameBuffer[0],newRawValue);
         if(ret!=FunctionReturnCode::SUCCESS)
         {
-            cout<<"wbChangeFrSignalRawValue:"<<dec<<ret<<endl;
+            cout<<"SDev_ChangeFrSignalRawValue:"<<dec<<ret<<endl;
             return ret;
         }
     }
@@ -55,30 +57,31 @@ int changeFirstSignalInFrame(const char *channelName,const char *frameName)
  */
 void sendData(string channelName)
 {
-    wb_uint8_t  option{1};//bit0标记是否是启动帧
-    wb_uint16_t slotid{0x13};
-    wb_uint8_t offset{4};//base cycle
-    wb_uint8_t repetition{16};
-    wb_uint8_t data[]{0x11,0x12,0x13,0x14};
-    wb_uint8_t datalen{sizeof (data)};
+    c_uint8_t  option{1};//bit0标记是否是启动帧
+    c_uint16_t slotid{0x13};
+    c_uint8_t offset{4};//base cycle
+    c_uint8_t repetition{16};
+    c_uint8_t data[]{0x11,0x12,0x13,0x14};
+    c_uint8_t datalen{sizeof (data)};
     //发送数据库中的消息
-    wb_int8_t frameName[]{"CemBackBoneFr02"};//数据库中消息名称
-    wb_uint8_t sendColdStartFrame{true};
-    auto &&ret{wbStartSendFrFrame(channelName.c_str(),frameName,sendColdStartFrame)};//发送冷启动帧
+    const c_int8_t *frameName="CemBackBoneFr02";//数据库中消息名称
+    c_uint8_t sendColdStartFrame{true};
+    auto &&ret{SDev_StartSendFrFrame(channelName.c_str(),frameName,sendColdStartFrame)};//发送冷启动帧
     if(ret==FunctionReturnCode::SUCCESS)
     {
         std::this_thread::sleep_for(std::chrono::seconds(1));//线程休眠两秒
+        cout<<"channelName666:"<<channelName<<endl;
         changeFirstSignalInFrame(channelName.c_str(),frameName);
         std::this_thread::sleep_for(std::chrono::seconds(1));//线程休眠两秒
-        ret = wbStopSendFrFrame(channelName.c_str(),frameName);//停止发送消息
+        ret = SDev_StopSendFrFrame(channelName.c_str(),frameName);//停止发送消息
         if(ret!=FunctionReturnCode::SUCCESS)
         {
-            cout << "wbStopSendFrFrame:" <<std::dec<<ret << endl;
+            cout << "SDev_StopSendFrFrame:" <<std::dec<<ret << endl;
         }
     }
     else
     {
-        cout << "wbStartSendFrFrame:" <<ret << endl;
+        cout << "SDev_StartSendFrFrame:" <<ret << endl;
     }
     g_sendFinished=true;
 }
@@ -89,22 +92,22 @@ void sendData(string channelName)
  */
 void recvData(string channelName)
 {
-    wb_uint8_t flag{0};//bit0: 为1表示发送，为0表示接收
-    wb_uint16_t id{0};
-    wb_uint8_t offset{0};
-    wb_uint8_t repetition{0};
-    wb_uint8_t cycleCount{0};
-    wb_uint8_t data[100];//接收数据的缓冲区
-    wb_uint8_t dataLen{100};//缓冲字节数
-    wb_uint64_t timeStamp{0};//接收到消息时的时间戳
-    wb_uint16_t errcode{0};//如果发生错误，则用于传出错误码
-    wb_int8_t   msgName[120]{0};//接收到的消息在数据库中的名称
-    wb_uint32_t maxWaitTime{1000};//接收消息时最长的等待时间
+    c_uint8_t flag{0};//bit0: 为1表示发送，为0表示接收
+    c_uint16_t id{0};
+    c_uint8_t offset{0};
+    c_uint8_t repetition{0};
+    c_uint8_t cycleCount{0};
+    c_uint8_t data[100];//接收数据的缓冲区
+    c_uint8_t dataLen{100};//缓冲字节数
+    c_uint64_t timeStamp{0};//接收到消息时的时间戳
+    c_uint16_t errcode{0};//如果发生错误，则用于传出错误码
+    c_int8_t   msgName[120]{0};//接收到的消息在数据库中的名称
+    c_uint32_t maxWaitTime{1000};//接收消息时最长的等待时间
     while(1)
     {
         dataLen=100;//重置为缓冲区实际长度
         //主动接收消息
-        auto ret = wbRecvFrMsg(channelName.data(),&flag,&id,&offset,&repetition,&cycleCount,data,&dataLen,&timeStamp,&errcode,msgName,maxWaitTime);
+        auto ret = SDev_RecvFrMsg(channelName.data(),&flag,&id,&offset,&repetition,&cycleCount,data,&dataLen,&timeStamp,&errcode,msgName,maxWaitTime);
         if(ret==FunctionReturnCode::NO_MESSAGE_RECIEVED)
         {
             if(g_sendFinished)//如果已经发送完成，结束接收
@@ -115,16 +118,16 @@ void recvData(string channelName)
         }
         if(ret!=FunctionReturnCode::SUCCESS)
         {
-            cout << "wbRecvFrMsg:" <<std::dec<<ret << endl;
+            cout << "SDev_RecvFrMsg:" <<std::dec<<ret << endl;
             break;//如果接收发生错误，结束接收
         }
         //打印接收到的消息
-        std::cout << "recv message:";
-        for(auto i = 0;i < dataLen; ++i)
-        {
-            std::cout << hex << setw(2) << setfill('0') << (int)data[i];
-        }
-        std::cout << std::endl;
+        // std::cout << "recv message:";
+        // for(auto i = 0;i < dataLen; ++i)
+        // {
+        //     std::cout << hex << setw(2) << setfill('0') << (int)data[i];
+        // }
+        // std::cout << std::endl;
     }
 }
 
@@ -136,7 +139,7 @@ int initLibAndStartIengine()
 {
     //根据dll所在路径获取iEngine_pro路径，实际使用需根据wizbus_lib.dll和iEngine_Pro相对路径改为iengine_pro实际的目录
     char iEnginePathBuffer[1000]{0};
-    wb_uint16_t iEnginePathBufferLen{1000};
+    c_uint16_t iEnginePathBufferLen{1000};
     auto ret{getDllPath(iEnginePathBuffer,iEnginePathBufferLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
@@ -147,10 +150,10 @@ int initLibAndStartIengine()
     iEnginePath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//iEngine_Pro相对路径
 
     bool hideIengineGui{true};//以后台服务的形式启动iEngine_Pro
-    ret = wbLibInitAndStartIengine(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
+    ret = SDev_LibInitExt(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbLibInitAndStartIengine:"<<ret<<endl;
+        cout<<"SDev_LibInitExt:"<<ret<<endl;
         return ret;
     }
     return FunctionReturnCode::SUCCESS;
@@ -159,18 +162,18 @@ int initLibAndStartIengine()
 int openAndConfigureFrChannel(const char* channelName)
 {
     //3.使能通道fr1
-    wb_uint16_t bufferSize{1000};//通道可缓存1000帧消息
-    auto ret{wbOpenFrChn(channelName,bufferSize)};//打开FlexRay通道,即使能该通道
+    c_uint16_t bufferSize{1000};//通道可缓存1000帧消息
+    auto ret{SDev_OpenFrChn(channelName,bufferSize)};//打开FlexRay通道,即使能该通道
     if(ret)
     {
-        cout << "wbOpenFrChn:" <<ret << endl;
+        cout << "SDev_OpenFrChn:" <<ret << endl;
         return ret;
     }
 
     //4.fr1通道加载数据库
     //实际运行时需要替换路径，数据库在样例路径下
-    wb_int8_t dllPathBuffer[500]{0};//缓冲区
-    wb_uint16_t dllPathBufferLen{sizeof(dllPathBuffer)};//缓冲区长度
+    c_int8_t dllPathBuffer[500]{0};//缓冲区
+    c_uint16_t dllPathBufferLen{sizeof(dllPathBuffer)};//缓冲区长度
     ret=getDllPath(dllPathBuffer,dllPathBufferLen);//获取wizbus_lib.dll路径
     if(ret!=FunctionReturnCode::SUCCESS)
     {
@@ -179,55 +182,55 @@ int openAndConfigureFrChannel(const char* channelName)
     }
 
     string dllPath{dllPathBuffer};
-    auto fibexPath{dllPath+"\\..\\db\\FlexRayDataBase.xml"};//使用wizbus_lib.dll路径获取数据库路径
+    auto fibexPath{dllPath+"\\..\\..\\..\\demodatabase\\FlexRayDataBase.xml"};//使用wizbus_lib.dll路径获取数据库路径
 
-    ret = wbLoadFibexFile(channelName,fibexPath.c_str());//加载数据库文件
+    ret = SDev_LoadFrDbFile(channelName,fibexPath.c_str());//加载数据库文件
     if(ret)
     {
-        cout << "wbLoadFibexFile:" <<ret << endl;
+        cout << "SDev_LoadFrDbFile:" <<ret << endl;
         return ret;
     }
 
     //5.设置主机节点和从机节点
-    wb_int8_t ecusNameBuffer[1000]{0};//缓冲区
-    wb_uint16_t bufferLen{sizeof(ecusNameBuffer)};//缓冲区大小
-    ret = wbGetFibexEcuList(channelName,ecusNameBuffer,bufferLen);//获取数据库中的ECU名称
+    c_int8_t ecusNameBuffer[1000]{0};//缓冲区
+    c_uint16_t bufferLen{sizeof(ecusNameBuffer)};//缓冲区大小
+    ret = SDev_GetFrEcuListInDb(channelName,ecusNameBuffer,bufferLen);//获取数据库中的ECU名称
     if(ret)
     {
-        cout << "wbGetFibexEcuList:" <<ret << endl;
+        cout << "SDev_GetFrEcuListInDb:" <<ret << endl;
         return ret;
     }
 
     string ecusNames{ecusNameBuffer};//向控制台打印ECU名称
     cout<<"ecusNames:"<<ecusNames;
 
-    wb_int8_t ecuName0[]{"CEM"};//假设解析出的数据库节点中有CEM和VGM两个冷启动节点
-    wb_int8_t ecuName1[]{"VGM"};
+    c_int8_t ecuName0[]{"CEM"};//假设解析出的数据库节点中有CEM和VGM两个冷启动节点
+    c_int8_t ecuName1[]{"VGM"};
 
 
-    wb_uint8_t setToMasterNode{0};//0：设定主机参数，1：设定从机参数
+    c_uint8_t setToMasterNode{0};//0：设定主机参数，1：设定从机参数
     //设定主从节点，唤醒flexray通道
-    ret = wbSetFrProtocolPara(channelName,ecuName0,setToMasterNode);
+    ret = SDev_SetFrProtocolPara(channelName,ecuName0,setToMasterNode);
     if(ret)
     {
-        cout << "wbSetFrProtocolPara0:" <<ret << endl;
+        cout << "SDev_SetFrProtocolPara0:" <<ret << endl;
         return ret;
     }
-    wb_uint8_t setToSlaveNode{1};//0：设定主机参数，1：设定从机参数
-    ret = wbSetFrProtocolPara(channelName,ecuName1,setToSlaveNode);
+    c_uint8_t setToSlaveNode{1};//0：设定主机参数，1：设定从机参数
+    ret = SDev_SetFrProtocolPara(channelName,ecuName1,setToSlaveNode);
     if(ret)
     {
-        cout << "wbSetFrProtocolPara1:" <<ret << endl;
+        cout << "SDev_SetFrProtocolPara1:" <<ret << endl;
         return ret;
     }
 
     char framesBuffer[1000][120]{0};//缓冲区
     int framesBufferLen{1000};//缓冲区长度
     bool onlyOutputFrame{true};//只获取发送帧名
-    ret=wbGetAllFrFrameNamesInEcu(channelName,ecuName0,framesBuffer,&framesBufferLen,onlyOutputFrame);
+    ret=SDev_GetAllFrFrameNamesInEcu(channelName,ecuName0,framesBuffer,&framesBufferLen,onlyOutputFrame);
     if(ret)
     {
-        cout << "wbGetAllFrFrameNamesInEcu:" <<ret << endl;
+        cout << "SDev_GetAllFrFrameNamesInEcu:" <<ret << endl;
         return ret;
     }
     for(int i{0};i!=framesBufferLen;++i)
@@ -244,20 +247,20 @@ int openAndConfigureFrChannel(const char* channelName)
  */
 void exitDemo(const char *channelName)
 {
-    auto ret{wbCloseFrChn(channelName)};//关闭通道
-    cout<<"wbCloseFrChn:"<<std::dec<<ret<<endl;
+    auto ret{SDev_CloseFrChn(channelName)};//关闭通道
+    cout<<"SDev_CloseFrChn:"<<std::dec<<ret<<endl;
 
-    ret=wbLibExit();//清除连接、结束后台线程等
-    cout<<"wbLibExit:"<<std::dec<<ret<<endl;
+    ret=SDev_LibExit();//清除连接、结束后台线程等
+    cout<<"SDev_LibExit:"<<std::dec<<ret<<endl;
 }
 
 void transmissionFrDbMessage(const char *channelName)
 {
-    wb_int8_t enableReceive{true};
-    auto ret{wbEnableRecvByFrChn(channelName,enableReceive)};//启用根据该FLEXRAY通道名接收数据功能，默认为关闭，如果不启用，wbRecvMsg函数将读取不到该通道消息
+    c_int8_t enableReceive{true};
+    auto ret{SDev_EnableRecvByFrChn(channelName,enableReceive)};//启用根据该FLEXRAY通道名接收数据功能，默认为关闭，如果不启用，SDev_RecvMsg函数将读取不到该通道消息
     if(ret)
     {
-        cout<<"wbEnableRecvByFrChn:"<<ret<<endl;
+        cout<<"SDev_EnableRecvByFrChn:"<<ret<<endl;
         return ;
     }
 
@@ -285,7 +288,7 @@ int main()
         return 1;
     }
 
-    wb_int8_t fr1[]{"fr1"};//假设有fr1通道名
+    const c_int8_t *fr1="fr1";//假设有fr1通道名
     //配置通道
     ret=openAndConfigureFrChannel(fr1);
     if(ret)

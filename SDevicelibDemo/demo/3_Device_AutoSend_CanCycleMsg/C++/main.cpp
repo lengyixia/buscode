@@ -1,6 +1,6 @@
-﻿#include "wizbus_basic.h"
-#include "wizbus_devsetting.h"
-#include "wizbus_can.h"
+﻿#include "SDev_Common.h"
+#include "SDev_DeviceSetting.h"
+#include "SDev_CAN.h"
 #include <iostream>
 #include <string>
 
@@ -31,7 +31,7 @@ int initLibAndStartIengine()
 {
     //根据dll所在路径获取iEngine_pro路径，实际使用需根据wizbus_lib.dll和iEngine_Pro相对路径改为iengine_pro实际的目录
     char iEnginePathBuffer[1000]{0};
-    wb_uint16_t iEnginePathBufferLen{1000};
+    c_uint16_t iEnginePathBufferLen{1000};
     auto ret{getDllPath(iEnginePathBuffer,iEnginePathBufferLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
@@ -39,13 +39,13 @@ int initLibAndStartIengine()
         return ret;
     }
     std::string iEnginePath{iEnginePathBuffer};
-    iEnginePath.append("\\..\\..\\..\\demodatabase\\DemoGenerateKey.dll");//iEngine_Pro相对路径
+    iEnginePath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//iEngine_Pro相对路径
 
     bool hideIengineGui{true};//以后台服务的形式启动iEngine_Pro
-    ret = wbLibInitAndStartIengine(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
+    ret = SDev_LibInitExt(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbLibInitAndStartIengine:"<<ret<<endl;
+        cout<<"SDev_LibInitExt:"<<ret<<endl;
         return ret;
     }
 
@@ -57,13 +57,13 @@ int initLibAndStartIengine()
  * @brief exitDemo 退出应用
  * @param channelName CAN通道名称
  */
-void exitDemo(const wb_int8_t *channelName)
+void exitDemo(const c_int8_t *channelName)
 {
-    auto ret{wbCloseCanChn(channelName)};//关闭通道
-    cout<<"wbCloseCanChn:"<<std::dec<<ret<<endl;
+    auto ret{SDev_CloseCanChn(channelName)};//关闭通道
+    cout<<"SDev_CloseCanChn:"<<std::dec<<ret<<endl;
 
-    ret=wbLibExit();//清除连接、结束后台线程等
-    cout<<"wbLibExit:"<<std::dec<<ret<<endl;
+    ret=SDev_LibExit();//清除连接、结束后台线程等
+    cout<<"SDev_LibExit:"<<std::dec<<ret<<endl;
 }
 
 /**
@@ -71,21 +71,21 @@ void exitDemo(const wb_int8_t *channelName)
  * @param channel 通道名称
  * @return true=配置成功，false=配置失败
  */
-bool setCycleMsg(const wb_int8_t *channel)
+bool setCycleMsg(const c_int8_t *channel)
 {
     //3.先清空原有周期性消息
-    auto ret{wbDelCycleMsgInHw(channel,-1)};//清空CAN1通道所有周期性消息
+    auto ret{SDev_DelCycleMsgInHw(channel,-1)};//清空CAN1通道所有周期性消息
     if(ret)
     {
-        cout<<"wbDelCycleMsgInHw:"<<ret<<endl;
+        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
         return false;
     }
 
     TxDataMessage message;
     MessageID ID;
     ID.canId = 1;//CAN ID=0X01
-    wb_uint8_t data[] = {0x1,0x13,0x11,0x01,0xe2,0xf3};
-    wb_uint16_t dataLeng =sizeof(data);
+    c_uint8_t data[] = {0x1,0x13,0x11,0x01,0xe2,0xf3};
+    c_uint16_t dataLeng =sizeof(data);
     OPTION op;
     op.CanOption.option = 0;//不使用CAN FD
     op.CanOption.frameType = 0;//发送数据帧
@@ -95,136 +95,136 @@ bool setCycleMsg(const wb_int8_t *channel)
     message.option = op;
 
     //4.逐个设置周期性消息，从0到8
-    ret=wbSetCycleMsgInHw(channel,0,500,15,&message);//设置第0帧周期性消息，周期为500毫秒，延时为15毫秒
+    ret=SDev_SetCycleMsgInHw(channel,0,500,15,&message);//设置第0帧周期性消息，周期为500毫秒，延时为15毫秒
     if(ret)
     {
-        cout<<"wbSetCycleMsgInHw:"<<ret<<endl;
+        cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
         return false;
     }
-    ret=wbEnableCycleMsgInHw(channel,0,true);//使能第0帧周期性消息
+    ret=SDev_EnableCycleMsgInHw(channel,0,true);//使能第0帧周期性消息
     if(ret)
     {
-        cout<<"wbDelCycleMsgInHw:"<<ret<<endl;
+        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
         return false;
     }
 
     message.m_Id.canId=2;//修改CAN ID
     data[0]=0x02;//修改第一个字节
-    ret=wbSetCycleMsgInHw(channel,1,500,15,&message);//设置第1帧周期性消息，周期为500毫秒，延时为15毫秒
+    ret=SDev_SetCycleMsgInHw(channel,1,500,15,&message);//设置第1帧周期性消息，周期为500毫秒，延时为15毫秒
     if(ret)
     {
-        cout<<"wbSetCycleMsgInHw:"<<ret<<endl;
+        cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
         return false;
     }
-    ret=wbEnableCycleMsgInHw(channel,1,true);
+    ret=SDev_EnableCycleMsgInHw(channel,1,true);
     if(ret)
     {
-        cout<<"wbDelCycleMsgInHw:"<<ret<<endl;
+        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
         return false;
     }
 
     message.m_Id.canId=3;
     data[0]=0x03;
-    ret=wbSetCycleMsgInHw(channel,2,500,15,&message);
+    ret=SDev_SetCycleMsgInHw(channel,2,500,15,&message);
     if(ret)
     {
-        cout<<"wbSetCycleMsgInHw:"<<ret<<endl;
+        cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
         return false;
     }
-    ret=wbEnableCycleMsgInHw(channel,2,true);
+    ret=SDev_EnableCycleMsgInHw(channel,2,true);
     if(ret)
     {
-        cout<<"wbDelCycleMsgInHw:"<<ret<<endl;
+        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
         return false;
     }
 
     message.m_Id.canId=4;
     data[0]=0x04;
-    ret=wbSetCycleMsgInHw(channel,3,500,15,&message);
+    ret=SDev_SetCycleMsgInHw(channel,3,500,15,&message);
     if(ret)
     {
-        cout<<"wbSetCycleMsgInHw:"<<ret<<endl;
+        cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
         return false;
     }
-    ret=wbEnableCycleMsgInHw(channel,3,true);
+    ret=SDev_EnableCycleMsgInHw(channel,3,true);
     if(ret)
     {
-        cout<<"wbDelCycleMsgInHw:"<<ret<<endl;
+        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
         return false;
     }
 
     message.m_Id.canId=5;
     data[0]=0x05;
-    ret=wbSetCycleMsgInHw(channel,4,500,15,&message);
+    ret=SDev_SetCycleMsgInHw(channel,4,500,15,&message);
     if(ret)
     {
-        cout<<"wbSetCycleMsgInHw:"<<ret<<endl;
+        cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
         return false;
     }
-    ret=wbEnableCycleMsgInHw(channel,4,true);
+    ret=SDev_EnableCycleMsgInHw(channel,4,true);
     if(ret)
     {
-        cout<<"wbDelCycleMsgInHw:"<<ret<<endl;
+        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
         return false;
     }
 
     message.m_Id.canId=6;
     data[0]=0x06;
-    ret=wbSetCycleMsgInHw(channel,5,500,15,&message);
+    ret=SDev_SetCycleMsgInHw(channel,5,500,15,&message);
     if(ret)
     {
-        cout<<"wbSetCycleMsgInHw:"<<ret<<endl;
+        cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
         return false;
     }
-    ret=wbEnableCycleMsgInHw(channel,5,true);
+    ret=SDev_EnableCycleMsgInHw(channel,5,true);
     if(ret)
     {
-        cout<<"wbDelCycleMsgInHw:"<<ret<<endl;
+        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
         return false;
     }
 
     message.m_Id.canId=7;
     data[0]=0x07;
-    ret=wbSetCycleMsgInHw(channel,6,500,15,&message);
+    ret=SDev_SetCycleMsgInHw(channel,6,500,15,&message);
     if(ret)
     {
-        cout<<"wbSetCycleMsgInHw:"<<ret<<endl;
+        cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
         return false;
     }
-    ret=wbEnableCycleMsgInHw(channel,6,true);
+    ret=SDev_EnableCycleMsgInHw(channel,6,true);
     if(ret)
     {
-        cout<<"wbDelCycleMsgInHw:"<<ret<<endl;
+        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
         return false;
     }
 
     message.m_Id.canId=8;
     data[0]=0x08;
-    ret=wbSetCycleMsgInHw(channel,7,500,15,&message);
+    ret=SDev_SetCycleMsgInHw(channel,7,500,15,&message);
     if(ret)
     {
-        cout<<"wbSetCycleMsgInHw:"<<ret<<endl;
+        cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
         return false;
     }
-    ret=wbEnableCycleMsgInHw(channel,7,true);
+    ret=SDev_EnableCycleMsgInHw(channel,7,true);
     if(ret)
     {
-        cout<<"wbDelCycleMsgInHw:"<<ret<<endl;
+        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
         return false;
     }
 
     message.m_Id.canId=9;
     data[0]=0x09;
-    ret=wbSetCycleMsgInHw(channel,8,500,15,&message);
+    ret=SDev_SetCycleMsgInHw(channel,8,500,15,&message);
     if(ret)
     {
-        cout<<"wbSetCycleMsgInHw:"<<ret<<endl;
+        cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
         return false;
     }
-    ret=wbEnableCycleMsgInHw(channel,8,true);//每个通道最多可设置16帧周期性消息
+    ret=SDev_EnableCycleMsgInHw(channel,8,true);//每个通道最多可设置16帧周期性消息
     if(ret)
     {
-        cout<<"wbDelCycleMsgInHw:"<<ret<<endl;
+        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
         return false;
     }
     return true;
@@ -237,11 +237,11 @@ bool setCycleMsg(const wb_int8_t *channel)
 void saveCyclicMessageToHardware(const char *channelName)
 {
     char deviceName[100]{0};
-    auto ret{wbGetDeviceNameByChn(channelName,deviceName,sizeof(deviceName))};//获取CAN1通道所属设备名
-    cout<<"wbGetDeviceNameByChn:"<<ret<<endl;
+    auto ret{SDev_GetDeviceNameByChn(channelName,deviceName,sizeof(deviceName))};//获取CAN1通道所属设备名
+    cout<<"SDev_GetDeviceNameByChn:"<<ret<<endl;
 
-    ret=wbSaveUserConfig(deviceName);//将内存中设备的所有参数都永久保存到flash中，周期性消息也会永久保存
-    cout<<"wbSaveUserConfig:"<<ret<<endl;
+    ret=SDev_SaveUserConfig(deviceName);//将内存中设备的所有参数都永久保存到flash中，周期性消息也会永久保存
+    cout<<"SDev_SaveUserConfig:"<<ret<<endl;
 }
 
 //1.展示使用Wizbus SDK永久设置盒子的CAN周期性消息
@@ -256,19 +256,19 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    wb_int8_t can1[]{"CAN1"};//假设获取到的通道名有CAN1
-    wb_uint16_t queueSize{3000}; //设置CAN1通道可缓存3000帧消息
-    ret = wbOpenCanChn(can1,queueSize);// 打开"CAN1"通道,即使能该通道
+    c_int8_t can1[]{"CAN1"};//假设获取到的通道名有CAN1
+    c_uint16_t queueSize{3000}; //设置CAN1通道可缓存3000帧消息
+    ret = SDev_OpenCanChn(can1,queueSize);// 打开"CAN1"通道,即使能该通道
     if(ret)
     {
-        cout<<"wbOpenCanChn:"<<ret<<endl;
+        cout<<"SDev_OpenCanChn:"<<ret<<endl;
         return 2;
     }
 
     if(!setCycleMsg(can1))
     {
         exitDemo(can1);
-        cout<<"wbCloseCanChn:"<<ret<<endl;
+        cout<<"SDev_CloseCanChn:"<<ret<<endl;
     }
 
     //5.周期性消息永久保存
