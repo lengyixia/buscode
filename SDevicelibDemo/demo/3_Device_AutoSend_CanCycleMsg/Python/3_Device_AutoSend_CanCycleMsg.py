@@ -27,7 +27,7 @@ from PythonLib.WizbusGlobal import *
 from PythonLib.WizbusCAN import *
 
 '''
- * @brief exitDemo 退出应用
+ * @brief exit_demo 退出应用
  * @param channelName CAN通道名称
 '''
 def exit_demo(can_chn: WizbusCAN):
@@ -38,16 +38,17 @@ def exit_demo(can_chn: WizbusCAN):
     print('LibExit', result)
     
 '''
- * @brief setCycleMsg 配置周期性消息
- * @param channel 通道名称
+ * @brief set_cycle_msg 配置周期性消息
+ * @param can_chn WizbusCAN
  * @return true=配置成功，false=配置失败
 '''
 def set_cycle_msg(can_chn: WizbusCAN):
-    # 先清空原有周期性消息
+    # 3.先清空原有周期性消息
     result = can_chn.delCycleMsgInHw(-1) # 清空CAN1通道所有周期性消息
     if result != RESULT.SUCCESS:
         print('delCycleMsgInHw', result)
         return False
+    
     message = TxDataMessage()
     msg_id = TXMessageID()
     msg_id.canid.canid = 1 # CAN ID=0X01
@@ -61,7 +62,7 @@ def set_cycle_msg(can_chn: WizbusCAN):
     message.dataLeng = data_len
     message.data = data
     message.option = option
-    # 逐个设置周期性消息，从0到8
+    # 4.逐个设置周期性消息，从0到8
     result = can_chn.setCycleMsgInHw(0, 500, 15, message)
     if result != RESULT.SUCCESS:
         print('setCycleMsgInHw', result)
@@ -157,7 +158,7 @@ def set_cycle_msg(can_chn: WizbusCAN):
     message.messageID.canid.canid = 9 # 修改CAN ID
     data = b'\x09\x13\x11\x01\xe2\xf3' # 修改第一个字节
     message.data = data
-    result = can_chn.setCycleMsgInHw(8, 500, 15, message)
+    result = can_chn.setCycleMsgInHw(8, 500, 15, message) # 每个通道最多可设置16帧周期性消息
     if result != RESULT.SUCCESS:
         print('setCycleMsgInHw', result)
         return False
@@ -167,8 +168,8 @@ def set_cycle_msg(can_chn: WizbusCAN):
         return False
     
 '''
- * @brief saveCyclicMessageToHardware 永久保存周期性消息到下位机
- * @param channelName 通道名称
+ * @brief save_cyclemsg_tohardware 永久保存周期性消息到下位机
+ * @param can_chn WizbusCAN实例对象
 '''
 def save_cyclemsg_tohardware(can_chn: WizbusCAN):
     device_name = bytearray(b'')
@@ -201,7 +202,7 @@ def main():
         
     # 5.周期性消息永久保存
     save_cyclemsg_tohardware(can1_chn)
-    # 关闭通道，退出库
+    # 6.关闭通道，退出库
     exit_demo(can1_chn)
     return 0
 

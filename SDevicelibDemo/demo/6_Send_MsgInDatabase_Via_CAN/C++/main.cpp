@@ -1,5 +1,5 @@
-﻿#include "wizbus_basic.h"
-#include "wizbus_can.h"
+﻿#include "SDev_Common.h"
+#include "SDev_CAN.h"
 #include <iostream>
 #include <string>
 /*
@@ -29,7 +29,7 @@ int initLibAndStartIengine()
 {
     //根据dll所在路径获取iEngine_pro路径，实际使用需根据wizbus_lib.dll和iEngine_Pro相对路径改为iengine_pro实际的路径
     char iEnginePathBuffer[1000]{0};//缓冲区
-    wb_uint16_t iEnginePathBufferLen{1000};//缓冲区长度
+    c_uint16_t iEnginePathBufferLen{1000};//缓冲区长度
     auto ret{getDllPath(iEnginePathBuffer,iEnginePathBufferLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
@@ -40,10 +40,10 @@ int initLibAndStartIengine()
     iEnginePath.append("\\..\\..\\..\\demodatabase\\DemoGenerateKey.dll");//iEngine_Pro相对路径
 
     bool hideIengineGui{true};//以后台服务的形式启动iEngine_Pro
-    ret = wbLibInitAndStartIengine(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
+    ret = SDev_LibInitExt(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbLibInitAndStartIengine:"<<ret<<endl;
+        cout<<"SDev_LibInitExt:"<<ret<<endl;
         return ret;
     }
 
@@ -57,39 +57,39 @@ int initLibAndStartIengine()
  */
 int openAndConfigureCanChannel(const vector<string> &channelNames)
 {
-    wb_uint16_t bufferSize{2000};//CAN通道接收缓冲区大小为2000帧消息
+    c_uint16_t bufferSize{2000};//CAN通道接收缓冲区大小为2000帧消息
     for(const auto &channelName:channelNames)
     {
-        auto ret{wbOpenCanChn(channelName.c_str(),bufferSize)};//打开CAN通道
+        auto ret{SDev_OpenCanChn(channelName.c_str(),bufferSize)};//打开CAN通道
         if(ret!=FunctionReturnCode::SUCCESS)
         {
-            cout<<"wbOpenCanChn:"<<ret<<endl;
+            cout<<"SDev_OpenCanChn:"<<ret<<endl;
             return ret;
         }
 
         //设定是否启用CAN FD和BRS.设备出厂时默认启动CANFD和BRS
-        wb_uint8_t enableCanfd{true};//启用CAN FD功能
-        wb_uint8_t enableCanfdBrs{true};//启用可变波特率功能
-        ret=wbSetCanfdOption(channelName.c_str(),enableCanfd,enableCanfdBrs);//使能CAN1 CANFD功能，启用数据域可变波特率
+        c_uint8_t enableCanfd{true};//启用CAN FD功能
+        c_uint8_t enableCanfdBrs{true};//启用可变波特率功能
+        ret=SDev_SetCanfdOption(channelName.c_str(),enableCanfd,enableCanfdBrs);//使能CAN1 CANFD功能，启用数据域可变波特率
         if(ret!=FunctionReturnCode::SUCCESS)
         {
-            cout<<"wbEnableRecvByCanChn:"<<ret<<endl;
+            cout<<"SDev_EnableRecvByCanChn:"<<ret<<endl;
             return ret;
         }
 
         //设置CAN总线仲裁段波特率,设备出厂时默认值500Kbps，如果波特率与ECU不匹配将导致通信失败可选
-        ret=wbSetCanBaudrate(channelName.c_str(),BAUDRATE_500000);
+        ret=SDev_SetCanBaudrate(channelName.c_str(),BAUDRATE_500000);
         if(ret!=FunctionReturnCode::SUCCESS)
         {
-            cout<<"wbSetCanBaudrate:"<<ret<<endl;
+            cout<<"SDev_SetCanBaudrate:"<<ret<<endl;
             return ret;
         }
 
         //设置CAN FD数据段波特率，默认2Mbps
-        ret=wbSetCanDataBaudrate(channelName.c_str(),BAUDRATE_2000000);
+        ret=SDev_SetCanDataBaudrate(channelName.c_str(),BAUDRATE_2000000);
         if(ret!=FunctionReturnCode::SUCCESS)
         {
-            cout<<"wbSetCanDataBaudrate:"<<ret<<endl;
+            cout<<"SDev_SetCanDataBaudrate:"<<ret<<endl;
             return ret;
         }
 
@@ -107,14 +107,14 @@ int openAndConfigureCanChannel(const vector<string> &channelNames)
         samplePoint.phase_seg2=3;
         samplePoint.preDivider=3;
         samplePoint.rJumpwidth=1;
-        wb_uint8_t userCustomSamplePoint{true};//使用用户自定义的采样点
-        wb_uint8_t isDataField{false};//设置仲裁段
+        c_uint8_t userCustomSamplePoint{true};//使用用户自定义的采样点
+        c_uint8_t isDataField{false};//设置仲裁段
 
         samplePoint.baudrate=BAUDRATE_500000;//波特率
-        ret=wbSetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//2，设置总线仲裁段波特率和采样点
+        ret=SDev_SetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//2，设置总线仲裁段波特率和采样点
         if(ret!=FunctionReturnCode::SUCCESS)
         {
-            cout<<"wbSetCanSamplePoint:"<<ret<<endl;
+            cout<<"SDev_SetCanSamplePoint:"<<ret<<endl;
             return ret;
         }
         //设置数据段采样点为80%
@@ -126,10 +126,10 @@ int openAndConfigureCanChannel(const vector<string> &channelNames)
         samplePoint.phase_seg2=3;
         samplePoint.preDivider=0;
         samplePoint.rJumpwidth=1;
-        ret=wbSetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//2，设置总线仲裁段波特率和采样点
+        ret=SDev_SetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//2，设置总线仲裁段波特率和采样点
         if(ret!=FunctionReturnCode::SUCCESS)
         {
-            cout<<"wbSetCanSamplePoint:"<<ret<<endl;
+            cout<<"SDev_SetCanSamplePoint:"<<ret<<endl;
             return ret;
         }
     }
@@ -144,11 +144,11 @@ void exitDemo(const vector<string> &channelNames)
 {
     for(const auto &channelName:channelNames)
     {
-        auto ret{wbCloseCanChn(channelName.c_str())};//关闭通道
-        cout<<"wbCloseCanChn:"<<std::dec<<ret<<endl;
+        auto ret{SDev_CloseCanChn(channelName.c_str())};//关闭通道
+        cout<<"SDev_CloseCanChn:"<<std::dec<<ret<<endl;
     }
-    auto ret{wbLibExit()};//清除连接、结束后台线程等
-    cout<<"wbLibExit:"<<std::dec<<ret<<endl;
+    auto ret{SDev_LibExit()};//清除连接、结束后台线程等
+    cout<<"SDev_LibExit:"<<std::dec<<ret<<endl;
 }
 
 /**
@@ -158,13 +158,13 @@ void exitDemo(const vector<string> &channelNames)
  */
 int enableChannelReceive(const vector<string> &channelNames)
 {
-    wb_int8_t enableReceive{true};//使能接收消息
+    c_int8_t enableReceive{true};//使能接收消息
     for(const auto &channelName:channelNames)
     {
-        auto &&ret{wbEnableRecvByChn(channelName.data(),enableReceive)}; //使能通道接收数据
+        auto &&ret{SDev_EnableRecvByChn(channelName.data(),enableReceive)}; //使能通道接收数据
         if(ret!=FunctionReturnCode::SUCCESS)
         {
-            cout<<"wbEnableRecvByChn:"<<ret<<endl;
+            cout<<"SDev_EnableRecvByChn:"<<ret<<endl;
             return ret;
         }
     }
@@ -178,35 +178,35 @@ int enableChannelReceive(const vector<string> &channelNames)
  */
 void unloadDbc(const string &channel1,const string &channel2)
 {
-    auto ret{wbUnloadDbcFile(channel1.c_str())};
-    cout<<"wbUnloadDbcFile1:"<<ret<<endl;
+    auto ret{SDev_UnloadCanDbFile(channel1.c_str())};
+    cout<<"SDev_UnloadCanDbFile1:"<<ret<<endl;
 
-    wbUnloadDbcFile(channel2.c_str());
-    cout<<"wbUnloadDbcFile2:"<<ret<<endl;
+    SDev_UnloadCanDbFile(channel2.c_str());
+    cout<<"SDev_UnloadCanDbFile2:"<<ret<<endl;
 }
 
 int sendAndReceiveFrame(const string &channel1,const string &channel2,const char *frameName)
 {
-    wb_uint8_t enableCanFdAndBrs{0xc0};//bit7: =1表示使用了canfd传输, bit6: =1 表示使用了可变波特率
-    auto &&ret{wbSendCanFrame(channel1.c_str(),frameName/*帧名称*/,enableCanFdAndBrs)};//使用消息在数据库中的名称发送一帧消息
+    c_uint8_t enableCanFdAndBrs{0xc0};//bit7: =1表示使用了canfd传输, bit6: =1 表示使用了可变波特率
+    auto &&ret{SDev_SendCanFrame(channel1.c_str(),frameName/*帧名称*/,enableCanFdAndBrs)};//使用消息在数据库中的名称发送一帧消息
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbSendCanFrame:"<<ret<<endl;
+        cout<<"SDev_SendCanFrame:"<<ret<<endl;
         return ret;
     }
 
-    wb_uint8_t flag{0};//用于获取接收到的消息标志，bit7: =1表示使用了canfd传输, bit6: =1 表示使用了可变波特率, bit0: =1传输方向为发送)
-    wb_uint32_t id{0};
-    wb_uint8_t data[64];
-    wb_uint8_t dataLen{sizeof(data)};
-    wb_uint64_t timeStamp{0};//时间戳
-    wb_uint16_t errCode{0};//用于获取接收消息时是否发生错误，0没有发生，其他见wizbus_error.h tagErrCode
-    wb_int8_t   msgNameBuffer[120]{0} ;
-    wb_uint32_t maxWaitTime{5000};//当接收缓冲区没有数据时最长等待5秒然后返回
-    ret=wbRecvCanMsgExt(channel2.c_str(),&flag,&id,data,&dataLen,&timeStamp,&errCode,msgNameBuffer,maxWaitTime);
+    c_uint8_t flag{0};//用于获取接收到的消息标志，bit7: =1表示使用了canfd传输, bit6: =1 表示使用了可变波特率, bit0: =1传输方向为发送)
+    c_uint32_t id{0};
+    c_uint8_t data[64];
+    c_uint8_t dataLen{sizeof(data)};
+    c_uint64_t timeStamp{0};//时间戳
+    c_uint16_t errCode{0};//用于获取接收消息时是否发生错误，0没有发生，其他见wizbus_error.h tagErrCode
+    c_int8_t   msgNameBuffer[120]{0} ;
+    c_uint32_t maxWaitTime{5000};//当接收缓冲区没有数据时最长等待5秒然后返回
+    ret=SDev_RecvCanMsgExt(channel2.c_str(),&flag,&id,data,&dataLen,&timeStamp,&errCode,msgNameBuffer,maxWaitTime);
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbRecvCanMsgExt:"<<dec<<ret<<endl;
+        cout<<"SDev_RecvCanMsgExt:"<<dec<<ret<<endl;
         return ret;
     }
     //打印接收到的帧名和数据
@@ -225,27 +225,27 @@ int changeFirstSignalInFrame(const string &channel1,const char *frameName)
 {
     char signalsName[500][120]{{0}};//dbc数据库中所有消息的帧名称缓冲区，帧名称最长为120字节
     int signalsNameLen{500};//缓冲长度
-    auto &&ret{wbGetCanSignalsInFrame(channel1.c_str(),frameName,signalsName,&signalsNameLen)};
+    auto &&ret{SDev_GetCanSignalsInFrame(channel1.c_str(),frameName,signalsName,&signalsNameLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbGetCanSignalsInFrame:"<<dec<<ret<<endl;
+        cout<<"SDev_GetCanSignalsInFrame:"<<dec<<ret<<endl;
         return ret;
     }
     if(signalsNameLen>0)
     {
-        wb_int64_t signalNewRawValue{10};
+        c_int64_t signalNewRawValue{10};
         cout<<"signalsName[0]:"<<string{signalsName[0]}<<endl;
-        ret=wbChangeCanSignalRawValue(channel1.c_str(),frameName,signalsName[0],signalNewRawValue);
+        ret=SDev_ChangeCanSignalRawValue(channel1.c_str(),frameName,signalsName[0],signalNewRawValue);
         if(ret!=FunctionReturnCode::SUCCESS)
         {
-            cout<<"wbChangeCanSignalRawValue:"<<dec<<ret<<endl;
+            cout<<"SDev_ChangeCanSignalRawValue:"<<dec<<ret<<endl;
             return ret;
         }
-        // wb_uint64_t signalRawValue{0};
-        // ret=wbGetCanSignalRawValue(channel1.c_str(),frameName,signalsName[0],&signalRawValue);
+        // c_uint64_t signalRawValue{0};
+        // ret=SDev_GetCanSignalRawValue(channel1.c_str(),frameName,signalsName[0],&signalRawValue);
         // if(ret!=FunctionReturnCode::SUCCESS)
         // {
-        //     cout<<"wbChangeCanSignalRawValue:"<<dec<<ret<<endl;
+        //     cout<<"SDev_ChangeCanSignalRawValue:"<<dec<<ret<<endl;
         //     return ret;
         // }
         // cout<<"signalRawValue:"<<signalRawValue<<endl;
@@ -265,17 +265,17 @@ void sendAndRecvDbcMsg(const string &channel1,const string &channel2)
 {
     char msgsName[1000][120]{{0}};//dbc数据库中所有消息的帧名称缓冲区，帧名称最长为120字节
     int msgNumber{1000};//缓冲长度
-    auto ret{wbGetAllCanFrameNames(channel1.c_str(),msgsName,&msgNumber)};//获取帧名
+    auto ret{SDev_GetAllCanFrameNames(channel1.c_str(),msgsName,&msgNumber)};//获取帧名
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbGetAllCanFrameNames:"<<ret<<endl;
+        cout<<"SDev_GetAllCanFrameNames:"<<ret<<endl;
         return;
     }
 
-    ret=wbClearRecvQueue(channel2.c_str());//收发前清空通道2，即接收通道的接收缓冲区
+    ret=SDev_ClearRecvQueue(channel2.c_str());//收发前清空通道2，即接收通道的接收缓冲区
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbClearRecvQueue:"<<ret<<endl;
+        cout<<"SDev_ClearRecvQueue:"<<ret<<endl;
         return;
     }
 
@@ -310,8 +310,8 @@ void sendAndRecvDbcMsg(const string &channel1,const string &channel2)
  */
 int loadDbc(const string &channel1,const string &channel2)
 {
-    wb_int8_t dllPathBuffer[500]{0};//wizbus_lib.dll路径缓冲
-    wb_uint16_t dllPathBufferLen{sizeof(dllPathBuffer)};//缓冲大小
+    c_int8_t dllPathBuffer[500]{0};//wizbus_lib.dll路径缓冲
+    c_uint16_t dllPathBufferLen{sizeof(dllPathBuffer)};//缓冲大小
     auto ret{getDllPath(dllPathBuffer,dllPathBufferLen)};//获取路径
     if(ret!=FunctionReturnCode::SUCCESS)
     {
@@ -321,18 +321,18 @@ int loadDbc(const string &channel1,const string &channel2)
 
     string dllPath{dllPathBuffer};
     auto dbcPath{dllPath+"\\..\\..\\..\\demodatabase\\demoDBC.dbc"};//使用wizbus_lib.dll路径获取dbc数据库路径
-    ret=wbLoadDbcFile(channel1.c_str(),dbcPath.c_str());//通道1加载数据库
+    ret=SDev_LoadCanDbFile(channel1.c_str(),dbcPath.c_str());//通道1加载数据库
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbLoadDbcFile1:"<<ret<<endl;
+        cout<<"SDev_LoadCanDbFile1:"<<ret<<endl;
         return ret;
     }
 
-    ret=wbLoadDbcFile(channel2.c_str(),dbcPath.c_str());//通道2加载数据库
+    ret=SDev_LoadCanDbFile(channel2.c_str(),dbcPath.c_str());//通道2加载数据库
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"wbLoadDbcFile2:"<<ret<<endl;
-        wbUnloadDbcFile(channel1.c_str());
+        cout<<"SDev_LoadCanDbFile2:"<<ret<<endl;
+        SDev_UnloadCanDbFile(channel1.c_str());
         return ret;
     }
 
