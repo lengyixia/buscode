@@ -13,9 +13,9 @@ add_executable(${PROJECT_NAME}
 set(LIB_DIR ${CMAKE_SOURCE_DIR}/../../../SDK/C++/)
 target_include_directories(${PROJECT_NAME} PRIVATE ${LIB_DIR}/headfiles)
 if(MSVC)
-    target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/Dll_x64/wizbus_lib.lib")
+    target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/Dll_x64/SDeviceLib.lib")
 else()
-    target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/Dll_x64/wizbus_lib.dll")
+    target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/Dll_x64/SDeviceLib.dll")
 endif()
 
 

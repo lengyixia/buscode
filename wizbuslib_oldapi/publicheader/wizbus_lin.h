@@ -1,12 +1,11 @@
-﻿#ifndef WIZBUS_LIN_H
-#define WIZBUS_LIN_H
-#include "wizbus_types.h"
-#include "wizbus_message.h"
+﻿#ifndef SDEV_LIN_H
+#define SDEV_LIN_H
+#include "SDev_Types.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-using namespace wizbus;
+using namespace SDevice;
 
 /*!
  *  Prototype of callback function for receiving detailed information of Fr messages,
@@ -15,33 +14,33 @@ using namespace wizbus;
  * \return none
  * */
 typedef void (*LinRecvCallBack)(
-                            wb_uint8_t /*option: bit0:tx/rx指示*/,
-                            wb_uint8_t /*id*/,
-                            wb_uint8_t /*dataLen*/,
-                            wb_uint8_t* /*data*/,
-                            wb_uint8_t /*checksum*/,
-                            wb_uint64_t,/*timestamp*/
-                            wb_uint16_t,/*errorcode*/
-                            wb_int8_t* ,/*msg name*/
-                            wb_int8_t*/*channel name*/
+                            c_uint8_t /*option: bit0:tx/rx指示*/,
+                            c_uint8_t /*id*/,
+                            c_uint8_t /*dataLen*/,
+                            c_uint8_t* /*data*/,
+                            c_uint8_t /*checksum*/,
+                            c_uint64_t,/*timestamp*/
+                            c_uint16_t,/*errorcode*/
+                            c_int8_t* ,/*msg name*/
+                            c_int8_t*/*channel name*/
                             );
 /*!
  *  Retrieve all LIN interfaces of the current bus,
  *  and the list of channel names returned is a comma separated string, such as "Lin1, Lin2, Lin3".
  *  The application layer parses each channel name
- * \param@in/out Chns: user input a pointer of a wb_int8_t array and function will put the result \Chns here.
+ * \param@in/out Chns: user input a pointer of a c_int8_t array and function will put the result \Chns here.
  * \param@in len: the size of the array.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbGetAvaliableLinChns(wb_int8_t *chns,
-                                           wb_uint16_t len);
+SDEVICE_EXPORT int  SDev_GetLinChns(c_int8_t *chns,
+                                           c_uint16_t len);
 /*!
  *  Open a Lin chn
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in rxQueueSize：The port receives a buffer size of up to 20000 frames and a minimum of 1 frame
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbOpenLinChn(const wb_int8_t *chnName, wb_uint16_t rxQueueSize);
+SDEVICE_EXPORT int  SDev_OpenLinChn(const c_int8_t *chnName, c_uint16_t rxQueueSize);
 
 /*!
  *  Set whether data can be received through chn's name
@@ -49,15 +48,15 @@ WB_SHARED_EXPORT int  wbOpenLinChn(const wb_int8_t *chnName, wb_uint16_t rxQueue
  * \param@in enable：value to be set,0: Do not receive, 1: Receive
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbEnableRecvByLinChn(const wb_int8_t *chnName,
-                                                 wb_int8_t enable);
+SDEVICE_EXPORT int  SDev_EnableRecvByLinChn(const c_int8_t *chnName,
+                                                 c_int8_t enable);
 
 /*!
  *  Close an already opened chn
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbCloseLinChn(const wb_int8_t *chnName);
+SDEVICE_EXPORT int  SDev_CloseLinChn(const c_int8_t *chnName);
 
 /*!
  *  Set the LIN baudrate for this channel,the baudrate must be in [1K,20K]
@@ -65,7 +64,7 @@ WB_SHARED_EXPORT int  wbCloseLinChn(const wb_int8_t *chnName);
  * \param@in rate: lin baudrate,must be in [1K,20K].
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbSetLinBaudrate(const wb_int8_t *chnName,wb_uint16_t rate);
+SDEVICE_EXPORT int  SDev_SetLinBaudrate(const c_int8_t *chnName,c_uint16_t rate);
 
 /*!
  *  Get the LIN baudrate for this channel,the baudrate must be in [1K,20K]
@@ -73,7 +72,7 @@ WB_SHARED_EXPORT int  wbSetLinBaudrate(const wb_int8_t *chnName,wb_uint16_t rate
  * \param@in/out rate: lin baudrate,must be in [1K,20K].
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbGetLinBaudrate(const wb_int8_t *chnName,wb_uint16_t *rate);
+SDEVICE_EXPORT int  SDev_GetLinBaudrate(const c_int8_t *chnName,c_uint16_t *rate);
 
 
 /*!
@@ -82,8 +81,8 @@ WB_SHARED_EXPORT int  wbGetLinBaudrate(const wb_int8_t *chnName,wb_uint16_t *rat
  * \param@in/out version: 0：lin1.3 1:lin2.0,see at LinVersion.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbSetLinVersion(const wb_int8_t *chnName,wb_uint8_t version);
-WB_SHARED_EXPORT int  wbGetLinVersion(const wb_int8_t *chnName,wb_uint8_t *version);
+SDEVICE_EXPORT int  SDev_SetLinVersion(const c_int8_t *chnName,c_uint8_t version);
+SDEVICE_EXPORT int  SDev_GetLinVersion(const c_int8_t *chnName,c_uint8_t *version);
 
 /*!
  *  Send a Lin data head in master mode
@@ -91,7 +90,7 @@ WB_SHARED_EXPORT int  wbGetLinVersion(const wb_int8_t *chnName,wb_uint8_t *versi
  * \param@in id: lin id ,id must be in [0x00,0x3f]
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbLinMasterSendHead(const wb_int8_t *chnName,wb_uint8_t id);
+SDEVICE_EXPORT int  SDev_LinMasterSendHead(const c_int8_t *chnName,c_uint8_t id);
 
 
 /*!
@@ -103,11 +102,11 @@ WB_SHARED_EXPORT int  wbLinMasterSendHead(const wb_int8_t *chnName,wb_uint8_t id
  * \param@in autoCheckSum：if need to add check sum,1:need,0；noneed
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbLinMasterSendHeadWithData(const wb_int8_t *chnName,
-                                               wb_uint8_t id,
-                                               wb_uint8_t* data,
-                                               wb_uint8_t dataLen,
-                                               wb_uint8_t autoCheckSum );
+SDEVICE_EXPORT int  SDev_LinMasterSendHeadWithData(const c_int8_t *chnName,
+                                               c_uint8_t id,
+                                               c_uint8_t* data,
+                                               c_uint8_t dataLen,
+                                               c_uint8_t autoCheckSum );
 
 /*!
  *  Set a slave data to wizbus in slave mode
@@ -119,12 +118,12 @@ WB_SHARED_EXPORT int  wbLinMasterSendHeadWithData(const wb_int8_t *chnName,
  * \param@in saveFlag：indicator if is operating the static msg(saved able msg) or the dynamic msg.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbSetLinSlaveData(const wb_int8_t *chnName,
-                                             wb_uint8_t id,
-                                             wb_uint8_t* data,
-                                             wb_uint8_t dataLen,
-                                             wb_uint8_t autoCheckSum,
-                                             wb_uint8_t saveFlag=0
+SDEVICE_EXPORT int  SDev_SetLinSlaveData(const c_int8_t *chnName,
+                                             c_uint8_t id,
+                                             c_uint8_t* data,
+                                             c_uint8_t dataLen,
+                                             c_uint8_t autoCheckSum,
+                                             c_uint8_t saveFlag=0
                                              );
 
 /*!
@@ -135,10 +134,10 @@ WB_SHARED_EXPORT int  wbSetLinSlaveData(const wb_int8_t *chnName,
  * \param@in saveFlag：indicator if is operating the static msg(saved able msg) or the dynamic msg.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbEnableLinSlaveData(const wb_int8_t *chnName,
-                                       wb_uint8_t id,
-                                       wb_uint8_t enable,
-                                       wb_uint8_t saveFlag=0
+SDEVICE_EXPORT int  SDev_EnableLinSlaveData(const c_int8_t *chnName,
+                                       c_uint8_t id,
+                                       c_uint8_t enable,
+                                       c_uint8_t saveFlag=0
                                           );
 
 /*!
@@ -148,81 +147,48 @@ WB_SHARED_EXPORT int  wbEnableLinSlaveData(const wb_int8_t *chnName,
  * \param@in saveFlag：indicator if is operating the static msg(saved able msg) or the dynamic msg.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbClearLinSlaveData(const wb_int8_t *chnName,
-                                          wb_uint8_t id,
-                                          wb_uint8_t saveFlag=0
+SDEVICE_EXPORT int  SDev_ClearLinSlaveData(const c_int8_t *chnName,
+                                          c_uint8_t id,
+                                          c_uint8_t saveFlag=0
                                           );
 
 /*!
  *  get all configured lin ids
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \param@in/out ids:  a pionter of a wb_uint8_t array for function put ids in it.
+ * \param@in/out ids:  a pionter of a c_uint8_t array for function put ids in it.
  * \param@in/out idNum: intput the size of the array and output real number of ids in wizbus.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbGetSlaveIds(const wb_int8_t *chnName,
-                                          wb_uint8_t* ids,
-                                          wb_uint8_t* idNum,
-                                          wb_uint8_t saveFlag=0
+SDEVICE_EXPORT int  SDev_GetSlaveIds(const c_int8_t *chnName,
+                                          c_uint8_t* ids,
+                                          c_uint8_t* idNum,
+                                          c_uint8_t saveFlag=0
                                    );
 
 /*!
  *  get the detail paramitor of msg according to id.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in id:  the id to be checked.
- * \param@in/out enable: a pionter of a wb_uint8_t to store if the msg is enable,1:eanble,0:disable.
- * \param@in/out autoCheckSum: a pionter of a wb_uint8_t to store if need to calc checksum,1:need,0:no need.
- * \param@in/out data: a pionter of a wb_uint8_t array to store data.
- * \param@in/out data: a pionter of a wb_uint8_t  input array size and output real data size.
+ * \param@in/out enable: a pionter of a c_uint8_t to store if the msg is enable,1:eanble,0:disable.
+ * \param@in/out autoCheckSum: a pionter of a c_uint8_t to store if need to calc checksum,1:need,0:no need.
+ * \param@in/out data: a pionter of a c_uint8_t array to store data.
+ * \param@in/out data: a pionter of a c_uint8_t  input array size and output real data size.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbGetSlaveDataById(const wb_int8_t *chnName,
-                                               wb_uint8_t id,
-                                               wb_uint8_t* enable,
-                                               wb_uint8_t* autoCheckSum,
-                                               wb_uint8_t* data,
-                                               wb_uint8_t* dataLen,
-                                               wb_uint8_t saveFlag=0);
-
-/*!
- *  Set the filtering parameters for a LIN channel to receive messages. Only one filter can be set for each channel at the same time,
- *  and the later settings will overwrite the earlier settings
- * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \param@in filter：A pointer of a TxDataMessage that contains the filter's details
- * \return Function execution result，see wizbus_error.h defined.
- * */
-WB_SHARED_EXPORT int  wbSetLinRecvFilter(const wb_int8_t *chnName,const wbMessageFilter *filter);
-
-/*!
- *  Set the filtering parameters for a channel to receive messages. Only one filter can be set for each channel at the same time,
- *  and the later settings will overwrite the earlier settings
- * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \param@in Expand the structure of wbMessage Filter, please refer to the description of wbMessage Filter for detailed functions
- * \return Function execution result，see wizbus_error.h defined.
- * */
-WB_SHARED_EXPORT int  wbSetLinRecvFilterParamit(const wb_int8_t *chnName,
-                                                     wb_uint8_t direction,
-                                                     wb_uint8_t filterType,
-                                                     wb_uint8_t filterMode,
-                                                     MessageID* idList,
-                                                     wb_uint32_t idLen,
-                                                     wb_uint8_t protocol
-                                                     );
-
-/*!
- *  Clear the filter function of a channel
- * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \return Function execution result，see wizbus_error.h defined.
- * */
-WB_SHARED_EXPORT int  wbClearLinRecvFilter(const wb_int8_t *chnName);
-
+SDEVICE_EXPORT int  SDev_GetSlaveDataById(const c_int8_t *chnName,
+                                               c_uint8_t id,
+                                               c_uint8_t* enable,
+                                               c_uint8_t* autoCheckSum,
+                                               c_uint8_t* data,
+                                               c_uint8_t* dataLen,
+                                               c_uint8_t saveFlag=0);
 
 /*!
  *  Clear the receive buffer data of a port
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbClearLinRecvQueue(const wb_int8_t *chnName);
+SDEVICE_EXPORT int  SDev_ClearLinRecvQueue(const c_int8_t *chnName);
 
 /*!
  *  Read a LIN message, which is stored in a simple data type (non structured)
@@ -238,15 +204,15 @@ WB_SHARED_EXPORT int  wbClearLinRecvQueue(const wb_int8_t *chnName);
  * \param@in maxWaitTime：max read time(ms)
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbRecvLinMsg(const wb_int8_t *chnName,
-                                         wb_uint8_t* flag,
-                                         wb_uint8_t* id,
-                                         wb_uint8_t* data,
-                                         wb_uint8_t* dataLen,
-                                         wb_uint8_t* checkSum,
-                                         wb_uint64_t* timestamp,
-                                         wb_uint16_t* errorcode,
-                                         wb_uint32_t maxWaitTime
+SDEVICE_EXPORT int  SDev_RecvLinMsg(const c_int8_t *chnName,
+                                         c_uint8_t* flag,
+                                         c_uint8_t* id,
+                                         c_uint8_t* data,
+                                         c_uint8_t* dataLen,
+                                         c_uint8_t* checkSum,
+                                         c_uint64_t* timestamp,
+                                         c_uint16_t* errorcode,
+                                         c_uint32_t maxWaitTime
                                          );
 
 /*!
@@ -264,16 +230,16 @@ WB_SHARED_EXPORT int  wbRecvLinMsg(const wb_int8_t *chnName,
  * \param@in maxWaitTime：max read time(ms)
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbRecvLinMsgExt(const wb_int8_t *chnName,
-                                  wb_uint8_t* flag,
-                                  wb_uint8_t* id,
-                                  wb_uint8_t* data,
-                                  wb_uint8_t* dataLen,
-                                  wb_uint8_t* checkSum,
-                                  wb_uint64_t* timestamp,
-                                  wb_uint16_t* errorcode,
-                                  wb_int8_t   msgName[120] ,   // 此消息的名称
-                                  wb_uint32_t maxWaitTime
+SDEVICE_EXPORT int  SDev_RecvLinMsgExt(const c_int8_t *chnName,
+                                  c_uint8_t* flag,
+                                  c_uint8_t* id,
+                                  c_uint8_t* data,
+                                  c_uint8_t* dataLen,
+                                  c_uint8_t* checkSum,
+                                  c_uint64_t* timestamp,
+                                  c_uint16_t* errorcode,
+                                  c_int8_t   msgName[120] ,   // 此消息的名称
+                                  c_uint32_t maxWaitTime
                                   );
 
 
@@ -284,153 +250,22 @@ WB_SHARED_EXPORT int  wbRecvLinMsgExt(const wb_int8_t *chnName,
  * \param@in callback：A pointer of a callback.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbSetLinRecvCallBack(const wb_int8_t *chnName,LinRecvCallBack callback);
-WB_SHARED_EXPORT int  wbClearLinRecvCallBack(const wb_int8_t *chnName);
+SDEVICE_EXPORT int  SDev_SetLinRecvCallBack(const c_int8_t *chnName,LinRecvCallBack callback);
+SDEVICE_EXPORT int  SDev_ClearLinRecvCallBack(const c_int8_t *chnName);
 
-
-
-/*!
- *  Create a  received handle, through which a handle can receive messages from multiple channels,
- *  and the handle defaults to receiving enabled messages
- * \param@in recvHandle：A pointer of a WB_HANDLE whitch funciton will put the created handle in it.
- * \param@in rxQueueSize:The handle receives a buffer size of up to 20000 frames and a minimum of 1 frame
- * \return Function execution result，see wizbus_error.h defined.
- * */
-WB_SHARED_EXPORT int  wbCreateLinRecvHandle(WB_HANDLE* phandle,wb_uint16_t bufferSize);
-WB_SHARED_EXPORT int  wbDestroyLinRecvHandle(WB_HANDLE handle);
-
-/*!
- *  Add/Remove Listening channel to Handle
- * \param@in handle：a handle object
- * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \return Function execution result，see wizbus_error.h defined.
- * */
-WB_SHARED_EXPORT int  wbBindChnToLinHandle(const WB_HANDLE handle,const wb_int8_t *chnName);
-WB_SHARED_EXPORT int  wbUnbindChnFromLinHandle(const WB_HANDLE handle,const wb_int8_t *chnName);
-
-
-/*!
- *Set the filtering parameters for a handle to receive messages. Only one filter can be set for each handle at the same time,
- *  and the later settings will overwrite the earlier settings
- * \param@in handle：a handle object
- * \param@in filter：A pointer of a TxDataMessage that contains the filter's details
- * \return Function execution result，see wizbus_error.h defined.
- * */
-WB_SHARED_EXPORT int  wbBindFilterToLinHandle(const WB_HANDLE handle,
-                                                const wbMessageFilter *filter
-                                                );
-
-/*!
- *Set the filtering parameters for a handle to receive messages. Only one filter can be set for each handle at the same time,
- *  and the later settings will overwrite the earlier settings
- * \param@in handle：a handle object
- * \param@in Expand the structure of wbMessage Filter, please refer to the description of wbMessage Filter for detailed functions
- * \return Function execution result，see wizbus_error.h defined.
- * */
-WB_SHARED_EXPORT int  wbSeFilterParamitOfLinHandle(const WB_HANDLE handle,
-                                          wb_uint8_t direction,
-                                          wb_uint8_t filterType,
-                                          wb_uint8_t filterMode,
-                                          MessageID* idList,
-                                          wb_uint32_t idLen,
-                                          wb_uint8_t protocol
-                                          );
-
-/*!
- *  Clear the filter function of a handle
- * \param@in handle：a handle object
- * \return Function execution result，see wizbus_error.h defined.
- * */
-WB_SHARED_EXPORT int  wbUnbindFilterFromLinHandle(const WB_HANDLE handle);
-
-/*!
- *  Clear the current data in the Handle buffer
- * \param@in handle：a handle object
- * \return Function execution result，see wizbus_error.h defined.
- * */
-WB_SHARED_EXPORT int  wbClearRecvQueueByLinHandle(const WB_HANDLE handle);
-
-/*!
- *  Register/clear receive callback function for handle
- * \param@in handle：a handle object
- * \param@in callback：A pointer of callback
- * \return Function execution result，see wizbus_error.h defined.
- * */
-WB_SHARED_EXPORT int  wbSetRecvCallBackToLinHandle(const WB_HANDLE handle,
-                                                  LinRecvCallBack callback);
-WB_SHARED_EXPORT int  wbClearRecvCallBackFromLinHandle(const WB_HANDLE handle);
-
-
-/*!
- *  Read a LIN message by handle, which is stored in a simple data type (non structured)
- * \param@in handle：a handle object
- * \param@in/out flag：Other identifiers for this message, bit7: canfd indication, bit6: brs indication, bit0: tx indication)
- * \param@in/out id：msg id
- * \param@in/out data：user input a pointer of a uchar array and function will put the readed data in it
- * \param@in/out dataLen：When calling, the length of the data array is passed in,
- * and when returning, the actual length of the data read is passed out
- * \param@in/out checkSum：lin msg's checksum
- * \param@in/out timeStamp：msg's timestamp
- * \param@in/out errCode：error code
- * \param@in maxWaitTime：max read time(ms)
- * \return Function execution result，see wizbus_error.h defined.
- * */
-WB_SHARED_EXPORT int  wbRecvMsgByLinHandle(const WB_HANDLE handle,
-                                              wb_uint8_t* flag, //bit0:1 tx
-                                              wb_uint8_t* id, //LIN消息Id
-                                              wb_uint8_t* data,//接收数据的数组
-                                              wb_uint8_t* dataLen, //本帧接收到的数据长度
-                                              wb_uint8_t* checkSum,
-                                              wb_uint64_t* timeStamp, //消息时间
-                                              wb_uint16_t* errCode , //错误码
-                                              wb_uint32_t maxWaitTime , //最长读取时间 ms
-                                              wb_int8_t chnName[MAX_PORTNAME_LEN]   // 此消息的端口名
-                                              );
-
-/*!
- *  Read a LIN message by handle, which is stored in a simple data type (non structured)
- * \param@in handle：a handle object
- * \param@in/out flag：Other identifiers for this message, bit7: canfd indication, bit6: brs indication, bit0: tx indication)
- * \param@in/out id：msg id
- * \param@in/out data：user input a pointer of a uchar array and function will put the readed data in it
- * \param@in/out dataLen：When calling, the length of the data array is passed in,
- * and when returning, the actual length of the data read is passed out
- * \param@in/out checkSum：lin msg's checksum
- * \param@in/out timeStamp：msg's timestamp
- * \param@in/out errCode：error code
- * \param@in maxWaitTime：max read time(ms)
- * \param@out msgName：the message name in ldf database
- * \param@in chnName：channel name,for example:LIN1
- * \return Function execution result，see wizbus_error.h defined.
- * */
-WB_SHARED_EXPORT int  wbRecvMsgByLinHandleExt(const WB_HANDLE handle,
-                                          wb_uint8_t* flag, //bit0:1 tx
-                                          wb_uint8_t* id, //LIN消息Id
-                                          wb_uint8_t* data,//接收数据的数组
-                                          wb_uint8_t* dataLen, //本帧接收到的数据长度
-                                          wb_uint8_t* checkSum,
-                                          wb_uint64_t* timeStamp, //消息时间
-                                          wb_uint16_t* errCode , //错误码
-                                          wb_uint32_t maxWaitTime , //最长读取时间 ms
-                                          wb_int8_t   msgName[120] ,   // 此消息的名称
-                                          wb_int8_t chnName[MAX_PORTNAME_LEN]   // 此消息的端口名
-                                          );
-
-
-typedef void* PLdf;
 /**
  * @brief wbLoadLdfFile：加载ldf数据库
  * @param chnName：LIN通道名
  * @param ldfPath：ldf数据库文件路径
  * @return
  */
-WB_SHARED_EXPORT int wbLoadLdfFile(const char* chnName,const char* ldfPath);
+SDEVICE_EXPORT int SDev_LoadLinDbFile(const char* chnName,const char* databasePath);
 /**
  * @brief wbUnloadLdfFile：清空加载解析好的数据库，解除与通道的绑定
  * @param chnName：LIN通道名
  * @return
  */
-WB_SHARED_EXPORT int wbUnloadLdfFile(const char* chnName);
+SDEVICE_EXPORT int SDev_UnloadLinDbFile(const char* chnName);
 /**
  * @brief wbGetLdfEcuList：获取数据库中所有ECU名称
  * @param chnName：通道名
@@ -438,23 +273,23 @@ WB_SHARED_EXPORT int wbUnloadLdfFile(const char* chnName);
  * @param length：缓存大小
  * @return
  */
-WB_SHARED_EXPORT int wbGetLdfEcuList(const char* chnName,
+SDEVICE_EXPORT int SDev_GetLinEcuListInDb(const char* chnName,
                                      char* ecuName,
-                                     wb_uint16_t length);
+                                     c_uint16_t length);
 /**
  * @brief wbSetLdfHandle：LIN通道与handle建立连接
  * @param chnName：通道名
  * @param handle：与一个通道或者一个数据库相关的句柄
  * @return
  */
-WB_SHARED_EXPORT int wbSetLdfHandle(const char* chnName,PLdf handle);
+SDEVICE_EXPORT int SDev_SetLinDbHandle(const char* chnName,PDatabase handle,int type);
 /**
  * @brief wbGetLdfHandle：获取某个通道相关的句柄
  * @param chnName：通道名
  * @param handle：句柄
  * @return
  */
-WB_SHARED_EXPORT int wbGetLdfHandle(const char* chnName,PLdf* handle);
+SDEVICE_EXPORT int SDev_GetLinDbHandle(const char *chnName, PDatabase *handle,int* type);
 
 /**
  * @brief wbChangeLinSignalRawValue：修改某个信号的原始值
@@ -464,10 +299,10 @@ WB_SHARED_EXPORT int wbGetLdfHandle(const char* chnName,PLdf* handle);
  * @param rawValue：新值
  * @return
  */
-WB_SHARED_EXPORT int wbChangeLinSignalRawValue(const char* chnName,
+SDEVICE_EXPORT int SDev_ChangeLinSignalRawValue(const char* chnName,
                                                const char *frameName,
                                                const char *signalName,
-                                               wb_int64_t rawValue);
+                                               c_int64_t rawValue);
 
 /*!
  * Modify the phy value of a signal.
@@ -477,7 +312,7 @@ WB_SHARED_EXPORT int wbChangeLinSignalRawValue(const char* chnName,
  * \param@in phyNalue: the dest value to be set.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int   wbChangeLinSignalPhyValue(const char* chnName,
+SDEVICE_EXPORT int   SDev_ChangeLinSignalPhyValue(const char* chnName,
                                                const char *frameName,
                                                const char *signalName,
                                                double phyNalue);
@@ -487,7 +322,7 @@ WB_SHARED_EXPORT int   wbChangeLinSignalPhyValue(const char* chnName,
  * @param frameName：帧名
  * @return
  */
-WB_SHARED_EXPORT int  wbLinMasterSendFrameId(const char* chnName,
+SDEVICE_EXPORT int  SDev_LinMasterSendFrameId(const char* chnName,
                                           const char *frameName
                                           );
 
@@ -499,10 +334,10 @@ WB_SHARED_EXPORT int  wbLinMasterSendFrameId(const char* chnName,
  * @param userChecksum：使用用户填充的校验值
  * @return
  */
-WB_SHARED_EXPORT int  wbLinMasterSendFrame(const char* chnName,
+SDEVICE_EXPORT int  SDev_LinMasterSendFrame(const char* chnName,
                                     const char *frameName,
-                                    wb_uint8_t  autoCheckSum=1,
-                                    wb_uint8_t  userChecksum=0
+                                    c_uint8_t  autoCheckSum=1,
+                                    c_uint8_t  userChecksum=0
                                           );
 /**
  * @brief wbLinSlaveSetFrame：给slave添加一帧消息
@@ -512,10 +347,10 @@ WB_SHARED_EXPORT int  wbLinMasterSendFrame(const char* chnName,
  * @param userChecksum：使用用户填充的校验值
  * @return
  */
-WB_SHARED_EXPORT int  wbLinSlaveSetFrame(const char* chnName,
+SDEVICE_EXPORT int  SDev_LinSlaveSetFrame(const char* chnName,
                                           const char *frameName,
-                                          wb_uint8_t  autoCheckSum=1,
-                                          wb_uint8_t  userChecksum=0
+                                          c_uint8_t  autoCheckSum=1,
+                                          c_uint8_t  userChecksum=0
                                             );
 
 /**
@@ -524,7 +359,7 @@ WB_SHARED_EXPORT int  wbLinSlaveSetFrame(const char* chnName,
  * @param frameName：帧名
  * @return
  */
-WB_SHARED_EXPORT int  wbLinSlaveDelFrame(const char* chnName,
+SDEVICE_EXPORT int  SDev_LinSlaveDelFrame(const char* chnName,
                                         const char *frameName
                                         );
 
@@ -536,10 +371,10 @@ WB_SHARED_EXPORT int  wbLinSlaveDelFrame(const char* chnName,
  * @param rawValue：信号原始值
  * @return
  */
-WB_SHARED_EXPORT int  wbGetLinSignalRawValue(const char* chnName,
+SDEVICE_EXPORT int  SDev_GetLinSignalRawValue(const char* chnName,
                                             const char *frameName,
                                             const char *signalName,
-                                            wb_uint64_t* rawValue);
+                                            c_uint64_t* rawValue);
 /*!
  * Get the phy value of a signal.
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
@@ -548,7 +383,7 @@ WB_SHARED_EXPORT int  wbGetLinSignalRawValue(const char* chnName,
  * \param@in/out rawValue: a pionter to a double for putting phy value in it.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int  wbGetLinSignalPhyValue(const char* chnName,
+SDEVICE_EXPORT int  SDev_GetLinSignalPhyValue(const char* chnName,
                                             const char *frameName,
                                             const char *signalName,
                                             double* phyValue);
@@ -563,11 +398,11 @@ WB_SHARED_EXPORT int  wbGetLinSignalPhyValue(const char* chnName,
  * @param phyValue：得到的物理值
  * @return
  */
-WB_SHARED_EXPORT int  wbGetLinSignalPhyValueFromRaw(const char* chnName,
+SDEVICE_EXPORT int  SDev_GetLinSignalPhyValueFromRaw(const char* chnName,
                                                    const char *frameName,
                                                    const char *signalName,
                                                    const char* rawData,
-                                                   wb_uint16_t rawDataLen,
+                                                   c_uint16_t rawDataLen,
                                                    double* phyValue);
 
 /**
@@ -580,9 +415,9 @@ WB_SHARED_EXPORT int  wbGetLinSignalPhyValueFromRaw(const char* chnName,
  * @param phyValue：物理值
  * @return
  */
-WB_SHARED_EXPORT int  wbSetLinSignalPhyValueToFrameRaw(const char* chnName,
-                                                      wb_uint8_t* rawData,
-                                                      wb_uint16_t dataLen,
+SDEVICE_EXPORT int  SDev_SetLinSignalPhyValueToFrameRaw(const char* chnName,
+                                                      c_uint8_t* rawData,
+                                                      c_uint16_t dataLen,
                                                       const char *frameName,
                                                       const char *signalName,
                                                       double phyValue);
@@ -597,12 +432,12 @@ WB_SHARED_EXPORT int  wbSetLinSignalPhyValueToFrameRaw(const char* chnName,
  * @param rawValue：新原始值
  * @return
  */
-WB_SHARED_EXPORT int  wbSetLinSignalRawValueToFrameRaw(const char* chnName,
-                                                      wb_uint8_t* rawData,
-                                                      wb_uint16_t dataLen,
+SDEVICE_EXPORT int  SDev_SetLinSignalRawValueToFrameRaw(const char* chnName,
+                                                      c_uint8_t* rawData,
+                                                      c_uint16_t dataLen,
                                                       const char *frameName,
                                                       const char *signalName,
-                                                      wb_uint64_t rawValue);
+                                                      c_uint64_t rawValue);
 
 /**
  * @brief wbGetAllLinFrameNames：获取所有LIN消息帧名
@@ -611,7 +446,7 @@ WB_SHARED_EXPORT int  wbSetLinSignalRawValueToFrameRaw(const char* chnName,
  * @param number：帧数
  * @return
  */
-WB_SHARED_EXPORT int wbGetAllLinFrameNames(const char* chnName,
+SDEVICE_EXPORT int SDev_GetAllLinFrameNames(const char* chnName,
                                            char msgsName[][120],
                                            int *number);
 /**
@@ -623,7 +458,7 @@ WB_SHARED_EXPORT int wbGetAllLinFrameNames(const char* chnName,
  * @param getOutputFrame：true=只要发送帧，false=读取所有帧
  * @return
  */
-WB_SHARED_EXPORT int wbGetAllLinFrameNamesInEcu(const char* chnName,
+SDEVICE_EXPORT int SDev_GetAllLinFrameNamesInEcu(const char* chnName,
                                                 const char* ecuName,
                                                 char msgsName[][120],
                                                 int *number,
@@ -637,7 +472,7 @@ WB_SHARED_EXPORT int wbGetAllLinFrameNamesInEcu(const char* chnName,
  * @param number：实际填充到缓冲区的名称个数
  * @return
  */
-WB_SHARED_EXPORT int wbGetAllLinSignalNames(const char* chnName,
+SDEVICE_EXPORT int SDev_GetAllLinSignalNames(const char* chnName,
                                             char signalNames[][120],
                                             int *number);
 
@@ -649,7 +484,7 @@ WB_SHARED_EXPORT int wbGetAllLinSignalNames(const char* chnName,
  * \param@in/out number: input the row number of the two-dimensional array,output the real signals's number.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int wbGetLinSignalsInFrame(const char* chnName,
+SDEVICE_EXPORT int SDev_GetLinSignalsInFrame(const char* chnName,
                                             const char* frameName,
                                             char signalNames[][120],
                                             int *length);
@@ -663,7 +498,7 @@ WB_SHARED_EXPORT int wbGetLinSignalsInFrame(const char* chnName,
  * @param scheduleTableName：调度表名称
  * @return 执行结果
  */
-WB_SHARED_EXPORT int wbCreateScheduleTable(const char* chnName,const char* scheduleTableName);
+SDEVICE_EXPORT int SDev_CreateScheduleTable(const char* chnName,const char* scheduleTableName);
 
 /**
  * @brief wbDestroyScheduleTable：销毁LIN调度表
@@ -671,7 +506,7 @@ WB_SHARED_EXPORT int wbCreateScheduleTable(const char* chnName,const char* sched
  * @param scheduleTableName：调度表名称
  * @return 执行结果
  */
-WB_SHARED_EXPORT int wbDestroyScheduleTable(const char* chnName,const char* scheduleTableName);
+SDEVICE_EXPORT int SDev_DestroyScheduleTable(const char* chnName,const char* scheduleTableName);
 
 /**
  * @brief wbAddScheduleData：向调度表添加数据
@@ -685,15 +520,15 @@ WB_SHARED_EXPORT int wbDestroyScheduleTable(const char* chnName,const char* sche
  * @param delayTime：延迟时间（ms）
  * @return 执行结果
  */
-WB_SHARED_EXPORT int wbAddScheduleData(const char* chnName,
+SDEVICE_EXPORT int SDev_AddScheduleData(const char* chnName,
                                         const char* scheduleTableName,
-                                        wb_uint8_t id,
-                                        wb_uint8_t* data=nullptr,
-                                        wb_uint8_t dataLen=0,
-                                        wb_uint8_t autoCheckSum=true,
-                                        wb_uint8_t checkSumData=0,
-                                        wb_uint32_t delayTime=30);
-WB_SHARED_EXPORT int wbAddScheduleDataExt(const char* chnName,
+                                        c_uint8_t id,
+                                        c_uint8_t* data=nullptr,
+                                        c_uint8_t dataLen=0,
+                                        c_uint8_t autoCheckSum=true,
+                                        c_uint8_t checkSumData=0,
+                                        c_uint32_t delayTime=30);
+SDEVICE_EXPORT int SDev_AddScheduleDataExt(const char* chnName,
                                        const char* scheduleTableName,
                                        LinScheduleTableMsg* msg);
 
@@ -708,13 +543,13 @@ WB_SHARED_EXPORT int wbAddScheduleDataExt(const char* chnName,
  * @param delayTime：延迟时间（ms）
  * @return 执行结果
  */
-WB_SHARED_EXPORT int wbAddScheduleLdfFrame(const char* chnName,
+SDEVICE_EXPORT int SDev_AddScheduleLdfFrame(const char* chnName,
                                            const char* scheduleTableName,
                                            const char* frameName,
-                                           wb_uint8_t sendData=0, //是否发送数据
-                                           wb_uint8_t useUserChecksum=0,
-                                           wb_uint8_t userCheckSum=0,
-                                           wb_uint32_t delayTime=30);
+                                           c_uint8_t sendData=0, //是否发送数据
+                                           c_uint8_t useUserChecksum=0,
+                                           c_uint8_t userCheckSum=0,
+                                           c_uint32_t delayTime=30);
 
 /**
  * @brief wbRemoveScheduleData：使用帧ID从调度表移除数据
@@ -723,7 +558,7 @@ WB_SHARED_EXPORT int wbAddScheduleLdfFrame(const char* chnName,
  * @param id：帧ID
  * @return 执行结果
  */
-WB_SHARED_EXPORT int wbRemoveScheduleData(const char* chnName,const char* scheduleTableName,wb_uint8_t id);
+SDEVICE_EXPORT int SDev_RemoveScheduleData(const char* chnName,const char* scheduleTableName,c_uint8_t id);
 
 /**
  * @brief wbRemoveScheduleLdfFrame：使用帧名从调度表移除帧
@@ -732,12 +567,12 @@ WB_SHARED_EXPORT int wbRemoveScheduleData(const char* chnName,const char* schedu
  * @param frameName：帧名称
  * @return 执行结果
  */
-WB_SHARED_EXPORT int wbRemoveScheduleLdfFrame(const char* chnName,
+SDEVICE_EXPORT int SDev_RemoveScheduleLdfFrame(const char* chnName,
                                               const char* scheduleTableName,
                                               const char* frameName);
 
 //使能/禁用一个调度表
-WB_SHARED_EXPORT int wbSetScheduleEnabled(const char* chnName,
+SDEVICE_EXPORT int SDev_SetScheduleEnabled(const char* chnName,
                                               const char* scheduleTableName,
                                               bool enable);
 
@@ -747,17 +582,192 @@ WB_SHARED_EXPORT int wbSetScheduleEnabled(const char* chnName,
  * @param scheduleTableName：调度表名称
  * @return 执行结果
  */
-WB_SHARED_EXPORT int wbStartScheduleTable(const char* chnName);
+SDEVICE_EXPORT int SDev_StartScheduleTable(const char* chnName);
 
 /**
  * @brief wbStopScheduleTable：停止调度表
  * @param chnName：通道名
  * @return 执行结果
  */
-WB_SHARED_EXPORT int wbStopScheduleTable(const char* chnName);
+SDEVICE_EXPORT int SDev_StopScheduleTable(const char* chnName);
 
 
+
+//DOLIN
+typedef void (*DOLINRECVFUNC)(c_uint8_t linId,c_uint8_t nad,c_uint8_t* data,c_uint16_t datalen,int error);
+
+/*!
+ *  Enable/Disable dolin(diagnose by lin) for a channel.
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in enable ：1:enable,0:disable.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+SDEVICE_EXPORT int SDev_EnableDoLin(const c_int8_t *chnName,
+                                   c_uint8_t enable
+                                   );
+SDEVICE_EXPORT int SDev_GetDoLinEnableState(const c_int8_t *chnName,
+                                           c_uint8_t* enable
+                                           );
+
+/*!
+ *  Set the wizbus lin mode in DOLIN.
+ * \param@in chnName：the chn's name to operate,which is a string end with '\0'
+ * \param@in enable ：1:slave mode,0:master mode(default).
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+SDEVICE_EXPORT int SDev_SetDoLinMode(const c_int8_t *chnName,
+                                    c_uint8_t mode
+                                    );
+SDEVICE_EXPORT int SDev_GetDoLinMode(const c_int8_t *chnName,
+                                    c_uint8_t* mode
+                                    );
+/*!
+ *  Set the data filled in dolin when data is less than one frame .
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in padding：the padding value to be set.
+ * \param@in enable：1:use,0:not use.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+SDEVICE_EXPORT int SDev_SetDoLinPadding(const c_int8_t *chnName,
+                                       c_uint8_t enable,
+                                       c_uint8_t padding  //
+                                       );
+SDEVICE_EXPORT int SDev_GetDoLinPadding(const c_int8_t *chnName,
+                                       c_uint8_t* enable,
+                                       c_uint8_t* padding  //
+                                       );
+/*!
+ *  Set the stmin used in dolin.
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in stValue：the stmin value to be set.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+SDEVICE_EXPORT int SDev_SetDoLinStMin(const c_int8_t *chnName,
+                                     c_uint8_t stValue  //
+                                     );
+SDEVICE_EXPORT int SDev_GetDoLinStMin(const c_int8_t *chnName,
+                                     c_uint8_t* stValue  //
+                                     );
+/*!
+ *  Set the nadvalue used in dolin when in master mode.
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in nadValue：the nad value to be set.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+SDEVICE_EXPORT int SDev_SetDoLinMasterNad(const c_int8_t *chnName,
+                                         c_uint8_t nadValue
+                                         );
+SDEVICE_EXPORT int SDev_GetDoLinMasterNad(const c_int8_t *chnName,
+                                         c_uint8_t* nadValue
+                                         );
+/*!
+ *  Set the nadvalue used in dolin when in slave mode.
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in nadValue：the nad value to be set.
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+SDEVICE_EXPORT int SDev_SetDoLinSlaveNad(const c_int8_t *chnName,
+                                        c_uint8_t nadValue  //
+                                        );
+SDEVICE_EXPORT int SDev_GetDoLinSlaveNad(const c_int8_t *chnName,
+                                        c_uint8_t* nadValue  //
+                                        );
+/*!
+ *  When in master mode,send 3C+data，when dataLen is bigger than 0,or send 3D when dataLen is 0.
+ *  When user send a request and need response,you may need to call this function twice,first time to send 3C+data,
+ *  second to send 3D
+ *  When in slave mode,send response data .
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in data：the data array value to be set.
+ * \param@in dataLen：the data array's size.
+ * \return Function execution result，see wizbus_error.h defined.
+ *
+ * warnning: in master mode,please use wbSendDoLinDataWaitResp instead wbSendDoLinData
+ * */
+SDEVICE_EXPORT int SDev_SendDoLinData(const c_int8_t *chnName,
+                                     c_uint8_t*  data,
+                                     c_uint16_t  dataLen,
+                                     c_uint32_t  maxTime=1000
+                                     );
+
+/// @date: 2025.08.22 change by mahg
+/// @brief:DO LIN中有一种情形，需要master发送的NAD为7f，但是用配置的NAD收的情形
+/// warnning: in master mode,please use wbSendDoLinDataWaitResp instead wbSendDoLinDataWithOption
+SDEVICE_EXPORT int SDev_SendDoLinDataWithOption(const c_int8_t *chnName,
+                                               c_uint8_t*  data,
+                                               c_uint16_t  dataLen,
+                                               c_uint8_t   useNad7f=false,
+                                               c_uint32_t  maxTime=1000
+                                               );
+
+
+/*!
+ *  when in master mode,use this function to recv the slave's response data.
+ *  when in slave mode,use this fucntion to recv the master's request
+ * \param@in chnName: chn's name to operate,which is a string end with '\0'
+ * \param@in data：the data array value to be set.
+ * \param@in dataLen：the data array's size.
+ * \return Function execution result，see wizbus_error.h defined.
+ *
+ * warnning: in master mode,please use wbSendDoLinDataWaitResp instead wbRecvDoLinData
+ * */
+SDEVICE_EXPORT int SDev_RecvDoLinData(const c_int8_t *chnName,
+                                     c_uint8_t* linId,
+                                     c_uint8_t* nad,
+                                     c_uint8_t* data,
+                                     c_uint16_t* dataLen,
+                                     c_uint16_t maxWaitTime //最长读取时间
+                                     );
+SDEVICE_EXPORT int SDev_ClearDoLinRespBuffer(const c_int8_t *chnName
+                                            );
+/*!
+ *  Set the callback function for reading DOLIN data
+ * \param@in chnName: the dest device to operate
+ * \param@in obj: a callback function piont
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+SDEVICE_EXPORT int SDev_SetRecvDoLinDataCallBack(const c_int8_t *chnName,
+                                                DOLINRECVFUNC callback
+                                                );
+/*!
+ *  clear the callback function for reading DOLIN data
+ * \param@in chnName: the dest device to operate
+ * \return Function execution result，see wizbus_error.h defined.
+ * */
+SDEVICE_EXPORT int SDev_ClearRecvDoLinDataCallBack(const c_int8_t *chnName
+                                                  );
+
+//发送诊断请求并等待回复
+SDEVICE_EXPORT int SDev_SendDoLinDataWaitResp(const c_int8_t *chnName,
+                                             c_uint8_t*  data,
+                                             c_uint16_t  dataLen,        //数据长度
+                                             c_uint8_t   useNad7f,       //发送请求时，是否使用NAD 7f
+                                             c_uint32_t  maxSendReqTime, //ms，发送3C和数据最长等待时间
+                                             c_uint8_t   needResp,       //是否需要接收回复
+                                             c_uint16_t  recvRespDelay, //ms，发送万3C数据到发送3D等待的时间
+                                             c_uint32_t  maxRecvRespTime, //ms，第一次接收到回复最长等待时间
+                                             c_uint32_t  maxTimeIfNRC78,//ms，回复78时继续等待的时间
+                                             c_uint8_t*  recvNRC78Times,//收到NRC78回复的次数，最大5次
+                                             c_uint8_t*  respNad,
+                                             c_uint8_t*  respData,
+                                             c_uint16_t* respDataLen
+                                             );
+
+/// @date: 2025.11.10 change by mahg
+/// @brief:使用调度表来进行诊断，调度表通过wbCreateScheduleTable 函数进行创建
+SDEVICE_EXPORT int SDev_AddDiagnosticReqToSchedule(const char* chnName,
+                                                  const char* scheduleTableName,
+                                                  const char* diagName,
+                                                  const SDevice::LinDiagScheduleTableMsg* diagMsg);
+SDEVICE_EXPORT int SDev_RemoveDiagnosticReqFromSchedule(const char* chnName,
+                                                       const char* scheduleTableName,
+                                                       const char* diagName);
+SDEVICE_EXPORT int SDev_ChangeDiagnosticReqDataInSchedule(const char* chnName,
+                                                         const char* scheduleTableName,
+                                                         const char* diagName,
+                                                         const c_uint8_t* data,
+                                                         c_uint16_t dataLen);
 #ifdef __cplusplus
 }
 #endif
-#endif // WIZBUS_LIN_H
+#endif // SDEV_LIN_H
