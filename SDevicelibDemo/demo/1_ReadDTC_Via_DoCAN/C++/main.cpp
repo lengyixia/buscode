@@ -10,7 +10,7 @@
 #include <memory>
 
 /*
- * Demo实现的功能：展示使用Wizbus SDK的API开发CAN诊断的流程。
+ * Demo实现的功能：展示使用SDeviceLib的API开发CAN诊断的流程。
  * 用户可基于此DEMO流程，开发自己的业务逻辑。
 具体实现：
 1.初始化库并启动驱动程序
@@ -168,8 +168,8 @@ int openAndConfigureCanChannel(const string &channelName)
     }
 
     //设置采样点的过程为可选，如被诊断ECU和WIZBUS总线已经可正常通信，可跳过这一步，
-    //也可使用BusInsight_Pro设置采样点,如采样点设置错误可能会无法通信或者通信不稳定
-    //如默认值不符合需求，到BusInsight_Pro->Hardware Setting->CAN Settings获取相应参数
+    //也可使用BusSimulyzer设置采样点,如采样点设置错误可能会无法通信或者通信不稳定
+    //如默认值不符合需求，到BusSimulyzer->Hardware Setting->CAN Settings获取相应参数
     //设备出厂时仲裁段默认采样点85%，数据段默认采样点85%
 
     //设置仲裁段采样点为80%
@@ -424,14 +424,14 @@ bool enterExtendedDiagnosticSession(const string &channelName,const bool &enable
             //也可以直接指定绝对路径
             char dllPathBuffer[1000]{0};
             c_uint16_t dllPathLen{1000};
-            auto ret{getDllPath(dllPathBuffer,dllPathLen)};//获取wizbus_lib.dll路径
+            auto ret{getDllPath(dllPathBuffer,dllPathLen)};//获取SDeviceLib.dll路径
             if(ret!=FunctionReturnCode::SUCCESS)
             {
                 cout<<"getDllPath:"<<ret<<endl;
                 return false;
             }
             std::string seedAndKeyDllPath{dllPathBuffer};
-            //根据wizbus_lib.dll和DemoGenerateKey.dll相对路径获取DemoGenerateKey.dll的绝对路径
+            //根据SDeviceLib.dll和DemoGenerateKey.dll相对路径获取DemoGenerateKey.dll的绝对路径
             seedAndKeyDllPath.append("\\..\\..\\..\\demodatabase\\DemoGenerateKey.dll");
             cout<<"seedAndKeyDllPath:"<<seedAndKeyDllPath<<endl;
             //---------------------------
@@ -621,27 +621,27 @@ void runDiagnosticWork(const string &channelName)
 }
 
 /**
- * @brief initLibAndStartIengine 初始化wizbus_lib库函数并启动iEngine_Pro
+ * @brief SDeviceManager 初始化SDeviceManager库函数并启动SDeviceManager
  * @return 0=成功，其他=失败
  */
-int initLibAndStartIengine()
+int SDeviceManager()
 {
-    //根据dll所在路径获取iEngine_pro路径，实际使用需根据wizbus_lib.dll和iEngine_Pro相对路径改为iengine_pro实际的目录
-    //也可以直接使用BusInsight_Pro目录下的iEngine_pro程序
-    char iEnginePathBuffer[1000]{0};
-    c_uint16_t iEnginePathBufferLen{1000};
-    auto &&ret{getDllPath(iEnginePathBuffer,iEnginePathBufferLen)};
+    //根据dll所在路径获取SDeviceManager路径，实际使用需根据SDeviceLib.dll和SDeviceManager相对路径改为SDeviceManager实际的目录
+    //也可以直接使用BusSimulyzer目录下的SDeviceManager程序
+    char SDeviceManagerPathBuffer[1000]{0};
+    c_uint16_t SDeviceManagerPathBufferLen{1000};
+    auto &&ret{getDllPath(SDeviceManagerPathBuffer,SDeviceManagerPathBufferLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
         return ret;
     }
-    std::string iEnginePath{iEnginePathBuffer};
-    cout<<"iEnginePath:"<<iEnginePath<<endl;
-    iEnginePath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//iEngine_Pro相对路径
-    cout<<"iEnginePath:"<<iEnginePath<<endl;
-    bool hideIengineGui{true};//以后台服务的形式启动iEngine_Pro
-    ret = SDev_LibInitExt(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
+    std::string SDeviceManagerPath{SDeviceManagerPathBuffer};
+    cout<<"SDeviceManagerPath:"<<SDeviceManagerPath<<endl;
+    SDeviceManagerPath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
+    cout<<"SDeviceManagerPath:"<<SDeviceManagerPath<<endl;
+    bool hideSDeviceManagerGui{true};//以后台服务的形式启动SDeviceManager
+    ret = SDev_LibInitExt(SDeviceManagerPath.c_str(),hideSDeviceManagerGui);//初始化库并启动驱动SDeviceManager，调用其他函数前必须先调用这个函数
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"SDev_LibInitExt:"<<ret<<endl;
@@ -651,15 +651,15 @@ int initLibAndStartIengine()
     return FunctionReturnCode::SUCCESS;
 }
 
-//Demo实现的功能：展示使用Wizbus SDK的API开发CAN诊断的流程,用户可基于此DEMO流程，开发自己的业务逻辑。
+//Demo实现的功能：展示使用SDeviceLib的API开发CAN诊断的流程,用户可基于此DEMO流程，开发自己的业务逻辑。
 int main()
 {
-    int ret{-1};//接口返回值，0为成功，其他请详细查阅wizbus_error.h
+    int ret{-1};//接口返回值，0为成功，其他请详细查阅SDev_Types.h
     //1.初始化库并启动驱动程序
-    ret=initLibAndStartIengine();
+    ret=SDeviceManager();
     if(ret)
     {
-        cout<<"启动iEngine_Pro失败，请检查路径是否有误"<<endl;
+        cout<<"启动SDeviceManager失败，请检查路径是否有误"<<endl;
         return 1;
     }
 

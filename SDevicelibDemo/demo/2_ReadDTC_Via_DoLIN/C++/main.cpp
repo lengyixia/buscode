@@ -19,7 +19,7 @@
 7.结束诊断，退出程序
 
 Demo运行条件：
-1.连接上鼎煜汽车Wizbus盒子并打开iEngine
+1.连接上鼎煜汽车仿真设备并打开SDeviceManager
 2.其中一个通道的名称为LIN1
 3.LIN1通道连接着被诊断ECU(如无实际ECU可使用鼎煜汽车模拟ECU代替)
 4.编译条件：C++11及以上版本
@@ -103,7 +103,7 @@ int openAndConfigureLinChannel(const string &channelName)
 }
 
 /**
- * @brief exitDemo 关闭通道，退出wizbus_lib库
+ * @brief exitDemo 关闭通道，退出SDeviceManager库
  * @param channelName LIN通道
  */
 void exitDemo(const string &channelName)
@@ -120,28 +120,28 @@ void exitDemo(const string &channelName)
 }
 
 /**
- * @brief initLibAndStartIengine 初始化wizbus_lib库函数并启动Wizbus的驱动程序iEngine_Pro
+ * @brief SDeviceManager 初始化SDeviceManager库函数并启动Wizbus的驱动程序SDeviceManager
  * @return 0=成功，其他=失败
  */
-int initLibAndStartIengine()
+int SDeviceManager()
 {
-    //根据dll所在路径获取iEngine_pro路径，
-    //实际使用需根据wizbus_lib.dll和iEngine_Pro相对路径改为iengine_pro实际的目录
-    //用户也可以直接传入软件安装目录下的iengine_pro 路径
-    char iEnginePathBuffer[1000]{0};
-    c_uint16_t iEnginePathBufferLen{1000};
-    auto &&ret{getDllPath(iEnginePathBuffer,iEnginePathBufferLen)};
+    //根据dll所在路径获取SDeviceManager路径，
+    //实际使用需根据SDeviceLib.dll和SDeviceManager相对路径改为SDeviceManager实际的目录
+    //用户也可以直接传入软件安装目录下的SDeviceManager 路径
+    char SDeviceManagerPathBuffer[1000]{0};
+    c_uint16_t SDeviceManagerPathBufferLen{1000};
+    auto &&ret{getDllPath(SDeviceManagerPathBuffer,SDeviceManagerPathBufferLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
         return ret;
     }
-    std::string iEnginePath{iEnginePathBuffer};
-    iEnginePath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//iEngine_Pro相对路径
+    std::string SDeviceManagerPath{SDeviceManagerPathBuffer};
+    SDeviceManagerPath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
     //-------------------------------------------
 
-    bool hideIengineGui{true};//以后台服务的形式启动iEngine_Pro
-    ret = SDev_LibInitExt(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
+    bool hideSDeviceManagerGui{true};//以后台服务的形式启动SDeviceManager
+    ret = SDev_LibInitExt(SDeviceManagerPath.c_str(),hideSDeviceManagerGui);//初始化库并启动驱动SDeviceManager，调用其他函数前必须先调用这个函数
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"SDev_LibInitExt:"<<ret<<endl;
@@ -334,7 +334,7 @@ bool enterExtendedDiagnosticSession(const string &channelName)//回复数据返�
         {
             char dllPathBuffer[1000]{0};
             c_uint16_t dllPathLen{1000};
-            auto ret{getDllPath(dllPathBuffer,dllPathLen)};//获取wizbus_lib.dll路径
+            auto ret{getDllPath(dllPathBuffer,dllPathLen)};//获取SDeviceLib.dll路径
             if(ret!=FunctionReturnCode::SUCCESS)
             {
                 cout<<"getDllPath:"<<ret<<endl;
@@ -498,12 +498,12 @@ void runDiagnosticWork(const string &channelName)
 //本Demo演示使用SDK的API开发LIN诊断的流程。用户可基于此DEMO流程，添加自己的业务逻辑。
 int main()
 {
-    int ret{-1};//接口返回值，0为成功，其他请详细查阅wizbus_error.h
+    int ret{-1};//接口返回值，0为成功，其他请详细查阅SDev_Types.h
     //1.初始化库并启动驱动程序
-    ret=initLibAndStartIengine();
+    ret=SDeviceManager();
     if(ret)
     {
-        cout<<"启动iEngine_Pro失败，请检查路径是否有误"<<endl;
+        cout<<"启动SDeviceManager失败，请检查路径是否有误"<<endl;
         return 1;
     }
 
