@@ -8,7 +8,7 @@
 
 /*
  * Demo功能：
-1.展示使用Wizbus SDK发送数据中和自定义的FlexRay消息
+1.展示使用SDeviceLib发送数据中和自定义的FlexRay消息
 2.初始化库并启动驱动程序
 3.使能通道fr1
 4.fr1通道加载数据库
@@ -19,7 +19,7 @@
 9.关闭端口，退出库
 
 运行条件：
-1.连接上鼎煜汽车Wizbus盒子并打开iEngine
+1.连接上鼎煜汽车仿真设备并打开SDeviceManager
 2.有可用的fr1通道（需要5282盒子)
 3.编译条件：C++11及以上
 */
@@ -27,12 +27,16 @@
 using namespace std;
 atomic<bool> g_sendFinished{false};//用于结束接收线程
 
-int changeFirstSignalInFrame(const char *channelName,const char *frameName)
+/**
+ * @brief changeFrameAllSignals 修改某一帧消息中的所有信号值
+ * @param channelName FR通道名
+ * @param frameName 帧名称
+ * @return 0=成功，其他=失败
+ */
+int changeFrameAllSignals(const char *channelName,const char *frameName)
 {
     char signalsNameBuffer[500][120]{0};
     int signalsNameBufferLen{500};
-    cout<<"channelName:"<<string{channelName}<<endl;
-    cout<<"frameName:"<<string{frameName}<<endl;
     auto &&ret{SDev_GetFrSignalsInFrame(channelName,frameName,signalsNameBuffer,&signalsNameBufferLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
@@ -42,15 +46,56 @@ int changeFirstSignalInFrame(const char *channelName,const char *frameName)
     if(signalsNameBufferLen>0)
     {
         c_int64_t newRawValue{1};
-        ret=SDev_ChangeFrSignalRawValue(channelName,frameName,signalsNameBuffer[0],newRawValue);
-        if(ret!=FunctionReturnCode::SUCCESS)
+        for(int i{0};i!=signalsNameBufferLen-1;++i)
         {
-            cout<<"SDev_ChangeFrSignalRawValue:"<<dec<<ret<<endl;
-            return ret;
+            cout<<string{signalsNameBuffer[i]}<<"++++++++++++++++++++++++++++++++++++++++"<<endl;
+            ret=SDev_ChangeFrSignalRawValue(channelName,frameName,signalsNameBuffer[i],newRawValue);
+            if(ret!=FunctionReturnCode::SUCCESS)
+            {
+                cout<<string{signalsNameBuffer[i]}<<":"<<dec<<ret<<endl;
+                //return ret;
+            }
         }
     }
     return FunctionReturnCode::SUCCESS;
 }
+
+/**
+ * @brief printFrameAllSignalsRawValue 打印某一帧消息里所有信号的原始值
+ * @param channelName FR通道名
+ * @param frameName 帧名称
+ * @return 0=成功，其他=失败
+ */
+int printFrameAllSignalsRawValue(const char *channelName,const char *frameName)
+{
+    string frameNameStr{frameName};
+    if(frameNameStr.empty())
+        return -1;
+    char signalsNameBuffer[500][120]{0};
+    int signalsNameBufferLen{500};
+    auto &&ret{SDev_GetFrSignalsInFrame(channelName,frameName,signalsNameBuffer,&signalsNameBufferLen)};
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"SDev_GetFrSignalsInFrame:"<<dec<<ret<<endl;
+        return ret;
+    }
+    if(signalsNameBufferLen>0)
+    {
+        c_uint64_t signalRawValue{0};
+        for(int i{0};i!=signalsNameBufferLen-1;++i)
+        {
+            ret=SDev_GetFrSignalRawValue(channelName,frameName,signalsNameBuffer[i],&signalRawValue);
+            if(ret!=FunctionReturnCode::SUCCESS)
+            {
+                cout<<"SDev_GetFrSignalRawValue:"<<dec<<ret<<endl;
+                continue;
+            }
+            cout<<string{signalsNameBuffer[i]}<<":"<<dec<<ret<<endl;
+        }
+    }
+    return FunctionReturnCode::SUCCESS;
+}
+
 /**
  * @brief sendData 发送消息线程,发送20帧自定义消息和数据库中的消息
  * @param channelName 通道名称
@@ -66,14 +111,15 @@ void sendData(string channelName)
     //发送数据库中的消息
     const c_int8_t *frameName="CemBackBoneFr02";//数据库中消息名称
     c_uint8_t sendColdStartFrame{true};
-    auto &&ret{SDev_StartSendFrFrame(channelName.c_str(),frameName,sendColdStartFrame)};//发送冷启动帧
+    auto &&ret{SDev_SendFrFrameOnce(channelName.c_str(),frameName,sendColdStartFrame)};//发送冷启动帧
     if(ret==FunctionReturnCode::SUCCESS)
     {
-        std::this_thread::sleep_for(std::chrono::seconds(1));//线程休眠两秒
-        cout<<"channelName666:"<<channelName<<endl;
-        changeFirstSignalInFrame(channelName.c_str(),frameName);
-        std::this_thread::sleep_for(std::chrono::seconds(1));//线程休眠两秒
-        ret = SDev_StopSendFrFrame(channelName.c_str(),frameName);//停止发送消息
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));//线程休眠两秒
+        cout<<"-----------------------------------------"<<endl;
+        changeFrameAllSignals(channelName.c_str(),frameName);
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));//线程休眠两秒
+        ret=SDev_SendFrFrameOnce(channelName.c_str(),frameName,sendColdStartFrame);
+        // ret = SDev_StopSendFrFrame(channelName.c_str(),frameName);//停止发送消息
         if(ret!=FunctionReturnCode::SUCCESS)
         {
             cout << "SDev_StopSendFrFrame:" <<std::dec<<ret << endl;
@@ -107,7 +153,7 @@ void recvData(string channelName)
     {
         dataLen=100;//重置为缓冲区实际长度
         //主动接收消息
-        auto ret = SDev_RecvFrMsg(channelName.data(),&flag,&id,&offset,&repetition,&cycleCount,data,&dataLen,&timeStamp,&errcode,msgName,maxWaitTime);
+        auto &&ret{SDev_RecvFrMsg(channelName.data(),&flag,&id,&offset,&repetition,&cycleCount,data,&dataLen,&timeStamp,&errcode,msgName,maxWaitTime)};
         if(ret==FunctionReturnCode::NO_MESSAGE_RECIEVED)
         {
             if(g_sendFinished)//如果已经发送完成，结束接收
@@ -121,36 +167,30 @@ void recvData(string channelName)
             cout << "SDev_RecvFrMsg:" <<std::dec<<ret << endl;
             break;//如果接收发生错误，结束接收
         }
-        //打印接收到的消息
-        // std::cout << "recv message:";
-        // for(auto i = 0;i < dataLen; ++i)
-        // {
-        //     std::cout << hex << setw(2) << setfill('0') << (int)data[i];
-        // }
-        // std::cout << std::endl;
+        printFrameAllSignalsRawValue(channelName.c_str(),msgName);
     }
 }
 
 /**
- * @brief initLibAndStartIengine 初始化wizbus_lib库函数并启动iEngine_Pro
+ * @brief initLibAndStartSDeviceManager 初始化SDeviceManager库函数并启动SDeviceManager
  * @return 0=成功，其他=失败
  */
-int initLibAndStartIengine()
+int initLibAndStartSDeviceManager()
 {
-    //根据dll所在路径获取iEngine_pro路径，实际使用需根据wizbus_lib.dll和iEngine_Pro相对路径改为iengine_pro实际的目录
-    char iEnginePathBuffer[1000]{0};
-    c_uint16_t iEnginePathBufferLen{1000};
-    auto ret{getDllPath(iEnginePathBuffer,iEnginePathBufferLen)};
+    //根据dll所在路径获取SDeviceManager路径，实际使用需根据SDeviceLib.dll和SDeviceManager相对路径改为SDeviceManager实际的目录
+    char SDeviceManagerPathBuffer[1000]{0};
+    c_uint16_t SDeviceManagerPathBufferLen{1000};
+    auto ret{getDllPath(SDeviceManagerPathBuffer,SDeviceManagerPathBufferLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
         return ret;
     }
-    std::string iEnginePath{iEnginePathBuffer};
-    iEnginePath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//iEngine_Pro相对路径
+    std::string SDeviceManagerPath{SDeviceManagerPathBuffer};
+    SDeviceManagerPath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
 
-    bool hideIengineGui{true};//以后台服务的形式启动iEngine_Pro
-    ret = SDev_LibInitExt(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
+    bool hideSDeviceManagerGui{true};//以后台服务的形式启动SDeviceManager
+    ret = SDev_LibInitExt(SDeviceManagerPath.c_str(),hideSDeviceManagerGui);//初始化库并启动驱动SDeviceManager，调用其他函数前必须先调用这个函数
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"SDev_LibInitExt:"<<ret<<endl;
@@ -174,7 +214,7 @@ int openAndConfigureFrChannel(const char* channelName)
     //实际运行时需要替换路径，数据库在样例路径下
     c_int8_t dllPathBuffer[500]{0};//缓冲区
     c_uint16_t dllPathBufferLen{sizeof(dllPathBuffer)};//缓冲区长度
-    ret=getDllPath(dllPathBuffer,dllPathBufferLen);//获取wizbus_lib.dll路径
+    ret=getDllPath(dllPathBuffer,dllPathBufferLen);//获取SDeviceLib.dll路径
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
@@ -182,7 +222,7 @@ int openAndConfigureFrChannel(const char* channelName)
     }
 
     string dllPath{dllPathBuffer};
-    auto fibexPath{dllPath+"\\..\\..\\..\\demodatabase\\FlexRayDataBase.xml"};//使用wizbus_lib.dll路径获取数据库路径
+    auto fibexPath{dllPath+"\\..\\..\\..\\demodatabase\\FlexRayDataBase.xml"};//使用SDeviceLib.dll路径获取数据库路径
 
     ret = SDev_LoadFrDbFile(channelName,fibexPath.c_str());//加载数据库文件
     if(ret)
@@ -206,8 +246,6 @@ int openAndConfigureFrChannel(const char* channelName)
 
     c_int8_t ecuName0[]{"CEM"};//假设解析出的数据库节点中有CEM和VGM两个冷启动节点
     c_int8_t ecuName1[]{"VGM"};
-
-
     c_uint8_t setToMasterNode{0};//0：设定主机参数，1：设定从机参数
     //设定主从节点，唤醒flexray通道
     ret = SDev_SetFrProtocolPara(channelName,ecuName0,setToMasterNode);
@@ -276,15 +314,15 @@ void transmissionFrDbMessage(const char *channelName)
     sendthread.join();
 }
 
-//1.展示使用Wizbus SDK发送数据中和自定义的FlexRay消息
+//1.展示使用SDeviceLib发送数据中和自定义的FlexRay消息
 int main()
 {
-    int ret{-1};//接口返回值，0为成功，其他请详细查阅wizbus_error.h
+    int ret{-1};//接口返回值，0为成功，其他请详细查阅SDev_Types.h
     //2.初始化库并启动驱动程序
-    ret=initLibAndStartIengine();
+    ret=initLibAndStartSDeviceManager();
     if(ret)
     {
-        cout<<"启动iEngine_Pro失败，请检查路径是否有误"<<endl;
+        cout<<"启动SDeviceManager失败，请检查路径是否有误"<<endl;
         return 1;
     }
 

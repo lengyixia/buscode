@@ -14,7 +14,7 @@
 8.关闭CAN1 CAN2,退出库
 
 运行条件：
-1.连接上鼎煜汽车Wizbus盒子并打开iEngine_Pro
+1.连接上鼎煜汽车仿真设备并打开SDeviceManager
 2.有名称为CAN1和CAN2的两个通道，且可互相通信
 3.编译条件：C++11及以上
 */
@@ -22,25 +22,25 @@
 using namespace std;
 
 /**
- * @brief initLibAndStartIengine 初始化wizbus_lib库函数并启动iEngine_Pro
+ * @brief initLibAndStartSDeviceManager 初始化SDeviceManager库函数并启动SDeviceManager
  * @return 0=成功，其他=失败
  */
-int initLibAndStartIengine()
+int initLibAndStartSDeviceManager()
 {
-    //根据dll所在路径获取iEngine_pro路径，实际使用需根据wizbus_lib.dll和iEngine_Pro相对路径改为iengine_pro实际的路径
-    char iEnginePathBuffer[1000]{0};//缓冲区
-    c_uint16_t iEnginePathBufferLen{1000};//缓冲区长度
-    auto ret{getDllPath(iEnginePathBuffer,iEnginePathBufferLen)};
+    //根据dll所在路径获取SDeviceManager路径，实际使用需根据SDeviceLib.dll和SDeviceManager相对路径改为SDeviceManager实际的路径
+    char SDeviceManagerPathBuffer[1000]{0};//缓冲区
+    c_uint16_t SDeviceManagerPathBufferLen{1000};//缓冲区长度
+    auto ret{getDllPath(SDeviceManagerPathBuffer,SDeviceManagerPathBufferLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
         return ret;
     }
-    std::string iEnginePath{iEnginePathBuffer};
-    iEnginePath.append("\\..\\..\\..\\demodatabase\\DemoGenerateKey.dll");//iEngine_Pro相对路径
+    std::string SDeviceManagerPath{SDeviceManagerPathBuffer};
+    SDeviceManagerPath.append("\\..\\..\\..\\demodatabase\\DemoGenerateKey.dll");//SDeviceManager相对路径
 
-    bool hideIengineGui{true};//以后台服务的形式启动iEngine_Pro
-    ret = SDev_LibInitExt(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
+    bool hideSDeviceManagerGui{true};//以后台服务的形式启动SDeviceManager
+    ret = SDev_LibInitExt(SDeviceManagerPath.c_str(),hideSDeviceManagerGui);//初始化库并启动驱动SDeviceManager，调用其他函数前必须先调用这个函数
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"SDev_LibInitExt:"<<ret<<endl;
@@ -94,8 +94,8 @@ int openAndConfigureCanChannel(const vector<string> &channelNames)
         }
 
         //设置采样点的过程为可选，如被诊断ECU和WIZBUS总线已经可正常通信，可跳过这一步，
-        //也可使用BusInsight_Pro设置采样点,如采样点设置错误可能会无法通信或者通信不稳定
-        //如默认值不符合需求，到BusInsight_Pro->Hardware Setting->CAN Settings获取相应参数
+        //也可使用BusSimulyzer设置采样点,如采样点设置错误可能会无法通信或者通信不稳定
+        //如默认值不符合需求，到BusSimulyzer->Hardware Setting->CAN Settings获取相应参数
         //设备出厂时仲裁段默认采样点85%，数据段默认采样点85%
 
         //设置仲裁段采样点为80%
@@ -185,10 +185,19 @@ void unloadDbc(const string &channel1,const string &channel2)
     cout<<"SDev_UnloadCanDbFile2:"<<ret<<endl;
 }
 
+/**
+ * @brief sendAndReceiveFrame 从一个通道发送消息并从另一个通道接收消息并显示消息数据
+ * @param channel1 发送通道名
+ * @param channel2 接收通道名
+ * @param frameName 帧消息
+ * @return 0=成功，其他=失败
+ */
 int sendAndReceiveFrame(const string &channel1,const string &channel2,const char *frameName)
 {
     c_uint8_t enableCanFdAndBrs{0xc0};//bit7: =1表示使用了canfd传输, bit6: =1 表示使用了可变波特率
+    cout<<"SDev_SendCanFrame1:"<<endl;
     auto &&ret{SDev_SendCanFrame(channel1.c_str(),frameName/*帧名称*/,enableCanFdAndBrs)};//使用消息在数据库中的名称发送一帧消息
+    cout<<"SDev_SendCanFrame2:"<<ret<<endl;
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"SDev_SendCanFrame:"<<ret<<endl;
@@ -200,10 +209,12 @@ int sendAndReceiveFrame(const string &channel1,const string &channel2,const char
     c_uint8_t data[64];
     c_uint8_t dataLen{sizeof(data)};
     c_uint64_t timeStamp{0};//时间戳
-    c_uint16_t errCode{0};//用于获取接收消息时是否发生错误，0没有发生，其他见wizbus_error.h tagErrCode
+    c_uint16_t errCode{0};//用于获取接收消息时是否发生错误，0没有发生，其他见SDev_Types.h tagErrCode
     c_int8_t   msgNameBuffer[120]{0} ;
     c_uint32_t maxWaitTime{5000};//当接收缓冲区没有数据时最长等待5秒然后返回
+    cout<<"SDev_RecvCanMsgExt1:"<<dec<<ret<<endl;
     ret=SDev_RecvCanMsgExt(channel2.c_str(),&flag,&id,data,&dataLen,&timeStamp,&errCode,msgNameBuffer,maxWaitTime);
+    cout<<"SDev_RecvCanMsgExt2:"<<dec<<ret<<endl;
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"SDev_RecvCanMsgExt:"<<dec<<ret<<endl;
@@ -211,7 +222,7 @@ int sendAndReceiveFrame(const string &channel1,const string &channel2,const char
     }
     //打印接收到的帧名和数据
     string msgName{msgNameBuffer};
-    cout<<"--------------------------------Received msgName:"<<msgName<<",";
+    cout<<"Received msgName:"<<msgName<<",";
     cout<<"data:";
     for(int i{0};i!=dataLen;++i)
     {
@@ -221,6 +232,12 @@ int sendAndReceiveFrame(const string &channel1,const string &channel2,const char
     return FunctionReturnCode::SUCCESS;
 }
 
+/**
+ * @brief changeFirstSignalInFrame 修改帧的第一个信号值
+ * @param channel1 通道名称
+ * @param frameName 帧名
+ * @return 0=成功，其他=失败
+ */
 int changeFirstSignalInFrame(const string &channel1,const char *frameName)
 {
     char signalsName[500][120]{{0}};//dbc数据库中所有消息的帧名称缓冲区，帧名称最长为120字节
@@ -233,22 +250,15 @@ int changeFirstSignalInFrame(const string &channel1,const char *frameName)
     }
     if(signalsNameLen>0)
     {
-        c_int64_t signalNewRawValue{10};
-        cout<<"signalsName[0]:"<<string{signalsName[0]}<<endl;
+        c_int64_t signalNewRawValue{1};
+        cout<<"SDev_ChangeCanSignalRawValue0:"<<dec<<ret<<endl;
         ret=SDev_ChangeCanSignalRawValue(channel1.c_str(),frameName,signalsName[0],signalNewRawValue);
+        cout<<"SDev_ChangeCanSignalRawValue1:"<<dec<<ret<<endl;
         if(ret!=FunctionReturnCode::SUCCESS)
         {
             cout<<"SDev_ChangeCanSignalRawValue:"<<dec<<ret<<endl;
             return ret;
         }
-        // c_uint64_t signalRawValue{0};
-        // ret=SDev_GetCanSignalRawValue(channel1.c_str(),frameName,signalsName[0],&signalRawValue);
-        // if(ret!=FunctionReturnCode::SUCCESS)
-        // {
-        //     cout<<"SDev_ChangeCanSignalRawValue:"<<dec<<ret<<endl;
-        //     return ret;
-        // }
-        // cout<<"signalRawValue:"<<signalRawValue<<endl;
     }
     else
     {
@@ -256,6 +266,7 @@ int changeFirstSignalInFrame(const string &channel1,const char *frameName)
     }
     return FunctionReturnCode::SUCCESS;
 }
+
 /**
  * @brief sendAndRecvDbcMsg 收发数据中的消息
  * @param channel1 发送数据的通道名称
@@ -299,6 +310,7 @@ void sendAndRecvDbcMsg(const string &channel1,const string &channel2)
             cout<<"sendAndReceiveFrame:"<<dec<<ret<<endl;
             return;
         }
+        cout<<endl;
     }
 }
 
@@ -310,7 +322,7 @@ void sendAndRecvDbcMsg(const string &channel1,const string &channel2)
  */
 int loadDbc(const string &channel1,const string &channel2)
 {
-    c_int8_t dllPathBuffer[500]{0};//wizbus_lib.dll路径缓冲
+    c_int8_t dllPathBuffer[500]{0};//SDeviceLib.dll路径缓冲
     c_uint16_t dllPathBufferLen{sizeof(dllPathBuffer)};//缓冲大小
     auto ret{getDllPath(dllPathBuffer,dllPathBufferLen)};//获取路径
     if(ret!=FunctionReturnCode::SUCCESS)
@@ -320,7 +332,7 @@ int loadDbc(const string &channel1,const string &channel2)
     }
 
     string dllPath{dllPathBuffer};
-    auto dbcPath{dllPath+"\\..\\..\\..\\demodatabase\\demoDBC.dbc"};//使用wizbus_lib.dll路径获取dbc数据库路径
+    auto dbcPath{dllPath+"\\..\\..\\..\\demodatabase\\demoDBC.dbc"};//使用SDeviceLib.dll路径获取dbc数据库路径
     ret=SDev_LoadCanDbFile(channel1.c_str(),dbcPath.c_str());//通道1加载数据库
     if(ret!=FunctionReturnCode::SUCCESS)
     {
@@ -343,18 +355,18 @@ int loadDbc(const string &channel1,const string &channel2)
 //1.展示发送和接收dbc数据库中的CAN消息
 int main(int argc, char *argv[])
 {
-    int ret{-1};//接口返回值，0为成功，其他请详细查阅wizbus_error.h
+    int ret{-1};//接口返回值，0为成功，其他请详细查阅SDev_Types.h
     //2.初始化库并启动驱动程序
-    ret=initLibAndStartIengine();
+    ret=initLibAndStartSDeviceManager();
     if(ret)
     {
-        cout<<"启动iEngine_Pro失败，请检查路径是否有误"<<endl;
+        cout<<"启动SDeviceManager失败，请检查路径是否有误"<<endl;
         return 1;
     }
 
     //3.打开CAN1 CAN2两个通道,并设置通信参数
     //假设收发的两个通道名称为CAN1 CAN2，实际使用时需改为实际通道名称，
-    //实际通道名称见iEngine_Pro界面，也可右击名称修改通道名
+    //实际通道名称见SDeviceManager界面，也可右击名称修改通道名
     string can1{"CAN1"};
     string can2{"CAN2"};
     vector<string> channelNames{can1,can2};
