@@ -4,6 +4,7 @@
 #include <cstring>
 #include <functional>
 #include <memory>
+#include <cstdlib>
 
 #ifndef Q_DECL_EXPORT
 #if defined(_WIN32)
@@ -131,7 +132,8 @@ enum FunctionReturnCode{
     DATABASE_ALREADY_LOADED    =         -128,             //端口已经加载数据库
     SIGNAL_NAME_NOT_FOUND      =         -129,             //信号名没找到
     UNKNOWN_DATABASE_TYPE      =         -130,             //信号名没找到
-    PDU_OF_SIGNAL_PARSE_FAIL      =         -131,          //信号所属的PDU解析失败
+    PDU_OF_SIGNAL_PARSE_FAIL   =         -131,          //信号所属的PDU解析失败
+    OTHER_UNKNOWN_ERROR        =         -132,          //信号所属的PDU解析失败
 
     //LIN  Schedule
     SCHEDULE_TABLE_IS_EMPTY    =          -201,

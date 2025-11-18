@@ -1,7 +1,7 @@
-#include"EcuWidget.h"
+﻿#include"EcuWidget.h"
 #include"SDev_Common.h"
 #include"lasaLog.h"
-#include"dyxcplib.h"
+#include"SDevXcplib.h"
 #include<QApplication>
 #include<QApplication>
 #include<QProcess>
@@ -12,7 +12,7 @@
 #include<QThread>
 #include<QDebug>
 
-static const char ICITS_ENGINE_NAME[] = "iEngine_Pro.exe";
+static const char ICITS_ENGINE_NAME[] = "SDeviceManager.exe";
 
 //通过执行系统命令来检查任务是否存在
 static bool isTaskExist(QString taskName)

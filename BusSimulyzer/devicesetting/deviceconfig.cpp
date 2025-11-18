@@ -115,12 +115,12 @@ static QVector<FrItemInfo> g_frClusterItemInfos = {
 
 enum TreeWidgetRow {
     kDeviceList=0,
-    kCanCyclicMessage,
-    kLinCyclicMessage,
     kCanSettings,
     kLinSettings,
     kFxrSettings,
-    kEthSettings
+    kEthSettings,
+    kCanCyclicMessage,
+    kLinCyclicMessage,
 };
 
 enum CycMsgColumn {

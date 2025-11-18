@@ -1988,16 +1988,6 @@ void MainWindow::on_carConfigBt_clicked()
     m_carconfig->showNormal();
 }
 
-void MainWindow::on_canE2eSettingBt_clicked()
-{
-    if (m_e2eSetting == nullptr)
-    {
-        m_e2eSetting = new CanE2e(this);
-    }
-    m_e2eSetting->showNormal();
-}
-
-
 void MainWindow::on_IOController_clicked()
 {
     if (iocontrol == nullptr)
