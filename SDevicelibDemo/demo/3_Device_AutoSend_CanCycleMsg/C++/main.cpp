@@ -24,10 +24,10 @@
 using namespace std;
 
 /**
- * @brief SDeviceManager 初始化SDeviceManager库函数并启动SDeviceManager
+ * @brief initLibAndStartSDeviceManager 初始化SDeviceManager库函数并启动SDeviceManager
  * @return 0=成功，其他=失败
  */
-int SDeviceManager()
+int initLibAndStartSDeviceManager()
 {
     //根据dll所在路径获取SDeviceManager路径，实际使用需根据SDeviceLib.dll和SDeviceManager相对路径改为SDeviceManager实际的目录
     char SDeviceManagerPathBuffer[1000]{0};
@@ -249,7 +249,7 @@ int main(int argc, char *argv[])
 {
     int ret{-1};//接口返回值，0为成功，其他请详细查阅SDev_Types.h
     //2.初始化库并启动驱动程序
-    ret=SDeviceManager();
+    ret=initLibAndStartSDeviceManager();
     if(ret)
     {
         cout<<"启动SDeviceManager失败，请检查路径是否有误"<<endl;

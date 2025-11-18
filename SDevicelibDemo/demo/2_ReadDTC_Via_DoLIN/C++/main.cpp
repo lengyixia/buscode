@@ -120,10 +120,10 @@ void exitDemo(const string &channelName)
 }
 
 /**
- * @brief SDeviceManager 初始化SDeviceManager库函数并启动Wizbus的驱动程序SDeviceManager
+ * @brief initLibAndStartSDeviceManager 初始化SDeviceManager库函数并启动Wizbus的驱动程序SDeviceManager
  * @return 0=成功，其他=失败
  */
-int SDeviceManager()
+int initLibAndStartSDeviceManager()
 {
     //根据dll所在路径获取SDeviceManager路径，
     //实际使用需根据SDeviceLib.dll和SDeviceManager相对路径改为SDeviceManager实际的目录
@@ -500,7 +500,7 @@ int main()
 {
     int ret{-1};//接口返回值，0为成功，其他请详细查阅SDev_Types.h
     //1.初始化库并启动驱动程序
-    ret=SDeviceManager();
+    ret=initLibAndStartSDeviceManager();
     if(ret)
     {
         cout<<"启动SDeviceManager失败，请检查路径是否有误"<<endl;
