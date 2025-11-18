@@ -1,4 +1,4 @@
-#ifndef SIMULATIONPAGE_H
+﻿#ifndef SIMULATIONPAGE_H
 #define SIMULATIONPAGE_H
 
 #include <QWidget>
@@ -12,9 +12,9 @@ class SimulationPage : public QWidget
 {
     Q_OBJECT
 public:
-    explicit SimulationPage(Channel::ChannelType type,QWidget *parent = nullptr);
+    explicit SimulationPage(ChannelType type,QWidget *parent = nullptr);
 
-    Channel::ChannelType getChannelType() {return m_chnType;}
+    ChannelType getChannelType() {return m_chnType;}
     QList<SimulationArea*> getAllSimulationPages() {return m_simulationPages;}
     QString addNewNodeFromDb(const QString &channelName,const QString &nodeNameInDb,const QString &linNodeType);//add node by script
 
@@ -26,7 +26,7 @@ private slots:
 private:
     QStackedWidget *m_stackedWidget = nullptr;
     QList<SimulationArea*> m_simulationPages;
-    Channel::ChannelType m_chnType;
+    ChannelType m_chnType;
 };
 
 #endif // SIMULATIONPAGE_H

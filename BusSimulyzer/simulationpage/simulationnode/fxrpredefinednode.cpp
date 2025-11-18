@@ -10,7 +10,7 @@ FxrPredefinedNode::FxrPredefinedNode(const QString &chnName, const QString &dbNo
     setName(dbNodeName);
     if(!dbNodeName.isEmpty()) addPeriodicMessageFromDb(dbNodeName);
 
-    m_nodeConfigureWidget = new FxrConfigurationWidget(Channel(Channel::FxrChannel,m_chnName),m_fxrperiodicMsgs,true,this);
+    m_nodeConfigureWidget = new FxrConfigurationWidget(Channel(FLEXRAY,m_chnName),m_fxrperiodicMsgs,true,this);
     m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
     m_nodeConfigureWidget->resize(1100,700);
     m_nodeConfigureWidget->setWindowTitle(this->getName());
@@ -45,7 +45,7 @@ void FxrPredefinedNode::setMessageDatas(const QStringList &list)
 
 void FxrPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
 {
-    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,m_chnName));
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,m_chnName));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(m_chnName);

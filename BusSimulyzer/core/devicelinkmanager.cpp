@@ -119,7 +119,7 @@ QMap<QString, QString> DeviceLinkManager::getDevConnMap()
     return m_devConnMap;
 }
 
-bool DeviceLinkManager::checkRealPortValid(Channel::ChannelType tp, const QString &name)
+bool DeviceLinkManager::checkRealPortValid(ChannelType tp, const QString &name)
 {
     if(name.isEmpty())
         return false;
@@ -147,7 +147,7 @@ void DeviceLinkManager::onSdkThreadToUiThread(const QString &chnNames)
         {
             c_uint8_t protocol;
             SDev_GetProtocolByChnName(rName.toLatin1().data(),&protocol);
-            chnList.push_back(Channel(Channel::ChannelType(protocol),rName));
+            chnList.push_back(Channel(ChannelType(protocol),rName));
         }
     }
 
@@ -200,7 +200,7 @@ void DeviceLinkManager::connChangeCallback(bool enabled)
 //如果该虚拟端口加载了数据库，那么当它绑定时，需要把数据库指针给sdk
 void DeviceLinkManager::dealNewFxrBind(const QString &vChnName, const QString &rChnName)
 {
-    if(Channel::getTypeByStr(vChnName)!=Channel::FxrChannel) return;
+    if(Channel::getTypeByStr(vChnName)!=FLEXRAY) return;
     auto handle = AppSingleton<DataBaseManager>::instance().getFibexHandle(vChnName);
     if(!handle) return;
 

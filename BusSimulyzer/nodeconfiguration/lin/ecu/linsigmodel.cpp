@@ -16,7 +16,7 @@ int LinSigModel::rowCount(const QModelIndex &parent) const
 {
     if(m_activedMsgIdx == -1 || m_linPeriodicMsgs.size() <= m_activedMsgIdx) return 0;
     quint8 id = m_linPeriodicMsgs.at(m_activedMsgIdx)->getId();
-    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,m_linPeriodicMsgs.at(m_activedMsgIdx)->getChnName()));
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(LIN,m_linPeriodicMsgs.at(m_activedMsgIdx)->getChnName()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(m_linPeriodicMsgs.at(m_activedMsgIdx)->getChnName());
@@ -67,7 +67,7 @@ QVariant LinSigModel::data(const QModelIndex &index, int role) const
     const int curRow = index.row();
     const int curCol = index.column();
     LinPeriodicMessage *linMsg = m_linPeriodicMsgs[m_activedMsgIdx];
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,linMsg->getChnName()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(LIN,linMsg->getChnName()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(linMsg->getChnName());
@@ -255,7 +255,7 @@ bool LinSigModel::setData(const QModelIndex &index, const QVariant &value, int r
 
     const int curRow = index.row();
     const int curCol = index.column();
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,linMsg->getChnName()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(LIN,linMsg->getChnName()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(linMsg->getChnName());

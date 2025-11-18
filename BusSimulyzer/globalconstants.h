@@ -18,6 +18,10 @@ extern const char STR_FRFORMAT_DYNAMIC[];
 
 }
 
+enum ChannelType{
+    CAN,LIN,FLEXRAY,ETHERNET
+};
+
 //Graphic Window Mode
 extern const QString SINGLE_AXIS_MODE;
 extern const QString ALL_AXIS_MODE;

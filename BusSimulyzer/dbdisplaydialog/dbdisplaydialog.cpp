@@ -186,33 +186,33 @@ QList<Channel> DbDisplayDialog::getProtocolChannels(ChannelFlag flag)
     auto &proObj = AppSingleton<ProjectObject>::instance();
     if(flag & kCanFlag)
     {
-        int canNum = proObj.getChannelNum(Channel::CanChannel);
+        int canNum = proObj.getChannelNum(CAN);
         for(int i =0;i<canNum;++i) {
-            Channel chn(Channel::CanChannel,QString("CAN-%1").arg(i+1));
+            Channel chn(CAN,QString("CAN-%1").arg(i+1));
             chnList.append(chn);
         }
     }
     if(flag & kLinFlag)
     {
-        int linNum = proObj.getChannelNum(Channel::LinChannel);
+        int linNum = proObj.getChannelNum(LIN);
         for(int i =0;i<linNum;++i) {
-            Channel chn(Channel::LinChannel,QString("LIN-%1").arg(i+1));
+            Channel chn(LIN,QString("LIN-%1").arg(i+1));
             chnList.append(chn);
         }
     }
     if(flag & kFxrFlag)
     {
-        int fxrNum = proObj.getChannelNum(Channel::FxrChannel);
+        int fxrNum = proObj.getChannelNum(FLEXRAY);
         for(int i =0;i<fxrNum;++i) {
-            Channel chn(Channel::FxrChannel,QString("FlexRay-%1").arg(i+1));
+            Channel chn(FLEXRAY,QString("FlexRay-%1").arg(i+1));
             chnList.append(chn);
         }
     }
     if(flag & kEthFlag)
     {
-        int ethNum = proObj.getChannelNum(Channel::EthChannel);
+        int ethNum = proObj.getChannelNum(ETHERNET);
         for(int i =0;i<ethNum;++i) {
-            Channel chn(Channel::EthChannel,QString("Ethernet-%1").arg(i+1));
+            Channel chn(ETHERNET,QString("Ethernet-%1").arg(i+1));
             chnList.append(chn);
         }
     }

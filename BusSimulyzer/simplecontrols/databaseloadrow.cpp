@@ -20,7 +20,7 @@ DatabaseLoadRow::DatabaseLoadRow(const Channel &chn, QWidget *parent)
     : QWidget(parent)
     , m_channel(chn)
 {
-    if(chn.type != Channel::ChannelType::EthChannel)
+    if(chn.type != ETHERNET)
     {
         m_nameLabel = new QLabel(chn.name);
         m_nameLabel->setFixedWidth(66); //为了对齐
@@ -121,17 +121,17 @@ void DatabaseLoadRow::onLoadBtnClicked()
     QString caption;
     QString filter;
 
-    if(m_channel.type == Channel::CanChannel)
+    if(m_channel.type == CAN)
     {
         caption = tr("Open DBC File");
         filter = tr("Database files (*.dbc *.arxml)");
     }
-    else if(m_channel.type == Channel::LinChannel)
+    else if(m_channel.type == LIN)
     {
         caption = tr("Open LDF File");
         filter = tr("Database files (*.ldf *.arxml)");
     }
-    else if(m_channel.type == Channel::FxrChannel)
+    else if(m_channel.type == FLEXRAY)
     {
         caption = tr("Open FIBEX File");
         filter = tr("Database files(*.xml *.arxml)");

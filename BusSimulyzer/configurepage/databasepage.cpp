@@ -29,9 +29,9 @@ DatabasePage::DatabasePage(QWidget *parent) :
     //    connect(&obj,&ProjectObject::ethNumChange,this,&DatabasePage::onEthNumChange);
 
     //初始化数量
-    onCanNumChange(obj.getChannelNum(Channel::CanChannel));
-    onLinNumChange(obj.getChannelNum(Channel::LinChannel));
-    onFxrNumChange(obj.getChannelNum(Channel::FxrChannel));
+    onCanNumChange(obj.getChannelNum(CAN));
+    onLinNumChange(obj.getChannelNum(LIN));
+    onFxrNumChange(obj.getChannelNum(FLEXRAY));
     auto& arxmlInfo=AppSingleton<ArxmlServiceInfo>::instance();
     connect(&arxmlInfo,&ArxmlServiceInfo::arxmlFileUpdate,[this](){
         doUpgradeList(DatabasePage::arxmlFileList);
@@ -118,21 +118,21 @@ void DatabasePage::onLoadOneRowDb(const QString &channelName, const QString dbFu
 //界面会重新设置加载CAN数据库控件的行数
 void DatabasePage::onCanNumChange(int num)
 {
-    setControlRowNum(Channel::CanChannel,ui->canLayout,"CAN",num);
+    setControlRowNum(CAN,ui->canLayout,"CAN",num);
 }
 
 //当项目重新设置可用的LIN接口时会调用的槽函数
 //界面会重新设置加载LIN数据库控件的行数
 void DatabasePage::onLinNumChange(int num)
 {
-    setControlRowNum(Channel::LinChannel,ui->linLayout,"LIN",num);
+    setControlRowNum(LIN,ui->linLayout,"LIN",num);
 }
 
 //当项目重新设置可用的FlexRay接口时会调用的槽函数
 //界面会重新设置加载FlexRay数据库控件的行数
 void DatabasePage::onFxrNumChange(int num)
 {
-    setControlRowNum(Channel::FxrChannel,ui->flexrayLayout,"FlexRay",num);
+    setControlRowNum(FLEXRAY,ui->flexrayLayout,"FlexRay",num);
 }
 
 //关闭窗口
@@ -154,7 +154,7 @@ void DatabasePage::setArxmlFileList(QStringList &klist)
 
 //传入协议类型前缀(如CAN、LIN等)和接口数量
 //将加载数据库控件的行数增加或缩减至该数量
-void DatabasePage::setControlRowNum(Channel::ChannelType type, QVBoxLayout *layout, const QString &prefix, int num)
+void DatabasePage::setControlRowNum(ChannelType type, QVBoxLayout *layout, const QString &prefix, int num)
 {
     int count = layout->count();
     if(num >= count)

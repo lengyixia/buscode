@@ -393,10 +393,10 @@ void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo
     if(!siginfo.m_isField)
     {
         std::tuple<bool,double,double,QString,double,char,double> sigInfo;
-        Channel::ChannelType type = Channel::getTypeByStr(vname);
-        if(type == Channel::CanChannel) sigInfo = getCanSignalInfo(vname,signame);
-        else if(type == Channel::LinChannel) sigInfo = getLinSignalInfo(vname,signame);
-        else if(type == Channel::FxrChannel) sigInfo = getFxrSignalInfo(vname,signame);
+        ChannelType type = Channel::getTypeByStr(vname);
+        if(type == CAN) sigInfo = getCanSignalInfo(vname,signame);
+        else if(type == LIN) sigInfo = getLinSignalInfo(vname,signame);
+        else if(type == FLEXRAY) sigInfo = getFxrSignalInfo(vname,signame);
         else Q_ASSERT(false);
 
         auto &[flag,min,max,unit,rawvalue,symbolFlag,phyvalue] = sigInfo;
@@ -534,7 +534,7 @@ void DataWindow::appendOneSignal(const QString &sigName, const SigValueInfo &sig
         MProgress* bar=qobject_cast<MProgress*>(cell);
         if(bar)
         {
-            Channel::ChannelType type = Channel::getTypeByStr(sigName);
+            ChannelType type = Channel::getTypeByStr(sigName);
             QStringList sigNameList=sigName.split(":");
             if(sigNameList.size()<1)
                 return;
@@ -542,9 +542,9 @@ void DataWindow::appendOneSignal(const QString &sigName, const SigValueInfo &sig
             sigNameList.removeFirst();
             QString realSigName=sigNameList.join("");
             std::tuple<bool,double,double,QString,double,char,double> sigTuple;
-            if(type == Channel::CanChannel) sigTuple = getCanSignalInfo(realChnName,realSigName);
-            else if(type == Channel::LinChannel) sigTuple = getLinSignalInfo(realChnName,realSigName);
-            else if(type == Channel::FxrChannel) sigTuple = getFxrSignalInfo(realChnName,realSigName);
+            if(type == CAN) sigTuple = getCanSignalInfo(realChnName,realSigName);
+            else if(type == LIN) sigTuple = getLinSignalInfo(realChnName,realSigName);
+            else if(type == FLEXRAY) sigTuple = getFxrSignalInfo(realChnName,realSigName);
             else Q_ASSERT(false);
             auto &[flag,min,max,unit,rawvalue,symbolFlag,phyvalue] = sigTuple;
             if(!flag) return;
@@ -624,7 +624,7 @@ std::tuple<bool, double, double, QString, double,char,double> DataWindow::getCan
 {
     auto sigInfo = std::make_tuple<bool,double,double,QString,double,char,double>(false,-1,-1,QString(),-1,0,-1);
     auto &[flag,min,max,unit,rawvalue,symbolFlag,phyvalue] = sigInfo;
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnName));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,chnName));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnName);
@@ -663,7 +663,7 @@ std::tuple<bool, double, double, QString, double,char,double> DataWindow::getLin
     auto sigInfo = std::make_tuple<bool,double,double,QString,double,char,double>(false,-1,-1,QString(),-1,0,-1);
     auto &[flag,min,max,unit,rawvalue,symbolFlag,phyvalue] = sigInfo;
 
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnName));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(LIN,chnName));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(chnName);
@@ -702,7 +702,7 @@ std::tuple<bool, double, double, QString, double,char,double> DataWindow::getFxr
     auto sigInfo = std::make_tuple<bool,double,double,QString,double,char,double>(false,-1,-1,QString(),-1,0,-1);
     auto &[flag,min,max,unit,rawvalue,symbolFlag,phyvalue] = sigInfo;
 
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnName));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,chnName));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnName);

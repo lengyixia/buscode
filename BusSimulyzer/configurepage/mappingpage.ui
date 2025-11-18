@@ -16,7 +16,7 @@
    </font>
   </property>
   <property name="windowTitle">
-   <string>Channel Mapping</string>
+   <string>Interface Mapping</string>
   </property>
   <property name="styleSheet">
    <string notr="true">QGroupBox 
@@ -39,7 +39,7 @@
         <x>0</x>
         <y>0</y>
         <width>616</width>
-        <height>298</height>
+        <height>301</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout">
@@ -76,22 +76,34 @@
                <property name="font">
                 <font>
                  <family>等线</family>
-                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
                <property name="text">
-                <string>CAN/CAN FD</string>
+                <string>CAN/CAN FD Channel Number:</string>
                </property>
               </widget>
              </item>
              <item>
-              <widget class="QComboBox" name="canNumCmb">
+              <widget class="QSpinBox" name="canNumberSbox">
                <property name="minimumSize">
                 <size>
-                 <width>80</width>
+                 <width>50</width>
                  <height>0</height>
                 </size>
+               </property>
+               <property name="buttonSymbols">
+                <enum>QAbstractSpinBox::NoButtons</enum>
+               </property>
+               <property name="maximum">
+                <number>512</number>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QLabel" name="label_6">
+               <property name="text">
+                <string>(0-512)</string>
                </property>
               </widget>
              </item>
@@ -179,22 +191,34 @@
                <property name="font">
                 <font>
                  <family>等线</family>
-                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
                <property name="text">
-                <string>LIN</string>
+                <string>LIN Channel Number:</string>
                </property>
               </widget>
              </item>
              <item>
-              <widget class="QComboBox" name="linNumCmb">
+              <widget class="QSpinBox" name="linNumberSbox">
                <property name="minimumSize">
                 <size>
-                 <width>80</width>
+                 <width>50</width>
                  <height>0</height>
                 </size>
+               </property>
+               <property name="buttonSymbols">
+                <enum>QAbstractSpinBox::NoButtons</enum>
+               </property>
+               <property name="maximum">
+                <number>512</number>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QLabel" name="label_7">
+               <property name="text">
+                <string>(0-512)</string>
                </property>
               </widget>
              </item>
@@ -285,22 +309,34 @@
                <property name="font">
                 <font>
                  <family>等线</family>
-                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
                <property name="text">
-                <string>FlexRay</string>
+                <string>FlexRay Channel Number:</string>
                </property>
               </widget>
              </item>
              <item>
-              <widget class="QComboBox" name="fxrNumCmb">
+              <widget class="QSpinBox" name="frNumberSbox">
                <property name="minimumSize">
                 <size>
-                 <width>80</width>
+                 <width>50</width>
                  <height>0</height>
                 </size>
+               </property>
+               <property name="buttonSymbols">
+                <enum>QAbstractSpinBox::NoButtons</enum>
+               </property>
+               <property name="maximum">
+                <number>64</number>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QLabel" name="label_8">
+               <property name="text">
+                <string>(0-64)</string>
                </property>
               </widget>
              </item>
@@ -388,22 +424,34 @@
                <property name="font">
                 <font>
                  <family>等线</family>
-                 <weight>75</weight>
                  <bold>true</bold>
                 </font>
                </property>
                <property name="text">
-                <string>Ethernet</string>
+                <string>Ethernet Channel Number</string>
                </property>
               </widget>
              </item>
              <item>
-              <widget class="QComboBox" name="ethNumCmb">
+              <widget class="QSpinBox" name="ethNumberSbox">
                <property name="minimumSize">
                 <size>
-                 <width>80</width>
+                 <width>50</width>
                  <height>0</height>
                 </size>
+               </property>
+               <property name="buttonSymbols">
+                <enum>QAbstractSpinBox::NoButtons</enum>
+               </property>
+               <property name="maximum">
+                <number>36</number>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QLabel" name="label_9">
+               <property name="text">
+                <string>(0-36)</string>
                </property>
               </widget>
              </item>
@@ -514,6 +562,9 @@
      </item>
      <item>
       <widget class="QPushButton" name="autoBtn">
+       <property name="focusPolicy">
+        <enum>Qt::NoFocus</enum>
+       </property>
        <property name="text">
         <string>Auto Mapping</string>
        </property>
@@ -521,6 +572,9 @@
      </item>
      <item>
       <widget class="QPushButton" name="okBtn">
+       <property name="focusPolicy">
+        <enum>Qt::NoFocus</enum>
+       </property>
        <property name="text">
         <string>OK</string>
        </property>
@@ -528,6 +582,9 @@
      </item>
      <item>
       <widget class="QPushButton" name="closeBtn">
+       <property name="focusPolicy">
+        <enum>Qt::NoFocus</enum>
+       </property>
        <property name="text">
         <string>Cancel</string>
        </property>

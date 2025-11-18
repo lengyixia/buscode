@@ -65,17 +65,17 @@ StateMap SignalDisplayDialog::buildModels()
 
         QStandardItem *chnNameItem = new QStandardItem(chn.name);
         m_model->appendRow(chnNameItem);
-        if(chn.type==Channel::CanChannel)
+        if(chn.type==CAN)
         {
             createCanMessageItem(chnNameItem);
             createCanSignalItem(chnNameItem);
         }
-        else if(chn.type==Channel::LinChannel)
+        else if(chn.type==LIN)
         {
             createLinMessageItem(chnNameItem);
             createLinSignalItem(chnNameItem);
         }
-        else if(chn.type==Channel::FxrChannel)
+        else if(chn.type==FLEXRAY)
         {
             createFxrMessageItem(chnNameItem);
             createFxrSignalItem(chnNameItem);
@@ -94,7 +94,7 @@ StateMap SignalDisplayDialog::buildModels()
 
 void SignalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnNameItem->text()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnNameItem->text());
@@ -144,7 +144,7 @@ void SignalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)
 
 void SignalDisplayDialog::createCanSignalItem(QStandardItem *chnNameItem)
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnNameItem->text()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnNameItem->text());
@@ -191,7 +191,7 @@ void SignalDisplayDialog::createCanSignalItem(QStandardItem *chnNameItem)
 
 void SignalDisplayDialog::createLinMessageItem(QStandardItem *chnNameItem)
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnNameItem->text()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(LIN,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(chnNameItem->text());
@@ -241,7 +241,7 @@ void SignalDisplayDialog::createLinMessageItem(QStandardItem *chnNameItem)
 
 void SignalDisplayDialog::createLinSignalItem(QStandardItem *chnNameItem)
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnNameItem->text()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(LIN,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(chnNameItem->text());
@@ -287,7 +287,7 @@ void SignalDisplayDialog::createLinSignalItem(QStandardItem *chnNameItem)
 
 void SignalDisplayDialog::createFxrMessageItem(QStandardItem *chnNameItem)
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(chnNameItem->text());
@@ -337,7 +337,7 @@ void SignalDisplayDialog::createFxrMessageItem(QStandardItem *chnNameItem)
 
 void SignalDisplayDialog::createFxrSignalItem(QStandardItem *chnNameItem)
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnNameItem->text());

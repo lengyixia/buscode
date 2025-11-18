@@ -6,7 +6,7 @@
 SendLinMsgWidget::SendLinMsgWidget(QWidget *parent)
     : QWidget(parent)
 {
-    m_configWidget = new LinConfigurationWidget(Channel(Channel::LinChannel,"LIN-1"),m_linperiodicMsgs,true,true,this);//默认创建LIN-1消息
+    m_configWidget = new LinConfigurationWidget(Channel(LIN,"LIN-1"),m_linperiodicMsgs,true,true,this);//默认创建LIN-1消息
     QHBoxLayout *layout = new QHBoxLayout(this);
     layout->setSpacing(0);
     layout->setMargin(0);

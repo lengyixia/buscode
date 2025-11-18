@@ -51,7 +51,7 @@ RadioButton::RadioButton(QWidget *parent) :
         {
             if(m_sig.m_vname.contains("CAN"))
             {
-                auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_sig.m_vname));
+                auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,m_sig.m_vname));
                 if(isArxml)
                 {
                     auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_sig.m_vname);
@@ -91,7 +91,7 @@ RadioButton::RadioButton(QWidget *parent) :
             }
             else if(m_sig.m_vname.contains("FlexRay"))
             {
-                auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,m_sig.m_vname));
+                auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,m_sig.m_vname));
                 if(isArxml)
                 {
                     auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(m_sig.m_vname);

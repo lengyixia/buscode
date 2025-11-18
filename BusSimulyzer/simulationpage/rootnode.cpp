@@ -5,7 +5,7 @@
 
 #include <QTimer>
 
-RootNode::RootNode(const QString &chnName, Channel::ChannelType ty, QWidget *parent)
+RootNode::RootNode(const QString &chnName, ChannelType ty, QWidget *parent)
     : BusNode(BusNode::RootNode,parent)
     , m_chnName(chnName),chnTp(ty)
 {

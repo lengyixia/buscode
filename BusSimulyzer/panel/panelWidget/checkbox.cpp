@@ -268,7 +268,7 @@ void CheckBox::CheckBoxState(int state)
         if(m_sig.m_vname.contains("CAN"))
         {
             auto valueStr=(state==Qt::Checked)?m_checkedValue:m_uncheckedValue;
-            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_sig.m_vname));
+            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,m_sig.m_vname));
             if(isArxml)
             {
                 auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_sig.m_vname);
@@ -308,7 +308,7 @@ void CheckBox::CheckBoxState(int state)
         }
         else if(m_sig.m_vname.contains("FlexRay")){
             auto valueStr = (state == Qt::Checked) ? m_checkedValue : m_uncheckedValue;
-            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,m_sig.m_vname));
+            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,m_sig.m_vname));
             if(isArxml)
             {
                 auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_sig.m_vname);

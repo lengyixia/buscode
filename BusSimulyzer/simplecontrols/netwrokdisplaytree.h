@@ -10,7 +10,7 @@ class NetWrokDisplayTree : public QTreeWidget
 {
     Q_OBJECT
 public:
-    explicit NetWrokDisplayTree(Channel::ChannelType type,QWidget *parent = nullptr);
+    explicit NetWrokDisplayTree(ChannelType type,QWidget *parent = nullptr);
 
 signals:
     void customItemClicked(int row);

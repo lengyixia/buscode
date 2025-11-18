@@ -476,7 +476,7 @@ void pythonIDE::handleDatabaseUpdated(void *file,const Channel & chn)
     ui->treeViewSymbols->update();
     if (file == nullptr)
         return;
-    if (chn.type == Channel::CanChannel)
+    if (chn.type == CAN)
     {
         Vector::DBC::Network *canNet = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chn.name);
         QMap<QString, Vector::DBC::Node> nodes = canNet->nodes;
@@ -619,16 +619,16 @@ void pythonIDE::buildModels()
         QStandardItem *chnNameItem = new QStandardItem(channelName);
         chnNameItem->setData(20,Qt::UserRole+20);
         m_symbolsModel->appendRow(chnNameItem);
-        if(chn.type==Channel::CanChannel)
+        if(chn.type==CAN)
         {
             createCanMessagesItem(chnNameItem);
             //createCanNodesItem(chnNameItem);
         }
-        else if(chn.type==Channel::FxrChannel)
+        else if(chn.type==FLEXRAY)
         {
             createFrxMessageItem(chnNameItem);
         }
-        else if(chn.type==Channel::LinChannel)
+        else if(chn.type==LIN)
         {
             createLinMessagesItem(chnNameItem);
         }

@@ -1,4 +1,4 @@
-#include "shortcutconfigdialog.h"
+﻿#include "shortcutconfigdialog.h"
 #include "ui_shortcutconfigdialog.h"
 
 #include <QToolButton>
@@ -62,7 +62,6 @@ void ShortCutConfigDialog::initTableWidgetItem()
 
     addCheckBox(":/resource/mainwindow/convert.png", "Log To CSV Convertor", m_btMap.contains("Log To CSV Convertor") ? true : false, 3, 0);
     addCheckBox(":/resource/mainwindow/uds ECU.svg", "UDS ECU Simulation", m_btMap.contains("UDS ECU Simulation") ? true : false, 3, 1);
-    addCheckBox(":/resource/mainwindow/SOMEIP.svg", "SomeIp Setting", m_btMap.contains("SomeIp Setting") ? true : false, 3, 2);
 }
 
 void ShortCutConfigDialog::addCheckBox(const QString &iconPath, const QString &text, bool isChecked, int x, int y)

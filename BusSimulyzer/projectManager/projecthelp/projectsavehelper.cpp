@@ -104,10 +104,10 @@ bool ProjectSaveHelper::checkSaveProject()
 
     //清空channel、mapping和database的设置
     ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
-    proObj.resetChannelNum(Channel::CanChannel,2);
-    proObj.resetChannelNum(Channel::LinChannel,0);
-    proObj.resetChannelNum(Channel::FxrChannel,0);
-    proObj.resetChannelNum(Channel::EthChannel,0);
+    proObj.resetChannelNum(CAN,2);
+    proObj.resetChannelNum(LIN,0);
+    proObj.resetChannelNum(FLEXRAY,0);
+    proObj.resetChannelNum(ETHERNET,0);
 
 
     DeviceLinkManager &dlManager = AppSingleton<DeviceLinkManager>::instance();
@@ -468,10 +468,10 @@ void ProjectSaveHelper::saveChannlWindow()
 
     PAttriArray countArray = module->creatAttribudeArray("Count");
     ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
-    countArray->setAttribute("CAN",proObj.getChannelNum(Channel::CanChannel));
-    countArray->setAttribute("LIN",proObj.getChannelNum(Channel::LinChannel));
-    countArray->setAttribute("FlexRay",proObj.getChannelNum(Channel::FxrChannel));
-    countArray->setAttribute("Ethernet",proObj.getChannelNum(Channel::EthChannel));
+    countArray->setAttribute("CAN",proObj.getChannelNum(CAN));
+    countArray->setAttribute("LIN",proObj.getChannelNum(LIN));
+    countArray->setAttribute("FlexRay",proObj.getChannelNum(FLEXRAY));
+    countArray->setAttribute("Ethernet",proObj.getChannelNum(ETHERNET));
 }
 
 void ProjectSaveHelper::saveMappingWindow()
@@ -639,8 +639,8 @@ void ProjectSaveHelper::saveEcuWindow()
         PAttriArray pageArray = module->creatAttribudeArray(QString("Page%1").arg(i));
         pageArray->setAttribute("Title",m_ecuList[i]->windowTitle());
         saveWorkWindowGeometry(pageArray,m_ecuList[i]);
-        Channel::ChannelType type = m_ecuList[i]->getChannelType();
-        if(type==Channel::CanChannel)
+        ChannelType type = m_ecuList[i]->getChannelType();
+        if(type==CAN)
         {
             pageArray->setAttribute("ChannelType","CAN");
             QList<SimulationArea*> canAreaList = m_ecuList[i]->getAllSimulationPages();
@@ -662,7 +662,7 @@ void ProjectSaveHelper::saveEcuWindow()
                 }
             }
         }
-        else if(type == Channel::LinChannel)
+        else if(type == LIN)
         {
             pageArray->setAttribute("ChannelType","LIN");
             QList<SimulationArea*> linAreaList = m_ecuList[i]->getAllSimulationPages();
@@ -707,7 +707,7 @@ void ProjectSaveHelper::saveEcuWindow()
                 }
             }
         }
-        else if(type==Channel::FxrChannel)
+        else if(type==FLEXRAY)
         {
             pageArray->setAttribute("ChannelType","FlexRay");
             QList<SimulationArea*> fxrAreaList = m_ecuList[i]->getAllSimulationPages();

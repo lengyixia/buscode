@@ -58,7 +58,7 @@ QVariant LinMsgModel::data(const QModelIndex &index, int role) const
         case LinMsgColumn::Name:
         {
             quint8 id = linMsg->getId();
-            bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,linMsg->getChnName()));
+            bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(LIN,linMsg->getChnName()));
             if(isArxml)
             {
                 auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(linMsg->getChnName());

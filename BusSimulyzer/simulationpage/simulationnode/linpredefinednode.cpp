@@ -11,7 +11,7 @@ LinPredefinedNode::LinPredefinedNode(const QString &chnName, const QString &dbNo
     setName(dbNodeName);
     if(!dbNodeName.isEmpty()) addPeriodicMessageFromDb(dbNodeName);
 
-    m_nodeConfigureWidget = new LinConfigurationWidget(Channel(Channel::LinChannel,m_chnName),m_linperiodicMsgs,false,false,this);
+    m_nodeConfigureWidget = new LinConfigurationWidget(Channel(LIN,m_chnName),m_linperiodicMsgs,false,false,this);
     m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
     m_nodeConfigureWidget->resize(1000,700);
     m_nodeConfigureWidget->setWindowTitle(this->getName());
@@ -48,7 +48,7 @@ void LinPredefinedNode::setMessageDatas(const QStringList &list)
 
 void LinPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,m_chnName));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(LIN,m_chnName));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(m_chnName);

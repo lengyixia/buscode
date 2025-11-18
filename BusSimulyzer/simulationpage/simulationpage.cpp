@@ -1,4 +1,4 @@
-#include "simulationpage.h"
+﻿#include "simulationpage.h"
 #include "netwrokdisplaytree.h"
 #include "simulationarea.h"
 #include "projectobject.h"
@@ -7,7 +7,7 @@
 #include <QStackedWidget>
 #include <QVBoxLayout>
 
-SimulationPage::SimulationPage(Channel::ChannelType type,QWidget *parent)
+SimulationPage::SimulationPage(ChannelType type, QWidget *parent)
     : QWidget(parent)
     , m_chnType(type)
 {
@@ -30,15 +30,15 @@ SimulationPage::SimulationPage(Channel::ChannelType type,QWidget *parent)
     connect(displayTree,&NetWrokDisplayTree::customItemClicked,this,&SimulationPage::onCustomItemClicked);
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
-    if(m_chnType == Channel::CanChannel)
+    if(m_chnType == CAN)
     {
         connect(&obj,&ProjectObject::canNumChange,this,&SimulationPage::onChannelNumChange);
     }
-    else if(m_chnType == Channel::LinChannel)
+    else if(m_chnType == LIN)
     {
         connect(&obj,&ProjectObject::linNumChange,this,&SimulationPage::onChannelNumChange);
     }
-    else if(m_chnType == Channel::FxrChannel)
+    else if(m_chnType == FLEXRAY)
     {
         connect(&obj,&ProjectObject::fxrNumChange,this,&SimulationPage::onChannelNumChange);
     }
