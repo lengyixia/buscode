@@ -1,6 +1,6 @@
 ﻿#include "DaqEvent.h"
 #include "lasaLog.h"
-#include "dyxcplib.h"
+#include "SDevXcplib.h"
 #include "EcuWidget.h"
 #include <QObject>
 #include <QDataStream>

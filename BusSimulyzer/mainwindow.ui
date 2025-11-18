@@ -181,45 +181,6 @@ border: none;
         </widget>
        </item>
        <item>
-        <widget class="QToolButton" name="hardwareBt">
-         <property name="sizePolicy">
-          <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-           <horstretch>0</horstretch>
-           <verstretch>0</verstretch>
-          </sizepolicy>
-         </property>
-         <property name="font">
-          <font>
-           <family>Microsoft YaHei UI</family>
-           <pointsize>11</pointsize>
-           <bold>false</bold>
-          </font>
-         </property>
-         <property name="styleSheet">
-          <string notr="true">QToolButton{border:none;}
-QToolButton::checked 
-{
-color: rgb(0, 128, 128);
-text-decoration: underline;
-border: none; 
-	
-}</string>
-         </property>
-         <property name="text">
-          <string>Hardware</string>
-         </property>
-         <property name="checkable">
-          <bool>true</bool>
-         </property>
-         <property name="autoExclusive">
-          <bool>true</bool>
-         </property>
-         <attribute name="buttonGroup">
-          <string notr="true">menuGroup</string>
-         </attribute>
-        </widget>
-       </item>
-       <item>
         <widget class="QToolButton" name="diagnosticBt">
          <property name="sizePolicy">
           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
@@ -285,6 +246,45 @@ border: none;
          </property>
          <property name="text">
           <string>Python Script</string>
+         </property>
+         <property name="checkable">
+          <bool>true</bool>
+         </property>
+         <property name="autoExclusive">
+          <bool>true</bool>
+         </property>
+         <attribute name="buttonGroup">
+          <string notr="true">menuGroup</string>
+         </attribute>
+        </widget>
+       </item>
+       <item>
+        <widget class="QToolButton" name="hardwareBt">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <property name="font">
+          <font>
+           <family>Microsoft YaHei UI</family>
+           <pointsize>11</pointsize>
+           <bold>false</bold>
+          </font>
+         </property>
+         <property name="styleSheet">
+          <string notr="true">QToolButton{border:none;}
+QToolButton::checked 
+{
+color: rgb(0, 128, 128);
+text-decoration: underline;
+border: none; 
+	
+}</string>
+         </property>
+         <property name="text">
+          <string>Hardware</string>
          </property>
          <property name="checkable">
           <bool>true</bool>
@@ -671,7 +671,7 @@ border: none;
            <string notr="true">border:none;</string>
           </property>
           <property name="text">
-           <string>Channel Mapping</string>
+           <string>Network Setting</string>
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
@@ -1686,61 +1686,6 @@ border: none;
       <widget class="QWidget" name="configratePage">
        <layout class="QHBoxLayout" name="horizontalLayout_6">
         <item>
-         <widget class="QToolButton" name="canE2eSettingBt">
-          <property name="sizePolicy">
-           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-            <horstretch>0</horstretch>
-            <verstretch>0</verstretch>
-           </sizepolicy>
-          </property>
-          <property name="minimumSize">
-           <size>
-            <width>130</width>
-            <height>0</height>
-           </size>
-          </property>
-          <property name="maximumSize">
-           <size>
-            <width>130</width>
-            <height>16777215</height>
-           </size>
-          </property>
-          <property name="font">
-           <font>
-            <family>Microsoft YaHei UI</family>
-            <pointsize>9</pointsize>
-            <bold>false</bold>
-           </font>
-          </property>
-          <property name="styleSheet">
-           <string notr="true">border:none;</string>
-          </property>
-          <property name="text">
-           <string>CAN E2E Setting</string>
-          </property>
-          <property name="icon">
-           <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/newIcon/canE2E.svg</normaloff>:/resource/mainwindow/newIcon/canE2E.svg</iconset>
-          </property>
-          <property name="iconSize">
-           <size>
-            <width>35</width>
-            <height>35</height>
-           </size>
-          </property>
-          <property name="toolButtonStyle">
-           <enum>Qt::ToolButtonTextUnderIcon</enum>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="Line" name="line_14">
-          <property name="orientation">
-           <enum>Qt::Vertical</enum>
-          </property>
-         </widget>
-        </item>
-        <item>
          <widget class="QToolButton" name="someIpSetting">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
@@ -1789,7 +1734,7 @@ border: none;
          </widget>
         </item>
         <item>
-         <widget class="Line" name="line_15">
+         <widget class="Line" name="line_3">
           <property name="orientation">
            <enum>Qt::Vertical</enum>
           </property>

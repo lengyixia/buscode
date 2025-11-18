@@ -1,4 +1,4 @@
-#include "linconfigurationwidget.h"
+﻿#include "linconfigurationwidget.h"
 #include "ui_linconfigurationwidget.h"
 #include "hierarchicalheaderview.h"
 #include "linperiodicmessage.h"
@@ -108,7 +108,7 @@ void LinConfigurationWidget::setActive(bool active)
         {
             for(int i=0;i < m_linPeriodicMsgs.size();++i)
             {
-                int ret = wbClearLinSlaveData(realName.toLatin1().data(),m_linPeriodicMsgs[i]->getId());
+                int ret = SDev_ClearLinSlaveData(realName.toLatin1().data(),m_linPeriodicMsgs[i]->getId());
             }
         }
         else
@@ -116,11 +116,11 @@ void LinConfigurationWidget::setActive(bool active)
             for(int i=0;i < m_linPeriodicMsgs.size();++i)
             {
                 int ret = 0;
-                ret = wbSetLinSlaveData(realName.toLatin1().data(),
+                ret = SDev_SetLinSlaveData(realName.toLatin1().data(),
                                         m_linPeriodicMsgs[i]->getId(),
                                         (c_uint8_t *)m_linPeriodicMsgs[i]->getMessage().data(),
                                         m_linPeriodicMsgs[i]->getMessageLen(),1);
-                ret = wbEnableLinSlaveData(realName.toLatin1().data(),
+                ret = SDev_EnableLinSlaveData(realName.toLatin1().data(),
                                            m_linPeriodicMsgs[i]->getId(),
                                            1);
             }

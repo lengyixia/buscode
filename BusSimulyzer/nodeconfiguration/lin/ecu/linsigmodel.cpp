@@ -1,7 +1,7 @@
-#include "linsigmodel.h"
+﻿#include "linsigmodel.h"
 #include "linperiodicmessage.h"
 #include "databasemanager.h"
-#include "arxmllib.h"
+#include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"
 
 LinSigModel::LinSigModel(const QString &chnName, QList<LinPeriodicMessage *> &linPeriodicMsgs, QObject *parent)

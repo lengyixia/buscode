@@ -5,7 +5,7 @@
 #include"SDev_Common_C++.h"
 #include"CellEditorDialog.h"
 #include"DaqEvent.h"
-#include"dyxcplib.h"
+#include"SDevXcplib.h"
 #include<QWidget>
 #include<QMenu>
 #include<QHash>

@@ -1,4 +1,4 @@
-#include "mappingloadrow.h"
+﻿#include "mappingloadrow.h"
 #include <QDebug>
 #include <QLabel>
 #include <QLineEdit>
@@ -11,7 +11,6 @@
 #include "devicelinkmanager.h"
 
 #include "SDev_Common.h"
-#include "wizbus_error.h"
 
 MappingLoadRow::MappingLoadRow(const Channel &chn,QWidget *parent)
     : QWidget(parent)

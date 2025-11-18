@@ -1,8 +1,8 @@
-#include "doublespinbox.h"
+﻿#include "doublespinbox.h"
 #include "ui_doublespinbox.h"
 #include "someiphelp.h"
 #include "AutosarArxmlHandle.h"
-#include "arxmllib.h"
+#include "autosararxmllib.h"
 
 int DoubleSpinBox::sm_widgetCount=-1;
 DoubleSpinBox::DoubleSpinBox(QWidget *parent) :

@@ -1,4 +1,4 @@
-#include"PanelView.h"
+﻿#include"PanelView.h"
 #include"lasaLog.h"
 #include"panelWidget/ProgressBar.h"
 #include"panelWidget/ComboBox.h"
@@ -35,7 +35,7 @@
 #include"SysVar.h"
 #include"PanelWindow.h"
 #include"someiphelp.h"
-#include "arxmllib.h"
+#include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"
 #include<QKeyEvent>
 #include<QMouseEvent>

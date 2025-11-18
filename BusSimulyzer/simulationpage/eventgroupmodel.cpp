@@ -1,6 +1,6 @@
-#include "eventgroupmodel.h"
+﻿#include "eventgroupmodel.h"
 #include "eventgroupitem.h"
-#include "arxmlfile.h"
+#include "ethernetarxmlfile.h"
 
 EventGroupModel::EventGroupModel(QTreeView *view, QObject *parent)
     : QAbstractItemModel(parent)

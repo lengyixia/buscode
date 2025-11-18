@@ -176,9 +176,9 @@ void ICommunication::dealRecievedData(uByteArray &buffer, int start, int dataLen
                 if(ethDataCallBack)
                 {
                 arr->erase(arr->begin(),arr->begin()+2);
-                EthRawData* ethRaw=reinterpret_cast<EthRawData*>(arr->data());
-                assert(arr->size()==sizeof(EthRawData)+ethRaw->dataLeng);
-                PEthRawData ptr(EthRawData::create(ethRaw->dataLeng));
+                EthRawDataFromSomeip* ethRaw=reinterpret_cast<EthRawDataFromSomeip*>(arr->data());
+                assert(arr->size()==sizeof(EthRawDataFromSomeip)+ethRaw->dataLeng);
+                PEthRawDataFromSomeIp ptr(EthRawDataFromSomeip::create(ethRaw->dataLeng));
                 memcpy(ptr.get(),arr->data(),arr->size());
                 ethDataCallBack(std::move(ptr));
                 }
@@ -475,7 +475,7 @@ int ICommunication::setiEngineDeviceHighSpeedEnable(const string &devName, bool 
     return addDataToTxList(txarr);
 }
 
-void ICommunication::setEthRawDataCallback(EthRawDataCallbackObj cb)
+void ICommunication::setEthRawDataCallback(EthRawDataFromSomeipCallbackObj cb)
 {
     ethDataCallBack=cb;
 }

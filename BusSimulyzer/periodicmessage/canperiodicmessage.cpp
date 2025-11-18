@@ -1,11 +1,11 @@
-#include "canperiodicmessage.h"
+﻿#include "canperiodicmessage.h"
 #include "SDev_Common.h"
 #include "devicelinkmanager.h"
 #include "databasemanager.h"
 #include "projectobject.h"
 #include "DBCHelper.h"
 #include "canstatisticswidget.h"
-#include "arxmllib.h"
+#include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"
 
 #include <DBCHelper.h>
@@ -155,7 +155,7 @@ void CanPeriodicMessage::sendMessage()
 
     message.data = (c_uint8_t*)m_message.data();
     message.dataLen = m_message.count();
-    wbSendMsg(realChannel.toLatin1().data(),&message);
+    SDev_SendMsg(realChannel.toLatin1().data(),&message);
 
     ++CanStatisticsData::allSendCounts[m_canIdx];
 

@@ -1,4 +1,4 @@
-#ifndef LINSTATISTICSWIDGET_H
+﻿#ifndef LINSTATISTICSWIDGET_H
 #define LINSTATISTICSWIDGET_H
 
 #include <QWidget>
@@ -49,7 +49,7 @@ private:
     bool setDiscardFrameCallback(const QString &rname);
     void unsetDiscardFrameCallback(const QString &rname);
 
-    void discardFrameCbHelp(quint8 rxnum,quint8 txnum,quint32 lostNum,wizbus::TIMESTAMP time,char* portname);
+    void discardFrameCbHelp(quint8 rxnum,quint8 txnum,quint32 lostNum,TIMESTAMP time,char* portname);
 
 private slots:
     void onCheckBoxClicked(bool checked);

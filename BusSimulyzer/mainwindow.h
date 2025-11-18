@@ -179,7 +179,6 @@ private slots:
     void panelWBtn_shortCut_clicked();
     void on_tileorcas_clicked(bool checked);
     void on_carConfigBt_clicked();
-    void on_canE2eSettingBt_clicked();
     void on_IOController_clicked();
     void on_someIpSetting_clicked();
 

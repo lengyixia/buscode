@@ -1,6 +1,6 @@
-#include "methoditem.h"
+﻿#include "methoditem.h"
 
-#include "ArxmlGlobalDefine.h"
+#include "EthArxmlGlobalDefine.h"
 #include "someiphelp.h"
 
 MethodItem::MethodItem(SomeipItemType methodItemType, const std::shared_ptr<MethodInfo> &methodPtr, MethodItem *pItem)

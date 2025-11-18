@@ -1,17 +1,16 @@
-#include "allmsgrecver.h"
+﻿#include "allmsgrecver.h"
 #include "periodicmsgreceiver.h"
 
 #include <QDebug>
 #include <QTimer>
 
 #include "SDev_Common_c++.h"
-#include "wizbus_error.h"
 #include "SDev_Common.h"
 
 AllMsgRecver::AllMsgRecver(QObject *parent)
     : QObject(parent)
 {
-    int ret = wbCreateRecvHandle(&m_handle,20000);
+    int ret = SDev_CreateRecvHandle(&m_handle,20000);
     m_recvTimer = new QTimer(this);
     connect(m_recvTimer,&QTimer::timeout,this,&AllMsgRecver::onRecvTimerTimeout);
     m_delayTimer = new QTimer(this);
@@ -28,12 +27,12 @@ AllMsgRecver::~AllMsgRecver()
 
 int AllMsgRecver::bindChn(char *chn)
 {
-    return wbBindChnToHandle(m_handle,chn);
+    return SDev_BindChnToHandle(m_handle,chn);
 }
 
 void AllMsgRecver::unbindChn(char *chn)
 {
-    wbUnbindChnFromHandle(m_handle,chn);
+    SDev_UnbindChnFromHandle(m_handle,chn);
 }
 
 void AllMsgRecver::onStartRecv()
@@ -54,8 +53,8 @@ void AllMsgRecver::onRecvTimerTimeout()
     c_uint32_t msglen;
     /// @date: 2025.05.29 change by mahg
     /// @brief:根据当前队列中有多少个数据进行读取
-    wbGetMsgNumInRecvQueueByHandle(m_handle,&msglen);
-    ret = wbRecvHandleMsg(m_handle,*rxMsgVec,&msglen,10);
+    SDev_GetMsgNumInRecvQueueByHandle(m_handle,&msglen);
+    ret = SDev_RecvHandleMsg(m_handle,*rxMsgVec,&msglen,10);
     if(ret==SUCCESS)
     {
         emit recvNewMsg(rxMsgVec);

@@ -1,4 +1,4 @@
-#ifndef CANSTATISTICSWIDGET_H
+﻿#ifndef CANSTATISTICSWIDGET_H
 #define CANSTATISTICSWIDGET_H
 
 #include <QWidget>
@@ -10,7 +10,7 @@
 class QCheckBox;
 class QTableWidgetItem;
 class TimeCurve;
-class BusDataFrame;
+struct BusDataFrame;
 
 namespace Ui {
 class CanStatisticsWidget;
@@ -65,8 +65,8 @@ private:
     void unsetBusLoadCallback(const QString &rname);
     void unsetDiscardFrameCallback(const QString &rname);
 
-    void busLoadCbHelp(float rate,wizbus::TIMESTAMP time,char *portname);
-    void discardFrameCbHelp(quint8 rxnum,quint8 txnum,quint32 lostNum,wizbus::TIMESTAMP time,char* portname);
+    void busLoadCbHelp(float rate,TIMESTAMP time,char *portname);
+    void discardFrameCbHelp(quint8 rxnum, quint8 txnum, quint32 lostNum, TIMESTAMP time, char* portname);
 
 private slots:
     void onCheckBoxClicked(bool checked);

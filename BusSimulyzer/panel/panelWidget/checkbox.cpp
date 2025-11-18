@@ -1,7 +1,7 @@
-#include "checkbox.h"
+﻿#include "checkbox.h"
 #include "ui_checkbox.h"
 #include "someiphelp.h"
-#include "arxmllib.h"
+#include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"
 
 int CheckBox::sm_widgetCount=-1;
