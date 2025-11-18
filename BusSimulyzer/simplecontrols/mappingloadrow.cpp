@@ -22,7 +22,9 @@ MappingLoadRow::MappingLoadRow(const Channel &chn,QWidget *parent)
     m_rChnLineEdit->setReadOnly(true);
     m_rChnLineEdit->setFixedWidth(200);
     m_bindBtn = new QPushButton(tr("Select"));
+    m_bindBtn->setFocusPolicy(Qt::NoFocus);
     m_unbindBtn = new QPushButton(tr("Deselect"));
+    m_unbindBtn->setFocusPolicy(Qt::NoFocus);
     QHBoxLayout *mainLayout = new QHBoxLayout(this);
     mainLayout->setContentsMargins(0,0,0,0);
     mainLayout->addWidget(m_nameLabel);
