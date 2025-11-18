@@ -9,6 +9,8 @@
 #define SIGNAME_LEN      120
 #define SHORTNAME_LEN    120;
 
+using namespace SDevice;
+
 #ifdef __cplusplus
 extern "C" {
 #endif

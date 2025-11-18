@@ -15,7 +15,7 @@
 #endif
 #endif
 
-#if defined(WIZBUS_LIBRARY)
+#if defined(SDEVICE_LIBRARY)
 #  define SDEVICE_EXPORT Q_DECL_EXPORT
 #else
 #  define SDEVICE_EXPORT Q_DECL_IMPORT
