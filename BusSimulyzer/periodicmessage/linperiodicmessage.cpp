@@ -1,4 +1,4 @@
-#include "linperiodicmessage.h"
+﻿#include "linperiodicmessage.h"
 #include "devicelinkmanager.h"
 #include "projectobject.h"
 #include "databasemanager.h"
@@ -9,8 +9,7 @@
 #include <QElapsedTimer>
 
 #include "SDev_LIN.h"
-#include "wizbus_error.h"
-#include "arxmllib.h"
+#include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"
 
 extern bool isChinese;
@@ -225,11 +224,11 @@ void LinPeriodicMessage::sendMasterMessage()
     const int size = tmpMessage.size();
     if(size==0)
     {
-        wbLinMasterSendHead(realName.toLatin1().data(),m_id);
+        SDev_LinMasterSendHead(realName.toLatin1().data(),m_id);
     }
     else
     {
-        wbLinMasterSendHeadWithData(realName.toLatin1().data(),
+        SDev_LinMasterSendHeadWithData(realName.toLatin1().data(),
                                     m_id,
                                     reinterpret_cast<c_uint8_t*>(tmpMessage.data()),
                                     size,
@@ -262,14 +261,14 @@ void LinPeriodicMessage::configureSlaveMessage()
     {
         tmpMessage.append(m_checksumData);
     }
-    ret = wbSetLinSlaveData(realName.toLatin1().data(),
+    ret = SDev_SetLinSlaveData(realName.toLatin1().data(),
                             m_id,
                             (c_uint8_t*)(tmpMessage.data()),
                             tmpMessage.size(),
                             !m_useUserChecksum);
 
 
-    ret = wbEnableLinSlaveData(realName.toLatin1().data(),
+    ret = SDev_EnableLinSlaveData(realName.toLatin1().data(),
                                m_id,
                                1);
 
@@ -282,7 +281,7 @@ void LinPeriodicMessage::removeSlaveMessage()
     QString realName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
     if(realName.isEmpty()) return;
 
-    int ret = wbClearLinSlaveData(realName.toLatin1().data(),m_id);
+    int ret = SDev_ClearLinSlaveData(realName.toLatin1().data(),m_id);
 }
 
 void LinPeriodicMessage::setDataFromDb(const QString &chnName, quint8 id)

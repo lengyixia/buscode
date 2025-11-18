@@ -178,7 +178,7 @@ void LinStatisticsWidget::unsetDiscardFrameCallback(const QString &rname)
 //    qDebug() << __LINE__ << QString("wbClearCanErrorCallback(%1) = %2").arg(chnName).arg(ret);
 }
 
-void LinStatisticsWidget::discardFrameCbHelp(quint8 rxnum, quint8 txnum, quint32 lostNum,wizbus::TIMESTAMP time, char *portname)
+void LinStatisticsWidget::discardFrameCbHelp(quint8 rxnum, quint8 txnum, quint32 lostNum,TIMESTAMP time, char *portname)
 {
     emit updateDiscardFrame(QString(portname),lostNum);
 }

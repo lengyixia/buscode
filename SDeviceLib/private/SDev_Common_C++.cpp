@@ -159,7 +159,7 @@ int SDev_ReadPortMsgBlocked(const c_int8_t *chnName, PRxMsgVec &vec, c_uint32_t 
     return Usermanager->readMessageBlocked(port,NOT_CERTAIN,vec,readNum,maxwaittime);
 }
 
-int SDev_SetEthRawDataCallBackObj(EthRawDataCallbackObj obj)
+int SDev_SetEthRawDataCallBackObj(EthRawDataFromSomeipCallbackObj obj)
 {
     CommInstance->setEthRawDataCallback(obj);
     return EXEC_SUCCESS;

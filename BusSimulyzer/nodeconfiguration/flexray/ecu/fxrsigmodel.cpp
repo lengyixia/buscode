@@ -2,7 +2,7 @@
 #include "fxrperiodicmessage.h"
 #include "databasemanager.h"
 
-#include "arxmllib.h"
+#include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"
 
 FxrSigModel::FxrSigModel(const QString &chnName, QList<FxrPeriodicMessage *> &fxrPeriodicMsgs, QObject *parent)

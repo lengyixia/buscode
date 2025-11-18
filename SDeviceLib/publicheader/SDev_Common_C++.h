@@ -228,7 +228,7 @@ SDEVICE_EXPORT int SDev_ReadPortMsg(const c_int8_t *chnName, PRxMsgVec& vec, c_u
 SDEVICE_EXPORT int SDev_ReadPortMsgBlocked(const c_int8_t *chnName, PRxMsgVec& vec, c_uint32_t *readNum, c_uint16_t maxwaittime);
 
 //读取someip SDK 发送的以太网数据接口
-SDEVICE_EXPORT int SDev_SetEthRawDataCallBackObj(EthRawDataCallbackObj obj);
+SDEVICE_EXPORT int SDev_SetEthRawDataCallBackObj(EthRawDataFromSomeipCallbackObj obj);
 
 //读取以太网网关C口统计数据回调
 typedef std::shared_ptr<EthStaticsticData> PEthStaticsticData;

@@ -6,7 +6,7 @@
 #include "canconfigurationwidget.h"
 #include "appsingleton.h"
 #include "DBC.h"
-#include "arxmllib.h"
+#include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"
 
 CanPredefinedNode::CanPredefinedNode(const QString &chnName, const QString &dbNodeName, QWidget *parent)

@@ -730,8 +730,9 @@ bool SomeIpManager::WillStartSomeIP()
         setMethodCallRespCallbackObj(MethodCallRespCallbackObj(func1));
         // 注册Trace窗口使用到的回调函数
         auto func2=std::bind(&SomeIpManager::ethernetRawDataCallBack,this,std::placeholders::_1);
-        setSomeIpRawDataCallbackObj(EthRawDataCallbackObj(func2));
-        SDev_SetEthRawDataCallBackObj(EthRawDataCallbackObj(func2));
+        setSomeIpRawDataCallbackObj(func2);
+        auto func3=std::bind(&SomeIpManager::ethernetRawDataCallBackFromSDK,this,std::placeholders::_1);
+        SDev_SetEthRawDataCallBackObj(func3);
         // 设置服务订阅状态发生改变时用于通知的回调函数
         auto stateChangeFunc=std::bind(&SomeIpManager::SubscripteStateCallback,this,std::placeholders::_1
                                        ,std::placeholders::_2,std::placeholders::_3,std::placeholders::_4);
@@ -791,6 +792,17 @@ void SomeIpManager::ethernetRawDataCallBack(const PEthRawData &&ethRawData)
     if(proObj.isRunning())
     {
         std::shared_ptr<SomeIpRawData> dataPtr=std::make_shared<SomeIpRawData>(ethRawData);
+        emit SomeIpManager::Instance()->sigSomeIpDataReady(dataPtr);
+        // 每次执行回调函数时发送一个信号，在Trace窗口添加响应的回调函数，进行数据的添加
+    }
+}
+
+void SomeIpManager::ethernetRawDataCallBackFromSDK(const PEthRawDataFromSomeIp &&ethRawData)
+{
+    ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
+    if(proObj.isRunning())
+    {
+        std::shared_ptr<SomeIpRawData> dataPtr=std::make_shared<SomeIpRawData>(reinterpret_pointer_cast<EthRawData>(ethRawData));
         emit SomeIpManager::Instance()->sigSomeIpDataReady(dataPtr);
         // 每次执行回调函数时发送一个信号，在Trace窗口添加响应的回调函数，进行数据的添加
     }

@@ -1,8 +1,8 @@
-#include"ComboBox.h"
+﻿#include"ComboBox.h"
 #include"ui_ComboBox.h"
 #include"lasaLog.h"
 #include"someiphelp.h"
-#include "arxmllib.h"
+#include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"
 #include<QMouseEvent>
 #include<QMenu>

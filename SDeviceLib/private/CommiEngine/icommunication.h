@@ -65,7 +65,7 @@ public:
 
     void getDevChnInfo(const std::string& devName,std::vector<ChannelInfo>& info);
     int setiEngineDeviceHighSpeedEnable(const std::string& devName,bool b);
-    void setEthRawDataCallback(EthRawDataCallbackObj cb);
+    void setEthRawDataCallback(EthRawDataFromSomeipCallbackObj cb);
     bool getIsPortHasRequested()const{return isPortRequest;}
 private:
     IEngineConnect* m_EngConnect=nullptr;
@@ -107,7 +107,7 @@ private:
     std::map<std::string /*端口名*/,int/*打开的次数*/> portListended;
     std::mutex portListenMutex;
     std::mutex initMutex;
-    EthRawDataCallbackObj ethDataCallBack=nullptr;
+    EthRawDataFromSomeipCallbackObj ethDataCallBack=nullptr;
     /// @date: 2025.08.01 change by mahg
     /// @brief:有时数据添加到队列里notifyall，但是发送线程已经执行到wait前，导致刚添加的数据不会立即发送
     std::atomic<bool> needSend=false;

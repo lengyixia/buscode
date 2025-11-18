@@ -336,13 +336,13 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
     {
     case 0:
     {
-        wbSetDoCanIds(name.data(),internalRequestId,intermalResponseId);
+        SDev_SetDoCanIds(name.data(),internalRequestId,intermalResponseId);
         QByteArray data=getTxData(serviceDataFromScript);
         c_uint8_t nrcTimes=0;
         c_uint8_t response[4096];
         c_uint16_t sz=sizeof(response);
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        int ret=wbSendDoCanDataWaitResp(name.data(),(c_uint8_t*)data.data(),
+        int ret=SDev_SendDoCanDataWaitResp(name.data(),(c_uint8_t*)data.data(),
                                           data.size(),
                                           option,maxSendReqTime,!noResponse,
                                           maxRecvTime,1000*10,&nrcTimes,response,&sz);
@@ -417,7 +417,7 @@ void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,Dia
         c_uint16_t respSz=sizeof(response);
         QByteArray data=getTxData(serviceDataFromScript);
         QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-        int ret=wbSendDoLinDataWaitResp(name.data(),
+        int ret=SDev_SendDoLinDataWaitResp(name.data(),
                                           (c_uint8_t*)data.data(),
                                           data.size(),enableNad7f,1000*30,!noResponse,option,
                                           maxRecvTime,maxRecvTime*5,&nrcTimes,&nad,response,&respSz);

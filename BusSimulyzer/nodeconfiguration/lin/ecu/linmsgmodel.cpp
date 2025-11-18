@@ -2,7 +2,7 @@
 #include "linpredefinednode.h"
 #include "databasemanager.h"
 #include "utils.h"
-#include "arxmllib.h"
+#include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"
 
 LinMsgModel::LinMsgModel(const QString &chnName, QList<LinPeriodicMessage *> &linPeriodicMsgs,bool isMaster,QObject *parent)

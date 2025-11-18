@@ -4,7 +4,6 @@
 #include "SDevSomeip_global.h"
 #include "SomeIpDefine.h"
 #include "etharxmldefine.h"
-#include "SDev_ETHERNET.h"
 
 #define SIGNAME_LEN      120
 #define SHORTNAME_LEN    120;

@@ -836,7 +836,7 @@ int GetAllFrSignalNames(const char *chnName, char signalNames[][SIGNAME_LEN], in
 
 int GetFrSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][SIGNAME_LEN], int *length)
 {
-    auto pf=ChnFibexMap.value(QString(chnName));
+    auto pf=ChnFibexMap.value(QString(chnName),nullptr);
     if(!pf)
         return DATABASE_NOT_LOADED;
     QStringList list;

@@ -45,7 +45,8 @@ bool isSignalEalear(FBSignal* siga,FBSignal* sigb)
     return siga->name()<sigb->name();
 }
 
-ChnFibex::ChnFibex(const std::string &chname):fibexFile(nullptr),autosarArxmlFile(nullptr),m_ChnName(chname)
+ChnFibex::ChnFibex(const std::string &chname):fibexFile(nullptr),
+    autosarArxmlFile(nullptr),m_ChnName(chname)
 {
 
 }
@@ -146,7 +147,7 @@ int ChnFibex::calSignalRawValue(const QString &frameName, const QString &sigName
         }
         return PDU_OF_SIGNAL_PARSE_FAIL;
     }
-    return DATABASE_NOT_LOADED;
+    return OTHER_UNKNOWN_ERROR;
 }
 
 int ChnFibex::calSignalPhyValue(const QString &frameName, const QString &sigName, const uint8_t *data, uint16_t dataLen, double &ret)
@@ -179,7 +180,7 @@ int ChnFibex::calSignalPhyValue(const QString &frameName, const QString &sigName
         }
         return PDU_OF_SIGNAL_PARSE_FAIL;
     }
-    return DATABASE_NOT_LOADED;
+    return OTHER_UNKNOWN_ERROR;
 }
 
 
@@ -371,7 +372,7 @@ int ChnFibex::mkSendFrameCmd(const QString &frameName, int index,c_uint8_t optio
         cmdList.push_back(mkNoCounterMsgCmd(key,index,option,data));
         return SUCCESS;
     }
-    return DATABASE_NOT_LOADED;
+    return OTHER_UNKNOWN_ERROR;
 }
 
 int ChnFibex::mkSendFrameCmd(const FibexFrameKey &key,
@@ -519,7 +520,7 @@ void ChnFibex::CalcFrMesageId(int cyclecount, SDevice::MessageID &id, std::strin
                 {
                     QList<ASAM::FIBEX::FBFrame*> matchedFrames = chn->m_slotFrames.values(id.flexrayId.slotId);
 
-                    for (auto f : matchedFrames) {
+                    for (auto& f : matchedFrames) {
                         if (!((cyclecount - f->m_baseCycle) % (f->m_cycleRepetition))
                             ) {
                             fbFrame = f;
@@ -758,7 +759,7 @@ int ChnFibex::generateData(const QString &frameName, uByteArray &arr)
         arr.swap(data);
         return SUCCESS;
     }
-    return DATABASE_NOT_LOADED;
+    return OTHER_UNKNOWN_ERROR;
 }
 
 int ChnFibex::setSigPhyValueToFrameRaw(const QString &frameName, const QString &sigName, double value, uint8_t *data, const uint16_t len)
@@ -789,7 +790,7 @@ int ChnFibex::setSigPhyValueToFrameRaw(const QString &frameName, const QString &
         pduptr->encodeDataToFrameData(arr,data,len);
         return SUCCESS;
     }
-    return DATABASE_NOT_LOADED;
+    return OTHER_UNKNOWN_ERROR;
 }
 
 int ChnFibex::setSigRawValueToFrameRaw(const QString &frameName, const QString &sigName, uint64_t value, uint8_t *data, const uint16_t len)
@@ -820,7 +821,7 @@ int ChnFibex::setSigRawValueToFrameRaw(const QString &frameName, const QString &
         pduptr->encodeDataToFrameData(arr,data,len);
         return SUCCESS;
     }
-    return DATABASE_NOT_LOADED;
+    return OTHER_UNKNOWN_ERROR;
 }
 
 int ChnFibex::setSigPhyValue(const QString &frameName, const QString &sigName, double phyvalue)
@@ -844,7 +845,7 @@ int ChnFibex::setSigPhyValue(const QString &frameName, const QString &sigName, d
         sig->initRawValue.uintRaw=sig->convertPhysicalToRaw(phyvalue);
         return SUCCESS;
     }
-    return DATABASE_NOT_LOADED;
+    return OTHER_UNKNOWN_ERROR;
 }
 
 int ChnFibex::setSigRawValue(const QString &frameName, const QString &sigName, uint64_t rawValue)
@@ -870,7 +871,7 @@ int ChnFibex::setSigRawValue(const QString &frameName, const QString &sigName, u
         sig->initRawValue.uintRaw=rawValue;
         return SUCCESS;
     }
-    return DATABASE_NOT_LOADED;
+    return OTHER_UNKNOWN_ERROR;
 }
 
 int ChnFibex::getSigPhyValue(const QString &frameName, const QString &sigName, double *value)
@@ -893,7 +894,7 @@ int ChnFibex::getSigPhyValue(const QString &frameName, const QString &sigName, d
         *value=sig->convertRawToPhysical(sig->initRawValue.uintRaw);
         return SUCCESS;
     }
-    return DATABASE_NOT_LOADED;
+    return OTHER_UNKNOWN_ERROR;
 }
 
 int ChnFibex::getSigRawValue(const QString &frameName, const QString &sigName, uint64_t *value)
@@ -918,7 +919,7 @@ int ChnFibex::getSigRawValue(const QString &frameName, const QString &sigName, u
         *value=sig->initRawValue.uintRaw;
         return SUCCESS;
     }
-    return DATABASE_NOT_LOADED;
+    return OTHER_UNKNOWN_ERROR;
 }
 
 void ChnFibex::getAllFrameNames(QStringList &list)
@@ -1007,6 +1008,7 @@ int ChnFibex::getSigsInFrame(const QString &frameName, QStringList &list)
         for (auto& FBSig : f->m_signals) {
             list<<FBSig->name();
         }
+        return SUCCESS;
     }
     else if(autosarArxmlFile){
         auto fm=autosarArxmlFile->getFbFrame(frameName.toStdString());
@@ -1019,7 +1021,7 @@ int ChnFibex::getSigsInFrame(const QString &frameName, QStringList &list)
         }
         return SUCCESS;
     }
-    return DATABASE_NOT_LOADED;
+    return OTHER_UNKNOWN_ERROR;
 }
 
 int ChnFibex::getFrFrameInfo(const QString &frameName, FibexFrameInfo *msgInfo)
@@ -1134,7 +1136,7 @@ int ChnFibex::getFrFrameInfo(const QString &frameName, FibexFrameInfo *msgInfo)
     else if(autosarArxmlFile){
         return UNKNOWN_DATABASE_TYPE;
     }
-    return DATABASE_NOT_LOADED;
+    return OTHER_UNKNOWN_ERROR;
 }
 
 int ChnFibex::getFrSignalInfo(const QString &sigName, FibexSignalInfo *sigInfo)
@@ -1188,7 +1190,7 @@ int ChnFibex::getFrSignalInfo(const QString &sigName, FibexSignalInfo *sigInfo)
     else if(autosarArxmlFile){
         return UNKNOWN_DATABASE_TYPE;
     }
-    return DATABASE_NOT_LOADED;
+    return OTHER_UNKNOWN_ERROR;
 }
 
 int ChnFibex::getFrMsgIdByName(const QString &frameName, MessageID &id)
@@ -1215,5 +1217,5 @@ int ChnFibex::getFrMsgIdByName(const QString &frameName, MessageID &id)
         id.flexrayId.repetition=fm->repetation;
         return SUCCESS;
     }
-    return DATABASE_NOT_LOADED;
+    return OTHER_UNKNOWN_ERROR;
 }

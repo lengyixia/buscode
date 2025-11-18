@@ -1,7 +1,7 @@
-#include"EcuWidget.h"
+﻿#include"EcuWidget.h"
 #include"SDev_Common.h"
 #include"lasaLog.h"
-#include"dyxcplib.h"
+#include"SDevXcplib.h"
 #include<QApplication>
 #include<QApplication>
 #include<QProcess>

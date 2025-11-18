@@ -1,10 +1,10 @@
-#include "fieldmodel.h"
+﻿#include "fieldmodel.h"
 #include "fielditem.h"
 
 #include "someipmanager.h"
 #include "appsingleton.h"
 #include "etharxmlserviceinfo.h"
-#include "ArxmlGlobalDefine.h"
+#include "EthArxmlGlobalDefine.h"
 #include "someiphelp.h"
 
 #include <QDebug>
