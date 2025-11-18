@@ -13,11 +13,14 @@ Demo实现的功能：展示使用Wizbus SDK的API开发CAN诊断的流程。
 用户可基于此DEMO流程，开发自己的业务逻辑。
 
 具体实现：
-1. 初始化设备：打开CAN通道，设定通信参数。
-2. 请求进入扩展会话，请求密钥，计算key并发送，解锁扩展会话。
-3. 启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）。
-4. 读取一百次DTC数据（19服务）。
-5. 结束诊断，退出程序。
+1. 初始化库并启动驱动程序
+2. 初始化设备：打开CAN通道，设定通信参数
+3. 检查总线通信状态（如果用户通过其他途径确认总线正常，此步可忽略）
+4. 设定诊断传输层ISO15765-2相关的参数
+5. 请求进入扩展会话.请求密钥，计算key并发送，解锁扩展会话
+6. 启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）
+7. 读取一百次DTC数据(19服务)
+8. 结束诊断，退出程序
 
 Demo运行条件：
 1. 连接上鼎煜汽车Wizbus设备。
@@ -124,7 +127,7 @@ def tester_present(docan: WizbusDoCAN, ena_docan_fd_brs: c_bool):
 """
     @brief open_and_configure_can_channel 打开用于诊断的端口并设置总线参数，返回WizbusCAN实例对象
     @param chn_name 通道名
-    @return 成功/失败返回：函数返回值, WizbusCAN实例对象 配置是否成功通道函数返回值判断
+    @return 成功/失败返回：函数返回值, WizbusCAN实例对象 配置是否成功通过函数返回值判断
 """
 def open_and_configure_can_channel(chn_name: str):
     buffer_size = 2000  # CAN1通道可缓存2000帧消息
@@ -239,7 +242,7 @@ def check_canbus_state(can_chn: WizbusCAN, is_canfd: c_bool):
             isSuccess = result
             break
         
-        if id.value != msg_id or error_code.value != 0 or data0[0] != 0x11:
+        if id.value != msg_id or error_code.value != 0 or data0[0] != 0x11: # 检测是否发生错误
             print('send can frame errCode=', error_code.value)
             print('Check hardware connection and bus parameter please.')
             isSuccess = result
@@ -384,20 +387,20 @@ def set_docan_parameters(can_chn: WizbusCAN):
         print('dySetDoCANPadding', result)
         return result, docan
     
-    # 如需设置扩展ID
-    req_extid = 0x11 # 请求扩展ID
-    enable_req_extid = False # 不使能
-    result = docan.setDoCanReqExtId(req_extid, enable_req_extid) # 设置请求扩展ID，可选
-    if result != RESULT.SUCCESS:
-        print('setDoCanReqExtId', result)
-        return result, docan
+    # # 如需设置扩展ID
+    # req_extid = 0x11 # 请求扩展ID
+    # enable_req_extid = False # 不使能
+    # result = docan.setDoCanReqExtId(req_extid, enable_req_extid) # 设置请求扩展ID，可选
+    # if result != RESULT.SUCCESS:
+    #     print('setDoCanReqExtId', result)
+    #     return result, docan
     
-    resp_extid = 0x22 # 回复扩展ID
-    enable_resp_extid = False # 不使能
-    result = docan.setDoCanRespExtId(resp_extid, enable_resp_extid) # 设置回复扩展ID，可选
-    if result != RESULT.SUCCESS:
-        print('setDoCanRespExtId', result)
-        return result, docan
+    # resp_extid = 0x22 # 回复扩展ID
+    # enable_resp_extid = False # 不使能
+    # result = docan.setDoCanRespExtId(resp_extid, enable_resp_extid) # 设置回复扩展ID，可选
+    # if result != RESULT.SUCCESS:
+    #     print('setDoCanRespExtId', result)
+    #     return result, docan
     return result, docan
 
 """
@@ -430,10 +433,10 @@ def exit_demo(docan: WizbusDoCAN, can_chn: WizbusCAN):
     @param ena_docan_fdbrs 是否使能CAN FD可变波特率
     @return
 """
-def start_tester_present(chn_name: str, ena_docan_fdbrs):
+def start_tester_present(docan: WizbusDoCAN, ena_docan_fdbrs):
     tester_thread = threading.Thread(
         target=tester_present,
-        args=(chn_name, ena_docan_fdbrs)
+        args=(docan, ena_docan_fdbrs)
     )
     # 启动线程（对应 C++ 中 thread 的自动启动）
     tester_thread.start()
@@ -473,7 +476,7 @@ def run_diagnostic_work(can_chn: WizbusCAN, docan: WizbusDoCAN):
     enable_docan_fdbrs = True # 针对CAN FD诊断时是否启用可变波特率
     if enter_extended_diagnostic_session(docan, enable_docan_fdbrs): # 进入扩展会话
         print('Enter extended diagnostics session success.')
-        tester_present_thread = start_tester_present(can_chn.channelName, enable_docan_fdbrs)
+        tester_present_thread = start_tester_present(can_chn, enable_docan_fdbrs)
         start_read_dtc(docan, enable_docan_fdbrs)
         global g_diag_finished
         g_diag_finished.set()# 设置标志位，结束会话保持子线程
