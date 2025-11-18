@@ -23,7 +23,7 @@ QWidget *LinSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
 
     QWidget *editor = nullptr;
     LinPeriodicMessage *linMsg = static_cast<LinPeriodicMessage*>(m_linPeriodicMsgs[msgIdx]);
-    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,linMsg->getChnName()));
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(LIN,linMsg->getChnName()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(linMsg->getChnName());

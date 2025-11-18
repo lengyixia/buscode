@@ -156,6 +156,7 @@ private:
     }
 };
 
+enum class TreeWidgetHardwareRow;
 //界面中“硬件设置”对应的窗口
 //主要功能：设置可以保存至下位机中的一些参数
 class DeviceConfig : public QDialog
@@ -224,10 +225,6 @@ private:
     void queryCanCyclicMesssage(int index);
     void configureCyclicMessage();
 
-    /// @date: 2024.08.23 change by jyq
-    /// @brief:can e2e 的值计算及相应的crc16计算算法
-    void e2eVerification(QByteArray &res, QByteArray data,quint32 id);    //canE2E计算算法
-    quint16 calculateCRC16(const QByteArray &data,quint16 poly,quint16 init,quint16 xorout);
 
     void initCycMsgPage();
     void initCanFilterPage();
@@ -269,6 +266,9 @@ private:
     void queryEthSettings(int chnIdx);
     void configureEthSettings();
 
+    //SOMEIP 设置页面
+    void querySomeipSetting();
+    void configSomeipSetting();
     //避免ip冲突
     bool hasInterfaceConflict(QString &conflictInterface);
     //去除ip地址的前导0
@@ -315,7 +315,6 @@ private slots:
     void onFxrNumChange(int num);
     void onEthNumChange(int num);
     void onDeviceNumChange(const QString deviceNames);
-    void onDevCbIdxChange();
     //void on_availableDevice_currentIndexChanged(int index);
     void onPortNameChanged(const QString &text);
     void on_tblPeriodicMsg_itemChanged(QTableWidgetItem *item);
@@ -453,6 +452,7 @@ private:
     QString lastMac5 = "00";
     QString lastMac6 = "00";
     QList<QLineEdit*> m_lineEditList;
+    QTreeWidgetItem* getHardwareItem(TreeWidgetHardwareRow index);
 };
 
 

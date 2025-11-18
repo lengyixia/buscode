@@ -60,7 +60,7 @@ void LinStatisticsWidget::initSignal()
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&LinStatisticsWidget::onDataFrameReadyRead);
     connect(&AppSingleton<DeviceLinkManager>::instance(),&DeviceLinkManager::realChnNumChanged,this,&LinStatisticsWidget::onRealChnNumChange);
     //处理：先连接绑定，后创建该窗口的情况
-    int linNum = obj.getChannelNum(Channel::LinChannel);
+    int linNum = obj.getChannelNum(LIN);
     onLinNumChange(linNum);
 }
 
@@ -255,7 +255,7 @@ void LinStatisticsWidget::onRealChnNumChange()
             bool isConnect = false;
             for(int i =0; i<realChnList.size();++i)
             {
-                if(Channel(Channel::LinChannel,rName) == realChnList[i])
+                if(Channel(LIN,rName) == realChnList[i])
                 {
                     isConnect = true;
                     break;

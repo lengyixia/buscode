@@ -289,7 +289,7 @@ void LinPeriodicMessage::setDataFromDb(const QString &chnName, quint8 id)
     setEnable(false);
     m_chnName = chnName;
     m_id = id;
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,m_chnName));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(LIN,m_chnName));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(m_chnName);

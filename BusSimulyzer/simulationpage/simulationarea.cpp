@@ -158,17 +158,17 @@ void SimulationArea::onAddNodeClicked()
     VirtualNode *vnode = nullptr;
     switch(m_channel.type)
     {
-    case Channel::CanChannel:
+    case CAN:
     {
         vnode = createCanNode();
         break;
     }
-    case Channel::LinChannel:
+    case LIN:
     {
         vnode = createLinNode();
         break;
     }
-    case Channel::FxrChannel:
+    case FLEXRAY:
     {
         vnode = createFxrNode();
         break;
@@ -303,7 +303,7 @@ QString SimulationArea::addNodeFromDb(const QString &nodeNameInDb,const QString 
 {
     VirtualNode *vNode = nullptr;
     auto &dbManager{AppSingleton<DataBaseManager>::instance()};
-    if(m_channel.type==Channel::ChannelType::CanChannel)
+    if(m_channel.type==CAN)
     {
         auto network{dbManager.getDbcNetwork(m_channel.name)};
         QList<quint32> idList = DataBaseManager::getIdByDbNodeName(network,nodeNameInDb);
@@ -311,7 +311,7 @@ QString SimulationArea::addNodeFromDb(const QString &nodeNameInDb,const QString 
             return QString{"There no %1 node in %2."}.arg(nodeNameInDb).arg(dbManager.getDbFilePath(m_channel.name));
         vNode=new CanPredefinedNode(m_channel.name,nodeNameInDb,m_centerWidget);
     }
-    else if(m_channel.type==Channel::ChannelType::LinChannel)
+    else if(m_channel.type==LIN)
     {
         auto network = dbManager.getLdfNetwork(m_channel.name);
         if(nullptr==network)

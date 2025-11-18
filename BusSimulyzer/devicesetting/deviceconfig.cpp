@@ -32,6 +32,7 @@
 #include "SDev_ETHERNET.h"
 #include "autosararxmllib.h"
 #include "autosarArxmlHandle.h"
+#include "settingsmanager.h"
 #include <QHostInfo>
 #include <sstream>
 #include <iostream>
@@ -114,7 +115,7 @@ static QVector<FrItemInfo> g_frClusterItemInfos = {
     {0x26, "pPayloadLengthDynMax", "#", ""},
 };
 
-enum TreeWidgetRow {
+enum class TreeWidgetHardwareRow {
     kDeviceList=0,
     kCanSettings,
     kLinSettings,
@@ -124,6 +125,11 @@ enum TreeWidgetRow {
     kLinCyclicMessage,
 };
 
+enum class TreeWidgetSoftwareRow
+{
+     kSomeIpSetting,
+};
+
 enum CycMsgColumn {
     kCMEnable=0,
     kCMDelay,
@@ -131,7 +137,6 @@ enum CycMsgColumn {
     kCMFrameType,
     kCMBrs,
     kCMId,
-    kCME2e,
     kCMDlen,
     kCMData,
     kUserChecksum,
@@ -163,7 +168,8 @@ enum MainStackedWidgetIndex
     IndexCanSettings,
     IndexLinSettings,
     IndexFxrSettings,
-    IndexEthSettings
+    IndexEthSettings,
+    IndexSomeIpSettings
 };
 
 
@@ -218,13 +224,23 @@ static QRegExp ipRegex("^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25
                        "){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]|)[0-9]))$", Qt::CaseInsensitive);
 static QRegExp ipv4Regex("^(0|[1-9]\\d*)$");
 
+static QString HardWareItems[]={"Device List","CAN Settings","LIN Settings",
+                               "FlexRay Settings","Ethernet Settings","CAN Cyclic Message",
+                               "LIN Cyclic Message"};
+static QString SoftWareItems[]={"SOME/IP Settings"};
+
+enum itemType{
+   TopLevelItem=0,
+   FirstLevelItem=1,
+   SecondLevelItem=2,
+};
+
 DeviceConfig::DeviceConfig( QWidget *parent) :
     QDialog(parent),
     ui(new Ui::DeviceConfig)
 {
     ui->setupUi(this);
     ui->stackedWidget->setCurrentIndex(0);
-    ui->tabWidget->setCurrentIndex(0);
     ui->tabWidget->setCurrentIndex(0);
     hideGateWaySettingItem();
     setWindowFlags(Qt::Drawer);
@@ -242,13 +258,20 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     ui->comboBox_canProtocol->installEventFilter(filter);
 
     ui->treeWidget->setExpandsOnDoubleClick(false);
-    for (int i = 0;i<ui->treeWidget->topLevelItemCount();i++)
+    QTreeWidgetItem *hardwareItem=ui->treeWidget->topLevelItem(0);
+    hardwareItem->setExpanded(true);
+    for(auto& str:HardWareItems)
     {
-        QTreeWidgetItem *item = ui->treeWidget->topLevelItem(i);
-        item->setIcon(0,QIcon(":/resource/mainwindow/expand.png"));
-        ui->treeWidget->setIconSize(QSize(16,16));
+     auto item= new QTreeWidgetItem(hardwareItem,QStringList()<<str,FirstLevelItem);
+     item->setIcon(0,QIcon(":/resource/mainwindow/expand.png"));
+     ui->treeWidget->setIconSize(QSize(16,16));
     }
-
+    QTreeWidgetItem *softwareItem=ui->treeWidget->topLevelItem(1);
+    softwareItem->setExpanded(true);
+    for(auto& str:SoftWareItems)
+    {
+        new QTreeWidgetItem(softwareItem,QStringList()<<str,FirstLevelItem);
+    }
     ui->linSpeed1->setAttribute(Qt::WA_InputMethodEnabled, false);
     ui->tblLIN1SST->setInputMethodHints(Qt::ImhHiddenText);
 
@@ -267,7 +290,7 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     initLinPage();
     initFxrPage();
     initChannelModule();
-    ui->treeWidget->setCurrentItem(ui->treeWidget->topLevelItem(0));
+    ui->treeWidget->setCurrentItem(ui->treeWidget->topLevelItem(0)->child(0));
     char chnNameList[1024] = {0};
     SDev_GetDevNames(chnNameList,sizeof(chnNameList));
 
@@ -322,50 +345,53 @@ void DeviceConfig::on_treeWidget_itemClicked(QTreeWidgetItem *item, int column)
     if(item==nullptr)
         return;
     int curTopLevelIndex{-1};
-    if(item->type()==1)//child
+    if(item->type()==TopLevelItem)
     {
-        curTopLevelIndex=ui->treeWidget->indexOfTopLevelItem(item->parent());
+        item->setExpanded(true);
+        return;
     }
-    else if(item->type()==0)//toplevel
+    if(item->type()==SecondLevelItem)
     {
-        curTopLevelIndex=ui->treeWidget->indexOfTopLevelItem(item);
-        if(curTopLevelIndex==kDeviceList&&(item->childCount()==0))
-        {
-            char chnNameList[1024] = {0};
-            SDev_GetDevNames(chnNameList,sizeof(chnNameList));
-        }
-        if(ui->treeWidget->topLevelItem(curTopLevelIndex)->childCount()>0)
-        {
-            ui->treeWidget->setCurrentItem(ui->treeWidget->topLevelItem(curTopLevelIndex)->child(0));
-        }
-    }
-
-    for(int i=kDeviceList;i<=kEthSettings;++i)
-    {
-        if(i==curTopLevelIndex)
-            continue;
-        ui->treeWidget->topLevelItem(i)->setExpanded(false);
-    }
-
-    item->setExpanded(true);
-
-    if(column!=0) return;
-    if(item->type()==1) //点击到子节点
-    {
-        int chnIdx = item->parent()->indexOfChild(item);
+        ui->pushButtonSave->show();
+        auto chnIdx=item->parent()->indexOfChild(item);
+        auto parent=item->parent();
+        curTopLevelIndex = parent->parent()->indexOfChild(parent);
         queryChildItemData(curTopLevelIndex,chnIdx+1);
+        return;
     }
-    else //点击到父节点
+    if(item->type()==FirstLevelItem)
     {
-        if(ui->treeWidget->topLevelItem(curTopLevelIndex)->childCount()>0)
+        auto topest=item->parent();
+        auto num=topest->childCount();
+        for(auto i=0;i<num;i++){
+         auto itm= topest->child(i);
+         if(itm==item)
+             itm->setExpanded(true);
+         else
+             itm->setExpanded(false);
+        }
+        auto topindex=ui->treeWidget->indexOfTopLevelItem(topest);
+        if(topindex==1)//software
         {
-            int chnIdx = item->indexOfChild(item->child(0));
-            queryChildItemData(curTopLevelIndex,chnIdx+1);
+          querySomeipSetting();
+          ui->stackedWidget->setCurrentIndex(IndexSomeIpSettings);
+          ui->pushButtonSave->hide();
         }
         else
         {
-            queryParentItemData(curTopLevelIndex);
-
+            ui->pushButtonSave->show();
+            auto cuindex=topest->indexOfChild(item);
+            if(cuindex==(int)TreeWidgetHardwareRow::kDeviceList&&item->childCount()==0)
+            {
+                char chnNameList[1024] = {0};
+                SDev_GetDevNames(chnNameList,sizeof(chnNameList));
+            }
+            if(item->childCount()>0){
+                ui->treeWidget->setCurrentItem(item->child(0));
+                queryChildItemData(cuindex,1);
+            }
+            else
+             queryParentItemData(cuindex);
         }
     }
 }
@@ -418,6 +444,9 @@ void DeviceConfig::on_btnApply_clicked()
         break;
     case IndexEthSettings:
         configureEthSettings();
+        break;
+    case IndexSomeIpSettings:
+        configSomeipSetting();
         break;
     default:
         Q_ASSERT(false);
@@ -638,7 +667,7 @@ int DeviceConfig::getSampleList(const QString &rChnName,c_uint64_t rate, bool is
 
 void DeviceConfig::handleCellDoubleClicked(int row, int column)
 {
-    if (column == 8)  // 检查是否双击了 dataItem 所在的列
+    if (column == 7)  // 检查是否双击了 dataItem 所在的列
     {
         QTableWidgetItem *dataItem = ui->tblPeriodicMsg->item(row, column);
         if (dataItem)
@@ -646,9 +675,9 @@ void DeviceConfig::handleCellDoubleClicked(int row, int column)
             if(ui->cycMsgListGb->title().split(":").size()<2)
                 return;
             const QString vChnName = ui->cycMsgListGb->title().split(":")[1];
-            Channel::ChannelType type = Channel::getTypeByStr(vChnName);
+            ChannelType type = Channel::getTypeByStr(vChnName);
             bool isFd{false};
-            if(type==ChannelType::CAN)
+            if(type==CAN)
             {
                 QWidget *typeWidget{ui->tblPeriodicMsg->cellWidget(row,3)};
                 if(typeWidget==nullptr) return;
@@ -659,7 +688,7 @@ void DeviceConfig::handleCellDoubleClicked(int row, int column)
             QByteArray byteArray = QByteArray::fromHex(dataItem->text().remove(' ').toUtf8());
             HexEditDialog dialog(&byteArray,(ChannelType)type,isFd,this);
             connect(&dialog,&HexEditDialog::modelSourceArraySizeChanged,[=](int size){
-                QWidget *dataLenWidget{ui->tblPeriodicMsg->cellWidget(row,7)};
+                QWidget *dataLenWidget{ui->tblPeriodicMsg->cellWidget(row,6)};
                 if(dataLenWidget==nullptr) return;
                 QComboBox *combox{dynamic_cast<QComboBox*>(dataLenWidget)};
                 if(combox==nullptr) return;
@@ -683,10 +712,10 @@ void DeviceConfig::initChannelModule()
     connect(&obj,&ProjectObject::fxrNumChange,this,&DeviceConfig::onFxrNumChange);
     connect(&obj,&ProjectObject::ethNumChange,this,&DeviceConfig::onEthNumChange);
 
-    onCanNumChange(obj.getChannelNum(Channel::CanChannel));
-    onLinNumChange(obj.getChannelNum(Channel::LinChannel));
-    onFxrNumChange(obj.getChannelNum(Channel::FxrChannel));
-    onEthNumChange(obj.getChannelNum(Channel::EthChannel));
+    onCanNumChange(obj.getChannelNum(CAN));
+    onLinNumChange(obj.getChannelNum(LIN));
+    onFxrNumChange(obj.getChannelNum(FLEXRAY));
+    onEthNumChange(obj.getChannelNum(ETHERNET));
 
     auto ret{SDev_SetDevChangeCallBackOBj([&](const char* deviceNames){
             QString names{deviceNames};
@@ -708,7 +737,7 @@ void DeviceConfig::setRowItemCount(QTreeWidgetItem *item,int count, const QStrin
         for(int i =row;i<count;++i)
         {
             QString itemname = QString("%1-%2").arg(prefix).arg(i+1);
-            new QTreeWidgetItem(item,QStringList()<<itemname,1);
+            new QTreeWidgetItem(item,QStringList()<<itemname,SecondLevelItem);
         }
     }
     else
@@ -720,52 +749,51 @@ void DeviceConfig::setRowItemCount(QTreeWidgetItem *item,int count, const QStrin
             delete  childitem;
         }
     }
-    ui->treeWidget->collapseAll();
 }
 
 void DeviceConfig::queryParentItemData(int pageIdx)
 {
-    switch (pageIdx)
+    switch (TreeWidgetHardwareRow(pageIdx))
     {
-    case kDeviceList:
+    case TreeWidgetHardwareRow::kDeviceList:
     {
         ui->stackedWidget->setCurrentIndex(IndexDeviceInfo);
         ui->groupBox_curDevice->setEnabled(false);
         break;
     }
-    case kCanCyclicMessage:
+    case TreeWidgetHardwareRow::kCanCyclicMessage:
     {
         queryCanCyclicMesssage(1);
         ui->stackedWidget->setCurrentIndex(IndexCyclicMessage);
         ui->cycMsgListGb->setEnabled(false);
         break;
     }
-    case kLinCyclicMessage:
+    case TreeWidgetHardwareRow::kLinCyclicMessage:
     {
         queryLinCyclicMesssage(1);
         ui->stackedWidget->setCurrentIndex(IndexCyclicMessage);
         ui->cycMsgListGb->setEnabled(false);
         break;
     }
-    case kCanSettings:
+    case TreeWidgetHardwareRow::kCanSettings:
     {
         ui->stackedWidget->setCurrentIndex(IndexCanSettings);
         ui->canGroupBox->setEnabled(false);
         break;
     }
-    case kLinSettings:
+    case TreeWidgetHardwareRow::kLinSettings:
     {
         ui->stackedWidget->setCurrentIndex(IndexLinSettings);
         ui->linGroupBox->setEnabled(false);
         break;
     }
-    case kFxrSettings:
+    case TreeWidgetHardwareRow::kFxrSettings:
     {
         ui->stackedWidget->setCurrentIndex(IndexFxrSettings);
         ui->fxrGroupBox->setEnabled(false);
         break;
     }
-    case kEthSettings:
+    case TreeWidgetHardwareRow::kEthSettings:
     {
         ui->stackedWidget->setCurrentIndex(IndexEthSettings);
         ui->ethnetSet->setEnabled(false);
@@ -777,35 +805,35 @@ void DeviceConfig::queryParentItemData(int pageIdx)
 
 void DeviceConfig::queryChildItemData(int pageIdx, int chnIdx)
 {
-    switch (pageIdx)
+    switch (TreeWidgetHardwareRow(pageIdx))
     {
-    case kDeviceList:
+    case TreeWidgetHardwareRow::kDeviceList:
         queryDeviceInfo();
         ui->stackedWidget->setCurrentIndex(IndexDeviceInfo);
         break;
-    case kCanCyclicMessage:
+    case TreeWidgetHardwareRow::kCanCyclicMessage:
         queryCanCyclicMesssage(chnIdx);
         ui->stackedWidget->setCurrentIndex(IndexCyclicMessage);
         break;
-    case kLinCyclicMessage:
+    case TreeWidgetHardwareRow::kLinCyclicMessage:
         queryLinCyclicMesssage(chnIdx);
         ui->stackedWidget->setCurrentIndex(IndexCyclicMessage);
         break;
-    case kCanSettings:
+    case TreeWidgetHardwareRow::kCanSettings:
         queryCanSettings(chnIdx);
         queryCanFilter(chnIdx);
         ui->stackedWidget->setCurrentIndex(IndexCanSettings);
         break;
-    case kLinSettings:
+    case TreeWidgetHardwareRow::kLinSettings:
         queryLinSettings(chnIdx);
         queryLinFilter(chnIdx);
         ui->stackedWidget->setCurrentIndex(IndexLinSettings);
         break;
-    case kFxrSettings:
+    case TreeWidgetHardwareRow::kFxrSettings:
         queryFxrSettings(chnIdx);
         ui->stackedWidget->setCurrentIndex(IndexFxrSettings);
         break;
-    case kEthSettings:
+    case TreeWidgetHardwareRow::kEthSettings:
         queryEthSettings(chnIdx);
         ui->stackedWidget->setCurrentIndex(IndexEthSettings);
         break;
@@ -832,72 +860,6 @@ void DeviceConfig::queryDeviceInfo()
     queryIpSetting();
     ui->groupBox_curDevice->setEnabled(true);
 
-    //    //获取DI/DO 的一些状态
-    //    c_uint8_t modelName[128]={0};
-    //    c_uint8_t sz=sizeof(modelName);
-    //    SDev_GetModelName(devName.toLatin1().data(),modelName,&sz);
-    //    QString modelStr((char*)modelName);
-    //    if(modelStr.contains("6220")||modelStr.contains("6200")){
-    //      ui->ioCtrBox->setVisible(true);
-    //      //第一路
-    //      c_uint8_t outMode=false;
-    //      SDev_GetTriggerOutMode(devName.toLatin1().data(),0,&outMode);
-    //      ui->radioButton_2->setChecked(outMode);
-    //      ui->radioButton->setChecked(!outMode);
-    //      c_uint16_t frequency=1;
-    //      SDev_GetPwmFrequency(devName.toLatin1().data(),0,&frequency);
-    //      ui->spinBox->setValue(frequency);
-    //      SDev_GetPwmDutyRadio(devName.toLatin1().data(),0,&outMode);
-    //      ui->spinBox_2->setValue(outMode);
-    //      SDev_GetTriggerOutState(devName.toLatin1().data(),0,&outMode);
-    //      ui->checkBox_2->setChecked(outMode==1);
-
-    //      /*pwm can 第1路*/
-    //      c_uint8_t option;
-    //      c_uint16_t delay;
-    //      RxDataMessage canMsg;
-    //      wbGetPwmTrgCanMsg(devName.toLatin1().data(),0,&option,&delay,&canMsg);
-
-    //      /*pwm can 第2路*/
-    //      c_uint8_t option1;
-    //      c_uint16_t delay1;
-    //      RxDataMessage canMsg1;
-    //      wbGetPwmTrgCanMsg(devName.toLatin1().data(),1,&option1,&delay1,&canMsg1);
-
-    //      //第二路
-    //      SDev_GetTriggerOutMode(devName.toLatin1().data(),1,&outMode);
-    //      ui->radioButton_4->setChecked(outMode);
-    //      ui->radioButton_3->setChecked(!outMode);
-    //      frequency=1;
-    //      SDev_GetPwmFrequency(devName.toLatin1().data(),1,&frequency);
-    //      ui->spinBox_4->setValue(frequency);
-    //      SDev_GetPwmDutyRadio(devName.toLatin1().data(),1,&outMode);
-    //      ui->spinBox_5->setValue(outMode);
-    //      SDev_GetTriggerOutState(devName.toLatin1().data(),1,&outMode);
-    //      ui->checkBox_3->setChecked(outMode==1);
-
-    //      //trigger in
-    //      outMode=false;
-    //      SDev_GetTrggerInEnable(devName.toLatin1().data(),&outMode);
-    //      ui->checkBox_4->setChecked(outMode);
-
-    //      c_uint32_t sts=0;
-    //      SDev_ReadTriggerInState(devName.toLatin1().data(),&sts);
-    //      ui->label_47->setText(sts&0x1?"On":"Off");
-    //      ui->label_75->setText(sts&0x02?"On":"Off");
-
-    //      auto lambda=[&](int value){
-    //        ui->label_47->setText(value&0x1?"On":"Off");
-    //        ui->label_75->setText(value&0x02?"On":"Off");
-    //      };
-    //      SDev_ClearAllTriggerInStateChangeCallback();
-    //      SDev_SetDIInputChangeCallBackObj(devName.toLatin1().data(),std::bind(lambda,std::placeholders::_1));
-
-    //    }
-    //    else
-    //    {
-    //        ui->ioCtrBox->setVisible(false);
-    //    }
 }
 
 void DeviceConfig::queryIpSetting()
@@ -1088,13 +1050,13 @@ void DeviceConfig::queryLinCyclicMesssage(int index)
 
         // 预先获取table cell widget和item，减少多次调用cellWidget()和item()
         QWidget* enableWidget = tblPeriodicMsg->cellWidget(i, 0);
-        QWidget* checksumWidget = tblPeriodicMsg->cellWidget(i, 9);
-        QWidget* dataLenWidget = tblPeriodicMsg->cellWidget(i, 7);
+        QWidget* checksumWidget = tblPeriodicMsg->cellWidget(i, 8);
+        QWidget* dataLenWidget = tblPeriodicMsg->cellWidget(i, 6);
         QTableWidgetItem* idItem = tblPeriodicMsg->item(i, 5);
         QTableWidgetItem* delayItem = tblPeriodicMsg->item(i, 1);
         QTableWidgetItem* cycleItem = tblPeriodicMsg->item(i, 2);
-        QTableWidgetItem* dataItem = tblPeriodicMsg->item(i, 8);
-        auto checksumDataLineEdit{(QLineEdit*) tblPeriodicMsg->cellWidget(i, 10)};
+        QTableWidgetItem* dataItem = tblPeriodicMsg->item(i, 7);
+        auto checksumDataLineEdit{(QLineEdit*) tblPeriodicMsg->cellWidget(i, 9)};
 
         // 填充每一列
         getPackageCb(enableWidget)->setChecked(enable);
@@ -1159,20 +1121,15 @@ void DeviceConfig::queryCanCyclicMesssage(int index)
             continue;
         }
 
-        // 查询是否配置E2E
-        quint8 E2Eenable = 0;
-        ret = SDev_GetCycleMsgE2EOptionInHw(rChnName.toLatin1().data(), i, &E2Eenable);
-
         // 减少对UI元素的频繁访问，使用局部变量保存
         QWidget* enableWidget = tblPeriodicMsg->cellWidget(i, 0);
         QComboBox* frameTypeCombo = static_cast<QComboBox*>(tblPeriodicMsg->cellWidget(i, 3));
-        QComboBox* dataLenCombo = static_cast<QComboBox*>(tblPeriodicMsg->cellWidget(i, 7));
+        QComboBox* dataLenCombo = static_cast<QComboBox*>(tblPeriodicMsg->cellWidget(i, 6));
         QTableWidgetItem* idItem = tblPeriodicMsg->item(i, 5);
-        QTableWidgetItem* dataItem = tblPeriodicMsg->item(i, 8);
+        QTableWidgetItem* dataItem = tblPeriodicMsg->item(i, 7);
         QTableWidgetItem* delayItem = tblPeriodicMsg->item(i, 1);
         QTableWidgetItem* cycleItem = tblPeriodicMsg->item(i, 2);
         QWidget* brsWidget = tblPeriodicMsg->cellWidget(i, 4);
-        QWidget* e2eWidget = tblPeriodicMsg->cellWidget(i, 6);
 
         // 填充每一列
         getPackageCb(enableWidget)->setChecked(enable);
@@ -1187,7 +1144,6 @@ void DeviceConfig::queryCanCyclicMesssage(int index)
 
         dataLenCombo->setCurrentText(QString::number(rxMsg.dataLeng));
         dataItem->setText(QByteArray((char*)rxMsg.data, rxMsg.dataLeng).toHex());
-        getPackageCb(e2eWidget)->setChecked(E2Eenable);
 
         delayItem->setText(QString::number(delay));
         cycleItem->setText(QString::number(cycle));
@@ -1221,24 +1177,24 @@ void DeviceConfig::configureCyclicMessage()
         quint16 cycle = ui->tblPeriodicMsg->item(i,2)->text().toUShort();
         TxDataMessage txMsg;
         memset(&txMsg,0,sizeof(txMsg));
-        Channel::ChannelType type = Channel::getTypeByStr(vChnName);
+        ChannelType type = Channel::getTypeByStr(vChnName);
         QString dataStr;
-        if(type == Channel::CanChannel)
+        if(type == CAN)
         {
             int idx = static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,3))->currentIndex();
             if(idx==1) txMsg.option.CanOption.option |= 0x80;
             if(getPackageCb(ui->tblPeriodicMsg->cellWidget(i,4))->isChecked()) txMsg.option.CanOption.option |= 0x40;
             txMsg.m_Id.canId = ui->tblPeriodicMsg->item(i,5)->text().toUInt(nullptr,16);
-            dataStr = ui->tblPeriodicMsg->item(i,8)->text();
+            dataStr = ui->tblPeriodicMsg->item(i,7)->text();
         }
-        else if(type == Channel::LinChannel)
+        else if(type == LIN)
         {
             txMsg.m_Id.linId.linId = ui->tblPeriodicMsg->item(i,5)->text().toUInt(nullptr,16);
-            dataStr = ui->tblPeriodicMsg->item(i,8)->text();
-            if(getPackageCb(ui->tblPeriodicMsg->cellWidget(i,9))->isChecked())
+            dataStr = ui->tblPeriodicMsg->item(i,7)->text();
+            if(getPackageCb(ui->tblPeriodicMsg->cellWidget(i,8))->isChecked())
             {
                 txMsg.option.LinOption.needAddChecksum=0;
-                dataStr.append(((QLineEdit*)ui->tblPeriodicMsg->cellWidget(i,10))->text());
+                dataStr.append(((QLineEdit*)ui->tblPeriodicMsg->cellWidget(i,9))->text());
             }
             else
             {
@@ -1256,107 +1212,14 @@ void DeviceConfig::configureCyclicMessage()
                                 delay,
                                 &txMsg);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
-
-        //周期性消息使能下发e2e结果
-        if (type == Channel::CanChannel)
-        {
-            QByteArray res;
-            int isE2e = getPackageCb(ui->tblPeriodicMsg->cellWidget(i, 6))->isChecked() ? 1 : 0;
-
-            if (isE2e)
-            {
-                e2eVerification(res, dataBa, txMsg.m_Id.canId);
-            }
-            const c_uint8_t* crcValue = isE2e ? reinterpret_cast<const c_uint8_t*>(res.constData()) : nullptr;
-            ret = SDev_SetCycleMsgE2EOptionInHw(reinterpret_cast<const c_int8_t*>(rChnName.toLatin1().data()), i, isE2e, const_cast<c_uint8_t*>(crcValue));
-            if (ret != SUCCESS)
-            {
-                qDebug() << __LINE__ << ret;
-            }
-        }
-
         ret = SDev_EnableCycleMsgInHw(rChnName.toLatin1().data(),
                                    i,
                                    enable);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
 
-        //        //周期性消息使能下发e2e结果
-        //        if(type == Channel::CanChannel)
-        //        {
-        //            c_uint8_t* crcValue = nullptr;
-        //            QByteArray res;
-        //            int isE2e = getPackageCb(ui->tblPeriodicMsg->cellWidget(i,6))->isChecked() ? 1 : 0;
-        //            if(isE2e)
-        //            {
-        //                e2eVerification(res,dataBa,txMsg.m_Id.canId);
-        //                c_uint8_t* crcValueArray = new c_uint8_t[res.size()];
-        //                memcpy(crcValueArray, res.constData(), res.size());
-        //                crcValue = crcValueArray;
-        //            }
-        //            qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << res.size() << res.toHex(' ');
-        //            ret = wbSetCycleMsgE2EOptionInHw(rChnName.toLatin1().data(),i,isE2e,crcValue);
-        //            if(ret != SUCCESS) qDebug() << __LINE__ << ret;
-
-        //            if(crcValue != nullptr)
-        //            {
-        //                delete [] crcValue;
-        //                crcValue = nullptr;
-        //            }
-        //        }
     }
 }
 
-void DeviceConfig::e2eVerification(QByteArray &res, QByteArray data, quint32 id)
-{
-    return;
-    // 获取E2E计算参数
-    quint16 poly = AppSingleton<ProjectObject>::instance().e2ePram.poly;
-    quint16 init = AppSingleton<ProjectObject>::instance().e2ePram.init;
-    quint16 xorout = AppSingleton<ProjectObject>::instance().e2ePram.xorout;
-    quint16 Endian = AppSingleton<ProjectObject>::instance().e2ePram.Endian;
-    res.clear();
-    quint16 dataId = id + 0xF800;
-    data.remove(0,3);
-    data.prepend(1);
-    data.append(dataId);
-    data.append(dataId >> 8);
-
-    for(int i = 0;i < 256;i++)
-    {
-        data[0] = i;
-        quint16 crcRet = calculateCRC16(data,poly,init,xorout);
-        if(Endian == 1)
-        {
-            crcRet = qToBigEndian(crcRet);
-        }else{
-            crcRet = qToLittleEndian(crcRet);
-        }
-
-        res.append(crcRet);
-        res.append(crcRet >> 8);
-    }
-}
-
-quint16 DeviceConfig::calculateCRC16(const QByteArray &data, quint16 poly, quint16 init, quint16 xorout)
-{
-    quint16 crc = init;
-    for(quint16 ch : data)
-    {
-        crc ^= (ch << 8);
-        for(int i =0;i<8;++i)
-        {
-            if(crc & 0x8000)
-            {
-                crc = (crc << 1) ^ poly;
-            }
-            else
-            {
-                crc <<= 1;
-            }
-        }
-    }
-    return crc ^ xorout;
-}
 
 void DeviceConfig::initCycMsgPage()
 {
@@ -1364,7 +1227,7 @@ void DeviceConfig::initCycMsgPage()
                                       "QTableCornerButton::section{background:#C6C6C6;}");
     ui->tblPeriodicMsg->setRowCount(kCycMsgMaxRow);
     QVector<int> widths = {
-        56, 56, 56, 90, 65, 70, 56, 60, 200,100,70
+        56, 56, 56, 90, 65, 70, 60, 200,100,70
     };
 
     for (int i = 0; i < widths.size(); ++i)
@@ -1426,7 +1289,6 @@ void DeviceConfig::initCycMsgPage()
         dataLen->installEventFilter(filter);
 
         QCheckBox *brsCb = new QCheckBox;
-        QCheckBox *e2eCb = new QCheckBox;
         QTableWidgetItem *idItem = new QTableWidgetItem;
         idItem->setTextAlignment(Qt::AlignCenter);
         QTableWidgetItem *dataItem = new QTableWidgetItem;
@@ -1458,11 +1320,10 @@ void DeviceConfig::initCycMsgPage()
         ui->tblPeriodicMsg->setCellWidget(i, 3, typeCb);
         ui->tblPeriodicMsg->setCellWidget(i, 4, packageCb(brsCb));
         ui->tblPeriodicMsg->setItem(i, 5, idItem);
-        ui->tblPeriodicMsg->setCellWidget(i, 6, packageCb(e2eCb));
-        ui->tblPeriodicMsg->setCellWidget(i, 7, dataLen);
-        ui->tblPeriodicMsg->setItem(i, 8, dataItem);
-        ui->tblPeriodicMsg->setCellWidget(i, 9, packageCb(userChecksum));
-        ui->tblPeriodicMsg->setCellWidget(i, 10, checksumData);
+        ui->tblPeriodicMsg->setCellWidget(i, 6, dataLen);
+        ui->tblPeriodicMsg->setItem(i, 7, dataItem);
+        ui->tblPeriodicMsg->setCellWidget(i, 8, packageCb(userChecksum));
+        ui->tblPeriodicMsg->setCellWidget(i, 9, checksumData);
 
 
         dataItem->setFlags(dataItem->flags() & ~Qt::ItemIsEditable);  // 设置为不可编辑
@@ -1498,7 +1359,6 @@ void DeviceConfig::resetCycMsgPage()
         ui->tblPeriodicMsg->item(i,kCMPeriod)->setText("");
         static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,kCMFrameType))->setCurrentIndex(0);
         getPackageCb(ui->tblPeriodicMsg->cellWidget(i,kCMBrs))->setChecked(false);
-        getPackageCb(ui->tblPeriodicMsg->cellWidget(i,kCME2e))->setChecked(false);
         ui->tblPeriodicMsg->item(i,kCMId)->setText("");
         static_cast<QComboBox*>(ui->tblPeriodicMsg->cellWidget(i,kCMDlen))->setCurrentIndex(0);
         ui->tblPeriodicMsg->item(i,kCMData)->setText("");
@@ -1562,7 +1422,6 @@ void DeviceConfig::queryCanFilter(int index)
     }
 
     ui->groupBox_canMain->setEnabled(true);
-    //onPortNameChanged(vChnName);
 }
 
 void DeviceConfig::clearIdListTable(QTableWidget *idListTable)
@@ -1762,7 +1621,6 @@ void DeviceConfig::queryLinFilter(int index)
     }
 
     ui->groupBox_linMain->setEnabled(true);
-    //onPortNameChanged(vChnName);
 }
 
 void DeviceConfig::configureLinFilter()
@@ -2446,7 +2304,7 @@ void DeviceConfig::queryFxrSettings(int chnIdx)
         }
     }
 
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vChnName));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,vChnName));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(vChnName);
@@ -2640,7 +2498,7 @@ QVector<QString> DeviceConfig::queryFxrCfHelper(const QString &rChnName,bool isM
 //用于请求数据库的49个参数
 void DeviceConfig::queryFxrDbHelper(const QString &vChnName)
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vChnName));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,vChnName));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(vChnName);
@@ -4704,6 +4562,31 @@ void DeviceConfig::configureEthSettings()
     SDev_SetStaticARP(rChnName.toLatin1().data(), arpStruct, rows);
 }
 
+void DeviceConfig::querySomeipSetting()
+{
+    auto set=SettingsManager::instance()->getSettings();
+    set->beginGroup(SomeIpGroup);
+    ui->someipinterface->setText(set->value("InterfaceForSomeIp","192.168.99.99").toString());
+    ui->someiptcpport->setValue(set->value("TcpServerPort",32400).toInt());
+    ui->someipudpport->setValue(set->value("UdpPortForTransdata",31400).toInt());
+    ui->someipclinetid->setValue(set->value("ClientId",10).toInt());
+    ui->somiepoptmap->setChecked(set->value("EnableOptionMap",true).toBool());
+    set->endGroup();
+}
+
+void DeviceConfig::configSomeipSetting()
+{
+    auto set=SettingsManager::instance()->getSettings();
+    set->beginGroup(SomeIpGroup);
+    set->setValue("InterfaceForSomeIp",ui->someipinterface->text());
+    set->setValue("TcpServerPort",ui->someiptcpport->value());
+    set->setValue("UdpPortForTransdata",ui->someipudpport->value());
+    set->setValue("ClientId",ui->someipclinetid->value());
+    set->setValue("EnableOptionMap",ui->somiepoptmap->isChecked());
+    set->endGroup();
+    set->sync();
+}
+
 bool DeviceConfig::hasInterfaceConflict(QString &conflictInterface)
 {
     interfaceConflictSet.clear();
@@ -5903,80 +5786,84 @@ int DeviceConfig::saveUserConfigByChannel(const QString &virtualName)
 
 void DeviceConfig::onCanNumChange(int num)
 {
-    setRowItemCount(ui->treeWidget->topLevelItem(kCanSettings),num,"CAN");
-    setRowItemCount(ui->treeWidget->topLevelItem(kCanCyclicMessage),num,"CAN");
+    setRowItemCount(getHardwareItem(TreeWidgetHardwareRow::kCanSettings),num,"CAN");
+    setRowItemCount(getHardwareItem(TreeWidgetHardwareRow::kCanCyclicMessage),num,"CAN");
 }
 
 void DeviceConfig::onLinNumChange(int num)
 {
-    setRowItemCount(ui->treeWidget->topLevelItem(kLinSettings),num,"LIN");
-    setRowItemCount(ui->treeWidget->topLevelItem(kLinCyclicMessage),num,"LIN");
+    setRowItemCount(getHardwareItem(TreeWidgetHardwareRow::kLinSettings),num,"LIN");
+    setRowItemCount(getHardwareItem(TreeWidgetHardwareRow::kLinCyclicMessage),num,"LIN");
 }
 
 void DeviceConfig::onFxrNumChange(int num)
 {
-    setRowItemCount(ui->treeWidget->topLevelItem(kFxrSettings),num,"FlexRay");
+    setRowItemCount(getHardwareItem(TreeWidgetHardwareRow::kFxrSettings),num,"FlexRay");
 }
 
 void DeviceConfig::onEthNumChange(int num)
 {
-    setRowItemCount(ui->treeWidget->topLevelItem(kEthSettings),num,"Ethernet");
+    setRowItemCount(getHardwareItem(TreeWidgetHardwareRow::kEthSettings),num,"Ethernet");
 }
 
 void DeviceConfig::onDeviceNumChange(const QString  deviceNames)
 {
-    auto topItem{ui->treeWidget->topLevelItem(kDeviceList)};
+    auto topItem{getHardwareItem(TreeWidgetHardwareRow::kDeviceList)};
     if(topItem==nullptr)
         return;
-    auto childCount{topItem->childCount()};
-    for(int i{childCount};i>0;--i)
-    {
-        auto child{topItem->takeChild(i-1)};
-        topItem->removeChild(child);
-        delete child;
-    }
-
     QString names{deviceNames};
-    if(names.isEmpty())
+    auto nameList{names.split(',',Qt::SkipEmptyParts)};
+    auto childCount{topItem->childCount()};
+    bool needFlush=childCount==0?true:false;
+    if(nameList.size()<childCount) //设备减少了
     {
-        qWarning()<<"device name empty.";
-        return;
+        needFlush=true;
+        for(int i{childCount};i>0;--i)
+        {
+            auto child{topItem->takeChild(i-1)};
+            topItem->removeChild(child);
+            delete child;
+        }
+
+        foreach(const auto &itemName,nameList)
+        {
+            auto item{new QTreeWidgetItem(topItem,SecondLevelItem)};
+            item->setText(0,itemName);
+        }
     }
-    auto nameList{names.split(',')};
-    foreach(const auto &itemName,nameList)
+    else
     {
-        auto item{new QTreeWidgetItem(topItem,1)};
-        item->setText(0,itemName);
+        for(auto i=childCount;i<nameList.size();i++){
+            auto item{new QTreeWidgetItem(topItem,SecondLevelItem)};
+            item->setText(0,nameList.at(i));
+        }
     }
-    on_treeWidget_itemClicked(ui->treeWidget->topLevelItem(0), 0);
-}
-
-void DeviceConfig::onDevCbIdxChange()
-{
-
+    if(needFlush)
+    {
+        ui->treeWidget->setCurrentItem(topItem->child(0));
+        queryChildItemData(0,1);
+    }
 }
 
 void DeviceConfig::onPortNameChanged(const QString &text)
 {
     if(!text.isEmpty())
     {
-        Channel::ChannelType type = Channel::getTypeByStr(text);
+        ChannelType type = Channel::getTypeByStr(text);
         QStringList itemList;
-        if(type == Channel::CanChannel)
+        if(type == CAN)
         {
             itemList << "CAN STD" << "CAN FD";
             ui->tblPeriodicMsg->horizontalHeaderItem(kCMBrs)->setText("Brs");
-            ui->tblPeriodicMsg->showColumn(kCME2e);
             ui->tblPeriodicMsg->hideColumn(kChecksum);
             ui->tblPeriodicMsg->hideColumn(kUserChecksum);
         }
-        else if(type == Channel::LinChannel)
+        else if(type == LIN)
         {
             itemList << "LIN STD";
             //ui->tblPeriodicMsg->horizontalHeaderItem(kCMBrs)->setText("Checksum");
 
             //lin 隐藏e2e列
-            ui->tblPeriodicMsg->hideColumn(kCME2e);
             ui->tblPeriodicMsg->hideColumn(kCMBrs);
             ui->tblPeriodicMsg->showColumn(kChecksum);
             ui->tblPeriodicMsg->showColumn(kUserChecksum);
@@ -6969,4 +6856,10 @@ void DeviceConfig::on_ckIsFR1DbUsed_stateChanged(int arg1)
                 objItem->setFlags(objItem->flags()&(~Qt::ItemIsEditable));
         }
     }
+}
+
+QTreeWidgetItem *DeviceConfig::getHardwareItem(TreeWidgetHardwareRow index)
+{
+    auto topitem=ui->treeWidget->topLevelItem(0);
+    return topitem->child((int)index);
 }

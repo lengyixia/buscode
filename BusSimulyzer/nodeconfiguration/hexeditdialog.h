@@ -1,12 +1,10 @@
-#ifndef HEXEDITDIALOG_H
+﻿#ifndef HEXEDITDIALOG_H
 #define HEXEDITDIALOG_H
 
 #include <QDialog>
-class HexItemModel;
+#include "globalconstants.h"
 
-enum ChannelType{
-    CAN,LIN,FLEXRAY
-};
+class HexItemModel;
 
 namespace Ui {
 class HexEditDialog;

@@ -18,7 +18,7 @@ int FxrSigModel::rowCount(const QModelIndex &parent) const
 {
     if(m_activedMsgIdx == -1 || m_fxrPeriodicMsgs.size() <= m_activedMsgIdx) return 0;
     FxrPeriodicMessage *msg = m_fxrPeriodicMsgs[m_activedMsgIdx];
-    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,msg->getChnName()));
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,msg->getChnName()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(msg->getChnName());
@@ -73,7 +73,7 @@ QVariant FxrSigModel::data(const QModelIndex &index, int role) const
     const int curRow = index.row();
     const int curCol = index.column();
     FxrPeriodicMessage *msg = m_fxrPeriodicMsgs[m_activedMsgIdx];
-    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,msg->getChnName()));
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,msg->getChnName()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(msg->getChnName());
@@ -293,7 +293,7 @@ bool FxrSigModel::setData(const QModelIndex &index, const QVariant &value, int r
     const int curRow = index.row();
     const int curCol = index.column();
     QString chnName = fpm->getChnName();
-    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,fpm->getChnName()));
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,fpm->getChnName()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnName);

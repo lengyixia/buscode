@@ -40,7 +40,7 @@ StateMap LinMsgDisplayDialog::buildModels()
 
         QStandardItem *chnNameItem = new QStandardItem(chn.name);
         m_model->appendRow(chnNameItem);
-        if(chn.type==Channel::LinChannel)
+        if(chn.type==LIN)
         {
             createLinMessagesItem(chnNameItem);
             createLinNodesItem(chnNameItem);
@@ -52,7 +52,7 @@ StateMap LinMsgDisplayDialog::buildModels()
 
 void LinMsgDisplayDialog::createLinMessagesItem(QStandardItem *chnNameItem)
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnNameItem->text()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(LIN,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(chnNameItem->text());
@@ -88,7 +88,7 @@ void LinMsgDisplayDialog::createLinMessagesItem(QStandardItem *chnNameItem)
 
 void LinMsgDisplayDialog::createLinNodesItem(QStandardItem *chnNameItem)
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnNameItem->text()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(LIN,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(chnNameItem->text());

@@ -40,7 +40,7 @@ QWidget *LinMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
         QStringList chnList;
         if(m_isMaster)
         {
-            int num = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::LinChannel);
+            int num = AppSingleton<ProjectObject>::instance().getChannelNum(LIN);
             for(int i =1;i<=num;++i) chnList << QString("LIN-%1").arg(i);
         }
         else

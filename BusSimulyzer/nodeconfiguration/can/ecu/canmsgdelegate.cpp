@@ -43,7 +43,7 @@ QWidget *CanMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
             QStringList showList;
             if(m_canSetChannel)
             {
-                int num = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::CanChannel);
+                int num = AppSingleton<ProjectObject>::instance().getChannelNum(CAN);
                 for(int i =1;i<=num;++i) showList << QString("CAN-%1").arg(i);
             }
             if(showList.isEmpty())

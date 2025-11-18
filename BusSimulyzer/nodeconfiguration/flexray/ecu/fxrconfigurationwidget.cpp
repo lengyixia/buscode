@@ -109,7 +109,7 @@ void FxrConfigurationWidget::delesignal(QString chnName, quint32 id, QString sig
         {
             FxrPeriodicMessage *m = m_fxrPeriodicMsgs[i];
 
-            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnName));
+            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,chnName));
             if(isArxml)
             {
                 auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnName);

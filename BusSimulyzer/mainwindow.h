@@ -67,7 +67,7 @@ protected:
 private:
     void initAllWinNum();
     int m_diagNum = 1;
-    int m_tabNum = 2;
+    int m_tabNum = 1;
     int m_traceNum = 1;
     int m_graphicNum = 1;
     int m_dataNum = 1;
@@ -180,7 +180,6 @@ private slots:
     void on_tileorcas_clicked(bool checked);
     void on_carConfigBt_clicked();
     void on_IOController_clicked();
-    void on_someIpSetting_clicked();
 
     void on_saveproject_clicked();
     void on_languageBt_clicked();

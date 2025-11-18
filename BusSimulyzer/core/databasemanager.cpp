@@ -35,20 +35,20 @@ QString DataBaseManager::getDbFilePath(const QString &chnName)
 
 Vector::DBC::DbcFile *DataBaseManager::getDbcHandle(const QString &chnName)
 {
-    Channel chn(Channel::CanChannel,chnName);
+    Channel chn(CAN,chnName);
     return m_dbFileMap.value(chn,{NotLoad,nullptr}).first==Loaded ? static_cast<Vector::DBC::DbcFile*>(m_dbFileMap[chn].second) : nullptr;
 }
 
 Vector::DBC::Network *DataBaseManager::getDbcNetwork(const QString &chnName)
 {
-    Channel chn(Channel::CanChannel,chnName);
+    Channel chn(CAN,chnName);
     if(m_dbFileMap.value(chn,{NotLoad,nullptr}).first==Loaded) return static_cast<Vector::DBC::DbcFile*>(m_dbFileMap[chn].second)->network();
     return nullptr;
 }
 
 AutosarArxmlHandle *DataBaseManager::getCanAutosarArxmlHandle(const QString &chnName)
 {
-    Channel chn(Channel::CanChannel,chnName);
+    Channel chn(CAN,chnName);
     if(m_arxmlFileMap.value(chn,{NotLoad,nullptr}).first==Loaded)
         return (AutosarArxmlHandle*)m_arxmlFileMap[chn].second;
     return nullptr;
@@ -56,7 +56,7 @@ AutosarArxmlHandle *DataBaseManager::getCanAutosarArxmlHandle(const QString &chn
 
 AutosarArxmlHandle *DataBaseManager::getLinAutosarArxmlHandle(const QString &chnName)
 {
-    Channel chn(Channel::LinChannel,chnName);
+    Channel chn(LIN,chnName);
     if(m_arxmlFileMap.value(chn,{NotLoad,nullptr}).first==Loaded)
         return (AutosarArxmlHandle*)m_arxmlFileMap[chn].second;
     return nullptr;
@@ -64,7 +64,7 @@ AutosarArxmlHandle *DataBaseManager::getLinAutosarArxmlHandle(const QString &chn
 
 AutosarArxmlHandle *DataBaseManager::getFlexrayAutosarArxmlHandle(const QString &chnName)
 {
-    Channel chn(Channel::FxrChannel,chnName);
+    Channel chn(FLEXRAY,chnName);
     if(m_arxmlFileMap.value(chn,{NotLoad,nullptr}).first==Loaded)
         return (AutosarArxmlHandle*)m_arxmlFileMap[chn].second;
     return nullptr;
@@ -82,13 +82,13 @@ Vector::DBC::Message *DataBaseManager::getDbcMessagePtr(const QString &chnName, 
 
 ASAM::LDF::File *DataBaseManager::getLdfHandle(const QString &chnName)
 {
-    Channel chn(Channel::LinChannel,chnName);
+    Channel chn(LIN,chnName);
     return m_dbFileMap.value(chn,{NotLoad,nullptr}).first==Loaded ? static_cast<ASAM::LDF::File*>(m_dbFileMap[chn].second) : nullptr;
 }
 
 ASAM::LDF::LdfNetwork *DataBaseManager::getLdfNetwork(const QString &chnName)
 {
-    Channel chn(Channel::LinChannel,chnName);
+    Channel chn(LIN,chnName);
     if(m_dbFileMap.value(chn,{NotLoad,nullptr}).first==Loaded) return static_cast<ASAM::LDF::File*>(m_dbFileMap[chn].second)->network();
     return nullptr;
 }
@@ -102,14 +102,14 @@ ASAM::LDF::LdfFrame *DataBaseManager::getLdfFrame(const QString &chnName, quint8
 
 ASAM::FIBEX::File *DataBaseManager::getFibexHandle(const QString &chnName)
 {
-    Channel chn(Channel::FxrChannel,chnName);
+    Channel chn(FLEXRAY,chnName);
     if(m_dbFileMap.value(chn,{NotLoad,nullptr}).first==Loaded) return static_cast<ASAM::FIBEX::File*>(m_dbFileMap[chn].second);
     return nullptr;
 }
 
 ASAM::FIBEX::Fibex *DataBaseManager::getFibexNetwork(const QString &chnName)
 {
-    Channel chn(Channel::FxrChannel,chnName);
+    Channel chn(FLEXRAY,chnName);
     if(m_dbFileMap.value(chn,{NotLoad,nullptr}).first==Loaded) return static_cast<ASAM::FIBEX::File*>(m_dbFileMap[chn].second)->fibex();
     return nullptr;
 }
@@ -147,7 +147,7 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
 {
 
     unLoadDatabase(chn);    //解绑当前的数据库
-    if(chn.type == Channel::CanChannel)
+    if(chn.type == CAN)
     {
         using DBCFile=Vector::DBC::DbcFile;
         /// @date: 2024.05.08 change by mahg
@@ -245,7 +245,7 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
             }
         }
     }
-    else if(chn.type == Channel::LinChannel)
+    else if(chn.type == LIN)
     {
         using LDFFile=ASAM::LDF::File;
 
@@ -338,7 +338,7 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
             }
         }
     }
-    else if(chn.type == Channel::FxrChannel)
+    else if(chn.type == FLEXRAY)
     {
         using FibexFile=ASAM::FIBEX::File;
         FibexFile *file = new FibexFile;
@@ -454,7 +454,7 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
 void DataBaseManager::unLoadDatabase(const Channel &chn)
 {
     if(m_dbFileMap.value(chn,qMakePair(NotLoad,nullptr)).first!=Loaded&&(m_arxmlFileMap.value(chn,qMakePair(NotLoad,nullptr)).first!=Loaded)) return;
-    if(chn.type==Channel::CanChannel)
+    if(chn.type==CAN)
     {
         Vector::DBC::DbcFile *file = (Vector::DBC::DbcFile *)m_dbFileMap[chn].second;
         AutosarArxmlHandle *arxmlHanlde=(AutosarArxmlHandle *)m_arxmlFileMap[chn].second;
@@ -463,7 +463,7 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
         delete arxmlHanlde;
         delete file;
     }
-    else if(chn.type==Channel::LinChannel)
+    else if(chn.type==LIN)
     {
         ASAM::LDF::File *file = (ASAM::LDF::File *)m_dbFileMap[chn].second;
         AutosarArxmlHandle *arxmlHanlde=(AutosarArxmlHandle *)m_arxmlFileMap[chn].second;
@@ -472,7 +472,7 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
         delete arxmlHanlde;
         delete file;
     }
-    else if(chn.type==Channel::FxrChannel)
+    else if(chn.type==FLEXRAY)
     {
         const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
         SDev_UnloadFrDbFile(rChnName.toLatin1().data());

@@ -245,7 +245,7 @@ void BusDataFrame::fillDbFrameNameInfo()
 
 void BusDataFrame::fillCanDbFrameNameInfo()
 {
-    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,vChnName));
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,vChnName));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(vChnName);
@@ -266,7 +266,7 @@ void BusDataFrame::fillCanDbFrameNameInfo()
 
 void BusDataFrame::fillLinDbFrameNameInfo()
 {
-    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,vChnName));
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(LIN,vChnName));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(vChnName);
@@ -287,7 +287,7 @@ void BusDataFrame::fillLinDbFrameNameInfo()
 
 void BusDataFrame::fillFxrDbFrameNameInfo()
 {
-    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vChnName));
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,vChnName));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(vChnName);
@@ -313,7 +313,7 @@ void BusDataFrame::fillFxrDbFrameNameInfo()
 
 void BusDataFrame::fillCanDbSigInfo()
 {
-    Channel chn(Channel::CanChannel,vChnName);
+    Channel chn(CAN,vChnName);
     if(AppSingleton<DataBaseManager>::instance().isLoadArxml(chn))
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(vChnName);
@@ -368,7 +368,7 @@ void BusDataFrame::fillCanDbSigInfo()
 
 void BusDataFrame::fillLinDbSigInfo()
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,vChnName));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(LIN,vChnName));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(vChnName);
@@ -418,7 +418,7 @@ void BusDataFrame::fillLinDbSigInfo()
 
 void BusDataFrame::fillFxrDbSigInfo()
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vChnName));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,vChnName));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(vChnName);

@@ -41,9 +41,9 @@ StateMap NodeDisplayDialog::buildModels()
 
         QStandardItem *chnNameItem = new QStandardItem(chn.name);
         m_model->appendRow(chnNameItem);
-        if(chn.type==Channel::CanChannel) createCanNodeItem(chnNameItem);
-        else if(chn.type==Channel::LinChannel) createLinNodeItem(chnNameItem);
-        else if(chn.type==Channel::FxrChannel) createFxrNodeItem(chnNameItem);
+        if(chn.type==CAN) createCanNodeItem(chnNameItem);
+        else if(chn.type==LIN) createLinNodeItem(chnNameItem);
+        else if(chn.type==FLEXRAY) createFxrNodeItem(chnNameItem);
         else Q_ASSERT(false);
     }
     return mp;
@@ -51,7 +51,7 @@ StateMap NodeDisplayDialog::buildModels()
 
 void NodeDisplayDialog::createCanNodeItem(QStandardItem *chnNameItem)
 {
-    Channel channel(Channel::ChannelType::CanChannel,chnNameItem->text());
+    Channel channel(CAN,chnNameItem->text());
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(channel);
     if(isArxml)
     {
@@ -83,7 +83,7 @@ void NodeDisplayDialog::createCanNodeItem(QStandardItem *chnNameItem)
 
 void NodeDisplayDialog::createLinNodeItem(QStandardItem *chnNameItem)
 {
-    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::LinChannel,chnNameItem->text()));
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(LIN,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(chnNameItem->text());
@@ -114,7 +114,7 @@ void NodeDisplayDialog::createLinNodeItem(QStandardItem *chnNameItem)
 
 void NodeDisplayDialog::createFxrNodeItem(QStandardItem *chnNameItem)
 {
-    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnNameItem->text());

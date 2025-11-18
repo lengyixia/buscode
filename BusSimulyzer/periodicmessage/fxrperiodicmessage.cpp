@@ -196,7 +196,7 @@ void FxrPeriodicMessage::setActive(bool active)
 void FxrPeriodicMessage::setDataFromDb(const QString &chnName,const FibexFrameKey &key)
 {
     m_chnName = chnName;
-    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnName));
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,chnName));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnName.toUtf8().data());

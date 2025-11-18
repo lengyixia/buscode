@@ -206,6 +206,7 @@ MainWindow::MainWindow(QWidget *parent)
         AppSingleton<ProjectSaveHelper>::instance().switchTabPage(m_curMdiArea,gotoMdiArea);
         m_curMdiArea = gotoMdiArea;
     });
+
     addPage(0,"Workspace 0");
 
     ui->tabWidget->tabBar()->setMovable(true);
@@ -229,8 +230,6 @@ MainWindow::MainWindow(QWidget *parent)
             ui->stackedWidget->setCurrentWidget(ui->toolsPage);
         if(button==ui->aboutBt)
             ui->stackedWidget->setCurrentWidget(ui->aboutPage);
-        if(button==ui->configrateBt)
-            ui->stackedWidget->setCurrentWidget(ui->configratePage);
     });
 
     //读取历史使用的项目
@@ -282,11 +281,11 @@ MainWindow::MainWindow(QWidget *parent)
     {
         CanList=QString(ch).split(",");
         std::sort(CanList.begin(),CanList.end(),isBigString);
-        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,CanList.size());
-        mappingpage->setBindChannelWhenOpen(Channel::CanChannel,CanList);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(CAN,CanList.size());
+        mappingpage->setBindChannelWhenOpen(CAN,CanList);
     }
     else{
-        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,2);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(CAN,2);
     }
 
     ret=SDev_GetLinChns(ch,4096);
@@ -294,12 +293,12 @@ MainWindow::MainWindow(QWidget *parent)
     {
         LinList=QString(ch).split(",");
         std::sort(LinList.begin(),LinList.end(),isBigString);
-        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::LinChannel,LinList.size());
-        mappingpage->setBindChannelWhenOpen(Channel::LinChannel,LinList);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(LIN,LinList.size());
+        mappingpage->setBindChannelWhenOpen(LIN,LinList);
     }
     else
     {
-        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::LinChannel,2);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(LIN,2);
     }
 
     ret=SDev_GetFrChns(ch,4096);
@@ -308,12 +307,12 @@ MainWindow::MainWindow(QWidget *parent)
         FrList=QString(ch).split(",");
         if(FrList.size()>1)
             std::sort(FrList.begin(),FrList.end(),isBigString);
-        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,FrList.size());
-        mappingpage->setBindChannelWhenOpen(Channel::FxrChannel,FrList);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(FLEXRAY,FrList.size());
+        mappingpage->setBindChannelWhenOpen(FLEXRAY,FrList);
     }
     else
     {
-        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,0);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(FLEXRAY,0);
 
     }
 
@@ -325,12 +324,12 @@ MainWindow::MainWindow(QWidget *parent)
     {
         EthList=QString(ch).split(",");
         std::sort(EthList.begin(),EthList.end(),isBigString);
-        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::EthChannel,EthList.size());
-        mappingpage->setBindChannelWhenOpen(Channel::EthChannel,EthList);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(ETHERNET,EthList.size());
+        mappingpage->setBindChannelWhenOpen(ETHERNET,EthList);
     }
     else
     {
-        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::EthChannel,0);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(ETHERNET,0);
 
     }
 
@@ -749,7 +748,7 @@ void MainWindow::onAddPagebtnClicked()
     QString tempName = AppInputDialog::getText(this,
                                                windowName,
                                                info,
-                                               tr("Page %1").arg(m_tabNum),
+                                               tr("Workspace %1").arg(m_tabNum),
                                                &ok);
     if (!ok) return;
     addPage(ui->tabWidget->count(),tempName);
@@ -886,7 +885,7 @@ void MainWindow::newLogViewWindow()
 void MainWindow::newCanEcuWindow()
 {
     QString windowName = tr("CAN ECU Window %1").arg(m_ecuNum);
-    SimulationPage *s = new SimulationPage(Channel::CanChannel);
+    SimulationPage *s = new SimulationPage(CAN);
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
     createWorkWidnow(m_ecuMenu,s,windowName,m_ecuNum);
 }
@@ -894,7 +893,7 @@ void MainWindow::newCanEcuWindow()
 void MainWindow::newLinEcuWindow()
 {
     QString windowName = tr("LIN ECU Window %1").arg(m_ecuNum);
-    SimulationPage *s = new SimulationPage(Channel::LinChannel);
+    SimulationPage *s = new SimulationPage(LIN);
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
     createWorkWidnow(m_ecuMenu,s,windowName,m_ecuNum);
 }
@@ -902,7 +901,7 @@ void MainWindow::newLinEcuWindow()
 void MainWindow::newFlexRayEcuWindow()
 {
     QString windowName = tr("FlexRay ECU Window %1").arg(m_ecuNum);
-    SimulationPage *s = new SimulationPage(Channel::FxrChannel);
+    SimulationPage *s = new SimulationPage(FLEXRAY);
     AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(s);
     createWorkWidnow(m_ecuMenu,s,windowName,m_ecuNum);
 }
@@ -914,18 +913,18 @@ void MainWindow::newEcuWindowByScript(const QString &windowType,QString &result)
     if(windowType=="CAN")
     {
         windowName=QString{"CAN ECU Window %1"}.arg(m_ecuNum);
-        s = new SimulationPage(Channel::CanChannel);
+        s = new SimulationPage(CAN);
     }
 
     else if(windowType=="LIN")
     {
         windowName=QString{"LIN ECU Window %1"}.arg(m_ecuNum);
-        s = new SimulationPage(Channel::LinChannel);
+        s = new SimulationPage(LIN);
     }
     else if(windowType=="FR")
     {
         windowName=QString{"FlexRay ECU Window %1"}.arg(m_ecuNum);
-        s = new SimulationPage(Channel::FxrChannel);
+        s = new SimulationPage(FLEXRAY);
     }
     if(nullptr==s)
     {
@@ -1297,11 +1296,11 @@ void MainWindow::on_newProject_clicked()
     {
         CanList=QString(ch).split(",");
         std::sort(CanList.begin(),CanList.end(),isBigString);
-        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,CanList.size());
-        mappingpage->setBindChannelWhenOpen(Channel::CanChannel,CanList);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(CAN,CanList.size());
+        mappingpage->setBindChannelWhenOpen(CAN,CanList);
     }
     else{
-        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::CanChannel,2);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(CAN,2);
     }
 
     ret=SDev_GetLinChns(ch,2048);
@@ -1309,12 +1308,12 @@ void MainWindow::on_newProject_clicked()
     {
         LinList=QString(ch).split(",");
         std::sort(LinList.begin(),LinList.end(),isBigString);
-        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::LinChannel,LinList.size());
-        mappingpage->setBindChannelWhenOpen(Channel::LinChannel,LinList);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(LIN,LinList.size());
+        mappingpage->setBindChannelWhenOpen(LIN,LinList);
     }
     else
     {
-        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::LinChannel,2);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(LIN,2);
     }
 
     ret=SDev_GetFrChns(ch,2048);
@@ -1322,12 +1321,12 @@ void MainWindow::on_newProject_clicked()
     {
         FrList=QString(ch).split(",");
         std::sort(FrList.begin(),FrList.end(),isBigString);
-        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,FrList.size());
-        mappingpage->setBindChannelWhenOpen(Channel::FxrChannel,FrList);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(FLEXRAY,FrList.size());
+        mappingpage->setBindChannelWhenOpen(FLEXRAY,FrList);
     }
     else
     {
-        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::FxrChannel,1);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(FLEXRAY,1);
 
     }
 
@@ -1338,12 +1337,12 @@ void MainWindow::on_newProject_clicked()
     {
         EthList=QString(ch).split(",");
         std::sort(EthList.begin(),EthList.end(),isBigString);
-        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::EthChannel,EthList.size());
-        mappingpage->setBindChannelWhenOpen(Channel::EthChannel,EthList);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(ETHERNET,EthList.size());
+        mappingpage->setBindChannelWhenOpen(ETHERNET,EthList);
     }
     else
     {
-        AppSingleton<ProjectObject>::instance().resetChannelNum(Channel::EthChannel,1);
+        AppSingleton<ProjectObject>::instance().resetChannelNum(ETHERNET,1);
     }
 
     mappingpage->autoBind();
@@ -1820,11 +1819,11 @@ void MainWindow::addShortCut(const QStringList shortCutList)
     QMap<QString, int> shortCutMap = {{"Channel Mapping", 1}, {"Load DataBase", 2}, {"ECU Node", 3},
                                                {"Send Message", 4}, {"Panel", 5}, {"Replay", 6}, {"Trace", 7},
                                                {"Graphics", 8}, {"Statistics", 9}, {"Logging", 10}, {"Hardware Setting", 11},
-                                               {"Diagnostics", 12}, {"Log To CSV Convertor", 13}, {"UDS ECU Simulation", 14},
-                                               {"SomeIp Setting", 15}};
+                                               {"Diagnostics", 12}, {"Log To CSV Convertor", 13}, {"UDS ECU Simulation", 14}
+                                               };
     // 所有支持快捷键的按键
     QSet<QString> shortCutSet = {"Channel Mapping", "Load DataBase", "ECU Node", "Send Message", "Panel", "Replay", "Trace", "Graphics", "Statistics", "Logging", "Hardware Setting",
-                                "Diagnostics", "Log To CSV Convertor", "UDS ECU Simulation", "SomeIp Setting"};
+                                "Diagnostics", "Log To CSV Convertor", "UDS ECU Simulation"};
 
     for(const auto &result : shortCutList)
     {
@@ -1933,13 +1932,6 @@ void MainWindow::addShortCut(const QStringList shortCutList)
             qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
         }
         break;
-        case 15:
-        {
-            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/newIcon/SOMEIP.svg", "SomeIp Setting");
-            connect(toolButton, &QToolButton::clicked, this, &MainWindow::on_someIpSetting_clicked);
-            qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
-        }
-        break;
         default:
             break;
         }
@@ -1997,13 +1989,6 @@ void MainWindow::on_IOController_clicked()
     }
 
     iocontrol->showNormal();
-}
-
-
-void MainWindow::on_someIpSetting_clicked()
-{
-    SomeIpInterfaceSettingDialog dialog(this);
-    dialog.exec();
 }
 
 

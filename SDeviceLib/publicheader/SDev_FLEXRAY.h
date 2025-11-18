@@ -370,7 +370,7 @@ SDEVICE_EXPORT int   SDev_ChangeFrSignalRawValue(const char* chnName,
 SDEVICE_EXPORT int   SDev_ChangeFrSignalPhyValue(const char* chnName,
                                               const char *frameName,
                                               const char *signalName,
-                                              double phyNalue);
+                                              double phyValue);
 
 /*!
  * send a frame in database one time.

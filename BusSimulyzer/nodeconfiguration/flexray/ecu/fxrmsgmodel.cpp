@@ -63,7 +63,7 @@ QVariant FxrMsgModel::data(const QModelIndex &index, int role) const
             {
                 case FxrMsgColumn::Name:
                 {
-                    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,msgData->getChnName()));
+                    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,msgData->getChnName()));
                     if(isArxml)
                     {
                         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(msgData->getChnName());

@@ -69,7 +69,7 @@ void CanStatisticsWidget::initSignal()
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&CanStatisticsWidget::onDataFrameReadyRead);
     connect(&AppSingleton<DeviceLinkManager>::instance(),&DeviceLinkManager::realChnNumChanged,this,&CanStatisticsWidget::onRealChnNumChange);
     //处理：先连接绑定，后创建该窗口的情况
-    int canNum = obj.getChannelNum(Channel::CanChannel);
+    int canNum = obj.getChannelNum(CAN);
     onCanNumChange(canNum);
 }
 
@@ -393,7 +393,7 @@ void CanStatisticsWidget::onRealChnNumChange()
             bool isConnect = false;
             for(int i =0; i<realChnList.size();++i)
             {
-                if(Channel(Channel::CanChannel,rName) == realChnList[i])
+                if(Channel(CAN,rName) == realChnList[i])
                 {
                     isConnect = true;
                     break;
