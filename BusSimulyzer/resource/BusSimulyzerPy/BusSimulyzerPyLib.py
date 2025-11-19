@@ -43,6 +43,9 @@ def startTimer(timerName : str, msecs : int, moduleName : str, isSingleShot : bo
 def sendMsg(busName : str, id : int, data : bytearray) -> int:
     return m_bscore.sendFrame(busName, id, data)
 
+def send_can_frame(busName : str, id : int, data : bytearray,option:int) -> int:
+    return m_bscore.sendCanFrame(busName, id, data,option)
+
 #*************************************修改Can的值**********************************************
 #"$node:msg:sig"
 def updateCanMsge(dbMsgName : str, data : bytes, moduleName : str) -> int:  #sapy
