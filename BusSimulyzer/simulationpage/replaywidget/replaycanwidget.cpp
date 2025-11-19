@@ -146,7 +146,7 @@ void ReplayCanWidget::initCanTableWidget()
     initTableWidget(ui->canTableWidget,1,"default",CanChnFilter);
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::canNumChange,this,&ReplayCanWidget::onCanNumChange);
-    int canNum = obj.getChannelNum(Channel::CanChannel);
+    int canNum = obj.getChannelNum(CAN);
 
     onCanNumChange(canNum);
 }
@@ -156,7 +156,7 @@ void ReplayCanWidget::initLinTableWidget()
     initTableWidget(ui->linTableWidget,1,"default",LinChnFilter);
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::linNumChange,this,&ReplayCanWidget::onLinNumChange);
-    int linNum = obj.getChannelNum(Channel::LinChannel);
+    int linNum = obj.getChannelNum(LIN);
 
     onLinNumChange(linNum);
 }
@@ -166,7 +166,7 @@ void ReplayCanWidget::initFxrTableWidget()
     initTableWidget(ui->fxrTableWidget,1,"default",FrChnFilter);
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     connect(&obj,&ProjectObject::fxrNumChange,this,&ReplayCanWidget::onFxrNumChange);
-    int fxrNum = obj.getChannelNum(Channel::FxrChannel);
+    int fxrNum = obj.getChannelNum(FLEXRAY);
 
     onFxrNumChange(fxrNum);
 }
@@ -193,7 +193,7 @@ void ReplayCanWidget::initFxrTableWidget()
 
 //    ProjectObject &obj = AppSingleton<ProjectObject>::instance();
 //    connect(&obj,&ProjectObject::canNumChange,this,&ReplayCanWidget::setAllComboBox);
-//    int cannum = obj.getChannelNum(Channel::CanChannel);
+//    int cannum = obj.getChannelNum(CAN);
 //    setAllComboBox(cannum);
 //}
 
@@ -547,20 +547,20 @@ void ReplayCanWidget::on_addSingleFilterButton_clicked()
 
 void ReplayCanWidget::on_canAddTarget_clicked()
 {
-    auto num = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::CanChannel);
+    auto num = AppSingleton<ProjectObject>::instance().getChannelNum(CAN);
     addTableWidgetItem(ui->canTableWidget,"CAN",CanChnFilter,num,"CAN");
 }
 
 void ReplayCanWidget::on_linAddTarget_clicked()
 {
-    auto num = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::LinChannel);
+    auto num = AppSingleton<ProjectObject>::instance().getChannelNum(LIN);
     addTableWidgetItem(ui->linTableWidget,"LIN",LinChnFilter,num,"LIN");
 
 }
 
 void ReplayCanWidget::on_flexAddTarget_clicked()
 {
-    auto num = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::FxrChannel);
+    auto num = AppSingleton<ProjectObject>::instance().getChannelNum(FLEXRAY);
     addTableWidgetItem(ui->fxrTableWidget,"FlexRay",FrChnFilter,num,"FlexRay");
 }
 

@@ -4,7 +4,7 @@
 #include <QDebug>
 #include <QHeaderView>
 
-NetWrokDisplayTree::NetWrokDisplayTree(Channel::ChannelType type,QWidget *parent)
+NetWrokDisplayTree::NetWrokDisplayTree(ChannelType type,QWidget *parent)
     : QTreeWidget(parent)
 {
     setMaximumWidth(200);
@@ -12,29 +12,29 @@ NetWrokDisplayTree::NetWrokDisplayTree(Channel::ChannelType type,QWidget *parent
     setRootIsDecorated(false);
 
     ProjectObject &obj = AppSingleton<ProjectObject>::instance();
-    if(type == Channel::CanChannel)
+    if(type == CAN)
     {
         m_rootItem = new QTreeWidgetItem(this,QStringList()<<tr("CAN NetWorks"));
         connect(&obj,&ProjectObject::canNumChange,this,&NetWrokDisplayTree::onCanNumChange);
-        onCanNumChange(obj.getChannelNum(Channel::CanChannel));
+        onCanNumChange(obj.getChannelNum(CAN));
     }
-    else if(type == Channel::LinChannel)
+    else if(type == LIN)
     {
         m_rootItem = new QTreeWidgetItem(this,QStringList()<<tr("LIN NetWorks"));
         connect(&obj,&ProjectObject::linNumChange,this,&NetWrokDisplayTree::onLinNumChange);
-        onLinNumChange(obj.getChannelNum(Channel::LinChannel));
+        onLinNumChange(obj.getChannelNum(LIN));
     }
-    else if(type == Channel::FxrChannel)
+    else if(type == FLEXRAY)
     {
         m_rootItem = new QTreeWidgetItem(this,QStringList()<<tr("FlexRay NetWorks"));
         connect(&obj,&ProjectObject::fxrNumChange,this,&NetWrokDisplayTree::onFxrNumChange);
-        onFxrNumChange(obj.getChannelNum(Channel::FxrChannel));
+        onFxrNumChange(obj.getChannelNum(FLEXRAY));
     }
-    else if(type == Channel::EthChannel)
+    else if(type == ETHERNET)
     {
         m_rootItem = new QTreeWidgetItem(this,QStringList()<<tr("Ethernet NetWorks"));
         connect(&obj,&ProjectObject::ethNumChange,this,&NetWrokDisplayTree::onEthNumChange);
-        onEthNumChange(obj.getChannelNum(Channel::EthChannel));
+        onEthNumChange(obj.getChannelNum(ETHERNET));
     }
     else
     {

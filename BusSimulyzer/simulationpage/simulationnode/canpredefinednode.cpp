@@ -14,7 +14,7 @@ CanPredefinedNode::CanPredefinedNode(const QString &chnName, const QString &dbNo
 {
     setName(dbNodeName);
     if(!dbNodeName.isEmpty()) addPeriodicMessageFromDb(dbNodeName);
-    m_nodeConfigureWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,m_chnName),m_msgList,false,this);
+    m_nodeConfigureWidget = new CanConfigurationWidget(Channel(CAN,m_chnName),m_msgList,false,this);
     m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
     m_nodeConfigureWidget->resize(1000,700);
     m_nodeConfigureWidget->setWindowTitle(getName());
@@ -86,7 +86,7 @@ void CanPredefinedNode::setMessageDatas(const QList<QString> &list)
 
 void CanPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
 {
-    Channel channel(Channel::ChannelType::CanChannel,m_chnName);
+    Channel channel(CAN,m_chnName);
     bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(channel);
     if(isArxml)
     {

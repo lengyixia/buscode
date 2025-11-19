@@ -41,7 +41,7 @@ StateMap FxrMsgDisplayDialog::buildModels()
 
         QStandardItem *chnNameItem = new QStandardItem(chn.name);
         m_model->appendRow(chnNameItem);
-        if(chn.type==Channel::FxrChannel)
+        if(chn.type==FLEXRAY)
         {
             createFxrMessagesItem(chnNameItem);
             createFxrNodesItem(chnNameItem);
@@ -53,7 +53,7 @@ StateMap FxrMsgDisplayDialog::buildModels()
 
 void FxrMsgDisplayDialog::createFxrMessagesItem(QStandardItem *chnNameItem)
 {
-    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(ChannelType::FLEXRAY,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnNameItem->text());
@@ -98,7 +98,7 @@ void FxrMsgDisplayDialog::createFxrMessagesItem(QStandardItem *chnNameItem)
 
 void FxrMsgDisplayDialog::createFxrNodesItem(QStandardItem *chnNameItem)
 {
-    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(ChannelType::FLEXRAY,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnNameItem->text());

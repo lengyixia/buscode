@@ -51,7 +51,7 @@ CarConfigWindow::CarConfigWindow(QWidget *parent)
     setSendStatus(false);
 
     connect(&AppSingleton<ProjectObject>::instance(),&ProjectObject::fxrNumChange,this,&CarConfigWindow::onFxrChnNumChange);
-    onFxrChnNumChange(AppSingleton<ProjectObject>::instance().getChannelNum(Channel::FxrChannel));
+    onFxrChnNumChange(AppSingleton<ProjectObject>::instance().getChannelNum(FLEXRAY));
 }
 
 CarConfigWindow::~CarConfigWindow()
@@ -589,7 +589,7 @@ void CarConfigWindow::on_startBtn_clicked()
     }
 
     auto &dbObj = AppSingleton<DataBaseManager>::instance();
-    if(dbObj.getDataBaseLoadState(Channel(Channel::FxrChannel,vChnName))!=Loaded)
+    if(dbObj.getDataBaseLoadState(Channel(FLEXRAY,vChnName))!=Loaded)
     {
         AppMessageBox::information(this,tr("Start Failed"),tr("Please load the database before using this feature."));
         return;

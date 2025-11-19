@@ -19,7 +19,7 @@ CanSigModel::CanSigModel(const Channel &chn, QList<CanPeriodicMessage*> &periodi
 int CanSigModel::rowCount(const QModelIndex &parent) const
 {
     if(m_activedMsgIdx == -1 || m_periodicMessages.size() <= m_activedMsgIdx) return 0;
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_periodicMessages[m_activedMsgIdx]->getChnName()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,m_periodicMessages[m_activedMsgIdx]->getChnName()));
     if(isArxml)
     {
         int count=0;
@@ -76,7 +76,7 @@ QVariant CanSigModel::data(const QModelIndex &index, int role) const
     int row = index.row();
     int col = index.column();
 
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_periodicMessages[m_activedMsgIdx]->getChnName()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,m_periodicMessages[m_activedMsgIdx]->getChnName()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_periodicMessages[m_activedMsgIdx]->getChnName());
@@ -272,7 +272,7 @@ bool CanSigModel::setData(const QModelIndex &index, const QVariant &value, int r
 
     if(m_activedMsgIdx==-1 || m_periodicMessages.count()<=m_activedMsgIdx) return false;
 
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_periodicMessages[m_activedMsgIdx]->getChnName()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,m_periodicMessages[m_activedMsgIdx]->getChnName()));
     auto message=m_periodicMessages[m_activedMsgIdx];
     if(isArxml)
     {

@@ -119,10 +119,10 @@ void ProjectLoadHelper::loadChannlWindow()
     PAttriArray countArray = module->getAttribudeArray("Count");
     const QVariantMap &content = countArray->getAttriMap();
     ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
-    proObj.resetChannelNum(Channel::CanChannel,content["CAN"].toInt());
-    proObj.resetChannelNum(Channel::LinChannel,content["LIN"].toInt());
-    proObj.resetChannelNum(Channel::FxrChannel,content["FlexRay"].toInt());
-    proObj.resetChannelNum(Channel::EthChannel,content["Ethernet"].toInt());
+    proObj.resetChannelNum(CAN,content["CAN"].toInt());
+    proObj.resetChannelNum(LIN,content["LIN"].toInt());
+    proObj.resetChannelNum(FLEXRAY,content["FlexRay"].toInt());
+    proObj.resetChannelNum(ETHERNET,content["Ethernet"].toInt());
 }
 
 void ProjectLoadHelper::loadMappingWindow()
@@ -362,13 +362,13 @@ void ProjectLoadHelper::loadEcuWindow()
         if(!pageArray) return;
         const QVariantMap &pageMap = pageArray->getAttriMap();
         const QString windowTitle = pageMap["Title"].toString();
-        const Channel::ChannelType chnType = Channel::getTypeByStr(pageMap["ChannelType"].toString());
+        const ChannelType chnType = Channel::getTypeByStr(pageMap["ChannelType"].toString());
 
         //创建Ecu页面
         SimulationPage *s = new SimulationPage(chnType);
         QList<SimulationArea*> areaList = s->getAllSimulationPages();
 
-        if(chnType == Channel::CanChannel)
+        if(chnType == CAN)
         {
             //添加节点
             for(int j=0;;++j)
@@ -399,7 +399,7 @@ void ProjectLoadHelper::loadEcuWindow()
                 }
             }
         }
-        else if(chnType == Channel::LinChannel)
+        else if(chnType == LIN)
         {
             for(int j=0;;++j)
             {
@@ -427,7 +427,7 @@ void ProjectLoadHelper::loadEcuWindow()
                 }
             }
         }
-        else if(chnType == Channel::FxrChannel)
+        else if(chnType == FLEXRAY)
         {
             for(int j=0;;++j)
             {

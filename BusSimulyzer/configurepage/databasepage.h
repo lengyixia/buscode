@@ -38,7 +38,8 @@ private slots:
     void showEvent(QShowEvent* e)override;
 
 private:
-    void setControlRowNum(Channel::ChannelType type,QVBoxLayout *layout,const QString &prefix,int num);
+    void setControlRowNum(ChannelType type,QVBoxLayout *layout,
+                          const QString &prefix,int num);
 
 private:
     Ui::DatabasePage *ui;

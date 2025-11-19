@@ -55,7 +55,7 @@ QWidget *FxrMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
             }
             else
             {
-                int num = AppSingleton<ProjectObject>::instance().getChannelNum(Channel::FxrChannel);
+                int num = AppSingleton<ProjectObject>::instance().getChannelNum(FLEXRAY);
                 for(int i =1;i<=num;++i) chnList << QString("FlexRay-%1").arg(i);
             }
             cb->addItems(chnList);

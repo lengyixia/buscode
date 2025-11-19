@@ -41,7 +41,7 @@ StateMap CanMsgDisplayDialog::buildModels()
 
         QStandardItem *chnNameItem = new QStandardItem(chn.name);
         m_model->appendRow(chnNameItem);
-        if(chn.type==Channel::CanChannel)
+        if(chn.type==CAN)
         {
             createCanMessagesItem(chnNameItem);
             createCanNodesItem(chnNameItem);

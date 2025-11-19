@@ -1,14 +1,14 @@
-#ifndef CHANNEL_H
+﻿#ifndef CHANNEL_H
 #define CHANNEL_H
 
 #include <QString>
 #include <QHash>
 #include <QDebug>
+#include "globalconstants.h"
 
 struct Channel
 {
 public:
-    enum ChannelType {CanChannel,LinChannel,FxrChannel,EthChannel};
     Channel() = default;
     Channel(ChannelType t,const QString &n)
         : type(t),name(n)
@@ -31,10 +31,10 @@ public:
 
     static ChannelType getTypeByStr(const QString &str)
     {
-        if(str.startsWith("CAN")) return CanChannel;
-        else if(str.startsWith("LIN")) return LinChannel;
-        else if(str.startsWith("FlexRay")) return FxrChannel;
-        else if(str.startsWith("Ethernet")) return EthChannel;
+        if(str.startsWith("CAN")) return CAN;
+        else if(str.startsWith("LIN")) return LIN;
+        else if(str.startsWith("FlexRay")) return FLEXRAY;
+        else if(str.startsWith("Ethernet")) return ETHERNET;
         else Q_ASSERT(false);
 
 
@@ -43,10 +43,10 @@ public:
 
     static QString getStrByType(ChannelType type)
     {
-        if(type==CanChannel) return "CAN";
-        else if(type==LinChannel) return "LIN";
-        else if(type==FxrChannel) return "FlexRay";
-        else if(type==EthChannel) return "Ethernet";
+        if(type==CAN) return "CAN";
+        else if(type==LIN) return "LIN";
+        else if(type==FLEXRAY) return "FlexRay";
+        else if(type==ETHERNET) return "Ethernet";
         else Q_ASSERT(false);
 
         return QString();

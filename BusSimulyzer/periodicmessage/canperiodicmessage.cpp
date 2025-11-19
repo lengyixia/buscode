@@ -144,15 +144,6 @@ void CanPeriodicMessage::sendMessage()
     if(m_brs) message.option.CanOption.option |= 1<<6;
     QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
 
-    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_chnName);
-    if(network)
-    {
-        network->e2eVerification(message.m_Id.canId,m_message,AppSingleton<ProjectObject>::instance().e2ePram.poly,
-                                 AppSingleton<ProjectObject>::instance().e2ePram.init,
-                                 AppSingleton<ProjectObject>::instance().e2ePram.xorout);
-
-    }
-
     message.data = (c_uint8_t*)m_message.data();
     message.dataLen = m_message.count();
     SDev_SendMsg(realChannel.toLatin1().data(),&message);

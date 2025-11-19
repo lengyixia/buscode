@@ -21,7 +21,7 @@ public:
 
     void resetMapping(const QMap<QString,QString> &vrMap);
 
-    void setBindChannelWhenOpen(Channel::ChannelType, const QStringList &list);
+    void setBindChannelWhenOpen(ChannelType, const QStringList &list);
     void autoBind();
 
 protected:
@@ -37,17 +37,18 @@ private slots:
     void on_okBtn_clicked();
     void on_closeBtn_clicked();
 
-    void on_canNumCmb_currentIndexChanged(const QString &arg1);
+    void on_canNumberSbox_editingFinished();
 
-    void on_linNumCmb_currentIndexChanged(const QString &arg1);
+    void on_linNumberSbox_editingFinished();
 
-    void on_fxrNumCmb_currentIndexChanged(const QString &arg1);
+    void on_frNumberSbox_editingFinished();
 
-    void on_ethNumCmb_currentIndexChanged(const QString &arg1);
+    void on_ethNumberSbox_editingFinished();
 
 private:
     void bindAll();
-    void setControlRowNum(Channel::ChannelType type,QVBoxLayout *layout,const QString &prefix,int num);
+    void setControlRowNum(ChannelType type,QVBoxLayout *layout,
+                          const QString &prefix,int num);
 
 private:
     Ui::MappingPage *ui;

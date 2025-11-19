@@ -25,7 +25,7 @@ QWidget *FxrSigDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
     const int curCol = index.column();
 
     auto fxrMsg = static_cast<FxrPeriodicMessage*>(m_fxrPeriodicMsgs[msgIdx]);
-    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,fxrMsg->getChnName()));
+    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,fxrMsg->getChnName()));
     QWidget *editor = nullptr;
     if(isArxml)
     {

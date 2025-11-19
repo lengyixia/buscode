@@ -831,7 +831,7 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
 
     if(vName.contains("CAN"))
     {
-        auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,vName));
+        auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,vName));
         if(isArxml)
         {
             auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(vName);
@@ -922,7 +922,7 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
     }
     else if(vName.contains("FlexRay"))
     {
-        auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vName));
+        auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,vName));
         if(isArxml)
         {
             auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(vName);
@@ -1115,7 +1115,7 @@ void PanelView::sigSendBand(const QString &chnName, quint32 id,const QString &si
         }
         else if(chnName.contains("FlexRay"))
         {
-            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnName));
+            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,chnName));
             if(isArxml)
             {
                 auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnName);
@@ -1729,8 +1729,8 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
 //设置panel是使用can收发消息还是使用flexray收发消息
 void PanelView::configMsgWidget()
 {
-    m_configWidget = new CanConfigurationWidget(Channel(Channel::CanChannel,"CAN-1"),m_periodicMessages,true,this);
-    m_FlexconfigWidget = new FxrConfigurationWidget(Channel(Channel::FxrChannel,"FlexRay-1"),m_flexPeriodicMessages,false,this);
+    m_configWidget = new CanConfigurationWidget(Channel(CAN,"CAN-1"),m_periodicMessages,true,this);
+    m_FlexconfigWidget = new FxrConfigurationWidget(Channel(FLEXRAY,"FlexRay-1"),m_flexPeriodicMessages,false,this);
     m_someipConfigWidget = new EthernetConfigurationWidget(m_someipPeriodicMessages, this);
     m_tabWidget = new QTabWidget(this);
     m_tabWidget->addTab(m_configWidget, "CAN");

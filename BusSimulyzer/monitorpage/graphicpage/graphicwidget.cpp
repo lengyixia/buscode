@@ -51,14 +51,14 @@ static QColor getColor(int idx)
 //<是否有描述，最小值，最大值，<信号值,名称>>
 static std::tuple<bool,double,double,QMap<int,QString>> getSigLimitsAndDescriptions(const QString &chnName,const QString &sigName)
 {
-    Channel::ChannelType type = Channel::getTypeByStr(chnName);
+    ChannelType type = Channel::getTypeByStr(chnName);
     DataBaseManager &obj = AppSingleton<DataBaseManager>::instance();
     std::tuple<bool,double,double,QMap<int,QString>> ret = std::make_tuple(false,INFINITY,0,QMap<int,QString>());
     auto &[has,min,max,sigMap] = ret;
     bool isArxml=obj.isLoadArxml(Channel(type,chnName));
     if(isArxml)
     {
-        if(type == Channel::CanChannel)
+        if(type == CAN)
         {
             auto AutosarArxmlHandle=obj.getCanAutosarArxmlHandle(chnName);
             if(!AutosarArxmlHandle)
@@ -75,7 +75,7 @@ static std::tuple<bool,double,double,QMap<int,QString>> getSigLimitsAndDescripti
                 sigMap.insert(valueDescription.first,valueDescription.second.data());
             }
         }
-        else if(type==Channel::LinChannel)
+        else if(type==LIN)
         {
             auto AutosarArxmlHandle=obj.getLinAutosarArxmlHandle(chnName);
             if(!AutosarArxmlHandle)
@@ -92,7 +92,7 @@ static std::tuple<bool,double,double,QMap<int,QString>> getSigLimitsAndDescripti
                 sigMap.insert(valueDescription.first,valueDescription.second.data());
             }
         }
-        else if(type==Channel::FxrChannel)
+        else if(type==FLEXRAY)
         {
             auto AutosarArxmlHandle=obj.getFlexrayAutosarArxmlHandle(chnName);
             if(!AutosarArxmlHandle)
@@ -116,7 +116,7 @@ static std::tuple<bool,double,double,QMap<int,QString>> getSigLimitsAndDescripti
     }
     else
     {
-        if(type == Channel::CanChannel)
+        if(type == CAN)
         {
             Vector::DBC::Network *network = obj.getDbcNetwork(chnName);
             if(!network) return ret;
@@ -130,7 +130,7 @@ static std::tuple<bool,double,double,QMap<int,QString>> getSigLimitsAndDescripti
                 sigMap.insert(it.key(),it.value());
             }
         }
-        else if(type == Channel::LinChannel)
+        else if(type == LIN)
         {
             auto network = obj.getLdfNetwork(chnName);
             if(!network) return ret;
@@ -149,7 +149,7 @@ static std::tuple<bool,double,double,QMap<int,QString>> getSigLimitsAndDescripti
                 }
             }
         }
-        else if(type == Channel::FxrChannel)
+        else if(type == FLEXRAY)
         {
             auto network = obj.getFibexNetwork(chnName);
             if(!network) return ret;

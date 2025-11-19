@@ -4,43 +4,46 @@
 #include <iostream>
 #include <string>
 
-# Demo功能：
-# 1. 展示使用Wizbus SDK永久设置盒子的Lin周期性消息
-# 2. 初始化库并启动驱动程序
-# 3. 先清空原有周期性消息
-# 4. 逐个设置周期性消息，从0到8
-# 5. 周期性消息永久保存
-# 6. 关闭通道，退出库
-#
-# 运行条件：
-# 1. 连接上鼎煜汽车Wizbus盒子并打开iEngine
-# 2. 有名称为Lin1的通道
-# 3. 在BusInsight_Pro 的Trace上查看发送的周期性消息
-# 4. CAN和LIN的周期性消息配置方法一致，以Lin为例
-# 5. 编译条件：Python 3.x（对应C++11及以上功能）
+/*
+ * Demo功能：
+1.展示使用SDeviceLib永久设置盒子的Lin周期性消息
+2.初始化库并启动驱动程序
+3.先清空原有周期性消息
+4.逐个设置周期性消息，从0到8
+5.周期性消息永久保存
+6.关闭通道，退出库
+
+运行条件：
+1.连接上鼎煜汽车仿真设备并打开SDeviceManager
+2.有名称为Lin1的通道
+3.在BusSimulyzer 的Trace上查看发送的周期性消息
+4.CAN和LIN的周期性消息配置方法一致，以Lin为例
+5.编译条件：C++11及以上
+*/
+>>>>>>> 7cbd5056109c7e22ffbdc62a3e5468243215a6b7
 
 using namespace std;
 
 /**
- * @brief initLibAndStartIengine 初始化wizbus_lib库函数并启动iEngine_Pro
+ * @brief initLibAndStartSDeviceManager 初始化SDeviceManager库函数并启动SDeviceManager
  * @return 0=成功，其他=失败
  */
-int initLibAndStartIengine()
+int initLibAndStartSDeviceManager()
 {
-    //根据dll所在路径获取iEngine_pro路径，实际使用需根据wizbus_lib.dll和iEngine_Pro相对路径改为iengine_pro实际的目录
-    char iEnginePathBuffer[1000]{0};
-    c_uint16_t iEnginePathBufferLen{1000};
-    auto ret{getDllPath(iEnginePathBuffer,iEnginePathBufferLen)};
+    //根据dll所在路径获取SDeviceManager路径，实际使用需根据SDeviceLib.dll和SDeviceManager相对路径改为SDeviceManager实际的目录
+    char SDeviceManagerPathBuffer[1000]{0};
+    c_uint16_t SDeviceManagerPathBufferLen{1000};
+    auto ret{getDllPath(SDeviceManagerPathBuffer,SDeviceManagerPathBufferLen)};
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
         return ret;
     }
-    std::string iEnginePath{iEnginePathBuffer};
-    iEnginePath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//iEngine_Pro相对路径
+    std::string SDeviceManagerPath{SDeviceManagerPathBuffer};
+    SDeviceManagerPath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
 
-    bool hideIengineGui{true};//以后台服务的形式启动iEngine_Pro
-    ret = SDev_LibInitExt(iEnginePath.c_str(),hideIengineGui);//初始化库并启动驱动iEngine_Pro，调用其他函数前必须先调用这个函数
+    bool hideSDeviceManagerGui{true};//以后台服务的形式启动SDeviceManager
+    ret = SDev_LibInitExt(SDeviceManagerPath.c_str(),hideSDeviceManagerGui);//初始化库并启动驱动SDeviceManager，调用其他函数前必须先调用这个函数
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"SDev_LibInitExt:"<<ret<<endl;
@@ -49,7 +52,6 @@ int initLibAndStartIengine()
 
     return FunctionReturnCode::SUCCESS;
 }
-
 
 /**
  * @brief exitDemo 退出应用
@@ -105,7 +107,7 @@ bool setCycleMsg(const c_int8_t *channel)
         return false;
     }
 
-    ID.linId.linId=2;//修改Lin ID
+    message.m_Id.linId.linId=2;//修改Lin ID
     data[0]=0x02;//修改第一个字节
     ret=SDev_SetCycleMsgInHw(channel,1,500,15,&message);//设置第1帧周期性消息，周期为500毫秒，延时为15毫秒
     if(ret)
@@ -120,7 +122,7 @@ bool setCycleMsg(const c_int8_t *channel)
         return false;
     }
 
-    ID.linId.linId=3;
+    message.m_Id.linId.linId=3;
     data[0]=0x03;
     ret=SDev_SetCycleMsgInHw(channel,2,500,15,&message);
     if(ret)
@@ -135,7 +137,7 @@ bool setCycleMsg(const c_int8_t *channel)
         return false;
     }
 
-    ID.linId.linId=4;
+    message.m_Id.linId.linId=4;
     data[0]=0x04;
     ret=SDev_SetCycleMsgInHw(channel,3,500,15,&message);
     if(ret)
@@ -150,7 +152,7 @@ bool setCycleMsg(const c_int8_t *channel)
         return false;
     }
 
-    ID.linId.linId=5;
+    message.m_Id.linId.linId=5;
     data[0]=0x05;
     ret=SDev_SetCycleMsgInHw(channel,4,500,15,&message);
     if(ret)
@@ -165,7 +167,7 @@ bool setCycleMsg(const c_int8_t *channel)
         return false;
     }
 
-    ID.linId.linId=6;
+    message.m_Id.linId.linId=6;
     data[0]=0x06;
     ret=SDev_SetCycleMsgInHw(channel,5,500,15,&message);
     if(ret)
@@ -180,7 +182,7 @@ bool setCycleMsg(const c_int8_t *channel)
         return false;
     }
 
-    ID.linId.linId=7;
+    message.m_Id.linId.linId=7;
     data[0]=0x07;
     ret=SDev_SetCycleMsgInHw(channel,6,500,15,&message);
     if(ret)
@@ -195,7 +197,7 @@ bool setCycleMsg(const c_int8_t *channel)
         return false;
     }
 
-    ID.linId.linId=8;
+    message.m_Id.linId.linId=8;
     data[0]=0x08;
     ret=SDev_SetCycleMsgInHw(channel,7,500,15,&message);
     if(ret)
@@ -210,7 +212,7 @@ bool setCycleMsg(const c_int8_t *channel)
         return false;
     }
 
-    ID.linId.linId=9;
+    message.m_Id.linId.linId=9;
     data[0]=0x09;
     ret=SDev_SetCycleMsgInHw(channel,8,500,15,&message);
     if(ret)
@@ -241,38 +243,38 @@ void saveCyclicMessageToHardware(const char *channelName)
     cout<<"SDev_SaveUserConfig:"<<ret<<endl;
 }
 
-//1.展示使用Wizbus SDK永久设置盒子的Lin周期性消息
+//1.展示使用SDeviceLib永久设置盒子的Lin周期性消息
 int main(int argc, char *argv[])
 {
-    int ret{-1};//接口返回值，0为成功，其他请详细查阅wizbus_error.h
+    int ret{-1};//接口返回值，0为成功，其他请详细查阅SDev_Types.h
     //2.初始化库并启动驱动程序
-    ret=initLibAndStartIengine();
+    ret=initLibAndStartSDeviceManager();
     if(ret)
     {
-        cout<<"启动iEngine_Pro失败，请检查路径是否有误"<<endl;
+        cout<<"启动SDeviceManager失败，请检查路径是否有误"<<endl;
         return 1;
     }
 
-    c_int8_t Lin1[]{"LIN1"};//假设获取到的通道名有Lin1
+    const c_int8_t *lin1{"LIN1"};//假设获取到的通道名有Lin1
     c_uint16_t queueSize{3000}; //设置Lin1通道可缓存3000帧消息
-    ret = SDev_OpenLinChn(Lin1,queueSize);// 打开"Lin1"通道,即使能该通道
+    ret = SDev_OpenLinChn(lin1,queueSize);// 打开"Lin1"通道,即使能该通道
     if(ret)
     {
         cout<<"SDev_OpenLinChn:"<<ret<<endl;
         return 2;
     }
 
-    if(!setCycleMsg(Lin1))
+    if(!setCycleMsg(lin1))
     {
-        exitDemo(Lin1);
+        exitDemo(lin1);
         cout<<"SDev_CloseLinChn:"<<ret<<endl;
     }
 
     //5.周期性消息永久保存
-    saveCyclicMessageToHardware(Lin1);
+    saveCyclicMessageToHardware(lin1);
 
     //6.关闭通道，退出库
-    exitDemo(Lin1);
+    exitDemo(lin1);
 
     return 0;
 }

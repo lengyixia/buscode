@@ -1,4 +1,4 @@
-#ifndef DEVICELINKMANAGER_H
+﻿#ifndef DEVICELINKMANAGER_H
 #define DEVICELINKMANAGER_H
 
 #include "appsingleton.h"
@@ -28,7 +28,7 @@ public:
     QString getVirualName(const QString &rName);
     QString getRealName(const QString &vName);
     QMap<QString,QString> getDevConnMap();
-    bool checkRealPortValid(Channel::ChannelType tp,const QString& name);
+    bool checkRealPortValid(ChannelType tp,const QString& name);
 
 signals:
     void realChnNumChanged();

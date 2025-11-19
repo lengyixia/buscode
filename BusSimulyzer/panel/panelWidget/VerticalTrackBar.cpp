@@ -116,7 +116,7 @@ void VerticalTrackBar::displayRealValue(double trueValue)
 {
     if(m_sig.m_vname.contains("Flex"))
     {
-        auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,m_sig.m_vname));
+        auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,m_sig.m_vname));
         if(isArxml)
         {
             auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(m_sig.m_vname);
@@ -154,7 +154,7 @@ void VerticalTrackBar::displayRealValue(double trueValue)
     }
     else
     {
-        auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_sig.m_vname));
+        auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,m_sig.m_vname));
         if(isArxml)
         {
             auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_sig.m_vname);
@@ -395,7 +395,7 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
     {
         if(m_sig.m_vname.contains("CAN"))
         {
-            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_sig.m_vname));
+            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,m_sig.m_vname));
             if(isArxml)
             {
                 auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_sig.m_vname);
@@ -435,7 +435,7 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
         }
         else if(m_sig.m_vname.contains("FlexRay"))
         {
-            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,m_sig.m_vname));
+            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,m_sig.m_vname));
             if(isArxml)
             {
                 auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(m_sig.m_vname);
@@ -531,7 +531,7 @@ void VerticalTrackBar::on_doubleSpinBox_valueChanged(double trueValue)
     {
         if(m_sig.m_vname.contains("CAN"))
         {
-            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,m_sig.m_vname));
+            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,m_sig.m_vname));
             if(isArxml)
             {
                 auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_sig.m_vname);
@@ -571,7 +571,7 @@ void VerticalTrackBar::on_doubleSpinBox_valueChanged(double trueValue)
         }
         else if(m_sig.m_vname.contains("FlexRay"))
         {
-            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,m_sig.m_vname));
+            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,m_sig.m_vname));
             if(isArxml)
             {
                 auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(m_sig.m_vname);

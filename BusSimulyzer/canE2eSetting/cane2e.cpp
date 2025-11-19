@@ -48,10 +48,6 @@ void CanE2e::on_buttonBox_accepted()
     updateLineEditValue(ui->initLineEdit, init);
     updateLineEditValue(ui->xoroutLineEdit, xorout);
 
-    AppSingleton<ProjectObject>::instance().e2ePram.poly = poly;
-    AppSingleton<ProjectObject>::instance().e2ePram.init = init;
-    AppSingleton<ProjectObject>::instance().e2ePram.xorout = xorout;
-    AppSingleton<ProjectObject>::instance().e2ePram.Endian = ui->radioButton->isChecked()? 1:2;
 }
 
 

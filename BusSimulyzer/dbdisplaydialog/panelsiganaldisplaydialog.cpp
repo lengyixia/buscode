@@ -128,7 +128,7 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
 
     if(vname.contains("CAN"))
     {
-        auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,vname));
+        auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,vname));
         if(isArxml)
         {
             auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(vname);
@@ -186,7 +186,7 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
     }
     else if(vname.contains("FlexRay"))
     {
-        auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,vname));
+        auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,vname));
         if(isArxml)
         {
             auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(vname);
@@ -630,7 +630,7 @@ StateMap PanelSiganalDisplayDialog::buildModels()
     m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Tx Node")<<tr("Id")<<tr("Comment"));
     for(const auto &chn : m_chnList)
     {
-        if(chn.type==Channel::EthChannel)
+        if(chn.type==ETHERNET)
         {
             hasEth = true;
             mp[chn]=DataBaseLoadState::Loaded;
@@ -643,16 +643,16 @@ StateMap PanelSiganalDisplayDialog::buildModels()
 
         QStandardItem *chnNameItem = new QStandardItem(chn.name);
         m_model->appendRow(chnNameItem);
-        if(chn.type==Channel::CanChannel)
+        if(chn.type==CAN)
         {
             createCanMessageItem(chnNameItem);
             createCanMessageSigGroupItem(chnNameItem);
         }
-        else if(chn.type==Channel::LinChannel)
+        else if(chn.type==LIN)
         {
             //后续需要lin panel再添加...
         }
-        else if(chn.type==Channel::FxrChannel)
+        else if(chn.type==FLEXRAY)
         {
             createFrxMessageItem(chnNameItem);
             createFxrMessageSigGroupItem(chnNameItem);
@@ -674,7 +674,7 @@ StateMap PanelSiganalDisplayDialog::buildModels()
 //离散量
 void PanelSiganalDisplayDialog::createCanMessageDispersedItem(QStandardItem *chnNameItem)
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnNameItem->text()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnNameItem->text());
@@ -729,7 +729,7 @@ void PanelSiganalDisplayDialog::createCanMessageDispersedItem(QStandardItem *chn
 //模拟量
 void PanelSiganalDisplayDialog::createCanMessageSimulationItem(QStandardItem *chnNameItem)
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnNameItem->text()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnNameItem->text());
@@ -778,7 +778,7 @@ void PanelSiganalDisplayDialog::createCanMessageSimulationItem(QStandardItem *ch
 //信号组
 void PanelSiganalDisplayDialog::createCanMessageSigGroupItem(QStandardItem *chnNameItem)
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnNameItem->text()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnNameItem->text());
@@ -846,7 +846,7 @@ void PanelSiganalDisplayDialog::createCanMessageSigGroupItem(QStandardItem *chnN
 
 void PanelSiganalDisplayDialog::createCanSignalItem(QStandardItem *chnNameItem)
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnNameItem->text()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnNameItem->text());
@@ -890,7 +890,7 @@ void PanelSiganalDisplayDialog::createCanSignalItem(QStandardItem *chnNameItem)
 
 void PanelSiganalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,chnNameItem->text()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnNameItem->text());
@@ -958,7 +958,7 @@ void PanelSiganalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)
 //离散量
 void PanelSiganalDisplayDialog::createFxrMessageDispersedItem(QStandardItem *chnNameItem)
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnNameItem->text());
@@ -1013,7 +1013,7 @@ void PanelSiganalDisplayDialog::createFxrMessageDispersedItem(QStandardItem *chn
 //模拟量
 void PanelSiganalDisplayDialog::createFxrMessageSimulationItem(QStandardItem *chnNameItem)
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnNameItem->text());
@@ -1062,7 +1062,7 @@ void PanelSiganalDisplayDialog::createFxrMessageSimulationItem(QStandardItem *ch
 //信号组
 void PanelSiganalDisplayDialog::createFxrMessageSigGroupItem(QStandardItem *chnNameItem)
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnNameItem->text());
@@ -1110,7 +1110,7 @@ void PanelSiganalDisplayDialog::createFxrMessageSigGroupItem(QStandardItem *chnN
 
 void PanelSiganalDisplayDialog::createFxrSignalItem(QStandardItem *chnNameItem)
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnNameItem->text());
@@ -1155,7 +1155,7 @@ void PanelSiganalDisplayDialog::createFxrSignalItem(QStandardItem *chnNameItem)
 
 void PanelSiganalDisplayDialog::createFrxMessageItem(QStandardItem *chnNameItem)
 {
-    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::FxrChannel,chnNameItem->text()));
+    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,chnNameItem->text()));
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnNameItem->text());

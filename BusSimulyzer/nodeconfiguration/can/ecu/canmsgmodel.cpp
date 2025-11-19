@@ -58,7 +58,7 @@ QVariant CanMsgModel::data(const QModelIndex &index, int role) const
                 case CanMsgColumn::Name:
                 {
                     quint32 id = msgdata->getId();
-                    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(Channel::ChannelType::CanChannel,msgdata->getChnName()));
+                    auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,msgdata->getChnName()));
                     if(isArxml)
                     {
                         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(msgdata->getChnName());
