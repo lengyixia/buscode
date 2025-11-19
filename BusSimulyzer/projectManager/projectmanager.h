@@ -46,7 +46,6 @@ private:
     QMap<ModuleType,ModMap> m_AllModule;
 
     bool readConfig(const QDomDocument& dom);
-    bool hasChange=false;
     QString lastpath;
 
 signals:

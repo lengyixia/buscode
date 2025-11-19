@@ -1390,11 +1390,11 @@ void DeviceConfig::queryCanFilter(int index)
     }
 
     ui->comboBox_canDirection->setCurrentIndex(filter.directionFilter);
-    ui->comboBox_canMode->setCurrentIndex(filter.filterMode);
+    ui->comboBox_canMode->setCurrentIndex(filter.idFilterMode);
     ui->comboBox_canProtocol->setCurrentIndex(filter.protocol);
-    ui->comboBox_canType->setCurrentIndex(filter.filterType+1);
+    ui->comboBox_canType->setCurrentIndex(filter.idFilterType+1);
 
-    if(filter.filterType==2)
+    if(filter.idFilterType==2)
     {
         clearIdListTable(ui->tableWidget_canIdList);
         for(c_uint32_t i{0};i!=filter.idLeng;++i)
@@ -1409,12 +1409,12 @@ void DeviceConfig::queryCanFilter(int index)
             ui->tableWidget_canIdList->setCellWidget(ui->tableWidget_canIdList->rowCount()-1,1,deleteItem);
         }
     }
-    else if(filter.filterType==1)
+    else if(filter.idFilterType==1)
     {
         ui->lineEdit_idMask->setText(QString::number(filter.idList[1].canId,16));
         ui->lineEdit_idTemplate->setText(QString::number(filter.idList[0].canId,16));
     }
-    else if(filter.filterType==0)
+    else if(filter.idFilterType==0)
     {
         ui->lineEdit_beginID->setText(QString::number(filter.idList[0].canId,16));
         ui->lineEdit_endID->setText(QString::number(filter.idList[1].canId,16));
@@ -1479,12 +1479,12 @@ void DeviceConfig::configureCanFilter()
     //direction filter
     filter.directionFilter=(FilterDirection)ui->comboBox_canDirection->currentIndex();
     //filter mode
-    filter.filterMode=(FilterMode)ui->comboBox_canMode->currentIndex();
+    filter.idFilterMode=(IdFilterMode)ui->comboBox_canMode->currentIndex();
     //protocol
     filter.protocol=(FilterProtocol)ui->comboBox_canProtocol->currentIndex();
     //filter type
-    filter.filterType=(FilterType)(ui->comboBox_canType->currentIndex()-1);
-    if(filter.filterType==2)
+    filter.idFilterType=(IdFilterType)(ui->comboBox_canType->currentIndex()-1);
+    if(filter.idFilterType==2)
     {
         const auto&& idLen{ui->tableWidget_canIdList->rowCount()};
         if(idLen==0)
@@ -1508,7 +1508,7 @@ void DeviceConfig::configureCanFilter()
         filter.idLeng=idLen;
         filter.idList=filterIDList.data();
     }
-    else if(filter.filterType==1)
+    else if(filter.idFilterType==1)
     {
         // auto filterIDList{new MessageID[2]};
         filterIDList.resize(2);
@@ -1531,7 +1531,7 @@ void DeviceConfig::configureCanFilter()
         filter.idList=filterIDList.data();
     }
 
-    else if(filter.filterType==0)
+    else if(filter.idFilterType==0)
     {
         // auto filterIDList{new MessageID[2]};
         filterIDList.resize(2);
@@ -1590,11 +1590,10 @@ void DeviceConfig::queryLinFilter(int index)
 
     //direction
     ui->comboBox_linDirection->setCurrentIndex(filter.directionFilter);
-    ui->comboBox_linMode->setCurrentIndex(filter.filterMode);
-    ui->comboBox_linType->setCurrentIndex(filter.filterType+1);
+    ui->comboBox_linMode->setCurrentIndex(filter.idFilterMode);
+    ui->comboBox_linType->setCurrentIndex(filter.idFilterType+1);
 
-    qInfo()<<"filter.filterType:"<<filter.filterType;
-    if(filter.filterType==2)
+    if(filter.idFilterType==2)
     {
         clearIdListTable(ui->tableWidget_linIdList);
         for(c_uint32_t i{0};i!=filter.idLeng;++i)
@@ -1609,12 +1608,12 @@ void DeviceConfig::queryLinFilter(int index)
             ui->tableWidget_linIdList->setCellWidget(ui->tableWidget_linIdList->rowCount()-1,1,deleteItem);
         }
     }
-    else if(filter.filterType==1)
+    else if(filter.idFilterType==1)
     {
         ui->lineEdit_linIdMask->setText(QString::number(filter.idList[1].linId.linId,16));
         ui->lineEdit_linIdTemplate->setText(QString::number(filter.idList[0].linId.linId,16));
     }
-    else if(filter.filterType==0)
+    else if(filter.idFilterType==0)
     {
         ui->lineEdit_linBeginID->setText(QString::number(filter.idList[0].linId.linId,16));
         ui->lineEdit_linEndID->setText(QString::number(filter.idList[1].linId.linId,16));
@@ -1665,11 +1664,11 @@ void DeviceConfig::configureLinFilter()
     //direction filter
     filter.directionFilter=(FilterDirection)ui->comboBox_linDirection->currentIndex();
     //filter mode
-    filter.filterMode=(FilterMode)ui->comboBox_linMode->currentIndex();
+    filter.idFilterMode=(IdFilterMode)ui->comboBox_linMode->currentIndex();
     //filter type
-    filter.filterType=FilterType(ui->comboBox_linType->currentIndex()-1);
+    filter.idFilterType=IdFilterType(ui->comboBox_linType->currentIndex()-1);
 
-    if(filter.filterType==2)
+    if(filter.idFilterType==2)
     {
         const auto&& idLen{ui->tableWidget_linIdList->rowCount()};
         if(idLen==0)
@@ -1693,7 +1692,7 @@ void DeviceConfig::configureLinFilter()
         filter.idLeng=idLen;
         filter.idList=filterIDList.data();
     }
-    else if(filter.filterType==1)
+    else if(filter.idFilterType==1)
     {
         filterIDList.resize(2);
         bool castOK{false};
@@ -1713,7 +1712,7 @@ void DeviceConfig::configureLinFilter()
         filter.idLeng=2;
         filter.idList=filterIDList.data();
     }
-    else if(filter.filterType==0)
+    else if(filter.idFilterType==0)
     {
         filterIDList.resize(2);
 

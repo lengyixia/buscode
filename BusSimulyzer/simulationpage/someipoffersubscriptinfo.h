@@ -1,4 +1,4 @@
-#ifndef SOMEIPOFFERSUBSCRIPTINFO_H
+﻿#ifndef SOMEIPOFFERSUBSCRIPTINFO_H
 #define SOMEIPOFFERSUBSCRIPTINFO_H
 
 #include <QDialog>
@@ -19,11 +19,11 @@ public:
     ~SomeipOfferSubscriptInfo();
 
 private slots:
-    void on_pb_add_clicked();
-    void on_pb_delete_clicked();
-    void on_pb_deleteall_clicked();
-    void on_pb_apply_clicked();
-    void on_refresh_triggered();
+    void pb_add_clicked();
+    void pb_delete_clicked();
+    void pb_deleteall_clicked();
+    void pb_apply_clicked();
+    void refresh_triggered();
     void on_treeWidget_customContextMenuRequested(const QPoint &pos);
     void addSelectInstance(const QString &winName,const QString &instanceName,int role);
 

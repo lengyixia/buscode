@@ -120,7 +120,7 @@ bool CanPort::ifMessageMatchFilter(const SPData &data)
 
 }
 
-void CanPort::setDoCanRecvFunc(DOCANDATA_FUNCTION_OBJ obj)
+void CanPort::setDoCanRecvFunc(DIAGDATA_FUNCTION_OBJ obj)
 {
     f_DiagnoseData=obj;
 }

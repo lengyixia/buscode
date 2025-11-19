@@ -1,4 +1,4 @@
-#ifndef CANPORT_H
+﻿#ifndef CANPORT_H
 #define CANPORT_H
 #include "listensendport.h"
 #include "GlobalDefine.h"
@@ -10,7 +10,7 @@ public:
    ~CanPort();
     virtual bool protocolMatch(WizbusProtocol type)override;
     bool ifMessageMatchFilter(const SPData& data)override;
-    void setDoCanRecvFunc(DOCANDATA_FUNCTION_OBJ);
+    void setDoCanRecvFunc(DIAGDATA_FUNCTION_OBJ);
     void clearDoCanRecvFunc();
     void recvDiagnoseMessage(const SPData& data)override;
 private:
@@ -18,7 +18,9 @@ private:
     void packDiagnoseDataFrame(const TxDataMessage* message,uByteArray& dest)override;
     //option: bit0: 为是否是全局设置，bit1：指示是否为 canfd设置，bit2：指示是否为 ISO6765-2 设定
     virtual uByteArray packSendCommand(const uByteArray& command,bool isDiagnose,uByteArray& dest)override;
-    DOCANDATA_FUNCTION_OBJ f_DiagnoseData=nullptr; //处理诊断数据的回调函数
+    DIAGDATA_FUNCTION_OBJ f_DiagnoseData=nullptr; //处理诊断数据的回调函数
+
+
 };
 
 #endif // CANPORT_H

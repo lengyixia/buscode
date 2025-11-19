@@ -576,6 +576,10 @@ SDEVICE_EXPORT int    SDev_RecvMsgBlockedByHandle(const C_HANDLE handle,
                                        c_uint32_t maxWaitTime
                                        );
 
+
+
+
+
 #if defined(WIN32)
 
 typedef void* BLF_FILE_HANDLE;

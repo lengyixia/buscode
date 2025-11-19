@@ -1,4 +1,4 @@
-#include "someipoffersubscriptinfo.h"
+﻿#include "someipoffersubscriptinfo.h"
 
 #include <QTableWidgetItem>
 #include <QTreeWidgetItem>
@@ -88,7 +88,7 @@ SomeipOfferSubscriptInfo::~SomeipOfferSubscriptInfo()
     delete ui;
 }
 
-void SomeipOfferSubscriptInfo::on_pb_add_clicked()
+void SomeipOfferSubscriptInfo::pb_add_clicked()
 {
     auto rowCount=ui->tableWidget->rowCount();
     ui->tableWidget->insertRow(rowCount);
@@ -96,7 +96,7 @@ void SomeipOfferSubscriptInfo::on_pb_add_clicked()
     ui->tableWidget->setItem(rowCount,0,item);
 }
 
-void SomeipOfferSubscriptInfo::on_pb_delete_clicked()
+void SomeipOfferSubscriptInfo::pb_delete_clicked()
 {
     auto selectItems=ui->tableWidget->selectedItems();
     if(selectItems.size()==0)
@@ -106,7 +106,7 @@ void SomeipOfferSubscriptInfo::on_pb_delete_clicked()
     ui->tableWidget->removeRow(selectRow);
 }
 
-void SomeipOfferSubscriptInfo::on_pb_deleteall_clicked()
+void SomeipOfferSubscriptInfo::pb_deleteall_clicked()
 {
     while(ui->tableWidget->rowCount()>0)
     {
@@ -114,7 +114,7 @@ void SomeipOfferSubscriptInfo::on_pb_deleteall_clicked()
     }
 }
 
-void SomeipOfferSubscriptInfo::on_pb_apply_clicked()
+void SomeipOfferSubscriptInfo::pb_apply_clicked()
 {
     for(int i=0;i<ui->tableWidget->rowCount();i++)
     {
@@ -124,7 +124,7 @@ void SomeipOfferSubscriptInfo::on_pb_apply_clicked()
     }
 }
 
-void SomeipOfferSubscriptInfo::on_refresh_triggered()
+void SomeipOfferSubscriptInfo::refresh_triggered()
 {
     // 刷新所有已经加入的组播地址
     ui->tableWidget->clearContents();
@@ -206,15 +206,15 @@ void SomeipOfferSubscriptInfo::initToolBar()
     toolBar->setIconSize(QSize(iconSize,iconSize));
     ui->verticalLayout_2->insertWidget(0,toolBar);
     m_addAct=toolBar->addAction(QIcon(":/resource/monitorpage/addSignal.png"),tr("Add Address"));
-    connect(m_addAct,&QAction::triggered,this,&SomeipOfferSubscriptInfo::on_pb_add_clicked);
+    connect(m_addAct,&QAction::triggered,this,&SomeipOfferSubscriptInfo::pb_add_clicked);
     m_delAct=toolBar->addAction(QIcon(":/resource/monitorpage/deleteSignal.png"),tr("Delete Address"));
-    connect(m_delAct,&QAction::triggered,this,&SomeipOfferSubscriptInfo::on_pb_delete_clicked);
+    connect(m_delAct,&QAction::triggered,this,&SomeipOfferSubscriptInfo::pb_delete_clicked);
     m_delallAct=toolBar->addAction(QIcon(":/resource/monitorpage/deleteAllSignal.png"),tr("Delete All Address"));
-    connect(m_delallAct,&QAction::triggered,this,&SomeipOfferSubscriptInfo::on_pb_deleteall_clicked);
+    connect(m_delallAct,&QAction::triggered,this,&SomeipOfferSubscriptInfo::pb_deleteall_clicked);
     m_applyAct=toolBar->addAction(QIcon(":/resource/someip/apply_settings.svg"),tr("Apply"));
-    connect(m_applyAct,&QAction::triggered,this,&SomeipOfferSubscriptInfo::on_pb_apply_clicked);
+    connect(m_applyAct,&QAction::triggered,this,&SomeipOfferSubscriptInfo::pb_apply_clicked);
     m_refreshAct=toolBar->addAction(QIcon(":/resource/someip/refresh.svg"),tr("Refresh"));
-    connect(m_refreshAct,&QAction::triggered,this,&SomeipOfferSubscriptInfo::on_refresh_triggered);
+    connect(m_refreshAct,&QAction::triggered,this,&SomeipOfferSubscriptInfo::refresh_triggered);
 
 }
 

@@ -14,7 +14,6 @@ PModule ProjectManager::creatModule(const QString &p, ModuleType t)
     try{
         m.reset(new Module(p,t));
         m_AllModule[t][p]=m;
-        hasChange=true;
         return m;
     }
     catch(std::bad_alloc)
@@ -25,8 +24,7 @@ PModule ProjectManager::creatModule(const QString &p, ModuleType t)
 
 void ProjectManager::rmModule(ModuleType t, const QString &name)
 {
-    int num=m_AllModule[t].remove(name);
-    hasChange=(bool)num;
+    m_AllModule[t].remove(name);
 }
 
 ModuleList ProjectManager::getModule(ModuleType t) const
@@ -63,17 +61,7 @@ QList<ModuleType> ProjectManager::getAllModuleType() const
 
 bool ProjectManager::getProjectChanged()
 {
-    if(hasChange)
-        return true;
-    for(auto& mdus:m_AllModule)
-    {
-        for(auto& mdu:mdus)
-        {
-            if(mdu->getHasChaged())
-                return true;
-        }
-    }
-    return false;
+    return true;
 }
 
 void ProjectManager::clearAllModule()
@@ -107,7 +95,6 @@ bool ProjectManager::loadConfigFromFile(const QString &path)
     file.close();
     bool ret =readConfig(doc);
     if(ret){
-        hasChange=false;
         emit projectReloaded();}
     return ret;
 }

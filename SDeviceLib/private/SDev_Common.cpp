@@ -437,8 +437,8 @@ int SDev_SetRecvFilterParamit(const c_int8_t *chnName,
      std::string name(chnName);
      SDevMessageFilter filter;
      filter.directionFilter=(FilterDirection)direction;
-     filter.filterType=(FilterType)filterType;
-     filter.filterMode=(FilterMode)filterMode;
+     filter.idFilterType=(IdFilterType)filterType;
+     filter.idFilterMode=(IdFilterMode)filterMode;
      filter.idList=idList;
      filter.idLeng=idLen;
      filter.protocol=(FilterProtocol)protocol;
@@ -452,8 +452,8 @@ int SDdev_SetFilterParaOfHandle(const C_HANDLE handle, PROTOCOL pt, c_uint8_t di
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
      SDevMessageFilter filter;
      filter.directionFilter=(FilterDirection)direction;
-     filter.filterType=(FilterType)filterType;
-     filter.filterMode=(FilterMode)filterMode;
+     filter.idFilterType=(IdFilterType)filterType;
+     filter.idFilterMode=(IdFilterMode)filterMode;
      filter.idList=idList;
      filter.idLeng=idLen;
      filter.protocol=(FilterProtocol)protocol;
@@ -1653,3 +1653,4 @@ int calcUdsKeyFromSeed(const char *dllPath, c_uint8_t *seed, c_uint16_t seedLen,
     memcpy(keyBuffer,key.data(),key.size());
     return ret;
 }
+
