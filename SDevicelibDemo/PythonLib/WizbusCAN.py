@@ -10,7 +10,7 @@ class WizbusCAN(WizbusChannel):
     # 设置CAN的波特率
     # 参数:baudrate:波特率
     # 返回值:RespResult.py见
-    def setCanBaudrate(self, baudrate):
+    def setCanBaudrate(self, baudrate: c_uint64):
         port_bytes = bytes(self.channelName, 'utf-8')
         ret = self.dll.SDev_SetCanBaudrate(port_bytes, baudrate)
         return RESULT(ret)
@@ -26,7 +26,7 @@ class WizbusCAN(WizbusChannel):
     # 使用CANFD功能和采用 brs时，设定数据段波特率
     # 参数:baudrate:波特率
     # 返回值:RespResult.py见
-    def setCanDataBaudrate(self, baudrate):
+    def setCanDataBaudrate(self, baudrate: c_uint64):
         port_bytes = bytes(self.channelName, 'utf-8')
         ret = self.dll.SDev_SetCanDataBaudrate(port_bytes, baudrate)
         return RESULT(ret)
@@ -50,9 +50,9 @@ class WizbusCAN(WizbusChannel):
     # 是否启用120Ω终端电阻
     # 参数:enable:是否开启
     # 返回值:RespResult.py见
-    def enbale_canresistor(self, enable: c_uint8):
+    def enableCanResistor(self, enable: c_uint8):
         port_bytes = bytes(self.channelName, 'utf-8')
-        ret = self.dll.wbEnableCanResistor(port_bytes, enable)
+        ret = self.dll.SDev_EnableCanResistor(port_bytes, enable)
         return RESULT(ret)
 
     # 按波特率获取支持的采样点列表。

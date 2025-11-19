@@ -27,7 +27,7 @@ class WizbusChannel:
     def getDeviceName(self, deviceName: bytearray):
         tmpName = (ctypes.c_byte * 20)()
         tmpNameLen = c_uint8(20)
-        ret = self.dll.SDev_GetDeviceTime(bytes(self.channelName,encoding = "utf-8"), cast(tmpName, c_char_p), tmpNameLen)
+        ret = self.dll.SDev_GetDeviceNameByChn(bytes(self.channelName,encoding = "utf-8"), cast(tmpName, c_char_p), tmpNameLen)
         print('tmpName', tmpNameLen.value)
         deviceName.extend(bytes(tmpName).rstrip(b'\x00'))
         return RESULT(ret)
@@ -99,7 +99,7 @@ class WizbusChannel:
     #接收can lin flexray信息
     #参数:msgs:接收消息的列表,wantedRecvNumber:期望接收消息的个数,maxWaitTime:最长等待时间，为0时读取10ms
     #返回值:RespResult.py见
-    def recvMsg(self, msgs: list, real_readnum: c_uint32, maxWaitTime: c_uint32):
+    def recvMsg(self, msgs: list, maxWaitTime: c_uint32):
         real_readnum = c_uint32(4096)
         message_array = RxDataMessage * real_readnum.value()
         ret = self.dll.SDev_RecvMsg(bytes(self.channelName,encoding = "utf-8"), message_array, byref(real_readnum), maxWaitTime)

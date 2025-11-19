@@ -4,22 +4,20 @@
 #include <iostream>
 #include <string>
 
-/*
- * Demo功能：
-1.展示使用Wizbus SDK永久设置盒子的Lin周期性消息
-2.初始化库并启动驱动程序
-3.先清空原有周期性消息
-4.逐个设置周期性消息，从0到8
-5.周期性消息永久保存
-6.关闭通道，退出库
-
-运行条件：
-1.连接上鼎煜汽车Wizbus盒子并打开iEngine
-2.有名称为Lin1的通道
-3.在BusInsight_Pro 的Trace上查看发送的周期性消息
-4.CAN和LIN的周期性消息配置方法一致，以Lin为例
-5.编译条件：C++11及以上
-*/
+# Demo功能：
+# 1. 展示使用Wizbus SDK永久设置盒子的Lin周期性消息
+# 2. 初始化库并启动驱动程序
+# 3. 先清空原有周期性消息
+# 4. 逐个设置周期性消息，从0到8
+# 5. 周期性消息永久保存
+# 6. 关闭通道，退出库
+#
+# 运行条件：
+# 1. 连接上鼎煜汽车Wizbus盒子并打开iEngine
+# 2. 有名称为Lin1的通道
+# 3. 在BusInsight_Pro 的Trace上查看发送的周期性消息
+# 4. CAN和LIN的周期性消息配置方法一致，以Lin为例
+# 5. 编译条件：Python 3.x（对应C++11及以上功能）
 
 using namespace std;
 

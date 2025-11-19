@@ -11,10 +11,9 @@ class WizbusDoLIN:
     # WibusDoLIN的构造函数
     # 参数:wizbusLin:创建的WizbusLIN的实例 mode:见DoLINWorkMode(Master:0, Slave:1)
     def __init__(self, wizbusLin:WizbusLIN, mode: DoLINWorkMode, Nad: int):
-        self.__useBrsDiagnostic = False
         self.__LINChannel = wizbusLin
         self.enableDoLin(True)
-        self.setDolinMode(mode, Nad)
+        self.setDolinParameters(mode, Nad)
 
     # 使能Dolin
     # 参数:enable (True:使能, False:不使能)
@@ -32,10 +31,10 @@ class WizbusDoLIN:
     def setDolinParameters(self, mode: DoLINWorkMode, nad: int):
         name = self.__LINChannel.channelName
         nm = bytes(name, 'utf-8')
-        ret = self.__LINChannel.dll.SDev_SetDoLinMode(c_char_p(nm), c_uint8(mode.value))
+        ret = self.__LINChannel.dll.SDev_SetDoLinMode(c_char_p(nm), c_uint8(mode))
         if (ret != RESULT.SUCCESS.value):
             return RESULT(ret)
-        if (mode.value == 0):
+        if (mode == 0):
             ret = self.__LINChannel.dll.SDev_SetDoLinMasterNad(c_char_p(nm), c_uint8(nad))
         else:
             ret= self.__LINChannel.dll.SDev_SetDoLinSlaveNad(c_char_p(nm), c_uint8(nad))

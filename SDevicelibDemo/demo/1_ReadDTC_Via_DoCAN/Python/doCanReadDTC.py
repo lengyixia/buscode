@@ -34,6 +34,7 @@ from PythonLib.WizbusDoCAN import *
 
 import threading
 import time
+import os
 
 # 诊断结束标志位
 g_diag_finished = threading.Event()
@@ -68,7 +69,7 @@ def send_docan_data(docan: WizbusDoCAN, request_data: bytes, ena_docan_fd_brs: c
     recv_nrc78 = c_uint8(0)       # 在函数内部收到0x78的次数，即等待响应的次数
     resp_data = bytearray(b'')    # 响应数据缓冲区
     
-    result = docan.send_docan_data_waitresp(request_data, enable_brs, max_send_req_time, need_resp, max_recv_resp_time, max_time_if_nrc78, recv_nrc78, resp_data)
+    result = docan.sendDoCanDataWaitResp(request_data, enable_brs, max_send_req_time, need_resp, max_recv_resp_time, max_time_if_nrc78, recv_nrc78, resp_data)
     if result != RESULT.SUCCESS:
         code_string = bytearray(b'')
         WizbusGlobal.parse_returncode_to_string(result.value, code_string)
@@ -116,7 +117,7 @@ def tester_present(docan: WizbusDoCAN, ena_docan_fd_brs: c_bool):
         current_time = time.monotonic()
         last_time = get_last_time()
         if (current_time - last_time) * 1000 > 3800:
-            result = docan.send_docan_data_waitresp(request_data, enable_brs, max_send_req_time, need_resp, max_recv_resp_time, max_time_if_nrc78, recv_nrc78, resp_data)
+            result = docan.sendDoCanDataWaitResp(request_data, enable_brs, max_send_req_time, need_resp, max_recv_resp_time, max_time_if_nrc78, recv_nrc78, resp_data)
             if result != RESULT.SUCCESS:
                 print('Send tester present failed.error code=', result)
             else:
@@ -236,7 +237,8 @@ def check_canbus_state(can_chn: WizbusCAN, is_canfd: c_bool):
             print('sendCanMsg', result)
             isSuccess = result
             break
-        result = can_chn.recvCanMsg(flag, id, data0, error_code, time_stamp, max_wait_time)
+        
+        result = can_chn.recvCanMsg(flag, id, data0, time_stamp, error_code, max_wait_time)
         if result != RESULT.SUCCESS:
             print('recvCanMsg', result)
             isSuccess = result
@@ -272,36 +274,37 @@ def unlock(docan: WizbusDoCAN, dll_path: str, ena_canfd_brs: c_bool):
     
     request_data = b'\x27\x01' # 请求种子
     # 发送请求种子请求
-    result = docan.send_docan_data_waitresp(request_data, enable_brs, max_sendreq_time, need_resp, max_recvresp_time, maxtime_if_nrc78, recv_nrc78, resp_data)
+    result = docan.sendDoCanDataWaitResp(request_data, enable_brs, max_sendreq_time, need_resp, max_recvresp_time, maxtime_if_nrc78, recv_nrc78, resp_data)
     if result.value != 0:
         print('Request seed failed.error code=', result)
         return False
     elif len(resp_data) > 2: # 处理请求种子结果
         if resp_data[0] == 0x67: # 正响应，获取种子成功
             seed = resp_data[2:]
-            print('Seed:', seed) #打印种子
+            print('Seed:', seed.hex()) #打印种子
             
             # 调用dll计算key
             key_buffer = bytearray(b'')
             cal_ret = c_int32(0)
             acc_type = 0
-            result = WizbusGlobal.calc_udskey_fromseed(dll_path, seed, acc_type, b'', cal_ret, key_buffer)
+            result = WizbusGlobal.calc_udskey_fromseed(dll_path, bytes(seed), acc_type, None, cal_ret, key_buffer)
             if result.value != 0:
                 print('calc_udskey_fromseed', result)
                 return False
             if len(key_buffer) <= 0 or cal_ret.value != 0:
                 print('keyLen<=0')
                 return False
-            print('Key:', key_buffer)
             
-            send_key_data = b'\x27\x02' + key_buffer
+            send_key_data = b'\x27\x02' + bytes(key_buffer)
+            print('send_key_data', send_key_data)
             
             # 发送Key
-            result = docan.send_docan_data_waitresp(send_key_data, enable_brs, max_sendreq_time, need_resp, max_recvresp_time, maxtime_if_nrc78, recv_nrc78, resp_data)
+            result = docan.sendDoCanDataWaitResp(send_key_data, enable_brs, max_sendreq_time, need_resp, max_recvresp_time, maxtime_if_nrc78, recv_nrc78, resp_data)
             if result.value != 0:
                 print('Send key failed.error code=', result)
                 return False
             elif len(resp_data) > 1: # 发送Key有响应数据
+                print('resp_data', resp_data)
                 if resp_data[0] == 0x67 and resp_data[1] == 0x02: # 正响应，解锁成功
                     return True
                 else:
@@ -327,7 +330,7 @@ def enter_extended_diagnostic_session(docan: WizbusDoCAN, ena_canfd_brs: c_bool)
     recv_nrc78 = c_uint8(0) # 在函数内部收到0x78的次数，即等待响应的次数
     resp_data = bytearray(b'') # 响应数据缓冲区
     # 请求进入扩展会话
-    result = docan.send_docan_data_waitresp(data, enable_brs, max_sendreq_time, need_resp, max_recvresp_time, maxtime_if_nrc78, recv_nrc78, resp_data)
+    result = docan.sendDoCanDataWaitResp(data, enable_brs, max_sendreq_time, need_resp, max_recvresp_time, maxtime_if_nrc78, recv_nrc78, resp_data)
     if result != RESULT.SUCCESS:
         # 处理诊断错误
         print('Enter extended diagnostic session failed.error code=', result)
@@ -345,10 +348,12 @@ def enter_extended_diagnostic_session(docan: WizbusDoCAN, ena_canfd_brs: c_bool)
             if result != RESULT.SUCCESS:
                 print('get_dll_path', result)
                 return False
-            seed_and_key_path = str(dll_path_buffer)
+            seed_and_key_path = dll_path_buffer.decode()
             # 根据wizbus_lib.dll和GenerateKey.dll相对路径获取GenerateKey.dll的绝对路径
-            seedAndKeyDllPath += "\\..\\GenerateKey.dll"
-            return unlock(docan, seed_and_key_path, enable_brs)
+            seedAndKeyDllPath = seed_and_key_path + "\\..\\GenerateKey.dll"
+            normalized_path = os.path.abspath(seedAndKeyDllPath)
+            print('seedAndKeyDllPath', normalized_path)
+            return unlock(docan, normalized_path, enable_brs)
         else: # 只是返回普通否定响应则判断为进入扩展会话失败
             return False
 
@@ -364,9 +369,14 @@ def set_docan_parameters(can_chn: WizbusCAN):
     enable_docanfd = True
     # DLC:设定在发送诊断帧时每帧帧的DLC，CAN通常为8，CAN FD时设定需符合CAN FD帧长度规则
     data_length_code = 64
-    result = docan.dyEnableDoCANByChn(enable_docan, enable_docanfd, data_length_code)
+    result = docan.enableDoCan(enable_docan)
     if result != RESULT.SUCCESS:
-        print('dyEnableDoCANByChn', result)
+        print('enableDoCan', result)
+        return result, docan
+    
+    result = docan.enableCanfdForDoCAN(enable_docanfd, data_length_code)
+    if result != RESULT.SUCCESS:
+        print('enableCanfdForDoCAN', result)
         return result, docan
     
     # 设置诊断通信的CAN ID
@@ -382,9 +392,14 @@ def set_docan_parameters(can_chn: WizbusCAN):
     enable_request_frame_padding = False
     flowcontrol_paddingdata = 0xcc
     enable_flowcontrol_padding = False
-    result = docan.dySetDoCANPadding(enable_request_frame_padding, request_frame_padding_data, enable_flowcontrol_padding, flowcontrol_paddingdata)
+    result = docan.setDoCanReqPaddingData(request_frame_padding_data, enable_request_frame_padding) # 设定req padding
     if result != RESULT.SUCCESS:
-        print('dySetDoCANPadding', result)
+        print('setDoCanReqPaddingData', result)
+        return result, docan
+    
+    result = docan.setDoCanFlowControlPaddingData(flowcontrol_paddingdata, enable_flowcontrol_padding) # 设定flowcontrol padding
+    if result != RESULT.SUCCESS:
+        print('setDoCanFlowControlPaddingData', result)
         return result, docan
     
     # # 如需设置扩展ID
@@ -457,9 +472,9 @@ def start_read_dtc(docan: WizbusDoCAN, ena_docan_fdbrs):
             print('Read DTC Failed.')
         else:
             if result[0] == 0x59:
-                print('Read DTC success.DTC=', result[2:])
+                print('Read DTC success.DTC=', result[2:].hex())
             else:
-                print('Read DTC failed.response=', result)
+                print('Read DTC failed.response=', result.hex())
         cycle_count = cycle_count - 1
     # 如果还要继续诊断则继续调用 send_docan_data_waitresp
     
@@ -476,9 +491,10 @@ def run_diagnostic_work(can_chn: WizbusCAN, docan: WizbusDoCAN):
     enable_docan_fdbrs = True # 针对CAN FD诊断时是否启用可变波特率
     if enter_extended_diagnostic_session(docan, enable_docan_fdbrs): # 进入扩展会话
         print('Enter extended diagnostics session success.')
-        tester_present_thread = start_tester_present(can_chn, enable_docan_fdbrs)
+        tester_present_thread = start_tester_present(docan, enable_docan_fdbrs)
         start_read_dtc(docan, enable_docan_fdbrs)
         global g_diag_finished
+        time.sleep(20)
         g_diag_finished.set()# 设置标志位，结束会话保持子线程
         tester_present_thread.join() # 等待子线程执行完成
     else:
@@ -502,11 +518,11 @@ def main():
         return 2
     
     # 3.检查总线通信状态（如果用户通过其他途径确认总线正常，此步可忽略）
-    if_use_canfd_todiag = False
-    result = check_canbus_state(can_chn, if_use_canfd_todiag)
-    if result != RESULT.SUCCESS:
-        print("检测到通信不正常，请确认总线参数是否和被诊断设备一致")
-        return 3
+    # if_use_canfd_todiag = False
+    # result = check_canbus_state(can_chn, if_use_canfd_todiag)
+    # if result != RESULT.SUCCESS:
+    #     print("检测到通信不正常，请确认总线参数是否和被诊断设备一致")
+    #     return 3
     
     # 4.设定诊断传输层ISO15765-2相关的参数
     result, docan = set_docan_parameters(can_chn)
@@ -519,6 +535,9 @@ def main():
     run_diagnostic_work(can_chn, docan)
     
     # 6.诊断任务结束，清理资源，退出
+    
+    tester_present(docan, False)
+    
     exit_demo(docan, can_chn)
     return 0
 

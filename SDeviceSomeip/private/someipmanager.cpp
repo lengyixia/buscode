@@ -907,6 +907,8 @@ int SomeIpManager::getSubcriptState(SubscriptState *OffersState, int* OffersStat
 
 string SomeIpManager::getSdMultcastAddr() const
 {
+    if(!udpForSd)
+        return "";
     auto& addrs=udpForSd->getSdAddrs();
     string ret;
     for(auto& str:addrs){
