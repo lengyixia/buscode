@@ -641,11 +641,11 @@ int SDev_RecvDoLinData(const c_int8_t *chnName,
 }
 
 int SDev_SetRecvDoLinDataCallBack(const c_int8_t *chnName,
-                               DOLINRECVFUNC callback
+                               DIAGRESPCALLBack callback
                                )
 {
     std::string port(chnName);
-    auto cfunc=std::bind(callback,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3,std::placeholders::_4,std::placeholders::_5);
+    auto cfunc=std::bind(callback,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3);
     return Usermanager->setDoLinRecvCallBack(port,cfunc);
 }
 
@@ -1261,4 +1261,19 @@ int SDev_ChangeDiagnosticReqDataInSchedule(const char *chnName, const char *sche
     uByteArray newData(data,data+dataLen);
     std::static_pointer_cast<LinPort>(openPort.second)->changeScheduleData(std::string(scheduleTableName),std::string(diagName),newData);
     return SUCCESS;
+}
+
+int SDev_StartDoLinAutoTesterPresent(const c_int8_t *chnName, c_uint32_t maxDelayTime, DIAGRESPCALLBack respCallback)
+{
+    return Usermanager->startAutoTesterPresent(chnName,0,maxDelayTime,respCallback);
+}
+
+int SDev_StopDoLinAutoTesterPresent(const c_int8_t *chnName)
+{
+    return Usermanager->stopAutoTesterPresent(chnName);
+}
+
+int SDev_GetLinSignalRawValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t rawDataLen, c_uint64_t *rawValue)
+{
+
 }

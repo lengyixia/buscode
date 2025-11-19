@@ -26,7 +26,7 @@ class Filter
 {
 public:
     Filter(WizbusProtocol p,const SDevMessageFilter* f)
-        :directionFilter(f->directionFilter),filterType(f->filterType),filterMode(f->filterMode)
+        :directionFilter(f->directionFilter),filterType(f->idFilterType),filterMode(f->idFilterMode)
         ,protocol(f->protocol)
     {
         c_uint32_t idLen=2;
@@ -53,8 +53,8 @@ public:
     }
     ~Filter(){}
     FilterDirection directionFilter;
-    FilterType filterType;
-    FilterMode filterMode;
+    IdFilterType filterType;
+    IdFilterMode filterMode;
     FilterProtocol  protocol;
     std::vector<uint32_t> idList;
     c_uint32_t reserved[4]; //保留字节,扩展用

@@ -528,7 +528,7 @@ StaServer *MainWindow::creatServer(int port, bool chooseOther)
         }
         QMessageBox::warning(NULL,
                              tr("Warning"),
-                             tr("Failed to start the Engine Server on configured port %1, we will auto choose "
+                             tr("Failed to start the SDevice Server on configured port %1, we will auto choose "
                                 "another one. \nPlease change the client app port by mannual also.").arg(port),
                              QMessageBox::Ok);
 

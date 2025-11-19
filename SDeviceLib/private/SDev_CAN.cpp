@@ -774,7 +774,7 @@ int SDev_RecvDoCanData(const c_int8_t *portname,
 }
 
 int SDev_SetRecvDoCanDataCallBack(const c_int8_t *portname,
-                               DOCANRECVFUNC func
+                               DIAGDATA_FUNCTION_OBJ func
                                )
 {
     std::string port(portname);
@@ -1406,21 +1406,6 @@ void SDev_SetE2EOptionE2ESigName(CanE2EOption *option, const char *e2eSigName,
     option->e2eSignalKeyPosition=sigsPosition;
 }
 
-void sendTesterPresent(const string& chn,c_uint8_t option){
-    c_uint8_t tester[2]={0x3e,0x80};
-    SDev_SendDoCanData(chn.c_str(),tester,2,option);
-
-}
-
-int    wbSetDoCanAutoTesterPresent(const c_int8_t *chnName,
-                                bool enable,
-                                c_uint32_t cycle,
-                                c_uint8_t option)
-{
-    string nm(chnName);
-    auto cb=std::bind(sendTesterPresent,nm,option);
-    return  Usermanager->setAutoTesterPresent(nm,enable,cycle,cb);
-}
 
 int SDev_SendDoCanDataWaitResp(const c_int8_t *chnName,
                             c_uint8_t*  data,
@@ -1502,4 +1487,15 @@ int SDev_SetDoCanPadding2(const c_int8_t *chnName, c_uint8_t enableReqPadding, c
     if(ret)
         return ret;
     return SDev_SetDoCanFlowControlPadding(chnName,fcPadding,enableFCPadding);
+}
+
+
+int SDev_StartDoCanAutoTesterPresent(const c_int8_t *chnName, c_uint8_t option, c_uint32_t maxDelayTime, DIAGRESPCALLBack respCallback)
+{
+    return Usermanager->startAutoTesterPresent(chnName,option,maxDelayTime,respCallback);
+}
+
+int SDev_StopDoCanAutoTesterPresent(const c_int8_t *chnName)
+{
+    return Usermanager->stopAutoTesterPresent(chnName);
 }

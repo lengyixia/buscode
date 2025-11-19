@@ -74,12 +74,12 @@ public:
     ~LinPort();
     virtual bool protocolMatch(WizbusProtocol type)override;
     void recvDiagnoseMessage(const SPData& data) override;
-    void setDoLinRecvFunction(DOLINDATA_FUNCTION_OBJ obj);
+    void setDoLinRecvFunction(DIAGDATA_FUNCTION_OBJ obj);
     void clearDoLinRecvFunction();
     /// @date: 2024.09.12 change by mahg
     /// @brief:解决发3D时下位机不回复，提示超时问题
-    virtual int sendDiagnoseData(TxDataMessage* message, uint32_t maxWaitTime)override;
-    virtual int sendDiagnoseDataWaitResp(TxDataMessage* message,
+    virtual int sendDiagnoseData(const TxDataMessage* message, uint32_t maxWaitTime)override;
+    virtual int sendDiagnoseDataWaitResp(const TxDataMessage* message,
                                          uint32_t maxSendReqTime,
                                          bool needResp,
                                          uint32_t usedForLin,
@@ -102,7 +102,7 @@ private:
     virtual void packDataFrame(const TxDataMessage* message,uByteArray& dest)override;
     void packDiagnoseDataFrame(const TxDataMessage* message,uByteArray& dest)override;
     virtual uByteArray packSendCommand(const uByteArray& command,bool isDiagnose,uByteArray& dest)override;
-    DOLINDATA_FUNCTION_OBJ doLinRecvCallBack;
+    DIAGDATA_FUNCTION_OBJ doLinRecvCallBack;
 
     std::vector<Pst> ScheduTableList;
     std::condition_variable runCondition;

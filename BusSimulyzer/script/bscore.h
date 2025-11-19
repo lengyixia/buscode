@@ -1,4 +1,4 @@
-#ifndef BSCORE_H
+﻿#ifndef BSCORE_H
 #define BSCORE_H
 #include "msgfilter.h"
 #include "eventThread.h"
@@ -188,6 +188,7 @@ public slots:
     int setTimer(const QString &timerName, int msecs, const QString &moduleName,bool isSigleShot=false);
     int deleteTimer(const QString &timerName, const QString &moduleName);
     int sendFrame(QString busName, quint32 slotID, QByteArray data);
+    int sendCanFrame(QString busName, quint32 slotID, QByteArray data,quint8 option);
     int updateFrameByName(QString frName, QByteArray data, QString moduleName);
     int updateFrameById(quint32 slotId, QByteArray data, QString moduleName);
     int updateSignalByName(QString frName, QString sigName, double phyValue, QString moduleName);

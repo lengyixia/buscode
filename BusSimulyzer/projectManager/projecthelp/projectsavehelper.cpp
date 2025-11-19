@@ -1,4 +1,4 @@
-#include "projectsavehelper.h"
+﻿#include "projectsavehelper.h"
 #include "projectmanager.h"
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
@@ -56,7 +56,8 @@ static void saveModelItem(PAttriArray array, ModelItem *item);
 bool ProjectSaveHelper::checkSaveProject()
 {
     //提示保存
-    if(!confirmCloseProject()) return false;
+    if(ProjectManager::instance()->getProjectChanged())
+        if(!confirmCloseProject()) return false;
     auto ui = m_mainWindow->ui;
     //停止项目
     if(AppSingleton<ProjectObject>::instance().isRunning())

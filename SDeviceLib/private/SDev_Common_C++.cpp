@@ -59,7 +59,7 @@ int SDev_SetRecvCallBackObj(const c_int8_t *portname, RECV_FUNCITON_OBJECT obj)
     return Usermanager->setRxMessageCallBack(port,NOT_CERTAIN,obj);
 }
 
-int SDev_SetDoCanRecvDataCallBackObj(const c_int8_t *portname, DOCANDATA_FUNCTION_OBJ obj)
+int SDev_SetDoCanRecvDataCallBackObj(const c_int8_t *portname, DIAGDATA_FUNCTION_OBJ obj)
 {
     std::string port(portname);
     return Usermanager->setDoCanRecvCallBack(port,obj);
@@ -130,7 +130,7 @@ int SDev_SetLinRecvCallBackObj(const c_int8_t *chnName, LIN_RECV_FUNCITON_OBJECT
 }
 
 
-int SDev_SetDoLinRecvDataCallBackObj(const c_int8_t *portName, DOLINDATA_FUNCTION_OBJ obj)
+int SDev_SetDoLinRecvDataCallBackObj(const c_int8_t *portName, DIAGDATA_FUNCTION_OBJ obj)
 {
     std::string port(portName);
     return Usermanager->setDoLinRecvCallBack(port,obj);

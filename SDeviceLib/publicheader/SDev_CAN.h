@@ -699,8 +699,7 @@ SDEVICE_EXPORT void  SDev_SetE2EOptionE2ESigName(
                                         );
 
 
-//DOCAN
-typedef void (*DOCANRECVFUNC)(const c_uint8_t* data,c_uint16_t datalen,int error);
+
 /*!
  *  Enable/Disable docan for a channel.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
@@ -903,7 +902,7 @@ SDEVICE_EXPORT int    SDev_ClearDoCanRespBuffer(const c_int8_t *chnName
  * \return Function execution result，see wizbus_error.h defined.
  * */
 SDEVICE_EXPORT int    SDev_SetRecvDoCanDataCallBack(const c_int8_t *chnName,
-                                                DOCANRECVFUNC callback
+                                                DIAGRESPCALLBack callback
                                                 );
 
 /*!
@@ -928,6 +927,9 @@ SDEVICE_EXPORT int    SDev_SendDoCanDataWaitResp(const c_int8_t *chnName,
                                              c_uint16_t* respDataLen
                                              );
 
+//DOCAN自动发送TesterPresent功能
+SDEVICE_EXPORT int SDev_StartDoCanAutoTesterPresent(const c_int8_t *chnName,c_uint8_t option,c_uint32_t  maxDelayTime,DIAGRESPCALLBack respCallback);
+SDEVICE_EXPORT int SDev_StopDoCanAutoTesterPresent(const c_int8_t *chnName);
 #ifdef __cplusplus
 }
 #endif

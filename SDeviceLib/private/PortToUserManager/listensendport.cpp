@@ -15,9 +15,10 @@ ListenSendPort::~ListenSendPort()
 {
     if(m_enablePolling)
         CommInstance->removeListenPort(m_portName);
+    stopAutoTestPresent();
 }
 
-int ListenSendPort::sendData(TxDataMessage *message)
+int ListenSendPort::sendData(const TxDataMessage *message)
 {
     if(!CommInstance->isPortNameValid(m_portName))
         return NO_PORT_FOUND;
@@ -27,7 +28,7 @@ int ListenSendPort::sendData(TxDataMessage *message)
     return CommInstance->addDataToTxList(tx);
 }
 
-int ListenSendPort::sendDiagnoseData(TxDataMessage *message, uint32_t maxWaitTime)
+int ListenSendPort::sendDiagnoseData(const TxDataMessage *message, uint32_t maxWaitTime)
 {
     if(!CommInstance->isPortNameValid(m_portName))
         return NO_PORT_FOUND;
@@ -36,6 +37,8 @@ int ListenSendPort::sendDiagnoseData(TxDataMessage *message, uint32_t maxWaitTim
     packSendDiagnoseData(message,*tx);
     std::unique_lock <std::mutex> lck(diagnoseMutex);
     int ret=CommInstance->addDataToTxList(tx);
+    //更新时间
+    lastSendReqTime=std::chrono::steady_clock::now();
     if(ret==SUCCESS)
     {
         sendDiagnoseRet.store(ERR_DEVICE_RESPONSE_TIMEOUT,std::memory_order_release);
@@ -47,8 +50,12 @@ int ListenSendPort::sendDiagnoseData(TxDataMessage *message, uint32_t maxWaitTim
     return ret;
 }
 
-int ListenSendPort::sendDiagnoseDataWaitResp(TxDataMessage *message, uint32_t maxSendReqTime,
-                                             bool needResp, uint32_t usedForLin, uByteArray &resp, uint8_t& recvNRC78,
+int ListenSendPort::sendDiagnoseDataWaitResp(const TxDataMessage *message,
+                                             uint32_t maxSendReqTime,
+                                             bool needResp,
+                                             uint32_t usedForLin,
+                                             uByteArray &resp,
+                                             uint8_t& recvNRC78,
                                              uint32_t maxRecvTime,
                                              uint32_t NRC78WaitTime
                                              )
@@ -60,7 +67,8 @@ int ListenSendPort::sendDiagnoseDataWaitResp(TxDataMessage *message, uint32_t ma
     packSendDiagnoseData(message,*tx);
     std::unique_lock <std::mutex> lck(diagnoseMutex);
     int ret=CommInstance->addDataToTxList(tx);
-
+    //更新时间
+    lastSendReqTime= std::chrono::steady_clock::now();
     //------------------
     if(ret==SUCCESS)
     {
@@ -252,4 +260,53 @@ int ListenSendPort::dealDiagResp(std::unique_lock<std::mutex> &lock, uByteArray&
         RespIsRecv.store(DoNotWaitForResp);
         return SUCCESS;
     }
+}
+
+int ListenSendPort::startAutoTesterPresent(uint8_t option, uint32_t maxDelay, DEAL_UDS_RESP_FUNC respCallbakc)
+{
+    if(isAutoTesterRunning)
+        return SUCCESS;
+    static uByteArray data{0x3e,0x00};
+    {
+    std::unique_lock <std::mutex> lck(diagnoseMutex);
+    lastSendReqTime=std::chrono::steady_clock::now();
+    }
+    isAutoTesterRunning=true;
+    TxDataMessage msg{};
+    msg.data=data.data();
+    msg.dataLen=data.size();
+    msg.option.CanOption.option=option;
+    auto f=[this,msg,maxDelay,respCallbakc](){
+        while(isAutoTesterRunning)
+        {
+            {
+                std::unique_lock <std::mutex> lck(diagnoseMutex);
+                auto during=std::chrono::steady_clock::now()-lastSendReqTime;
+                auto msNum=std::chrono::duration_cast<std::chrono::milliseconds>(during).count();
+                if(msNum<maxDelay)
+                {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                    continue;
+                }
+            }
+            uByteArray resp;
+            uint8_t NRC78=0;
+            int ret=sendDiagnoseDataWaitResp(&msg,1000,true,200,resp,NRC78,2000,5000);
+            if(respCallbakc)
+                    respCallbakc(ret,resp);
+
+        }
+
+    };
+
+    sendAutoTesterPresentThread=std::thread(f);
+    return SUCCESS;
+}
+
+int ListenSendPort::stopAutoTestPresent()
+{
+    isAutoTesterRunning=false;
+    if(sendAutoTesterPresentThread.joinable())
+        sendAutoTesterPresentThread.join();
+    return SUCCESS;
 }

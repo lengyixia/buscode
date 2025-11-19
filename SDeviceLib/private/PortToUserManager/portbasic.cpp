@@ -30,10 +30,10 @@ bool PortBasic::getMessageFilter(WizbusProtocol p, SDevMessageFilter * filter)
     if(!mfilter)
         return false;
     filter->directionFilter=mfilter->directionFilter;
-    filter->filterMode=mfilter->filterMode;
+    filter->idFilterMode=mfilter->filterMode;
 
     filter->idLeng=mfilter->idList.size();
-    filter->filterType=mfilter->filterType;
+    filter->idFilterType=mfilter->filterType;
     filter->protocol=mfilter->protocol;
     filter->idList=(MessageID*)mfilter->idList.data();
     return true;

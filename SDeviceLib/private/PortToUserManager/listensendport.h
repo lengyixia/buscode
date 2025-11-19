@@ -1,4 +1,4 @@
-#ifndef LISTENSENDPORT_H
+﻿#ifndef LISTENSENDPORT_H
 #define LISTENSENDPORT_H
 
 #include "portbasic.h"
@@ -6,16 +6,17 @@
 
 using namespace SDevice;
 typedef std::function<bool(const SPData&)> RESPONSE_FUNCTION;
+typedef std::function<void(int/*diag ret*/,const uByteArray& respData)> DEAL_UDS_RESP_FUNC;
 class ListenSendPort : public PortBasic
 {
 public:
     ListenSendPort(const std::string& portName,const PortOption&,int maxbuffer);
     virtual ~ListenSendPort();
-    int sendData(TxDataMessage* message);
+    int sendData(const TxDataMessage* message);
     /// @date: 2024.09.12 change by mahg
     /// @brief:改为虚函数，在linport中重写此函数，解决LIN 诊断发 3D下位机不回复提示超时问题
-    virtual int sendDiagnoseData(TxDataMessage* message, uint32_t maxWaitTime);
-    virtual int sendDiagnoseDataWaitResp(TxDataMessage* message, uint32_t maxSendReqTime, bool needResp, uint32_t usedForLin , uByteArray& resp, uint8_t &recvNRC78, uint32_t maxRecvTime, uint32_t NRC78WaitTime);
+    virtual int sendDiagnoseData(const TxDataMessage* message, uint32_t maxWaitTime);
+    virtual int sendDiagnoseDataWaitResp(const TxDataMessage* message, uint32_t maxSendReqTime, bool needResp, uint32_t usedForLin , uByteArray& resp, uint8_t &recvNRC78, uint32_t maxRecvTime, uint32_t NRC78WaitTime);
     //每一个端口都可以发送本端口的配置命令或设备配置命令
     int sendCommand(const uByteArray &message, bool isDiagnose);//发送配置信息
     int sendCommandWaitAnswer(const uByteArray &command,bool isDiagnose, uByteArray& answer, uint32_t waittime);
@@ -32,6 +33,8 @@ public:
     char getPortInstance();
     virtual void packDataFrame(const TxDataMessage* message,uByteArray& dest)=0;
     virtual void packDiagnoseDataFrame(const TxDataMessage* message,uByteArray& dest)=0;
+    int startAutoTesterPresent(uint8_t option,uint32_t maxDelay,DEAL_UDS_RESP_FUNC respCallbakc);
+    int stopAutoTestPresent();
 protected:    
     //发送端口配置相关命令
     virtual uByteArray packSendCommand(const uByteArray& command,bool isDiagnose,uByteArray& dest)=0;
@@ -70,7 +73,12 @@ protected:
     };
     std::atomic<RespState> RespIsRecv=DoNotWaitForResp;
     int dealDiagResp(std::unique_lock<std::mutex>& lock, uByteArray& respData, uint8_t &recv78Times, int);
+
+    std::chrono::steady_clock::time_point lastSendReqTime;
+
 private:
+    bool isAutoTesterRunning=false;
+    std::thread sendAutoTesterPresentThread;
 
 
 };
