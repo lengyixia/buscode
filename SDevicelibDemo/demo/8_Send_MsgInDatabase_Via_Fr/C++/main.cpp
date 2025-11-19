@@ -90,7 +90,7 @@ int printFrameAllSignalsRawValue(const char *channelName,const char *frameName)
                 cout<<"SDev_GetFrSignalRawValue:"<<dec<<ret<<endl;
                 continue;
             }
-            cout<<string{signalsNameBuffer[i]}<<":"<<dec<<ret<<endl;
+            cout<<string{signalsNameBuffer[i]}<<":"<<dec<<signalRawValue<<endl;
         }
     }
     return FunctionReturnCode::SUCCESS;
@@ -154,6 +154,7 @@ void recvData(string channelName)
         dataLen=100;//重置为缓冲区实际长度
         //主动接收消息
         auto &&ret{SDev_RecvFrMsg(channelName.data(),&flag,&id,&offset,&repetition,&cycleCount,data,&dataLen,&timeStamp,&errcode,msgName,maxWaitTime)};
+        cout<<"@@@@@@ret:"<<ret<<endl;
         if(ret==FunctionReturnCode::NO_MESSAGE_RECIEVED)
         {
             if(g_sendFinished)//如果已经发送完成，结束接收
@@ -167,6 +168,9 @@ void recvData(string channelName)
             cout << "SDev_RecvFrMsg:" <<std::dec<<ret << endl;
             break;//如果接收发生错误，结束接收
         }
+        for(auto i=0;i<dataLen;i++)
+            cout<<"!!!!!!!"<<std::hex<<(int)data[i];
+        cout<<endl;
         printFrameAllSignalsRawValue(channelName.c_str(),msgName);
     }
 }

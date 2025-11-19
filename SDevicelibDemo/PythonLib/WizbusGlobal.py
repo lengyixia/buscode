@@ -21,7 +21,7 @@ class WizbusGlobal:
     def LibInitAndStartIEngineAsWinService(dll_path: str = 'SDK\C++\Dll_x64\SDeviceLib.dll', iengine_path: str = 'SDK\C++\SDeviceManager\SDeviceManager.exe'):#可换成32位dll路径
         WizbusGlobal.dll = CDLL(dll_path)
         iengine_path = bytes(iengine_path, 'utf-8')
-        ret = WizbusGlobal.dll.SDev_LibInitExt(iengine_path, False)
+        ret = WizbusGlobal.dll.SDev_LibInitExt(iengine_path, True)
         return RESULT(ret)
     
     # 获取dll的版本
@@ -135,7 +135,7 @@ class WizbusGlobal:
         dll_bytes = bytes(dll_path, 'utf-8')
         buffer = b'0' * 4095
         bufffer_len = c_uint16(4095)
-        ret = WizbusGlobal.dll.calcUdsKeyFromSeed(dll_bytes, seed, len(seed), acc_type, variant_data, byref(cal_ret), buffer, 4095, byref(bufffer_len))
+        ret = WizbusGlobal.dll.calcUdsKeyFromSeed(dll_bytes, c_char_p(seed), len(seed), acc_type, variant_data, byref(cal_ret), buffer, 4095, byref(bufffer_len))
         key_buffer.extend(buffer[:bufffer_len.value])
         return RESULT(ret)
     
@@ -164,5 +164,89 @@ class WizbusGlobal:
     @staticmethod
     def save_user_config(device_name: str):
         device_bytes = bytes(device_name, 'utf-8')
-        ret = WizbusGlobal.dll.wbSaveUserConfig(device_bytes)
+        ret = WizbusGlobal.dll.SDev_SaveUserConfig(device_bytes)
         return RESULT(ret)
+    
+    @staticmethod
+    def createRecvHandle(recv_handle: c_void_p, rxqueue_size: c_uint16):
+        ret = WizbusGlobal.dll.SDev_CreateRecvHandle(byref(recv_handle), rxqueue_size)
+        return RESULT(ret)
+    
+    @staticmethod
+    def destroyRecvHandle(recv_handle: c_void_p):
+        ret = WizbusGlobal.dll.SDev_DestroyRecvHandle(recv_handle)
+        return RESULT(ret)
+    
+    @staticmethod
+    def destroyAllRecvHandle():
+        ret = WizbusGlobal.dll.SDev_DestroyAllRecvHandle()
+        return RESULT(ret)
+    
+    @staticmethod
+    def bindChnToHandle(recv_handle: c_void_p, chn_name: str):
+        chn_bytes = bytes(chn_name, 'uft-8')
+        ret = WizbusGlobal.dll.SDev_BindChnToHandle(recv_handle, chn_bytes)
+        return RESULT(ret)
+    
+    @staticmethod
+    def unbindChnFromHandle(recv_handle: c_void_p, chn_name: str):
+        chn_bytes = bytes(chn_name, 'uft-8')
+        ret = WizbusGlobal.dll.SDev_UnbindChnFromHandle(recv_handle, chn_bytes)
+        return RESULT(ret)
+    
+    @staticmethod
+    def bindFilterToHandle(recv_handle: c_void_p, protocol: Protocol, filter: MessageFilter):
+        ret = WizbusGlobal.dll.SDev_BindFilterToHandle(recv_handle, protocol, filter)
+        return RESULT(ret)
+    
+    @staticmethod
+    def setFilterParaOfHandle(recv_handle: c_void_p, protocol: Protocol, direction: c_uint8, filter_type: c_uint8, filter_mode: c_uint8, id_list: list, id_len: c_uint32, proto: c_uint8):
+        ret = WizbusGlobal.dll.SDdev_SetFilterParaOfHandle(recv_handle, protocol, direction, filter_type, filter_mode, id_list, id_len, proto)
+        return RESULT(ret)
+    
+    @staticmethod
+    def unbindFilterFromHandle(recv_handle: c_void_p):
+        ret = WizbusGlobal.dll.SDev_UnbindFilterFromHandle(recv_handle)
+        return RESULT(ret)
+    
+    @staticmethod
+    def getMsgNumInRecvQueueByHandle(recv_handle: c_void_p, num: c_uint32):
+        ret = WizbusGlobal.dll.SDev_GetMsgNumInRecvQueueByHandle(recv_handle, byref(num))
+        return RESULT(ret)
+    
+    @staticmethod
+    def clearRecvQueueByHandle(recv_handle: c_void_p):
+        ret = WizbusGlobal.dll.SDev_ClearRecvQueueByHandle(recv_handle)
+        return RESULT(ret)
+    
+    @staticmethod
+    def setRecvCallBackToHandle(recv_handle: c_void_p, callback):
+        ret = WizbusGlobal.dll.SDev_SetRecvCallBackToHandle(recv_handle)
+        return RESULT(ret)
+    
+    @staticmethod
+    def clearRecvCallBackFromHandle(recv_handle: c_void_p):
+        ret = WizbusGlobal.dll.SDev_ClearRecvCallBackFromHandle(recv_handle)
+        return RESULT(ret)
+    
+    @staticmethod
+    def recvMsgBlockedByHandle(recv_handle: c_void_p, msg_list: list, max_waittime):
+        rxdatamsg_array = (RxDataMessage * 8192)()
+        rxdatamsg_len = c_uint32(8192)
+        ret = WizbusGlobal.dll.SDev_RecvMsgBlockedByHandle(recv_handle, rxdatamsg_array, byref(rxdatamsg_len), max_waittime)
+        if ret == RESULT.SUCCESS.value:
+            for index in range(rxdatamsg_len.value):
+                msg_list.append(rxdatamsg_array[index])
+        return RESULT(ret)
+    
+    @staticmethod
+    def recvMsgByHandle(recv_handle: c_void_p, rxmsg_list: list, max_waittime: c_uint32):
+        rxdatamsg_array = (RxDataMessage * 8192)()
+        rxdatamsg_len = c_uint32(8192)
+        ret = WizbusGlobal.dll.SDev_RecvMsgByHandle(recv_handle, rxdatamsg_array, byref(rxdatamsg_len), max_waittime)
+        if ret == RESULT.SUCCESS.value:
+            for index in range(rxdatamsg_len.value):
+                rxmsg_list.append(rxdatamsg_array[index])
+        return RESULT(ret)
+    
+    

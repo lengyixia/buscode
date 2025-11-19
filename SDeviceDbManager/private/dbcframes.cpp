@@ -409,7 +409,12 @@ void DbcFrames::CalcCanMsgById(int,const MessageID & id, std::string &msgName)
 {
     if(!pDbcFile)
         return;
-    const auto & frm=pDbcFile->network()->messages.value(id.canId);
+    const auto && frm=pDbcFile->network()->messages.value(id.canId);
+    if(!frm)
+    {
+        msgName="";
+        return;
+    }
     msgName=frm->name.toStdString();
 }
 

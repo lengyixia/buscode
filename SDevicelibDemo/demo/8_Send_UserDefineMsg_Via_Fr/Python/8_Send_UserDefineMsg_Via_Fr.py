@@ -117,4 +117,67 @@ def open_and_configure_frchannel(channel_name: str):
     ecu_name0 = 'CEM' # 假设解析出的数据库节点中有CEM和VGM两个冷启动节点
     ecu_name1 = 'VGM'
     
-    setto_masternode = 0 # 假设解析出的数据库节点中有CEM和VGM两个冷启动节点
+    setto_masternode = 0 # 0：设定主机参数，1：设定从机参数
+    # 设定主从节点，唤醒flexray通道
+    ret = fr_chn.setFrProtocolPara(ecu_name0, setto_masternode)
+    if ret != RESULT.SUCCESS:
+        print('setFrProtocolPara', ret)
+        return ret, fr_chn
+    
+    setto_slavenode = 1 # 0：设定主机参数，1：设定从机参数
+    ret = fr_chn.setFrProtocolPara(ecu_name1, setto_slavenode)
+    if ret != RESULT.SUCCESS:
+        print('setFrProtocolPara', ret)
+        return ret, fr_chn
+    frames_buffer = []
+    only_output_frame = True  # 只获取发送帧名
+    ret = fr_chn.getAllFrFrameNamesInEcu(ecu_name0, frames_buffer, only_output_frame)
+    if ret != RESULT.SUCCESS:
+        print('getAllFrFrameNamesInEcu', ret)
+        return ret, fr_chn
+    print(frames_buffer)
+    return ret, fr_chn
+
+def exit_demo(fxr_chn: WizbusFR):
+    ret = fxr_chn.close()
+    print('close', ret)
+    ret = WizbusGlobal.LibExit()
+    print('LibExit', ret)
+    
+def transmission_frdb_message(fxr_chn: WizbusFR):
+    enable_receive = True
+    ret = fxr_chn.setRecieveEanbled() # 启用根据该FLEXRAY通道名接收数据功能，默认为关闭，如果不启用，wbRecvMsg函数将读取不到该通道消息
+    if ret != RESULT.SUCCESS:
+        print('setRecieveEanbled', ret)
+        return
+    # 6.启动接收线程
+    # 启用读写线程进行消息的收发
+    recv_thread = threading.Thread(target=recv_data, args=(fxr_chn))
+    recv_thread.start()
+    # 7.启动发送线程发送自定义消息和数据库中的消息
+    send_thread = threading.Thread(target=send_data, args=(fxr_chn))
+    send_thread.start()
+    # 8.发送完成后结束线程
+    recv_thread.join()
+    send_thread.join()
+
+# 1.展示使用Wizbus SDK发送数据中和自定义的FlexRay消息  
+def main():
+    # 2.初始化库并启动驱动程序
+    ret = WizbusGlobal.LibInitAndStartIEngineAsWinService()
+    if ret != RESULT.SUCCESS:
+        print('启动iEngine_Pro失败，请检查路径是否有误', ret)
+        return 1
+    fr1 = 'fr1' # 假设有fr1通道名
+    # 配置通道
+    ret, fxr_chn = open_and_configure_frchannel(fr1)
+    if ret != RESULT.SUCCESS:
+        print('open_and_configure_frchannel', ret)
+        exit_demo(fxr_chn)
+        return 2
+    # 收发数据
+    transmission_frdb_message(fxr_chn)
+    
+    # 9.关闭端口，退出库
+    exit_demo(fxr_chn)
+    return 0

@@ -20,6 +20,7 @@
 4.CAN和LIN的周期性消息配置方法一致，以Lin为例
 5.编译条件：C++11及以上
 */
+>>>>>>> 7cbd5056109c7e22ffbdc62a3e5468243215a6b7
 
 using namespace std;
 
