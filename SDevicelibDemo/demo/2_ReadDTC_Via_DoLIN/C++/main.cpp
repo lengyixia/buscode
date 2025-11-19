@@ -98,7 +98,6 @@ int openAndConfigureLinChannel(const string &channelName)
         cout<<"SDev_SetLinVersion:"<<ret<<endl;
         return ret;
     }
-
     return FunctionReturnCode::SUCCESS;
 }
 
