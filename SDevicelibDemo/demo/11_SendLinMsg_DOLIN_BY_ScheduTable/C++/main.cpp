@@ -6,15 +6,16 @@
 
 /*
  * Demo功能：
-1.展示发送和接收ldf数据库中的LIN消息
+1.展示使用调度表发送LIN消息的同时进行LIN诊断
 2.初始化库并启动驱动程序
 3.打开lin1 lin3两个通道,并设置通信参数
 4.使能两个通道接收消息
 5.加载数据库到两个通道
-6.将数据库中的消息使用master发送报头和slave发送数据的模式收发，循环收发一遍数据库中所有消息
-7.将数据库中的消息使用master发送报头和数据的模式，循环收发一遍数据库中所有消息
-8.卸载通道上加载好的数据库
-9.关闭lin1 lin3,退出库
+6.数据库中所有帧添加到调度表中
+7.设定诊断传输层相关的参数
+8.运行调度表20秒
+9.卸载通道上加载好的数据库
+10.关闭lin1 lin3,退出库
 
 运行条件：
 1.连接上鼎煜汽车仿真设备并打开SDeviceManager
@@ -40,7 +41,7 @@ int initLibAndStartSDeviceManager()
         return ret;
     }
     std::string SDeviceManagerPath{SDeviceManagerPathBuffer};
-    SDeviceManagerPath.append("\\..\\..\\..\\demodatabase\\DemoGenerateKey.dll");//SDeviceManager相对路径
+    SDeviceManagerPath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
 
     bool hideSDeviceManagerGui{true};//以后台服务的形式启动SDeviceManager
     ret = SDev_LibInitExt(SDeviceManagerPath.c_str(),hideSDeviceManagerGui);//初始化库并启动驱动SDeviceManager，调用其他函数前必须先调用这个函数
@@ -52,7 +53,6 @@ int initLibAndStartSDeviceManager()
 
     return FunctionReturnCode::SUCCESS;
 }
-
 
 /**
  * @brief openAndConfigureLinChannel 打开LIN通道并配置参数
@@ -140,251 +140,6 @@ void unloadLdf(const string &channel1,const string &channel2)
 }
 
 /**
- * @brief printFrameAllSignalsRawValue 打印某一帧消息里所有信号的原始值
- * @param channelName FR通道名
- * @param frameName 帧名称
- * @return 0=成功，其他=失败
- */
-int printFrameAllSignalsRawValue(const char *channelName,const char *frameName)
-{
-    string frameNameStr{frameName};
-    if(frameNameStr.empty())
-        return -1;
-    char signalsNameBuffer[500][120]{0};
-    int signalsNameBufferLen{500};
-    auto &&ret{SDev_GetLinSignalsInFrame(channelName,frameName,signalsNameBuffer,&signalsNameBufferLen)};//获取帧里所有信号名称
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"SDev_GetLinSignalsInFrame:"<<dec<<ret<<endl;
-        return ret;
-    }
-    if(signalsNameBufferLen>0)
-    {
-        c_uint64_t signalRawValue{0};
-        for(int i{0};i!=signalsNameBufferLen-1;++i)
-        {
-            ret=SDev_GetLinSignalRawValue(channelName,frameName,signalsNameBuffer[i],&signalRawValue);//获取信号值
-            if(ret!=FunctionReturnCode::SUCCESS)
-            {
-                cout<<"SDev_GetLinSignalRawValue:"<<dec<<ret<<endl;
-                continue;
-            }
-            cout<<string{signalsNameBuffer[i]}<<":"<<dec<<signalRawValue<<endl;
-        }
-    }
-    return FunctionReturnCode::SUCCESS;
-}
-
-/**
- * @brief sendAndReceiveFrame 从一个通道发送消息并从另一个通道接收消息并显示消息数据
- * @param channel1 发送通道名
- * @param channel2 接收通道名
- * @param frameName 帧消息
- * @return 0=成功，其他=失败
- */
-int sendAndReceiveMasterFrame(const char *channel1,const char *channel2,const char *frameName)
-{
-    auto &&ret{SDev_LinMasterSendFrame(channel1,frameName)};//使用消息在数据库中的名称发送一帧消息
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"SDev_LinMasterSendFrameId:"<<ret<<endl;
-        return ret;
-    }
-
-    c_uint8_t flag{0};//用于获取接收到的消息标志， bit0: =1传输方向为发送
-    c_uint8_t id{0};
-    c_uint8_t data[64];
-    c_uint8_t dataLen{sizeof(data)};
-    c_uint8_t checkSum{0};
-    c_uint64_t timeStamp{0};//时间戳
-    c_uint16_t errCode{0};//用于获取接收消息时是否发生错误，0没有发生，其他见SDev_Types.h tagErrCode
-    c_int8_t   msgNameBuffer[120]{0} ;
-    c_uint32_t maxWaitTime{5000};//当接收缓冲区没有数据时最长等待5秒然后返回
-    ret=SDev_RecvLinMsgExt(channel2,&flag,&id,data,&dataLen,&checkSum,&timeStamp,&errCode,msgNameBuffer,maxWaitTime);
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"SDev_RecvLinMsgExt:"<<dec<<ret<<endl;
-        return ret;
-    }
-    //打印接收到的帧名和数据
-    cout<<"msgNameBuffer:"<<string{msgNameBuffer}<<endl;
-    printFrameAllSignalsRawValue(channel2,msgNameBuffer);
-    cout<<endl;
-    return FunctionReturnCode::SUCCESS;
-}
-
-/**
- * @brief sendAndReceiveFrame 从一个通道发送消息并从另一个通道接收消息并显示消息数据
- * @param masterChannel 主节点通道名
- * @param frameName 帧消息
- * @return 0=成功，其他=失败
- */
-int sendAndReceiveSlaveFrame(const char *masterChannel,const char *frameName)
-{
-    auto &&ret{SDev_LinMasterSendFrameId(masterChannel,frameName)};//使用消息在数据库中的名称发送一帧消息
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"SDev_LinMasterSendFrameId:"<<ret<<endl;
-        return ret;
-    }
-
-    c_uint8_t flag{0};//用于获取接收到的消息标志，bit0: =1传输方向为发送)
-    c_uint8_t id{0};
-    c_uint8_t data[64];
-    c_uint8_t dataLen{sizeof(data)};
-    c_uint8_t checkSum{0};
-    c_uint64_t timeStamp{0};//时间戳
-    c_uint16_t errCode{0};//用于获取接收消息时是否发生错误，0没有发生，其他见SDev_Types.h tagErrCode
-    c_int8_t   msgNameBuffer[120]{0} ;
-    c_uint32_t maxWaitTime{5000};//当接收缓冲区没有数据时最长等待5秒然后返回
-    ret=SDev_RecvLinMsgExt(masterChannel,&flag,&id,data,&dataLen,&checkSum,&timeStamp,&errCode,msgNameBuffer,maxWaitTime);
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"SDev_RecvLinMsgExt:"<<dec<<ret<<endl;
-        return ret;
-    }
-    //打印接收到的帧名和数据
-    cout<<"msgNameBuffer:"<<string{msgNameBuffer}<<endl;
-    printFrameAllSignalsRawValue(masterChannel,msgNameBuffer);
-    cout<<endl;
-    return FunctionReturnCode::SUCCESS;
-}
-
-/**
- * @brief changeFirstSignalInFrame 修改帧的第一个信号值
- * @param slaveChannel 通道名称
- * @param frameName 帧名
- * @return 0=成功，其他=失败
- */
-int changeAllSignalsInFrame(const char *slaveChannel,const char *frameName)
-{
-    char signalsName[500][120]{{0}};//ldf数据库中所有消息的帧名称缓冲区，帧名称最长为120字节
-    int signalsNameLen{500};//缓冲长度
-    auto &&ret{SDev_GetLinSignalsInFrame(slaveChannel,frameName,signalsName,&signalsNameLen)};
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"SDev_GetLinSignalsInFrame:"<<ret<<endl;
-        return ret;
-    }
-    if(signalsNameLen>0)
-    {
-        c_int64_t newRawValue{1};
-        for(int i{0};i!=signalsNameLen-1;++i)
-        {
-            ret=SDev_ChangeLinSignalRawValue(slaveChannel,frameName,signalsName[i],newRawValue);
-            if(ret!=FunctionReturnCode::SUCCESS)
-            {
-                cout<<"SDev_ChangeLinSignalRawValue:"<<ret<<endl;
-                return ret;
-            }
-        }
-    }
-    else
-    {
-        cout<<"There no signal in frame:"<<frameName<<endl;
-    }
-    return FunctionReturnCode::SUCCESS;
-}
-
-/**
- * @brief sendAndRecvLdfMasterMsg 使用主节点发报头和数据的方式收发数据库中的消息
- * @param channel1 发送数据的通道名称
- * @param channel2 接收数据的通道名
- */
-void sendAndRecvLdfMasterMsg(const string &channel1,const string &channel2)
-{
-    char msgsName[1000][120]{{0}};//ldf数据库中所有消息的帧名称缓冲区，帧名称最长为120字节
-    int msgNumber{1000};//缓冲长度
-    auto ret{SDev_GetAllLinFrameNames(channel1.c_str(),msgsName,&msgNumber)};//获取帧名
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"SDev_GetAllLINFrameNames:"<<ret<<endl;
-        return;
-    }
-
-    ret=SDev_ClearRecvQueue(channel1.c_str());//收发前清空通道2，即接收通道的接收缓冲区
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"SDev_ClearRecvQueue:"<<ret<<endl;
-        return;
-    }
-
-    for(int i{0};i!=msgNumber-1;++i)
-    {
-        //先发信号值没被修改前的帧
-        ret=sendAndReceiveMasterFrame(channel1.c_str(),channel2.c_str(),msgsName[i]);
-        if(ret!=FunctionReturnCode::SUCCESS)
-        {
-            cout<<"sendAndReceiveMasterFrame:"<<dec<<ret<<endl;
-            continue;
-        }
-        //修改帧里的每一个信号
-        ret=changeAllSignalsInFrame(channel1.c_str(),msgsName[i]);
-        if(ret!=FunctionReturnCode::SUCCESS)
-        {
-            cout<<"sendAndReceiveFrame:"<<dec<<ret<<endl;
-            continue;
-        }
-        //再发送一次修改信号后的帧
-        ret=sendAndReceiveMasterFrame(channel1.c_str(),channel2.c_str(),msgsName[i]);
-        if(ret!=FunctionReturnCode::SUCCESS)
-        {
-            cout<<"sendAndReceiveFrame:"<<dec<<ret<<endl;
-            continue;
-        }
-        cout<<endl;
-    }
-}
-
-/**
- * @brief sendAndRecvLdfSlaveMsg 使用主从节点的方式收发数据库中的消息
- * @param channel1 发送数据的通道名称
- * @param channel2 接收数据的通道名
- */
-void sendAndRecvLdfSlaveMsg(const string &channel1,const string &channel2)
-{
-    char msgsName[1000][120]{{0}};//ldf数据库中所有消息的帧名称缓冲区，帧名称最长为120字节
-    int msgNumber{1000};//缓冲长度
-    auto ret{SDev_GetAllLinFrameNames(channel1.c_str(),msgsName,&msgNumber)};//获取帧名
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"SDev_GetAllLINFrameNames:"<<ret<<endl;
-        return;
-    }
-
-    ret=SDev_ClearRecvQueue(channel1.c_str());//收发前清空通道2，即接收通道的接收缓冲区
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"SDev_ClearRecvQueue:"<<ret<<endl;
-        return;
-    }
-
-    for(int i{0};i!=msgNumber-1;++i)
-    {
-        auto &&ret{SDev_LinSlaveSetFrame(channel2.c_str(),msgsName[i])};//配置从节点帧
-        if(ret!=FunctionReturnCode::SUCCESS)
-        {
-            cout<<"SDev_LinSlaveSetFrame:"<<ret<<endl;
-            continue;
-        }
-
-        // ret=sendAndReceiveSlaveFrame(channel1.c_str(),msgsName[i]);
-        // if(ret!=FunctionReturnCode::SUCCESS)
-        // {
-        //     cout<<"sendAndReceiveSlaveFrame:"<<dec<<ret<<endl;
-        //     continue;
-        // }
-
-        // ret=SDev_LinSlaveDelFrame(channel2.c_str(),msgsName[i]);//收发完成后删除配置好的从节点帧
-        // if(ret!=FunctionReturnCode::SUCCESS)
-        // {
-        //     cout<<"SDev_LinSlaveDelFrame:"<<ret<<endl;
-        //     continue;
-        // }
-    }
-}
-
-/**
  * @brief loadldf 两个通道加载数据库
  * @param channelNames 通道名称
  * @return 成功返回0，失败返回其他
@@ -414,9 +169,15 @@ int loadLdf(const vector<string> &channelNames)
     return FunctionReturnCode::SUCCESS;
 }
 
-int transmissionFrameByScheduleTable(const char* chnName,const char* scheduleTableName)
+/**
+ * @brief configureLdfFrameScheduleTable 数据库中所有帧都添加到调度表中
+ * @param chnName 调度表所在通道
+ * @param scheduleTableName 调度表名称
+ * @return 0=成功，其他=失败
+ */
+int configureLdfFrameScheduleTable(const char* chnName,const char* scheduleTableName)
 {
-    auto &&ret{SDev_CreateScheduleTable(chnName,scheduleTableName)};
+    auto &&ret{SDev_CreateScheduleTable(chnName,scheduleTableName)};//根据调度表名称创建一个调度表
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"SDev_CreateScheduleTable:"<<ret<<endl;
@@ -434,27 +195,22 @@ int transmissionFrameByScheduleTable(const char* chnName,const char* scheduleTab
 
     for(int i{0};i!=msgNumber-1;++i)
     {
-        cout<<"msgsName[i]:"<<string{msgsName[i]}<<endl;
-        ret=SDev_AddScheduleLdfFrame(chnName,scheduleTableName,msgsName[i]);
+        ret=SDev_AddScheduleLdfFrame(chnName,scheduleTableName,msgsName[i]);//ldf数据库中的帧添加到调度表
         if(ret!=FunctionReturnCode::SUCCESS)
         {
             cout<<"SDev_AddScheduleLdfFrame:"<<ret<<endl;
             return ret;
         }
     }
+
     bool enableScheduleTanble{true};
-    ret=SDev_SetScheduleEnabled(chnName,scheduleTableName,enableScheduleTanble);
+    ret=SDev_SetScheduleEnabled(chnName,scheduleTableName,enableScheduleTanble);//使能调度表
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"SDev_SetScheduleEnabled:"<<ret<<endl;
         return ret;
     }
-    ret=SDev_StartScheduleTable(chnName);
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"SDev_StartScheduleTable:"<<ret<<endl;
-        return ret;
-    }
+
     return FunctionReturnCode::SUCCESS;
 }
 
@@ -483,15 +239,6 @@ int setDoLinParameters(const string &channelName)
         return ret;
     }
 
-    //设定LIN诊断模式，默认运行在Master模式，除非有Slave模式需求，否则不需要设置
-    // c_uint8_t mode{0};//1:slave 0:master
-    // ret  = SDev_SetDoLinMode(channelName.c_str(),mode);//设置下位机在使用dolin时的工作模式,默认为master,可选
-    // if(ret!=FunctionReturnCode::SUCCESS)
-    // {
-    //     cout<<"SDev_SetDoLinMode:"<<ret<<endl;
-    //     return SDev__FAIL;
-    // }
-
     //设置发送DoLin数据使用的NAD
     c_uint8_t nadValue{0x2};
     ret = SDev_SetDoLinMasterNad(channelName.c_str(),nadValue);//设置Nad
@@ -504,21 +251,31 @@ int setDoLinParameters(const string &channelName)
     return FunctionReturnCode::SUCCESS;
 }
 
-
-void doLinByScheduleTableCallback(LinDiagScheduleRespData* responseData)
+/**
+ * @brief configureDoLinScheduleTableCallback 从调度表中接收诊断回复的回调函数，打印诊断名称和回复数据
+ * @param responseData 响应数据
+ */
+void configureDoLinScheduleTableCallback(LinDiagScheduleRespData* responseData)
 {
+    cout<<endl<<"-------------------------------------"<<endl;
     cout<<"responseData->diagName:"<<string{responseData->diagName}<<endl;
     cout<<"responseData:";
     for(int i{0};i!=responseData->respDataLen;++i)
     {
         cout<<hex<<(int)responseData->respData[i];
     }
-    cout<<endl;
-
+    cout<<endl<<"-------------------------------------"<<endl;
 }
-int doLinByScheduleTable(const char *requestChannel,const char *scheduleTableName)
+
+/**
+ * @brief configureDoLinScheduleTable 创建和配置用于诊断的调度表
+ * @param requestChannel 诊断请求通达名
+ * @param scheduleTableName 调度表名称
+ * @return 0=成功，其他=失败
+ */
+int configureDoLinScheduleTable(const char *requestChannel,const char *scheduleTableName)
 {
-    auto &&ret{SDev_CreateScheduleTable(requestChannel,scheduleTableName)};
+    auto &&ret{SDev_CreateScheduleTable(requestChannel,scheduleTableName)};//创建调度表
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"SDev_CreateScheduleTable:"<<ret<<endl;
@@ -526,19 +283,38 @@ int doLinByScheduleTable(const char *requestChannel,const char *scheduleTableNam
     }
 
     LinDiagScheduleTableMsg diagMsg;
-    c_uint8_t requestData[]{0x10,0x03};
+    c_uint8_t requestData[]{0x10,0x03};//诊断请求数据
     diagMsg.reqData=requestData;
     diagMsg.reqDataLen=sizeof(requestData);
-    diagMsg.useNad7f=true;
-    diagMsg.maxSendReqTime=1000;
-    diagMsg.needResp=true;
-    diagMsg.recvRespDelay=200;
-    diagMsg.maxRecvRespTime=3000;
-    diagMsg.maxTimeIfNRC78=5000;
-    diagMsg.delay=15;
-    diagMsg.respCallBack=doLinByScheduleTableCallback;
-    const char *diag1003{"1003"};
-    ret=SDev_AddDiagnosticReqToSchedule(requestChannel,scheduleTableName,diag1003,&diagMsg);
+    diagMsg.useNad7f=false;//是否使用NAD 7F发次此诊断请求，使用场景较少，一般为false
+    diagMsg.maxSendReqTime=1000;//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
+    diagMsg.needResp=true;//需要ECU回复正响应数据是为true，如果抑制正响应，此值要设为false
+    diagMsg.recvRespDelay=200;//ms，从发送完3C数据到发送3D之间间隔的时间(P2Time)
+    diagMsg.maxRecvRespTime=3000;//等待诊断响应的最长时间
+    diagMsg.maxTimeIfNRC78=5000;//如果收到否定响应78后继续等待的时间，超时则判定为诊断失败
+    diagMsg.delay=15;//调度表中两帧消息之间的时间间隔
+    diagMsg.respCallBack=configureDoLinScheduleTableCallback;//设置回调函数
+
+    const char *diag1003{"1003"};//诊断名称
+    ret=SDev_AddDiagnosticReqToSchedule(requestChannel,scheduleTableName,diag1003,&diagMsg);//诊断请求添加到调度表
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"SDev_AddDiagnosticReqToSchedule:"<<ret<<endl;
+        return ret;
+    }
+
+    const char *diag1002{"1002"};
+    (diagMsg.reqData)[1]=0x02;//修改诊断请求数据
+    ret=SDev_AddDiagnosticReqToSchedule(requestChannel,scheduleTableName,diag1002,&diagMsg);
+    if(ret!=FunctionReturnCode::SUCCESS)
+    {
+        cout<<"SDev_AddDiagnosticReqToSchedule:"<<ret<<endl;
+        return ret;
+    }
+
+    const char *diag1001{"1001"};
+    (diagMsg.reqData)[1]=0x01;
+    ret=SDev_AddDiagnosticReqToSchedule(requestChannel,scheduleTableName,diag1001,&diagMsg);
     if(ret!=FunctionReturnCode::SUCCESS)
     {
         cout<<"SDev_AddDiagnosticReqToSchedule:"<<ret<<endl;
@@ -546,21 +322,52 @@ int doLinByScheduleTable(const char *requestChannel,const char *scheduleTableNam
     }
 
     bool enableScheduleTanble{true};
-    ret=SDev_SetScheduleEnabled(requestChannel,scheduleTableName,enableScheduleTanble);
+    ret=SDev_SetScheduleEnabled(requestChannel,scheduleTableName,enableScheduleTanble);//使能调度表
     if(ret!=FunctionReturnCode::SUCCESS)
     {
-        cout<<"SDev_SetScheduleEnabled:"<<ret<<endl;
-        return ret;
-    }
-    ret=SDev_StartScheduleTable(requestChannel);
-    if(ret!=FunctionReturnCode::SUCCESS)
-    {
-        cout<<"SDev_StartScheduleTable:"<<ret<<endl;
+        cout<<"SDev_SetScheduleEnabled666:"<<ret<<endl;
         return ret;
     }
     return FunctionReturnCode::SUCCESS;
 }
-//1.展示发送和接收ldf数据库中的LIN消息
+
+/**
+ * @brief runScheduleTable20Seconds 运行调度表20秒然后清掉调度表
+ * @param channelName 通道名
+ * @param scheduleTable1 被清除调度表名称1
+ * @param scheduleTable2 被清除调度表名称2
+ */
+void runScheduleTable20Seconds(const char *channelName,const char *scheduleTable1,const char *scheduleTable2)
+{
+    auto &&ret{SDev_StartScheduleTable(channelName)};
+    if(ret)
+    {
+        cout<<"SDev_StartScheduleTable:"<<ret<<endl;;
+    }
+
+    this_thread::sleep_for(chrono::seconds(20));
+
+    ret=SDev_DestroyScheduleTable(channelName,scheduleTable1);
+    if(ret)
+    {
+        cout<<"SDev_DestroyScheduleTable:"<<ret<<endl;;
+    }
+
+    ret=SDev_DestroyScheduleTable(channelName,scheduleTable2);
+    if(ret)
+    {
+        cout<<"SDev_DestroyScheduleTable:"<<ret<<endl;;
+    }
+
+    ret=SDev_StopScheduleTable(channelName);
+    if(ret)
+    {
+        cout<<"SDev_StopScheduleTable:"<<ret<<endl;;
+    }
+}
+
+
+//1.展示使用调度表发送LIN消息的同时进行LIN诊断
 int main(int argc, char *argv[])
 {
     int ret{-1};//接口返回值，0为成功，其他请详细查阅SDev_Types.h
@@ -603,40 +410,38 @@ int main(int argc, char *argv[])
         exitDemo(channelNames);
         return 4;
     }
-    //6.将数据库中的消息使用master发送报头和slave发送数据的模式收发，循环收发一遍数据库中所有消息
-    sendAndRecvLdfSlaveMsg(lin1,lin3);
 
+    //6.数据库中所有帧添加到调度表中
     const char* scheduleTableName{"scheduleTable"};
-    transmissionFrameByScheduleTable(lin1.c_str(),scheduleTableName);
+    ret=configureLdfFrameScheduleTable(lin1.c_str(),scheduleTableName);
+    if(ret)
+    {
+        cout<<"configureLdfFrameScheduleTable:"<<ret<<endl;
+        exitDemo(channelNames);
+        return 5;
+    }
 
-    //3.设定诊断传输层相关的参数
+    //7.设定诊断传输层相关的参数
     ret=setDoLinParameters(lin1);
     if(ret)
     {
         cout<<"设置诊断参数失败，请检查设备连接状态"<<endl;;
-        return 3;
+        return 6;
     }
     const char* doLinScheduleTableName{"doLinScheduleTable"};
-    doLinByScheduleTable(lin1.c_str(),doLinScheduleTableName);
-    this_thread::sleep_for(chrono::seconds(50));
-
-    ret=SDev_StopScheduleTable(lin1.c_str());
+    ret=configureDoLinScheduleTable(lin1.c_str(),doLinScheduleTableName);
     if(ret)
     {
-        cout<<"SDev_StopScheduleTable:"<<ret<<endl;;
+        cout<<"configureDoLinScheduleTable:"<<ret<<endl;;
+        return 7;
     }
+    //8.运行调度表20秒
+    runScheduleTable20Seconds(lin1.c_str(),scheduleTableName,doLinScheduleTableName);
 
-    ret=SDev_DestroyScheduleTable(lin1.c_str(),scheduleTableName);
-    if(ret)
-    {
-        cout<<"enableChannelReceive:"<<ret<<endl;;
-    }
-    // //7.将数据库中的消息使用master发送报头和数据的模式，循环收发一遍数据库中所有消息
-    // sendAndRecvLdfMasterMsg(lin1,lin3);
-    //8.卸载通道上加载好的数据库
+    //9.卸载通道上加载好的数据库
     unloadLdf(lin1,lin3);
 
-    //9.关闭lin1 lin3,退出库
+    //10.关闭lin1 lin3,退出库
     exitDemo(channelNames);
     return 0;
 }
