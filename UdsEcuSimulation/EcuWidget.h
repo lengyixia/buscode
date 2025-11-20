@@ -85,7 +85,7 @@ private:
     void saveSetting();
     void initDevice();//注册端口变化回调函数
     void recvDoCanDataCallBack(const c_uint8_t *data, c_uint16_t dataLen, int err);
-    void recvDoLinDataCallBack(c_uint8_t id, c_uint8_t nad, c_uint8_t* data, c_uint16_t dataLen, int error);
+    void recvDoLinDataCallBack(const c_uint8_t* data, c_uint16_t dataLen, int error);
     void onIdChanged();//绑定requestID和responseID
     void sendResponseData(const QString& resp);//发送CAN诊断回复
     void sendLinResponseData(const QString& resp);//lin

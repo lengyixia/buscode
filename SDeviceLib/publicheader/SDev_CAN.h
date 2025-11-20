@@ -512,6 +512,12 @@ SDEVICE_EXPORT int  SDev_GetCanSignalPhyValueFromRaw(const char* chnName,
                                                   const char* rawData,
                                                   c_uint16_t dataLen,
                                                   double* phyValue);
+SDEVICE_EXPORT int  SDev_GetCanSignalRawValueFromRaw(const char* chnName,
+                                                    const char *frameName,
+                                                    const char *signalName,
+                                                    const char* rawData,
+                                                    c_uint16_t dataLen,
+                                                    c_uint64_t* rawValue);
 /*!
  * \brief wbSetCanSignalPhyValueToFrameRaw 使用新的物理值更新某一帧消息中一个信号的值
  * \param chnName CAN 通道名 CAN1

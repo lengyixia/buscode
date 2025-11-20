@@ -661,7 +661,7 @@ void EcuWidget::onGetNewLinDiagData(const QString &requestData)
     {
         qDebug()<<requestData.size();
         QString tmpRequestData=requestData.mid(2);
-        quint8 blockNumber=tmpRequestData.left(2).toUInt(nullptr,16);
+        quint8 blockNumber=tmpRequestData.leftRef(2).toUInt(nullptr,16);
         qDebug()<<"blockNumber"<<blockNumber;
         // 判断接收到的块序号与期望接收到的块序号作比较，如果不同返回否定应答
         if(blockNumber!=m_nextBlockNumber)
@@ -695,7 +695,7 @@ void EcuWidget::onGetNewLinDiagData(const QString &requestData)
     {
         m_nextBlockNumber=1;
         QString tmpRequestData=requestData.mid(4);
-        quint8 addressAndLengthIdentifier=tmpRequestData.left(2).toUInt(nullptr,16);
+        quint8 addressAndLengthIdentifier=tmpRequestData.leftRef(2).toUInt(nullptr,16);
         quint8 memoryAddressSize=addressAndLengthIdentifier>>4;
         tmpRequestData=tmpRequestData.mid(2);
         QString memoryAddress=tmpRequestData.left(memoryAddressSize*2);
@@ -1210,10 +1210,8 @@ bool EcuWidget::broadInfo(const QHostAddress &targetAddr, const int &targetPort)
     return false;
 }
 
-void EcuWidget::recvDoLinDataCallBack(c_uint8_t id, c_uint8_t nad, c_uint8_t *data, c_uint16_t dataLen,int error)
+void EcuWidget::recvDoLinDataCallBack(const c_uint8_t *data, c_uint16_t dataLen, int error)
 {
-    Q_UNUSED(id);
-    Q_UNUSED(nad);
     QByteArray byteArray{(char*)data,dataLen};
     emit sigGetLinData(byteArray.toHex());
 }
@@ -2149,8 +2147,8 @@ void EcuWidget::on_pushButton_linApply_clicked()
                 auto ret{SDev_ClearRecvDoLinDataCallBack(ui->comboBox_curLinPort->itemText(i).toUtf8().data())};
                 sainfo<<"wbClearRecvDoLinDataCallBack:"<<ret;
             }
-            auto ret2{SDev_SetDoLinRecvDataCallBackObj(chnName.data(),[&](c_uint8_t id,c_uint8_t nad,c_uint8_t* data,c_uint16_t dataLen,int err){
-                    recvDoLinDataCallBack(id,nad,data,dataLen,err);
+            auto ret2{SDev_SetDoLinRecvDataCallBackObj(chnName.data(),[&](const c_uint8_t* data,c_uint16_t dataLen,int err){
+                    recvDoLinDataCallBack(data,dataLen,err);
                 })};
 
             setLinBaudrate();

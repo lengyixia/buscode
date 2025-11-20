@@ -98,7 +98,7 @@ int LinPort::sendDiagnoseData(const TxDataMessage *message, uint32_t maxWaitTime
     if(ret==SUCCESS)
     {
         sendDiagnoseRet.store(ERR_DEVICE_RESPONSE_TIMEOUT,std::memory_order_release);
-        std::unique_lock <std::mutex> lck(diagnoseMutex);
+        std::unique_lock <std::mutex> lck(recvDiagnoseDataMutex);
         diagnoseCv.wait_for(lck,std::chrono::milliseconds(maxWaitTime));
         SPDLOG_DEBUG("send do lin data ack={}",sendDiagnoseRet.load());
         return sendDiagnoseRet.load(std::memory_order_acquire);
