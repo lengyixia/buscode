@@ -1,8 +1,8 @@
 TEMPLATE = subdirs
 SUBDIRS += AutosarArxmlParser \
-           DyDoip \
+           SDeviceDoip \
            EthernetArxmlParser \
-           DySomeip \
+           SDeviceSomeip \
            # libpythonqt \   //第三方库手动编译
            # libqScintilla \  //第三方库手动编译
            # libqxtbase \  //第三方库手动编译
@@ -10,12 +10,12 @@ SUBDIRS += AutosarArxmlParser \
            libqtdbc \
            libqtfibex \
            libqtldf \
-           wizbusDbManager \
-           DySomeip \
-           wizbuslib\
-           iEngine_Pro\   #进程
+           SDeviceDbManager \
+           SDeviceSomeip \
+           SDeviceLib\
+           SDeviceManager\   #进程
            dbcBrowser\
-           BusInsight_Pro\
+           BusSimulyzer\
            LDF_Browser\
            UdsEcuSimulation\
 

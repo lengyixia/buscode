@@ -1275,5 +1275,10 @@ int SDev_StopDoLinAutoTesterPresent(const c_int8_t *chnName)
 
 int SDev_GetLinSignalRawValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t rawDataLen, c_uint64_t *rawValue)
 {
-
+    typedef int(*FUNC)(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, c_uint64_t *phyValue);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetLinSignalRawValueFromRaw");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,frameName,signalName,rawData,rawDataLen,rawValue);
+    return ret;
 }

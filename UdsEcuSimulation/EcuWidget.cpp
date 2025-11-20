@@ -1210,10 +1210,8 @@ bool EcuWidget::broadInfo(const QHostAddress &targetAddr, const int &targetPort)
     return false;
 }
 
-void EcuWidget::recvDoLinDataCallBack(c_uint8_t id, c_uint8_t nad, c_uint8_t *data, c_uint16_t dataLen,int error)
+void EcuWidget::recvDoLinDataCallBack(const c_uint8_t *data, c_uint16_t dataLen, int error)
 {
-    Q_UNUSED(id);
-    Q_UNUSED(nad);
     QByteArray byteArray{(char*)data,dataLen};
     emit sigGetLinData(byteArray.toHex());
 }
@@ -2149,8 +2147,8 @@ void EcuWidget::on_pushButton_linApply_clicked()
                 auto ret{SDev_ClearRecvDoLinDataCallBack(ui->comboBox_curLinPort->itemText(i).toUtf8().data())};
                 sainfo<<"wbClearRecvDoLinDataCallBack:"<<ret;
             }
-            auto ret2{SDev_SetDoLinRecvDataCallBackObj(chnName.data(),[&](c_uint8_t id,c_uint8_t nad,c_uint8_t* data,c_uint16_t dataLen,int err){
-                    recvDoLinDataCallBack(id,nad,data,dataLen,err);
+            auto ret2{SDev_SetDoLinRecvDataCallBackObj(chnName.data(),[&](const c_uint8_t* data,c_uint16_t dataLen,int err){
+                    recvDoLinDataCallBack(data,dataLen,err);
                 })};
 
             setLinBaudrate();

@@ -1499,3 +1499,13 @@ int SDev_StopDoCanAutoTesterPresent(const c_int8_t *chnName)
 {
     return Usermanager->stopAutoTesterPresent(chnName);
 }
+
+int SDev_GetCanSignalRawValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, c_uint64_t *rawValue)
+{
+    typedef int(*FUNC)(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, c_uint64_t *rawValue);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("CalcCanSignalRawValueFromRaw");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,frameName,signalName,rawData,dataLen,rawValue);
+    return ret;
+}

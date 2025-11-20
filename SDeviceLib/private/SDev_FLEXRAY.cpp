@@ -759,3 +759,13 @@ int SDev_GetInsideAssistNodeEnable(const c_int8_t *chnName, c_int8_t *enable)
     }
     return ret;
 }
+
+int SDev_GetFrSignalRawValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t rawDataLen, c_uint64_t *rawValue)
+{
+    typedef int(*FUNC)(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, c_uint64_t *phyValue);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("CalcFrSignalRawValueFromRaw");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(chnName,frameName,signalName,rawData,rawDataLen,rawValue);
+    return ret;
+}
