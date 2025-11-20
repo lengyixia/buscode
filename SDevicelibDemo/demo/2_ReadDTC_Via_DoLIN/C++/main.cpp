@@ -165,7 +165,7 @@ int setDoLinParameters(const string &channelName)
         return ret;
     }
 
-    c_uint8_t enablePadding{true};//使能诊断帧填充
+    c_uint8_t enablePadding{false};//使能诊断帧填充
     c_uint8_t paddingData{0xcc};//填充值
     ret = SDev_SetDoLinPadding(channelName.c_str(),enablePadding,paddingData);//帧填充=cc，可选
     if(ret!=FunctionReturnCode::SUCCESS)
