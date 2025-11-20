@@ -1,6 +1,6 @@
 ﻿cmake_minimum_required(VERSION 3.16)
 
-set(PROJECT_NAME 9_Send_UserDefineMsg_Via_Fr)
+set(PROJECT_NAME 11_SendLinMsg_DOLIN_BY_ScheduTable)
 project(${PROJECT_NAME} LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 11)
