@@ -784,13 +784,15 @@ bool PortBasic::ifMessageMatchFilter(const SPData &data)
     memcpy(&id,data->data()+3,sizeof(MessageID));
     id=changeEndian(id);
     switch (filter->filterType) {
-    case 0:
+    case NoIdFilter:
+        return true;
+    case IdSegment:
             if(filter->filterMode==0)
              return (id>=filter->idList[0])&&(id<=filter->idList[1]);
             else
              return !((id>=filter->idList[0])&&(id<=filter->idList[1]));
             break;
-    case 1:
+    case IdMask:
     {
             uint32_t fil=  (filter->idList[0])&filter->idList[1];
             uint32_t recf=id&filter->idList[1];
@@ -800,7 +802,7 @@ bool PortBasic::ifMessageMatchFilter(const SPData &data)
              return fil!=recf;
     }
     break;
-    case 2: //按用户定义列表过滤
+    case SDevice::IdList: //按用户定义列表过滤
     {
             if(filter->filterMode==0)
                   return contains(filter->idList,id);

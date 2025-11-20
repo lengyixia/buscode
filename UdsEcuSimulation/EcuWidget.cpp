@@ -128,6 +128,7 @@ EcuWidget::EcuWidget(QWidget *parent)
     connect(&m_clearLogTimer,&QTimer::timeout,this,&EcuWidget::clearCalibrationLog);
     m_clearLogTimer.start();
     on_checkBox_calibrationEnableCanFD_clicked(false);
+    ui->stackedWidget->setCurrentIndex(0);
 }
 
 EcuWidget::~EcuWidget()
@@ -754,7 +755,7 @@ void EcuWidget::initUi()
     setLineEditValidator(ui->lineEdit_eid);
     setLineEditValidator(ui->lineEdit_gid);
     setLineEditValidator(ui->lineEdit_furtherAction);
-    ui->gridLayout_3->addWidget(ui->labelA2lFilePath,1,1,1,2);
+    ui->gridLayout_3->addWidget(ui->labelA2lFilePath,2,1,1,2);
 }
 
 void EcuWidget::initConnect()

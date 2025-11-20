@@ -72,7 +72,7 @@
          <font>
           <family>Microsoft YaHei UI</family>
           <pointsize>10</pointsize>
-          <weight>50</weight>
+          <italic>false</italic>
           <bold>false</bold>
          </font>
         </property>
@@ -112,7 +112,7 @@ border: none;
          <font>
           <family>Microsoft YaHei UI</family>
           <pointsize>10</pointsize>
-          <weight>50</weight>
+          <italic>false</italic>
           <bold>false</bold>
          </font>
         </property>
@@ -149,7 +149,7 @@ border: none;
          <font>
           <family>Microsoft YaHei UI</family>
           <pointsize>10</pointsize>
-          <weight>50</weight>
+          <italic>false</italic>
           <bold>false</bold>
          </font>
         </property>
@@ -294,7 +294,6 @@ background-color: rgb(220, 220, 220);</string>
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>9</pointsize>
-           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -343,7 +342,6 @@ background-color: rgb(220, 220, 220);</string>
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>9</pointsize>
-           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -392,7 +390,6 @@ background-color: rgb(220, 220, 220);</string>
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>9</pointsize>
-           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -457,7 +454,6 @@ background-color: rgb(220, 220, 220);</string>
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>9</pointsize>
-           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -518,7 +514,6 @@ background-color: rgb(220, 220, 220);</string>
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>9</pointsize>
-           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -576,7 +571,6 @@ background-color: rgb(220, 220, 220);</string>
           <font>
            <family>Microsoft JhengHei UI</family>
            <pointsize>9</pointsize>
-           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -660,7 +654,6 @@ background-color: rgb(220, 220, 220);</string>
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>9</pointsize>
-           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -710,7 +703,6 @@ Setting</string>
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>9</pointsize>
-           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -792,7 +784,6 @@ Setting</string>
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>9</pointsize>
-           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -837,6 +828,9 @@ ECU Simulation</string>
    </item>
    <item>
     <widget class="QStackedWidget" name="stackedWidget">
+     <property name="currentIndex">
+      <number>0</number>
+     </property>
      <widget class="QWidget" name="pageDiagnostics">
       <layout class="QVBoxLayout" name="verticalLayout_4" stretch="0,1">
        <item>
@@ -845,7 +839,9 @@ ECU Simulation</string>
           <widget class="QGroupBox" name="groupBox_3">
            <property name="font">
             <font>
-             <weight>75</weight>
+             <family>Microsoft YaHei</family>
+             <pointsize>12</pointsize>
+             <italic>false</italic>
              <bold>true</bold>
             </font>
            </property>
@@ -860,7 +856,9 @@ ECU Simulation</string>
              <widget class="QComboBox" name="comboBoxProtocolSettings">
               <property name="font">
                <font>
-                <weight>50</weight>
+                <family>Microsoft YaHei</family>
+                <pointsize>12</pointsize>
+                <italic>false</italic>
                 <bold>false</bold>
                </font>
               </property>
@@ -883,6 +881,9 @@ ECU Simulation</string>
             </item>
             <item>
              <widget class="QStackedWidget" name="stackedWidgetProtocolSettings">
+              <property name="currentIndex">
+               <number>0</number>
+              </property>
               <widget class="QWidget" name="pageDocan">
                <layout class="QVBoxLayout" name="verticalLayout_10">
                 <item>
@@ -891,7 +892,9 @@ ECU Simulation</string>
                    <widget class="QLineEdit" name="lineEdit_canResponseID">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -904,7 +907,9 @@ ECU Simulation</string>
                    <widget class="QLabel" name="label_20">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -917,7 +922,9 @@ ECU Simulation</string>
                    <widget class="QLineEdit" name="lineEdit_canRequestID">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -930,7 +937,9 @@ ECU Simulation</string>
                    <widget class="QLabel" name="Label_currentPort">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -943,7 +952,9 @@ ECU Simulation</string>
                    <widget class="QComboBox" name="comboBox_canBaudrate">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1001,7 +1012,9 @@ ECU Simulation</string>
                    <widget class="QLabel" name="label_canRequestID">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1014,7 +1027,9 @@ ECU Simulation</string>
                    <widget class="QLabel" name="label_canResponseID">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1027,7 +1042,9 @@ ECU Simulation</string>
                    <widget class="QComboBox" name="comboBox_curCanPort">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1037,7 +1054,9 @@ ECU Simulation</string>
                    <spacer name="horizontalSpacer_7">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1061,7 +1080,9 @@ ECU Simulation</string>
                   </property>
                   <property name="font">
                    <font>
-                    <weight>50</weight>
+                    <family>Microsoft YaHei</family>
+                    <pointsize>12</pointsize>
+                    <italic>false</italic>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -1072,11 +1093,135 @@ ECU Simulation</string>
                    <bool>false</bool>
                   </property>
                   <layout class="QFormLayout" name="formLayout_6">
+                   <item row="0" column="0">
+                    <widget class="QLabel" name="label_24">
+                     <property name="font">
+                      <font>
+                       <family>Microsoft YaHei</family>
+                       <pointsize>12</pointsize>
+                       <italic>false</italic>
+                       <bold>false</bold>
+                      </font>
+                     </property>
+                     <property name="text">
+                      <string>Enable CAN FD:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="0" column="1">
+                    <widget class="QWidget" name="widget_4" native="true">
+                     <property name="font">
+                      <font>
+                       <family>Microsoft YaHei</family>
+                       <pointsize>12</pointsize>
+                       <italic>false</italic>
+                       <bold>false</bold>
+                      </font>
+                     </property>
+                     <layout class="QHBoxLayout" name="horizontalLayout_6" stretch="1,0,0,0,4">
+                      <item>
+                       <widget class="QCheckBox" name="checkBox_enableCanFD">
+                        <property name="font">
+                         <font>
+                          <family>Microsoft YaHei</family>
+                          <pointsize>12</pointsize>
+                          <italic>false</italic>
+                          <bold>false</bold>
+                         </font>
+                        </property>
+                        <property name="layoutDirection">
+                         <enum>Qt::LeftToRight</enum>
+                        </property>
+                        <property name="text">
+                         <string/>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <spacer name="horizontalSpacer_5">
+                        <property name="font">
+                         <font>
+                          <family>Microsoft YaHei</family>
+                          <pointsize>12</pointsize>
+                          <italic>false</italic>
+                          <bold>false</bold>
+                         </font>
+                        </property>
+                        <property name="orientation">
+                         <enum>Qt::Horizontal</enum>
+                        </property>
+                        <property name="sizeHint" stdset="0">
+                         <size>
+                          <width>15</width>
+                          <height>20</height>
+                         </size>
+                        </property>
+                       </spacer>
+                      </item>
+                      <item>
+                       <widget class="QLabel" name="labelEnableBrs">
+                        <property name="font">
+                         <font>
+                          <family>Microsoft YaHei</family>
+                          <pointsize>12</pointsize>
+                          <italic>false</italic>
+                          <bold>false</bold>
+                         </font>
+                        </property>
+                        <property name="text">
+                         <string>Enable BRS:</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QCheckBox" name="checkBox_enableBrs">
+                        <property name="font">
+                         <font>
+                          <family>Microsoft YaHei</family>
+                          <pointsize>12</pointsize>
+                          <italic>false</italic>
+                          <bold>false</bold>
+                         </font>
+                        </property>
+                        <property name="layoutDirection">
+                         <enum>Qt::LeftToRight</enum>
+                        </property>
+                        <property name="text">
+                         <string/>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <spacer name="horizontalSpacer_3">
+                        <property name="font">
+                         <font>
+                          <family>Microsoft YaHei</family>
+                          <pointsize>12</pointsize>
+                          <italic>false</italic>
+                          <bold>false</bold>
+                         </font>
+                        </property>
+                        <property name="orientation">
+                         <enum>Qt::Horizontal</enum>
+                        </property>
+                        <property name="sizeHint" stdset="0">
+                         <size>
+                          <width>40</width>
+                          <height>20</height>
+                         </size>
+                        </property>
+                       </spacer>
+                      </item>
+                     </layout>
+                    </widget>
+                   </item>
                    <item row="1" column="0">
                     <widget class="QLabel" name="label_19">
                      <property name="font">
                       <font>
-                       <weight>50</weight>
+                       <family>Microsoft YaHei</family>
+                       <pointsize>12</pointsize>
+                       <italic>false</italic>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -1089,7 +1234,9 @@ ECU Simulation</string>
                     <widget class="QComboBox" name="comboBox_canFdBaudrate">
                      <property name="font">
                       <font>
-                       <weight>50</weight>
+                       <family>Microsoft YaHei</family>
+                       <pointsize>12</pointsize>
+                       <italic>false</italic>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -1177,7 +1324,9 @@ ECU Simulation</string>
                     <widget class="QLabel" name="label">
                      <property name="font">
                       <font>
-                       <weight>50</weight>
+                       <family>Microsoft YaHei</family>
+                       <pointsize>12</pointsize>
+                       <italic>false</italic>
                        <bold>false</bold>
                       </font>
                      </property>
@@ -1192,7 +1341,6 @@ ECU Simulation</string>
                       <font>
                        <family>Microsoft YaHei</family>
                        <pointsize>12</pointsize>
-                       <weight>50</weight>
                        <italic>false</italic>
                        <bold>false</bold>
                        <stylestrategy>PreferDefault</stylestrategy>
@@ -1200,7 +1348,7 @@ ECU Simulation</string>
                       </font>
                      </property>
                      <property name="currentText">
-                      <string>64</string>
+                      <string>8</string>
                      </property>
                      <item>
                       <property name="text">
@@ -1244,164 +1392,6 @@ ECU Simulation</string>
                      </item>
                     </widget>
                    </item>
-                   <item row="3" column="0">
-                    <widget class="QLabel" name="labelEnableBrs">
-                     <property name="font">
-                      <font>
-                       <weight>50</weight>
-                       <bold>false</bold>
-                      </font>
-                     </property>
-                     <property name="text">
-                      <string>Enable BRS:</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item row="0" column="0">
-                    <widget class="QLabel" name="label_24">
-                     <property name="font">
-                      <font>
-                       <weight>50</weight>
-                       <bold>false</bold>
-                      </font>
-                     </property>
-                     <property name="text">
-                      <string>Enable CAN FD:</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item row="0" column="1">
-                    <widget class="QWidget" name="widget_4" native="true">
-                     <property name="font">
-                      <font>
-                       <weight>50</weight>
-                       <bold>false</bold>
-                      </font>
-                     </property>
-                     <layout class="QHBoxLayout" name="horizontalLayout_6" stretch="1,1,4">
-                      <item>
-                       <spacer name="horizontalSpacer_2">
-                        <property name="font">
-                         <font>
-                          <weight>50</weight>
-                          <bold>false</bold>
-                         </font>
-                        </property>
-                        <property name="orientation">
-                         <enum>Qt::Horizontal</enum>
-                        </property>
-                        <property name="sizeHint" stdset="0">
-                         <size>
-                          <width>40</width>
-                          <height>20</height>
-                         </size>
-                        </property>
-                       </spacer>
-                      </item>
-                      <item>
-                       <widget class="QCheckBox" name="checkBox_enableCanFD">
-                        <property name="font">
-                         <font>
-                          <weight>50</weight>
-                          <bold>false</bold>
-                         </font>
-                        </property>
-                        <property name="layoutDirection">
-                         <enum>Qt::LeftToRight</enum>
-                        </property>
-                        <property name="text">
-                         <string/>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <spacer name="horizontalSpacer_3">
-                        <property name="font">
-                         <font>
-                          <weight>50</weight>
-                          <bold>false</bold>
-                         </font>
-                        </property>
-                        <property name="orientation">
-                         <enum>Qt::Horizontal</enum>
-                        </property>
-                        <property name="sizeHint" stdset="0">
-                         <size>
-                          <width>40</width>
-                          <height>20</height>
-                         </size>
-                        </property>
-                       </spacer>
-                      </item>
-                     </layout>
-                    </widget>
-                   </item>
-                   <item row="3" column="1">
-                    <widget class="QWidget" name="widget_5" native="true">
-                     <property name="font">
-                      <font>
-                       <weight>50</weight>
-                       <bold>false</bold>
-                      </font>
-                     </property>
-                     <layout class="QHBoxLayout" name="horizontalLayout_8" stretch="1,1,4">
-                      <item>
-                       <spacer name="horizontalSpacer_5">
-                        <property name="font">
-                         <font>
-                          <weight>50</weight>
-                          <bold>false</bold>
-                         </font>
-                        </property>
-                        <property name="orientation">
-                         <enum>Qt::Horizontal</enum>
-                        </property>
-                        <property name="sizeHint" stdset="0">
-                         <size>
-                          <width>40</width>
-                          <height>20</height>
-                         </size>
-                        </property>
-                       </spacer>
-                      </item>
-                      <item>
-                       <widget class="QCheckBox" name="checkBox_enableBrs">
-                        <property name="font">
-                         <font>
-                          <weight>50</weight>
-                          <bold>false</bold>
-                         </font>
-                        </property>
-                        <property name="layoutDirection">
-                         <enum>Qt::LeftToRight</enum>
-                        </property>
-                        <property name="text">
-                         <string/>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <spacer name="horizontalSpacer_6">
-                        <property name="font">
-                         <font>
-                          <weight>50</weight>
-                          <bold>false</bold>
-                         </font>
-                        </property>
-                        <property name="orientation">
-                         <enum>Qt::Horizontal</enum>
-                        </property>
-                        <property name="sizeHint" stdset="0">
-                         <size>
-                          <width>40</width>
-                          <height>20</height>
-                         </size>
-                        </property>
-                       </spacer>
-                      </item>
-                     </layout>
-                    </widget>
-                   </item>
                   </layout>
                  </widget>
                 </item>
@@ -1409,7 +1399,9 @@ ECU Simulation</string>
                  <widget class="QGroupBox" name="groupBox_2">
                   <property name="font">
                    <font>
-                    <weight>50</weight>
+                    <family>Microsoft YaHei</family>
+                    <pointsize>12</pointsize>
+                    <italic>false</italic>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -1419,11 +1411,49 @@ ECU Simulation</string>
                   <layout class="QVBoxLayout" name="verticalLayout_2">
                    <item>
                     <layout class="QGridLayout" name="gridLayout">
-                     <item row="1" column="2">
-                      <widget class="QLineEdit" name="lineEdit_respExtdID">
+                     <item row="2" column="3">
+                      <widget class="QCheckBox" name="checkBox_canPadding">
                        <property name="font">
                         <font>
-                         <weight>50</weight>
+                         <family>Microsoft YaHei</family>
+                         <pointsize>12</pointsize>
+                         <italic>false</italic>
+                         <bold>false</bold>
+                        </font>
+                       </property>
+                       <property name="text">
+                        <string>Enable</string>
+                       </property>
+                      </widget>
+                     </item>
+                     <item row="7" column="1">
+                      <widget class="QLabel" name="labelRequestExtendedId">
+                       <property name="font">
+                        <font>
+                         <family>Microsoft YaHei</family>
+                         <pointsize>12</pointsize>
+                         <italic>false</italic>
+                         <bold>false</bold>
+                        </font>
+                       </property>
+                       <property name="layoutDirection">
+                        <enum>Qt::LeftToRight</enum>
+                       </property>
+                       <property name="text">
+                        <string>Request Extended ID：</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                       </property>
+                      </widget>
+                     </item>
+                     <item row="4" column="2">
+                      <widget class="QLineEdit" name="lineEdit_canFlowPadding">
+                       <property name="font">
+                        <font>
+                         <family>Microsoft YaHei</family>
+                         <pointsize>12</pointsize>
+                         <italic>false</italic>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -1438,76 +1468,18 @@ ECU Simulation</string>
                        </property>
                       </widget>
                      </item>
-                     <item row="6" column="2">
-                      <widget class="QLineEdit" name="lineEdit_STmin">
+                     <item row="4" column="3">
+                      <widget class="QCheckBox" name="checkBox_canFlowPadding">
                        <property name="font">
                         <font>
-                         <weight>50</weight>
-                         <bold>false</bold>
-                        </font>
-                       </property>
-                       <property name="maxLength">
-                        <number>2</number>
-                       </property>
-                       <property name="placeholderText">
-                        <string>0~FF</string>
-                       </property>
-                      </widget>
-                     </item>
-                     <item row="5" column="2">
-                      <widget class="QLineEdit" name="lineEdit_blockSize">
-                       <property name="font">
-                        <font>
-                         <weight>50</weight>
-                         <bold>false</bold>
-                        </font>
-                       </property>
-                       <property name="maxLength">
-                        <number>2</number>
-                       </property>
-                       <property name="echoMode">
-                        <enum>QLineEdit::Normal</enum>
-                       </property>
-                       <property name="placeholderText">
-                        <string>0~FF</string>
-                       </property>
-                      </widget>
-                     </item>
-                     <item row="0" column="2">
-                      <widget class="QLineEdit" name="lineEdit_extdID">
-                       <property name="font">
-                        <font>
-                         <weight>50</weight>
+                         <family>Microsoft YaHei</family>
+                         <pointsize>12</pointsize>
+                         <italic>false</italic>
                          <bold>false</bold>
                         </font>
                        </property>
                        <property name="text">
-                        <string/>
-                       </property>
-                       <property name="maxLength">
-                        <number>2</number>
-                       </property>
-                       <property name="placeholderText">
-                        <string>0~FF</string>
-                       </property>
-                      </widget>
-                     </item>
-                     <item row="2" column="2">
-                      <widget class="QLineEdit" name="lineEdit_canPadding">
-                       <property name="font">
-                        <font>
-                         <weight>50</weight>
-                         <bold>false</bold>
-                        </font>
-                       </property>
-                       <property name="text">
-                        <string/>
-                       </property>
-                       <property name="maxLength">
-                        <number>2</number>
-                       </property>
-                       <property name="placeholderText">
-                        <string>0~FF</string>
+                        <string>Enable</string>
                        </property>
                       </widget>
                      </item>
@@ -1515,7 +1487,9 @@ ECU Simulation</string>
                       <widget class="QLabel" name="label_6">
                        <property name="font">
                         <font>
-                         <weight>50</weight>
+                         <family>Microsoft YaHei</family>
+                         <pointsize>12</pointsize>
+                         <italic>false</italic>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -1530,11 +1504,34 @@ ECU Simulation</string>
                        </property>
                       </widget>
                      </item>
+                     <item row="7" column="2">
+                      <widget class="QLineEdit" name="lineEdit_extdID">
+                       <property name="font">
+                        <font>
+                         <family>Microsoft YaHei</family>
+                         <pointsize>12</pointsize>
+                         <italic>false</italic>
+                         <bold>false</bold>
+                        </font>
+                       </property>
+                       <property name="text">
+                        <string/>
+                       </property>
+                       <property name="maxLength">
+                        <number>2</number>
+                       </property>
+                       <property name="placeholderText">
+                        <string>0~FF</string>
+                       </property>
+                      </widget>
+                     </item>
                      <item row="2" column="1">
                       <widget class="QLabel" name="labelPadding">
                        <property name="font">
                         <font>
-                         <weight>50</weight>
+                         <family>Microsoft YaHei</family>
+                         <pointsize>12</pointsize>
+                         <italic>false</italic>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -1553,7 +1550,9 @@ ECU Simulation</string>
                       <widget class="QLabel" name="label_7">
                        <property name="font">
                         <font>
-                         <weight>50</weight>
+                         <family>Microsoft YaHei</family>
+                         <pointsize>12</pointsize>
+                         <italic>false</italic>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -1568,11 +1567,28 @@ ECU Simulation</string>
                        </property>
                       </widget>
                      </item>
-                     <item row="4" column="2">
-                      <widget class="QLineEdit" name="lineEdit_canFlowPadding">
+                     <item row="7" column="3">
+                      <widget class="QCheckBox" name="checkBox_extdID">
                        <property name="font">
                         <font>
-                         <weight>50</weight>
+                         <family>Microsoft YaHei</family>
+                         <pointsize>12</pointsize>
+                         <italic>false</italic>
+                         <bold>false</bold>
+                        </font>
+                       </property>
+                       <property name="text">
+                        <string>Enable</string>
+                       </property>
+                      </widget>
+                     </item>
+                     <item row="2" column="2">
+                      <widget class="QLineEdit" name="lineEdit_canPadding">
+                       <property name="font">
+                        <font>
+                         <family>Microsoft YaHei</family>
+                         <pointsize>12</pointsize>
+                         <italic>false</italic>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -1587,44 +1603,21 @@ ECU Simulation</string>
                        </property>
                       </widget>
                      </item>
-                     <item row="0" column="1">
-                      <widget class="QLabel" name="labelRequestExtendedId">
+                     <item row="6" column="2">
+                      <widget class="QLineEdit" name="lineEdit_STmin">
                        <property name="font">
                         <font>
-                         <weight>50</weight>
+                         <family>Microsoft YaHei</family>
+                         <pointsize>12</pointsize>
+                         <italic>false</italic>
                          <bold>false</bold>
                         </font>
                        </property>
-                       <property name="layoutDirection">
-                        <enum>Qt::LeftToRight</enum>
+                       <property name="maxLength">
+                        <number>2</number>
                        </property>
-                       <property name="text">
-                        <string>Request Extended ID：</string>
-                       </property>
-                       <property name="alignment">
-                        <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-                       </property>
-                      </widget>
-                     </item>
-                     <item row="1" column="1">
-                      <widget class="QLabel" name="labelResponseExtendedId">
-                       <property name="font">
-                        <font>
-                         <weight>50</weight>
-                         <bold>false</bold>
-                        </font>
-                       </property>
-                       <property name="layoutDirection">
-                        <enum>Qt::LeftToRight</enum>
-                       </property>
-                       <property name="autoFillBackground">
-                        <bool>false</bool>
-                       </property>
-                       <property name="text">
-                        <string>Response Extended ID：</string>
-                       </property>
-                       <property name="alignment">
-                        <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                       <property name="placeholderText">
+                        <string>0~FF</string>
                        </property>
                       </widget>
                      </item>
@@ -1634,7 +1627,6 @@ ECU Simulation</string>
                         <font>
                          <family>Microsoft YaHei</family>
                          <pointsize>12</pointsize>
-                         <weight>50</weight>
                          <italic>false</italic>
                          <bold>false</bold>
                         </font>
@@ -1659,50 +1651,79 @@ ECU Simulation</string>
                        </property>
                       </widget>
                      </item>
-                     <item row="0" column="3">
-                      <widget class="QCheckBox" name="checkBox_extdID">
+                     <item row="5" column="2">
+                      <widget class="QLineEdit" name="lineEdit_blockSize">
                        <property name="font">
                         <font>
-                         <weight>50</weight>
+                         <family>Microsoft YaHei</family>
+                         <pointsize>12</pointsize>
+                         <italic>false</italic>
+                         <bold>false</bold>
+                        </font>
+                       </property>
+                       <property name="maxLength">
+                        <number>2</number>
+                       </property>
+                       <property name="echoMode">
+                        <enum>QLineEdit::Normal</enum>
+                       </property>
+                       <property name="placeholderText">
+                        <string>0~FF</string>
+                       </property>
+                      </widget>
+                     </item>
+                     <item row="8" column="1">
+                      <widget class="QLabel" name="labelResponseExtendedId">
+                       <property name="font">
+                        <font>
+                         <family>Microsoft YaHei</family>
+                         <pointsize>12</pointsize>
+                         <italic>false</italic>
+                         <bold>false</bold>
+                        </font>
+                       </property>
+                       <property name="layoutDirection">
+                        <enum>Qt::LeftToRight</enum>
+                       </property>
+                       <property name="autoFillBackground">
+                        <bool>false</bool>
+                       </property>
+                       <property name="text">
+                        <string>Response Extended ID：</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                       </property>
+                      </widget>
+                     </item>
+                     <item row="8" column="2">
+                      <widget class="QLineEdit" name="lineEdit_respExtdID">
+                       <property name="font">
+                        <font>
+                         <family>Microsoft YaHei</family>
+                         <pointsize>12</pointsize>
+                         <italic>false</italic>
                          <bold>false</bold>
                         </font>
                        </property>
                        <property name="text">
-                        <string>Enable</string>
+                        <string/>
+                       </property>
+                       <property name="maxLength">
+                        <number>2</number>
+                       </property>
+                       <property name="placeholderText">
+                        <string>0~FF</string>
                        </property>
                       </widget>
                      </item>
-                     <item row="1" column="3">
+                     <item row="8" column="3">
                       <widget class="QCheckBox" name="checkBox_respExtdID">
                        <property name="font">
                         <font>
-                         <weight>50</weight>
-                         <bold>false</bold>
-                        </font>
-                       </property>
-                       <property name="text">
-                        <string>Enable</string>
-                       </property>
-                      </widget>
-                     </item>
-                     <item row="2" column="3">
-                      <widget class="QCheckBox" name="checkBox_canPadding">
-                       <property name="font">
-                        <font>
-                         <weight>50</weight>
-                         <bold>false</bold>
-                        </font>
-                       </property>
-                       <property name="text">
-                        <string>Enable</string>
-                       </property>
-                      </widget>
-                     </item>
-                     <item row="4" column="3">
-                      <widget class="QCheckBox" name="checkBox_canFlowPadding">
-                       <property name="font">
-                        <font>
-                         <weight>50</weight>
+                         <family>Microsoft YaHei</family>
+                         <pointsize>12</pointsize>
+                         <italic>false</italic>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -1720,7 +1741,9 @@ ECU Simulation</string>
                  <spacer name="verticalSpacer_6">
                   <property name="font">
                    <font>
-                    <weight>50</weight>
+                    <family>Microsoft YaHei</family>
+                    <pointsize>12</pointsize>
+                    <italic>false</italic>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -1748,7 +1771,9 @@ ECU Simulation</string>
                    <widget class="QLabel" name="label_21">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1761,7 +1786,9 @@ ECU Simulation</string>
                    <widget class="QLineEdit" name="lineEdit_linPadding">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1780,7 +1807,9 @@ ECU Simulation</string>
                    <widget class="QComboBox" name="comboBox_curLinPort">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1790,7 +1819,9 @@ ECU Simulation</string>
                    <widget class="QLabel" name="labelDoLinPadding">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1809,7 +1840,9 @@ ECU Simulation</string>
                    <widget class="QLineEdit" name="lineEdit_linBaudrate">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1819,7 +1852,9 @@ ECU Simulation</string>
                    <widget class="QLabel" name="label_14">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1838,7 +1873,9 @@ ECU Simulation</string>
                    <widget class="QCheckBox" name="checkBox_linPadding">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1851,7 +1888,9 @@ ECU Simulation</string>
                    <widget class="QLineEdit" name="lineEdit_slaveNad">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1867,7 +1906,9 @@ ECU Simulation</string>
                    <widget class="QLabel" name="label_15">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1886,7 +1927,9 @@ ECU Simulation</string>
                    <widget class="QLineEdit" name="lineEdit_linSTmin">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1902,7 +1945,9 @@ ECU Simulation</string>
                    <widget class="QLabel" name="Label_currentPort_2">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1915,7 +1960,9 @@ ECU Simulation</string>
                    <widget class="QWidget" name="widget_3" native="true">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1934,9 +1981,14 @@ ECU Simulation</string>
                      </property>
                      <item>
                       <widget class="QRadioButton" name="radioButton_master">
+                       <property name="enabled">
+                        <bool>false</bool>
+                       </property>
                        <property name="font">
                         <font>
-                         <weight>50</weight>
+                         <family>Microsoft YaHei</family>
+                         <pointsize>12</pointsize>
+                         <italic>false</italic>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -1949,7 +2001,9 @@ ECU Simulation</string>
                       <widget class="QRadioButton" name="radioButton_slave">
                        <property name="font">
                         <font>
-                         <weight>50</weight>
+                         <family>Microsoft YaHei</family>
+                         <pointsize>12</pointsize>
+                         <italic>false</italic>
                          <bold>false</bold>
                         </font>
                        </property>
@@ -1968,7 +2022,9 @@ ECU Simulation</string>
                    <widget class="QLabel" name="label_22">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -1983,7 +2039,9 @@ ECU Simulation</string>
                  <spacer name="verticalSpacer_5">
                   <property name="font">
                    <font>
-                    <weight>50</weight>
+                    <family>Microsoft YaHei</family>
+                    <pointsize>12</pointsize>
+                    <italic>false</italic>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -2011,7 +2069,9 @@ ECU Simulation</string>
                    <widget class="QLabel" name="Label_currentPort_3">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2024,7 +2084,9 @@ ECU Simulation</string>
                    <widget class="QComboBox" name="comboBox_curIP">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2034,7 +2096,9 @@ ECU Simulation</string>
                    <widget class="QLabel" name="label_8">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2053,7 +2117,9 @@ ECU Simulation</string>
                     </property>
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2069,7 +2135,9 @@ ECU Simulation</string>
                    <widget class="QLabel" name="label_9">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2088,7 +2156,9 @@ ECU Simulation</string>
                     </property>
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2107,7 +2177,9 @@ ECU Simulation</string>
                    <widget class="QLabel" name="label_17">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2126,7 +2198,9 @@ ECU Simulation</string>
                     </property>
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2145,7 +2219,9 @@ ECU Simulation</string>
                    <widget class="QLabel" name="label_16">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2164,7 +2240,9 @@ ECU Simulation</string>
                     </property>
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2183,7 +2261,9 @@ ECU Simulation</string>
                    <widget class="QLabel" name="label_11">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2202,7 +2282,9 @@ ECU Simulation</string>
                     </property>
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2221,7 +2303,9 @@ ECU Simulation</string>
                    <widget class="QLabel" name="label_13">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2240,7 +2324,9 @@ ECU Simulation</string>
                     </property>
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2259,7 +2345,9 @@ ECU Simulation</string>
                    <widget class="QLabel" name="label_18">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2284,14 +2372,19 @@ ECU Simulation</string>
                     </property>
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
                     <property name="html">
                      <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
-&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;meta charset=&quot;utf-8&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
+hr { height: 1px; border-width: 0; }
+li.unchecked::marker { content: &quot;\2610&quot;; }
+li.checked::marker { content: &quot;\2612&quot;; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'Microsoft YaHei'; font-size:12pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-family:'Microsoft YaHei','Microsoft YaHei';&quot;&gt;11112222&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-family:'Microsoft YaHei','Microsoft YaHei';&quot;&gt;33334444&lt;/span&gt;&lt;/p&gt;
@@ -2323,7 +2416,9 @@ p, li { white-space: pre-wrap; }
                    <widget class="QLabel" name="label_connectedIP">
                     <property name="font">
                      <font>
-                      <weight>50</weight>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
                       <bold>false</bold>
                      </font>
                     </property>
@@ -2345,7 +2440,9 @@ p, li { white-space: pre-wrap; }
           <widget class="QGroupBox" name="groupBox_5">
            <property name="font">
             <font>
-             <weight>75</weight>
+             <family>Microsoft YaHei</family>
+             <pointsize>12</pointsize>
+             <italic>false</italic>
              <bold>true</bold>
             </font>
            </property>
@@ -2384,7 +2481,9 @@ p, li { white-space: pre-wrap; }
                 <widget class="QPushButton" name="pushButton_addNewCanResponse">
                  <property name="font">
                   <font>
-                   <weight>50</weight>
+                   <family>Microsoft YaHei</family>
+                   <pointsize>12</pointsize>
+                   <italic>false</italic>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -2410,7 +2509,9 @@ p, li { white-space: pre-wrap; }
                 <widget class="QPushButton" name="pushButtonDeleteSelectedUdsRow">
                  <property name="font">
                   <font>
-                   <weight>50</weight>
+                   <family>Microsoft YaHei</family>
+                   <pointsize>12</pointsize>
+                   <italic>false</italic>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -2448,7 +2549,9 @@ p, li { white-space: pre-wrap; }
                  </property>
                  <property name="font">
                   <font>
-                   <weight>50</weight>
+                   <family>Microsoft YaHei</family>
+                   <pointsize>12</pointsize>
+                   <italic>false</italic>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -2479,7 +2582,6 @@ p, li { white-space: pre-wrap; }
                <font>
                 <family>Microsoft YaHei</family>
                 <pointsize>12</pointsize>
-                <weight>50</weight>
                 <italic>false</italic>
                 <bold>false</bold>
                 <kerning>true</kerning>
@@ -2543,7 +2645,9 @@ p, li { white-space: pre-wrap; }
         <widget class="QGroupBox" name="groupBox_4">
          <property name="font">
           <font>
-           <weight>75</weight>
+           <family>Microsoft YaHei</family>
+           <pointsize>12</pointsize>
+           <italic>false</italic>
            <bold>true</bold>
           </font>
          </property>
@@ -2584,7 +2688,7 @@ p, li { white-space: pre-wrap; }
                 <font>
                  <family>Microsoft YaHei</family>
                  <pointsize>12</pointsize>
-                 <weight>50</weight>
+                 <italic>false</italic>
                  <bold>false</bold>
                 </font>
                </property>
@@ -2625,7 +2729,7 @@ p, li { white-space: pre-wrap; }
              <font>
               <family>Microsoft YaHei</family>
               <pointsize>12</pointsize>
-              <weight>50</weight>
+              <italic>false</italic>
               <bold>false</bold>
              </font>
             </property>
@@ -2658,7 +2762,7 @@ p, li { white-space: pre-wrap; }
             <font>
              <family>Microsoft YaHei</family>
              <pointsize>12</pointsize>
-             <weight>75</weight>
+             <italic>false</italic>
              <bold>true</bold>
             </font>
            </property>
@@ -2674,7 +2778,7 @@ p, li { white-space: pre-wrap; }
                  <font>
                   <family>Microsoft YaHei</family>
                   <pointsize>12</pointsize>
-                  <weight>50</weight>
+                  <italic>false</italic>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -2695,7 +2799,7 @@ p, li { white-space: pre-wrap; }
                  <font>
                   <family>Microsoft YaHei</family>
                   <pointsize>12</pointsize>
-                  <weight>50</weight>
+                  <italic>false</italic>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -2707,7 +2811,7 @@ p, li { white-space: pre-wrap; }
                  <font>
                   <family>Microsoft YaHei</family>
                   <pointsize>12</pointsize>
-                  <weight>50</weight>
+                  <italic>false</italic>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -2728,7 +2832,6 @@ p, li { white-space: pre-wrap; }
                  <font>
                   <family>Microsoft YaHei</family>
                   <pointsize>12</pointsize>
-                  <weight>50</weight>
                   <italic>false</italic>
                   <bold>false</bold>
                  </font>
@@ -2756,27 +2859,12 @@ p, li { white-space: pre-wrap; }
                  <font>
                   <family>Microsoft YaHei</family>
                   <pointsize>12</pointsize>
-                  <weight>50</weight>
+                  <italic>false</italic>
                   <bold>false</bold>
                  </font>
                 </property>
                 <property name="text">
                  <string>RxID:</string>
-                </property>
-               </widget>
-              </item>
-              <item row="2" column="0">
-               <widget class="QPushButton" name="pushButtonLoadA2l">
-                <property name="font">
-                 <font>
-                  <family>Microsoft YaHei</family>
-                  <pointsize>12</pointsize>
-                  <weight>50</weight>
-                  <bold>false</bold>
-                 </font>
-                </property>
-                <property name="text">
-                 <string>Load A2l</string>
                 </property>
                </widget>
               </item>
@@ -2792,7 +2880,7 @@ p, li { white-space: pre-wrap; }
                  <font>
                   <family>Microsoft YaHei</family>
                   <pointsize>12</pointsize>
-                  <weight>50</weight>
+                  <italic>false</italic>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -2813,7 +2901,7 @@ p, li { white-space: pre-wrap; }
                  <font>
                   <family>Microsoft YaHei</family>
                   <pointsize>12</pointsize>
-                  <weight>50</weight>
+                  <italic>false</italic>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -2828,7 +2916,7 @@ p, li { white-space: pre-wrap; }
                  <font>
                   <family>Microsoft YaHei</family>
                   <pointsize>12</pointsize>
-                  <weight>50</weight>
+                  <italic>false</italic>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -2840,7 +2928,7 @@ p, li { white-space: pre-wrap; }
                  <font>
                   <family>Microsoft YaHei</family>
                   <pointsize>12</pointsize>
-                  <weight>50</weight>
+                  <italic>false</italic>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -2866,7 +2954,9 @@ p, li { white-space: pre-wrap; }
                <widget class="QLabel" name="label_26">
                 <property name="font">
                  <font>
-                  <weight>50</weight>
+                  <family>Microsoft YaHei</family>
+                  <pointsize>12</pointsize>
+                  <italic>false</italic>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -2879,7 +2969,9 @@ p, li { white-space: pre-wrap; }
                <widget class="QComboBox" name="comboBox_calibrationCanBaudrate">
                 <property name="font">
                  <font>
-                  <weight>50</weight>
+                  <family>Microsoft YaHei</family>
+                  <pointsize>12</pointsize>
+                  <italic>false</italic>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -2933,6 +3025,36 @@ p, li { white-space: pre-wrap; }
                 </item>
                </widget>
               </item>
+              <item row="2" column="0">
+               <widget class="QLabel" name="label_3">
+                <property name="font">
+                 <font>
+                  <family>Microsoft YaHei</family>
+                  <pointsize>12</pointsize>
+                  <italic>false</italic>
+                  <bold>false</bold>
+                 </font>
+                </property>
+                <property name="text">
+                 <string>A2L File:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="2">
+               <widget class="QPushButton" name="pushButtonLoadA2l">
+                <property name="font">
+                 <font>
+                  <family>Microsoft YaHei</family>
+                  <pointsize>12</pointsize>
+                  <italic>false</italic>
+                  <bold>false</bold>
+                 </font>
+                </property>
+                <property name="text">
+                 <string>Load A2l</string>
+                </property>
+               </widget>
+              </item>
              </layout>
             </item>
             <item>
@@ -2942,7 +3064,9 @@ p, li { white-space: pre-wrap; }
               </property>
               <property name="font">
                <font>
-                <weight>50</weight>
+                <family>Microsoft YaHei</family>
+                <pointsize>12</pointsize>
+                <italic>false</italic>
                 <bold>false</bold>
                </font>
               </property>
@@ -2953,11 +3077,130 @@ p, li { white-space: pre-wrap; }
                <bool>false</bool>
               </property>
               <layout class="QFormLayout" name="formLayout_7">
+               <item row="0" column="0">
+                <widget class="QLabel" name="label_25">
+                 <property name="font">
+                  <font>
+                   <family>Microsoft YaHei</family>
+                   <pointsize>12</pointsize>
+                   <italic>false</italic>
+                   <bold>false</bold>
+                  </font>
+                 </property>
+                 <property name="text">
+                  <string>Enable CAN FD:</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="0" column="1">
+                <widget class="QWidget" name="widget_7" native="true">
+                 <property name="font">
+                  <font>
+                   <family>Microsoft YaHei</family>
+                   <pointsize>12</pointsize>
+                   <italic>false</italic>
+                   <bold>false</bold>
+                  </font>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout_11" stretch="1,0,0,0,4">
+                  <item>
+                   <widget class="QCheckBox" name="checkBox_calibrationEnableCanFD">
+                    <property name="font">
+                     <font>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
+                      <bold>false</bold>
+                     </font>
+                    </property>
+                    <property name="layoutDirection">
+                     <enum>Qt::LeftToRight</enum>
+                    </property>
+                    <property name="text">
+                     <string/>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <spacer name="horizontalSpacer_10">
+                    <property name="orientation">
+                     <enum>Qt::Horizontal</enum>
+                    </property>
+                    <property name="sizeType">
+                     <enum>QSizePolicy::Fixed</enum>
+                    </property>
+                    <property name="sizeHint" stdset="0">
+                     <size>
+                      <width>15</width>
+                      <height>20</height>
+                     </size>
+                    </property>
+                   </spacer>
+                  </item>
+                  <item>
+                   <widget class="QLabel" name="labelEnableBrs_2">
+                    <property name="font">
+                     <font>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
+                      <bold>false</bold>
+                     </font>
+                    </property>
+                    <property name="text">
+                     <string>Enable BRS:</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBox_calibrationEnableBrs">
+                    <property name="font">
+                     <font>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
+                      <bold>false</bold>
+                     </font>
+                    </property>
+                    <property name="layoutDirection">
+                     <enum>Qt::LeftToRight</enum>
+                    </property>
+                    <property name="text">
+                     <string/>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <spacer name="horizontalSpacer_11">
+                    <property name="font">
+                     <font>
+                      <family>Microsoft YaHei</family>
+                      <pointsize>12</pointsize>
+                      <italic>false</italic>
+                      <bold>false</bold>
+                     </font>
+                    </property>
+                    <property name="orientation">
+                     <enum>Qt::Horizontal</enum>
+                    </property>
+                    <property name="sizeHint" stdset="0">
+                     <size>
+                      <width>40</width>
+                      <height>20</height>
+                     </size>
+                    </property>
+                   </spacer>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
                <item row="1" column="0">
                 <widget class="QLabel" name="label_23">
                  <property name="font">
                   <font>
-                   <weight>50</weight>
+                   <family>Microsoft YaHei</family>
+                   <pointsize>12</pointsize>
+                   <italic>false</italic>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -2970,7 +3213,9 @@ p, li { white-space: pre-wrap; }
                 <widget class="QComboBox" name="comboBox_calibrationCanFdBaudrate">
                  <property name="font">
                   <font>
-                   <weight>50</weight>
+                   <family>Microsoft YaHei</family>
+                   <pointsize>12</pointsize>
+                   <italic>false</italic>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -3058,7 +3303,9 @@ p, li { white-space: pre-wrap; }
                 <widget class="QLabel" name="label_2">
                  <property name="font">
                   <font>
-                   <weight>50</weight>
+                   <family>Microsoft YaHei</family>
+                   <pointsize>12</pointsize>
+                   <italic>false</italic>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -3073,7 +3320,6 @@ p, li { white-space: pre-wrap; }
                   <font>
                    <family>Microsoft YaHei</family>
                    <pointsize>12</pointsize>
-                   <weight>50</weight>
                    <italic>false</italic>
                    <bold>false</bold>
                    <stylestrategy>PreferDefault</stylestrategy>
@@ -3081,7 +3327,7 @@ p, li { white-space: pre-wrap; }
                   </font>
                  </property>
                  <property name="currentText">
-                  <string>64</string>
+                  <string>8</string>
                  </property>
                  <item>
                   <property name="text">
@@ -3125,164 +3371,6 @@ p, li { white-space: pre-wrap; }
                  </item>
                 </widget>
                </item>
-               <item row="3" column="0">
-                <widget class="QLabel" name="labelEnableBrs_2">
-                 <property name="font">
-                  <font>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                  </font>
-                 </property>
-                 <property name="text">
-                  <string>Enable BRS:</string>
-                 </property>
-                </widget>
-               </item>
-               <item row="0" column="0">
-                <widget class="QLabel" name="label_25">
-                 <property name="font">
-                  <font>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                  </font>
-                 </property>
-                 <property name="text">
-                  <string>Enable CAN FD:</string>
-                 </property>
-                </widget>
-               </item>
-               <item row="0" column="1">
-                <widget class="QWidget" name="widget_7" native="true">
-                 <property name="font">
-                  <font>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                  </font>
-                 </property>
-                 <layout class="QHBoxLayout" name="horizontalLayout_11" stretch="1,1,4">
-                  <item>
-                   <spacer name="horizontalSpacer_10">
-                    <property name="font">
-                     <font>
-                      <weight>50</weight>
-                      <bold>false</bold>
-                     </font>
-                    </property>
-                    <property name="orientation">
-                     <enum>Qt::Horizontal</enum>
-                    </property>
-                    <property name="sizeHint" stdset="0">
-                     <size>
-                      <width>40</width>
-                      <height>20</height>
-                     </size>
-                    </property>
-                   </spacer>
-                  </item>
-                  <item>
-                   <widget class="QCheckBox" name="checkBox_calibrationEnableCanFD">
-                    <property name="font">
-                     <font>
-                      <weight>50</weight>
-                      <bold>false</bold>
-                     </font>
-                    </property>
-                    <property name="layoutDirection">
-                     <enum>Qt::LeftToRight</enum>
-                    </property>
-                    <property name="text">
-                     <string/>
-                    </property>
-                   </widget>
-                  </item>
-                  <item>
-                   <spacer name="horizontalSpacer_11">
-                    <property name="font">
-                     <font>
-                      <weight>50</weight>
-                      <bold>false</bold>
-                     </font>
-                    </property>
-                    <property name="orientation">
-                     <enum>Qt::Horizontal</enum>
-                    </property>
-                    <property name="sizeHint" stdset="0">
-                     <size>
-                      <width>40</width>
-                      <height>20</height>
-                     </size>
-                    </property>
-                   </spacer>
-                  </item>
-                 </layout>
-                </widget>
-               </item>
-               <item row="3" column="1">
-                <widget class="QWidget" name="widget_8" native="true">
-                 <property name="font">
-                  <font>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                  </font>
-                 </property>
-                 <layout class="QHBoxLayout" name="horizontalLayout_12" stretch="1,1,4">
-                  <item>
-                   <spacer name="horizontalSpacer_14">
-                    <property name="font">
-                     <font>
-                      <weight>50</weight>
-                      <bold>false</bold>
-                     </font>
-                    </property>
-                    <property name="orientation">
-                     <enum>Qt::Horizontal</enum>
-                    </property>
-                    <property name="sizeHint" stdset="0">
-                     <size>
-                      <width>40</width>
-                      <height>20</height>
-                     </size>
-                    </property>
-                   </spacer>
-                  </item>
-                  <item>
-                   <widget class="QCheckBox" name="checkBox_calibrationEnableBrs">
-                    <property name="font">
-                     <font>
-                      <weight>50</weight>
-                      <bold>false</bold>
-                     </font>
-                    </property>
-                    <property name="layoutDirection">
-                     <enum>Qt::LeftToRight</enum>
-                    </property>
-                    <property name="text">
-                     <string/>
-                    </property>
-                   </widget>
-                  </item>
-                  <item>
-                   <spacer name="horizontalSpacer_15">
-                    <property name="font">
-                     <font>
-                      <weight>50</weight>
-                      <bold>false</bold>
-                     </font>
-                    </property>
-                    <property name="orientation">
-                     <enum>Qt::Horizontal</enum>
-                    </property>
-                    <property name="sizeHint" stdset="0">
-                     <size>
-                      <width>40</width>
-                      <height>20</height>
-                     </size>
-                    </property>
-                   </spacer>
-                  </item>
-                 </layout>
-                </widget>
-               </item>
               </layout>
              </widget>
             </item>
@@ -3306,7 +3394,9 @@ p, li { white-space: pre-wrap; }
           <widget class="QGroupBox" name="groupBox_6">
            <property name="font">
             <font>
-             <weight>75</weight>
+             <family>Microsoft YaHei</family>
+             <pointsize>12</pointsize>
+             <italic>false</italic>
              <bold>true</bold>
             </font>
            </property>
@@ -3330,7 +3420,9 @@ p, li { white-space: pre-wrap; }
              <widget class="QWidget" name="widget" native="true">
               <property name="font">
                <font>
-                <weight>50</weight>
+                <family>Microsoft YaHei</family>
+                <pointsize>12</pointsize>
+                <italic>false</italic>
                 <bold>false</bold>
                </font>
               </property>
@@ -3348,7 +3440,9 @@ p, li { white-space: pre-wrap; }
                 <widget class="QPushButton" name="pushButton_addNewCanResponse_2">
                  <property name="font">
                   <font>
-                   <weight>50</weight>
+                   <family>Microsoft YaHei</family>
+                   <pointsize>12</pointsize>
+                   <italic>false</italic>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -3374,7 +3468,9 @@ p, li { white-space: pre-wrap; }
                 <widget class="QPushButton" name="pushButtonDeleteSelectedCtoRow">
                  <property name="font">
                   <font>
-                   <weight>50</weight>
+                   <family>Microsoft YaHei</family>
+                   <pointsize>12</pointsize>
+                   <italic>false</italic>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -3412,7 +3508,9 @@ p, li { white-space: pre-wrap; }
                  </property>
                  <property name="font">
                   <font>
-                   <weight>50</weight>
+                   <family>Microsoft YaHei</family>
+                   <pointsize>12</pointsize>
+                   <italic>false</italic>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -3425,7 +3523,9 @@ p, li { white-space: pre-wrap; }
                 <spacer name="horizontalSpacer_18">
                  <property name="font">
                   <font>
-                   <weight>50</weight>
+                   <family>Microsoft YaHei</family>
+                   <pointsize>12</pointsize>
+                   <italic>false</italic>
                    <bold>false</bold>
                   </font>
                  </property>
@@ -3449,7 +3549,6 @@ p, li { white-space: pre-wrap; }
                <font>
                 <family>Microsoft YaHei</family>
                 <pointsize>12</pointsize>
-                <weight>50</weight>
                 <italic>false</italic>
                 <bold>false</bold>
                 <kerning>true</kerning>
@@ -3496,14 +3595,16 @@ p, li { white-space: pre-wrap; }
           <widget class="QGroupBox" name="groupBox_8">
            <property name="font">
             <font>
-             <weight>75</weight>
+             <family>Microsoft YaHei</family>
+             <pointsize>12</pointsize>
+             <italic>false</italic>
              <bold>true</bold>
             </font>
            </property>
            <property name="title">
             <string>Trace</string>
            </property>
-           <layout class="QVBoxLayout" name="verticalLayout_18" stretch="0,1">
+           <layout class="QVBoxLayout" name="verticalLayout_18" stretch="0,1,0">
             <property name="spacing">
              <number>0</number>
             </property>
@@ -3511,7 +3612,7 @@ p, li { white-space: pre-wrap; }
              <number>0</number>
             </property>
             <property name="topMargin">
-             <number>9</number>
+             <number>0</number>
             </property>
             <property name="rightMargin">
              <number>0</number>
@@ -3523,7 +3624,9 @@ p, li { white-space: pre-wrap; }
              <widget class="QWidget" name="widget_6" native="true">
               <property name="font">
                <font>
-                <weight>50</weight>
+                <family>Microsoft YaHei</family>
+                <pointsize>12</pointsize>
+                <italic>false</italic>
                 <bold>false</bold>
                </font>
               </property>
@@ -3540,50 +3643,6 @@ p, li { white-space: pre-wrap; }
                <property name="bottomMargin">
                 <number>0</number>
                </property>
-               <item>
-                <widget class="QPushButton" name="pushButton_clearLinRecv_4">
-                 <property name="font">
-                  <font>
-                   <family>Microsoft YaHei</family>
-                   <pointsize>12</pointsize>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                  </font>
-                 </property>
-                 <property name="text">
-                  <string>Clear</string>
-                 </property>
-                 <property name="icon">
-                  <iconset resource="icons.qrc">
-                   <normaloff>:/icons/clear.svg</normaloff>:/icons/clear.svg</iconset>
-                 </property>
-                 <property name="iconSize">
-                  <size>
-                   <width>20</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <spacer name="horizontalSpacer_19">
-                 <property name="font">
-                  <font>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                  </font>
-                 </property>
-                 <property name="orientation">
-                  <enum>Qt::Horizontal</enum>
-                 </property>
-                 <property name="sizeHint" stdset="0">
-                  <size>
-                   <width>276</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                </spacer>
-               </item>
               </layout>
              </widget>
             </item>
@@ -3593,9 +3652,34 @@ p, li { white-space: pre-wrap; }
                <font>
                 <family>Microsoft YaHei</family>
                 <pointsize>12</pointsize>
-                <weight>50</weight>
+                <italic>false</italic>
                 <bold>false</bold>
                </font>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="pushButton_clearLinRecv_4">
+              <property name="font">
+               <font>
+                <family>Microsoft YaHei</family>
+                <pointsize>12</pointsize>
+                <italic>false</italic>
+                <bold>false</bold>
+               </font>
+              </property>
+              <property name="text">
+               <string>Clear</string>
+              </property>
+              <property name="icon">
+               <iconset resource="icons.qrc">
+                <normaloff>:/icons/clear.svg</normaloff>:/icons/clear.svg</iconset>
+              </property>
+              <property name="iconSize">
+               <size>
+                <width>20</width>
+                <height>20</height>
+               </size>
               </property>
              </widget>
             </item>
@@ -3606,7 +3690,9 @@ p, li { white-space: pre-wrap; }
           <widget class="QGroupBox" name="groupBox_7">
            <property name="font">
             <font>
-             <weight>75</weight>
+             <family>Microsoft YaHei</family>
+             <pointsize>12</pointsize>
+             <italic>false</italic>
              <bold>true</bold>
             </font>
            </property>
@@ -3633,7 +3719,9 @@ p, li { white-space: pre-wrap; }
              <widget class="QTreeView" name="treeViewDaq">
               <property name="font">
                <font>
-                <weight>50</weight>
+                <family>Microsoft YaHei</family>
+                <pointsize>12</pointsize>
+                <italic>false</italic>
                 <bold>false</bold>
                </font>
               </property>

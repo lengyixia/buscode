@@ -41,13 +41,15 @@ bool FlexrayPort::ifMessageMatchFilter(const SPData &data)
     id.msgid=0;
     id.flexrayId.slotId=((data->at(2)&0x7)<<8)+data->at(3);
     switch (filter->filterType) {
-    case 0:
+    case IdFilterType::NoIdFilter:
+        return true;
+    case IdFilterType::IdSegment:
         if(filter->filterMode==0)
             return (id.msgid>=filter->idList[0])&&(id.msgid<=filter->idList[1]);
         else
             return !((id.msgid>=filter->idList[0])&&(id.msgid<=filter->idList[1]));
         break;
-    case 1:
+    case IdFilterType::IdMask:
     {
         uint32_t fil=  (filter->idList[0])&filter->idList[1];
         uint32_t recf=id.msgid&filter->idList[1];
@@ -57,7 +59,7 @@ bool FlexrayPort::ifMessageMatchFilter(const SPData &data)
             return fil!=recf;
     }
     break;
-    case 2: //按用户定义列表过滤
+    case IdFilterType::IdList: //按用户定义列表过滤
     {
         if(filter->filterMode==0)
             return contains(filter->idList,id.msgid);

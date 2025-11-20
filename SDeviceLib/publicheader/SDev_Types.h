@@ -455,6 +455,7 @@ enum FilterDirection:c_uint8_t{
     OnlyRx
 };
 enum IdFilterType:c_uint8_t{
+    NoIdFilter,
     IdSegment,
     IdMask,
     IdList

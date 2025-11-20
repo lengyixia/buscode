@@ -29,6 +29,8 @@ public:
         :directionFilter(f->directionFilter),filterType(f->idFilterType),filterMode(f->idFilterMode)
         ,protocol(f->protocol)
     {
+        if(filterType==IdFilterType::NoIdFilter)
+            return;
         c_uint32_t idLen=2;
         if(filterType==2)
             idLen= f->idLeng;
