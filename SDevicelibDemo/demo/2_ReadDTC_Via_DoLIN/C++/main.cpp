@@ -26,11 +26,6 @@ Demo运行条件：
 */
 
 using  namespace std;
-std::atomic<bool> diagFinished{false};//诊断结束标志位
-std::atomic<bool> g_enableTesterPresent{false};//是否使能发送Tester present 命令
-//保存最新的通信时间或者最新一次的保持会话命令发送时间
-std::chrono::steady_clock::time_point g_lastTesterPresentTimePoint{std::chrono::steady_clock::now()};
-std::mutex g_timePointMutex;
 
 /**
  * @brief sendDoLinData 发送诊断数据
@@ -40,11 +35,6 @@ std::mutex g_timePointMutex;
  */
 vector<c_uint8_t> sendDoLinData(const string channelName,vector<c_uint8_t> &requestData)
 {
-    {
-        std::unique_lock<std::mutex> guard{g_timePointMutex};
-        g_lastTesterPresentTimePoint=std::chrono::steady_clock::now();
-    }
-
     c_uint8_t enableNad7f{true};//发送请求时使用NAD 7f功能
     c_uint32_t  maxSendReqTime{1000};//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
     c_uint8_t   needResp{true};//需要ECU回复切换成功的消息
@@ -351,76 +341,6 @@ bool enterExtendedDiagnosticSession(const string &channelName)//回复数据返�
 }
 
 /**
- * @brief getLastTime 加锁获取上一次发送诊断消息时间
- * @return Unix时间戳
- */
-std::chrono::steady_clock::time_point getLastTime()
-{
-    std::unique_lock<std::mutex> lock{g_timePointMutex};
-    return  g_lastTesterPresentTimePoint;
-}
-
-/**
- * @brief setLastTime 加锁更新最新发送的诊断消息时间
- */
-void setLastTime()
-{
-    std::unique_lock<std::mutex> lock{g_timePointMutex};
-    g_lastTesterPresentTimePoint=std::chrono::steady_clock::now();
-}
-
-/**
- * @brief testerPresent 保持扩展会话，间隔一秒钟发送一次保持数据
- * @param channelName LIN 通道名
- */
-void testerPresent(const string channelName)
-{
-    c_uint8_t requestData[]{0x3E,0x00};//诊断数据,切换到扩展会话
-    const c_uint16_t &dataLen{sizeof(requestData)};
-    c_uint8_t enableNad7f{false};//是否使用NAD 7F发次此诊断请求，使用场景较少，一般为false
-    c_uint32_t  maxSendReqTime{1000};//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
-    c_uint8_t   needResp{true};//需要ECU回复正响应数据是为true，如果抑制正响应，此值要设为false
-    c_uint16_t recvRespDelay{200};//ms，从发送完3C数据到发送3D之间间隔的时间(P2Time)
-    c_uint32_t  maxRecvRespTime{3000};//等待诊断响应的最长时间
-    c_uint32_t  maxTimeIfNRC78{5000};//如果收到否定响应78后继续等待的时间，超时则判定为诊断失败
-    c_uint8_t  recvNRC78Times{0};//在函数内部收到0x78的次数，即等待响应的次数
-    c_uint8_t respNad{0};        //ECU的NAD
-    c_uint8_t  respData[4095]{0};//响应数据缓冲区，UDS一包最长为4095字节，所以此处一次性申请足够的空间存储
-    c_uint16_t respDataLen{4095};//响应数据长度，必须和respData数组长度一致
-    while(!diagFinished)
-    {
-        if((std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-getLastTime()).count()>3800))
-        {
-            //请求进入扩展会话
-            auto &&ret{SDev_SendDoLinDataWaitResp(channelName.c_str(),requestData,dataLen,enableNad7f,maxSendReqTime,needResp,recvRespDelay,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78Times,&respNad,respData,&respDataLen)};
-            if(ret!=FunctionReturnCode::SUCCESS)
-            {
-                cout<<"Send tester present failed.error code="<<ret<<endl;
-            }
-            else
-            {
-                setLastTime();
-            }
-        }
-        else
-        {
-            std::this_thread::sleep_for(std::chrono::milliseconds(100));//线程休眠100毫秒
-        }
-    }
-}
-
-/**
- * @brief startTesterPresent 启动会话保持子线程
- * @param channelName 会话保持命令发送LIN通道
- * @return 指向子线程对象的智能指针
- */
-shared_ptr<thread> startTesterPresent(const string &channelName)
-{
-    shared_ptr<thread> testerPresentThread{new thread(testerPresent,channelName)};//在子线程中周期性发送保持会话
-    return testerPresentThread;
-}
-
-/**
  * @brief startReadDtc 读取DTC
  * @param channelName 通道名称
  */
@@ -479,14 +399,23 @@ void runDiagnosticWork(const string &channelName)
     if(enterExtendedDiagnosticSession(channelName))//进入扩展会话
     {
         cout<<"Enter extended diagnostics session success."<<endl;
-        //5.启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）
-        auto &&testerPresentThread{startTesterPresent(channelName)};
-
+        //5.在诊断空闲时周期性发送保持会话命令（3E 00）
+        c_uint32_t cycle{3800};//发送周期为3800毫秒
+        ret=SDev_StartDoLinAutoTesterPresent(channelName.c_str(),cycle,nullptr);//启动保持会话功能
+        if(ret!=FunctionReturnCode::SUCCESS)
+        {
+            cout<<"SDev_StartDoLinAutoTesterPresent:"<<ret<<endl;
+            return;
+        }
         //6.读取一百次DTC数据.(19服务)
         startReadDtc(channelName);//读取DTC
 
-        diagFinished=true;//设置标志位，结束会话保持子线程
-        testerPresentThread->join();//等待子线程执行完成
+        ret=SDev_StopDoLinAutoTesterPresent(channelName.c_str());//停止保持会话功能
+        if(ret!=FunctionReturnCode::SUCCESS)
+        {
+            cout<<"SDev_StopDoLinAutoTesterPresent:"<<ret<<endl;
+            return;
+        }
     }
     else
     {

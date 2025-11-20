@@ -157,8 +157,8 @@ void exitDemo(const char *channelName)
 int setFilter(const char *channelName)
 {
     //添加消息过滤
-    wbMessageFilter filter;
-    filter.filterMode=FilterMode::Black;//黑名单模式，ID名单中的不接收
+    SDevMessageFilter filter;
+    filter.idFilterMode=IdFilterMode::Black;//黑名单模式，ID名单中的不接收
     filter.directionFilter=FilterDirection::BothRxAndTx;//RX和TX都可以通过
     MessageID idBlacklist[2];
     c_uint8_t filterType{2};//0=id段过滤，1=mask过滤，2=用户指定id列表过滤
@@ -167,7 +167,7 @@ int setFilter(const char *channelName)
     case 0://id段过滤
     {
         cout<<"IdSegment"<<endl;
-        filter.filterType=FilterType::IdSegment;
+        filter.idFilterType=IdFilterType::IdSegment;
         idBlacklist[0].canId=0x03;
         idBlacklist[1].canId=0x06;//过滤掉ID为0x03到0x06帧
         filter.idList=idBlacklist;
@@ -179,7 +179,7 @@ int setFilter(const char *channelName)
         //掩码为0的bit位对应的ID的bit位不作比较
         //下面有些例子可做参考
         cout<<"IdMask"<<endl;
-        filter.filterType=FilterType::IdMask;
+        filter.idFilterType=IdFilterType::IdMask;
         idBlacklist[0].canId=0x03;//模板
         idBlacklist[1].canId=0x0F;//掩码，此组合过滤掉ID为0x3的帧（因为是黑名单）
 
@@ -201,7 +201,7 @@ int setFilter(const char *channelName)
     case 2://id列表过滤
     {
         cout<<"IdList"<<endl;
-        filter.filterType=FilterType::IdList;
+        filter.idFilterType=IdFilterType::IdList;
         idBlacklist[0].canId=0x03;
         idBlacklist[1].canId=0x05;//过滤掉ID为0x03和0x05的帧
         filter.idLeng=sizeof(idBlacklist);
