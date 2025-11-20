@@ -661,7 +661,7 @@ void EcuWidget::onGetNewLinDiagData(const QString &requestData)
     {
         qDebug()<<requestData.size();
         QString tmpRequestData=requestData.mid(2);
-        quint8 blockNumber=tmpRequestData.left(2).toUInt(nullptr,16);
+        quint8 blockNumber=tmpRequestData.leftRef(2).toUInt(nullptr,16);
         qDebug()<<"blockNumber"<<blockNumber;
         // 判断接收到的块序号与期望接收到的块序号作比较，如果不同返回否定应答
         if(blockNumber!=m_nextBlockNumber)
@@ -695,7 +695,7 @@ void EcuWidget::onGetNewLinDiagData(const QString &requestData)
     {
         m_nextBlockNumber=1;
         QString tmpRequestData=requestData.mid(4);
-        quint8 addressAndLengthIdentifier=tmpRequestData.left(2).toUInt(nullptr,16);
+        quint8 addressAndLengthIdentifier=tmpRequestData.leftRef(2).toUInt(nullptr,16);
         quint8 memoryAddressSize=addressAndLengthIdentifier>>4;
         tmpRequestData=tmpRequestData.mid(2);
         QString memoryAddress=tmpRequestData.left(memoryAddressSize*2);
