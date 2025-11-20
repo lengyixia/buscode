@@ -343,7 +343,7 @@ SDEVICE_EXPORT int SDev_SetEcuVlanIdIpv6(const c_int8_t *chnName, c_int8_t index
 SDEVICE_EXPORT int SDev_GetEcuVlanIdIpv6(const c_int8_t *chnName, c_int8_t index, c_uint16_t *id);
 
 
-SDEVICE_EXPORT int SDev_SetEthRawDataCallBack(EthRawDataCallback cb);
+SDEVICE_EXPORT int SDev_SetEthRawDataCallBack(EthRawDataFromSomeipCallback cb);
 
 //设置车载口是否统计数据
 SDEVICE_EXPORT int SDev_SetEthVPortStatisticEnable(const c_int8_t *chnName,c_int8_t enable);

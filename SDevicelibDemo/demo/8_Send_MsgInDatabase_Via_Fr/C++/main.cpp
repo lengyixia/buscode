@@ -154,7 +154,6 @@ void recvData(string channelName)
         dataLen=100;//重置为缓冲区实际长度
         //主动接收消息
         auto &&ret{SDev_RecvFrMsg(channelName.data(),&flag,&id,&offset,&repetition,&cycleCount,data,&dataLen,&timeStamp,&errcode,msgName,maxWaitTime)};
-        cout<<"@@@@@@ret:"<<ret<<endl;
         if(ret==FunctionReturnCode::NO_MESSAGE_RECIEVED)
         {
             if(g_sendFinished)//如果已经发送完成，结束接收
