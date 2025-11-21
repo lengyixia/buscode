@@ -2,6 +2,7 @@
 #include "SDev_CAN.h"
 #include <iostream>
 #include <string>
+#include <thread>
 // #include <chrono>
 // #include <thread>
 // #include <mutex>
@@ -400,6 +401,7 @@ void startReadDtc(const string &channelName,const bool &enableDoCanFdBrs)
     vector<c_uint8_t> readDtcCmd{0x19,0x03,0x08};//诊断数据,读取DTC
     while (cycleCount>0)
     {
+        cout<<"start send docan data:"<<cycleCount<<endl;
         auto &&ret{sendDocanData(channelName,readDtcCmd,enableDoCanFdBrs)};
         if(ret.empty())
         {
@@ -426,7 +428,7 @@ void startReadDtc(const string &channelName,const bool &enableDoCanFdBrs)
                 cout<<endl;
             }
         }
-        //std::this_thread::sleep_for(std::chrono::milliseconds(2000));
+        std::this_thread::sleep_for(std::chrono::milliseconds(3800));
         --cycleCount;
     }
     //如果还要继续诊断则继续调用 SDev_SendDoCanDataWaitResp

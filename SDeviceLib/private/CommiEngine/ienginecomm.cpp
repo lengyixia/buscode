@@ -149,12 +149,12 @@ int IEngineConnect::writeData(const uByteArray &data)
 {
     if(ConnectSuccess!=connectState.load(std::memory_order_relaxed))
     {
-        return 0;
+        return -1;
     }
     int ret= send(m_socket, (const char*)data.data(),
                            data.size(), 0);
     if(ret == SOCKET_ERROR) {
-        return 0;
+        return -1;
     }
     return ret;
 }

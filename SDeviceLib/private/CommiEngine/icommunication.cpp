@@ -493,7 +493,8 @@ int ICommunication::sendDataToIengine(const TxDataArray &data)
     arr.reserve(1024);
     IengineCommProtocol::packDataToEngine(*data,arr);
 
-    m_EngConnect->writeData(arr);
+    int ret=m_EngConnect->writeData(arr);
+    //需不需要处理写长度和实际写长度不符的情况？
     return SUCCESS;
 }
 
@@ -505,7 +506,8 @@ int ICommunication::sendDataToIengine(const std::vector<TxDataArray> &data, int 
         {
             IengineCommProtocol::packDataToEngine(*(data[i]),arr);
         }
-    m_EngConnect->writeData(arr);
+    int ret=m_EngConnect->writeData(arr);
+    //需不需要处理写长度和实际写长度不符的情况？
     return SUCCESS;
 }
 
