@@ -2,11 +2,11 @@
 #include "SDev_CAN.h"
 #include <iostream>
 #include <string>
-#include <chrono>
-#include <thread>
-#include <mutex>
-#include <atomic>
-#include <memory>
+// #include <chrono>
+// #include <thread>
+// #include <mutex>
+// #include <atomic>
+// #include <memory>
 
 /*
  * Demo实现的功能：展示使用SDeviceLib的API开发CAN诊断的流程。
@@ -29,10 +29,6 @@ Demo运行条件：
 */
 
 using  namespace std;
-std::atomic<bool> g_DiagFinished{false};//诊断结束标志位
-std::atomic<bool> g_enableTesterPresent{false};//是否使能发送Tester present 命令
-std::chrono::steady_clock::time_point g_lastTesterPresentTimePoint{std::chrono::steady_clock::now()};
-std::mutex g_timePointMutex;
 
 /**
  * @brief sendDocanData 发送诊断数据
@@ -43,10 +39,6 @@ std::mutex g_timePointMutex;
  */
 vector<c_uint8_t> sendDocanData(const string &channelName,vector<c_uint8_t> &requestData,const bool &enableDoCanFdBrs)
 {
-    {
-        std::unique_lock<std::mutex> guard{g_timePointMutex};
-        g_lastTesterPresentTimePoint=std::chrono::steady_clock::now();
-    }
     c_uint8_t enableBrs{enableDoCanFdBrs};//使用CAN FD时是否使用可变波特率
     c_uint32_t  maxSendReqTime{1000};//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
     c_uint8_t   needResp{true};//需要ECU回复响应时设为true，不需要响应时设为false（如抑制正响应）。
@@ -66,63 +58,6 @@ vector<c_uint8_t> sendDocanData(const string &channelName,vector<c_uint8_t> &req
     else
     {
         return vector<c_uint8_t>(respData,respData+respDataLen);
-    }
-}
-
-/**
- * @brief getLastTime 加锁获取上一次发送CAN 消息时间
- * @return 取上一次发送CAN 消息时间
- */
-std::chrono::steady_clock::time_point getLastTime()
-{
-    std::unique_lock<std::mutex> lock{g_timePointMutex};
-    return  g_lastTesterPresentTimePoint;
-}
-
-/**
- * @brief setLastTime 加锁更新时间
- */
-void setLastTime()
-{
-    std::unique_lock<std::mutex> lock{g_timePointMutex};
-    g_lastTesterPresentTimePoint=std::chrono::steady_clock::now();
-}
-
-/**
- * @brief testerPresent 保持扩展会话，间隔一秒钟发送一次保持数据
- * @param channel CAN 通道名
- * @param enableDoCanFdBrs 是否使能CAN FD可变波特率
- */
-void testerPresent(const string channelName,const bool enableDoCanFdBrs)//改成定时器
-{
-    vector<c_uint8_t> requestData{0x3E,0x00};//诊断数据,保持会话
-    c_uint8_t enableBrs{enableDoCanFdBrs};//使用CAN FD时是否使用可变波特率
-    c_uint32_t  maxSendReqTime{1000};//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
-    c_uint8_t   needResp{true};//需要ECU回复响应时设为true，不需要响应时设为false（如抑制正响应）。
-    c_uint32_t  maxRecvRespTime{3000};//等待收到第一个诊断响应的最长时间
-    c_uint32_t  maxTimeIfNRC78{5000};//如果收到ECU第一个响应是否定响应0x78后继续等待的时间，超时则判定为诊断失败
-    c_uint8_t  recvNRC78{0};//在函数内部收到0x78的次数，即等待响应的次数
-    c_uint8_t  respData[4095]{0};//响应数据缓冲区
-    c_uint16_t respDataLen{4095};//响应数据长度
-
-    while(!g_DiagFinished)//读取完DTC后退出会话保持
-    {
-        if((std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-getLastTime()).count()>3800))
-        {
-            auto &&ret{SDev_SendDoCanDataWaitResp(channelName.c_str(),requestData.data(),requestData.size(),enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen)};
-            if(ret!=0)
-            {
-                cout<<"Send tester present failed.error code="<<ret<<endl;
-            }
-            else
-            {
-                setLastTime();
-            }
-        }
-        else
-        {
-            std::this_thread::sleep_for(std::chrono::milliseconds(100));//线程休眠100毫秒
-        }
     }
 }
 
@@ -208,81 +143,6 @@ int openAndConfigureCanChannel(const string &channelName)
 
     return FunctionReturnCode::SUCCESS;
 }
-
-/**
- * @brief checkBusState 检查总线是否通路，发送一千帧消息，然后检测是否有错误帧，如果没有错误帧则总线连接正常
- * @param channelName 通道名，比如CAN1
- * @param isCanfd 是否检验CAN FD
- * @return 0=总线连接正常，1=总线连接异常
- */
-// int checkCanBusState(const string &channelName,const bool &isCanfd)
-// {
-//     SDev_MessageFilter filter;
-//     c_uint32_t messageId{0x11};
-//     filter.filterMode=FilterMode::White;//白名单模式
-//     MessageID idWhitelist;
-//     idWhitelist.canId=messageId;
-//     filter.protocol=CanAndCanfd;
-//     filter.directionFilter=OnlyTx;
-//     filter.filterType=FilterType::IdList;
-//     filter.idLeng=1;
-//     filter.idList=&idWhitelist;
-//     auto ret{SDev_SetRecvFilter(channelName.c_str(),&filter)};//总线添加过滤器，使其只接收到id为0x11的帧
-//     if(ret!=FunctionReturnCode::SUCCESS)
-//     {
-//         cout<<"SDev_SetRecvFilter:"<<ret<<endl;
-//         return SDev__FAIL;
-//     }
-//     ret=SDev_ClearRecvQueue(channelName.c_str());//清空通道原有消息
-//     if(ret!=FunctionReturnCode::SUCCESS)
-//     {
-//         cout<<"SDev_ClearRecvQueue:"<<ret<<endl;
-//         return SDev__FAIL;
-//     }
-//     c_uint8_t data1[]{0x11,0x22,0x33};
-//     c_uint8_t sendCanfd{isCanfd};//是否发送CAN FD消息
-
-//     c_uint8_t flag{0};
-//     c_uint32_t id{0};
-//     c_uint8_t data0[100]{0};
-//     c_uint8_t dataLen0{100};
-//     c_uint64_t timeStamp{0};
-//     c_uint16_t errCode{0};
-//     c_uint32_t maxWaitTime{3000};
-
-//     int isSuccess{FunctionReturnCode::SUCCESS};
-//     for(int frameCount{0};frameCount!=1000;++frameCount)
-//     {
-//         ret=SDev_SendCanDataMsg(channelName.c_str(),messageId,data1,sizeof(data1),sendCanfd);//发送一个消息，sendCanfd=1，发送CAN FD，sendCanfd=0发送CAN
-//         if(ret!=FunctionReturnCode::SUCCESS)
-//         {
-//             cout<<"SDev_SendCanDataMsg "<<ret<<endl;
-//             isSuccess=SDev__FAIL;
-//             break;
-//         }
-//         ret=SDev_RecvCanMsg(channelName.c_str(),&flag,&id,data0,&dataLen0,&timeStamp,&errCode,maxWaitTime);//接收消息
-//         if(ret!=FunctionReturnCode::SUCCESS)
-//         {
-//             cout<<"SDev_RecvCanMsg "<<ret<<endl;
-//             isSuccess=SDev__FAIL;
-//             break;
-//         }
-//         if(id!=messageId||errCode!=0||data0[0]!=0x11)//检测是否发生错误
-//         {
-//             cout<<"send can frame errCode="<<errCode<<endl;
-//             cout<<"Check hardware connection and bus parameter please."<<endl;
-//             isSuccess=SDev__FAIL;
-//             break;
-//         }
-//     }
-//     ret=SDev_ClearRecvFilter(channelName.c_str());//检验完成后清空总线过滤器
-//     if(ret!=FunctionReturnCode::SUCCESS)
-//     {
-//         cout<<"SDev_ClearRecvFilter:"<<ret<<endl;
-//         return SDev__FAIL;
-//     }
-//     return isSuccess;
-// }
 
 /**
  * @brief unlock 解锁ECU
@@ -530,18 +390,6 @@ void exitDemo(const string &channelName)
 }
 
 /**
- * @brief startTesterPresent 启动会话保持子线程
- * @param channelName 会话保持命令发送CAN通道
- * @param enableDoCanFdBrs 是否使能CAN FD可变波特率
- * @return
- */
-shared_ptr<thread> startTesterPresent(const string &channelName,const bool &enableDoCanFdBrs)
-{
-    shared_ptr<thread> testerPresentThread{new thread(testerPresent,channelName,enableDoCanFdBrs)};//在子线程中周期性发送保持会话
-    return testerPresentThread;
-}
-
-/**
  * @brief startReadDtc 读取DTC
  * @param channelName 通道名称
  * @param enableDoCanFdBrs 是否启用CAN FD可变波特率
@@ -578,7 +426,7 @@ void startReadDtc(const string &channelName,const bool &enableDoCanFdBrs)
                 cout<<endl;
             }
         }
-        //std::this_thread::sleep_for(std::chrono::milliseconds(5000));
+        //std::this_thread::sleep_for(std::chrono::milliseconds(2000));
         --cycleCount;
     }
     //如果还要继续诊断则继续调用 SDev_SendDoCanDataWaitResp
@@ -604,14 +452,23 @@ void runDiagnosticWork(const string &channelName)
     {
         cout<<"Enter extended diagnostics session success."<<endl;
         //6.启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）
-        auto testerPresentThread=startTesterPresent(channelName,enableDoCanFdBrs);
-
+        c_uint8_t enableCanFdAndBrs{0xc0};//使能CAN FD和可变波特率
+        c_uint32_t cycle{3800};//发送周期为3800毫秒
+        ret=SDev_StartDoCanAutoTesterPresent(channelName.c_str(),enableCanFdAndBrs,cycle,nullptr);//启动保持会话功能
+        if(ret!=FunctionReturnCode::SUCCESS)
+        {
+            cout<<"SDev_StartDoCanAutoTesterPresent:"<<ret<<endl;
+            return;
+        }
         //7.读取一百次DTC数据(19服务)
         startReadDtc(channelName,enableDoCanFdBrs);
 
-        g_DiagFinished=true;//设置标志位，结束会话保持子线程
-        if(testerPresentThread->joinable())
-            testerPresentThread->join();//等待子线程执行完成
+        ret=SDev_StopDoCanAutoTesterPresent(channelName.c_str());//停止保持会话功能
+        if(ret!=FunctionReturnCode::SUCCESS)
+        {
+            cout<<"SDev_StopDoCanAutoTesterPresent:"<<ret<<endl;
+            return;
+        }
     }
     else
     {

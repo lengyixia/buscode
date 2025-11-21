@@ -55,18 +55,16 @@ void LinPort::recvDiagnoseMessage(const SPData &data)
 
     if(doLinRecvCallBack)
     {
-        c_uint8_t nad=data->at(6);
-        c_uint8_t id=data->at(5);
         uByteArray arr(data->begin()+7,data->end()-8-2);
         uByteArray err(data->end()-8-2,data->end()-8);
-        doLinRecvCallBack(id,nad,arr.data(),arr.size(),err.at(1));
+        doLinRecvCallBack(arr.data(),arr.size(),err.at(1));
         return;
     }
     PPortNameData dt(std::make_shared<PortNameData>("",data));
     DeviceDiagnoseData.try_enqueue(dt);
 }
 
-void LinPort::setDoLinRecvFunction(DOLINDATA_FUNCTION_OBJ obj)
+void LinPort::setDoLinRecvFunction(DIAGDATA_FUNCTION_OBJ obj)
 {
     doLinRecvCallBack=obj;
 }
@@ -76,14 +74,14 @@ void LinPort::clearDoLinRecvFunction()
     doLinRecvCallBack=nullptr;
 }
 
-int LinPort::sendDiagnoseData(TxDataMessage *message, uint32_t maxWaitTime)
+int LinPort::sendDiagnoseData(const TxDataMessage *message, uint32_t maxWaitTime)
 {
     if(!CommInstance->isPortNameValid(m_portName))
         return NO_PORT_FOUND;
     TxDataArray tx=std::make_shared<uByteArray>(0);
     tx->reserve(1024);
     packSendDiagnoseData(message,*tx);
-
+    std::unique_lock <std::mutex> lck(diagnoseMutex);
     SPDLOG_DEBUG("send do lin data,maxWaitTime={}", maxWaitTime);
     int ret=CommInstance->addDataToTxList(tx);
     /// @date: 2024.08.26 change by mahg
@@ -91,15 +89,16 @@ int LinPort::sendDiagnoseData(TxDataMessage *message, uint32_t maxWaitTime)
     std::vector<PPortNameData> throwaway;
     throwaway.resize(1000);
     clearDiagnoseDataBufer(throwaway);
-
     //长度为0时为只发3D,此时下位机没回复
     if(message->dataLen==0)
         return SUCCESS;
+    //更新时间
+    lastSendReqTime=std::chrono::steady_clock::now();
     //------------------
     if(ret==SUCCESS)
     {
         sendDiagnoseRet.store(ERR_DEVICE_RESPONSE_TIMEOUT,std::memory_order_release);
-        std::unique_lock <std::mutex> lck(diagnoseMutex);
+        std::unique_lock <std::mutex> lck(recvDiagnoseDataMutex);
         diagnoseCv.wait_for(lck,std::chrono::milliseconds(maxWaitTime));
         SPDLOG_DEBUG("send do lin data ack={}",sendDiagnoseRet.load());
         return sendDiagnoseRet.load(std::memory_order_acquire);
@@ -108,7 +107,7 @@ int LinPort::sendDiagnoseData(TxDataMessage *message, uint32_t maxWaitTime)
     return ret;
 }
 
-int LinPort::sendDiagnoseDataWaitResp(TxDataMessage *message,
+int LinPort::sendDiagnoseDataWaitResp(const TxDataMessage *message,
                                       uint32_t maxSendReqTime,
                                       bool needResp,
                                       uint32_t usedForLin,
@@ -122,11 +121,14 @@ int LinPort::sendDiagnoseDataWaitResp(TxDataMessage *message,
     TxDataArray tx=std::make_shared<uByteArray>(0);
     tx->reserve(1024);
     std::unique_lock <std::mutex> lock(diagnoseMutex);
+
     packSendDiagnoseData(message,*tx);   //3C
     int ret=CommInstance->addDataToTxList(tx);
     //长度为0时为只发3D,此时下位机没回复
     if(message->dataLen==0)
         return ret;
+    //更新时间
+    lastSendReqTime=std::chrono::steady_clock::now();
     //------------------
     if(ret==SUCCESS)
     {

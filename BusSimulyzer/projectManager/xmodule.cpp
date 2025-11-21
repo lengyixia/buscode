@@ -1,4 +1,4 @@
-#include "xmodule.h"
+﻿#include "xmodule.h"
 #include <QDebug>
 /// @date: 2023.08.30 change by name
 /// @brief:
@@ -22,7 +22,6 @@ PAttriArray Module::creatAttribudeArray(const QString &name)
     try{
         child.reset(new AttriArray(name));
         SubItemsMap<<qMakePair(name,child);
-        hasChange=true;
         return child;
     }
     catch(std::bad_alloc)
@@ -46,7 +45,6 @@ void Module::rmAttribudeArray(const QString &name)
         if(iter->first==name)
         {
             SubItemsMap.erase(iter);
-            hasChange=true;
             break;
         }
     }
@@ -104,19 +102,6 @@ void Module::loadConfig(const QDomElement &element)
         Attr->loadConfig(item);
         item=item.nextSiblingElement("SubItem");
     }
-    hasChange=false;
-}
-
-bool Module::getHasChaged()
-{
-    if(hasChange)
-        return true;
-    for(auto& con:SubItemsMap)
-    {
-        if(con.second->getHasChanged())
-            return true;
-    }
-    return false;
 }
 
 AttriArray::AttriArray(const QString &name):arrayName(name)
@@ -127,13 +112,11 @@ AttriArray::AttriArray(const QString &name):arrayName(name)
 void AttriArray::setAttribute(const QVariant &key, const QVariant &value)
 {
     attriMap[key.toString()]=value;
-    changed=true;
 }
 
 void AttriArray::rmAttribute(const QVariant &key)
 {
-    int num=attriMap.remove(key.toString());
-    changed=bool(num);
+    attriMap.remove(key.toString());
 }
 
 PAttriArray AttriArray::addChild(const QString& name)
@@ -144,7 +127,6 @@ PAttriArray AttriArray::addChild(const QString& name)
   try{
       child.reset(new AttriArray(name));
       children.append(qMakePair(name,child));
-      changed=true;
       return child;
   }
   catch(std::bad_alloc)
@@ -167,7 +149,6 @@ void AttriArray::rmChild(const QString &name)
         if(be->first==name)
         {
             children.erase(be);
-            changed=true;
             break;
         }
 }
@@ -228,20 +209,8 @@ void AttriArray::loadConfig(const QDomElement &element)
         SubItem=SubItem.nextSiblingElement("SubItem");
       }
   }
-  changed=false;
 }
 
-bool AttriArray::getHasChanged() const
-{
-  if(changed)
-      return true;
-  for(auto& child:children)
-  {
-      if(child.second->getHasChanged())
-            return true;
-  }
-  return false;
-}
 
 QString AttriArray::getName() const
 {

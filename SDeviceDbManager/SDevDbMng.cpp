@@ -1465,3 +1465,28 @@ int calCanE2eData(const char *chnName, const char *frameName, c_uint8_t *data, c
         return DATABASE_NOT_LOADED;
     return pf->calcFrameE2eData(QString(frameName),rollingCounter,data,dataLen);
 }
+
+int GetLinSignalRawValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const uint8_t *rawData, uint16_t rawDataLen, c_uint64_t *rawValue)
+{
+    auto pf=ChnLdfMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    int ret= pf->calSignalRawValue(frameName,signalName,rawData,rawDataLen,*rawValue);
+    return ret;
+}
+
+int CalcCanSignalRawValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const uint8_t *rawData, const uint16_t rawDataLen, c_uint64_t *rawValue)
+{
+    auto pf=ChnDbcMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    return pf->calSignalRawValue(frameName,signalName,rawData,rawDataLen,*rawValue);
+}
+
+int CalcFrSignalRawValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const uint8_t *rawData, const uint16_t rawDataLen, c_uint64_t *rawValue)
+{
+    auto pf=ChnFibexMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    return pf->calSignalRawValue(frameName,signalName,rawData,rawDataLen,*rawValue);
+}

@@ -1,4 +1,4 @@
-#ifndef XMODULE_H
+﻿#ifndef XMODULE_H
 #define XMODULE_H
 #include <QByteArray>
 #include <QString>
@@ -58,7 +58,6 @@ public:
     const QVariantMap& getAttriMap()const;
     const QList<ChildPair>& getChildren()const;
     friend class Module;
-    bool getHasChanged()const;
 private:
     QVariantMap attriMap;  //存储节点的属性名称和值
     QString arrayName;
@@ -66,8 +65,6 @@ private:
     QList<ChildPair> children; //存储节点的孩子
     void saveConfig(QDomDocument& doc, QDomElement &element)const; //保存属性和孩子的属性配置
     void loadConfig(const QDomElement& element);
-
-    bool changed=false;
 };
 
 class Module
@@ -87,12 +84,10 @@ public:
     QString getModuleName()const;
     ModuleType getModuletype()const;
     const QList<ChildPair>& getAttriMap()const;
-    bool getHasChaged();
 private:
     QString m_ModuleName; //模块名字
     ModuleType m_ModuleType;
     QList<ChildPair> SubItemsMap;
-    bool hasChange=false;
     void saveConfig(QDomDocument& doc, QDomElement &element);
     void loadConfig(const QDomElement& element);
 

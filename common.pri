@@ -135,7 +135,7 @@ defineTest(copy_file_to_deploy) {
 
 DEST_COPY_DIR = $$PWD/../make-out/SimulyzerRelease
 
-release{
+CONFIG(release, debug|release){
 ##在链接开始前先创建目标目录
 QMAKE_PRE_LINK += mkdir $$quote($$DEST_COPY_DIR) 2>nul &
 message(DEST_COPY_DIR:$$DEST_COPY_DIR)

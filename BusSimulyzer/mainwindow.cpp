@@ -1679,35 +1679,43 @@ pythonConsoleWindow *MainWindow::mconsoleWindow() const
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
-    ButtonNames btnNames;
-    btnNames<<qMakePair(tr("Save"),ButtonValue::Save)<<qMakePair(tr("Discard"),ButtonValue::NoSave)<<qMakePair(tr("Cancel"),ButtonValue::Cacel);
-    auto ret = AppMessageBox::question(this,
-                                       tr("Quit"),
-                                       tr("The project is going to be closed.Do you want to save the project?"),
-                                       btnNames);
-    bool isAccept = false;
-    if(ret == ButtonValue::Save)
+    if(ProjectManager::instance()->getProjectChanged())
     {
-        if(!saveProject()) isAccept = false;
-        else isAccept = true;
-    }
-    else if(ret == ButtonValue::NoSave)
-    {
-        isAccept = true;
+        ButtonNames btnNames;
+        btnNames<<qMakePair(tr("Save"),ButtonValue::Save)<<qMakePair(tr("Discard"),ButtonValue::NoSave)<<qMakePair(tr("Cancel"),ButtonValue::Cacel);
+        auto ret = AppMessageBox::question(this,
+                                           tr("Quit"),
+                                           tr("The project is going to be closed.Do you want to save the project?"),
+                                           btnNames);
+        bool isAccept = false;
+        if(ret == ButtonValue::Save)
+        {
+            if(!saveProject()) isAccept = false;
+            else isAccept = true;
+        }
+        else if(ret == ButtonValue::NoSave)
+        {
+            isAccept = true;
+        }
+        else
+        {
+            isAccept = false;
+        }
+
+        if(isAccept)
+        {
+            AppSingleton<ProjectSaveHelper>::instance().deleteAllWorkWidget();
+            event->accept();
+        }
+        else
+        {
+            event->ignore();
+        }
     }
     else
-    {
-        isAccept = false;
-    }
-
-    if(isAccept)
     {
         AppSingleton<ProjectSaveHelper>::instance().deleteAllWorkWidget();
         event->accept();
-    }
-    else
-    {
-        event->ignore();
     }
 }
 

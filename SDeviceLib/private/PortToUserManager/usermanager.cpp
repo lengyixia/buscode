@@ -713,7 +713,7 @@ int UserManager::clearDiInputCallBack()
   return SUCCESS;
 }
 
-int UserManager::setDoCanRecvCallBack(const std::string & port, DOCANDATA_FUNCTION_OBJ func)
+int UserManager::setDoCanRecvCallBack(const std::string & port, DIAGDATA_FUNCTION_OBJ func)
 {
   ListenAndSendPort p=nullptr;
   {
@@ -749,7 +749,7 @@ int UserManager::clearDoCanRecvCallBack(const std::string & port)
   return SUCCESS;
 }
 
-int UserManager::setDoLinRecvCallBack(const std::string & port, DOLINDATA_FUNCTION_OBJ func)
+int UserManager::setDoLinRecvCallBack(const std::string & port, DIAGDATA_FUNCTION_OBJ func)
 {
   ListenAndSendPort p=nullptr;
   {
@@ -987,28 +987,41 @@ CalcCanE2eCallbackFuncObj UserManager::getCalcCanE2eCallback(const string &name)
     return iter->second;
 }
 
-int UserManager::setAutoTesterPresent(const string &name, bool enable,
-                                      c_uint32_t cycle,FCallback sendTesterPresnent)
+int UserManager::startAutoTesterPresent(const string &name, c_uint8_t option, c_uint32_t cycle, DIAGRESPCALLBack respCallback)
 {
-    if(!enable){
-        AutoTesterPresentMap.erase(name);
-    }
-    else
+    ListenAndSendPort p=nullptr;
     {
-        auto iter=AutoTesterPresentMap.find(name);
-        if(iter!=AutoTesterPresentMap.end())
-        {
-            iter->second->start();
-        }
-        else
-        {
-            Ptime tm=make_unique<TimerClock>(cycle,sendTesterPresnent);
-            tm->start();
-            AutoTesterPresentMap[name]=std::move(tm);
-        }
+        std::shared_lock<std::shared_mutex> lock(portMutex);
+        auto iter=userPortMap.find(name);
+        if(iter==userPortMap.end())
+            return PORT_NOT_OPEN;
+        OpenedPort& openedPort= iter->second;
+        p=openedPort.second;
     }
-    return SUCCESS;
+    DEAL_UDS_RESP_FUNC f=nullptr;
+    if(respCallback)
+    {
+        f=[respCallback](int ret,const uByteArray& rest){
+            respCallback(rest.data(),rest.size(),ret);
+        };
+    }
+    return p->startAutoTesterPresent(option,cycle,f);
 }
+
+int UserManager::stopAutoTesterPresent(const string &name)
+{
+    ListenAndSendPort p=nullptr;
+    {
+        std::shared_lock<std::shared_mutex> lock(portMutex);
+        auto iter=userPortMap.find(name);
+        if(iter==userPortMap.end())
+            return PORT_NOT_OPEN;
+        OpenedPort& openedPort= iter->second;
+        p=openedPort.second;
+    }
+    return p->stopAutoTestPresent();
+}
+
 
 void UserManager::setEthStatisticDataCb(const string &devName, EthDataStatisticCbObj obj)
 {

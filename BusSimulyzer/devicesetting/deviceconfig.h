@@ -328,8 +328,8 @@ private slots:
     void on_btnCan1FDBtList_clicked();
     void on_pushButton_newCanID_clicked();
     void on_pushButton_clearCanIdList_clicked();
-    void on_comboBox_canType_currentIndexChanged(int index);
-    void on_comboBox_linType_currentIndexChanged(int index);
+    void on_CanIdFilterCombox_currentIndexChanged(int index);
+    void on_LinidFilterCobox_currentIndexChanged(int index);
     void on_pushButton_newLinID_clicked();
     void on_pushButton_clearLinIdList_clicked();
     void on_checkBox_enableCanFD_toggled(bool checked);
@@ -436,6 +436,10 @@ private slots:
     void setSpinBoxState(QCheckBox *checkbox,QSpinBox *spinbox,quint16 vlanId);
 
     void on_ckIsFR1DbUsed_stateChanged(int arg1);
+
+    void on_groupBox_linMain_clicked(bool checked);
+
+    void on_groupBox_canMain_clicked(bool checked);
 
 signals:
     void deviceNumChanged(const QString  names);

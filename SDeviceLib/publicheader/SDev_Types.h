@@ -454,12 +454,13 @@ enum FilterDirection:c_uint8_t{
     OnlyTx,
     OnlyRx
 };
-enum FilterType:c_uint8_t{
+enum IdFilterType:c_uint8_t{
+    NoIdFilter,
     IdSegment,
     IdMask,
     IdList
 };
-enum FilterMode:c_uint8_t{
+enum IdFilterMode:c_uint8_t{
     White,
     Black
 };
@@ -475,10 +476,10 @@ struct SDevMessageFilter {
     FilterDirection directionFilter;
 
     //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
-    FilterType filterType;
+    IdFilterType idFilterType;
 
     //过滤模式：0时为白名单（white），1时为black
-    FilterMode filterMode;
+    IdFilterMode idFilterMode;
 
     //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd
     //当为LIN总线时，该字段无效
@@ -523,6 +524,8 @@ typedef void (*DIInputCallBack)(int);
 //计算e2e,并把CRC和 counter 填充到数据的回调函数
 typedef void (*updateE2eCallbackFunc)(const char* frameName,c_uint32_t canID,int rollingCounter,c_uint8_t* data,c_uint32_t dataLen);
 
+//诊断接收回复回调函数
+typedef void (*DIAGRESPCALLBack)(const c_uint8_t* data,c_uint16_t datalen,int error);
 
 typedef struct{
     c_int8_t name[MAX_PORTNAME_LEN];

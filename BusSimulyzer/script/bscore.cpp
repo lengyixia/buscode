@@ -190,6 +190,25 @@ int BsCore::sendFrame(QString busName, quint32 slotID, QByteArray data)
     return ret;
 }
 
+int BsCore::sendCanFrame(QString busName, quint32 slotID, QByteArray data, quint8 option)
+{
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(busName);
+    TxDataMessage message;
+    message.m_Id.canId = slotID;
+    message.dataLen = data.count();
+    message.data = (c_uint8_t*)data.data();
+    if(busName.startsWith("CAN"))
+    {
+        message.option.CanOption.option = option;
+    }
+    else if(busName.startsWith("LIN"))
+    {
+        message.option.LinOption.needAddChecksum = 1;
+    }
+    int ret = SDev_SendMsg(realChannel.toLatin1().data(),&message);
+    return ret;
+}
+
 int BsCore::updateFrameByName(QString frName, QByteArray data, QString moduleName)
 {
     auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(moduleName);
@@ -1113,18 +1132,13 @@ int BsCore::removePassFilter(quint64 key, const QString &moduleName)
     //设置filter
     SDevMessageFilter filter;
     filter.directionFilter = BothRxAndTx;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
-    filter.filterType = IdList;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
-    filter.filterMode = White;      //过滤模式：0时为白名单（white），1时为black
+    filter.idFilterType = IdList;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
+    filter.idFilterMode = White;      //过滤模式：0时为白名单（white），1时为black
     filter.protocol = CanAndCanfd;        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
 
     int size = m_modulesInfo[moduleName].msgFilter.passFilters().size();
     MessageID idlist[size];
-    //    int i = 0;
-    //    for(auto it : m_modulesInfo[moduleName].msgFilter.passFilters())
-    //    {
-    //        idlist[i].msgid = it;
-    //        ++i;
-    //    }
+
 
     auto passFilters = m_modulesInfo[moduleName].msgFilter.passFilters();
     for(int i = 0; i < size; ++i) {
@@ -1303,11 +1317,11 @@ int BsCore::setActivedFilter(int t, const QString &moduleName)
     //设置filter
     SDevMessageFilter filter;
     filter.directionFilter = (FilterDirection)2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
-    filter.filterType = (FilterType)2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
-    filter.filterMode = (FilterMode)t;      //过滤模式：0时为白名单（white），1时为black
+    filter.idFilterType = (IdFilterType)2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
+    filter.idFilterMode = (IdFilterMode)t;      //过滤模式：0时为白名单（white），1时为black
     filter.protocol = FilterProtocol(0);        //当为can总线时，0：can/canfd都接收，1：只接收can，2：只接收canfd，其他协议该字段无效
 
-    if(1==filter.filterMode)
+    if(1==filter.idFilterMode)
     {
         auto blockFilters = m_modulesInfo[moduleName].msgFilter.blockFilters();
         int size =blockFilters.size();
@@ -1325,7 +1339,7 @@ int BsCore::setActivedFilter(int t, const QString &moduleName)
             return -1;
 
     }
-    else if(0==filter.filterMode)
+    else if(0==filter.idFilterMode)
     {
         auto passFilters = m_modulesInfo[moduleName].msgFilter.passFilters();
         int size = passFilters.size();

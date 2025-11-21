@@ -9,6 +9,7 @@
 { "functionName": "startTimer", "insertedCode": "startTimer(timerName, 1000, __name__,False)" },
 { "functionName": "stopTimer", "insertedCode": "stopTimer('your timer name',__name__)" },
 { "functionName": "sendMsg", "insertedCode": "sendMsg(__name__, 0x66, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))" },
+{ "functionName": "send_can_frame", "insertedCode": "send_can_frame('CAN-1', 0x66, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]),option)#option=0发送CAN消息，option=0X80发送CAN消息,不使能BRS，option=0xc0发送CAN FD消息且使能BRS" },
 { "functionName": "updateCanMsge", "insertedCode": "updateCanMsge ($PEPS:PEPS2,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x55]),__name__)" },
 { "functionName": "updateCanMsgeByMsgeName", "insertedCode": "updateCanMsgeByMsgeName('PEPS2',bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]),__name__)" },
 { "functionName": "updateCanMsgeByMsgeId", "insertedCode": "updateCanMsgeByMsgeId(0x55, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
@@ -122,6 +123,7 @@ registerFuc(EventType.eUds, 'uds_log','csv_log')#必须是固定的csv_log" },
 {
 "functionGroup": "CAN",
 "sections": [
+{ "functionName": "send_can_frame", "insertedCode": "send_can_frame('CAN-1', 0x66, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]),option)#option=0发送CAN消息，option=0X80发送CAN消息,不使能BRS，option=0xc0发送CAN FD消息且使能BRS" },
 { "functionName": "setCanEnable", "insertedCode": "setCanEnable(__name__,True)" },
 { "functionName": "setCanFdOption", "insertedCode": "setCanFdOption(__name__, True, True, 800000, 5000000)" },
 { "functionName": "updateCanMsge", "insertedCode": "updateCanMsge ($PEPS:PEPS2,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x55]),__name__)" },

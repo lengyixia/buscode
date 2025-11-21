@@ -404,6 +404,12 @@ SDEVICE_EXPORT int  SDev_GetLinSignalPhyValueFromRaw(const char* chnName,
                                                    const char* rawData,
                                                    c_uint16_t rawDataLen,
                                                    double* phyValue);
+SDEVICE_EXPORT int  SDev_GetLinSignalRawValueFromRaw(const char* chnName,
+                                                    const char *frameName,
+                                                    const char *signalName,
+                                                    const char* rawData,
+                                                    c_uint16_t rawDataLen,
+                                                    c_uint64_t* rawValue);
 
 /**
  * @brief wbSetLinSignalPhyValueToFrameRaw：使用物理值更新某一个信号的原始值
@@ -593,8 +599,7 @@ SDEVICE_EXPORT int SDev_StopScheduleTable(const char* chnName);
 
 
 
-//DOLIN
-typedef void (*DOLINRECVFUNC)(c_uint8_t linId,c_uint8_t nad,c_uint8_t* data,c_uint16_t datalen,int error);
+
 
 /*!
  *  Enable/Disable dolin(diagnose by lin) for a channel.
@@ -727,7 +732,7 @@ SDEVICE_EXPORT int SDev_ClearDoLinRespBuffer(const c_int8_t *chnName
  * \return Function execution result，see wizbus_error.h defined.
  * */
 SDEVICE_EXPORT int SDev_SetRecvDoLinDataCallBack(const c_int8_t *chnName,
-                                                DOLINRECVFUNC callback
+                                                DIAGRESPCALLBack callback
                                                 );
 /*!
  *  clear the callback function for reading DOLIN data
@@ -767,6 +772,11 @@ SDEVICE_EXPORT int SDev_ChangeDiagnosticReqDataInSchedule(const char* chnName,
                                                          const char* diagName,
                                                          const c_uint8_t* data,
                                                          c_uint16_t dataLen);
+
+//DOLIN自动发送TesterPresent功能
+SDEVICE_EXPORT int SDev_StartDoLinAutoTesterPresent(const c_int8_t *chnName,c_uint32_t  maxDelayTime,DIAGRESPCALLBack respCallback);
+SDEVICE_EXPORT int SDev_StopDoLinAutoTesterPresent(const c_int8_t *chnName);
+
 #ifdef __cplusplus
 }
 #endif

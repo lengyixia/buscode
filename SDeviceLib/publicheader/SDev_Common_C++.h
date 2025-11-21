@@ -91,13 +91,7 @@ typedef std::function<void(c_uint8_t rxnum,c_uint8_t txnum,c_uint32_t lostNum,TI
  * \param
  * \return none
  * */
-typedef std::function<void(const c_uint8_t*/*data*/,c_uint16_t/*data len*/,int error)> DOCANDATA_FUNCTION_OBJ;
-/*!
- *  Prototype of callback function object for receiving DOLIN data
- * \param
- * \return none
- * */
-typedef std::function<void(c_uint8_t/*id*/,c_uint8_t/*nad*/,c_uint8_t*/*data*/,c_uint16_t/*data len*/,int error)> DOLINDATA_FUNCTION_OBJ;
+typedef std::function<void(const c_uint8_t*/*data*/,c_uint16_t/*data len*/,int error)> DIAGDATA_FUNCTION_OBJ;
 /*!
  *  Prototype of callback function object for receiving port changing or device changing.
  * \param
@@ -174,14 +168,14 @@ SDEVICE_EXPORT int SDev_SetDevRawDataCallBackObj(const c_int8_t *devname,DevRawD
  * \param@in obj: a callback obj
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int SDev_SetDoCanRecvDataCallBackObj(const c_int8_t *chnName, DOCANDATA_FUNCTION_OBJ obj);
+SDEVICE_EXPORT int SDev_SetDoCanRecvDataCallBackObj(const c_int8_t *chnName, DIAGDATA_FUNCTION_OBJ obj);
 /*!
  *  Set the callback function for reading DOLIN data
  * \param@in chnName: the dest device to operate
  * \param@in obj: a callback obj
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int SDev_SetDoLinRecvDataCallBackObj(const c_int8_t *chnName,DOLINDATA_FUNCTION_OBJ obj);
+SDEVICE_EXPORT int SDev_SetDoLinRecvDataCallBackObj(const c_int8_t *chnName,DIAGDATA_FUNCTION_OBJ obj);
 
 /*!
  *  Set the callback function for reading LIN data , which is equivalent to wbSetLinRecvCallBack or wbSetLinHandleRecvCallBack

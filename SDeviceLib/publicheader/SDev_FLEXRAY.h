@@ -459,6 +459,12 @@ SDEVICE_EXPORT int  SDev_GetFrSignalPhyValueFromRaw(const char* chnName,
                                            const char* rawData,
                                            c_uint16_t rawDataLen,
                                            double* phyValue);
+SDEVICE_EXPORT int  SDev_GetFrSignalRawValueFromRaw(const char* chnName,
+                                                   const char *frameName,
+                                                   const char *signalName,
+                                                   const char* rawData,
+                                                   c_uint16_t rawDataLen,
+                                                   c_uint64_t* rawValue);
 /**
  * @brief wbSetFrSignalPhyValueToFrameRaw：使用某一个信号的物理值填充用户的原始值
  * @param chnName：通道名

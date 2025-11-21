@@ -122,11 +122,11 @@ public:
     int clearDiInputCallBack(const std::string &nm);
     int clearDiInputCallBack();
     //ISOTP设定读取回调
-    int setDoCanRecvCallBack(const std::string&,DOCANDATA_FUNCTION_OBJ);
+    int setDoCanRecvCallBack(const std::string&,DIAGDATA_FUNCTION_OBJ);
     int clearDoCanRecvCallBack(const std::string&);
 
     //DOLIN 设定读取回调
-    int setDoLinRecvCallBack(const std::string&,DOLINDATA_FUNCTION_OBJ);
+    int setDoLinRecvCallBack(const std::string&,DIAGDATA_FUNCTION_OBJ);
     int clearDoLinRecvCallBack(const std::string&);
     void setLastErrorCode(const uByteArray& code);
     void updatePortsInfo();   //当下位机端口表变化时，更新User 的一些信息
@@ -147,8 +147,9 @@ public:
    void setCalcCanE2eCallback(const string& name,CalcCanE2eCallbackFuncObj);
    CalcCanE2eCallbackFuncObj getCalcCanE2eCallback(const string& name);
 
-   int setAutoTesterPresent(const string& name, bool enable, c_uint32_t cycle, FCallback sendTesterPresnent);
-
+   //auto tester present 功能
+   int startAutoTesterPresent(const string& name,c_uint8_t option ,c_uint32_t cycle, DIAGRESPCALLBack respCallback);
+   int stopAutoTesterPresent(const string& name);
    //以太网C口统计数据读取
    void setEthStatisticDataCb(const string& devName,EthDataStatisticCbObj obj);
    int readEthStatisticData(const string& devName, EthStaticsticData* data, TIMESTAMP *time);
@@ -212,9 +213,6 @@ private:
     //计算CAN E2E的回调函数
     std::shared_mutex CalcCanE2EFunctionMutex;
     std::map<string,CalcCanE2eCallbackFuncObj> CalcCanE2eFuncMap;
-
-    std::shared_mutex AutoTesterPresentMapMutex;
-    std::unordered_map<string,Ptime> AutoTesterPresentMap;
 
     //以太网网关的C口统计数据
     std::shared_mutex CPortStatisticMutex;

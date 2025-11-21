@@ -95,6 +95,12 @@ extern "C" {
                                                               const uint8_t *rawData,
                                                               const uint16_t rawDataLen,
                                                               double* phyValue);
+    int  SDEV_DATABASE_EXPORT CalcFrSignalRawValueFromRaw(const char* chnName,
+                                                         const char *frameName,
+                                                         const char *signalName,
+                                                         const uint8_t *rawData,
+                                                         const uint16_t rawDataLen,
+                                                         c_uint64_t* rawValue);
 
     int  SDEV_DATABASE_EXPORT  SetFrSignalPhyValueToFrameRaw(const char* chnName,
                                                                    uint8_t* rawData,
@@ -176,6 +182,12 @@ extern "C" {
                                                               const uint8_t *rawData,
                                                               const uint16_t rawDataLen,
                                                               double* phyValue);
+    int  SDEV_DATABASE_EXPORT CalcCanSignalRawValueFromRaw(const char* chnName,
+                                                          const char *frameName,
+                                                          const char *signalName,
+                                                          const uint8_t *rawData,
+                                                          const uint16_t rawDataLen,
+                                                          c_uint64_t* rawValue);
     int  SDEV_DATABASE_EXPORT GetAllCanFrameNames(const char* chnName,
                                                            char msgsName[][120],
                                                            int *number);
@@ -260,6 +272,12 @@ extern "C" {
                                                               const uint8_t *rawData,
                                                               uint16_t rawDataLen,
                                                               double* phyValue);
+     int  SDEV_DATABASE_EXPORT  GetLinSignalRawValueFromRaw(const char* chnName,
+                                                          const char *frameName,
+                                                          const char *signalName,
+                                                          const uint8_t *rawData,
+                                                          uint16_t rawDataLen,
+                                                          c_uint64_t* rawValue);
      int  SDEV_DATABASE_EXPORT  SetLinSignalPhyValueToFrameRaw(const char* chnName,
                                                                 uint8_t* rawData,
                                                                 c_uint16_t dataLen,
