@@ -23,8 +23,8 @@ sys.path.append(str(module_dir) + "/" + "PythonLib")
 # 2. 有名称为CAN1和CAN2的两个通道，且可互相通信
 # 3. 运行环境：Python 3.x（需支持相应库的语法）
 
-from PythonLib.WizbusGlobal import *
-from PythonLib.WizbusCAN import *
+from PythonLib.SDev_Global import *
+from PythonLib.SDev_CAN import *
 
 def open_and_configure_can_channel(chn_list: list):
     config_chn_list = [] # 用作返回值

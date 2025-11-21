@@ -23,8 +23,8 @@ sys.path.append(str(module_dir) + "/" + "PythonLib")
 # 4. CAN和LIN的周期性消息配置方法一致，以Lin为例
 # 5. 编译条件：Python 3.x
 
-from PythonLib.WizbusGlobal import *
-from PythonLib.WizbusLin import *
+from PythonLib.SDev_Global import *
+from PythonLib.SDEv_LIN import *
 
 '''
  * @brief exit_demo 退出应用

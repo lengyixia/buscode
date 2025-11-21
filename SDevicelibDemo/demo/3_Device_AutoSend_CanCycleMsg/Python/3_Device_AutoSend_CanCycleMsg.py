@@ -23,8 +23,8 @@ sys.path.append(str(module_dir) + "/" + "PythonLib")
 # 4. CAN和LIN的周期性消息配置方法一致，以CAN为例
 # 5. 运行环境：Python 3.x（需匹配相关库的版本要求）
 
-from PythonLib.WizbusGlobal import *
-from PythonLib.WizbusCAN import *
+from PythonLib.SDev_Global import *
+from PythonLib.SDev_CAN import *
 
 '''
  * @brief exit_demo 退出应用

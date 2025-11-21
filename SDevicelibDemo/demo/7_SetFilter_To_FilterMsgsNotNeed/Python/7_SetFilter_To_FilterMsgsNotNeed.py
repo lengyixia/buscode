@@ -23,8 +23,8 @@ sys.path.append(str(module_dir) + "/" + "PythonLib")
 # 4. CAN和LIN的消息过滤方式一样，以CAN为例
 # 5. 运行环境：Python 3.x（需匹配相关库的版本要求）
 
-from PythonLib.WizbusGlobal import *
-from PythonLib.WizbusCAN import *
+from PythonLib.SDev_Global import *
+from PythonLib.SDev_CAN import *
 
 '''
  * @brief openCanChannel 打开用于诊断的端口并设置总线参数
@@ -33,7 +33,9 @@ from PythonLib.WizbusCAN import *
 '''
 def open_and_configure_can_channel(chn_name: str):
     buffer_size = 2000 # CAN1通道可缓存2000帧消息
+    # 实例化CAN通道
     can_chn = WizbusCAN(chn_name, buffer_size)
+    # 打开CAN通道
     result = can_chn.open()
     if result != RESULT.SUCCESS:
         print('open', result)
@@ -74,18 +76,37 @@ def open_and_configure_can_channel(chn_name: str):
     user_custom_sample_point = True # 使用用户自定义的采样点
     id_datafield = False # 设置仲裁段
     result = can_chn.setCanSamplePoint(sample_point, user_custom_sample_point, id_datafield)
-    if result != RESULT.SUCCES:
+    if result != RESULT.SUCCESS:
         print('setCanSamplePoint', result)
-        return result
-    return RESULT.SUCCESS
+        return result, can_chn
+    
+    # 设置数据段采样点为80%
+    id_datafield = True
+    sample_point = SamplePoint()
+    sample_point.baudrate = CanBaudrate.BAUDRATE_2000000
+    sample_point.sample = 80.0
+    sample_point.pro_seg = 0
+    sample_point.phase_seg1 = 14
+    sample_point.phase_seg2 = 3
+    sample_point.preDivider = 0
+    sample_point.rJumpwidth = 1
+    
+    result = can_chn.setCanSamplePoint(sample_point, user_custom_sample_point, id_datafield)
+    if result != RESULT.SUCCESS:
+        print('setCanSamplePoint', result)
+        return result, can_chn
+    
+    return RESULT.SUCCESS, can_chn
 
 '''
  * @brief exitDemo 退出库
  * @param channelName CAN通道名称
 '''
 def exit_demo(chn_can: WizbusCAN):
-    result = chn_can.close() # 关闭通道
-    print('close', result)
+    if chn_can is not None:
+        result = chn_can.close() # 关闭通道
+        print('close', result)
+    
     result = WizbusGlobal.LibExit() # 清除连接、结束后台线程等
     print('LibExit', result)
 
@@ -97,9 +118,10 @@ def exit_demo(chn_can: WizbusCAN):
 def set_filter(chn_can: WizbusCAN):
     # 添加消息过滤
     message_filter = MessageFilter()
-    message_filter.filtermode = FilterMode.Black  # 黑名单模式，ID名单中的不接收
-    message_filter.directionfilter = FilterDirection.BothRxAndTx  # RX和TX都可以通过
-    id_blackList = (RxDataMessage * 2)()
+    message_filter.filtertype
+    # message_filter.filtermode = FilterMode.Black  # 黑名单模式，ID名单中的不接收
+    # message_filter.directionfilter = FilterDirection.BothRxAndTx  # RX和TX都可以通过
+    id_blackList = (c_uint32 * 2)()
     filter_type  = FilterType.IdList
     if filter_type == 0: # id段过滤
         print('IdSegment')
@@ -117,33 +139,33 @@ def set_filter(chn_can: WizbusCAN):
         id_blackList[0].canid.canid = 0x03 # 模板
         id_blackList[1].canid.canid = 0x0F # 掩码，此组合过滤掉ID为0x3的帧（因为是黑名单）
         
-        id_blackList[0].canid.canid=0x03   # 模板
-        id_blackList[1].canid.canid=0x03;  # 掩码，此组合过滤掉0x03-0xf3的帧（因为是黑名单）
+        # id_blackList[0].canid.canid=0x03   # 模板
+        # id_blackList[1].canid.canid=0x03;  # 掩码，此组合过滤掉0x03-0xf3的帧（因为是黑名单）
 
-        id_blackList[0].canid.canid=0x05;  # 模板
-        id_blackList[1].canid.canid=0x04;  # 掩码，此组合过滤掉ID的bit2为1的所有帧
+        # id_blackList[0].canid.canid=0x05;  # 模板
+        # id_blackList[1].canid.canid=0x04;  # 掩码，此组合过滤掉ID的bit2为1的所有帧
 
-        id_blackList[0].canid.canid=0x05;  # 模板
-        id_blackList[1].canid.canid=0x05;  # 掩码，此组合过滤掉ID的bit2和bit0为1的所有帧
+        # id_blackList[0].canid.canid=0x05;  # 模板
+        # id_blackList[1].canid.canid=0x05;  # 掩码，此组合过滤掉ID的bit2和bit0为1的所有帧
 
-        id_blackList[0].canid.canid=0x05;  # 模板
-        id_blackList[1].canid.canid=0x0D;  # 掩码，此组合过滤掉ID的bit2和bit0为1,bit3为0的所有帧
+        # id_blackList[0].canid.canid=0x05;  # 模板
+        # id_blackList[1].canid.canid=0x0D;  # 掩码，此组合过滤掉ID的bit2和bit0为1,bit3为0的所有帧
         
         message_filter.idList = id_blackList
     elif filter_type == 2: # id列表过滤
         print('IdList')
-        message_filter.filterType=FilterType.IdList
-        id_blackList[0].canid.canid = 0x03
-        id_blackList[1].canid.canid = 0x05 # 过滤掉ID为0x03和0x05的帧
-        message_filter.idLeng = len(id_blackList)
-        message_filter.idList = id_blackList
+        message_filter.filterType = filter_type
+        print('message_filter.filterType', message_filter.filterType)
+        # id_blackList[0] = 0x03
+        # id_blackList[1] = 0x06 # 过滤掉ID为0x03和0x05的帧
+        # message_filter.idLeng = 2
+        result = chn_can.setFilter(message_filter) # 过滤器设置到总线上
+        if result != RESULT.SUCCESS:
+            print('setFilter', result)
+            return result
     
-    result = chn_can.setFilter(message_filter)
-    if result != RESULT.SUCCESS:
-        print('setFilter', result)
-        return result
     # 4.清空接收队列
-    result = chn_can.clearRecvQueue()
+    result = chn_can.clearRecvQueue() # 清空CAN2接收队列
     if result != RESULT.SUCCESS:
         print('clearRecvQueue', result)
         return result
@@ -155,38 +177,52 @@ def set_filter(chn_can: WizbusCAN):
  * @return 0=安装过滤器成功，其他失败
 '''
 def check_filter_result(chn_can:WizbusCAN):
-    enable_receive = True
     result = chn_can.setRecieveEanbled() # 使能通道接收数据
     if result != RESULT.SUCCESS:
         print('setRecieveEanbled', result)
         return result
     frame_count = 0
-    max_waittime = 500
-    buffer_len = 500
-    message = RxDataMessage()
+    max_waittime = 5000
+    message_list = []
+    
     while frame_count < 1000: # 循环接收1000帧消息
-        buffer_len = 500
-        result = chn_can.recvMsgBlocked()
+        result = chn_can.recvMsgBlocked(message_list, max_waittime)
+        print(result)
+        if result == RESULT.SUCCESS or result == RESULT.NOT_ENOUGH_MSG_RECV_IN_TIME:
+            frame_count += len(message_list)
+            for frame in message_list:
+                print(f'message: id: {frame.messageID.canid.canid}  data: {bytes(frame.data)[:frame.dataLeng].hex()}')
+    return RESULT.SUCCESS
 
 # 1.展示对CAN通道接收到的消息使用ID进行过滤
 def main():
-    result = WizbusGlobal.LibInit('')
+    result = WizbusGlobal.LibInitAndStartIEngineAsWinService()
     if result != RESULT.SUCCESS:
-        print('启动iEngine_Pro失败，请检查路径是否有误')
+        print('启动SDeviceManager失败，请检查路径是否有误')
         return 1
-    can2_chn = 'CAN2'
+    time.sleep(5)
+    can2_chn = 'CAN2' # 假设获取到的通道名有CAN2
     result, chn_can = open_and_configure_can_channel(can2_chn)
     if result != RESULT.SUCCESS:
-        print('open_and_configure_can_channel', result)
+        print('打开端口失败，请检查端口是否存在')
         return 2
     # 3.向总线安装消息过滤器
-    
+    ret = set_filter(chn_can)
+    if ret != RESULT.SUCCESS:
+        print('set_filter', ret)
+        exit_demo(chn_can)
+        return 3
     # 5.接收1000帧消息，从Console中查看是否实现了过滤效果
     result = check_filter_result(chn_can)
     if result != RESULT.SUCCESS:
         print('check_filter_result', result)
         exit_demo(chn_can)
         return 4
+    # 6.关闭通道，退出库
     exit_demo(chn_can)
     return 0
         
+# 定义程序入口
+if __name__ == "__main__":
+    # 调用主函数，启动程序
+    main()
