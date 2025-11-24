@@ -437,12 +437,15 @@ int LinPort::dealDiagResp(const TxDataMessage &msg3d,unique_lock<mutex>& lock, u
     {
         if(++recv78Times>=5)
             return RECV_NRC78_OVER_TIMES;
+        /// @date: 2025.11.21 change by mahg
+        /// @brief:收到 7f 78时下位机自动重新发送3D了，不需要上位机触发了
         //再发一次3D
-        TxDataArray tx3=std::make_shared<uByteArray>(0);
-        packSendDiagnoseData(&msg3d,*tx3);
-        int ret=CommInstance->addDataToTxList(tx3);
-        if(ret)
-            return ret;
+        // TxDataArray tx3=std::make_shared<uByteArray>(0);
+        // packSendDiagnoseData(&msg3d,*tx3);
+        // int ret=CommInstance->addDataToTxList(tx3);
+        // if(ret)
+        //     return ret;
+        //---------------------------------
 
         RespIsRecv.store(IsWaitingForResp,std::memory_order_release);
         auto state=diagnoseCv.wait_for(lock,std::chrono::milliseconds(nrc78tm),

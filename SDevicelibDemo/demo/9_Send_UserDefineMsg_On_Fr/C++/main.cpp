@@ -23,33 +23,17 @@
 */
 
 using namespace std;
-atomic<bool> g_sendFinished{false};//用于结束接收线程
+atomic<bool> g_DemoFinished{false};//用于结束接收线程
 
 /**
  * @brief sendData 发送消息线程,发送20帧自定义消息和数据库中的消息
  * @param channelName 通道名称
  */
-void sendData(string channelName)
+void sendData(string channelName,c_uint16_t slotid,c_uint8_t offset,c_uint8_t repetition,const vector<c_uint8_t>& data)
 {
-    c_uint8_t  option{1};//bit0标记是否是启动帧
-    c_uint16_t slotid{0x13};
-    c_uint8_t offset{4};//base cycle
-    c_uint8_t repetition{16};
-    c_uint8_t data[]{0x11,0x12,0x13,0x14};
-    c_uint8_t datalen{sizeof (data)};
-    //发送自定义消息
-    for(auto i = 0;i < 20;++i)
-    {
-        auto &&ret{SDev_SendFrMsg(channelName.c_str(),option,slotid,offset,repetition,data,datalen)};
-        if(ret!=FunctionReturnCode::SUCCESS)
-        {
-            cout << "SDev_SendFrMsg:" <<std::dec<<ret << endl;
-            break;//如果发送发生错误，结束发送自定义帧
-        }
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));//每发送完一帧休眠100毫秒
-    }
-    std::this_thread::sleep_for(std::chrono::seconds(2));//线程休眠两秒
-    g_sendFinished=true;
+    auto ret=SDev_SetFrTimeTriggerMsg(channelName.c_str(),0,slotid,offset,repetition,const_cast<c_uint8_t*>(data.data()),data.size());
+    cout << "SDev_SendFrMsg:" <<std::dec<<ret << endl;
+
 }
 
 /**
@@ -71,15 +55,16 @@ void recvData(string channelName)
     c_uint32_t maxWaitTime{1000};//接收消息时最长的等待时间
     while(1)
     {
+        if(g_DemoFinished)//如果已经发送完成，结束接收
+        {
+            break;
+        }
         dataLen=100;//重置为缓冲区实际长度
         //主动接收消息
         auto ret = SDev_RecvFrMsg(channelName.data(),&flag,&id,&offset,&repetition,&cycleCount,data,&dataLen,&timeStamp,&errcode,msgName,maxWaitTime);
         if(ret==FunctionReturnCode::NO_MESSAGE_RECIEVED)
         {
-            if(g_sendFinished)//如果已经发送完成，结束接收
-            {
-                break;
-            }
+
             continue;//未收到消息，则继续循环接收
         }
         if(ret!=FunctionReturnCode::SUCCESS)
@@ -155,33 +140,25 @@ void exitDemo(const char *channelName)
     cout<<"SDev_LibExit:"<<std::dec<<ret<<endl;
 }
 
-void transmissionFrDbMessage(const char *channelName)
-{
-    c_int8_t enableReceive{true};
-    auto ret{SDev_EnableRecvByFrChn(channelName,enableReceive)};//启用根据该FLEXRAY通道名接收数据功能，默认为关闭，如果不启用，SDev_RecvMsg函数将读取不到该通道消息
-    if(ret)
+std::thread recvFrMsgThread(const string& chnName){
+    auto f=[chnName]()
     {
-        cout<<"SDev_EnableRecvByFrChn:"<<ret<<endl;
-        return ;
-    }
+        c_int8_t enableReceive{true};
+        auto ret{SDev_EnableRecvByFrChn(chnName.c_str(),enableReceive)};//启用根据该FLEXRAY通道名接收数据功能，默认为关闭，如果不启用，SDev_RecvMsg函数将读取不到该通道消息
+        if(ret)
+        {
+            return ;
+        }
+        recvData(chnName);
+    };
 
-    //4.启动接收线程
-    //启用读写线程进行消息的收发
-    std::thread recvthread(recvData,string{channelName});
-
-    //5.启动发送线程发送自定义消息
-    std::thread sendthread(sendData,string{channelName});
-
-    //6.发送完成后结束线程
-    recvthread.join();//等待线程结束
-    sendthread.join();
+    return std::thread(f);
 }
 
-//1.展示使用SDeviceLib发送自定义的FlexRay消息
 int main()
 {
     int ret{-1};//接口返回值，0为成功，其他请详细查阅SDev_Types.h
-    //2.初始化库并启动驱动程序
+    //1.初始化库并启动驱动程序
     ret=initLibAndStartSDeviceManager();
     if(ret)
     {
@@ -190,7 +167,7 @@ int main()
     }
 
     c_int8_t fr1[]{"fr1"};//假设有fr1通道名
-    //3.使能通道fr1
+    //2.打开FR通道，不使用数据库时，请在我司的仿真软件中设置FR通信参数，确保5号指示灯灭
     ret=openFrChannel(fr1);
     if(ret)
     {
@@ -198,8 +175,32 @@ int main()
         exitDemo(fr1);
         return 2;
     }
-    //收发数据
-    transmissionFrDbMessage(fr1);
+    //3.启动接收线程
+    auto rxThread=recvFrMsgThread(fr1);
+
+    //4.发送用户自定义数据
+    vector<c_uint8_t> data;
+    for(int i=0;i<32;i++)
+        data.emplace_back(i);
+    //当发送自定义数据时，请确保熟悉FR通信协议，参数错误可能导致发送失败
+    sendData(fr1,0x10,0,16,data);
+    sendData(fr1,0x16,4,16,data);
+    sendData(fr1,0x20,0,64,data);
+    sendData(fr1,0x30,1,2,data);
+
+    //5.等待用户控制程序结束
+    char buffer[128];
+    while(cin.getline(buffer,128))
+    {
+        if(string(buffer)=="q"||string(buffer)=="Q")
+            break;
+    }
+
+    g_DemoFinished=true;
+    rxThread.join();
+
+    //6.停止发送fr消息
+    SDev_DelAllFrTimeTriggerMsg(fr1);
 
     //7.关闭端口，退出库
     exitDemo(fr1);
