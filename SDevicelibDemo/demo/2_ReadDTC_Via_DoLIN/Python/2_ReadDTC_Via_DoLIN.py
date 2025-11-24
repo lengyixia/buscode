@@ -24,37 +24,15 @@ sys.path.append(str(module_dir) + "/" + "PythonLib")
 # 3. LIN1通道连接着被诊断ECU（如无实际ECU可使用鼎煜汽车模拟ECU代替）
 # 4. 运行环境：Python 3.x（需匹配相关库的版本要求）
 
-from PythonLib.WizbusGlobal import *
-from PythonLib.WizbusDoLIN import *
-
-import threading
-import time
-
-# 诊断结束标志位
-g_diag_finished = threading.Event()
-g_diag_finished.clear()
-
-# 是否使能发送Tester present 命令
-g_enable_tester_present = threading.Event()
-g_enable_tester_present.clear()
-
-# 保存最新的通信时间或者最新一次的保持会话命令发送时间
-g_last_tester_present_time_point = time.monotonic()
-g_time_point_mutex = threading.Lock()
+from PythonLib.SDev_DoLIN import *
 
 """
  * @brief send_dolin_data 发送诊断数据
- * @param dolin WizbusDoLin实例对象
+ * @param dolin SDev_DoLIN实例对象
  * @param request_data 诊断数据字节组
  * @return 接收到的诊断回复数据
 """
-def send_dolin_data(dolin: WizbusDoLIN, request_data: bytes):
-    global g_time_point_mutex
-    global g_last_tester_present_time_point
-    
-    with g_time_point_mutex:
-        g_last_tester_present_time_point = time.monotonic()
-        
+def send_dolin_data(dolin: SDev_DoLIN, request_data: bytes):
     enable_nad7f = True             # 发送请求时使用NAD 7f功能
     max_sendreq_time = 1000         # 如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
     need_resp = True                # 需要ECU回复切换成功的消息
@@ -74,63 +52,14 @@ def send_dolin_data(dolin: WizbusDoLIN, request_data: bytes):
         return resp_data
     
 """
-    @brief get_last_time 加锁获取上一次发送CAN 消息时间
-    @return 取上一次发送CAN 消息时间
-"""
-def get_last_time():
-    global g_time_point_mutex
-    global g_last_tester_present_time_point
-    
-    with g_time_point_mutex:
-        return g_last_tester_present_time_point
-
-"""
-    @brief set_last_time 加锁更新时间
-"""
-def set_last_time():
-    global g_time_point_mutex
-    global g_last_tester_present_time_point
-    
-    with g_time_point_mutex:
-        g_last_tester_present_time_point = time.monotonic()
-
-"""
-    @brief tester_present 保持扩展会话，间隔一秒钟发送一次保持数据
-    @param dolin WizbusDoLin 实例对象
-"""
-def tester_present(dolin: WizbusDoLIN):
-    data = b'\x3e\x00'         # 诊断数据,切换到扩展会话
-    enable_nad7f = True        # 是否使用NAD 7F发次此诊断请求，使用场景较少，一般为false
-    max_sendreq_time = 1000    # 如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
-    need_resp = True           # 需要ECU回复正响应数据是为true，如果抑制正响应，此值要设为false
-    recvresp_delay = 200       # ms，从发送完3C数据到发送3D之间间隔的时间(P2Time)
-    max_recvresp_time = 3000   # 等待诊断响应的最长时间
-    maxtime_if_nrc78 = 5000    # 如果收到否定响应78后继续等待的时间，超时则判定为诊断失败
-    recv_nrc78 = c_uint8(0)    # 在函数内部收到0x78的次数，即等待响应的次数
-    resp_nad = c_uint8(0)      # ECU的NAD
-    resp_data = bytearray(b'') # 响应数据缓冲区
-    while not g_diag_finished.is_set():
-        current_time = time.monotonic()
-        last_time = get_last_time()
-        if (current_time - last_time) * 1000 > 3800:
-            # 请求进入扩展会话
-            result = dolin.send_dolindata_waitresp(data, enable_nad7f, max_sendreq_time, need_resp, recvresp_delay, max_recvresp_time, maxtime_if_nrc78, recv_nrc78, resp_nad, resp_data)
-            if result != RESULT.SUCCESS:
-                print('Send tester present failed.error code=', result)
-            else:
-                set_last_time()
-        else:
-            time.sleep(0.1) # 线程休眠100ms
-
-"""
  * @brief open_and_configure_can_channel 打开LIN通道并配置参数
- * @param channelName LIN通道名称
- * @return 返回 result, WizbusCAN实例对象，用户可以根据result判断函数执行结果
+ * @param chn_name LIN通道名称
+ * @return 返回 result, SDev_LIN实例对象，用户可以根据result判断函数执行结果
 """
 def open_and_configure_lin_channel(chn_name: str):
     buffer_size = 1000  # 通道可缓存1000帧消息
-    chn_lin1 = WizbusLIN(chn_name, buffer_size) # 实例化”LIN1“通道，使能自动计算校验和
-    result = chn_lin1.open() # 使能通道
+    chn_lin1 = SDev_LIN(chn_name, buffer_size) # 实例化”LIN1“通道，使能自动计算校验和，使能该通道接收功能
+    result = chn_lin1.open() # 使能通道,自动使能通道接收功能
     if result != RESULT.SUCCESS:
         print('open', result)
         return result, chn_lin1
@@ -150,10 +79,10 @@ def open_and_configure_lin_channel(chn_name: str):
     return result, chn_lin1
 
 '''
- * @brief exit_demo 关闭通道，退出wizbus_lib库
- * @param dolin WizbusDoLIN实例对象 lin_chn WizbusLIN实例对象
+ * @brief exit_demo 关闭通道，退出SDeviceLib.dll库
+ * @param dolin SDev_DoLIN实例对象 lin_chn SDev_LIN实例对象
 '''
-def exit_demo(dolin: WizbusDoLIN, lin_chn: WizbusLIN):
+def exit_demo(dolin: SDev_DoLIN, lin_chn: SDev_LIN):
     if dolin is not None:
         enable_dolin = False
         result = dolin.enableDoLin(enable_dolin)
@@ -162,17 +91,16 @@ def exit_demo(dolin: WizbusDoLIN, lin_chn: WizbusLIN):
         result = lin_chn.close() # 关闭通道
         print('close', result)
     
-    result = WizbusGlobal.LibExit() # 清除连接、结束后台线程等
+    result = SDev_Global.LibExit() # 清除连接、结束后台线程等
     print('LibExit', result)
 
 """
     @brief unlock 解锁ECU
-    @param channelName 通信CAN通道名称
-    @param dllPath 计算Key的dll路径
-    @param enableCanFdBrs 是否使用CAN FD可变波特率
+    @param dolin SDev_DoLIN实例对象
+    @param dll_path 计算key的dll路径
     @return true=解锁成功，false=解锁失败
 """
-def unlock(dolin: WizbusDoLIN, dll_path: str):
+def unlock(dolin: SDev_DoLIN, dll_path: str):
     data = b'\x27\x01'  # 诊断数据,切换到扩展会话
     enable_nad7f = True # 启用NAD 7F功能，即在send_dolindata_waitresp里自动处理等待命令
     max_sendreq_time = 1000 # 如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
@@ -198,7 +126,7 @@ def unlock(dolin: WizbusDoLIN, dll_path: str):
             key_buffer = bytearray(b'')
             cal_ret = c_int32(0)
             acc_type = 0
-            result = WizbusGlobal.calc_udskey_fromseed(dll_path, bytes(seed), acc_type, None, cal_ret, key_buffer)
+            result = SDev_Global.calcUdskeyFromseed(dll_path, bytes(seed), acc_type, None, cal_ret, key_buffer)
             if result.value != 0:
                 print('calc_udskey_fromseed', result)
                 return False
@@ -226,10 +154,10 @@ def unlock(dolin: WizbusDoLIN, dll_path: str):
 
 """
  * @brief enter_extended_diagnostic_session 进入扩展会话，解锁
- * @param cdolin WizbusDoLIN实例对象
+ * @param dolin SDev_DoLIN实例对象
  * @return true=进入成功，false=进入失败
 """
-def enter_extended_diagnostic_session(dolin: WizbusDoLIN):
+def enter_extended_diagnostic_session(dolin: SDev_DoLIN):
     data = b'\x10\x03' # 诊断数据,切换到扩展会话
     enable_nad7f = False # 是否使用NAD 7F发次此诊断请求，使用场景较少，一般为false
     max_sendreq_time = 1000 # 如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
@@ -252,12 +180,11 @@ def enter_extended_diagnostic_session(dolin: WizbusDoLIN):
             return True # 进入扩展会话成功
         elif len(resp_data) > 2 and (resp_data[0] == 0x7f and resp_data[1] == 0x10 and resp_data[2] == 0x33):
             dll_path_buffer = bytearray(b'')
-            result = WizbusGlobal.get_dll_path(dll_path_buffer) # 获取wizbus_lib.dll路径
+            result = SDev_Global.getLibPath(dll_path_buffer) # 获取SDeviceLib.dll路径
             if result != RESULT.SUCCESS:
                 print('get_dll_path', result)
                 return False
             seed_and_key_path = dll_path_buffer.decode()
-            # 根据wizbus_lib.dll和GenerateKey.dll相对路径获取GenerateKey.dll的绝对路径
             seedAndKeyDllPath = seed_and_key_path + "\\..\\GenerateKey.dll"
             normalized_path = os.path.abspath(seedAndKeyDllPath)
             return unlock(dolin, normalized_path)
@@ -266,59 +193,43 @@ def enter_extended_diagnostic_session(dolin: WizbusDoLIN):
 
 """
     @brief set_dolin_parameters 设置诊断数据
-    @param lin_chn WizbusLIN实例对象
-    @return dolin: WizbusDoLIN实例对象， result详见RespResult
+    @param lin_chn SDev_LIN实例对象
+    @return dolin: SDev_DoLIN实例对象， result详见RespResult
 """
-def set_dolin_parameters(lin_chn: WizbusLIN):
+def set_dolin_parameters(lin_chn: SDev_LIN):
     # 实例化dolin对象，并使能LIN1通道DoLIN功能
     # 设定LIN诊断模式，默认运行在Master模式，除非有Slave模式需求，否则不需要设置
     mode = 0 # 1:slave 0:master
     nad_value = 0x2 # 设置发送DoLin数据使用的NAD
-    dolin = WizbusDoLIN(lin_chn, mode, nad_value)
-    
-    enable_padding = True # 使能诊断帧填充
+    dolin = SDev_DoLIN(lin_chn, mode, nad_value)
+    enable_padding = False # 使能诊断帧填充
     padding_data = 0xcc # 填充值
     result = dolin.setDoLinPadding(enable_padding, padding_data) # 帧填充=cc，可选
     if result != RESULT.SUCCESS:
         print('setDoLinPadding', result)
-        return result, dolin
+        return result, 
+    
     return result, dolin
     
 """
     @brief exit_demo 退出应用
-    @param dolin WizbusDoLIN实例对象 lin_chn WizbusLIN实例对象
+    @param dolin SDev_DoLIN实例对象 lin_chn SDev_LIN实例对象
 """
-def exit_demo(dolin: WizbusDoLIN, lin_chn: WizbusLIN):
+def exit_demo(dolin: SDev_DoLIN, lin_chn: SDev_LIN):
     if dolin is not None:
         result = dolin.enableDoLin(False)
         print('enableDoLin', result)
     if lin_chn is not None:
         result = lin_chn.close()
         print('close', result)
-    result = WizbusGlobal.LibExit()
+    result = SDev_Global.LibExit()
     print('LibExit', result)
 
 """
-    @brief start_tester_present 启动会话保持子线程
-    @param chn_name 会话保持命令发送CAN通道
-    @param ena_docan_fdbrs 是否使能CAN FD可变波特率
-    @return
-"""
-def start_tester_present(dolin: WizbusDoLIN):
-    tester_thread = threading.Thread(
-        target = tester_present,
-        args = (dolin, )
-    )
-    # 启动线程（对应 C++ 中 thread 的自动启动）
-    tester_thread.start()
-    # 返回线程对象（Python 中直接引用线程对象即可，无需智能指针包装）
-    return tester_thread
-
-"""
     @brief start_read_dtc 读取DTC
-    @param dolin WizbusDoLIN实例对象
+    @param dolin SDev_DoLIN实例对象
 """
-def start_read_dtc(dolin: WizbusDoLIN):
+def start_read_dtc(dolin: SDev_DoLIN):
     cycle_count = 100 # 读取100次DTC
     read_dtc_cmd = b'\x19\x03\x08' # 诊断数据,读取DTC
     while cycle_count > 0:
@@ -335,30 +246,33 @@ def start_read_dtc(dolin: WizbusDoLIN):
     
 """
     @brief run_diagnostic_work 开始诊断部分
-    @param lin_chn WizbusLIN实例对象 dolin WizbusDoLIN实例对象
+    @param lin_chn SDev_LIN实例对象 dolin SDev_DoLIN实例对象
 """
-def run_diagnostic_work(lin_chn: WizbusLIN, dolin: WizbusDoLIN):
-    result = lin_chn.setRecieveEanbled() # 使能通道接收数据
-    if result != RESULT.SUCCESS:
-        print('setRecieveEanbled', result)
-        return
+def run_diagnostic_work(lin_chn: SDev_LIN, dolin: SDev_DoLIN):
     # 4.请求进入扩展会话.请求密钥，计算key并发送，解锁扩展会话
     if enter_extended_diagnostic_session(dolin): # 进入扩展会话
         print('Enter extended diagnostics session success.')
-        # 5.启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）
-        tester_present_thread = start_tester_present(dolin)
+        # 5.在诊断空闲时周期性发送保持会话命令（3E 00）
+        cycle = 3800 # 发送周期为3800毫秒
+        ret = dolin.startDoLinAutoTesterPresent(cycle, None)
+        if ret != RESULT.SUCCESS:
+            print('startDoLinAutoTesterPresent', ret)
+            return
+        
         # 6.读取一百次DTC数据.(19服务)
         start_read_dtc(dolin)
-        global g_diag_finished
-        g_diag_finished.set()# 设置标志位，结束会话保持子线程
-        tester_present_thread.join() # 等待子线程执行完成
+        
+        ret = dolin.stopDoLinAutoTesterPresent()
+        if ret != RESULT.SUCCESS:
+            print('stopDoLinAutoTesterPresent', ret)
+            return
     else:
         print('Enter extended diagnostics session failed.')
 
 # 本Demo演示使用SDK的API开发LIN诊断的流程。用户可基于此DEMO流程，添加自己的业务逻辑。 
 def main():
     # 1.初始化库并启动驱动程序
-    result = WizbusGlobal.LibInitAndStartIEngineAsWinService()
+    result = SDev_Global.LibInitAndStartIEngineAsWinService()
     if result != RESULT.SUCCESS:
         exit_demo(None, None)
         print("启动iEngine_Pro失败，请检查路径是否有误")

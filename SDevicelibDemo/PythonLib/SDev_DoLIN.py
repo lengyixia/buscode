@@ -112,28 +112,14 @@ class SDev_DoLIN:
     callback_rx = Rxmes(dolinCallBack)
     最后将callback_rx传入SetRecvDoLinDataCallBack即可
     '''
-    # 设置接收诊断数据的回调函数
-    # 参数:func使用CFUNC封装好的函数
-    # 函数定义示例:
-    # def dolinCallBack(linId: c_uint8, Nad: c_uint8, data: bytes, datalen: c_uint16, error: int):
-    #     extracted_data = []
-    #     for i in range(datalen):
-    #         extracted_data.append(data[i])
-    #     data_str = "".join([hex(byte)[2:].zfill(2) for byte in extracted_data])
-    #     result_str = f"linId: {hex(linId)}, Nad: {hex(Nad)}, data: {data_str}, datalen: {datalen}, error: {error}"
-    #     print(result_str)
-    # Rxmes  = CFUNCTYPE(None, c_byte, c_byte, POINTER(c_byte), c_ushort, c_int)
-    # callback_rx = Rxmes(dolinCallBack)
-    # 最后将callback_rx传入SetRecvDoLinDataCallBack即可
-    # 返回值:RespResult.py见
     def setRecvDoLinDataCallBack(self, func):
         nm = bytes(self.__LINChannel.channelName, 'utf-8')
         resp = self.__LINChannel.dll.SDev_SetRecvDoLinDataCallBack(c_char_p(nm),func)
         return RESULT(resp)
     
-    # 清除注册的回调函数
-    # 参数:无
-    # 返回值:RespResult.py见
+    '''清除注册的回调函数
+    
+    '''
     def clearRecvDoLinDataCallBack(self):
         nm = bytes(self.__LINChannel.channelName, 'utf-8')
         resp = self.__LINChannel.dll.SDev_ClearRecvDoLinDataCallBack(c_char_p(nm))
@@ -172,4 +158,14 @@ class SDev_DoLIN:
         sct_bytes = bytes(schedule_tablename, 'utf-8')
         diagnostic_bytes = bytes(diagnostic_name, 'utf-8')
         ret = self.__LINChannel.dll.SDev_ChangeDiagnosticReqDataInSchedule(port_bytes, sct_bytes, diagnostic_bytes, data, len(data))
+        return RESULT(ret)
+
+    def startDoLinAutoTesterPresent(self, max_delaytime: c_uint32, callback):
+        port_bytes = bytes(self.__LINChannel.channelName, 'utf-8')
+        ret = self.__LINChannel.dll.SDev_StartDoLinAutoTesterPresent(port_bytes, max_delaytime, callback)
+        return RESULT(ret)
+    
+    def stopDoLinAutoTesterPresent(self):
+        port_bytes = bytes(self.__LINChannel.channelName, 'utf-8')
+        ret = self.__LINChannel.dll.SDev_StopDoLinAutoTesterPresent(port_bytes)
         return RESULT(ret)

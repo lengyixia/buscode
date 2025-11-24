@@ -177,7 +177,7 @@ class SDev_Global:
         
     '''
     @staticmethod
-    def calc_udskey_fromseed(dll_path: str, seed: bytes, acc_type: c_uint32, variant_data: bytes, cal_ret: c_int32, key_buffer: bytearray):
+    def calcUdskeyFromseed(dll_path: str, seed: bytes, acc_type: c_uint32, variant_data: bytes, cal_ret: c_int32, key_buffer: bytearray):
         dll_bytes = bytes(dll_path, 'utf-8')
         buffer = b'0' * 4095
         bufffer_len = c_uint16(4095)
@@ -243,7 +243,9 @@ class SDev_Global:
     参数: 
         device_name: 设备名称
     示例:
-
+        # 保存用户设置到下位机
+        ret = SDev_Global.saveUserConfig('WB5A2606')
+        print('saveUserConfig', ret)
     '''
     @staticmethod
     def saveUserConfig(device_name: str):

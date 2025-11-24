@@ -143,3 +143,12 @@ class SDev_DoCAN:
         resp= self.dll.SDev_ClearRecvDoCanDataCallBack(bytes(self.channel.channelName,encoding = "utf-8"))
         return RESULT(resp)
     
+    def startDoCanAutoTesterPresent(self, option: c_uint8, max_delaytime: c_uint32, resp_callback):
+        port_bytes = bytes(self.channel.channelName, 'utf-8')
+        resp = self.dll.SDev_StartDoCanAutoTesterPresent(port_bytes, option, max_delaytime, resp_callback)
+        return RESULT(resp)
+    
+    def stopDoCanAutoTesterPresent(self):
+        port_bytes = bytes(self.channel.channelName, 'utf-8')
+        resp = self.dll.SDev_StopDoCanAutoTesterPresent(port_bytes)
+        return RESULT(resp)
