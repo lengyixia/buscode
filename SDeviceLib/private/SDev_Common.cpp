@@ -1353,7 +1353,7 @@ void parseReturnCodeToString(int ret, CodeString str)
     case HOST_RX_QUEUE_FULL:
         sprintf(str, "HOST_RX_QUEUE_FULL");
         return;
-    case WB_HOST_TX_SW_BUF_FULL:
+    case HOST_TX_SW_BUF_FULL:
         sprintf(str, "WB_HOST_TX_SW_BUF_FULL");
         return;
     case MSG_WRONG_BUF_TYPE:

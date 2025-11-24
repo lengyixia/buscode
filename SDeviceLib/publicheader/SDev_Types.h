@@ -187,7 +187,7 @@ enum emErrorCode:c_uint8_t{
     QUEUE_FULL                  = 0x0D,
     HOST_TX_QUEUE_FULL             = 0x0E,
     HOST_RX_QUEUE_FULL             = 0x0F,
-    WB_HOST_TX_SW_BUF_FULL         = 0x10,
+    HOST_TX_SW_BUF_FULL         = 0x10,
     MSG_WRONG_BUF_TYPE             = 0x11,
     MSG_WRONG_OFFSET               = 0x12,
     APP_MEM_PUT_PTR_NULL           = 0x13,

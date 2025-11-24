@@ -23,26 +23,25 @@ sys.path.append(str(module_dir) + "/" + "PythonLib")
 # 4. CAN和LIN的周期性消息配置方法一致，以Lin为例
 # 5. 编译条件：Python 3.x
 
-from PythonLib.WizbusGlobal import *
-from PythonLib.WizbusLin import *
+from PythonLib.SDev_LIN import *
 
 '''
  * @brief exit_demo 退出应用
- * @param lin_chn WizbusLIN实例对象
+ * @param lin_chn SDev_LIN实例对象
 '''
-def exit_demo(lin_chn: WizbusLIN):
+def exit_demo(lin_chn: SDev_LIN):
     if lin_chn is not None:
         result = lin_chn.close() # 关闭通道
         print('close', result)
-    result = WizbusGlobal.LibExit()
+    result = SDev_Global.LibExit()
     print('LibExit', result)
     
 '''
- * @brief setCycleMsg 配置周期性消息
- * @param channel 通道名称
+ * @brief set_cycle_msg 配置周期性消息
+ * @param lin_chn SDev_LIN实例对象
  * @return true=配置成功，false=配置失败
 '''
-def set_cycle_msg(lin_chn: WizbusLIN):
+def set_cycle_msg(lin_chn: SDev_LIN):
     # 3.先清空原有周期性消息
     result = lin_chn.delCycleMsgInHw(-1) # 清空CAN1通道所有周期性消息
     if result != RESULT.SUCCESS:
@@ -54,7 +53,7 @@ def set_cycle_msg(lin_chn: WizbusLIN):
     msg_id.linid.linid = 1 # Lin ID=0X01
     data = b'\x01\x13\x11\x01\xe2\xf3'
     option = OPTION()
-    option.LinOption.needAddChecksum = 0 # 不使用自定义checksum值
+    option.lin_option.need_add_checksum = 0 # 不使用自定义checksum值
     message.messageID = msg_id
     message.dataLeng = len(data)
     message.data = data
@@ -170,25 +169,24 @@ def set_cycle_msg(lin_chn: WizbusLIN):
  * @brief save_cyclicmessage_to_hardware 永久保存周期性消息到下位机
  * @param lin_chn WizbusLIN实例对象
 '''
-def save_cyclicmessage_to_hardware(lin_chn: WizbusLIN):
+def save_cyclicmessage_to_hardware(lin_chn: SDev_LIN):
     device_name = bytearray(b'')
     result = lin_chn.getDeviceName(device_name)
     print('getDeviceName', result)
-    result = WizbusGlobal.save_user_config(device_name.decode())
+    result = SDev_Global.saveUserConfig(device_name.decode())
     print('save_user_config', result)
     
 # 1.展示使用Wizbus SDK永久设置盒子的CAN周期性消息
 def main():
     # 2.初始化库并启动驱动程序
-    result = WizbusGlobal.LibInitAndStartIEngineAsWinService()
+    result = SDev_Global.LibInitAndStartSDeviceManager()
     if result != RESULT.SUCCESS:
         print('启动iEngine_Pro失败，请检查路径是否有误')
         return 1
-    
-    time.sleep(5)
+    SDev_Global.getAvaliableChannel(Protocol.BusLIN, [])
 
     queue_size = 3000 # 设置Lin1通道可缓存3000帧消息
-    lin1_chn = WizbusLIN('LIN1', queue_size) # 实例"Lin1"通道
+    lin1_chn = SDev_LIN('LIN1', queue_size) # 实例"Lin1"通道
     result = lin1_chn.open() # 使能该通道
     if result != RESULT.SUCCESS:
         print('open', result)
