@@ -272,12 +272,12 @@ def run_diagnostic_work(lin_chn: SDev_LIN, dolin: SDev_DoLIN):
 # 本Demo演示使用SDK的API开发LIN诊断的流程。用户可基于此DEMO流程，添加自己的业务逻辑。 
 def main():
     # 1.初始化库并启动驱动程序
-    result = SDev_Global.LibInitAndStartIEngineAsWinService()
+    result = SDev_Global.LibInitAndStartSDeviceManager()
     if result != RESULT.SUCCESS:
         exit_demo(None, None)
         print("启动iEngine_Pro失败，请检查路径是否有误")
         return 1
-    
+    SDev_Global.getAvaliableChannel(Protocol.BusLIN, [])
     # 2.初始化设备：打开LIN通道，设定通信参数。
     result, lin_chn = open_and_configure_lin_channel('LIN1')
     if result != RESULT.SUCCESS:

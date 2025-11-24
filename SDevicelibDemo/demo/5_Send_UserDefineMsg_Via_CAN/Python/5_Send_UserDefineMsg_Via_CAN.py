@@ -26,24 +26,21 @@ sys.path.append(str(module_dir) + "/" + "PythonLib")
 # 2. 有名称为CAN1和CAN2的两个通道，且可互相通信
 # 3. 运行环境：Python 3.x
 
-import threading
-
-from PythonLib.SDev_Global import *
 from PythonLib.SDev_CAN import *
+import threading
+import time
 
-stop_flag = threading.Event() # 线程安全的标志位
+stop_flag = threading.Event()
 
 '''
  * @brief handle_recv 使用句柄接收消息
  * @param handle 绑定了通道的句柄
 '''
-def handle_recv(handle: c_void_p):
+def handle_recv(handle: c_void_p): # handle接收线程，一个handle可以同时接收多个通道的消息
     rxmsg_list = [] # 接收到的消息存储在这个列表当中
     max_waittime = 2000 # 接收消息最长等待时间为2000ms，若为0则默认为10ms
     while True:
-        if stop_flag.is_set(): # 一直接收，直到该标志位被置位
-            break
-        ret = WizbusGlobal.recvMsgByHandle(handle, rxmsg_list, max_waittime) # 接收绑定到该句柄上的所有消息，一次性接收多帧消息
+        ret = SDev_Global.recvMsgByHandle(handle, rxmsg_list, max_waittime) # 接收绑定到该句柄上的所有消息，一次性接收多帧消息
         if ret == RESULT.NO_MESSAGE_RECIEVED: # 未接收到消息则继续循环，使用枚举
             continue
         if ret != RESULT.SUCCESS:
@@ -52,43 +49,38 @@ def handle_recv(handle: c_void_p):
         # 打印接收到的消息
         for recv_msg in rxmsg_list:
             print('handle receive message : ', bytes(recv_msg.chnname).decode(), bytes(recv_msg.data)[:recv_msg.dataLeng].hex())
-             
+        time.sleep(3)
+           
 '''
  * @brief send_data 在子线程中执行发送消息的功能
- * @param can_chn WizbusCAN实例对象
+ * @param can_chn SDev_CAN实例对象
 '''   
-def send_data(can_chn: WizbusCAN):
+def send_data(can_chn: SDev_CAN):
     message = TxDataMessage()
     msg_id = TXMessageID()
     msg_id.canid.canid = 10 # 发送ID=0x0a的CAN消息
     data = b'\x12\x13\x11\x01\x01\xe2\xf3'
     option = OPTION()
-    option.CanOption.option = 0 # 不启用CAN FD
-    option.CanOption.frameType = 0 # 发送数据帧
+    option.can_option.option = 0 # 不启用CAN FD
+    option.can_option.frame_type = 0 # 发送数据帧
     message.messageID = msg_id
     message.dataLeng = len(data)
     message.data = data
     message.option = option
-    global stop_flag
     for i in range(50):
         ret = can_chn.sendMsg(message)
         if ret != RESULT.SUCCESS:
-            stop_flag.set() # 原子操作，设置发送完标志，结束接收线程
             print('sendMsg', ret)
             return
-    time.sleep(2) # 发送完5帧消息后线程休眠2秒
-    stop_flag.set() # 原子操作，设置发送完标志，结束接收线程
     
 '''
  * @brief recv_data 从某个通道接收消息,在子线程中执行
 '''
-def recv_data(can_chn: WizbusCAN):
+def recv_data(can_chn: SDev_CAN):
     max_waittime = 0 # 最大等待时间，0默认为10ms
     while True:
-        if stop_flag.is_set(): # 一直循环接收，直到标志位被置位
-            break
         rxdata_list = [] # 接收到的消息存在该列表中
-        ret = can_chn.recvMsg(rxdata_list, max_waittime)
+        ret = can_chn.recvMsg(rxdata_list, 100, max_waittime)
         if ret == RESULT.NO_MESSAGE_RECIEVED:
             continue
         if ret != RESULT.SUCCESS:
@@ -98,8 +90,8 @@ def recv_data(can_chn: WizbusCAN):
             print('channel receive message : ', bytes(rxdata.chnname).decode(), bytes(rxdata.data)[:rxdata.dataLeng])
             
 '''
- * @brief openCanChannel 打开用于诊断的端口并设置总线参数
- * @param channelNames 通道名
+ * @brief open_and_configure_canchannel 实例化并使能CAN端口，启用端口接收功能，函数调用成功实例对象存储在列表中，通过返回第二个返回值进行返回
+ * @param name_list 通道名称列表
  * @return 成功返回0，失败返回其他
 '''
 def open_and_configure_canchannel(name_list: list):
@@ -107,9 +99,9 @@ def open_and_configure_canchannel(name_list: list):
     buffer_size = 2000 # CAN1通道可缓存2000帧消息
     for chn_name in name_list:
         # 实例化通道
-        can_chn = WizbusCAN(chn_name, buffer_size)
+        can_chn = SDev_CAN(chn_name, buffer_size)
         chn_list.append(can_chn)
-        # 打开CAN通道
+        # 打开CAN通道，同时使能通道接收功能
         ret = can_chn.open()
         if ret != RESULT.SUCCESS:
             print('open', ret)
@@ -117,15 +109,17 @@ def open_and_configure_canchannel(name_list: list):
         # 设定是否启用CAN FD和BRS.设备出厂时默认启动CANFD和BRS
         enable_canfd = True # 启用CAN FD功能
         enable_canfd_brs = True # 启用可变波特率功能
-        ret = can_chn.set_canfd_option(enable_canfd, enable_canfd_brs)
+        ret = can_chn.setCanfdOption(enable_canfd, enable_canfd_brs)
         if ret != RESULT.SUCCESS:
-            print('set_canfd_option', ret)
+            print('setCanfdOption', ret)
             return ret, []
+        
         # 设置CAN总线仲裁段波特率,设备出厂时默认值500Kbps，如果波特率与ECU不匹配将导致通信失败可选
         ret = can_chn.setCanBaudrate(CanBaudrate.BAUDRATE_500000)
         if ret != RESULT.SUCCESS:
             print('setCanBaudrate', ret)
             return ret, []
+        
         # 设置CAN FD数据段波特率，默认2Mbps
         ret = can_chn.setCanDataBaudrate(CanBaudrate.BAUDRATE_2000000)
         if ret != RESULT.SUCCESS:
@@ -171,27 +165,27 @@ def exit_demo(chn_list: list):
     for can_chn in chn_list:
         ret = can_chn.close()
         print('close', ret)
-    ret = WizbusGlobal.LibExit()
+    ret = SDev_Global.LibExit()
     print('LibExit', ret)
         
-def send_and_recvrawmsg(can_chn1: WizbusCAN, can_chn2: WizbusCAN):
+def send_and_recvrawmsg(can_chn1: SDev_CAN, can_chn2: SDev_CAN):
     # 4.将CAN1 CAN2绑定到一个句柄上
     handle = c_void_p()
     max_buffer = 1000 # handle接收缓冲区大小
-    ret = WizbusGlobal.createRecvHandle(handle, max_buffer) # 创建Handle用于接收消息
+    ret = SDev_Global.createRecvHandle(handle, max_buffer) # 创建Handle用于接收消息
     if ret != RESULT.SUCCESS:
         print('createRecvHandle', ret)
         return
-    ret = WizbusGlobal.bindChnToHandle(handle, can_chn1.getChannelName())
+    ret = SDev_Global.bindChnToHandle(handle, can_chn1.getChannelName())
     if ret != RESULT.SUCCESS:
         print('bindChnToHandle', ret)
         return
-    ret = WizbusGlobal.bindChnToHandle(handle, can_chn2.getChannelName())
+    ret = SDev_Global.bindChnToHandle(handle, can_chn2.getChannelName())
     if ret != RESULT.SUCCESS:
         print('bindChnToHandle', ret)
         return
     # 5.启动使用句柄接收消息的子线程
-    handle_thread = threading.Thread(target=lambda: handle_recv(handle))
+    handle_thread = threading.Thread(target=handle_recv, args=(handle,))
     handle_thread.start()
     # 6.启动发送消息的子线程
     send_thread = threading.Thread(target=send_data, args=(can_chn1,))
@@ -213,7 +207,7 @@ def send_and_recvrawmsg(can_chn1: WizbusCAN, can_chn2: WizbusCAN):
  * @param channel1 通道名
  * @param channel2 通道名
 '''
-def unload_dbc(can_chn1: WizbusCAN, can_chn2: WizbusCAN):
+def unload_dbc(can_chn1: SDev_CAN, can_chn2: SDev_CAN):
     ret = can_chn1.unloadDbcFile()
     print('unloadDbcFile', ret)
     ret = can_chn2.unloadDbcFile()
@@ -225,11 +219,11 @@ def unload_dbc(can_chn1: WizbusCAN, can_chn2: WizbusCAN):
 '''
 def main():
     # 2.初始化库并启动驱动程序
-    ret = WizbusGlobal.LibInitAndStartIEngineAsWinService()
+    ret = SDev_Global.LibInitAndStartSDeviceManager()
     if ret != RESULT.SUCCESS:
         print('启动SDeviceManager失败，请检查路径是否有误')
         return 1
-    time.sleep(5)
+    SDev_Global.getAvaliableChannel(Protocol.BusCAN, [])
     # 3.打开CAN1 CAN2两个通道,并设置通信参数
     # 假设有CAN1和CAN2两个通道名
     can1_name = 'CAN1'

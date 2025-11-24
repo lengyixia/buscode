@@ -23,12 +23,11 @@ sys.path.append(str(module_dir) + "/" + "PythonLib")
 # 2. 有名称为CAN1和CAN2的两个通道，且可互相通信
 # 3. 运行环境：Python 3.x（需安装对应依赖库）
 
-from PythonLib.SDev_Global import *
 from PythonLib.SDev_CAN import *
 
 '''
- * @brief openCanChannel 打开用于诊断的端口并设置总线参数
- * @param channelNames 通道名
+ * @brief open_and_configure_canchannel 实例化并使能CAN端口，启用端口接收功能，函数调用成功实例对象存储在列表中，通过返回第二个返回值进行返回
+ * @param name_list 通道名
  * @return 成功返回0，失败返回其他
 '''
 def open_and_configure_canchannel(name_list: list):
@@ -36,7 +35,7 @@ def open_and_configure_canchannel(name_list: list):
     buffer_size = 2000 # CAN通道接收缓冲区大小为2000帧消息
     for chn_name in name_list:
         # 实例化CAN通道
-        can_chn = WizbusCAN(chn_name, buffer_size)
+        can_chn = SDev_CAN(chn_name, buffer_size)
         channel_list.append(can_chn)
         ret = can_chn.open()
         if ret != RESULT.SUCCESS:
@@ -45,7 +44,7 @@ def open_and_configure_canchannel(name_list: list):
         # 设定是否启用CAN FD和BRS.设备出厂时默认启动CANFD和BRS
         enable_canfd = True # 启用CAN FD功能
         enable_canfd_brs = True # 启用可变波特率功能
-        ret = can_chn.set_canfd_option(enable_canfd, enable_canfd_brs)
+        ret = can_chn.setCanfdOption(enable_canfd, enable_canfd_brs)
         if ret != RESULT.SUCCESS:
             print('set_canfd_option', ret)
             return ret, []
@@ -96,20 +95,19 @@ def open_and_configure_canchannel(name_list: list):
     return RESULT.SUCCESS, channel_list
         
 '''
- * @brief exitDemo 退出应用
- * @param channelNames CAN通道名称
+ * @brief exit_demo 退出应用
+ * @param channel_list CAN通道名称
 '''
 def exit_demo(channel_list: list):
     for can_chn in channel_list:
         ret = can_chn.close()
         print('close', ret)
-    ret = WizbusGlobal.LibExit()
+    ret = SDev_Global.LibExit() # 清除连接、结束后台线程等
     print('LibExit', ret)
 
 '''
- * @brief unloadDbc 卸载已经加载的数据库
- * @param channel1 被卸载通道1名称
- * @param channel2 被卸载通道2名称
+ * @brief unload_dbc 卸载已经加载的数据库
+ * @param channel_list 存储所有CAN通道实例对象
 '''
 def unload_dbc(channel_list: list):
     for can_chn in channel_list:
@@ -117,15 +115,14 @@ def unload_dbc(channel_list: list):
         print('unloadDbcFile', ret)
         
 '''
- * @brief sendAndReceiveFrame 从一个通道发送消息并从另一个通道接收消息并显示消息数据
- * @param channel1 发送通道名
- * @param channel2 接收通道名
+ * @brief send_and_receiveframe 从一个通道发送消息并从另一个通道接收消息并显示消息数据
+ * @param channel1 CAN1通道实例对象
+ * @param channel2 CAN2通道实例对象
  * @param frameName 帧消息
  * @return 0=成功，其他=失败
 '''
-def send_and_receiveframe(channel1: WizbusCAN, channel2: WizbusCAN, frame_name: str):
+def send_and_receiveframe(channel1: SDev_CAN, channel2: SDev_CAN, frame_name: str):
     enable_canfd_andbrs = 0xc0 # bit7: =1表示使用了canfd传输, bit6: =1 表示使用了可变波特率
-    print('sendCanFrame1')
     ret = channel1.sendCanFrame(frame_name, enable_canfd_andbrs) # 使用消息在数据库中的名称发送一帧消息
     if ret != RESULT.SUCCESS:
         print('sendCanFrame', ret)
@@ -149,34 +146,33 @@ def send_and_receiveframe(channel1: WizbusCAN, channel2: WizbusCAN, frame_name: 
     return RESULT.SUCCESS
 
 '''
- * @brief changeFirstSignalInFrame 修改帧的第一个信号值
- * @param channel1 通道名称
+ * @brief change_firstsignal_inframe 修改帧的第一个信号值
+ * @param channel1 SDev_CAN实例对象
  * @param frameName 帧名
  * @return 0=成功，其他=失败
 '''
-def change_firstsignal_inframe(channel1: WizbusCAN, frame_name: str):
+def change_firstsignal_inframe(channel1: SDev_CAN, frame_name: str):
     signal_list = [] # 该列表用于存储dbc数据库中的所有信号名称
     ret = channel1.getCanSignalsInFrame(frame_name, signal_list)
     if ret != RESULT.SUCCESS:
         print('getCanSignalsInFrame', ret)
         return ret
     if len(signal_list) != 0:
-        for signalname in signal_list:
-            signal_new_rawValue = 1
-            ret = channel1.changeCanSignalRawValue(frame_name, signalname, signal_new_rawValue)
-            if ret != RESULT.SUCCESS:
-                print('changeCanSignalRawValue', ret)
-                return ret
+        signal_new_rawValue = 1
+        ret = channel1.changeCanSignalRawValue(frame_name, signal_list[0], signal_new_rawValue)
+        if ret != RESULT.SUCCESS:
+            print('changeCanSignalRawValue', ret)
+            return ret
     else:
         print('Empty frame:', frame_name)
     return RESULT.SUCCESS
 
 '''
- * @brief sendAndRecvDbcMsg 收发数据中的消息
- * @param channel1 发送数据的通道名称
- * @param channel2 接收数据的通道名
+ * @brief send_and_recvdbcmsg 收发数据中的消息
+ * @param channel1 SDev_CAN实例对象
+ * @param channel2 SDev_CAN实例对象
 '''
-def send_and_recvdbcmsg(channel1: WizbusCAN, channel2: WizbusCAN):
+def send_and_recvdbcmsg(channel1: SDev_CAN, channel2: SDev_CAN):
     msg_list = [] # 该列表用于存储所有消息帧名称
     ret = channel1.getAllCanFrameNames(msg_list)
     if ret != RESULT.SUCCESS:
@@ -199,15 +195,16 @@ def send_and_recvdbcmsg(channel1: WizbusCAN, channel2: WizbusCAN):
         if ret != RESULT.SUCCESS:
             print('send_and_receiveframe', ret)
             return
+        
 '''
  * @brief loadDbc 两个通道加载数据库
- * @param channel1 被加载数据的通道1名称
- * @param channel2 被加载数据的通道2名称
+ * @param channel1 SDev_CAN实例对象
+ * @param channel2 SDev_CAN实例对象
  * @return 成功返回0，失败返回其他
 '''
-def load_dbc(channel1: WizbusCAN, channel2: WizbusCAN):
+def load_dbc(channel1: SDev_CAN, channel2: SDev_CAN):
     dllpath_buffer = bytearray(b'')
-    ret = WizbusGlobal.get_dll_path(dllpath_buffer)
+    ret = SDev_Global.getLibPath(dllpath_buffer)
     if ret != RESULT.SUCCESS:
         print('get_dll_path', ret)
         return ret
@@ -226,11 +223,11 @@ def load_dbc(channel1: WizbusCAN, channel2: WizbusCAN):
 # 1.展示发送和接收dbc数据库中的CAN消息
 def main():
     # 2.初始化库并启动驱动程序
-    ret = WizbusGlobal.LibInitAndStartIEngineAsWinService()
+    ret = SDev_Global.LibInitAndStartSDeviceManager()
     if ret != RESULT.SUCCESS:
         print('LibInitAndStartIEngineAsWinService', ret)
         return 1
-    time.sleep(5)
+    SDev_Global.getAvaliableChannel(Protocol.BusCAN, [])
     # 3.打开CAN1 CAN2两个通道,并设置通信参数
     # 假设收发的两个通道名称为CAN1 CAN2，实际使用时需改为实际通道名称，
     # 实际通道名称见SDeviceManager界面，也可右击名称修改通道名

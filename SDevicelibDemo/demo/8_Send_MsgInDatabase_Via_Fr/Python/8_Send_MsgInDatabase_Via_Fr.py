@@ -8,12 +8,11 @@ print(str(module_dir))
 sys.path.append(str(module_dir))
 sys.path.append(str(module_dir) + "/" + "PythonLib")
 
-# ==============================================================================
 # Demo功能说明：
-# 1. 演示如何使用Wizbus SDK发送数据库中定义的FlexRay消息和自定义FlexRay消息
+# 1. 演示如何使用SDeviceLib发送数据库中定义的FlexRay消息和自定义FlexRay消息
 # 2. 初始化SDK库并启动底层驱动程序
 # 3. 使能FlexRay的fr1通道
-# 4. 为fr1通道加载FlexRay数据库（如FIBEX/DBC文件）
+# 4. 为fr1通道加载FlexRay数据库（如FIBEX文件）
 # 5. 配置FlexRay网络的主机节点与从机节点
 # 6. 启动消息接收线程，用于监听和处理接收到的FlexRay消息
 # 7. 启动消息发送线程，循环发送自定义消息和数据库中定义的标准消息
@@ -21,13 +20,11 @@ sys.path.append(str(module_dir) + "/" + "PythonLib")
 # 9. 关闭FlexRay端口，释放资源并退出SDK库
 #
 # 运行条件：
-# 1. 需连接鼎煜汽车Wizbus硬件盒子，且iEngine软件已启动
+# 1. 需连接鼎煜汽车Wizbus硬件盒子，且SDeviceManager软件已启动
 # 2. 硬件需支持fr1通道（推荐使用支持自组网的5282型号盒子）
-# 3. Python环境需满足：匹配SDK架构（64位系统建议使用64位Python）
-# ==============================================================================
+# 3. Python环境需满足：Python 3.x
 
-from PythonLib.WizbusGlobal import *
-from PythonLib.WizbusFlexray import *
+from PythonLib.SDev_Flexray import *
 
 import threading
 import time
@@ -35,12 +32,12 @@ import time
 g_sendFinished = threading.Event() # 用于结束接收线程
 
 '''
- * @brief changeFrameAllSignals 修改某一帧消息中的所有信号值
+ * @brief change_frame_allsignals 修改某一帧消息中的所有信号值
  * @param channelName FR通道名
  * @param frameName 帧名称
  * @return 0=成功，其他=失败
 '''
-def change_frame_allsignals(fxr_chn: WizbusFR, frame_name: str):
+def change_frame_allsignals(fxr_chn: SDev_FR, frame_name: str):
     signal_list = []
     ret = fxr_chn.getFrSignalsInFrame(frame_name, signal_list)
     if ret != RESULT.SUCCESS:
@@ -56,12 +53,12 @@ def change_frame_allsignals(fxr_chn: WizbusFR, frame_name: str):
     return RESULT.SUCCESS
 
 '''
- * @brief printFrameAllSignalsRawValue 打印某一帧消息里所有信号的原始值
- * @param channelName FR通道名
- * @param frameName 帧名称
+ * @brief print_frame_all_signals_rawvalue 打印某一帧消息里所有信号的原始值
+ * @param channel SDev_FR实例对象
+ * @param frame_name 帧名称
  * @return 0=成功，其他=失败
 '''
-def print_frame_all_signals_rawvalue(channel: WizbusFR, frame_name: str):
+def print_frame_all_signals_rawvalue(channel: SDev_FR, frame_name: str):
     signal_names = []
     ret = channel.getFrSignalsInFrame(frame_name, signal_names)
     if ret != RESULT.SUCCESS:
@@ -78,25 +75,20 @@ def print_frame_all_signals_rawvalue(channel: WizbusFR, frame_name: str):
     return RESULT.SUCCESS
 
 '''
- * @brief sendData 发送消息线程,发送20帧自定义消息和数据库中的消息
- * @param channelName 通道名称
+ * @brief send_data 发送消息线程,发送20帧自定义消息和数据库中的消息
+ * @param fxr_channel SDev_FR实例对象
 '''
-def send_data(fxr_channel: WizbusFR):
-    option = 1 # bit0标记是否是启动帧
-    slot_id = 0x13
-    offset = 4 # base cycle
-    repetition = 16
-    data = b'\x11\x12\x13\x14'
+def send_data(fxr_channel: SDev_FR):
     # 发送数据库中的消息
     frame_name = 'CemBackBoneFr02' # 数据库中消息名称
     sendcold_startframe = True
-    ret = fxr_channel.sendFrFrameOnce(frame_name)
+    ret = fxr_channel.sendFrFrameOnce(frame_name, sendcold_startframe) # 发送冷启动帧
     if ret == RESULT.SUCCESS:
         time.sleep(0.05) # 线程休眠50毫秒
         print('-----------------------------------------')
         change_frame_allsignals(fxr_channel, frame_name)
-        time.sleep(0.05) # 线程休眠50毫秒
-        ret = fxr_channel.sendFrFrameOnce(frame_name)
+        time.sleep(0.005) # 线程休眠5毫秒
+        ret = fxr_channel.sendFrFrameOnce(frame_name, sendcold_startframe)
         if ret != RESULT.SUCCESS:
             print('sendFrFrameOnce', ret)
     else:
@@ -105,24 +97,23 @@ def send_data(fxr_channel: WizbusFR):
     g_sendFinished.set()
     
 '''
- * @brief recvData 接收消息线程（单个通道接收消息）
- * @param channelName 通道名称
+ * @brief recv_data 接收消息线程（单个通道接收消息）
+ * @param fxr_chn SDev_FR实例对象
 '''
-def recv_data(fxr_chn: WizbusFR):
-    flag = c_uint8(0)
+def recv_data(fxr_chn: SDev_FR):
+    flag = c_uint8(0) # bit0: 为1表示发送，为0表示接收
     id = c_uint16(0)
     offset = c_uint8(0)
     repetition = c_uint8(0)
     cycle_count = c_uint8(0)
     data = bytearray(b'')
-    time_stamp = c_uint64(0)
-    error_code = c_uint16(0)
+    time_stamp = c_uint64(0) # 接收到消息时的时间戳
+    error_code = c_uint16(0) # 如果发生错误则用于传出错误码
     msg_name = bytearray(b'') # 接收到的消息在数据库中的名称
     maw_waittime = 1000 # 接收消息时最长的等待时间
     while True:
         # 主动接收消息
         ret = fxr_chn.recvFrMsg(flag, id, offset, repetition, cycle_count, data, time_stamp, error_code, msg_name, maw_waittime)
-        print('@@@@@@ret:', ret)
         if ret == RESULT.NO_MESSAGE_RECIEVED:
             if g_sendFinished.is_set():
                 break
@@ -138,7 +129,7 @@ def recv_data(fxr_chn: WizbusFR):
 def open_and_configure_frchannel(channel_name: str):
     buffer_size = 1000 # 通道可缓存1000帧消息
     # 实例化通道fr1
-    frchn = WizbusFR(channel_name, buffer_size)
+    frchn = SDev_FR(channel_name, buffer_size)
     # 打开通道fr1
     ret = frchn.open()
     if ret != RESULT.SUCCESS:
@@ -147,24 +138,26 @@ def open_and_configure_frchannel(channel_name: str):
     # 4.fr1通道加载数据库
     # 实际运行时需要替换路径，数据库在样例路径下
     dllpath_buffer = bytearray(b'')
-    ret = WizbusGlobal.get_dll_path(dllpath_buffer)
+    ret = SDev_Global.getLibPath(dllpath_buffer)
     if ret != RESULT.SUCCESS:
-        print('get_dll_path', ret)
+        print('getLibPath', ret)
         return ret, None
     
-    fibex_path = dllpath_buffer.decode() + '\\..\\..\\..\\demodatabase\\FlexRayDataBase.xml'
-    ret = frchn.loadFibexFile(fibex_path)
+    fibex_path = dllpath_buffer.decode() + '\..\..\..\demodatabase\FlexRayDataBase.xml' # 使用SDeviceLib.dll路径获取数据库路径
+    print('fibex_path', fibex_path)
+    ret = frchn.loadFibexFile(fibex_path) # 加载数据库
     if ret != RESULT.SUCCESS:
         print('loadFibexFile', ret)
         return ret, None
+    
     # 5.设置主机节点和从机节点
     ecuname_list = []
     ret = frchn.getFibexEcuList(ecuname_list)
     if ret != RESULT.SUCCESS:
         print('getFibexEcuList', ret)
         return ret, None
-    print('ecusNames: ', ecuname_list)
-    ecuname0 = 'CEM'
+    print('ecusNames: ', ecuname_list) # 向控制台打印ECU名称
+    ecuname0 = 'CEM' # 假设解析出的数据库节点中有CEM和VGM两个冷启动节点
     ecuname1 = 'VGM'
     setto_masternode = 0 # 0：设定主机参数，1：设定从机参数
     # 设定主从节点，唤醒flexray通道
@@ -184,21 +177,19 @@ def open_and_configure_frchannel(channel_name: str):
         print('getAllFrFrameNamesInEcu', ret)
         return ret, None
     print('frame:', frame_list)
-    return RESULT.SUCCESS
-
-def exit_demo(fxr_chn: WizbusFR):
+    return RESULT.SUCCESS, frchn
+'''
+ * @brief exit_demo 退出应用
+ * @param fxr_chn SDev_FR实例对象
+'''
+def exit_demo(fxr_chn: SDev_FR):
     if fxr_chn is not None:
         ret = fxr_chn.close()
         print('close', ret)
-    ret = WizbusGlobal.LibExit()
+    ret = SDev_Global.LibExit()
     print('LibExit', ret)
     
-def transmission_frdb_message(frchn: WizbusFR):
-    # 启用根据该FLEXRAY通道名接收数据功能
-    ret = frchn.setRecieveEanbled()
-    if ret != RESULT.SUCCESS:
-        print('setRecieveEanbled', ret)
-        return
+def transmission_frdb_message(frchn: SDev_FR):
     # 6.启动接收线程
     # 启用读写线程进行消息的收发
     recv_thread = threading.Thread(target=recv_data, args=(frchn, ))
@@ -213,11 +204,12 @@ def transmission_frdb_message(frchn: WizbusFR):
 # 1.展示使用SDeviceLib发送数据中和自定义的FlexRay消息  
 def main():
     # 2.初始化库并启动驱动程序
-    ret = WizbusGlobal.LibInitAndStartIEngineAsWinService()
+    ret = SDev_Global.LibInitAndStartSDeviceManager()
     if ret != RESULT.SUCCESS:
         print('启动SDeviceManager失败，请检查路径是否有误')
         return 1
     fr1_name = 'fr1' # 假设有fr1通道名
+    SDev_Global.getAvaliableChannel(Protocol.BusFLEXRAY, [])
     # 配置通道
     ret, fr1_chn = open_and_configure_frchannel(fr1_name)
     if ret != RESULT.SUCCESS:
@@ -229,3 +221,5 @@ def main():
     # 9.关闭端口，退出库
     exit_demo(fr1_chn)
     return 0
+
+main()

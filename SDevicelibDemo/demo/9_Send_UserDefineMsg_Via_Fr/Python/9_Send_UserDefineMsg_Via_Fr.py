@@ -24,15 +24,20 @@ Demo功能：
 3. 运行环境：Python 3.x（需安装对应依赖库）
 """
 
-from PythonLib.WizbusGlobal import *
-from PythonLib.WizbusFlexray import *
-
+from PythonLib.SDev_Flexray import *
 import threading
+import time
+
 g_sendfinished = threading.Event() # 用于结束接收线程
-def send_data(fr_chn: WizbusFR):
-    option = 1
+
+'''
+ * @brief send_data 发送消息线程,发送20帧自定义消息和数据库中的消息
+ * @param fr_chn SDev_FR实例对象
+'''
+def send_data(fr_chn: SDev_FR):
+    option = 1 # bit0标记是否是启动帧
     slotid = 0x13
-    offset = 4
+    offset = 4 # base cycle
     repetition = 16
     data = b'\x11\x12\x13\x14'
     # 发送自定义消息
@@ -45,7 +50,11 @@ def send_data(fr_chn: WizbusFR):
     time.sleep(2) # 线程休眠两秒
     g_sendfinished.set()
     
-def recv_data(fxr_chn: WizbusFR):
+'''
+ * @brief recv_data 接收消息线程（单个通道接收消息）
+ * @param fxr_chn SDev_FR实例对象
+'''
+def recv_data(fxr_chn: SDev_FR):
     flag = c_uint8(0) # bit0: 为1表示发送，为0表示接收
     id = c_uint16(0)
     offset = c_uint8(0)
@@ -61,37 +70,42 @@ def recv_data(fxr_chn: WizbusFR):
         ret = fxr_chn.recvFrMsg(flag, id, offset, repetition, cycle_count, data, time_stamp, error_code, msg_name, max_waittime)
         if ret == RESULT.NO_MESSAGE_RECIEVED:
             global g_sendfinished
-            if g_sendfinished.is_set():
+            if g_sendfinished.is_set(): # 如果已经发送完成，结束接收
                 break
-            continue
+            continue # 未收到消息，则继续循环接收
         if ret != RESULT.SUCCESS:
             print('recvFrMsg', ret)
-            break
+            break # 如果接收发生错误，结束接收
+        # 打印接收到的消息
         print('recv message:', data.hex())
 
+'''
+ * @brief open_frchannel 配置
+ * @param channel_name 通道名称
+ * @return result 见RESULT定义，frchn: SDev_FR
+'''
 def open_frchannel(channel_name: str):
     buffer_size = 1000 # 通道可缓存1000帧消息
     # 实例化"fr1"通道
-    frchn = WizbusFR(channel_name, buffer_size)
+    frchn = SDev_FR(channel_name, buffer_size)
     ret = frchn.open()
     if ret != RESULT.SUCCESS:
         print('open', ret)
         return ret, None
     return RESULT.SUCCESS, frchn
 
-def exit_demo(frchn: WizbusFR):
+'''
+ * @brief exit_demo 退出应用
+ * @param frchn SDev_FR实例对象
+'''
+def exit_demo(frchn: SDev_FR):
     if frchn is None:
-        ret = frchn.close()
+        ret = frchn.close() # 关闭通道
         print('close', ret)
-    ret = WizbusGlobal.LibExit()
+    ret = SDev_Global.LibExit() # 清除连接、结束后台线程
     print('LibExit', ret)
 
-def transmission_frdb_message(frchn: WizbusFR):
-    enable_recvive = True
-    ret = frchn.setRecieveEanbled() # 启用根据该FLEXRAY通道名接收数据功能
-    if ret != RESULT.SUCCESS:
-        print('setRecieveEanbled', ret)
-        return
+def transmission_frdb_message(frchn: SDev_FR):
     # 4.启动接收线程
     # 启用读写线程进行消息的收发
     recv_thread = threading.Thread(target=recv_data, args=frchn)
@@ -104,7 +118,7 @@ def transmission_frdb_message(frchn: WizbusFR):
 # 1.展示使用SDeviceLib发送自定义的FlexRay消息
 def main():
     # 2.初始化库并启动驱动程序
-    ret = WizbusGlobal.LibInitAndStartIEngineAsWinService()
+    ret = SDev_Global.LibInitAndStartIEngineAsWinService()
     if ret != RESULT.SUCCESS:
         print('启动SDeviceManager失败，请检查路径是否有误')
         return 1

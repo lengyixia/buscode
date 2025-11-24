@@ -39,7 +39,7 @@ class SDev_LIN(SDev_Channel):
     '''
     def setLinVersion(self, lin_version: c_uint8):
         nm = bytes(self.channelName, 'utf-8')
-        ret = self.dll.SDev_SetLinVersion(c_char_p(nm), c_uint8(lin_version.value))
+        ret = self.dll.SDev_SetLinVersion(c_char_p(nm), c_uint8(lin_version))
         return RESULT(ret)
     
     '''以主机模式发送 LIN 数据帧
@@ -103,7 +103,7 @@ class SDev_LIN(SDev_Channel):
         save_flag: 指示查询的是否是配置在下位机的消息
         
     '''
-    def getSlaveIds(self, slaveid_list: list[c_uint8], save_flag: bool):
+    def getSlaveIds(self, slaveid_list: list, save_flag: bool):
         slaveid_list.clear()
         nm = bytes(self.channelName, 'utf-8')
         midIds = bytes("","utf-8").zfill(16)

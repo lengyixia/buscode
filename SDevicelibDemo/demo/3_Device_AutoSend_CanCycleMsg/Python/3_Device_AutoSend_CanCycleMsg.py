@@ -17,33 +17,32 @@ sys.path.append(str(module_dir) + "/" + "PythonLib")
 # 6. 关闭通道，退出库
 
 # 运行条件：
-# 1. 连接上鼎煜汽车Wizbus盒子并打开iEngine
+# 1. 连接上鼎煜汽车Wizbus盒子并打开SDeviceManager
 # 2. 存在名称为CAN1的通道
-# 3. 在BusInsight_Pro的Trace上查看发送的周期性消息
+# 3. 在BusSimulyzer的Trace上查看发送的周期性消息
 # 4. CAN和LIN的周期性消息配置方法一致，以CAN为例
 # 5. 运行环境：Python 3.x（需匹配相关库的版本要求）
 
-from PythonLib.SDev_Global import *
 from PythonLib.SDev_CAN import *
 
 '''
  * @brief exit_demo 退出应用
  * @param channelName CAN通道名称
 '''
-def exit_demo(can_chn: WizbusCAN):
+def exit_demo(can_chn: SDev_CAN):
     if can_chn is not None:
         result = can_chn.close() # 关闭通道
         print('close', result)
     
-    result = WizbusGlobal.LibExit() # 清除连接、结束后台线程等
+    result = SDev_Global.LibExit() # 清除连接、结束后台线程等
     print('LibExit', result)
     
 '''
  * @brief set_cycle_msg 配置周期性消息
- * @param can_chn WizbusCAN
+ * @param can_chn SDev_CAN实例对象
  * @return true=配置成功，false=配置失败
 '''
-def set_cycle_msg(can_chn: WizbusCAN):
+def set_cycle_msg(can_chn: SDev_CAN):
     # 3.先清空原有周期性消息
     result = can_chn.delCycleMsgInHw(-1) # 清空CAN1通道所有周期性消息
     if result != RESULT.SUCCESS:
@@ -57,8 +56,8 @@ def set_cycle_msg(can_chn: WizbusCAN):
     data = b'\x01\x13\x11\x01\xe2\xf3'
     data_len = len(data)
     option = OPTION()
-    option.CanOption.option = 0 # 不使用CAN FD
-    option.CanOption.frameType = 0 # 发送数据帧
+    option.can_option.option = 0x80 # 不使用CAN FD
+    option.can_option.frame_type = 0 # 发送数据帧
     message.messageID = msg_id
     message.dataLeng = data_len
     message.data = data
@@ -72,6 +71,7 @@ def set_cycle_msg(can_chn: WizbusCAN):
     if result != RESULT.SUCCESS:
         print('setCycleMsgEnabled', result)
         return False
+    
     message.messageID.canid.canid = 2 # 修改CAN ID
     data = b'\x02\x13\x11\x01\xe2\xf3' # 修改第一个字节
     message.data = data
@@ -170,31 +170,31 @@ def set_cycle_msg(can_chn: WizbusCAN):
     
 '''
  * @brief save_cyclemsg_tohardware 永久保存周期性消息到下位机
- * @param can_chn WizbusCAN实例对象
+ * @param can_chn SDev_CAN实例对象
 '''
-def save_cyclemsg_tohardware(can_chn: WizbusCAN):
+def save_cyclemsg_tohardware(can_chn: SDev_CAN):
     device_name = bytearray(b'')
     result = can_chn.getDeviceName(device_name) # 获取CAN1通道所属设备名
     print('getDeviceName', device_name)
     print('getDeviceName', result)
-    result = WizbusGlobal.save_user_config(device_name.decode()) # 将内存中设备的所有参数都永久保存到flash中，周期性消息也会永久保存
+    result = SDev_Global.saveUserConfig(device_name.decode()) # 将内存中设备的所有参数都永久保存到flash中，周期性消息也会永久保存
     print('save_user_config', result)
 
 # 1.展示使用Wizbus SDK永久设置盒子的CAN周期性消息
 def main():
     # 2.初始化库并启动驱动程序
-    result = WizbusGlobal.LibInitAndStartIEngine()
+    result = SDev_Global.LibInitAndStartSDeviceManager()
     if result != RESULT.SUCCESS:
         print('启动iEngine_Pro失败，请检查路径是否有误"<<endl')
         return 1
     
     can_chns = []
-    WizbusGlobal.getAvaliableChannel(Protocol.BusCAN, can_chns)
+    SDev_Global.getAvaliableChannel(Protocol.BusCAN, can_chns)
     
     can1_str = 'CAN1' # 假设获取到的通道名有CAN1
     queue_size = 3000 # 设置CAN1通道可缓存3000帧消息
-    can1_chn = WizbusCAN(can1_str, queue_size)
-    result = can1_chn.open() # 打开"CAN1"通道,即使能该通道
+    can1_chn = SDev_CAN(can1_str, queue_size)
+    result = can1_chn.open() # 打开"CAN1"通道,即使能该通道,同时使能通道接收功能
     if result != RESULT.SUCCESS:
         print('open', result)
         return 2

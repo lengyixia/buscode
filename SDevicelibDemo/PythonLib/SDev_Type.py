@@ -55,9 +55,10 @@ class FilterDirection(c_uint8):
     OnlyRx = 2       # 仅过滤接收
 
 class FilterType(c_uint8):
-    IdSegment = 0    # ID 段过滤
-    IdMask = 1       # ID 掩码过滤
-    IdList = 2       # ID 列表过滤
+    NoIdFilter = 0
+    IdSegment = 1    # ID 段过滤
+    IdMask = 2       # ID 掩码过滤
+    IdList = 3       # ID 列表过滤
 
 class FilterMode(c_uint8):
     White = 0        # 白名单模式（允许匹配项通过）
@@ -160,9 +161,9 @@ class OPTION(Union):
     联合体特性：所有成员共享同一块内存（2字节），根据总线类型选择对应成员访问
     """
     _fields_ = [
-        ("can_option",  c_uint16),        # CAN总线消息选项（含帧类型、CAN FD标志等）
-        ("lin_option",  c_uint16),        # LIN总线消息选项（含校验码控制等）
-        ("fr_option",   c_uint16)     # FLEXRAY总线消息选项（含周期计数等）
+        ("can_option",  CanMsgOption),        # CAN总线消息选项（含帧类型、CAN FD标志等）
+        ("lin_option",  LinMsgOption),        # LIN总线消息选项（含校验码控制等）
+        ("fr_option",   FlexrayMsgOption)     # FLEXRAY总线消息选项（含周期计数等）
     ]
     
     # 类型注解：明确各总线类型的选项字段
@@ -176,9 +177,9 @@ class RxMessageID(Union):
     说明：根据实际总线类型（CAN/FLEXRAY/LIN）选择对应成员访问，或通过msgid直接操作原始32位值
     """
     _fields_ = [
-        ("canid",       c_uint32),        # CAN总线消息ID（含标准/扩展帧标识等结构化信息）
-        ("flexrayid",   c_uint32),    # FLEXRAY总线消息ID（含slotid、offset等结构化信息）
-        ("linid",       c_uint32),        # LIN总线消息ID（含8位标识符及保留位）
+        ("canid",       CANID),        # CAN总线消息ID（含标准/扩展帧标识等结构化信息）
+        ("flexrayid",   FLEXRAYID),    # FLEXRAY总线消息ID（含slotid、offset等结构化信息）
+        ("linid",       LINID),        # LIN总线消息ID（含8位标识符及保留位）
         ("msgid",       c_uint32)      # 原始32位消息ID值（直接访问底层二进制数据）
     ]
     
@@ -195,21 +196,21 @@ class MessageFilter(Structure):
     """
     
     # 类型注解：明确字段类型与业务含义
-    directionfilter: c_uint8          # 消息方向过滤（收/发/双向）
-    filtertype: c_uint8               # 过滤类型（ID段/掩码/列表）
-    filtermode: c_uint8               # 过滤模式（白名单/黑名单）
+    directionfilter: FilterDirection          # 消息方向过滤（收/发/双向）
+    idFilterType: FilterType             # 过滤类型（ID段/掩码/列表）
+    idFilterMode: FilterMode             # 过滤模式（白名单/黑名单）
     protocol: c_uint8                 # 协议类型过滤（CAN/CAN FD等）
-    idList: POINTER(c_uint32)         # 过滤规则ID数组指针
+    idList: POINTER(RxMessageID)         # 过滤规则ID数组指针
     idLeng: c_uint32                  # ID列表长度（仅列表过滤有效）
-    reserve: c_uint32 * 4          # 保留字段（4个uint32_t，用于扩展）
+    reserve: c_uint32 * 4             # 保留字段（4个uint32_t，用于扩展）
 
     _fields_ = [
         # 消息方向过滤：0=仅接收(Rx)，1=仅发送(Tx)，2=接收+发送(Rx+Tx)
         ("directionfilter", c_uint8),
         # 过滤类型：0=ID段过滤（范围内匹配），1=掩码过滤（按模板+掩码匹配），2=ID列表过滤（精确匹配）
-        ("filtertype", c_uint8),
+        ("idFilterType", c_uint8),
         # 过滤模式：0=白名单（保留匹配消息），1=黑名单（过滤匹配消息）
-        ("filtermode", c_uint8),
+        ("idFilterMode", c_uint8),
         # 协议过滤（主要用于CAN总线）：0=CAN+CAN FD，1=仅CAN，2=仅CAN FD（LIN/FLEXRAY可忽略）
         ("protocol", c_uint8),
         # ID过滤规则数组（根据过滤类型定义不同结构）：
@@ -555,3 +556,6 @@ class EthDevWorkMode(c_uint8):
     GateWay = 0
     Switch = 1
     Router = 2
+    
+class Fr_ControllerParamit:
+    pass

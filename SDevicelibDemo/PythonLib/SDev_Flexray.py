@@ -131,11 +131,12 @@ class SDev_FR(SDev_Channel):
     参数:
         ecu_list: 用户传入空列表，函数调用成功ecu以字符串形式存储在列表中
     '''
-    def getFibexEcuList(self, ecu_list: list[str]):
+    def getFibexEcuList(self, ecu_list: list):
         nm = bytes(self.channelName, 'utf-8')
         length = 4096
         ecuNms = b'\x00' * length
         ret = self.dll.SDev_GetFrEcuListInDb(c_char_p(nm), c_char_p(ecuNms), 4096)
+        print('ecuNms', ecuNms)
         if(ret == RESULT.SUCCESS.value):
             # 尝试解码并处理可能的异常
             try:
@@ -265,20 +266,20 @@ class SDev_FR(SDev_Channel):
     参数:
         frame_name: 参数名称
     '''
-    def sendFrFrameOnce(self, frame_name: str):
+    def sendFrFrameOnce(self, frame_name: str, option: c_uint8):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frame_name, 'utf-8')
-        ret = self.dll.SDev_SendFrFrameOnce(c_char_p(nm), c_char_p(ff), c_uint8(self.__option))
+        ret = self.dll.SDev_SendFrFrameOnce(c_char_p(nm), c_char_p(ff), c_uint8(option))
         return RESULT(ret)
     
     '''把数据库中一帧信号的信息配置到下位机，并开始周期性发送
     参数:
         frame_name: 帧名称
     '''
-    def startSendFrFrame(self, frame_name: str):
+    def startSendFrFrame(self, frame_name: str, option: c_uint8):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frame_name, 'utf-8')
-        ret = self.dll.SDev_StartSendFrFrame(c_char_p(nm), c_char_p(ff), c_uint8(self.__option))
+        ret = self.dll.SDev_StartSendFrFrame(c_char_p(nm), c_char_p(ff), c_uint8(optionn))
 
         return RESULT(ret)
 

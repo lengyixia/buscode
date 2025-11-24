@@ -73,7 +73,7 @@ class SDev_Channel:
 
     '''
     def setFilter(self, filter: MessageFilter):
-        resp = self.dll.SDev_SetRecvFilter(bytes(self.channelName,encoding = "utf-8"), byref(filter))
+        resp = self.dll.SDev_SetRecvFilter(bytes(self.channelName,encoding = "utf-8"), filter)
         return RESULT(resp)
     
     '''清除端口过滤规则
@@ -121,10 +121,11 @@ class SDev_Channel:
     '''
     def recvMsg(self, message_list: list, wanted_recvnumber: c_uint32, max_waittime: c_uint32):
         message_list.clear()
-        message_array = (RxDataMessage * wanted_recvnumber.value)()
-        ret = self.dll.SDev_RecvMsg(bytes(self.channelName,encoding = "utf-8"), message_array, byref(wanted_recvnumber), max_waittime)
+        message_array = (RxDataMessage * wanted_recvnumber)()
+        real_recvnumber = c_uint32(wanted_recvnumber)
+        ret = self.dll.SDev_RecvMsg(bytes(self.channelName,encoding = "utf-8"), message_array, byref(real_recvnumber), max_waittime)
         if ret == 0:
-           for i in range(0, wanted_recvnumber.value):
+           for i in range(0, real_recvnumber.value):
                message_list.append(message_array[i])
         return RESULT(ret)
         
