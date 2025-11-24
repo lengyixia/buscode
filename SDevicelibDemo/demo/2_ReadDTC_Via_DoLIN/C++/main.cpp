@@ -35,7 +35,7 @@ using  namespace std;
  */
 vector<c_uint8_t> sendDoLinData(const string channelName,vector<c_uint8_t> &requestData)
 {
-    c_uint8_t enableNad7f{true};//发送请求时使用NAD 7f功能
+    c_uint8_t enableNad7f{false};//发送请求时使用NAD 7f功能
     c_uint32_t  maxSendReqTime{1000};//如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
     c_uint8_t   needResp{true};//需要ECU回复切换成功的消息
     c_uint16_t recvRespDelay{200};//ms，发送完3C数据到发送3D等待的时间
@@ -350,6 +350,7 @@ void startReadDtc(const string &channelName)
     vector<c_uint8_t> readDtcCmd{0x19,0x03,0x08};//诊断数据,读取DTC
     while (cycleCount>0)
     {
+        cout<<"read dtc,left times:"<<cycleCount<<endl;
         auto ret{sendDoLinData(channelName,readDtcCmd)};
         if(ret.empty())
         {
@@ -376,7 +377,7 @@ void startReadDtc(const string &channelName)
                 cout<<endl;
             }
         }
-        //std::this_thread::sleep_for(std::chrono::milliseconds(5000));
+        std::this_thread::sleep_for(std::chrono::milliseconds(10000));
         --cycleCount;
     }
     //如果还要继续诊断则继续调用 SDev_SendDoLinDataWaitResp
@@ -436,7 +437,7 @@ int main()
     }
 
     //2.初始化设备：打开LIN通道，设定通信参数。
-    string lin1{"LIN1"};
+    string lin1{"LIN13"};
     ret=openAndConfigureLinChannel(lin1);
     if(ret)
     {

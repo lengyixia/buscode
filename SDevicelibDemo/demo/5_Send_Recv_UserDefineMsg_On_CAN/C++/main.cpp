@@ -5,12 +5,13 @@
 #include <string>
 #include <iomanip>
 #include <atomic>
-#define  RECVMSG_BY_HANDLE
+
 
 /*
  * Demo功能：
-1.展示发送CAN消息，并使用通道名或者句柄方式接收消息。使用一个句柄可以同时接收多个通道的消息，
-  用户可以根据实际需求选择使用哪种方式。
+1.展示一个线程发送CAN消息，并在另一个线程使用通道名或者句柄方式接收消息。2个线程并行执行。
+  使用一个句柄可以同时接收多个通道的消息，
+  用户可以根据实际需求选择使用哪种方式,本例中通过RECVMSG_BY_HANDLE宏控制使用哪种方式。
 2.初始化库并启动驱动程序
 3.打开CAN1 CAN2两个通道,并设置通信参数
 4.将CAN1 CAN2绑定到一个句柄上
@@ -27,47 +28,10 @@
 3.编译条件：C++11及以上
 */
 
+#define  RECVMSG_BY_HANDLE
 using namespace std;
 std::atomic<bool> stop_flag(false); // 线程安全的标志位
 
-/**
- * @brief handleRecv 使用句柄接收消息
- * @param handle 绑定了通道的句柄
- */
-void handleRecv(const C_HANDLE handle)//handle接收线程，一个Handle可以同时接收多个通道的消息
-{
-    int ret{-1};
-    RxDataMessage message[100]{0};//接收消息缓冲数组
-    c_uint32_t bufferLen{100};
-    c_uint32_t maxWaitTime{2000};//接收消息最长等待时间为2000ms，若为0则默认为10ms
-    while(1)
-    {
-        if(stop_flag)//一直接收，直到该标志位被置位
-            break;
-        ret = SDev_RecvMsgByHandle(handle,message,&bufferLen,maxWaitTime);//接收绑定到该句柄上的所有消息，一次性接收多帧消息
-        if(ret == FunctionReturnCode::NO_MESSAGE_RECIEVED)//未接收到消息则继续循环，使用枚举
-        {
-            continue;
-        }
-        if(ret != FunctionReturnCode::SUCCESS)
-        {
-            cout<<"SDev_RecvMsgByHandle:"<<ret<<endl;
-            return;
-        }
-        //打印接收到的消息
-        for (auto i = 0; i!= bufferLen; i++)
-        {
-            cout << "handle receive message : ";
-            for (auto j = 0; j < message[i].dataLeng; ++j)
-            {
-                cout << hex << setw(2) << setfill('0') << (int)message[i].data[j];
-                if (j < (message[i].dataLeng - 1) && message[i].data[j + 1] != '\0')
-                    cout << " ";
-            }
-            cout << endl;
-        }
-    }
-}
 
 /**
  * @brief sendData 在子线程中执行发送消息的功能
@@ -75,14 +39,17 @@ void handleRecv(const C_HANDLE handle)//handle接收线程，一个Handle可以�
  */
 void sendData(const string &channelName)
 {
+    //用户自定义的消息：
     TxDataMessage message;
-    MessageID ID;
+    MessageID ID; //CAN消息的ID
     ID.canId = 10;//发送ID=0x0a的CAN消息
 
     c_uint8_t data[]{0x12,0x13,0x11,0x01,0xe2,0xf3};
     c_uint16_t dataLeng =sizeof(data);
     OPTION op;
+    //option:bit7:是否使用CANFD，为1时使用，bit6：当使用CANFD时是否使用brs
     op.CanOption.option = 0;//不启用CAN FD
+    //帧类型：一般保持为0
     op.CanOption.frameType = 0;//发送数据帧
     message.m_Id = ID;
     message.dataLen = dataLeng;
@@ -97,46 +64,16 @@ void sendData(const string &channelName)
             cout<<"SDev_SendMsg:"<<ret<<endl;
             return;
         }
+        //每次发送间隔1ms
+        std::this_thread::sleep_for(std::chrono::microseconds(1));
     }
-    std::this_thread::sleep_for(std::chrono::seconds(2));//发送完5帧消息后线程休眠2秒
-    stop_flag=true;//原子操作，设置发送完标志，结束接收线程
+
+    //等待接收线程接受完数据
+    std::this_thread::sleep_for(std::chrono::seconds(1));
+    stop_flag=true;//设置发送完标志，结束接收线程
 }
 
-/**
- * @brief recvData 从某个通道接收消息,在子线程中执行
- */
-void recvData(const string &channelName)
-{
-    c_uint32_t maxWaitTime{0};//最大等待时间，0默认为10ms
-    while(1)
-    {
-        if(stop_flag)//一直循环接收，直到标志位被置位
-            break;
-        c_uint32_t bufferLen{100};
-        RxDataMessage message[100];//接收帧数组
-        auto ret = SDev_RecvMsg(channelName.c_str(),message,&bufferLen,maxWaitTime);
-        if(ret == FunctionReturnCode::NO_MESSAGE_RECIEVED)//未接收到消息则继续循环，使用枚举
-        {
-            continue;
-        }
-        if(ret != FunctionReturnCode::SUCCESS)
-        {
-            cout<<"SDev_RecvMsg by channel:"<<ret<<endl;
-            return;
-        }
 
-        for (auto i = 0; i < bufferLen; i++)
-        {
-            cout << "channel receive message : ";
-            for (auto j = 0; j < message[i].dataLeng; j++)
-            {
-                cout << hex << setw(2) << setfill('0') << (int)message[i].data[j];
-                if (j < (message[i].dataLeng - 1) && message[i].data[j + 1] != '\0') cout << " ";
-            }
-            cout << endl;
-        }
-    }
-}
 
 /**
  * @brief initLibAndStartSDeviceManager 初始化SDeviceManager库函数并启动SDeviceManager
@@ -289,67 +226,107 @@ int enableChannelReceive(const vector<string> &channelNames)
     return FunctionReturnCode::SUCCESS;
 }
 
-/**
- * @brief sendAndRecvRawMsg 收发自定义报文
- * @param channel1 发送通道
- * @param channel2 接收通道
- */
-void sendAndRecvRawMsg(const string &channel1,const string &channel2)
-{
-    //4.将CAN1 CAN2绑定到一个句柄上
-    C_HANDLE  handle;
-    c_uint16_t maxbuffer{1000}; //handle接收缓冲区大小
-    auto ret{SDev_CreateRecvHandle(&handle,maxbuffer)}; //创建Handle用于接收消息
-    if(ret != FunctionReturnCode::SUCCESS)
-    {
-        cout<<"SDev_CreateRecvHandle:"<<ret<<endl;
-        return;
-    }
-    ret=SDev_BindChnToHandle(handle,channel1.c_str());//绑定通道1到handle上
-    if(ret != FunctionReturnCode::SUCCESS)
-    {
-        cout<<"SDev_BindChnToHandle:"<<ret<<endl;
-        return;
-    }
-    ret=SDev_BindChnToHandle(handle,channel2.c_str());//绑定通道2到handle上
-    if(ret != FunctionReturnCode::SUCCESS)
-    {
-        cout<<"SDev_BindChnToHandle2:"<<ret<<endl;
-        return;
-    }
+std::thread startRecvByHandle(std::vector<std::string>& chns){
 
-    //5.启动使用句柄接收消息的子线程
-    std::thread handlethread([handle]() {handleRecv(handle);});
-    //6.启动发送消息的子线程
-    std::thread sendthread(sendData,channel1);
-    //7.启动使用通道名接收消息的子线程
-    std::thread recvthread(recvData,channel2);
+    auto f=[chns](){
+        C_HANDLE  handle;
+        c_uint16_t maxbuffer{1000}; //handle接收缓冲区大小
+        auto ret{SDev_CreateRecvHandle(&handle,maxbuffer)}; //创建Handle用于接收消息
+        if(ret != FunctionReturnCode::SUCCESS)
+        {
+            cout<<"SDev_CreateRecvHandle:"<<ret<<endl;
+            return;
+        }
+        for(auto& ch:chns)
+        {
+            ret=SDev_BindChnToHandle(handle,ch.c_str());//绑定通道1到handle上
+            if(ret != FunctionReturnCode::SUCCESS)
+            {
+                cout<<"SDev_BindChnToHandle:"<<ret<<endl;
+                return;
+            }
+        }
 
-    while(1)
-    {
-        if(stop_flag)//8.等待发送和接收完成
-            break;
-    }
-    //9.等待子线程结束
-    handlethread.join();
-    sendthread.join();
-    recvthread.join();
+        RxDataMessage message[100]{0};//接收消息缓冲数组
+        c_uint32_t maxWaitTime{2000};//接收消息最长等待时间为2000ms，若为0则默认为10ms
+        while(1)
+        {
+            if(stop_flag)//一直接收，直到该标志位被置位
+                break;
+            c_uint32_t bufferLen{100};
+            ret = SDev_RecvMsgByHandle(handle,message,&bufferLen,maxWaitTime);//接收绑定到该句柄上的所有消息，一次性接收多帧消息
+            if(ret == FunctionReturnCode::NO_MESSAGE_RECIEVED)//未接收到消息则继续循环，使用枚举
+            {
+                continue;
+            }
+            if(ret != FunctionReturnCode::SUCCESS)
+            {
+                cout<<"SDev_RecvMsgByHandle:"<<ret<<endl;
+                return;
+            }
+            //打印接收到的消息
+            for (auto i = 0; i!= bufferLen; i++)
+            {
+                cout << "handle receive message,"<<"chn:"<<message[i].chnName<<",data:";
+                for (auto j = 0; j < message[i].dataLeng; ++j)
+                {
+                    cout << hex << setw(2) << setfill('0') << (int)message[i].data[j];
+                    if (j < (message[i].dataLeng - 1) && message[i].data[j + 1] != '\0')
+                        cout << " ";
+                }
+                cout << endl;
+            }
+        }
+
+    };
+
+    return std::thread(f);
+
 }
 
-/**
- * @brief unloadDbc 卸载加载好的数据库
- * @param channel1 通道名
- * @param channel2 通道名
- */
-void unloadDbc(const string &channel1,const string &channel2)
+std::thread startRecvByChn(std::string& chn)
 {
-    auto ret{SDev_UnloadCanDbFile(channel1.c_str())};
-    cout<<"SDev_UnloadDbcFile1:"<<ret<<endl;
-    SDev_UnloadCanDbFile(channel2.c_str());
-    cout<<"SDev_UnloadDbcFile2:"<<ret<<endl;
+    SDev_EnableRecvByChn(chn.c_str(),true);
+    auto f=[chn](){
+        c_uint32_t maxWaitTime{0};//最大等待时间，0默认为10ms
+        while(1)
+        {
+            if(stop_flag)//一直循环接收，直到标志位被置位
+                break;
+            c_uint32_t bufferLen{100};
+            RxDataMessage message[100];//接收帧数组
+            //maxWaitTime：如果接收缓冲区没数据，最长等待的时间
+            //bufferLen： 传入用户分配的接收数据大小，传出实际接收到的数据的个数
+            auto ret = SDev_RecvMsg(chn.c_str(),message,&bufferLen,maxWaitTime);
+            if(ret == FunctionReturnCode::NO_MESSAGE_RECIEVED)//未接收到消息则继续循环，使用枚举
+            {
+                continue;
+            }
+            if(ret != FunctionReturnCode::SUCCESS)
+            {
+                cout<<"SDev_RecvMsg by channel:"<<ret<<endl;
+                return;
+            }
+
+            for (auto i = 0; i < bufferLen; i++)
+            {
+                cout << "channel receive message : ";
+                for (auto j = 0; j < message[i].dataLeng; j++)
+                {
+                    cout << hex << setw(2) << setfill('0') << (int)message[i].data[j];
+                    if (j < (message[i].dataLeng - 1) && message[i].data[j + 1] != '\0') cout << " ";
+                }
+                cout << endl;
+            }
+        }
+    };
+    return std::thread(f);
+
 }
 
-
+std::thread startSendThread(const string& chn){
+    return std::thread(sendData,chn);
+}
 /*
  * 1.展示发送CAN消息，并使用通道名或者句柄方式接收消息。使用一个句柄可以同时接收多个通道的消息，
   用户可以根据实际需求选择使用哪种方式。
@@ -357,6 +334,9 @@ void unloadDbc(const string &channel1,const string &channel2)
 int main(int argc, char *argv[])
 {
     int ret{-1};//接口返回值，0为成功，其他请详细查阅SDev_Types.h
+    std::thread recvThread;
+    std::thread sendThread;
+
     //2.初始化库并启动驱动程序
     ret=initLibAndStartSDeviceManager();
     if(ret)
@@ -379,17 +359,19 @@ int main(int argc, char *argv[])
     }
 
 #ifdef RECVMSG_BY_HANDLE//使用宏定义控制是否使用端口接收消息
-
+    recvThread=startRecvByHandle(channelNames);
 #else
-    ret=enableChannelReceive(channelNames);
-    if(ret)
-    {
-        cout<<"enableChannelReceive:"<<ret<<endl;
-        exitDemo(channelNames);
-        return 3;
-    }
+    //开始接收CAN2上的数据
+    recvThread=startRecvByChn(can2);
+    //如果有需要，用户还可以创建一个线程接收CAN1上的数据
+    //auto can1RecvThread=startRecvByChn(can1);
 #endif
-    sendAndRecvRawMsg(can1,can2);
+    sendThread=startSendThread(can1);
+
+    //等待发送和接收完毕
+    sendThread.join();
+    recvThread.join();
+    //can1RecvThread.join();
 
     //10.关闭CAN1 CAN2,退出库
     exitDemo(channelNames);

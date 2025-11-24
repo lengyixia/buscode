@@ -147,22 +147,20 @@ void CanPort::recvDiagnoseMessage(const SPData &data)
     /// @brief:添加发送直接读取接口功能
 
     {
-      std::unique_lock lock(recvDiagnoseDataMutex);
-      if(RespIsRecv.load()>DoNotWaitForResp)
+      if(needDiagResp.load())
       {
-          while(RespIsRecv.load()==RespIsRecieved)
+          while(RespIsRecv.load()==RespIsRecieved)//上一次回复的数据，接收线程还没处理
           {
               std::this_thread::yield();
               continue;
           }
-          RespIsRecv.store(RespIsRecieved);
           diagRespDataThisTime=std::move(data);
+          RespIsRecv.store(RespIsRecieved);
           diagnoseCv.notify_all();
           return;
       }
 
     }
-
 
     if(f_DiagnoseData)
     {

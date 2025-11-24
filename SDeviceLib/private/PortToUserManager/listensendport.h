@@ -75,6 +75,7 @@ protected:
     int dealDiagResp(std::unique_lock<std::mutex>& lock, uByteArray& respData, uint8_t &recv78Times, int);
 
     std::chrono::steady_clock::time_point lastSendReqTime;
+    std::atomic_bool needDiagResp=false;
 
 private:
     bool isAutoTesterRunning=false;

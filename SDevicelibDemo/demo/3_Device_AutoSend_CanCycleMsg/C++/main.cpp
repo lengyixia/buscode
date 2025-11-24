@@ -6,13 +6,13 @@
 
 /*
  * Demo功能：
-1.展示使用SDeviceLib永久设置盒子的CAN周期性消息
+1.展示使用SDeviceLib清除CAN仿真设备的周期性消息配置，并重新设置设备的CAN周期性消息
 2.初始化库并启动驱动程序
 3.先清空原有周期性消息
-4.逐个设置周期性消息，从0到8
+4.逐个设置周期性消息，从0到8(每个通道最大16条)
 5.周期性消息永久保存
 6.关闭通道，退出库
-
+7.用户可以在我司的仿真软件中查看周期性消息的发送情况。也可以通过相关API读取已经发送的周期性消息。
 运行条件：
 1.连接上鼎煜汽车仿真设备并打开SDeviceManager
 2.有名称为CAN1的通道
@@ -74,6 +74,7 @@ void exitDemo(const c_int8_t *channelName)
 bool setCycleMsg(const c_int8_t *channel)
 {
     //3.先清空原有周期性消息
+    //当index传入-1时，清除所有周期性消息，当传入0-15时，清除该通道的对应的index的条目
     auto ret{SDev_DelCycleMsgInHw(channel,-1)};//清空CAN1通道所有周期性消息
     if(ret)
     {
@@ -87,6 +88,7 @@ bool setCycleMsg(const c_int8_t *channel)
     c_uint8_t data[] = {0x1,0x13,0x11,0x01,0xe2,0xf3};
     c_uint16_t dataLeng =sizeof(data);
     OPTION op;
+    //option: bit7:是否使用CAN FD，bit6：是否brs，其他bit为0
     op.CanOption.option = 0;//不使用CAN FD
     op.CanOption.frameType = 0;//发送数据帧
     message.m_Id = ID;
@@ -95,18 +97,14 @@ bool setCycleMsg(const c_int8_t *channel)
     message.option = op;
 
     //4.逐个设置周期性消息，从0到8
-    ret=SDev_SetCycleMsgInHw(channel,0,500,15,&message);//设置第0帧周期性消息，周期为500毫秒，延时为15毫秒
+    //每个通道最多可设置16条周期性消息，通过index参数控制配置第几条，index范围0-15
+    ret=SDev_SetCycleMsgInHw(channel,0,500,15,&message);//设置index为0的周期性消息，周期为500毫秒，延时为15毫秒
     if(ret)
     {
         cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
         return false;
     }
-    ret=SDev_EnableCycleMsgInHw(channel,0,true);//使能第0帧周期性消息
-    if(ret)
-    {
-        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
-        return false;
-    }
+
 
     message.m_Id.canId=2;//修改CAN ID
     data[0]=0x02;//修改第一个字节
@@ -114,12 +112,6 @@ bool setCycleMsg(const c_int8_t *channel)
     if(ret)
     {
         cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
-        return false;
-    }
-    ret=SDev_EnableCycleMsgInHw(channel,1,true);
-    if(ret)
-    {
-        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
         return false;
     }
 
@@ -131,12 +123,6 @@ bool setCycleMsg(const c_int8_t *channel)
         cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
         return false;
     }
-    ret=SDev_EnableCycleMsgInHw(channel,2,true);
-    if(ret)
-    {
-        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
-        return false;
-    }
 
     message.m_Id.canId=4;
     data[0]=0x04;
@@ -144,12 +130,6 @@ bool setCycleMsg(const c_int8_t *channel)
     if(ret)
     {
         cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
-        return false;
-    }
-    ret=SDev_EnableCycleMsgInHw(channel,3,true);
-    if(ret)
-    {
-        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
         return false;
     }
 
@@ -161,12 +141,6 @@ bool setCycleMsg(const c_int8_t *channel)
         cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
         return false;
     }
-    ret=SDev_EnableCycleMsgInHw(channel,4,true);
-    if(ret)
-    {
-        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
-        return false;
-    }
 
     message.m_Id.canId=6;
     data[0]=0x06;
@@ -174,12 +148,6 @@ bool setCycleMsg(const c_int8_t *channel)
     if(ret)
     {
         cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
-        return false;
-    }
-    ret=SDev_EnableCycleMsgInHw(channel,5,true);
-    if(ret)
-    {
-        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
         return false;
     }
 
@@ -191,12 +159,6 @@ bool setCycleMsg(const c_int8_t *channel)
         cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
         return false;
     }
-    ret=SDev_EnableCycleMsgInHw(channel,6,true);
-    if(ret)
-    {
-        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
-        return false;
-    }
 
     message.m_Id.canId=8;
     data[0]=0x08;
@@ -204,12 +166,6 @@ bool setCycleMsg(const c_int8_t *channel)
     if(ret)
     {
         cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
-        return false;
-    }
-    ret=SDev_EnableCycleMsgInHw(channel,7,true);
-    if(ret)
-    {
-        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
         return false;
     }
 
@@ -221,7 +177,10 @@ bool setCycleMsg(const c_int8_t *channel)
         cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
         return false;
     }
-    ret=SDev_EnableCycleMsgInHw(channel,8,true);//每个通道最多可设置16帧周期性消息
+
+    //使能周期性消息：消息刚配置到仿真设备是不使能的，使能之后才开始发送
+    //通过index 控制使能第几条，index为-1时，为使能所有
+    ret=SDev_EnableCycleMsgInHw(channel,-1,true);//使能第0帧周期性消息
     if(ret)
     {
         cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
@@ -239,7 +198,7 @@ void saveCyclicMessageToHardware(const char *channelName)
     char deviceName[100]{0};
     auto ret{SDev_GetDeviceNameByChn(channelName,deviceName,sizeof(deviceName))};//获取CAN1通道所属设备名
     cout<<"SDev_GetDeviceNameByChn:"<<ret<<endl;
-
+//保存CAN仿真设备的参数配置，如果有周期性消息配置且使能，则在之后每次上电时自动发送配置的周期性消息
     ret=SDev_SaveUserConfig(deviceName);//将内存中设备的所有参数都永久保存到flash中，周期性消息也会永久保存
     cout<<"SDev_SaveUserConfig:"<<ret<<endl;
 }
