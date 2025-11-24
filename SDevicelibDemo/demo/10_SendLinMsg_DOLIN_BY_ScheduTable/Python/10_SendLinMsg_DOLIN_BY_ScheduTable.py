@@ -10,22 +10,23 @@ sys.path.append(str(module_dir) + "/" + "PythonLib")
 
 """
 Demo功能：
-1. 展示使用SDeviceLib发送自定义的FlexRay消息
+1. 展示发送和接受ldf数据库中的LIN消息
 2. 初始化库并启动驱动程序
-3. 使能通道fr1
-4. 启动接收线程
-5. 启动发送线程发送自定义消息
-6. 发送完成后结束线程
-7. 关闭端口，退出库
+3. 打开lin1 lin3两个通道，并设置通信参数
+4. 使能两个通道接收消息
+5. 加载数据库到两个通道，并设置通信参数
+6. 将数据库中的消息使用master发送报头和slave发送数据的模式收发，循环收发一遍数据库中所有消息
+7. 将数据库中的消息使用master发送报头和数据的模式，循环收发一边数据库中所有消息
+8. 卸载通道上加载好的数据库
+9. 关闭lin1 lin3 退出库
 
 运行条件：
 1. 连接上鼎煜汽车仿真设备并打开SDeviceManager
-2. 有可用的fr1通道（需能自组网的5282盒子）
+2. 有名称为lin1和lin3的两个通道且可互相通信
 3. 运行环境：Python 3.x（需安装对应的依赖库）
 """
 import threading
-from PythonLib.WizbusGlobal import *
-from PythonLib.WizbusLin import *
+from PythonLib.SDev_LIN import *
 
 g_sendfinished = threading.Event() # 用于结束接收线程
 '''
@@ -33,5 +34,4 @@ g_sendfinished = threading.Event() # 用于结束接收线程
  * @param channelName 通道名称
 '''
 
-def send_data(linchn: WizbusLIN):
-    
+def openandconfigure_linchannel(name_list: [])

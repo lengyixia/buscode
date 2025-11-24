@@ -183,7 +183,7 @@ def main():
     if result != RESULT.SUCCESS:
         print('启动iEngine_Pro失败，请检查路径是否有误')
         return 1
-    SDev_Global.getAvaliableChannel(Protocol.BusLIN, [])
+    # SDev_Global.getAvaliableChannel(Protocol.BusLIN, [])
 
     queue_size = 3000 # 设置Lin1通道可缓存3000帧消息
     lin1_chn = SDev_LIN('LIN1', queue_size) # 实例"Lin1"通道
