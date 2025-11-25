@@ -36,23 +36,23 @@ int initLibAndStartSDeviceManager()
     char SDeviceManagerPathBuffer[1000]{0};//缓冲区
     c_uint16_t SDeviceManagerPathBufferLen{1000};//缓冲区长度
     auto ret{getDllPath(SDeviceManagerPathBuffer,SDeviceManagerPathBufferLen)};
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
         return ret;
     }
     std::string SDeviceManagerPath{SDeviceManagerPathBuffer};
-    SDeviceManagerPath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
+    SDeviceManagerPath.append("\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
 
     bool hideSDeviceManagerGui{true};//以后台服务的形式启动SDeviceManager
     ret = SDev_LibInitExt(SDeviceManagerPath.c_str(),hideSDeviceManagerGui);//初始化库并启动驱动SDeviceManager，调用其他函数前必须先调用这个函数
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_LibInitExt:"<<ret<<endl;
         return ret;
     }
 
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -66,7 +66,7 @@ int openAndConfigureLinChannel(const vector<string> &channelNames)
     for(auto &channelName:channelNames)
     {
         auto &&ret{SDev_OpenLinChn(channelName.c_str(),bufferSize)};//打开”LIN1“通道
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_OpenLinChn:"<<ret<<endl;
             return ret;
@@ -74,7 +74,7 @@ int openAndConfigureLinChannel(const vector<string> &channelNames)
 
         //设置LIN总线波特率：范围1K-20Kbps,出厂默认19.2Kbps
         ret = SDev_SetLinBaudrate(channelName.c_str(),19200);//设置LIN总线波特率为19200bps
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_SetLinBaudrate:"<<ret<<endl;
             return ret;
@@ -82,13 +82,13 @@ int openAndConfigureLinChannel(const vector<string> &channelNames)
         //设置LIN总线协议版本，支持1.3和2.x版本，出厂默认版本是2.0
         LinVersion versionn{LinVersion::VERSION2_0};
         ret = SDev_SetLinVersion(channelName.c_str(),versionn);//设置LIN总线协议为2.0版本
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_SetLinVersion:"<<ret<<endl;
             return ret;
         }
     }
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -117,13 +117,13 @@ int enableChannelReceive(const vector<string> &channelNames)
     for(const auto &channelName:channelNames)
     {
         auto &&ret{SDev_EnableRecvByChn(channelName.data(),enableReceive)}; //使能通道接收数据
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_EnableRecvByChn:"<<ret<<endl;
             return ret;
         }
     }
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -147,7 +147,7 @@ int loadLdf(const vector<string> &channelNames)
     c_int8_t dllPathBuffer[500]{0};//SDeviceLib.dll路径缓冲
     c_uint16_t dllPathBufferLen{sizeof(dllPathBuffer)};//缓冲大小
     auto ret{getDllPath(dllPathBuffer,dllPathBufferLen)};//获取路径
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
         return ret;
@@ -158,13 +158,13 @@ int loadLdf(const vector<string> &channelNames)
     for(auto &channel:channelNames)
     {
         ret=SDev_LoadLinDbFile(channel.c_str(),ldfPath.c_str());//通道1加载数据库
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_LoadLinDbFile:"<<ret<<endl;
             return ret;
         }
     }
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -177,7 +177,7 @@ int configureLdfFrameScheduleTable(const char* chnName,const char* scheduleTable
 {
     //创建调度表，后续根据scheduleTableName来操作该调度表
     auto &&ret{SDev_CreateScheduleTable(chnName,scheduleTableName)};//根据调度表名称创建一个调度表
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_CreateScheduleTable:"<<ret<<endl;
         return ret;
@@ -186,7 +186,7 @@ int configureLdfFrameScheduleTable(const char* chnName,const char* scheduleTable
     char msgsName[1000][120]{{0}};//ldf数据库中所有消息的帧名称缓冲区，帧名称最长为120字节
     int msgNumber{1000};//缓冲长度
     ret=SDev_GetAllLinFrameNames(chnName,msgsName,&msgNumber);//获取帧名
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_GetAllLINFrameNames:"<<ret<<endl;
         return ret;
@@ -195,7 +195,7 @@ int configureLdfFrameScheduleTable(const char* chnName,const char* scheduleTable
     for(int i{0};i!=msgNumber-1;++i)
     {
         ret=SDev_AddScheduleLdfFrame(chnName,scheduleTableName,msgsName[i]);//ldf数据库中的帧添加到调度表
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_AddScheduleLdfFrame:"<<ret<<endl;
             return ret;
@@ -204,13 +204,13 @@ int configureLdfFrameScheduleTable(const char* chnName,const char* scheduleTable
 
     bool enableScheduleTanble{true};
     ret=SDev_SetScheduleEnabled(chnName,scheduleTableName,enableScheduleTanble);//使能调度表
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_SetScheduleEnabled:"<<ret<<endl;
         return ret;
     }
 
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 
@@ -223,7 +223,7 @@ int setDoLinParameters(const string &channelName)
 {
     c_uint8_t enableDoLin{true};
     auto &&ret{SDev_EnableDoLin(channelName.c_str(),enableDoLin)};//使能LIN1通道DoLin功能
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_EnableDoLin:"<<ret<<endl;
         return ret;
@@ -232,7 +232,7 @@ int setDoLinParameters(const string &channelName)
     c_uint8_t enablePadding{true};//使能诊断帧填充
     c_uint8_t paddingData{0xcc};//填充值
     ret = SDev_SetDoLinPadding(channelName.c_str(),enablePadding,paddingData);//帧填充=cc，可选
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_SetDoLinPadding:"<<ret<<endl;
         return ret;
@@ -241,13 +241,13 @@ int setDoLinParameters(const string &channelName)
     //设置发送DoLin数据使用的NAD
     c_uint8_t nadValue{0x2};
     ret = SDev_SetDoLinMasterNad(channelName.c_str(),nadValue);//设置Nad
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_SetDoLinMasterNad:"<<ret<<endl;
         return ret;
     }
 
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -275,7 +275,7 @@ void configureDoLinScheduleTableCallback(LinDiagScheduleRespData* responseData)
 int configureDoLinScheduleTable(const char *requestChannel,const char *scheduleTableName)
 {
     auto &&ret{SDev_CreateScheduleTable(requestChannel,scheduleTableName)};//创建调度表
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_CreateScheduleTable:"<<ret<<endl;
         return ret;
@@ -299,7 +299,7 @@ int configureDoLinScheduleTable(const char *requestChannel,const char *scheduleT
     //添加一个诊断任务到调度表
     const char *diag1003{"1003"};//诊断名称，用户可以在回调函数中根据名称区分是哪个任务返回的数据
     ret=SDev_AddDiagnosticReqToSchedule(requestChannel,scheduleTableName,diag1003,&diagMsg);//诊断请求添加到调度表
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_AddDiagnosticReqToSchedule:"<<ret<<endl;
         return ret;
@@ -308,7 +308,7 @@ int configureDoLinScheduleTable(const char *requestChannel,const char *scheduleT
     const char *diag1002{"1002"};
     (diagMsg.reqData)[1]=0x02;//修改诊断请求数据
     ret=SDev_AddDiagnosticReqToSchedule(requestChannel,scheduleTableName,diag1002,&diagMsg);
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_AddDiagnosticReqToSchedule:"<<ret<<endl;
         return ret;
@@ -317,7 +317,7 @@ int configureDoLinScheduleTable(const char *requestChannel,const char *scheduleT
     const char *diag1001{"1001"};
     (diagMsg.reqData)[1]=0x01;
     ret=SDev_AddDiagnosticReqToSchedule(requestChannel,scheduleTableName,diag1001,&diagMsg);
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_AddDiagnosticReqToSchedule:"<<ret<<endl;
         return ret;
@@ -325,12 +325,12 @@ int configureDoLinScheduleTable(const char *requestChannel,const char *scheduleT
 
     bool enableScheduleTanble{true};
     ret=SDev_SetScheduleEnabled(requestChannel,scheduleTableName,enableScheduleTanble);//使能调度表
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_SetScheduleEnabled666:"<<ret<<endl;
         return ret;
     }
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -339,7 +339,7 @@ int configureDoLinScheduleTable(const char *requestChannel,const char *scheduleT
  * @param scheduleTable1 被清除调度表名称1
  * @param scheduleTable2 被清除调度表名称2
  */
-void runScheduleTable20Seconds(const char *channelName,const char *scheduleTable1,const char *scheduleTable2)
+void runScheduleTable60Seconds(const char *channelName,const char *scheduleTable1,const char *scheduleTable2)
 {
     //开始该端口的调度表功能，会按照用户创建的调度表顺序执行调度表中的任务，如下方说明：
     //表1 任务1->表1 任务2->......->表1任务N(表1的最后一个任务)->表2任务1->表2任务2->
@@ -392,7 +392,7 @@ int main(int argc, char *argv[])
     //3.打开lin1 lin3两个通道,并设置通信参数
     //假设收发的两个通道名称为lin1 lin3，实际使用时需改为实际通道名称，
     //实际通道名称见SDeviceManager界面，也可右击名称修改通道名
-    string lin1{"LIN13"};
+    string lin1{"LIN1"};
     vector<string> channelNames{lin1};
     ret=openAndConfigureLinChannel(channelNames);
     if(ret)
@@ -445,7 +445,7 @@ int main(int argc, char *argv[])
         return 7;
     }
     //8.运行调度表20秒
-    runScheduleTable20Seconds(lin1.c_str(),scheduleTableName,doLinScheduleTableName);
+    runScheduleTable60Seconds(lin1.c_str(),scheduleTableName,doLinScheduleTableName);
 
     //9.卸载通道上加载好的数据库
     unloadLdf(lin1);

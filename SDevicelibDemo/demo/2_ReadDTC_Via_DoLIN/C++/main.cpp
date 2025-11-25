@@ -47,7 +47,7 @@ vector<c_uint8_t> sendDoLinData(const string channelName,vector<c_uint8_t> &requ
     c_uint16_t respDataLen{64};//响应数据长度
     //请求进入扩展会话
     auto ret{SDev_SendDoLinDataWaitResp(channelName.c_str(),requestData.data(),requestData.size(),enableNad7f,maxSendReqTime,needResp,recvRespDelay,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78Times,&respNad,respData,&respDataLen)};
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"DoLin error.error code="<<std::dec<<ret<<endl;
         return vector<c_uint8_t>();
@@ -67,7 +67,7 @@ int openAndConfigureLinChannel(const string &channelName)
 {
     c_uint16_t bufferSize{1000};//通道可缓存1000帧消息
     auto &&ret{SDev_OpenLinChn(channelName.c_str(),bufferSize)};//打开”LIN1“通道
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_OpenLinChn:"<<ret<<endl;
         return ret;
@@ -75,7 +75,7 @@ int openAndConfigureLinChannel(const string &channelName)
 
     //设置LIN总线波特率：范围1K-20Kbps,出厂默认19.2Kbps
     ret = SDev_SetLinBaudrate(channelName.c_str(),19200);//设置LIN总线波特率为19200bps
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_SetLinBaudrate:"<<ret<<endl;
         return ret;
@@ -83,12 +83,12 @@ int openAndConfigureLinChannel(const string &channelName)
     //设置LIN总线协议版本，支持1.3和2.x版本，出厂默认版本是2.0
     LinVersion versionn{LinVersion::VERSION2_0};
     ret = SDev_SetLinVersion(channelName.c_str(),versionn);//设置LIN总线协议为2.0版本
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_SetLinVersion:"<<ret<<endl;
         return ret;
     }
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -120,24 +120,24 @@ int initLibAndStartSDeviceManager()
     char SDeviceManagerPathBuffer[1000]{0};
     c_uint16_t SDeviceManagerPathBufferLen{1000};
     auto &&ret{getDllPath(SDeviceManagerPathBuffer,SDeviceManagerPathBufferLen)};
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
         return ret;
     }
     std::string SDeviceManagerPath{SDeviceManagerPathBuffer};
-    SDeviceManagerPath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
+    SDeviceManagerPath.append("\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
     //-------------------------------------------
 
     bool hideSDeviceManagerGui{true};//以后台服务的形式启动SDeviceManager
     ret = SDev_LibInitExt(SDeviceManagerPath.c_str(),hideSDeviceManagerGui);//初始化库并启动驱动SDeviceManager，调用其他函数前必须先调用这个函数
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_LibInitExt:"<<ret<<endl;
         return ret;
     }
 
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -149,7 +149,7 @@ int setDoLinParameters(const string &channelName)
 {
     c_uint8_t enableDoLin{true};
     auto &&ret{SDev_EnableDoLin(channelName.c_str(),enableDoLin)};//使能LIN1通道DoLin功能
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_EnableDoLin:"<<ret<<endl;
         return ret;
@@ -158,7 +158,7 @@ int setDoLinParameters(const string &channelName)
     c_uint8_t enablePadding{false};//使能诊断帧填充
     c_uint8_t paddingData{0xcc};//填充值
     ret = SDev_SetDoLinPadding(channelName.c_str(),enablePadding,paddingData);//帧填充=cc，可选
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_SetDoLinPadding:"<<ret<<endl;
         return ret;
@@ -167,7 +167,7 @@ int setDoLinParameters(const string &channelName)
     //设定LIN诊断模式，默认运行在Master模式，除非有Slave模式需求，否则不需要设置
     // c_uint8_t mode{0};//1:slave 0:master
     // ret  = SDev_SetDoLinMode(channelName.c_str(),mode);//设置下位机在使用dolin时的工作模式,默认为master,可选
-    // if(ret!=FunctionReturnCode::SUCCESS)
+    // if(ret!=ReturnCode::SUCCESS)
     // {
     //     cout<<"SDev_SetDoLinMode:"<<ret<<endl;
     //     return SDev__FAIL;
@@ -176,13 +176,13 @@ int setDoLinParameters(const string &channelName)
     //设置发送DoLin数据使用的NAD
     c_uint8_t nadValue{0x2};
     ret = SDev_SetDoLinMasterNad(channelName.c_str(),nadValue);//设置Nad
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_SetDoLinMasterNad:"<<ret<<endl;
         return ret;
     }
 
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -207,7 +207,7 @@ bool unlock(const string &channelName,const string &dllPath)
     c_uint16_t respDataLen{64};//响应数据长度
     //请求进入扩展会话
     auto ret{SDev_SendDoLinDataWaitResp(channelName.c_str(),data,dataLen,enableNad7f,maxSendReqTime,needResp,recvRespDelay,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78Times,&respNad,respData,&respDataLen)};
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         //处理诊断错误
         cout<<"Reqest seed failed.error code="<<ret<<endl;
@@ -233,7 +233,7 @@ bool unlock(const string &channelName,const string &dllPath)
             c_uint16_t keyLen{0};
             c_uint32_t acctype{0};
             ret=calcUdsKeyFromSeed(dllPath.c_str(),seed.data(),seed.size(),acctype,nullptr,&calRet,keyBuffer,keyBufferLen,&keyLen);
-            if(ret!=FunctionReturnCode::SUCCESS)
+            if(ret!=ReturnCode::SUCCESS)
             {
                 cout<<"calcUdsKeyFromSeed:"<<ret<<endl;
                 return false;
@@ -260,7 +260,7 @@ bool unlock(const string &channelName,const string &dllPath)
             respDataLen=64;//重置buffer的长度
             //发送Key
             ret=SDev_SendDoLinDataWaitResp(channelName.c_str(),sendKeyData.data(),sendKeyData.size(),enableNad7f,maxSendReqTime,needResp,recvRespDelay,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78Times,&respNad,respData,&respDataLen);
-            if(ret!=FunctionReturnCode::SUCCESS)
+            if(ret!=ReturnCode::SUCCESS)
             {
                 cout<<"Send seed failed.error code="<<ret<<endl;
                 return false;
@@ -306,7 +306,7 @@ bool enterExtendedDiagnosticSession(const string &channelName)//回复数据返�
     c_uint16_t respDataLen{4095};//响应数据长度，必须和respData数组长度一致
     //请求进入扩展会话
     auto &&ret{SDev_SendDoLinDataWaitResp(channelName.c_str(),data,dataLen,enableNad7f,maxSendReqTime,needResp,recvRespDelay,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78Times,&respNad,respData,&respDataLen)};
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         //处理诊断错误
         cout<<"Enter extended diagnostic session failed.error code="<<ret<<endl;
@@ -324,7 +324,7 @@ bool enterExtendedDiagnosticSession(const string &channelName)//回复数据返�
             char dllPathBuffer[1000]{0};
             c_uint16_t dllPathLen{1000};
             auto ret{getDllPath(dllPathBuffer,dllPathLen)};//获取SDeviceLib.dll路径
-            if(ret!=FunctionReturnCode::SUCCESS)
+            if(ret!=ReturnCode::SUCCESS)
             {
                 cout<<"getDllPath:"<<ret<<endl;
                 return false;
@@ -391,7 +391,7 @@ void runDiagnosticWork(const string &channelName)
 {
     c_int8_t enableReceive{true};//使能通道接收数据
     auto ret{SDev_EnableRecvByLinChn(channelName.c_str(),enableReceive)};
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_EnableRecvByLinChn:"<<ret<<endl;
         return;
@@ -403,7 +403,7 @@ void runDiagnosticWork(const string &channelName)
         //5.在诊断空闲时周期性发送保持会话命令（3E 00）
         c_uint32_t cycle{3800};//发送周期为3800毫秒
         ret=SDev_StartDoLinAutoTesterPresent(channelName.c_str(),cycle,nullptr);//启动保持会话功能
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_StartDoLinAutoTesterPresent:"<<ret<<endl;
             return;
@@ -412,7 +412,7 @@ void runDiagnosticWork(const string &channelName)
         startReadDtc(channelName);//读取DTC
 
         ret=SDev_StopDoLinAutoTesterPresent(channelName.c_str());//停止保持会话功能
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_StopDoLinAutoTesterPresent:"<<ret<<endl;
             return;

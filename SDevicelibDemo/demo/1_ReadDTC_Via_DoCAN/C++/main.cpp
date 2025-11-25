@@ -49,7 +49,7 @@ vector<c_uint8_t> sendDocanData(const string &channelName,vector<c_uint8_t> &req
     c_uint8_t  respData[4095]{0};//响应数据缓冲区
     c_uint16_t respDataLen{4095};//响应数据长度
     auto ret{SDev_SendDoCanDataWaitResp(channelName.c_str(),requestData.data(),requestData.size(),enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen)};
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         CodeString errstring;
         parseReturnCodeToString(ret,errstring);
@@ -72,7 +72,7 @@ int openAndConfigureCanChannel(const string &channelName)
     c_uint16_t bufferSize{2000};//CAN1通道可缓存2000帧消息
     //打开CAN通道
     auto &&ret{SDev_OpenCanChn(channelName.c_str(),bufferSize)};
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_OpenCanChn:"<<ret<<endl;
         return ret;
@@ -82,21 +82,21 @@ int openAndConfigureCanChannel(const string &channelName)
     c_uint8_t enableCanfd{true};//启用CAN FD功能
     c_uint8_t enableCanfdBrs{true};//启用可变波特率功能
     ret=SDev_SetCanfdOption(channelName.c_str(),enableCanfd,enableCanfdBrs);//使能CAN1 CANFD功能，启用数据域可变波特率
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_EnableRecvByCanChn:"<<ret<<endl;
         return ret;
     }
     //设置CAN总线仲裁段波特率,设备出厂时默认值500Kbps，如果波特率与ECU不匹配将导致通信失败可选
     ret=SDev_SetCanBaudrate(channelName.c_str(),BAUDRATE_500000);
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_SetCanBaudrate:"<<ret<<endl;
         return ret;
     }
     //设置CAN FD数据段波特率，默认2Mbps
     ret=SDev_SetCanDataBaudrate(channelName.c_str(),BAUDRATE_2000000);
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_SetCanDataBaudrate:"<<ret<<endl;
         return ret;
@@ -121,7 +121,7 @@ int openAndConfigureCanChannel(const string &channelName)
 
     samplePoint.baudrate=BAUDRATE_500000;
     ret=SDev_SetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//2，设置总线仲裁段波特率和采样点
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_SetCanSamplePoint:"<<ret<<endl;
         return ret;
@@ -136,13 +136,13 @@ int openAndConfigureCanChannel(const string &channelName)
     samplePoint.preDivider=0;
     samplePoint.rJumpwidth=1;
     ret=SDev_SetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//2，设置总线仲裁段波特率和采样点
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_SetCanSamplePoint:"<<ret<<endl;
         return ret;
     }
 
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -167,7 +167,7 @@ bool unlock(const string &channelName,const string &dllPath,const bool &enableCa
     c_uint16_t requestSeedDataLen{sizeof(requestSeedData)};
     //发送请求种子请求
     auto &&ret{SDev_SendDoCanDataWaitResp(channelName.c_str(),requestSeedData,requestSeedDataLen,enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen)};
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"Request seed failed.error code="<<ret<<endl;
         return false;
@@ -192,7 +192,7 @@ bool unlock(const string &channelName,const string &dllPath,const bool &enableCa
             c_uint16_t keyLen{0};
             c_uint32_t acctype{0};
             ret=calcUdsKeyFromSeed(dllPath.c_str(),seed.data(),seed.size(),acctype,nullptr,&calRet,keyBuffer,keyBufferLen,&keyLen);
-            if(ret!=FunctionReturnCode::SUCCESS)
+            if(ret!=ReturnCode::SUCCESS)
             {
                 cout<<"calcUdsKeyFromSeed:"<<ret<<endl;
                 return false;
@@ -219,7 +219,7 @@ bool unlock(const string &channelName,const string &dllPath,const bool &enableCa
             respDataLen=64;//重置buffer的长度
             //发送Key
             ret=SDev_SendDoCanDataWaitResp(channelName.c_str(),sendKeyData.data(),sendKeyData.size(),enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen);
-            if(ret!=FunctionReturnCode::SUCCESS)
+            if(ret!=ReturnCode::SUCCESS)
             {
                 cout<<"Send seed failed.error code="<<ret<<endl;
                 return false;
@@ -264,7 +264,7 @@ bool enterExtendedDiagnosticSession(const string &channelName,const bool &enable
     c_uint16_t respDataLen{64};//响应数据长度
     //请求进入扩展会话
     auto &&ret{SDev_SendDoCanDataWaitResp(channelName.c_str(),data,dataLen,enableBrs,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData,&respDataLen)};
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         //处理诊断错误
         cout<<"Enter extended diagnostic session failed.error code="<<ret<<endl;
@@ -285,7 +285,7 @@ bool enterExtendedDiagnosticSession(const string &channelName,const bool &enable
             char dllPathBuffer[1000]{0};
             c_uint16_t dllPathLen{1000};
             auto ret{getDllPath(dllPathBuffer,dllPathLen)};//获取SDeviceLib.dll路径
-            if(ret!=FunctionReturnCode::SUCCESS)
+            if(ret!=ReturnCode::SUCCESS)
             {
                 cout<<"getDllPath:"<<ret<<endl;
                 return false;
@@ -317,7 +317,7 @@ int setDoCanParameters(const string &channelName)
     //DLC:设定在发送诊断帧时每帧帧的DLC，CAN通常为8，CAN FD时设定需符合CAN FD帧长度规则
     c_uint8_t dataLengthCode{64};
     auto &&ret{SDev_EnableDoCanByChn2(channelName.c_str(),enableDoCan,enableDoCanFd,dataLengthCode)};
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_EnableDoCanByChn2:"<<ret<<endl;
         return ret;
@@ -327,7 +327,7 @@ int setDoCanParameters(const string &channelName)
     c_uint32_t reqId = 0x1;
     c_uint32_t resId = 0x2;
     ret = SDev_SetDoCanIds(channelName.c_str(),reqId,resId);//设置ID,必须与ECU对应
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_SetDoCanIds:"<<ret<<endl;
         return ret;
@@ -339,7 +339,7 @@ int setDoCanParameters(const string &channelName)
     c_uint8_t flowControlPaddingData{0xcc};
     c_uint8_t enableFlowControlPadding{false};
     ret=SDev_SetDoCanPadding2(channelName.c_str(),enableRequestFramePadding,requestFramePaddingData,enableFlowControlPadding,flowControlPaddingData);
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"DySetDoCANPadding:"<<ret<<endl;
         return ret;
@@ -364,7 +364,7 @@ int setDoCanParameters(const string &channelName)
     //     return SDev__FAIL;
     // }
 
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -442,7 +442,7 @@ void runDiagnosticWork(const string &channelName)
 {
     c_int8_t enableReceive{true};
     auto &&ret{SDev_EnableRecvByCanChn(channelName.c_str(),enableReceive)};//使能通道接收数据
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_EnableRecvByCanChn:"<<ret<<endl;
         return;
@@ -457,7 +457,7 @@ void runDiagnosticWork(const string &channelName)
         c_uint8_t enableCanFdAndBrs{0xc0};//使能CAN FD和可变波特率
         c_uint32_t cycle{3800};//发送周期为3800毫秒
         ret=SDev_StartDoCanAutoTesterPresent(channelName.c_str(),enableCanFdAndBrs,cycle,nullptr);//启动保持会话功能
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_StartDoCanAutoTesterPresent:"<<ret<<endl;
             return;
@@ -466,7 +466,7 @@ void runDiagnosticWork(const string &channelName)
         startReadDtc(channelName,enableDoCanFdBrs);
 
         ret=SDev_StopDoCanAutoTesterPresent(channelName.c_str());//停止保持会话功能
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_StopDoCanAutoTesterPresent:"<<ret<<endl;
             return;
@@ -489,24 +489,24 @@ int initLibAndStartSDeviceManager()
     char SDeviceManagerPathBuffer[1000]{0};
     c_uint16_t SDeviceManagerPathBufferLen{1000};
     auto &&ret{getDllPath(SDeviceManagerPathBuffer,SDeviceManagerPathBufferLen)};
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
         return ret;
     }
     std::string SDeviceManagerPath{SDeviceManagerPathBuffer};
     cout<<"SDeviceManagerPath:"<<SDeviceManagerPath<<endl;
-    SDeviceManagerPath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
+    SDeviceManagerPath.append("\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
     cout<<"SDeviceManagerPath:"<<SDeviceManagerPath<<endl;
     bool hideSDeviceManagerGui{true};//以后台服务的形式启动SDeviceManager
     ret = SDev_LibInitExt(SDeviceManagerPath.c_str(),hideSDeviceManagerGui);//初始化库并启动驱动SDeviceManager，调用其他函数前必须先调用这个函数
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_LibInitExt:"<<ret<<endl;
         return ret;
     }
 
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 //Demo实现的功能：展示使用SDeviceLib的API开发CAN诊断的流程,用户可基于此DEMO流程，开发自己的业务逻辑。

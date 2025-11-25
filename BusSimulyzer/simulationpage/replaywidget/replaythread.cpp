@@ -271,7 +271,7 @@ bool ReplayParseThread::needParse(const VBLCANMessage1 &canMsg, QString &usedchn
     bool isTx = CAN_MSG_DIR(canMsg.mFlags);
     QString vName = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));
     quint32 id = canMsg.mID&0x1fffffff;
-    return needParse(PROTOCOL::BusCAN,isTx,vName,id,usedchn);
+    return needParse(SDevice::BusCAN,isTx,vName,id,usedchn);
 }
 
 bool ReplayParseThread::needParse(const VBLCANFDMessage64_1 &canFdMsg,QString& usedchn)
@@ -279,7 +279,7 @@ bool ReplayParseThread::needParse(const VBLCANFDMessage64_1 &canFdMsg,QString& u
     bool isTx = canFdMsg.mDir;
     QString vName = QString("CAN-%1").arg(static_cast<int>(canFdMsg.mChannel));
     quint32 id = canFdMsg.mID&0x1fffffff;
-    return needParse(PROTOCOL::BusCAN,isTx,vName,id,usedchn);
+    return needParse(SDevice::BusCAN,isTx,vName,id,usedchn);
 }
 
 bool ReplayParseThread::needParse(const VBLLINMessage2 &linMsg, QString &usedchn)
@@ -287,7 +287,7 @@ bool ReplayParseThread::needParse(const VBLLINMessage2 &linMsg, QString &usedchn
     bool isTx = linMsg.mDir;
     QString vName = QString("LIN-%1").arg(static_cast<int>(linMsg.mLinTimestampEvent.mLinMsgDescrEvent.mLinSynchFieldEvent.mLinBusEvent.mChannel));
     quint32 id = linMsg.mLinTimestampEvent.mLinMsgDescrEvent.mID;
-    return needParse(PROTOCOL::BusLIN,isTx,vName,id,usedchn);
+    return needParse(SDevice::BusLIN,isTx,vName,id,usedchn);
 }
 
 bool ReplayParseThread::needParse(const VBLFLEXRAYVFrReceiveMsgEx &fxrMsg, QString &usedchn)
@@ -295,10 +295,10 @@ bool ReplayParseThread::needParse(const VBLFLEXRAYVFrReceiveMsgEx &fxrMsg, QStri
     bool isTx = (fxrMsg.mDir != 0);
     QString vName = QString("FlexRay-%1").arg(static_cast<int>(fxrMsg.mChannel));
     quint32 id = fxrMsg.mFrameId;
-    return needParse(PROTOCOL::BusFLEXRAY,isTx,vName,id,usedchn);
+    return needParse(SDevice::BusFLEXRAY,isTx,vName,id,usedchn);
 }
 
-bool ReplayParseThread::needParse(PROTOCOL p, bool isTx, const QString &name, quint32 id, QString& realName)
+bool ReplayParseThread::needParse(BUSPROTOCOL p, bool isTx, const QString &name, quint32 id, QString& realName)
 {
     switch (p) {
     case BusCAN:

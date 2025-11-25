@@ -22,7 +22,7 @@ public:
     QString getInfo();
     bool isDiagnoseData();
     QString getFrameKey();
-    PROTOCOL getProtocol()const;
+    BUSPROTOCOL getProtocol()const;
     const QMap<QString, SigValueInfo> &getSigMap();
     const  QString& getNodeName();
     void sendMessage();

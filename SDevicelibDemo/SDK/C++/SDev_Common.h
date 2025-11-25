@@ -1,5 +1,5 @@
-﻿#ifndef SPXLIBC_H
-#define SPXLIBC_H
+﻿#ifndef SDEVCOMMON_H
+#define SDEVCOMMON_H
 
 #include "SDev_Types.h"
 
@@ -23,7 +23,7 @@ extern "C" {
  */
 typedef char CodeString[128];
 SDEVICE_EXPORT void parseReturnCodeToString(int ret,CodeString str);
-SDEVICE_EXPORT void parseErrorCodeToString(emErrorCode code,CodeString str);
+SDEVICE_EXPORT void parseErrorCodeToString(ErrorCode code,CodeString str);
 
 /*!
  * \brief getDllPath get dll file path
@@ -70,14 +70,14 @@ SDEVICE_EXPORT int    SDev_GetPortCommWithSDevManager(c_uint16_t *port,
  * \param@in cb:  a pointer of a callback
  * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-SDEVICE_EXPORT int    setCommWithSDevManagerStateCallBack(CommStateCallBack cb);
+SDEVICE_EXPORT int    SDev_SetCommWithSDevManagerStateCallBack(CommStateCallBack cb);
 
 /*!
  *  Clear the callback function called when the connection state of the engine changes.
  * \param none.
  * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
-SDEVICE_EXPORT int    clearCommWithSDevManagerStateCallBack();
+SDEVICE_EXPORT int    SDev_ClearCommWithSDevManagerStateCallBack();
 
 /*!
  *  Set the logging level of the SDK.
@@ -494,7 +494,7 @@ SDEVICE_EXPORT int    SDev_UnbindChnFromHandle(const C_HANDLE handle,
  * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_BindFilterToHandle(const C_HANDLE handle,
-                                             PROTOCOL p,
+                                             BUSPROTOCOL p,
                                              const SDevMessageFilter *filter
                                              );
 
@@ -506,7 +506,7 @@ SDEVICE_EXPORT int    SDev_BindFilterToHandle(const C_HANDLE handle,
  * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDdev_SetFilterParaOfHandle(const C_HANDLE handle,
-                                                PROTOCOL p,
+                                                BUSPROTOCOL p,
                                                 c_uint8_t direction,
                                                 c_uint8_t filterType,
                                                 c_uint8_t filterMode,

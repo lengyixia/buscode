@@ -1,4 +1,4 @@
-#include "tracemodel.h"
+﻿#include "tracemodel.h"
 #include "traceitem.h"
 #include <QDebug>
 #include <QTreeView>
@@ -189,7 +189,7 @@ void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 void TraceModel::appendData(const std::shared_ptr<DgDoIpData> &dataframe)
 {
     QByteArray data((char*)dataframe->rawData.data(),dataframe->rawData.length());
-    DiagnosticData diagnosticData{data,PROTOCOL::BusETHERNET,0,QString{},QString{},QString{},false,QByteArray{}};
+    DiagnosticData diagnosticData{data,SDevice::BusETHERNET,0,QString{},QString{},QString{},false,QByteArray{}};
     DiagnosticParser::parse(diagnosticData);
 
     if (isSliderInBottom||m_rootItem->childCount()<m_maxRow)
