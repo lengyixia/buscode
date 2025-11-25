@@ -184,7 +184,6 @@ class SDev_Global:
         ret = SDev_Global.dll.calcUdsKeyFromSeed(dll_bytes, c_char_p(seed), len(seed), acc_type, variant_data, byref(cal_ret), buffer, 4095, byref(bufffer_len))
         key_buffer.extend(buffer[:bufffer_len.value])
         return RESULT(ret)
-    
     '''获取SDeviceLib.dll路径
     参数:
         path: 函数调用成功返回dll路径
