@@ -34,23 +34,23 @@ int initLibAndStartSDeviceManager()
     char SDeviceManagerPathBuffer[1000]{0};
     c_uint16_t SDeviceManagerPathBufferLen{1000};
     auto ret{getDllPath(SDeviceManagerPathBuffer,SDeviceManagerPathBufferLen)};
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
         return ret;
     }
     std::string SDeviceManagerPath{SDeviceManagerPathBuffer};
-    SDeviceManagerPath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
+    SDeviceManagerPath.append("\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
 
     bool hideSDeviceManagerGui{true};//以后台服务的形式启动SDeviceManager
     ret = SDev_LibInitExt(SDeviceManagerPath.c_str(),hideSDeviceManagerGui);//初始化库并启动驱动SDeviceManager，调用其他函数前必须先调用这个函数
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_LibInitExt:"<<ret<<endl;
         return ret;
     }
 
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**

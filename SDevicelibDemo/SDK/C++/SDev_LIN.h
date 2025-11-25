@@ -144,7 +144,7 @@ SDEVICE_EXPORT int  SDev_EnableLinSlaveData(const c_int8_t *chnName,
  *  clear slave data in wizbus
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in id: lin id ,if id  in [0x00,0x3f] clear one msg,if id =0xff,clear all msg
- * \param@in saveFlag：indicator if is operating the static msg(saved able msg) or the dynamic msg.
+ * \param@in saveFlag：indicator if isSDev_ClearLinSlaveData operating the static msg(saved able msg) or the dynamic msg.
  * \return Function execution result，see wizbus_error.h defined.
  * */
 SDEVICE_EXPORT int  SDev_ClearLinSlaveData(const c_int8_t *chnName,

@@ -2013,7 +2013,7 @@ void DeviceConfig::configureCanSettings()
 
 void DeviceConfig::initCanPage()
 {
-    QList<QPair<QString,CanBaudrate>> listStrRate;
+    QList<QPair<QString,CAN_Baudrate>> listStrRate;
     listStrRate
             << qMakePair(QString("50K"),BAUDRATE_50000)
             << qMakePair(QString("100K"),BAUDRATE_100000)

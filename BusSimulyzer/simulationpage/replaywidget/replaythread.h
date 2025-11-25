@@ -1,4 +1,4 @@
-
+﻿
 #ifndef REPLAYTHREAD_H
 #define REPLAYTHREAD_H
 
@@ -38,7 +38,7 @@ private:
     bool needParse(const VBLCANFDMessage64_1 &canFdMsg,QString& usedchn);
     bool needParse(const VBLLINMessage2 &linMsg,QString& usedchn);
     bool needParse(const VBLFLEXRAYVFrReceiveMsgEx &fxrMsg,QString& usedchn);
-    bool needParse(PROTOCOL p,bool isTx, const QString& chnName, quint32 id, QString& realName);
+    bool needParse(BUSPROTOCOL p,bool isTx, const QString& chnName, quint32 id, QString& realName);
     void appendDataToQueue();
 
     void ReplayAscFrames();

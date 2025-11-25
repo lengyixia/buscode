@@ -37,23 +37,23 @@ int initLibAndStartSDeviceManager()
     char SDeviceManagerPathBuffer[1000]{0};//缓冲区
     c_uint16_t SDeviceManagerPathBufferLen{1000};//缓冲区长度
     auto ret{getDllPath(SDeviceManagerPathBuffer,SDeviceManagerPathBufferLen)};
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
         return ret;
     }
     std::string SDeviceManagerPath{SDeviceManagerPathBuffer};
-    SDeviceManagerPath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
+    SDeviceManagerPath.append("\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
 
     bool hideSDeviceManagerGui{true};//以后台服务的形式启动SDeviceManager
     ret = SDev_LibInitExt(SDeviceManagerPath.c_str(),hideSDeviceManagerGui);//初始化库并启动驱动SDeviceManager，调用其他函数前必须先调用这个函数
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_LibInitExt:"<<ret<<endl;
         return ret;
     }
 
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -67,7 +67,7 @@ int openAndConfigureCanChannel(const vector<string> &channelNames)
     for(const auto &channelName:channelNames)
     {
         auto ret{SDev_OpenCanChn(channelName.c_str(),bufferSize)};//打开CAN通道
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_OpenCanChn:"<<ret<<endl;
             return ret;
@@ -77,7 +77,7 @@ int openAndConfigureCanChannel(const vector<string> &channelNames)
         c_uint8_t enableCanfd{true};//启用CAN FD功能
         c_uint8_t enableCanfdBrs{true};//启用可变波特率功能
         ret=SDev_SetCanfdOption(channelName.c_str(),enableCanfd,enableCanfdBrs);//使能CAN1 CANFD功能，启用数据域可变波特率
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_EnableRecvByCanChn:"<<ret<<endl;
             return ret;
@@ -85,7 +85,7 @@ int openAndConfigureCanChannel(const vector<string> &channelNames)
 
         //设置CAN总线仲裁段波特率,设备出厂时默认值500Kbps，如果波特率与ECU不匹配将导致通信失败可选
         ret=SDev_SetCanBaudrate(channelName.c_str(),BAUDRATE_500000);
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_SetCanBaudrate:"<<ret<<endl;
             return ret;
@@ -93,7 +93,7 @@ int openAndConfigureCanChannel(const vector<string> &channelNames)
 
         //设置CAN FD数据段波特率，默认2Mbps
         ret=SDev_SetCanDataBaudrate(channelName.c_str(),BAUDRATE_2000000);
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_SetCanDataBaudrate:"<<ret<<endl;
             return ret;
@@ -118,7 +118,7 @@ int openAndConfigureCanChannel(const vector<string> &channelNames)
 
         samplePoint.baudrate=BAUDRATE_500000;//波特率
         ret=SDev_SetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//2，设置总线仲裁段波特率和采样点
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_SetCanSamplePoint:"<<ret<<endl;
             return ret;
@@ -133,13 +133,13 @@ int openAndConfigureCanChannel(const vector<string> &channelNames)
         samplePoint.preDivider=0;
         samplePoint.rJumpwidth=1;
         ret=SDev_SetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//2，设置总线仲裁段波特率和采样点
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_SetCanSamplePoint:"<<ret<<endl;
             return ret;
         }
     }
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -168,13 +168,13 @@ int enableChannelReceive(const vector<string> &channelNames)
     for(const auto &channelName:channelNames)
     {
         auto &&ret{SDev_EnableRecvByChn(channelName.data(),enableReceive)}; //使能通道接收数据
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_EnableRecvByChn:"<<ret<<endl;
             return ret;
         }
     }
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -216,7 +216,7 @@ int changeFirstSignalInFrame(const string &channel1,const char *frameName)
     char signalsName[500][120]{{0}};//dbc数据库中所有消息的帧名称缓冲区，帧名称最长为120字节
     int signalsNameLen{500};//缓冲长度
     auto &&ret{SDev_GetCanSignalsInFrame(channel1.c_str(),frameName,signalsName,&signalsNameLen)};
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_GetCanSignalsInFrame:"<<dec<<ret<<endl;
         return ret;
@@ -225,7 +225,7 @@ int changeFirstSignalInFrame(const string &channel1,const char *frameName)
     {
         c_int64_t signalNewRawValue{1};
         ret=SDev_ChangeCanSignalRawValue(channel1.c_str(),frameName,signalsName[0],signalNewRawValue);
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             return ret;
         }
@@ -234,7 +234,7 @@ int changeFirstSignalInFrame(const string &channel1,const char *frameName)
     {
         cout<<"Empty frame:"<<frameName<<endl;
     }
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 
@@ -249,7 +249,7 @@ int loadDbc(const string &channel1,const string &channel2)
     c_int8_t dllPathBuffer[500]{0};//SDeviceLib.dll路径缓冲
     c_uint16_t dllPathBufferLen{sizeof(dllPathBuffer)};//缓冲大小
     auto ret{getDllPath(dllPathBuffer,dllPathBufferLen)};//获取路径
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
         return ret;
@@ -258,21 +258,21 @@ int loadDbc(const string &channel1,const string &channel2)
     string dllPath{dllPathBuffer};
     auto dbcPath{dllPath+"\\..\\..\\..\\demodatabase\\demoDBC.dbc"};//使用SDeviceLib.dll路径获取dbc数据库路径
     ret=SDev_LoadCanDbFile(channel1.c_str(),dbcPath.c_str());//通道1加载数据库
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_LoadCanDbFile1:"<<ret<<endl;
         return ret;
     }
 
     ret=SDev_LoadCanDbFile(channel2.c_str(),dbcPath.c_str());//通道2加载数据库
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_LoadCanDbFile2:"<<ret<<endl;
         SDev_UnloadCanDbFile(channel1.c_str());
         return ret;
     }
 
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 std::thread startRecvByHandle(std::vector<std::string>& chns){
@@ -281,7 +281,7 @@ std::thread startRecvByHandle(std::vector<std::string>& chns){
         C_HANDLE  handle;
         c_uint16_t maxbuffer{1000}; //handle接收缓冲区大小
         auto ret{SDev_CreateRecvHandle(&handle,maxbuffer)}; //创建Handle用于接收消息
-        if(ret != FunctionReturnCode::SUCCESS)
+        if(ret != ReturnCode::SUCCESS)
         {
             cout<<"SDev_CreateRecvHandle:"<<ret<<endl;
             return;
@@ -289,7 +289,7 @@ std::thread startRecvByHandle(std::vector<std::string>& chns){
         for(auto& ch:chns)
         {
             ret=SDev_BindChnToHandle(handle,ch.c_str());//绑定通道1到handle上
-            if(ret != FunctionReturnCode::SUCCESS)
+            if(ret != ReturnCode::SUCCESS)
             {
                 cout<<"SDev_BindChnToHandle:"<<ret<<endl;
                 return;
@@ -304,11 +304,11 @@ std::thread startRecvByHandle(std::vector<std::string>& chns){
                 break;
             c_uint32_t bufferLen{100};
             ret = SDev_RecvMsgByHandle(handle,message,&bufferLen,maxWaitTime);//接收绑定到该句柄上的所有消息，一次性接收多帧消息
-            if(ret == FunctionReturnCode::NO_MESSAGE_RECIEVED)//未接收到消息则继续循环，使用枚举
+            if(ret == ReturnCode::NO_MESSAGE_RECIEVED)//未接收到消息则继续循环，使用枚举
             {
                 continue;
             }
-            if(ret != FunctionReturnCode::SUCCESS)
+            if(ret != ReturnCode::SUCCESS)
             {
                 cout<<"SDev_RecvMsgByHandle:"<<ret<<endl;
                 return;
@@ -346,11 +346,11 @@ std::thread startRecvByChn(std::string& chn)
             //maxWaitTime：如果接收缓冲区没数据，最长等待的时间
             //bufferLen： 传入用户分配的接收数据大小，传出实际接收到的数据的个数
             auto ret = SDev_RecvMsg(chn.c_str(),message,&bufferLen,maxWaitTime);
-            if(ret == FunctionReturnCode::NO_MESSAGE_RECIEVED)//未接收到消息则继续循环，使用枚举
+            if(ret == ReturnCode::NO_MESSAGE_RECIEVED)//未接收到消息则继续循环，使用枚举
             {
                 continue;
             }
-            if(ret != FunctionReturnCode::SUCCESS)
+            if(ret != ReturnCode::SUCCESS)
             {
                 cout<<"SDev_RecvMsg by channel:"<<ret<<endl;
                 return;
@@ -376,7 +376,7 @@ std::thread startSendMsgInDatabase(const string& chn){
         char msgsName[1000][120]{{0}};//dbc数据库中所有消息的帧名称缓冲区，帧名称最长为120字节
         int msgNumber{1000};//缓冲长度
         auto ret{SDev_GetAllCanFrameNames(chn.c_str(),msgsName,&msgNumber)};//获取帧名
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_GetAllCanFrameNames:"<<ret<<endl;
             return;
@@ -385,21 +385,21 @@ std::thread startSendMsgInDatabase(const string& chn){
         for(int i{0};i!=msgNumber-1;++i)
         {
             ret=sendFrame(chn,msgsName[i]);
-            if(ret!=FunctionReturnCode::SUCCESS)
+            if(ret!=ReturnCode::SUCCESS)
             {
                 cout<<"send frame"<<msgsName[i]<< "fail:"<<dec<<ret<<endl;
                 return;
             }
             //修改帧中的第一个信号的值
             ret=changeFirstSignalInFrame(chn,msgsName[i]);
-            if(ret!=FunctionReturnCode::SUCCESS)
+            if(ret!=ReturnCode::SUCCESS)
             {
                 cout<<"change signal value fail:"<<dec<<ret<<endl;
                 return;
             }
 
             ret=sendFrame(chn,msgsName[i]);
-            if(ret!=FunctionReturnCode::SUCCESS)
+            if(ret!=ReturnCode::SUCCESS)
             {
                 cout<<"send frame"<<msgsName[i]<< "fail:"<<dec<<ret<<endl;
                 return;

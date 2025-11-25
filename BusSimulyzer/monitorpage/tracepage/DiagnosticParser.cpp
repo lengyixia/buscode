@@ -1,4 +1,4 @@
-#include "DiagnosticParser.h"
+﻿#include "DiagnosticParser.h"
 #include "lasaLog.h"
 #include <QDebug>
 #include <QString>
@@ -336,12 +336,12 @@ bool DiagnosticParser::parse(DiagnosticData &data)
     }
     switch (data.m_protocol)
     {
-    case PROTOCOL::BusCAN:
+    case SDevice::BusCAN:
     {
         return parseCanProtocol(data);
         break;
     }
-    case PROTOCOL::BusLIN:
+    case SDevice::BusLIN:
     {
         if(!parseLinProtocol(data))
         {
@@ -353,7 +353,7 @@ bool DiagnosticParser::parse(DiagnosticData &data)
         }
         break;
     }
-    case PROTOCOL::BusETHERNET:
+    case SDevice::BusETHERNET:
     {
         if(!parseIpProtocol(data))
         {
@@ -551,15 +551,15 @@ bool DiagnosticParser::parseIpProtocol(DiagnosticData &data)
 bool DiagnosticParser::parseUds(DiagnosticData &data)
 {
     QByteArray udsData;
-    if(PROTOCOL::BusCAN==data.m_protocol)
+    if(SDevice::BusCAN==data.m_protocol)
     {            
         udsData=data.m_rawData.mid(1);
     }
-    else if(PROTOCOL::BusLIN==data.m_protocol)
+    else if(SDevice::BusLIN==data.m_protocol)
     {
         udsData=data.m_rawData.mid(2);
     }
-    else if(PROTOCOL::BusETHERNET==data.m_protocol)
+    else if(SDevice::BusETHERNET==data.m_protocol)
     {
         udsData=data.m_rawData.mid(12);
     }

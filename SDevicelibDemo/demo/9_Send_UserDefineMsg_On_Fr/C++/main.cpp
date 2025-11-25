@@ -62,12 +62,12 @@ void recvData(string channelName)
         dataLen=100;//重置为缓冲区实际长度
         //主动接收消息
         auto ret = SDev_RecvFrMsg(channelName.data(),&flag,&id,&offset,&repetition,&cycleCount,data,&dataLen,&timeStamp,&errcode,msgName,maxWaitTime);
-        if(ret==FunctionReturnCode::NO_MESSAGE_RECIEVED)
+        if(ret==ReturnCode::NO_MESSAGE_RECIEVED)
         {
 
             continue;//未收到消息，则继续循环接收
         }
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout << "SDev_RecvFrMsg:" <<std::dec<<ret << endl;
             break;//如果接收发生错误，结束接收
@@ -92,22 +92,22 @@ int initLibAndStartSDeviceManager()
     char SDeviceManagerPathBuffer[1000]{0};
     c_uint16_t SDeviceManagerPathBufferLen{1000};
     auto ret{getDllPath(SDeviceManagerPathBuffer,SDeviceManagerPathBufferLen)};
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
         return ret;
     }
     std::string SDeviceManagerPath{SDeviceManagerPathBuffer};
-    SDeviceManagerPath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
+    SDeviceManagerPath.append("\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
 
     bool hideSDeviceManagerGui{true};//以后台服务的形式启动SDeviceManager
     ret = SDev_LibInitExt(SDeviceManagerPath.c_str(),hideSDeviceManagerGui);//初始化库并启动驱动SDeviceManager，调用其他函数前必须先调用这个函数
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_LibInitExt:"<<ret<<endl;
         return ret;
     }
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -124,7 +124,7 @@ int openFrChannel(const char* channelName)
         cout << "SDev_OpenFrChn:" <<ret << endl;
         return ret;
     }
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
