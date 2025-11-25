@@ -324,7 +324,7 @@ int startDeviceManagerAndOpenA2l()
     }
     string xcpDllPath{xcpDllPathBuffer};
 
-    auto sDeviceManagerPath{xcpDllPath+"\\..\\..\\SDK\\SDeviceManager\\SDeviceManager.exe"};
+    auto sDeviceManagerPath{xcpDllPath+"\\SDeviceManager\\SDeviceManager.exe"};
     bool hideSDeviceManagerGui{false};
     ret=xcpDllInitAndStartEngine(sDeviceManagerPath.c_str(),hideSDeviceManagerGui);
     if(ret!=XCP_SUCCESS)
@@ -333,7 +333,7 @@ int startDeviceManagerAndOpenA2l()
         return ret;
     }
 
-    auto a2lPath{xcpDllPath+"\\..\\..\\demodatabase\\demoA2L.a2l"};
+    auto a2lPath{xcpDllPath+"\\..\\..\\..\\demodatabase\\demoA2L.a2l"};
     //string a2lPath{"C:/Users/lai/Desktop/xcp/XCP_INCA_A2L.a2l"};
     //string a2lPath{"C:/Users/lai/Desktop/BusInsight_Pro/businsight4/SDevicelibDemo/demodatabase/demoA2L.a2l"};
     ret=openA2LFile(a2lPath.c_str());
