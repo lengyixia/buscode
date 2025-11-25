@@ -72,7 +72,7 @@ class LinPort : public ListenSendPort
 public:
     LinPort(const std::string &portname,const PortOption& op,uint16_t maxbuffer);
     ~LinPort();
-    virtual bool protocolMatch(WizbusProtocol type)override;
+    virtual bool protocolMatch(SDeviceProtocol type)override;
     void recvDiagnoseMessage(const SPData& data) override;
     void setDoLinRecvFunction(DIAGDATA_FUNCTION_OBJ obj);
     void clearDoLinRecvFunction();

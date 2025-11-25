@@ -1,6 +1,4 @@
 ﻿#include "wizbus_dolin.h"
-#include "usermanager.h"
-#include "icommunication.h"
 #include "linport.h"
 
 int wbAddDiagnosticReqToSchedule(const char *chnName, const char *scheduleTableName, const char *diagName, const wizbus::LinDiagScheduleTableMsg *diagMsg)

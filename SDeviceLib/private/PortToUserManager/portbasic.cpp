@@ -17,13 +17,13 @@ PortBasic::~PortBasic()
 
 }
 
-void PortBasic::addMessageFilter(WizbusProtocol p, const SDevMessageFilter *filter)
+void PortBasic::addMessageFilter(SDeviceProtocol p, const SDevMessageFilter *filter)
 {
     std::unique_lock<std::mutex> lock(filterMutex);
     msgFilterMap[p]=std::make_shared<Filter>(p,filter);
 }
 
-bool PortBasic::getMessageFilter(WizbusProtocol p, SDevMessageFilter * filter)
+bool PortBasic::getMessageFilter(SDeviceProtocol p, SDevMessageFilter * filter)
 {
     std::unique_lock<std::mutex> lock(filterMutex);
     auto mfilter=msgFilterMap[p];
@@ -53,7 +53,7 @@ PortBasic::RecvResult PortBasic::recvDataMessage(const SPData &data, const std::
     //下位机上传值为时间戳的微秒值
     c_uint64_t time_Us;
     time_Us=changeEndian(*(c_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
-    if(data->at(0)==WizbusFLEXRAY)
+    if(data->at(0)==Proto_FLEXRAY)
     {
         if(!ifMessageMatchFilter(data))
             return FilterNotMatch;
@@ -130,7 +130,7 @@ PortBasic::RecvResult PortBasic::recvDataMessage(const SPData &data, const std::
             msg->m_timestamp.stamp.time_t=time_Us/1000000;
             msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
             msg->m_timestamp.stamp.microsecond=time_Us%1000;
-            msg->protocol=getBusFromProtocol((WizbusProtocol)data->at(0));
+            msg->protocol=getBusFromProtocol((SDeviceProtocol)data->at(0));
 
             /// @date: 2024.12.25 change by mahg
             /// @brief:Errcode改为一个联合体，提升效率
@@ -292,9 +292,9 @@ int PortBasic::readDataMessages(RxDataMessage *msg, c_uint32_t *realnum, uint64_
             time_Us=changeEndian(*(c_uint64_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)));
             msg[i].isTx=pdt->at(1)&0x40;
 
-            if(pdt->at(0)==WizbusFLEXRAY)
+            if(pdt->at(0)==Proto_FLEXRAY)
             {
-                msg[i].protocol=getBusFromProtocol(WizbusFLEXRAY);
+                msg[i].protocol=getBusFromProtocol(Proto_FLEXRAY);
                 msg[i].m_Id.flexrayId.slotId=((pdt->at(2)&0x7)<<8)+pdt->at(3);
                 if(msg[i].isTx)
                 {
@@ -316,7 +316,7 @@ int PortBasic::readDataMessages(RxDataMessage *msg, c_uint32_t *realnum, uint64_
              memcpy(&(msg[i].m_Id.canId),pdt->data()+3,sizeof(MessageID));
              msg[i].m_Id.canId=changeEndian(msg[i].m_Id.canId);
              msg[i].option.CanOption.option=pdt->at(2);
-             msg[i].protocol=getBusFromProtocol((WizbusProtocol)pdt->at(0));
+             msg[i].protocol=getBusFromProtocol((SDeviceProtocol)pdt->at(0));
             }
 
 
@@ -384,10 +384,10 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, c_uint32_t *realnum, uint64_t wa
             c_uint64_t time_Us;
             time_Us=changeEndian(*(c_uint64_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)));
             msg->isTx=pdt->at(1)&0x40;
-            msg->protocol=getBusFromProtocol((WizbusProtocol)pdt->at(0));
+            msg->protocol=getBusFromProtocol((SDeviceProtocol)pdt->at(0));
 
 
-            if(pdt->at(0)==WizbusFLEXRAY)
+            if(pdt->at(0)==Proto_FLEXRAY)
             {
                 msg->m_Id.flexrayId.slotId=((pdt->at(2)&0x7)<<8)+pdt->at(3);
 
@@ -475,9 +475,9 @@ int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, c_uint32_t *realnum, 
                 auto index=truenumber+m;
                 msg[index].isTx=pdt->at(1)&0x40;
 
-                if(pdt->at(0)==WizbusFLEXRAY)
+                if(pdt->at(0)==Proto_FLEXRAY)
                 {
-                    msg[index].protocol=getBusFromProtocol(WizbusFLEXRAY);
+                    msg[index].protocol=getBusFromProtocol(Proto_FLEXRAY);
                     msg[index].m_Id.flexrayId.slotId=((pdt->at(2)&0x7)<<8)+pdt->at(3);
                     if(msg[index].isTx)
                     {
@@ -499,7 +499,7 @@ int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, c_uint32_t *realnum, 
                     memcpy(&(msg[index].m_Id.canId),pdt->data()+3,sizeof(MessageID));
                     msg[index].m_Id.canId=changeEndian(msg[index].m_Id.canId);
                     msg[index].option.CanOption.option=pdt->at(2);
-                    msg[index].protocol=getBusFromProtocol((WizbusProtocol)pdt->at(0));
+                    msg[index].protocol=getBusFromProtocol((SDeviceProtocol)pdt->at(0));
                 }
 
 
@@ -575,10 +575,10 @@ int PortBasic::readDataMessagesBlocked(PRxMsgVec &vec, c_uint32_t *realnum, uint
                 c_uint64_t time_Us;
                 time_Us=changeEndian(*(c_uint64_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)));
                 msg->isTx=pdt->at(1)&0x40;
-                msg->protocol=getBusFromProtocol((WizbusProtocol)pdt->at(0));
+                msg->protocol=getBusFromProtocol((SDeviceProtocol)pdt->at(0));
 
 
-                if(pdt->at(0)==WizbusFLEXRAY)
+                if(pdt->at(0)==Proto_FLEXRAY)
                 {
                     msg->m_Id.flexrayId.slotId=((pdt->at(2)&0x7)<<8)+pdt->at(3);
 
@@ -764,7 +764,7 @@ void PortBasic::clearDiagRespBuffer()
 bool PortBasic::ifMessageMatchFilter(const SPData &data)
 {
     std::unique_lock<std::mutex> lock(filterMutex);
-    auto filter=msgFilterMap[(WizbusProtocol)data->at(0)];
+    auto filter=msgFilterMap[(SDeviceProtocol)data->at(0)];
     if(!filter)
             return true;
     bool istx=data->at(1)&0x40;

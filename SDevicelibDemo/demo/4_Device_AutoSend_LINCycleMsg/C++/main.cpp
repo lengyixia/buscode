@@ -6,7 +6,8 @@
 
 /*
  * Demo功能：
-1.展示使用SDeviceLib永久设置盒子的Lin周期性消息
+1.展示使用SDeviceLib清除LIN仿真设备的周期性消息配置，并重新设置设备的LIN周期性消息,
+  使用周期性消息功能时，设备工作在Master模式。
 2.初始化库并启动驱动程序
 3.先清空原有周期性消息
 4.逐个设置周期性消息，从0到8
@@ -73,6 +74,7 @@ void exitDemo(const c_int8_t *channelName)
 bool setCycleMsg(const c_int8_t *channel)
 {
     //3.先清空原有周期性消息
+    //当index传入-1时，清除所有周期性消息，当传入0-15时，清除该通道的对应的index的条目
     auto ret{SDev_DelCycleMsgInHw(channel,-1)};//清空Lin1通道所有周期性消息
     if(ret)
     {
@@ -93,46 +95,38 @@ bool setCycleMsg(const c_int8_t *channel)
     message.option = op;
 
     //4.逐个设置周期性消息，从0到8
+    //每个LIN通道最多可设置16条周期性消息，周期性可以可以只发HEADER 或者发送HEADER+数据
+    //通过index控制配置第几条
+    //周期的算法：LIN发送一条报文约需要15ms，
+    //所以周期不能小于所有周期性条目*15ms，否则可能引发LIN总线超载，引起通信异常。
     ret=SDev_SetCycleMsgInHw(channel,0,500,15,&message);//设置第0帧周期性消息，周期为500毫秒，延时为15毫秒
     if(ret)
     {
         cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
         return false;
     }
-    ret=SDev_EnableCycleMsgInHw(channel,0,true);//使能第0帧周期性消息
-    if(ret)
-    {
-        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
-        return false;
-    }
+
 
     message.m_Id.linId.linId=2;//修改Lin ID
-    data[0]=0x02;//修改第一个字节
+    //配置此周期性消息只发HEADER
+    message.data=nullptr;
+    message.dataLen=0;
     ret=SDev_SetCycleMsgInHw(channel,1,500,15,&message);//设置第1帧周期性消息，周期为500毫秒，延时为15毫秒
     if(ret)
     {
         cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
         return false;
     }
-    ret=SDev_EnableCycleMsgInHw(channel,1,true);
-    if(ret)
-    {
-        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
-        return false;
-    }
 
     message.m_Id.linId.linId=3;
+    //配置此周期性消息发头和数据
+    message.dataLen = dataLeng;
+    message.data = data;
     data[0]=0x03;
     ret=SDev_SetCycleMsgInHw(channel,2,500,15,&message);
     if(ret)
     {
         cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
-        return false;
-    }
-    ret=SDev_EnableCycleMsgInHw(channel,2,true);
-    if(ret)
-    {
-        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
         return false;
     }
 
@@ -144,12 +138,6 @@ bool setCycleMsg(const c_int8_t *channel)
         cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
         return false;
     }
-    ret=SDev_EnableCycleMsgInHw(channel,3,true);
-    if(ret)
-    {
-        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
-        return false;
-    }
 
     message.m_Id.linId.linId=5;
     data[0]=0x05;
@@ -159,12 +147,7 @@ bool setCycleMsg(const c_int8_t *channel)
         cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
         return false;
     }
-    ret=SDev_EnableCycleMsgInHw(channel,4,true);
-    if(ret)
-    {
-        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
-        return false;
-    }
+
 
     message.m_Id.linId.linId=6;
     data[0]=0x06;
@@ -172,12 +155,6 @@ bool setCycleMsg(const c_int8_t *channel)
     if(ret)
     {
         cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
-        return false;
-    }
-    ret=SDev_EnableCycleMsgInHw(channel,5,true);
-    if(ret)
-    {
-        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
         return false;
     }
 
@@ -189,12 +166,6 @@ bool setCycleMsg(const c_int8_t *channel)
         cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
         return false;
     }
-    ret=SDev_EnableCycleMsgInHw(channel,6,true);
-    if(ret)
-    {
-        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
-        return false;
-    }
 
     message.m_Id.linId.linId=8;
     data[0]=0x08;
@@ -202,12 +173,6 @@ bool setCycleMsg(const c_int8_t *channel)
     if(ret)
     {
         cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
-        return false;
-    }
-    ret=SDev_EnableCycleMsgInHw(channel,7,true);
-    if(ret)
-    {
-        cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
         return false;
     }
 
@@ -219,7 +184,8 @@ bool setCycleMsg(const c_int8_t *channel)
         cout<<"SDev_SetCycleMsgInHw:"<<ret<<endl;
         return false;
     }
-    ret=SDev_EnableCycleMsgInHw(channel,8,true);//每个通道最多可设置16帧周期性消息
+    //使能该通道的对应index的周期性消息，当index为-1时，为操作所有消息，为0-15时为使能对应index的消息
+    ret=SDev_EnableCycleMsgInHw(channel,-1,true);//使能第0帧周期性消息
     if(ret)
     {
         cout<<"SDev_DelCycleMsgInHw:"<<ret<<endl;
@@ -237,7 +203,7 @@ void saveCyclicMessageToHardware(const char *channelName)
     char deviceName[100]{0};
     auto ret{SDev_GetDeviceNameByChn(channelName,deviceName,sizeof(deviceName))};//获取Lin1通道所属设备名
     cout<<"SDev_GetDeviceNameByChn:"<<ret<<endl;
-
+    //保存LIN仿真设备的参数配置，如果有周期性消息配置且使能，则在之后每次上电时自动发送配置的周期性消息
     ret=SDev_SaveUserConfig(deviceName);//将内存中设备的所有参数都永久保存到flash中，周期性消息也会永久保存
     cout<<"SDev_SaveUserConfig:"<<ret<<endl;
 }

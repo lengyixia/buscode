@@ -138,8 +138,7 @@ int ChnFibex::calSignalRawValue(const QString &frameName, const QString &sigName
         auto sigptr=autosarArxmlFile->getFlexraySignalByName(sigName.toStdString());
         if(!sigptr)
             return SIGNAL_NAME_NOT_FOUND;
-        auto pduptr=sigptr->belongPdu.lock();
-        if(pduptr)
+        if(auto pduptr=sigptr->belongPdu.lock())
         {
             auto pdudata=pduptr->decodeDataFromFrameData(std::vector<uint8_t>(data,data+dataLen));
             ret=sigptr->decodeRawFromPduData(pdudata.data(),pdudata.size());
@@ -170,8 +169,7 @@ int ChnFibex::calSignalPhyValue(const QString &frameName, const QString &sigName
         auto sigptr=autosarArxmlFile->getFlexraySignalByName(sigName.toStdString());
         if(!sigptr)
             return SIGNAL_NAME_NOT_FOUND;
-        auto pduptr=sigptr->belongPdu.lock();
-        if(pduptr)
+        if(auto pduptr=sigptr->belongPdu.lock())
         {
             auto pdudata=pduptr->decodeDataFromFrameData(std::vector<uint8_t>(data,data+dataLen));
             auto raw=sigptr->decodeRawFromPduData(pdudata.data(),pdudata.size());

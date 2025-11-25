@@ -65,7 +65,7 @@ public:
 private:
     QString m_chnName;
     Vector::DBC::DbcFile * pDbcFile=nullptr;
-    AutosarArxmlHandle* autosarArxmlFile;
+    AutosarArxmlHandle* autosarArxmlFile=nullptr;
     bool isUserDbc=false;
 
     void CalcCanMsgById(int, const MessageID &, std::string & msgName);

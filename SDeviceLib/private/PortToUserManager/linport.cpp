@@ -19,9 +19,9 @@ LinPort::~LinPort()
 
 extern
 
-bool LinPort::protocolMatch(WizbusProtocol type)
+bool LinPort::protocolMatch(SDeviceProtocol type)
 {
-    return type==WizbusLIN||type==WizbusDOLIN||type==WizbusGLOBAL;
+    return type==Proto_LIN||type==Proto_DOLIN||type==Proto_GLOBAL;
 }
 
 void LinPort::recvDiagnoseMessage(const SPData &data)
@@ -37,16 +37,15 @@ void LinPort::recvDiagnoseMessage(const SPData &data)
     }
 
     {
-        std::unique_lock lock(recvDiagnoseDataMutex);
-        if(RespIsRecv.load()>DoNotWaitForResp)
+        if(needDiagResp.load())
         {
-            while(RespIsRecv.load()==RespIsRecieved)
+            while(RespIsRecv.load()==RespIsRecieved)//上一次回复的数据还没处理
             {
                 std::this_thread::yield();
                 continue;
             }
-            RespIsRecv.store(RespIsRecieved);
             diagRespDataThisTime=std::move(data);
+            RespIsRecv.store(RespIsRecieved);
             diagnoseCv.notify_all();
             return;
         }
@@ -81,7 +80,7 @@ int LinPort::sendDiagnoseData(const TxDataMessage *message, uint32_t maxWaitTime
     TxDataArray tx=std::make_shared<uByteArray>(0);
     tx->reserve(1024);
     packSendDiagnoseData(message,*tx);
-    std::unique_lock <std::mutex> lck(diagnoseMutex);
+    std::unique_lock <std::mutex> glolock(diagnoseMutex);
     SPDLOG_DEBUG("send do lin data,maxWaitTime={}", maxWaitTime);
     int ret=CommInstance->addDataToTxList(tx);
     /// @date: 2024.08.26 change by mahg
@@ -120,8 +119,8 @@ int LinPort::sendDiagnoseDataWaitResp(const TxDataMessage *message,
         return NO_PORT_FOUND;
     TxDataArray tx=std::make_shared<uByteArray>(0);
     tx->reserve(1024);
-    std::unique_lock <std::mutex> lock(diagnoseMutex);
-
+    std::unique_lock <std::mutex> glolock(diagnoseMutex);
+    needDiagResp.store(needResp,std::memory_order_relaxed);
     packSendDiagnoseData(message,*tx);   //3C
     int ret=CommInstance->addDataToTxList(tx);
     //长度为0时为只发3D,此时下位机没回复
@@ -134,12 +133,15 @@ int LinPort::sendDiagnoseDataWaitResp(const TxDataMessage *message,
     {
         //3C下位机的回复
         sendDiagnoseRet.store(ERR_DEVICE_RESPONSE_TIMEOUT,std::memory_order_release);
+        RespIsRecv.store(IsWaitingForResp);
         std::unique_lock <std::mutex> lck(recvDiagnoseDataMutex);
         diagnoseCv.wait_for(lck,std::chrono::milliseconds(maxSendReqTime));
         ret=sendDiagnoseRet.load();
         if(ret!=SUCCESS||!needResp)
         {
             recvNRC78=0;
+            RespIsRecv.store(DoNotWaitForResp);
+            needDiagResp.store(false,std::memory_order_relaxed);
             return ret;
         }
         //发送3D的延迟
@@ -149,18 +151,23 @@ int LinPort::sendDiagnoseDataWaitResp(const TxDataMessage *message,
         TxDataArray tx2=std::make_shared<uByteArray>(0);
         packSendDiagnoseData(&msg3D,*tx2);
         ret=CommInstance->addDataToTxList(tx2);
-        if(ret)
+        if(ret){
+            RespIsRecv.store(DoNotWaitForResp);
+            needDiagResp.store(false,std::memory_order_relaxed);
             return ret;
+        }
         //接收回复
-        RespIsRecv.store(IsWaitingForResp);
         int state=diagnoseCv.wait_for(lck,std::chrono::milliseconds(maxRecvTime),
                                         [this](){return RespIsRecv.load(std::memory_order_acquire)==RespIsRecieved;});
         if(!state)
         {
             RespIsRecv.store(DoNotWaitForResp);
+            needDiagResp.store(false,std::memory_order_relaxed);
             return  RECV_Diag_RESP_OVERTIME;
         }
-        return dealDiagResp(msg3D,lck,resp,recvNRC78,NRC78WaitTime);
+        int md= dealDiagResp(msg3D,lck,resp,recvNRC78,NRC78WaitTime);
+        needDiagResp.store(false,std::memory_order_relaxed);
+        return md;
     }
 
     return ret;
@@ -296,7 +303,7 @@ int LinPort::startSchedule()
 
 void LinPort::packDataFrame(const TxDataMessage *message, uByteArray &dest)
 {
-    dest.emplace_back(WizbusLIN);
+    dest.emplace_back(Proto_LIN);
     packInstance(false, dest);
     if(message->option.LinOption.needAddChecksum&0x1) //需要计算校验
     {
@@ -313,7 +320,7 @@ void LinPort::packDataFrame(const TxDataMessage *message, uByteArray &dest)
 
 void LinPort::packDiagnoseDataFrame(const TxDataMessage *message, uByteArray &dest)
 {
-    dest.emplace_back(WizbusDOLIN);
+    dest.emplace_back(Proto_DOLIN);
     packInstance(false, dest);
     if(message->option.LinOption.needAddChecksum&0x1) //需要计算校验
     {
@@ -333,9 +340,9 @@ uByteArray LinPort::packSendCommand(const uByteArray &command, bool isDiagnose, 
     packDataHead(dest);
     int size=dest.size();
     if(isDiagnose)
-        dest.emplace_back(WizbusDOLIN);
+        dest.emplace_back(Proto_DOLIN);
     else
-        dest.emplace_back(WizbusLIN);
+        dest.emplace_back(Proto_LIN);
     packInstance(true, dest);
     dest.insert(dest.end(),command.begin(),command.end());
     return uByteArray(dest.begin()+size,dest.begin()+size+3);
@@ -430,12 +437,15 @@ int LinPort::dealDiagResp(const TxDataMessage &msg3d,unique_lock<mutex>& lock, u
     {
         if(++recv78Times>=5)
             return RECV_NRC78_OVER_TIMES;
+        /// @date: 2025.11.21 change by mahg
+        /// @brief:收到 7f 78时下位机自动重新发送3D了，不需要上位机触发了
         //再发一次3D
-        TxDataArray tx3=std::make_shared<uByteArray>(0);
-        packSendDiagnoseData(&msg3d,*tx3);
-        int ret=CommInstance->addDataToTxList(tx3);
-        if(ret)
-            return ret;
+        // TxDataArray tx3=std::make_shared<uByteArray>(0);
+        // packSendDiagnoseData(&msg3d,*tx3);
+        // int ret=CommInstance->addDataToTxList(tx3);
+        // if(ret)
+        //     return ret;
+        //---------------------------------
 
         RespIsRecv.store(IsWaitingForResp,std::memory_order_release);
         auto state=diagnoseCv.wait_for(lock,std::chrono::milliseconds(nrc78tm),

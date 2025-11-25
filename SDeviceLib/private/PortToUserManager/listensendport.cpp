@@ -35,7 +35,7 @@ int ListenSendPort::sendDiagnoseData(const TxDataMessage *message, uint32_t maxW
     TxDataArray tx=std::make_shared<uByteArray>(0);
     tx->reserve(1024);
     packSendDiagnoseData(message,*tx);
-    std::unique_lock <std::mutex> lck(diagnoseMutex);
+    std::unique_lock <std::mutex> glolock(diagnoseMutex);
     int ret=CommInstance->addDataToTxList(tx);
     //更新时间
     lastSendReqTime=std::chrono::steady_clock::now();
@@ -65,33 +65,39 @@ int ListenSendPort::sendDiagnoseDataWaitResp(const TxDataMessage *message,
     TxDataArray tx=std::make_shared<uByteArray>(0);
     tx->reserve(1024);
     packSendDiagnoseData(message,*tx);
-    std::unique_lock <std::mutex> lck(diagnoseMutex);
+    std::unique_lock <std::mutex> glolock(diagnoseMutex);
+    needDiagResp.store(needResp,std::memory_order_relaxed);
     int ret=CommInstance->addDataToTxList(tx);
     //更新时间
     lastSendReqTime= std::chrono::steady_clock::now();
+    needDiagResp.store(needResp);
     //------------------
     if(ret==SUCCESS)
     {
         sendDiagnoseRet.store(ERR_DEVICE_RESPONSE_TIMEOUT,std::memory_order_release);
+        RespIsRecv.store(IsWaitingForResp);
         unique_lock lock(recvDiagnoseDataMutex);
         diagnoseCv.wait_for(lock,std::chrono::milliseconds(maxSendReqTime));
         if(!needResp||sendDiagnoseRet.load(std::memory_order_acquire)!=SUCCESS)
         {
             recvNRC78=0;
+            RespIsRecv.store(DoNotWaitForResp);
+            needDiagResp.store(false,std::memory_order_relaxed);
             return sendDiagnoseRet.load();
         }
-
         //接收回复
-        RespIsRecv.store(IsWaitingForResp);
         int state=diagnoseCv.wait_for(lock,std::chrono::milliseconds(maxRecvTime),
                                         [this](){return RespIsRecv.load(std::memory_order_acquire)==RespIsRecieved;});
         if(!state)
         {
             RespIsRecv.store(DoNotWaitForResp);
+            needDiagResp.store(false,std::memory_order_relaxed);
             return  RECV_Diag_RESP_OVERTIME;
         }
 
-        return dealDiagResp(lock,resp,recvNRC78,NRC78WaitTime);
+        int md= dealDiagResp(lock,resp,recvNRC78,NRC78WaitTime);
+        needDiagResp.store(false,std::memory_order_relaxed);
+        return md;
     }
 
     return ret;
@@ -268,7 +274,7 @@ int ListenSendPort::startAutoTesterPresent(uint8_t option, uint32_t maxDelay, DE
         return SUCCESS;
     static uByteArray data{0x3e,0x00};
     {
-    std::unique_lock <std::mutex> lck(diagnoseMutex);
+    std::unique_lock <std::mutex> glolock(diagnoseMutex);
     lastSendReqTime=std::chrono::steady_clock::now();
     }
     isAutoTesterRunning=true;
@@ -279,22 +285,25 @@ int ListenSendPort::startAutoTesterPresent(uint8_t option, uint32_t maxDelay, DE
     auto f=[this,msg,maxDelay,respCallbakc](){
         while(isAutoTesterRunning)
         {
+            auto msNum=0;
             {
-                std::unique_lock <std::mutex> lck(diagnoseMutex);
+                std::unique_lock <std::mutex> glolock(diagnoseMutex);
                 auto during=std::chrono::steady_clock::now()-lastSendReqTime;
-                auto msNum=std::chrono::duration_cast<std::chrono::milliseconds>(during).count();
-                if(msNum<maxDelay)
-                {
-                    std::this_thread::sleep_for(std::chrono::milliseconds(100));
-                    continue;
-                }
+                msNum=std::chrono::duration_cast<std::chrono::milliseconds>(during).count();
             }
+            if(msNum<maxDelay)
+            {
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                continue;
+            }
+
             uByteArray resp;
             uint8_t NRC78=0;
             int ret=sendDiagnoseDataWaitResp(&msg,1000,true,200,resp,NRC78,2000,5000);
             if(respCallbakc)
-                    respCallbakc(ret,resp);
-
+            {
+                respCallbakc(ret,resp);
+            }
         }
 
     };

@@ -22,7 +22,7 @@ public:
     int sendCommandWaitAnswer(const uByteArray &command,bool isDiagnose, uByteArray& answer, uint32_t waittime);
     virtual void recvDiagnoseMessage(const SPData& data)=0;
     int readOneDiagnoseMessages(uByteArray& msg, int waitTime);//读取数据
-    virtual bool protocolMatch(WizbusProtocol type)=0;
+    virtual bool protocolMatch(SDeviceProtocol type)=0;
     virtual void recieveCommanAnswer(const SPData&);
     void setEnalbePolling(bool v) override;
     void clearRxBuffer()override;
@@ -75,6 +75,7 @@ protected:
     int dealDiagResp(std::unique_lock<std::mutex>& lock, uByteArray& respData, uint8_t &recv78Times, int);
 
     std::chrono::steady_clock::time_point lastSendReqTime;
+    std::atomic_bool needDiagResp=false;
 
 private:
     bool isAutoTesterRunning=false;

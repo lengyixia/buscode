@@ -6,7 +6,7 @@
 #include "usermanager.h"
 #include "icommunication.h"
 
-std::map<CanBaudrate,c_uint8_t> CanRateMap{
+std::map<CAN_Baudrate,c_uint8_t> CanRateMap{
     {BAUDRATE_50000,15},
     {BAUDRATE_100000,14},
     {BAUDRATE_125000,13},
@@ -28,7 +28,7 @@ std::map<CanBaudrate,c_uint8_t> CanRateMap{
 int SDev_GetCanChns(c_int8_t *portinfo, c_uint16_t length)
 {
     std::list<std::string> list;
-    auto ret=CommInstance->getAllPorts(WizbusCAN,list);
+    auto ret=CommInstance->getAllPorts(Proto_CAN,list);
     if(SUCCESS!=ret)
         return ret;
     std::string str;
@@ -50,10 +50,8 @@ int SDev_OpenCanChn(const c_int8_t *portname, c_uint16_t buffersize)
         return SUCCESS;
     if(!CommInstance->getIsPortHasRequested())
         CommInstance->getAllPorts();
-    if(!CommInstance->isPortNameValid(portname))
-        return NO_PORT_FOUND;
     auto protocol=CommInstance->getPortProtocol(portname);
-    if(WizbusCAN!=protocol)
+    if(Proto_CAN!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->OpenPort(portname,buffersize);
 }
@@ -62,7 +60,7 @@ int SDev_CloseCanChn(const c_int8_t *portname)
 {
     std::string port(portname);
     auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusCAN!=protocol)
+    if(Proto_CAN!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->ClosePort(port);
 }
@@ -70,7 +68,7 @@ int SDev_CloseCanChn(const c_int8_t *portname)
 static int sendCanSetCommandCheckOk(const std::string& portname,const uByteArray& command,bool isDiagnose)
 {
     uByteArray response;
-    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,WizbusCAN,command,isDiagnose,response,MAX_RESPONSE_TIME);
+    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,Proto_CAN,command,isDiagnose,response,MAX_RESPONSE_TIME);
     if(ret)
         return ret;
     if(response.size()<13)
@@ -87,7 +85,7 @@ static int sendCanSetCommandCheckOk(const std::string& portname,const uByteArray
 static int sendCanSetCommandWaitResponse(const std::string& portname,const uByteArray& command,bool isDiagnose,uByteArray& response,uint32_t maxwaittime)
 {
     uByteArray res;
-    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,WizbusCAN,command,isDiagnose,res,MAX_RESPONSE_TIME);
+    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,Proto_CAN,command,isDiagnose,res,MAX_RESPONSE_TIME);
     if(ret)
         return ret;
     if(res.size()<13)
@@ -107,10 +105,10 @@ static int sendCanSetCommandWaitResponse(const std::string& portname,const uByte
 
 int SDev_SetCanBaudrate(const c_int8_t *portname, c_uint64_t baudrate)
 {
-    if(CanRateMap.find((CanBaudrate)baudrate)==CanRateMap.end())
+    if(CanRateMap.find((CAN_Baudrate)baudrate)==CanRateMap.end())
         return ERR_FUNCTION_WRONG_PARAMIT;
     uByteArray arr={0x14};
-    arr.emplace_back(CanRateMap[(CanBaudrate)baudrate]);
+    arr.emplace_back(CanRateMap[(CAN_Baudrate)baudrate]);
     int ret=sendCanSetCommandCheckOk(portname,arr,false);
     return ret;
 }
@@ -118,10 +116,10 @@ int SDev_SetCanBaudrate(const c_int8_t *portname, c_uint64_t baudrate)
 int  SDev_SetCanDataBaudrate(const c_int8_t *portname,
                          c_uint64_t baudrate)
 {
-    if(CanRateMap.find((CanBaudrate)baudrate)==CanRateMap.end())
+    if(CanRateMap.find((CAN_Baudrate)baudrate)==CanRateMap.end())
         return ERR_FUNCTION_WRONG_PARAMIT;
     uByteArray arr={0x15};
-    arr.emplace_back(CanRateMap[(CanBaudrate)baudrate]);
+    arr.emplace_back(CanRateMap[(CAN_Baudrate)baudrate]);
     int ret=sendCanSetCommandCheckOk(portname,arr,false);
     return ret;
 }
@@ -306,7 +304,7 @@ int    SDev_GetCanResistorState(const c_int8_t *portname,
 int    SDev_SetCanSamplePoint(const c_int8_t *portname,
                         const SamplePoint *samplePoint, c_uint8_t option, c_uint8_t isDataField)
 {
-    if(CanRateMap.find(CanBaudrate(samplePoint->baudrate))==CanRateMap.end())
+    if(CanRateMap.find(CAN_Baudrate(samplePoint->baudrate))==CanRateMap.end())
         return ERR_FUNCTION_WRONG_PARAMIT;
     std::string port(portname);
     uByteArray arr;
@@ -314,7 +312,7 @@ int    SDev_SetCanSamplePoint(const c_int8_t *portname,
         arr.emplace_back(0x13);
     else
         arr.emplace_back(0x12);
-    arr.emplace_back(CanRateMap[((CanBaudrate)samplePoint->baudrate)]);
+    arr.emplace_back(CanRateMap[((CAN_Baudrate)samplePoint->baudrate)]);
     uint16_t sample=samplePoint->sample*10;
     sample=changeEndian(sample);
     arr.insert(arr.end(),(char*)(&sample),(char*)(&sample)+2);
@@ -735,7 +733,7 @@ int    SDev_SendDoCanData(const c_int8_t *portname,
     message.dataLen=dataLen;
     message.option.CanOption.option=option;
 
-    int ret=Usermanager->sendMessage(port,WizbusCAN,&message,true,maxTime);
+    int ret=Usermanager->sendMessage(port,Proto_CAN,&message,true,maxTime);
     return ret;
 }
 
@@ -801,11 +799,11 @@ int    wbGetCanDataDefaultSamplePoint(const c_int8_t *portname,
                                    )
 {
 
-    if(CanRateMap.find(CanBaudrate(rate))==CanRateMap.end())
+    if(CanRateMap.find(CAN_Baudrate(rate))==CanRateMap.end())
         return ERR_FUNCTION_WRONG_PARAMIT;
      std::string port(portname);
     uByteArray arr{0x13};
-    arr.emplace_back(CanRateMap[(CanBaudrate(rate))]);
+    arr.emplace_back(CanRateMap[(CAN_Baudrate(rate))]);
     c_uint16_t samp=samplepoint*10;
     samp=changeEndian(samp);
     arr.insert(arr.end(),(char*)(&samp),(char*)(&samp)+2);
@@ -838,7 +836,7 @@ int    SDev_SendCanDataMsg(const c_int8_t *portname,
     txmess.data=data;
     txmess.dataLen=dataLen;
     txmess.option.CanOption.option=useCanFd;
-    return Usermanager->sendMessage(port,WizbusCAN,&txmess,false);
+    return Usermanager->sendMessage(port,Proto_CAN,&txmess,false);
 }
 
 int    SDev_SendCanRemoteMsg(const c_int8_t *portname,
@@ -853,7 +851,7 @@ int    SDev_SendCanRemoteMsg(const c_int8_t *portname,
     txmess.dataLen=dlc;
     txmess.option.CanOption.option=useCanFd;
     txmess.option.CanOption.frameType=1;
-    return Usermanager->sendMessage(port,WizbusCAN,&txmess,false);
+    return Usermanager->sendMessage(port,Proto_CAN,&txmess,false);
 }
 
 int    SDev_RecvCanMsg(const c_int8_t *portname,
@@ -870,7 +868,7 @@ int    SDev_RecvCanMsg(const c_int8_t *portname,
     RxDataMessage rxMess;
     memset(&rxMess,0,sizeof(RxDataMessage));
     c_uint32_t leng=1;
-    int ret=Usermanager->readMessage(port,WizbusCAN,&rxMess,&leng,maxWaitTime);
+    int ret=Usermanager->readMessage(port,Proto_CAN,&rxMess,&leng,maxWaitTime);
     if(ret)
         return ret;
     if((*readDataLen)<rxMess.dataLeng)
@@ -893,7 +891,7 @@ int    SDev_RecvCanMsg(const c_int8_t *portname,
 int    SDev_ClearCanRecvQueue(c_int8_t *portname)
 {
     std::string port(portname);
-    return Usermanager->clearRxMessageBuffer(port,WizbusCAN);
+    return Usermanager->clearRxMessageBuffer(port,Proto_CAN);
 }
 
 static void analysisCandata(CanRecvCallBack callback,PRxMsg messag)
@@ -918,7 +916,7 @@ int SDev_SetCanRecvCallBack(c_int8_t *portname,
 {
     std::string port(portname);
     auto func=std::bind(analysisCandata,callback,std::placeholders::_1);
-    return Usermanager->setRxMessageCallBack(port,WizbusCAN,func);
+    return Usermanager->setRxMessageCallBack(port,Proto_CAN,func);
 }
 
 
@@ -926,7 +924,7 @@ int SDev_SetCanRecvCallBack(c_int8_t *portname,
 int SDev_ClearCanRecvCallBack(c_int8_t *portname)
 {
     std::string port(portname);
-    return Usermanager->clearRxMessageCallBack(port,WizbusCAN);
+    return Usermanager->clearRxMessageCallBack(port,Proto_CAN);
 }
 
 int  SDev_SetCanBusloadCallback(const c_int8_t *portname,
@@ -953,7 +951,7 @@ int SDev_SetCanErrorCallback(const c_int8_t *chnName,
                           std::placeholders::_4,
                           std::placeholders::_5
                           );
-    return Usermanager->setRecvErrCallback(port,WizbusCAN,func);
+    return Usermanager->setRecvErrCallback(port,Proto_CAN,func);
 }
 
 int SDev_ClearCanErrorCallback(const c_int8_t *chnName)
@@ -965,7 +963,7 @@ int SDev_ClearCanErrorCallback(const c_int8_t *chnName)
 int SDev_EnableRecvByCanChn(const c_int8_t *chnName, c_int8_t enable)
 {
     std::string port(chnName);
-   return Usermanager->setEnablePolling(port,WizbusCAN,enable);
+   return Usermanager->setEnablePolling(port,Proto_CAN,enable);
 }
 
 int SDev_SetCanTxQueueType(const c_int8_t *chnName, c_uint8_t mode)
@@ -995,7 +993,7 @@ int SDev_GetCanTxQueueType(const c_int8_t *chnName, c_uint8_t *mode)
 
 int SDev_GetCanSamplePointList(const c_int8_t *chnName, c_uint64_t rate, SamplePoint *sampleList, c_uint16_t *sampleListLen, c_uint8_t isDataField)
 {
-    if(CanRateMap.find(CanBaudrate(rate))==CanRateMap.end())
+    if(CanRateMap.find(CAN_Baudrate(rate))==CanRateMap.end())
         return ERR_FUNCTION_WRONG_PARAMIT;
     std::string port(chnName);
     uByteArray arr;
@@ -1004,7 +1002,7 @@ int SDev_GetCanSamplePointList(const c_int8_t *chnName, c_uint64_t rate, SampleP
     else
         arr.emplace_back(0x12);
     uByteArray response;
-    arr.emplace_back(CanRateMap[(CanBaudrate(rate))]);
+    arr.emplace_back(CanRateMap[(CAN_Baudrate(rate))]);
     int ret=sendCanSetCommandWaitResponse(port,arr,false,response,MAX_RESPONSE_TIME);
     if(ret==0)
     {
@@ -1229,7 +1227,7 @@ int SDev_RecvCanMsgExt(const c_int8_t *portname, c_uint8_t *flag, c_uint32_t *id
     RxDataMessage rxMess;
     memset(&rxMess,0,sizeof(RxDataMessage));
     c_uint32_t leng=1;
-    int ret=Usermanager->readMessage(port,WizbusCAN,&rxMess,&leng,maxWaitTime);
+    int ret=Usermanager->readMessage(port,Proto_CAN,&rxMess,&leng,maxWaitTime);
     if(ret)
         return ret;
     if((*readDataLen)<rxMess.dataLeng)
@@ -1427,7 +1425,7 @@ int SDev_SendDoCanDataWaitResp(const c_int8_t *chnName,
     message.option.CanOption.option=option<<6;
     uByteArray resp;
     uint8_t nrc78=0;
-    int ret=Usermanager->sendDiagnoseMessageWaitResp(port,WizbusCAN,
+    int ret=Usermanager->sendDiagnoseMessageWaitResp(port,Proto_CAN,
                                                        &message,
                                                        maxSendReqTime,
                                                        needResp,0,

@@ -14,7 +14,7 @@ CanPort::~CanPort()
 
 void CanPort::packDataFrame(const TxDataMessage *message, uByteArray &dest)
 {   
-    dest.emplace_back(WizbusCAN);//协议头
+    dest.emplace_back(Proto_CAN);//协议头
     packInstance(false, dest);
     /// @date: 2025.11.13 change by mahg
     /// @brief:如果用户错把bit0 置为1，下位机上传时不会修改，会当成负载率数据
@@ -27,7 +27,7 @@ void CanPort::packDataFrame(const TxDataMessage *message, uByteArray &dest)
 void CanPort::packDiagnoseDataFrame(const TxDataMessage *message, uByteArray &dest)
 {
     uint32_t mid=0;
-    dest.emplace_back(WizbusISO15765);//协议头
+    dest.emplace_back(Proto_ISO15765);//协议头
     packInstance(false, dest);
     dest.emplace_back(message->option.CanOption.option&0xc0);  //控制是否为canfd
     dest.insert(dest.end(),(char*)&mid,(char*)&mid+sizeof(mid));
@@ -39,24 +39,24 @@ uByteArray CanPort::packSendCommand(const uByteArray &command, bool isDiagnose, 
     packDataHead(dest);
     int size=dest.size();
     if(isDiagnose)
-         dest.emplace_back(WizbusISO15765);
+         dest.emplace_back(Proto_ISO15765);
      else
-         dest.emplace_back(WizbusCAN);
+         dest.emplace_back(Proto_CAN);
 
     packInstance(true, dest);
     dest.insert(dest.end(),command.begin(),command.end());
     return uByteArray(dest.begin()+size,dest.begin()+size+3);
 }
 
-bool CanPort::protocolMatch(WizbusProtocol type)
+bool CanPort::protocolMatch(SDeviceProtocol type)
 {
-    return type==WizbusCAN||type==WizbusISO15765||type==WizbusGLOBAL;
+    return type==Proto_CAN||type==Proto_ISO15765||type==Proto_GLOBAL;
 }
 
 bool CanPort::ifMessageMatchFilter(const SPData &data)
 {
     std::unique_lock<std::mutex> lock(filterMutex);
-    auto filter=msgFilterMap[(WizbusProtocol)data->at(0)];
+    auto filter=msgFilterMap[(SDeviceProtocol)data->at(0)];
     if(!filter)
             return true;
     bool istx=data->at(1)&0x40;
@@ -147,22 +147,20 @@ void CanPort::recvDiagnoseMessage(const SPData &data)
     /// @brief:添加发送直接读取接口功能
 
     {
-      std::unique_lock lock(recvDiagnoseDataMutex);
-      if(RespIsRecv.load()>DoNotWaitForResp)
+      if(needDiagResp.load())
       {
-          while(RespIsRecv.load()==RespIsRecieved)
+          while(RespIsRecv.load()==RespIsRecieved)//上一次回复的数据，接收线程还没处理
           {
               std::this_thread::yield();
               continue;
           }
-          RespIsRecv.store(RespIsRecieved);
           diagRespDataThisTime=std::move(data);
+          RespIsRecv.store(RespIsRecieved);
           diagnoseCv.notify_all();
           return;
       }
 
     }
-
 
     if(f_DiagnoseData)
     {

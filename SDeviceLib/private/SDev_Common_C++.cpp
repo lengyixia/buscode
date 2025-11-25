@@ -50,7 +50,7 @@ int SDev_SetCanRecvCallBackObj(const c_int8_t *portname, CAN_RECV_FUNCITON_OBJEC
 {
     std::string port(portname);
     auto func=std::bind(analysisCandataObj,obj,std::placeholders::_1);
-    return Usermanager->setRxMessageCallBack(port,WizbusCAN,func);
+    return Usermanager->setRxMessageCallBack(port,Proto_CAN,func);
 }
 
 int SDev_SetRecvCallBackObj(const c_int8_t *portname, RECV_FUNCITON_OBJECT obj)
@@ -81,7 +81,7 @@ int SDev_SetDevRawDataCallBackObj(const c_int8_t *portName, DevRawDataRecvCallBa
 int SDev_SetCanErrorCallBackObj(const c_int8_t *portName, BUS_ERROR_FUNCTION_OBJ obj)
 {
     std::string port(portName);
-    return Usermanager->setRecvErrCallback(port,WizbusCAN,obj);
+    return Usermanager->setRecvErrCallback(port,Proto_CAN,obj);
 }
 
 
@@ -126,7 +126,7 @@ int SDev_SetLinRecvCallBackObj(const c_int8_t *chnName, LIN_RECV_FUNCITON_OBJECT
 {
     std::string port(chnName);
     auto func=std::bind(analysisLindataObj,obj,std::placeholders::_1);
-    return Usermanager->setRxMessageCallBack(port,WizbusLIN,func);
+    return Usermanager->setRxMessageCallBack(port,Proto_LIN,func);
 }
 
 
@@ -140,7 +140,7 @@ int SDev_SetFrRecvCallBackObj(const c_int8_t *portName, FR_RECV_FUNCITON_OBJECT 
 {
     std::string port(portName);
     auto f=std::bind(analysisFrdataObj,obj,std::placeholders::_1);
-    return Usermanager->setRxMessageCallBack(port,WizbusFLEXRAY,f);
+    return Usermanager->setRxMessageCallBack(port,Proto_FLEXRAY,f);
 }
 
 int SDev_SetDIInputChangeCallBackObj(const c_int8_t *devname,DIInputCallBackObj obj)

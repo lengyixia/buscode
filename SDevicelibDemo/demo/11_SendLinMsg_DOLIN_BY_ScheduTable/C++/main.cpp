@@ -8,18 +8,19 @@
  * Demo功能：
 1.展示使用调度表发送LIN消息的同时进行LIN诊断
 2.初始化库并启动驱动程序
-3.打开lin1 lin3两个通道,并设置通信参数
-4.使能两个通道接收消息
-5.加载数据库到两个通道
-6.数据库中所有帧添加到调度表中
-7.设定诊断传输层相关的参数
-8.运行调度表20秒
-9.卸载通道上加载好的数据库
-10.关闭lin1 lin3,退出库
+3.打开LIN1 通道,并设置通信参数
+4.使能LIN1通道接收消息
+5.加载数据库到LIN通道
+6.创建2个调度表，分别用于发送普通帧和诊断数据
+7.数据库中所有帧添加到普通帧调度表中
+8.设定诊断传输层相关的参数，添加诊断数据到诊断调度表
+9.运行调度表60秒
+10.卸载通道上加载好的数据库
+11.关闭LIN1,退出库
 
 运行条件：
 1.连接上鼎煜汽车仿真设备并打开SDeviceManager
-2.有名称为lin1和lin3的两个通道，且可互相通信
+2.有名称为LIN1，且可和被诊断设备通信
 3.编译条件：C++11及以上
 */
 
@@ -99,7 +100,7 @@ void exitDemo(const vector<string> &channelNames)
     for(const auto &channelName:channelNames)
     {
         auto ret{SDev_CloseLinChn(channelName.c_str())};//关闭通道
-        cout<<"continue:"<<std::dec<<ret<<endl;
+        cout<<"close ret:"<<std::dec<<ret<<endl;
     }
     auto ret{SDev_LibExit()};//清除连接、结束后台线程等
     cout<<"SDev_LibExit:"<<std::dec<<ret<<endl;
@@ -130,12 +131,9 @@ int enableChannelReceive(const vector<string> &channelNames)
  * @param channel1 被卸载通道1名称
  * @param channel2 被卸载通道2名称
  */
-void unloadLdf(const string &channel1,const string &channel2)
+void unloadLdf(const string &channel1)
 {
     auto ret{SDev_UnloadLinDbFile(channel1.c_str())};
-    cout<<"SDev_UnloadLinDbFile:"<<ret<<endl;
-
-    ret=SDev_UnloadLinDbFile(channel2.c_str());
     cout<<"SDev_UnloadLinDbFile:"<<ret<<endl;
 }
 
@@ -177,6 +175,7 @@ int loadLdf(const vector<string> &channelNames)
  */
 int configureLdfFrameScheduleTable(const char* chnName,const char* scheduleTableName)
 {
+    //创建调度表，后续根据scheduleTableName来操作该调度表
     auto &&ret{SDev_CreateScheduleTable(chnName,scheduleTableName)};//根据调度表名称创建一个调度表
     if(ret!=FunctionReturnCode::SUCCESS)
     {
@@ -293,9 +292,12 @@ int configureDoLinScheduleTable(const char *requestChannel,const char *scheduleT
     diagMsg.maxRecvRespTime=3000;//等待诊断响应的最长时间
     diagMsg.maxTimeIfNRC78=5000;//如果收到否定响应78后继续等待的时间，超时则判定为诊断失败
     diagMsg.delay=15;//调度表中两帧消息之间的时间间隔
+    //回调函数指针，用于通知用户诊断的返回数据和执行结果，可以为nullptr，此时该诊断不会通知用户。
+    //如不为空必须保证在调度表执行期间，该函数始终有效。
     diagMsg.respCallBack=configureDoLinScheduleTableCallback;//设置回调函数
 
-    const char *diag1003{"1003"};//诊断名称
+    //添加一个诊断任务到调度表
+    const char *diag1003{"1003"};//诊断名称，用户可以在回调函数中根据名称区分是哪个任务返回的数据
     ret=SDev_AddDiagnosticReqToSchedule(requestChannel,scheduleTableName,diag1003,&diagMsg);//诊断请求添加到调度表
     if(ret!=FunctionReturnCode::SUCCESS)
     {
@@ -339,31 +341,39 @@ int configureDoLinScheduleTable(const char *requestChannel,const char *scheduleT
  */
 void runScheduleTable20Seconds(const char *channelName,const char *scheduleTable1,const char *scheduleTable2)
 {
+    //开始该端口的调度表功能，会按照用户创建的调度表顺序执行调度表中的任务，如下方说明：
+    //表1 任务1->表1 任务2->......->表1任务N(表1的最后一个任务)->表2任务1->表2任务2->
+    //.....->表2任务M->表3任务->....->表P任务Q(最后一个表的最后一个任务)->表1任务1->重复循环
+    //当一个调度表未使能时，跳过该表中的所有任务
     auto &&ret{SDev_StartScheduleTable(channelName)};
     if(ret)
     {
         cout<<"SDev_StartScheduleTable:"<<ret<<endl;;
     }
 
-    this_thread::sleep_for(chrono::seconds(20));
+    this_thread::sleep_for(chrono::seconds(60));
 
+    //停止调度表功能
+    ret=SDev_StopScheduleTable(channelName);
+    if(ret)
+    {
+        cout<<"SDev_StopScheduleTable:"<<ret<<endl;;
+    }
+
+    //销毁创建的调度表
     ret=SDev_DestroyScheduleTable(channelName,scheduleTable1);
     if(ret)
     {
         cout<<"SDev_DestroyScheduleTable:"<<ret<<endl;;
     }
-
+    //销毁创建的调度表
     ret=SDev_DestroyScheduleTable(channelName,scheduleTable2);
     if(ret)
     {
         cout<<"SDev_DestroyScheduleTable:"<<ret<<endl;;
     }
 
-    ret=SDev_StopScheduleTable(channelName);
-    if(ret)
-    {
-        cout<<"SDev_StopScheduleTable:"<<ret<<endl;;
-    }
+
 }
 
 
@@ -382,9 +392,8 @@ int main(int argc, char *argv[])
     //3.打开lin1 lin3两个通道,并设置通信参数
     //假设收发的两个通道名称为lin1 lin3，实际使用时需改为实际通道名称，
     //实际通道名称见SDeviceManager界面，也可右击名称修改通道名
-    string lin1{"LIN1"};
-    string lin3{"LIN3"};
-    vector<string> channelNames{lin1,lin3};
+    string lin1{"LIN13"};
+    vector<string> channelNames{lin1};
     ret=openAndConfigureLinChannel(channelNames);
     if(ret)
     {
@@ -393,7 +402,7 @@ int main(int argc, char *argv[])
         return 2;
     }
 
-    //4.使能两个通道接收消息
+    //4.使能接收消息
     ret=enableChannelReceive(channelNames);
     if(ret)
     {
@@ -439,7 +448,7 @@ int main(int argc, char *argv[])
     runScheduleTable20Seconds(lin1.c_str(),scheduleTableName,doLinScheduleTableName);
 
     //9.卸载通道上加载好的数据库
-    unloadLdf(lin1,lin3);
+    unloadLdf(lin1);
 
     //10.关闭lin1 lin3,退出库
     exitDemo(channelNames);

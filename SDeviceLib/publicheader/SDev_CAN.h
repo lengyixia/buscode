@@ -896,38 +896,38 @@ SDEVICE_EXPORT int    SDev_SendDoCanData(const c_int8_t *chnName,
 SDEVICE_EXPORT int    SDev_RecvDoCanData(const c_int8_t *chnName,
                                      c_uint8_t* data,  //数据
                                      c_uint16_t* dataLen, //数据长度
-                                     c_uint16_t maxWaitTime //最长读取时间
-                                     );
-SDEVICE_EXPORT int    SDev_ClearDoCanRespBuffer(const c_int8_t *chnName
-                                            );
-
-/*!
- *  Set a callback function for reading DOCAN data
- * \param@in devname: the dest device to operate
- * \param@in obj: a callback pointer
- * \return Function execution result，see wizbus_error.h defined.
- * */
-SDEVICE_EXPORT int    SDev_SetRecvDoCanDataCallBack(const c_int8_t *chnName,
-                                                DIAGRESPCALLBack callback
+                                         c_uint16_t maxWaitTime //最长读取时间
+                                         );
+    SDEVICE_EXPORT int    SDev_ClearDoCanRespBuffer(const c_int8_t *chnName
                                                 );
 
-/*!
- *  Clear the callback function for reading DOCAN data
- * \param@in devname: the dest device to operate
- * \return Function execution result，see wizbus_error.h defined.
- * */
-SDEVICE_EXPORT int    SDev_ClearRecvDoCanDataCallBack(const c_int8_t *chnName
-                                                  );
+    /*!
+     *  Set a callback function for reading DOCAN data
+     * \param@in devname: the dest device to operate
+     * \param@in obj: a callback pointer
+     * \return Function execution result，see wizbus_error.h defined.
+     * */
+    SDEVICE_EXPORT int    SDev_SetRecvDoCanDataCallBack(const c_int8_t *chnName,
+                                                    DIAGRESPCALLBack callback
+                                                    );
 
-//发送诊断请求并等待回复
-SDEVICE_EXPORT int    SDev_SendDoCanDataWaitResp(const c_int8_t *chnName,
-                                             c_uint8_t*  data,
-                                             c_uint16_t  dataLen,
-                                             c_uint8_t   option,  //选项：bit0：当使用canfd时是否使用brs
-                                             c_uint32_t  maxSendReqTime, //ms
-                                             c_uint8_t   needResp,
-                                             c_uint32_t  maxRecvRespTime, //ms
-                                             c_uint32_t  maxTimeIfNRC78, //ms
+    /*!
+     *  Clear the callback function for reading DOCAN data
+     * \param@in devname: the dest device to operate
+     * \return Function execution result，see wizbus_error.h defined.
+     * */
+    SDEVICE_EXPORT int    SDev_ClearRecvDoCanDataCallBack(const c_int8_t *chnName
+                                                      );
+
+    //发送诊断请求并等待回复
+    SDEVICE_EXPORT int    SDev_SendDoCanDataWaitResp(const c_int8_t *chnName,
+                                                 c_uint8_t*  data,
+                                                 c_uint16_t  dataLen,
+                                                 c_uint8_t   option,  //选项：bit0：当使用canfd时是否使用brs
+                                                 c_uint32_t  maxSendReqTime, //ms
+                                                 c_uint8_t   needResp,
+                                                 c_uint32_t  maxRecvRespTime, //ms
+                                       c_uint32_t  maxTimeIfNRC78, //ms
                                              c_uint8_t*  recvNRC78,
                                              c_uint8_t*  respData,
                                              c_uint16_t* respDataLen
