@@ -559,3 +559,64 @@ class EthDevWorkMode(c_uint8):
     
 class Fr_ControllerParamit:
     pass
+
+class LinScheduleTableMsg(Structure):
+    _fields_ = [
+        ('id', LINID),
+        ('data', POINTER(c_uint8)),
+        ('dataLen', c_uint8),
+        ('useUserCheckSum', c_uint8), # 是否使用用户自定义的checksum
+        ('UserCheckSum', c_uint8), # 使用用户自定义的checksum时指定checmsum
+        ('delay', c_uint16) # delay时间：单位毫秒
+    ]
+    # 类型注解：明确各字段的功能约束与类型关联
+    id: LINID
+    data: POINTER(c_uint8)
+    dataLen: c_uint8
+    userUserCheckSum: c_uint8
+    UserCheckSum: c_uint8
+    delay: c_uint16
+    
+class LinDiagScheduleRespData(Structure):
+    _fields_ = [
+        ('diagName', c_char_p),
+        ('errorcode', tagErrorCode), # 诊断请求执行结果
+        ('recvNRC78Times', c_uint8), # 收到NRC78回复的次数，最大5次
+        ('respNad', c_uint8),
+        ('respData', POINTER(c_uint8)),
+        ('respDataLen', c_uint16),
+        ('time', TIMESTAMP)
+    ]
+    # 类型注解：明确各字段的功能约束与类型关联
+    diagName: c_char_p
+    errorcode: tagErrorCode
+    recvNRC78Times: c_uint8
+    respNad: c_uint8
+    respData: POINTER(c_uint8)
+    respDataLen: c_uint16
+    time: TIMESTAMP
+    
+class LinDiagScheduleTableMsg(Structure):
+    _fields_ = [
+        ('reqData', POINTER(c_uint8)),
+        ('reqDataLen', c_uint8), # 诊断请求执行结果
+        ('useNad7f', c_uint8), # 是否使用0x7f作为NAD发送request
+        ('maxSendReqTime', c_uint32), # ms，发送3C和数据最长等待时间
+        ('needResp', c_uint8), # 是否需要接收回复
+        ('recvRespDelay', c_uint16), # ms，发送万3C数据到发送3D等待的时间
+        ('maxRecvRespTime', TIMESTAMP), # ms，第一次接收到回复最长等待时间
+        ('maxTimeIfNRC78', c_uint32), # ms，回复78时继续等待的时间
+        ('delay', c_uint16), # 诊断完等待的时间，单位：ms
+        ('respCallBack', c_void_p)
+    ]
+    # 类型注解：明确各字段的功能约束与类型关联
+    reqData: POINTER(c_uint8)
+    reqDataLen: c_uint8
+    useNad7f: c_uint8
+    maxSendReqTime: c_uint32
+    needResp: c_uint8
+    recvRespDelay: c_uint16
+    maxRecvRespTime: TIMESTAMP
+    maxTimeIfNRC78: c_uint32
+    delay: c_uint16
+    respCallBack: c_void_p

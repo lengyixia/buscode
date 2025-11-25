@@ -9,12 +9,13 @@ sys.path.append(str(module_dir))
 sys.path.append(str(module_dir) + "/" + "PythonLib")
 
 # Demo功能：
-# 1. 展示使用Wizbus SDK永久设置盒子的CAN周期性消息
+# 1. 展示使用SDeviceLib清除CAN仿真设备的周期性消息配置，并重新设置设备的CAN周期性消息
 # 2. 初始化库并启动驱动程序
 # 3. 先清空原有周期性消息
-# 4. 逐个设置周期性消息，从0到8
+# 4. 逐个设置周期性消息，从0到8（每个通道最大16条）
 # 5. 周期性消息永久保存
 # 6. 关闭通道，退出库
+# 7. 用户可以在我司的仿真软件中查看周期性消息的发送情况，也可以通道相关API读取已经发送的周期性消息
 
 # 运行条件：
 # 1. 连接上鼎煜汽车Wizbus盒子并打开SDeviceManager
@@ -27,7 +28,7 @@ from PythonLib.SDev_CAN import *
 
 '''
  * @brief exit_demo 退出应用
- * @param channelName CAN通道名称
+ * @param can_chn SDev_CAN实例对象
 '''
 def exit_demo(can_chn: SDev_CAN):
     if can_chn is not None:
@@ -44,6 +45,7 @@ def exit_demo(can_chn: SDev_CAN):
 '''
 def set_cycle_msg(can_chn: SDev_CAN):
     # 3.先清空原有周期性消息
+    # 当index传入-1时，清除所有周期性消息，当传入0-15时，清除该通道的对应的index的条目
     result = can_chn.delCycleMsgInHw(-1) # 清空CAN1通道所有周期性消息
     if result != RESULT.SUCCESS:
         print('delCycleMsgInHw', result)
@@ -56,118 +58,92 @@ def set_cycle_msg(can_chn: SDev_CAN):
     data = b'\x01\x13\x11\x01\xe2\xf3'
     data_len = len(data)
     option = OPTION()
-    option.can_option.option = 0x80 # 不使用CAN FD
+    # option: bit7:是否使用CAN FD，bit6：是否brs，其他bit为0
+    option.can_option.option = 0 # 不使用CAN FD
     option.can_option.frame_type = 0 # 发送数据帧
     message.messageID = msg_id
     message.dataLeng = data_len
     message.data = data
     message.option = option
     # 4.逐个设置周期性消息，从0到8
-    result = can_chn.setCycleMsgInHw(0, 500, 15, message)
+    # 每个通道最多可设置16条周期性消息，通过index参数控制配置第几条，index范围0-15
+    result = can_chn.setCycleMsgInHw(0, 500, 15, message) # 设置index为0的周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
         print('setCycleMsgInHw', result)
-        return False
-    result = can_chn.setCycleMsgEnabled(0, True) # 使能第0帧周期性消息
-    if result != RESULT.SUCCESS:
-        print('setCycleMsgEnabled', result)
         return False
     
     message.messageID.canid.canid = 2 # 修改CAN ID
     data = b'\x02\x13\x11\x01\xe2\xf3' # 修改第一个字节
     message.data = data
-    result = can_chn.setCycleMsgInHw(1, 500, 15, message)
+    result = can_chn.setCycleMsgInHw(1, 500, 15, message) # 置index为1的周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
         print('setCycleMsgInHw', result)
-        return False
-    result = can_chn.setCycleMsgEnabled(1, True)
-    if result != RESULT.SUCCESS:
-        print('setCycleMsgEnabled', result)
         return False
     
     message.messageID.canid.canid = 3 # 修改CAN ID
     data = b'\x03\x13\x11\x01\xe2\xf3' # 修改第一个字节
     message.data = data
-    result = can_chn.setCycleMsgInHw(2, 500, 15, message)
+    result = can_chn.setCycleMsgInHw(2, 500, 15, message) # 置index为2的周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
         print('setCycleMsgInHw', result)
-        return False
-    result = can_chn.setCycleMsgEnabled(2, True)
-    if result != RESULT.SUCCESS:
-        print('setCycleMsgEnabled', result)
         return False
     
     message.messageID.canid.canid = 4 # 修改CAN ID
     data = b'\x04\x13\x11\x01\xe2\xf3' # 修改第一个字节
     message.data = data
-    result = can_chn.setCycleMsgInHw(3, 500, 15, message)
+    result = can_chn.setCycleMsgInHw(3, 500, 15, message) # 置index为3的周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
         print('setCycleMsgInHw', result)
-        return False
-    result = can_chn.setCycleMsgEnabled(3, True)
-    if result != RESULT.SUCCESS:
-        print('setCycleMsgEnabled', result)
         return False
     
     message.messageID.canid.canid = 5 # 修改CAN ID
     data = b'\x05\x13\x11\x01\xe2\xf3' # 修改第一个字节
     message.data = data
-    result = can_chn.setCycleMsgInHw(4, 500, 15, message)
+    result = can_chn.setCycleMsgInHw(4, 500, 15, message) # 置index为4的周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
         print('setCycleMsgInHw', result)
-        return False
-    result = can_chn.setCycleMsgEnabled(4, True)
-    if result != RESULT.SUCCESS:
-        print('setCycleMsgEnabled', result)
         return False
     
     message.messageID.canid.canid = 6 # 修改CAN ID
     data = b'\x06\x13\x11\x01\xe2\xf3' # 修改第一个字节
     message.data = data
-    result = can_chn.setCycleMsgInHw(5, 500, 15, message)
+    result = can_chn.setCycleMsgInHw(5, 500, 15, message) # 置index为5的周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
         print('setCycleMsgInHw', result)
-        return False
-    result = can_chn.setCycleMsgEnabled(5, True)
-    if result != RESULT.SUCCESS:
-        print('setCycleMsgEnabled', result)
         return False
     
     message.messageID.canid.canid = 7 # 修改CAN ID
     data = b'\x07\x13\x11\x01\xe2\xf3' # 修改第一个字节
     message.data = data
-    result = can_chn.setCycleMsgInHw(6, 500, 15, message)
+    result = can_chn.setCycleMsgInHw(6, 500, 15, message) # 置index为6的周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
         print('setCycleMsgInHw', result)
-        return False
-    result = can_chn.setCycleMsgEnabled(6, True)
-    if result != RESULT.SUCCESS:
-        print('setCycleMsgEnabled', result)
         return False
     
     message.messageID.canid.canid = 8 # 修改CAN ID
     data = b'\x08\x13\x11\x01\xe2\xf3' # 修改第一个字节
     message.data = data
-    result = can_chn.setCycleMsgInHw(7, 500, 15, message)
+    result = can_chn.setCycleMsgInHw(7, 500, 15, message) # 置index为7的周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
         print('setCycleMsgInHw', result)
-        return False
-    result = can_chn.setCycleMsgEnabled(7, True)
-    if result != RESULT.SUCCESS:
-        print('setCycleMsgEnabled', result)
         return False
     
     message.messageID.canid.canid = 9 # 修改CAN ID
     data = b'\x09\x13\x11\x01\xe2\xf3' # 修改第一个字节
     message.data = data
-    result = can_chn.setCycleMsgInHw(8, 500, 15, message) # 每个通道最多可设置16帧周期性消息
+    result = can_chn.setCycleMsgInHw(8, 500, 15, message) # 置index为8的周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
         print('setCycleMsgInHw', result)
         return False
-    result = can_chn.setCycleMsgEnabled(8, True)
-    if result != RESULT.SUCCESS:
-        print('setCycleMsgEnabled', result)
-        return False
     
+    # 使能周期性消息：消息刚配置到仿真设备是不使能的，使能之后才开始发送
+    # 通过index 控制使能第几条，index为-1时，为使能所有
+    ret = can_chn.setCycleMsgEnabled(-1, True) # 使能已经配置的所有周期性消息
+    if ret != RESULT.SUCCESS:
+        print('setCycleMsgEnabled', ret)
+        return False
+    return True
+
 '''
  * @brief save_cyclemsg_tohardware 永久保存周期性消息到下位机
  * @param can_chn SDev_CAN实例对象

@@ -3,20 +3,21 @@ import os
 from pathlib import Path
 current_dir = os.path.dirname(os.path.abspath(__file__))
 current_dir_path = Path(current_dir)
-module_dir = current_dir_path.parent.parent.parent.parent
+module_dir = current_dir_path.parent.parent.parent
 sys.path.append(str(module_dir))
 print(str(module_dir))
 sys.path.append(str(module_dir) + "/" + "PythonLib")
 
 # Demo功能：
-# 1. 展示发送和接收dbc数据库中的CAN消息
+# 1. 展示发送和接收dbc数据库中的CAN消息，接收消息可以通过handle合并多路通道接收，也可以通过chn通道名接收
+# 用户可以根据自己的场景选择。本例中通过RECV_MSG_BY_HANDLE宏控制
 # 2. 初始化库并启动驱动程序
-# 3. 打开CAN1、CAN2两个通道，并设置通信参数
+# 3. 打开CAN1 CAN2两个通道，并设置通信参数
 # 4. 使能两个通道接收消息
 # 5. 加载数据库到两个通道
 # 6. 将数据库中的消息边发边收，循环发送一遍数据库中所有消息
 # 7. 卸载通道上加载好的数据库
-# 8. 关闭CAN1、CAN2，退出库
+# 8. 关闭CAN1 CAN2，退出库
 
 # 运行条件：
 # 1. 连接上鼎煜汽车仿真设备并打开SDeviceManager
@@ -24,6 +25,12 @@ sys.path.append(str(module_dir) + "/" + "PythonLib")
 # 3. 运行环境：Python 3.x（需安装对应依赖库）
 
 from PythonLib.SDev_CAN import *
+import threading
+
+recvmsg_byhandle = True
+
+stop_flag = threading.Event() # 线程安全的标志位
+import time
 
 '''
  * @brief open_and_configure_canchannel 实例化并使能CAN端口，启用端口接收功能，函数调用成功实例对象存储在列表中，通过返回第二个返回值进行返回
@@ -36,7 +43,9 @@ def open_and_configure_canchannel(name_list: list):
     for chn_name in name_list:
         # 实例化CAN通道
         can_chn = SDev_CAN(chn_name, buffer_size)
+        # 将通道实例添加到列表当中，返回给用户使用
         channel_list.append(can_chn)
+        # 打开CAN通道
         ret = can_chn.open()
         if ret != RESULT.SUCCESS:
             print('open', ret)
@@ -44,7 +53,7 @@ def open_and_configure_canchannel(name_list: list):
         # 设定是否启用CAN FD和BRS.设备出厂时默认启动CANFD和BRS
         enable_canfd = True # 启用CAN FD功能
         enable_canfd_brs = True # 启用可变波特率功能
-        ret = can_chn.setCanfdOption(enable_canfd, enable_canfd_brs)
+        ret = can_chn.setCanfdOption(enable_canfd, enable_canfd_brs) # 使能CAN1 CANFD功能，启用数据域可变波特率
         if ret != RESULT.SUCCESS:
             print('set_canfd_option', ret)
             return ret, []
@@ -100,7 +109,7 @@ def open_and_configure_canchannel(name_list: list):
 '''
 def exit_demo(channel_list: list):
     for can_chn in channel_list:
-        ret = can_chn.close()
+        ret = can_chn.close() # 关闭通道
         print('close', ret)
     ret = SDev_Global.LibExit() # 清除连接、结束后台线程等
     print('LibExit', ret)
@@ -114,36 +123,10 @@ def unload_dbc(channel_list: list):
         ret = can_chn.unloadDbcFile()
         print('unloadDbcFile', ret)
         
-'''
- * @brief send_and_receiveframe 从一个通道发送消息并从另一个通道接收消息并显示消息数据
- * @param channel1 CAN1通道实例对象
- * @param channel2 CAN2通道实例对象
- * @param frameName 帧消息
- * @return 0=成功，其他=失败
-'''
-def send_and_receiveframe(channel1: SDev_CAN, channel2: SDev_CAN, frame_name: str):
-    enable_canfd_andbrs = 0xc0 # bit7: =1表示使用了canfd传输, bit6: =1 表示使用了可变波特率
-    ret = channel1.sendCanFrame(frame_name, enable_canfd_andbrs) # 使用消息在数据库中的名称发送一帧消息
-    if ret != RESULT.SUCCESS:
-        print('sendCanFrame', ret)
-        return ret
-    
-    flag = c_uint8(0) # 用于获取接收到的消息标志，bit7: =1表示使用了canfd传输, bit6: =1 表示使用了可变波特率, bit0: =1传输方向为发送)
-    id = c_uint8(0) # 
-    data = bytearray(b'')
-    time_stamp = c_uint64() # 时间戳
-    error_code = c_uint16(0) # 用于获取接收消息时是否发生错误，0没有发生
-    msgname_buffer = bytearray(b'') # 
-    max_waittime = 5000 # 当接收缓冲区没有数据时最长等待5秒然后返回
-    ret = channel2.recvCanMsgExt(flag, id, data, time_stamp, error_code, msgname_buffer, max_waittime)
-    if ret != RESULT.SUCCESS:
-        print('recvCanMsgExt', ret)
-        return ret
-    # 打印接收到的帧名和数据
-    msgname = bytes(msgname_buffer).decode()
-    print('Received msgName:', msgname)
-    print('data: ', bytes(data).hex())
-    return RESULT.SUCCESS
+def send_frame(can_chn: SDev_CAN, frame_name: str):
+    enable_canfd_andbrs = 0xc0 # bit7: =1表示使用了canfd传输，bit6: =1 表示使用了可变波特率
+    ret = can_chn.sendCanFrame(frame_name, enable_canfd_andbrs)
+    return ret
 
 '''
  * @brief change_firstsignal_inframe 修改帧的第一个信号值
@@ -168,35 +151,6 @@ def change_firstsignal_inframe(channel1: SDev_CAN, frame_name: str):
     return RESULT.SUCCESS
 
 '''
- * @brief send_and_recvdbcmsg 收发数据中的消息
- * @param channel1 SDev_CAN实例对象
- * @param channel2 SDev_CAN实例对象
-'''
-def send_and_recvdbcmsg(channel1: SDev_CAN, channel2: SDev_CAN):
-    msg_list = [] # 该列表用于存储所有消息帧名称
-    ret = channel1.getAllCanFrameNames(msg_list)
-    if ret != RESULT.SUCCESS:
-        print('getAllCanFrameNames', ret)
-        return
-    ret = channel2.clearRecvQueue() # 收发前清空通道2，即接收通道的接收缓冲区
-    if ret != RESULT.SUCCESS:
-        print('clearRecvQueue', ret)
-        return
-    for msg_name in msg_list:
-        ret = send_and_receiveframe(channel1, channel2, msg_name)
-        if ret != RESULT.SUCCESS:
-            print('send_and_receiveframe', ret)
-            return
-        ret = change_firstsignal_inframe(channel1, msg_name)
-        if ret != RESULT.SUCCESS:
-            print('change_firstsignal_inframe', ret)
-            return
-        ret = send_and_receiveframe(channel1, channel2, msg_name)
-        if ret != RESULT.SUCCESS:
-            print('send_and_receiveframe', ret)
-            return
-        
-'''
  * @brief loadDbc 两个通道加载数据库
  * @param channel1 SDev_CAN实例对象
  * @param channel2 SDev_CAN实例对象
@@ -220,6 +174,78 @@ def load_dbc(channel1: SDev_CAN, channel2: SDev_CAN):
         return ret
     return RESULT.SUCCESS
 
+def startrecv_byhandle(chn_list: list):
+    def recvbyhandle():
+        handle = c_void_p()
+        max_buffer = 1000 # handle接收缓冲区大小
+        ret = SDev_Global.createRecvHandle(handle, max_buffer) # 创建handle用于接收消息
+        if ret != RESULT.SUCCESS:
+            print('createRecvHandle', ret)
+            return
+        
+        for canchn in chn_list:
+            ret = SDev_Global.bindChnToHandle(handle, canchn.getChannelName()) # 绑定通道1到handle上
+            if ret != RESULT.SUCCESS:
+                print('bindChnToHandle', ret)
+                return
+            
+        rxmsg_list = [] # 该列表存储接收到的消息，列表元素类型是RxDataMessage
+        max_waittime = 2000 # 收消息最长等待时间为2000ms，若为0则默认为10ms
+        while True:
+            if stop_flag.is_set(): # 一直接收，直到标志位被置位
+                break
+            ret = SDev_Global.recvMsgByHandle(handle, rxmsg_list, max_waittime) # 接收绑定到该句柄的所有消息，一次性接收多帧消息
+            if ret == RESULT.NO_MESSAGE_RECIEVED: # 未接受到消息则继续循环，使用枚举
+                continue
+            if ret != RESULT.SUCCESS:
+                print('recvMsgByHandle', ret)
+                return
+            # 打印接收到的消息
+            for rxmsg in rxmsg_list:
+                print(f'handle receive message, chn: {bytes(rxmsg.chnname).decode()}, msg name: {bytes(rxmsg.frameName).decode()}, data: {bytes(rxmsg.data[:rxmsg.dataLeng])}')
+    return threading.Thread(target=recvbyhandle)
+
+def startrecv_bychn(canchn: SDev_CAN):
+    def recvbychn():
+        max_waittime = 0 # 最大等待时间，0默认为10ms
+        while True:
+            if stop_flag.is_set(): # 一直循环接收，直到标志位被置位
+                break
+            rxmsg_list = [] # 该列表用于存储接收到的数据
+            # max_waittime: 如果接收缓冲区没数据，最长等待时间
+            # bufferlen: 传入用户分配的接收数据大小，传出实际接收到的数据的个数
+            ret = canchn.recvMsg(rxmsg_list, 100, max_waittime)
+            if ret == RESULT.SUCCESS: # 未接收到消息则继续循环，使用枚举
+                continue
+            if ret != RESULT.SUCCESS:
+                print('recvMsg', ret)
+            for rxmsg in rxmsg_list:
+                print(f'receive message, msg name: {bytes(rxmsg.framename).decode()} data: {bytes(rxmsg.data[rxmsg.dataLeng])}')
+                
+def start_sendmsg_indatabase(canchn: SDev_CAN):
+    def sendmsgindatabase():
+        msgname_list = [] # 用于存储解析出的dbc中存储的所有CAN消息
+        ret = canchn.getAllCanFrameNames(msgname_list)
+        if ret != RESULT.SUCCESS:
+            print('getAllCanFrameNames', ret)
+            return
+        for msgname in msgname_list:
+            ret = send_frame(canchn, msgname)
+            if ret != RESULT.SUCCESS:
+                print('send_frame', msgname, 'fail: ', ret)
+                return
+            # 修改帧中的第一个信号的值
+            ret = change_firstsignal_inframe(canchn, msgname)
+            if ret != RESULT.SUCCESS:
+                print('change signal value fail:', ret)
+                return
+            ret = send_frame(canchn, msgname)
+            if ret != RESULT.SUCCESS:
+                print('send frame', msgname, 'fail:', ret)
+                return
+            time.sleep(1e-6)
+    return threading.Thread(target=sendmsgindatabase)
+
 # 1.展示发送和接收dbc数据库中的CAN消息
 def main():
     # 2.初始化库并启动驱动程序
@@ -227,7 +253,6 @@ def main():
     if ret != RESULT.SUCCESS:
         print('LibInitAndStartIEngineAsWinService', ret)
         return 1
-    SDev_Global.getAvaliableChannel(Protocol.BusCAN, [])
     # 3.打开CAN1 CAN2两个通道,并设置通信参数
     # 假设收发的两个通道名称为CAN1 CAN2，实际使用时需改为实际通道名称，
     # 实际通道名称见SDeviceManager界面，也可右击名称修改通道名
@@ -245,8 +270,21 @@ def main():
         print('load_dbc', ret)
         exit_demo(chn_list)
         return 3
-    # 5.将数据库中的消息边发边收，循环发送一遍数据库中所有消息
-    send_and_recvdbcmsg(chn_list[0], chn_list[1])
+    # 开始接收线程
+    recvthread = None
+    txthread = None
+    if recvmsg_byhandle:
+        recvthread = startrecv_byhandle(chn_list)
+    else:
+        recvthread = startrecv_bychn(chn_list[1])
+    txthread = start_sendmsg_indatabase(chn_list[0])
+    # 5.等待发送和接收完毕
+    recvthread.start()
+    txthread.start()
+    txthread.join()
+    time.sleep(1)
+    stop_flag.set()
+    recvthread.join()
     # 6.卸载通道上加载好的数据库
     unload_dbc(chn_list)
     # 7.关闭CAN1 CAN2,退出库

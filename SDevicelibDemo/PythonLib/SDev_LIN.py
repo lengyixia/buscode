@@ -413,12 +413,11 @@ class SDev_LIN(SDev_Channel):
         senddata: 标志位 0:只发送帧头,1:发送帧头+数据
         use_userchecksum: 是否使用用户自定义校验和，1使用，0不使用
     '''
-    def addScheduleLdfFrame(self, schedule_tablename: str, frame_name: str, senddata: int, use_userchecksum: bool, delay_time: int):
+    def addScheduleLdfFrame(self, schedule_tablename: str, frame_name: str, senddata: c_uint8 = 0, use_userchecksum: c_uint8 = 0, delay_time: c_uint32 = 30):
         nm = bytes(self.channelName, 'utf-8')
         sn = bytes(schedule_tablename, 'utf-8')
         fm = bytes(frame_name, 'utf-8')
-        useUserCheck = 1 if use_userchecksum else 0
-        ret = self.dll.SDev_AddScheduleLdfFrame(c_char_p(nm), c_char_p(sn), c_char_p(fm), c_uint8(senddata), c_uint8(useUserCheck), c_uint8(self.__userCheckSum),  delay_time)
+        ret = self.dll.SDev_AddScheduleLdfFrame(c_char_p(nm), c_char_p(sn), c_char_p(fm), c_uint8(senddata), c_uint8(use_userchecksum), c_uint8(self.__userCheckSum),  delay_time)
         return RESULT(ret)
     
     '''根据消息id从调度表中删除一条消息
@@ -444,24 +443,60 @@ class SDev_LIN(SDev_Channel):
         ret = self.dll.SDev_RemoveScheduleLdfFrame(c_char_p(nm), c_char_p(sn), c_char_p(fm))
         return RESULT(ret)
     
+    '''根据调度表名称使能/禁用一个调度表
+    参数:
+        scheduletable_name: 调度表名称
+        enable: true使能，false禁用
+    '''
+    def setScheduleEnabled(self, scheduletable_name: str, enable: c_bool):
+        port_bytes = bytes(self.channelName, 'utf-8')
+        scheduletable_bytes = bytes(scheduletable_name, 'utf-8')
+        ret = self.dll.SDev_SetScheduleEnabled(c_char_p(port_bytes), c_char_p(scheduletable_bytes), enable)
+        return RESULT(ret)
+    
     '''根据调度表名称启动指定调度表
     参数:
         schedule_tablename: 调度表名称
     '''
-    def startScheduleTable(self, schedule_tablename: str):
+    def startScheduleTable(self):
         nm = bytes(self.channelName, 'utf-8')
-        sn = bytes(schedule_tablename, 'utf-8')
-        ret = self.dll.SDev_StartScheduleTable(c_char_p(nm), c_char_p(sn))
+        ret = self.dll.SDev_StartScheduleTable(c_char_p(nm))
         return RESULT(ret)
     
     '''根据调度表名称停止指定调度表
     参数:
         schedule_tablename: 调度表名称
     '''
-    def stopScheduleTable(self, schedule_tablename: str):
+    def stopScheduleTable(self):
         nm = bytes(self.channelName, 'utf-8')
-        sn = bytes(schedule_tablename, 'utf-8')
-        ret = self.dll.SDev_StopScheduleTable(c_char_p(nm), c_char_p(sn))
+        ret = self.dll.SDev_StopScheduleTable(c_char_p(nm))
+        return RESULT(ret)
+    
+    '''根据调度表来进行诊断，调度表通过createScheduleTable创建
+    参数:
+        scheduletable_name: 调度表名称
+        diagnose_name: 诊断名称
+        diagnose_message: 诊断消息
+    '''
+    def addDiagnosticReqToSchedule(self, scheduletable_name: str, diagnose_name: str, diagnose_message: POINTER):
+        port_bytes = bytes(self.channelName, 'utf-8')
+        scheduletable_bytes = bytes(scheduletable_name, 'utf-8')
+        diagnose_bytes = bytes(diagnose_name, 'utf-8')
+        ret = self.dll.SDev_AddDiagnosticReqToSchedule(port_bytes, scheduletable_bytes, diagnose_bytes, byref(diagnose_message))
+        return RESULT(ret)
+    
+    def removeDiagnosticReqFromSchedule(self, scheduletable_name: str, diagnose_name: str):
+        port_bytes = bytes(self.channelName, 'utf-8')
+        scheduletable_bytes = bytes(scheduletable_name, 'utf-8')
+        diagnose_bytes = bytes(diagnose_name, 'utf-8')
+        ret = self.dll.SDev_RemoveDiagnosticReqFromSchedule(port_bytes, scheduletable_bytes, diagnose_bytes)
+        return RESULT(ret)
+    
+    def changeDiagnosticReqDataInSchedule(self, scheduletable_name: str, diagnose_name: str, data: bytes):
+        port_bytes = bytes(self.channelName, 'utf-8')
+        scheduletable_bytes = bytes(scheduletable_name, 'utf-8')
+        diagnose_bytes = bytes(diagnose_name, 'utf-8')
+        ret = self.dll.SDev_ChangeDiagnosticReqDataInSchedule(port_bytes, scheduletable_bytes, diagnose_bytes, data, len(data))
         return RESULT(ret)
     
     '''在rawData中改变指定信号的phyValue

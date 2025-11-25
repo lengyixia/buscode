@@ -464,6 +464,13 @@ class WizbusLIN(WizbusChannel):
             rawData.clear()
             rawData.extend(rawBytes)
         return RESULT(ret)
+    
+    
+    '''创建LIN调度表
+    参数:
+
+    '''
+    def createScheduleTable(schedule)
 
 
 
