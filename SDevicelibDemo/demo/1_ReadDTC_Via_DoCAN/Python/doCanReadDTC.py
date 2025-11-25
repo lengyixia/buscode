@@ -9,7 +9,7 @@ sys.path.append(str(module_dir))
 sys.path.append(str(module_dir) + "/" + "PythonLib")
 
 """
-Demo实现的功能：展示使用Wizbus SDK的API开发CAN诊断的流程。
+Demo实现的功能：展示使用SDeviceLib的API开发CAN诊断的流程。
 用户可基于此DEMO流程，开发自己的业务逻辑。
 
 具体实现：
@@ -23,7 +23,7 @@ Demo实现的功能：展示使用Wizbus SDK的API开发CAN诊断的流程。
 8. 结束诊断，退出程序
 
 Demo运行条件：
-1. 连接上鼎煜汽车Wizbus设备。
+1. 连接上鼎煜汽车总线仿真设备。
 2. 其中一个端口的名称为CAN1。
 3. CAN1端口连接着被诊断ECU（如无实际ECU可使用鼎煜汽车模拟ECU代替）。
 4. 运行环境：Python 3.x（需兼容Wizbus SDK的Python绑定）。
@@ -31,8 +31,6 @@ Demo运行条件：
 from PythonLib.SDev_DoCAN import *
 
 import time
-import os
-
 
 """
     @brief send_docan_data 发送诊断数据
@@ -57,7 +55,7 @@ def send_docan_data(docan: SDev_DoCAN, request_data: bytes, ena_docan_fd_brs: c_
     else:
         return resp_data
 
-"""用
+"""
     @brief open_and_configure_can_channel 实例化并打开用于诊断的端口，设置总线参数，返回SDev_CAN实例对象
     @param chn_name 通道名
     @return 成功/失败返回：函数返回值, WizbusCAN实例对象 配置是否成功通过函数返回值判断
@@ -331,6 +329,7 @@ def start_read_dtc(docan: SDev_DoCAN, ena_docan_fdbrs: c_bool):
             else:
                 print('Read DTC failed.response=', result.hex())
         cycle_count = cycle_count - 1
+    time.sleep(10)
     # 如果还要继续诊断则继续调用 send_docan_data_waitresp
     
 """

@@ -73,7 +73,7 @@ class SDev_Channel:
 
     '''
     def setFilter(self, filter: MessageFilter):
-        resp = self.dll.SDev_SetRecvFilter(bytes(self.channelName,encoding = "utf-8"), filter)
+        resp = self.dll.SDev_SetRecvFilter(bytes(self.channelName,encoding = "utf-8"), byref(filter))
         return RESULT(resp)
     
     '''清除端口过滤规则
