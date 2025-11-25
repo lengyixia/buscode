@@ -6,7 +6,8 @@ current_dir_path = Path(current_dir)
 module_dir = current_dir_path.parent.parent.parent
 print(str(module_dir))
 sys.path.append(str(module_dir))
-sys.path.append(str(module_dir) + "/" + "PythonLib")
+sys.path.append(str(module_dir) + '/SDK')
+sys.path.append(str(module_dir) + '/SDK/PythonLib')
 
 """
 Demo实现的功能：展示使用SDeviceLib的API开发CAN诊断的流程。
@@ -26,7 +27,7 @@ Demo运行条件：
 2. 其中一个端口的名称为CAN1
 3. 运行环境：Python 3.x（需安装对应的依赖库）
 """
-from PythonLib.SDev_DoCAN import *
+from SDK.PythonLib.SDev_DoCAN import *
 
 import time
 
@@ -221,7 +222,7 @@ def enter_extended_diagnostic_session(docan: SDev_DoCAN, ena_canfd_brs: c_bool):
                 return False
             seed_and_key_path = dll_path_buffer.decode()
             # 根据SDeviceLib.dll和DemoGenerateKey.dll相对路径获取DemoGenerateKey.dll的绝对路径
-            seedAndKeyDllPath = seed_and_key_path + "\\..\\DemoGenerateKey.dll"
+            seedAndKeyDllPath = seed_and_key_path + "\\..\\..\\..\\demodatabase\\DemoGenerateKey.dll"
             normalized_path = os.path.abspath(seedAndKeyDllPath)
             print('seedAndKeyDllPath', normalized_path)
             return unlock(docan, normalized_path, enable_brs)

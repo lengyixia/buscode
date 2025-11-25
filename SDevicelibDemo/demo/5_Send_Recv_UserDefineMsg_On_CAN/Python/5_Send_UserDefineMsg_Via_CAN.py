@@ -4,9 +4,10 @@ from pathlib import Path
 current_dir = os.path.dirname(os.path.abspath(__file__))
 current_dir_path = Path(current_dir)
 module_dir = current_dir_path.parent.parent.parent
-sys.path.append(str(module_dir))
 print(str(module_dir))
-sys.path.append(str(module_dir) + "/" + "PythonLib")
+sys.path.append(str(module_dir))
+sys.path.append(str(module_dir) + '/SDK')
+sys.path.append(str(module_dir) + '/SDK/PythonLib')
 
 # Demo功能：
 # 1. 展示一个线程发送CAN消息，并在另一个线程使用通道名或者句柄方式接收消息。两个线程并行执行。
@@ -27,7 +28,7 @@ sys.path.append(str(module_dir) + "/" + "PythonLib")
 # 2. 有名称为CAN1和CAN2的两个通道，且可互相通信
 # 3. 运行环境：Python 3.x
 
-from PythonLib.SDev_CAN import *
+from SDev_CAN import *
 import threading
 import time
 

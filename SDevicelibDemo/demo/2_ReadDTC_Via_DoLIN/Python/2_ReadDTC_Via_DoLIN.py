@@ -6,7 +6,8 @@ current_dir_path = Path(current_dir)
 module_dir = current_dir_path.parent.parent.parent
 print(str(module_dir))
 sys.path.append(str(module_dir))
-sys.path.append(str(module_dir) + "/" + "PythonLib")
+sys.path.append(str(module_dir) + '/SDK')
+sys.path.append(str(module_dir) + '/SDK/PythonLib')
 
 # 本Demo演示使用SDK的API开发LIN诊断的流程。用户可基于此DEMO流程，添加自己的业务逻辑。
 # 具体实现功能：
@@ -19,16 +20,17 @@ sys.path.append(str(module_dir) + "/" + "PythonLib")
 # 7. 结束诊断，退出程序
 
 # Demo运行条件：
-# 1. 连接上鼎煜汽车Wizbus盒子并打开iEngine
+# 1. 连接上鼎煜汽车仿真设备并打开SDeviceManager
 # 2. 其中一个通道的名称为LIN1
 # 3. LIN1通道连接着被诊断ECU（如无实际ECU可使用鼎煜汽车模拟ECU代替）
 # 4. 运行环境：Python 3.x（需匹配相关库的版本要求）
 
-from PythonLib.SDev_DoLIN import *
+from SDev_DoLIN import *
+import time
 
 """
  * @brief send_dolin_data 发送诊断数据
- * @param dolin SDev_DoLIN实例对象
+ * @param dolin SDev_DoLIN实例对象，基于此对象展开LIN诊断相关操作
  * @param request_data 诊断数据字节组
  * @return 接收到的诊断回复数据
 """
@@ -185,7 +187,7 @@ def enter_extended_diagnostic_session(dolin: SDev_DoLIN):
                 print('get_dll_path', result)
                 return False
             seed_and_key_path = dll_path_buffer.decode()
-            seedAndKeyDllPath = seed_and_key_path + "\\..\\GenerateKey.dll"
+            seedAndKeyDllPath = seed_and_key_path + "\\..\\..\\..\\demodatabase\\DemoGenerateKey.dll"
             normalized_path = os.path.abspath(seedAndKeyDllPath)
             return unlock(dolin, normalized_path)
         else: # 只是返回普通否定响应则判断为进入扩展会话失败
@@ -233,6 +235,7 @@ def start_read_dtc(dolin: SDev_DoLIN):
     cycle_count = 100 # 读取100次DTC
     read_dtc_cmd = b'\x19\x03\x08' # 诊断数据,读取DTC
     while cycle_count > 0:
+        print('read dtc,left times:', cycle_count)
         result = send_dolin_data(dolin, read_dtc_cmd)
         if result == b'':
             print('Read DTC Failed.')
@@ -242,13 +245,14 @@ def start_read_dtc(dolin: SDev_DoLIN):
             else:
                 print('Read DTC failed.response=', result.hex())
         cycle_count = cycle_count - 1
+        time.sleep(10)
     # 如果还要继续诊断则继续调用 send_dolin_data_waitresp
     
 """
     @brief run_diagnostic_work 开始诊断部分
     @param lin_chn SDev_LIN实例对象 dolin SDev_DoLIN实例对象
 """
-def run_diagnostic_work(lin_chn: SDev_LIN, dolin: SDev_DoLIN):
+def run_diagnostic_work(dolin: SDev_DoLIN):
     # 4.请求进入扩展会话.请求密钥，计算key并发送，解锁扩展会话
     if enter_extended_diagnostic_session(dolin): # 进入扩展会话
         print('Enter extended diagnostics session success.')
@@ -293,7 +297,7 @@ def main():
         return 4
     
     # 开始诊断
-    run_diagnostic_work(lin_chn, dolin)
+    run_diagnostic_work(dolin)
     
     # 7.结束诊断，退出程序
     exit_demo(dolin, lin_chn)
