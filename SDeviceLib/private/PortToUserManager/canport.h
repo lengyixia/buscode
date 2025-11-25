@@ -8,7 +8,7 @@ class CanPort : public ListenSendPort
 public:
     CanPort(const std::string& portname,const PortOption& op ,c_uint16_t maxbuffer);
    ~CanPort();
-    virtual bool protocolMatch(WizbusProtocol type)override;
+    virtual bool protocolMatch(SDeviceProtocol type)override;
     bool ifMessageMatchFilter(const SPData& data)override;
     void setDoCanRecvFunc(DIAGDATA_FUNCTION_OBJ);
     void clearDoCanRecvFunc();

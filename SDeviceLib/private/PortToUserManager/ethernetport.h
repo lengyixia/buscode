@@ -9,7 +9,7 @@ class EthernetPort : public ListenSendPort
 public:
     EthernetPort(const std::string &portname,const PortOption& opt, c_uint16_t maxbuffer);
     ~EthernetPort();
-     virtual bool protocolMatch(WizbusProtocol type)override;
+     virtual bool protocolMatch(SDeviceProtocol type)override;
     void recvDiagnoseMessage(const SPData& data)override;
 private:
     virtual void packDataFrame(const TxDataMessage* message,uByteArray& dest)override;

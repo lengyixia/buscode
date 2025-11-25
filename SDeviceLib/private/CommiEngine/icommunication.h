@@ -41,7 +41,7 @@ public:
     void addListenPort(const std::string& name);
     void removeListenPort(const std::string& name);
     IEngineConnect::ConnectState getConnectState()const{return m_EngConnect->getConnectState();}
-    int getAllPorts(WizbusProtocol type,std::list<std::string>& list);
+    int getAllPorts(SDeviceProtocol type,std::list<std::string>& list);
     int getAllPorts();
     int getAllDevices(std::list<std::string>& list);
     std::string getDevFirmware(const std::string& name);
@@ -51,7 +51,7 @@ public:
     bool checkDeviceConnect(const string& devname);
     TagDeviceType getDeviceType(const string& devname);
     bool getPortOption(const std::string& name,PortOption&);
-    WizbusProtocol getPortProtocol(const std::string& name);
+    SDeviceProtocol getPortProtocol(const std::string& name);
     bool isPortNameValid(const std::string & portname)const;
     int getConnectPortState(c_uint16_t& port,bool&)const;
     int setPortInfoChangedCallback(PortInfoCallbackObj callback);

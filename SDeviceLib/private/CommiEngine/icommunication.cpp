@@ -13,21 +13,21 @@
 #endif
 #include "log.h"
 #define OneTimeSendCount 20
-PROTOCOL_T getLineNumFromProtocolType(WizbusProtocol pType)
+PROTOCOL_T getLineNumFromProtocolType(SDeviceProtocol pType)
 {
     switch (pType) {
-    case WizbusCAN:
-    case WizbusISO15765:
+    case Proto_CAN:
+    case Proto_ISO15765:
         return BusCAN;
         break;
-    case WizbusLIN:
-    case WizbusDOLIN:
+    case Proto_LIN:
+    case Proto_DOLIN:
         return BusLIN;
         break;
-    case WizbusFLEXRAY:
+    case Proto_FLEXRAY:
         return BusFLEXRAY;
         break;
-    case WizbusETHERNET:
+    case Proto_ETHERNET:
         return BusETHERNET;
         break;
     default:
@@ -83,15 +83,15 @@ void ICommunication::dealRecievedData(uByteArray &buffer, int start, int dataLen
                         Stringsplit(p,"=",pinfo);
                         if(pinfo.size()<2)
                             continue;
-                        WizbusProtocol protocol=WizbusUNKNOWN;
+                        SDeviceProtocol protocol=Proto_UNKNOWN;
                         if(pinfo.at(0)=="can")
-                           protocol= WizbusCAN;
+                           protocol= Proto_CAN;
                         else if(pinfo.at(0)=="lin")
-                           protocol= WizbusLIN;
+                           protocol= Proto_LIN;
                         else if(pinfo.at(0)=="flexray")
-                            protocol=WizbusFLEXRAY;
+                            protocol=Proto_FLEXRAY;
                         else if(pinfo.at(0)=="ethernet"){
-                            protocol= WizbusETHERNET;
+                            protocol= Proto_ETHERNET;
                         }
                         std::vector<std::string> plist;
                         Stringsplit(pinfo[1],",",plist);
@@ -220,7 +220,7 @@ void ICommunication::makeIengineFuncData(IEngFunction func,TxDataArray &dest, co
         dest->insert(dest->end(),name.begin(),name.end());
 }
 
-int ICommunication::getAllPorts(WizbusProtocol type, std::list<std::string> &list)
+int ICommunication::getAllPorts(SDeviceProtocol type, std::list<std::string> &list)
 {
     while(getConnectState()==IEngineConnect::ConnectNotStart)
     {
@@ -239,7 +239,7 @@ int ICommunication::getAllPorts(WizbusProtocol type, std::list<std::string> &lis
     if(cvret==std::cv_status::timeout)
         SPDLOG_DEBUG("getPortInfoCv ret:{}","TimeOut");
     std::shared_lock<std::shared_mutex> mlock(portMapMutex);
-    if(type==WizbusUNKNOWN)
+    if(type==Proto_UNKNOWN)
     {
         for(auto& pp:m_PortMap)
             list.push_back(pp.first);
@@ -364,12 +364,12 @@ bool ICommunication::getPortOption(const std::string &name, PortOption & option)
     return false;
 }
 
-WizbusProtocol ICommunication::getPortProtocol(const std::string &name)
+SDeviceProtocol ICommunication::getPortProtocol(const std::string &name)
 {
     std::shared_lock<std::shared_mutex> mlock(portMapMutex);
     auto iter=m_PortMap.find(name);
     if(iter==m_PortMap.end())
-        return WizbusUNKNOWN;
+        return Proto_UNKNOWN;
     return std::get<0>(iter->second);
 }
 

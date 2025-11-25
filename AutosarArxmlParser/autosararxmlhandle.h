@@ -216,6 +216,7 @@ public:
     AutosarFramePtr getFbFrame(uint32_t slotId,uint16_t baseCycle,uint16_t cycleRepetition);
     AutosarFramePtr getFbFrame(int slotId, quint8 cycle);
     AutosarFramePtr getFbFrame(const std::string& name);
+    AutosarFramePtr getCanFrame(const std::string& name);
     AutosarEcuPtr getFlexrayNodeByName(const std::string &node);
     AutosarSignalPtr getCanSignalByName(const std::string &name);
     AutosarSignalPtr getLinSignalByName(const std::string &name);
@@ -231,6 +232,7 @@ private:
     std::unordered_map<std::string,AutosarEcuPtr> m_ecuFlexrayMap;
     // 记录当前Arxml文件中所有ECU拥有的Frame
     std::unordered_map<uint32_t,AutosarFramePtr> m_canFrameMap;
+    std::unordered_map<std::string,AutosarFramePtr> m_canFrameMapByName;
     std::unordered_map<uint32_t,AutosarFramePtr> m_linFrameMap;
     std::unordered_map<std::string,AutosarFramePtr> m_flexraynameFrameMap;
     std::unordered_map<std::uint32_t,AutosarFramePtr> m_flexrayIdFrameMap;

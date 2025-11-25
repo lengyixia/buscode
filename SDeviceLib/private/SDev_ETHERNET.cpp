@@ -93,7 +93,7 @@ uByteArray unCompressIpv6(const c_int8_t *ipstr)
 static int sendEthSetCommandCheckOk(const std::string& portname,const uByteArray& command,bool isDiagnose)
 {
     uByteArray response;
-    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,WizbusETHERNET,command,isDiagnose,response,MAX_RESPONSE_TIME);
+    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,Proto_ETHERNET,command,isDiagnose,response,MAX_RESPONSE_TIME);
     if(ret)
         return ret;
     if(response.size()<13)
@@ -110,7 +110,7 @@ static int sendEthSetCommandCheckOk(const std::string& portname,const uByteArray
 static int sendEthSetCommandWaitResponse(const std::string& portname,const uByteArray& command,bool isDiagnose,uByteArray& response,uint32_t maxwaittime)
 {
     uByteArray res;
-    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,WizbusETHERNET,command,isDiagnose,res,MAX_RESPONSE_TIME);
+    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,Proto_ETHERNET,command,isDiagnose,res,MAX_RESPONSE_TIME);
     if(ret)
         return ret;
     if(res.size()<13)
@@ -133,7 +133,7 @@ static int sendEthSetCommandWaitResponse(const std::string& portname,const uByte
 int SDev_GetEthChns(c_int8_t *chns, c_uint16_t len)
 {
     std::list<std::string> list;
-    auto ret=CommInstance->getAllPorts(WizbusETHERNET,list);
+    auto ret=CommInstance->getAllPorts(Proto_ETHERNET,list);
     if(SUCCESS!=ret)
         return ret;
     std::string str;
@@ -158,7 +158,7 @@ int SDev_OpenEthChn(const char *portname,c_uint16_t bufferSize)
     if(!CommInstance->isPortNameValid(portname))
         return NO_PORT_FOUND;
     auto protocol=CommInstance->getPortProtocol(portname);
-    if(WizbusETHERNET!=protocol)
+    if(Proto_ETHERNET!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->OpenPort(portname,bufferSize);
 }
@@ -167,7 +167,7 @@ int SDev_CloseEthChn(const c_int8_t *portname)
 {
     std::string port(portname);
     auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusETHERNET!=protocol)
+    if(Proto_ETHERNET!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->ClosePort(port);
 }
@@ -394,7 +394,7 @@ int SDev_GetTargetEcuIpv4(const c_int8_t *devName, c_int8_t index, IpString *ipS
     uByteArray arr{0x11};
 
     uByteArray response;
-    int ret= Usermanager->sendChnSetCommandWaitAnswer(ports,WizbusETHERNET,arr,false,response,MAX_RESPONSE_TIME);
+    int ret= Usermanager->sendChnSetCommandWaitAnswer(ports,Proto_ETHERNET,arr,false,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
         response.erase(response.begin(),response.begin()+3);
@@ -933,7 +933,7 @@ int SDev_GetTesterIpv4(const c_int8_t *chnName, c_int32_t *ip)
     uByteArray arr{0x0a};
 
     uByteArray response;
-    int ret= Usermanager->sendChnSetCommandWaitAnswer(ports,WizbusETHERNET,arr,false,response,MAX_RESPONSE_TIME);
+    int ret= Usermanager->sendChnSetCommandWaitAnswer(ports,Proto_ETHERNET,arr,false,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
         if(response.size()<17)
@@ -1107,7 +1107,7 @@ int SDev_GetSpecifyDeviceIpV4(const c_int8_t *chnName, c_int8_t index, IpString 
     uByteArray arr{0x15};
 
     uByteArray response;
-    int ret= Usermanager->sendChnSetCommandWaitAnswer(ports,WizbusETHERNET,arr,false,response,MAX_RESPONSE_TIME);
+    int ret= Usermanager->sendChnSetCommandWaitAnswer(ports,Proto_ETHERNET,arr,false,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
         if(int(response.size())<((index+1)*4+13))
@@ -1152,7 +1152,7 @@ int SDev_GetRoutingIpv4(const c_int8_t *chnName, c_int32_t *ip, c_int32_t *mask,
     uByteArray arr{0x0c};
 
     uByteArray response;
-    int ret= Usermanager->sendChnSetCommandWaitAnswer(ports,WizbusETHERNET,arr,false,response,MAX_RESPONSE_TIME);
+    int ret= Usermanager->sendChnSetCommandWaitAnswer(ports,Proto_ETHERNET,arr,false,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
         if(response.size()<23)

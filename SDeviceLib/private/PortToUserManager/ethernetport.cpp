@@ -27,18 +27,18 @@ uByteArray EthernetPort::packSendCommand(const uByteArray &command, bool isDiagn
     packDataHead(dest);
     int size=dest.size();
     if(isDiagnose)
-         dest.emplace_back(WizbusGLOBAL);
+         dest.emplace_back(Proto_GLOBAL);
      else
-         dest.emplace_back(WizbusETHERNET);
+         dest.emplace_back(Proto_ETHERNET);
 
     packInstance(true, dest);
     dest.insert(dest.end(),command.begin(),command.end());
     return uByteArray(dest.begin()+size,dest.begin()+size+3);
 }
 
-bool EthernetPort::protocolMatch(WizbusProtocol type)
+bool EthernetPort::protocolMatch(SDeviceProtocol type)
 {
-    return type==WizbusETHERNET||type==WizbusGLOBAL;
+    return type==Proto_ETHERNET||type==Proto_GLOBAL;
 }
 
 void EthernetPort::recvDiagnoseMessage(const SPData &data)

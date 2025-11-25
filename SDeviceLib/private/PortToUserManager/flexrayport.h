@@ -11,7 +11,7 @@ class FlexrayPort : public ListenSendPort
 public:
     FlexrayPort(const std::string &portname,const PortOption&, c_uint16_t maxbuffer);
     ~FlexrayPort();
-    virtual bool protocolMatch(WizbusProtocol type)override;
+    virtual bool protocolMatch(SDeviceProtocol type)override;
     bool ifMessageMatchFilter(const SPData& data)override;
     void recvDiagnoseMessage(const SPData& data)override;
     int requestMsgIndex(const MessageID& id); //申请一个 frmsg 的index,或者返回已有的index

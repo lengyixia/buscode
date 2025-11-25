@@ -46,12 +46,12 @@ UserManager::ProPortl UserManager::getOpendPort(const string &portName)
 {
     auto iter=userPortMap.find(portName);
     if(iter==userPortMap.end())
-        return  std::make_pair(WizbusUNKNOWN,nullptr);
+        return  std::make_pair(Proto_UNKNOWN,nullptr);
     return iter->second;
 }
 
 int UserManager::sendMessage(const std::string &port,
-                             WizbusProtocol_T prtc,
+                             SDeviceProtocol_T prtc,
                              TxDataMessage *message,
                              bool isDiagnose,
                              uint32_t diagnoseWaitTime)
@@ -77,7 +77,7 @@ int UserManager::sendMessage(const std::string &port,
 }
 
 int UserManager::sendDiagnoseMessageWaitResp(const string &port,
-                                             WizbusProtocol_T prtc,
+                                             SDeviceProtocol_T prtc,
                                              TxDataMessage *message,
                                              uint32_t sendRequestTime,
                                              bool needResp,
@@ -104,7 +104,7 @@ int UserManager::sendDiagnoseMessageWaitResp(const string &port,
     return p->sendDiagnoseDataWaitResp(message,sendRequestTime,needResp,linSend3DDelay,resp,recvNRC78,recvRespTime,recvRespTimeIfNRC78);
 }
 
-int UserManager::readMessage(const std::string &port,WizbusProtocol_T prtc, RxDataMessage *message, c_uint32_t *realread, int maxtime)
+int UserManager::readMessage(const std::string &port,SDeviceProtocol_T prtc, RxDataMessage *message, c_uint32_t *realread, int maxtime)
 {
   if(!message)
         return ERR_FUNCTION_WRONG_PARAMIT;
@@ -122,7 +122,7 @@ int UserManager::readMessage(const std::string &port,WizbusProtocol_T prtc, RxDa
   return p->readDataMessages(message,realread,maxtime*1000);
 }
 
-int UserManager::readMessage(const std::string &port, WizbusProtocol_T prtc, PRxMsgVec &vec, c_uint32_t *realread, int maxtime)
+int UserManager::readMessage(const std::string &port, SDeviceProtocol_T prtc, PRxMsgVec &vec, c_uint32_t *realread, int maxtime)
 {
   ListenAndSendPort p=nullptr;
   {
@@ -138,7 +138,7 @@ int UserManager::readMessage(const std::string &port, WizbusProtocol_T prtc, PRx
   return p->readDataMessages(vec,realread,maxtime*1000);
 }
 
-int UserManager::readMessageBlocked(const string &port, WizbusProtocol_T prtc, RxDataMessage *message, c_uint32_t *realread, int maxtime)
+int UserManager::readMessageBlocked(const string &port, SDeviceProtocol_T prtc, RxDataMessage *message, c_uint32_t *realread, int maxtime)
 {
     if(!message)
         return ERR_FUNCTION_WRONG_PARAMIT;
@@ -156,7 +156,7 @@ int UserManager::readMessageBlocked(const string &port, WizbusProtocol_T prtc, R
     return p->readDataMessagesBlocked(message,realread,maxtime);
 }
 
-int UserManager::readMessageBlocked(const string &port, WizbusProtocol_T prtc, PRxMsgVec &vec, c_uint32_t *realread, int maxtime)
+int UserManager::readMessageBlocked(const string &port, SDeviceProtocol_T prtc, PRxMsgVec &vec, c_uint32_t *realread, int maxtime)
 {
     ListenAndSendPort p=nullptr;
     {
@@ -186,7 +186,7 @@ int UserManager::readOneDiagnoseMessage(const std::string &port, uByteArray &mes
   return p->readOneDiagnoseMessages(message,maxtime);
 }
 
-int UserManager::sendChnSetCommand(const std::string &port,WizbusProtocol_T prtc, const uByteArray &command, bool isDiagnose)
+int UserManager::sendChnSetCommand(const std::string &port,SDeviceProtocol_T prtc, const uByteArray &command, bool isDiagnose)
 {
   ListenAndSendPort p=nullptr;
   {
@@ -238,8 +238,8 @@ void UserManager::messageFromDev(SMessage mess)
             return;
         recvDeviceResponse(name,mess,false);
         switch ((uint8_t)mess->at(0)) {
-        case WizbusProtocol::WizbusISO15765:
-        case WizbusProtocol::WizbusDOLIN:
+        case SDeviceProtocol::Proto_ISO15765:
+        case SDeviceProtocol::Proto_DOLIN:
         {
             ListenAndSendPort p=nullptr;
             {
@@ -257,7 +257,7 @@ void UserManager::messageFromDev(SMessage mess)
             break;
             /// @date: 2025.04.07 change by mahg
             /// @brief:CAN 的option 字段和LIN、Flexray不一样，不能在一起判断
-        case WizbusCAN:
+        case Proto_CAN:
             if(mess->at(1)&0x80)  //端口配置数据
             {
                 ListenAndSendPort p=nullptr;
@@ -304,8 +304,8 @@ void UserManager::messageFromDev(SMessage mess)
                 }
             }
             break;
-        case WizbusLIN:
-        case WizbusFLEXRAY:
+        case Proto_LIN:
+        case Proto_FLEXRAY:
         {
             if(mess->at(1)&0x80)  //端口配置数据
             {
@@ -335,7 +335,7 @@ void UserManager::messageFromDev(SMessage mess)
             }
         }
         break;
-        case WizbusETHERNET:
+        case Proto_ETHERNET:
         {
             if(mess->at(1)&0x80)  //端口配置数据
             {
@@ -454,7 +454,7 @@ int UserManager::readCanErrors(const std::string& port,c_uint8_t* rxnum,c_uint8_
       if(iter==userPortMap.end())
           return PORT_NOT_OPEN;
       OpenedPort& openedPort= iter->second;
-      if(WizbusCAN!=openedPort.first)
+      if(Proto_CAN!=openedPort.first)
           return ERR_OPERATE_NOT_MATCH_PROTOCOL;
       p=openedPort.second;
   }
@@ -462,7 +462,7 @@ int UserManager::readCanErrors(const std::string& port,c_uint8_t* rxnum,c_uint8_
   return SUCCESS;
 }
 
-int UserManager::setRecvErrCallback(const std::string & port,WizbusProtocol_T prtc, BUS_ERROR_FUNCTION_OBJ obj)
+int UserManager::setRecvErrCallback(const std::string & port,SDeviceProtocol_T prtc, BUS_ERROR_FUNCTION_OBJ obj)
 {
   ListenAndSendPort p=nullptr;
   {
@@ -547,7 +547,7 @@ int UserManager::removeListenPort(C_HANDLE handle, const std::string &portname)
   return SUCCESS;
 }
 
-int UserManager::setHandleMessageFilter(C_HANDLE hanle, WizbusProtocol p, const SDevMessageFilter *filter)
+int UserManager::setHandleMessageFilter(C_HANDLE hanle, SDeviceProtocol p, const SDevMessageFilter *filter)
 {
   auto us=static_cast<PortBasic*>(hanle);
   auto iter=RecvHandleMap.find(us);
@@ -557,7 +557,7 @@ int UserManager::setHandleMessageFilter(C_HANDLE hanle, WizbusProtocol p, const 
   return SUCCESS;
 }
 
-int UserManager::getHandleMessageFilter(C_HANDLE handle, WizbusProtocol p, SDevMessageFilter *filter)
+int UserManager::getHandleMessageFilter(C_HANDLE handle, SDeviceProtocol p, SDevMessageFilter *filter)
 {
   auto us=static_cast<PortBasic*>(handle);
   auto iter=RecvHandleMap.find(us);
@@ -722,7 +722,7 @@ int UserManager::setDoCanRecvCallBack(const std::string & port, DIAGDATA_FUNCTIO
       if(iter==userPortMap.end())
           return PORT_NOT_OPEN;
       OpenedPort& openedPort= iter->second;
-      if(WizbusCAN!=openedPort.first)
+      if(Proto_CAN!=openedPort.first)
           return ERR_OPERATE_NOT_MATCH_PROTOCOL;
       p=openedPort.second;
   }
@@ -740,7 +740,7 @@ int UserManager::clearDoCanRecvCallBack(const std::string & port)
       if(iter==userPortMap.end())
           return PORT_NOT_OPEN;
       OpenedPort& openedPort= iter->second;
-      if(WizbusCAN!=openedPort.first)
+      if(Proto_CAN!=openedPort.first)
           return ERR_OPERATE_NOT_MATCH_PROTOCOL;
       p=openedPort.second;
   }
@@ -758,7 +758,7 @@ int UserManager::setDoLinRecvCallBack(const std::string & port, DIAGDATA_FUNCTIO
       if(iter==userPortMap.end())
           return PORT_NOT_OPEN;
       OpenedPort& openedPort= iter->second;
-      if(WizbusLIN!=openedPort.first)
+      if(Proto_LIN!=openedPort.first)
           return ERR_OPERATE_NOT_MATCH_PROTOCOL;
       p=openedPort.second;
   }
@@ -776,7 +776,7 @@ int UserManager::clearDoLinRecvCallBack(const string & port)
       if(iter==userPortMap.end())
           return PORT_NOT_OPEN;
       OpenedPort& openedPort= iter->second;
-      if(WizbusLIN!=openedPort.first)
+      if(Proto_LIN!=openedPort.first)
           return ERR_OPERATE_NOT_MATCH_PROTOCOL;
       p=openedPort.second;
   }
@@ -851,7 +851,7 @@ int UserManager::requestFrMsgIndex(const std::string & port, const MessageID &id
         if(iter==userPortMap.end())
             return PORT_NOT_OPEN;
         OpenedPort& openedPort= iter->second;
-        if(WizbusFLEXRAY!=openedPort.first)
+        if(Proto_FLEXRAY!=openedPort.first)
             return ERR_OPERATE_NOT_MATCH_PROTOCOL;
         p=openedPort.second;
     }
@@ -869,7 +869,7 @@ int UserManager::getFrMsgIndex(const std::string & port, const MessageID &id, in
         if(iter==userPortMap.end())
             return PORT_NOT_OPEN;
         OpenedPort& openedPort= iter->second;
-        if(WizbusFLEXRAY!=openedPort.first)
+        if(Proto_FLEXRAY!=openedPort.first)
             return ERR_OPERATE_NOT_MATCH_PROTOCOL;
         p=openedPort.second;
     }
@@ -888,7 +888,7 @@ int UserManager::removeFrMsgIndex(const string & port, const MessageID &id)
         if(iter==userPortMap.end())
             return PORT_NOT_OPEN;
         OpenedPort& openedPort= iter->second;
-        if(WizbusFLEXRAY!=openedPort.first)
+        if(Proto_FLEXRAY!=openedPort.first)
             return ERR_OPERATE_NOT_MATCH_PROTOCOL;
         p=openedPort.second;
     }
@@ -1297,7 +1297,7 @@ int UserManager::ClosePort(const std::string &port)
   return SUCCESS;
 }
 
-int UserManager::setEnablePolling(const std::string &port,WizbusProtocol_T prot ,bool enalbe)
+int UserManager::setEnablePolling(const std::string &port,SDeviceProtocol_T prot ,bool enalbe)
 {
   ListenAndSendPort p=nullptr;
   {
@@ -1322,12 +1322,12 @@ bool UserManager::portIsOpen(const std::string &port)const
     }
 }
 
-WizbusProtocol_T UserManager::getPortProtol(const string &port)
+SDeviceProtocol_T UserManager::getPortProtol(const string &port)
 {
     return CommInstance->getPortProtocol(port);
 }
 
-int UserManager::addmessageFilter(const std::string &port,WizbusProtocol_T prot, const SDevMessageFilter * filter)
+int UserManager::addmessageFilter(const std::string &port,SDeviceProtocol_T prot, const SDevMessageFilter * filter)
 {
     std::cout << "filter->idLeng" << filter->idLeng << "filter->filterType" << filter->idFilterType << std::endl;
     std::cout << "filter->idFilterMode" << filter->idFilterMode << filter->idList[0].canId << filter->idList[1].canId << std::endl;
@@ -1349,7 +1349,7 @@ int UserManager::addmessageFilter(const std::string &port,WizbusProtocol_T prot,
   return SUCCESS;
 }
 
-int UserManager::getmessageFilter(const std::string &port,WizbusProtocol_T prot, SDevMessageFilter * filter)
+int UserManager::getmessageFilter(const std::string &port,SDeviceProtocol_T prot, SDevMessageFilter * filter)
 {
     OpenedPort openedPort;
     {
@@ -1365,7 +1365,7 @@ int UserManager::getmessageFilter(const std::string &port,WizbusProtocol_T prot,
   return ret?SUCCESS:ERR_PARA_NOT_CONFIGURED;
 }
 
-int UserManager::clearMessageFilter(const std::string &name,WizbusProtocol_T prtc)
+int UserManager::clearMessageFilter(const std::string &name,SDeviceProtocol_T prtc)
 {
   ListenAndSendPort p=nullptr;
   {
@@ -1383,7 +1383,7 @@ int UserManager::clearMessageFilter(const std::string &name,WizbusProtocol_T prt
 }
 
 
-int UserManager::setRxMessageCallBack(const std::string &name, WizbusProtocol_T prtc, RECV_FUNCITON_OBJECT obj)
+int UserManager::setRxMessageCallBack(const std::string &name, SDeviceProtocol_T prtc, RECV_FUNCITON_OBJECT obj)
 {
     ListenAndSendPort p=nullptr;
     {
@@ -1401,7 +1401,7 @@ int UserManager::setRxMessageCallBack(const std::string &name, WizbusProtocol_T 
     return SUCCESS;
 }
 
-int UserManager::clearRxMessageCallBack(const std::string &name,WizbusProtocol_T prtc)
+int UserManager::clearRxMessageCallBack(const std::string &name,SDeviceProtocol_T prtc)
 {
   ListenAndSendPort p=nullptr;
   {
@@ -1418,7 +1418,7 @@ int UserManager::clearRxMessageCallBack(const std::string &name,WizbusProtocol_T
   return  SUCCESS;
 }
 
-int UserManager::clearRxMessageBuffer(const std::string &name,WizbusProtocol_T prtc)
+int UserManager::clearRxMessageBuffer(const std::string &name,SDeviceProtocol_T prtc)
 {
   ListenAndSendPort p=nullptr;
   {
@@ -1435,7 +1435,7 @@ int UserManager::clearRxMessageBuffer(const std::string &name,WizbusProtocol_T p
   return SUCCESS;
 }
 
-int UserManager::clearDiagRespBuffer(const string &portname, WizbusProtocol_T prtc)
+int UserManager::clearDiagRespBuffer(const string &portname, SDeviceProtocol_T prtc)
 {
     ListenAndSendPort p=nullptr;
     {
@@ -1467,7 +1467,7 @@ int UserManager::getRxMsgNum(const std::string &portname, c_uint32_t *number)
     return SUCCESS;
 }
 
-int UserManager::sendChnSetCommandWaitAnswer(const std::string &portname, WizbusProtocol_T prtc,const uByteArray &command, bool isDiagnose, uByteArray &answer, uint32_t maxwaittime)
+int UserManager::sendChnSetCommandWaitAnswer(const std::string &portname, SDeviceProtocol_T prtc,const uByteArray &command, bool isDiagnose, uByteArray &answer, uint32_t maxwaittime)
 {
     ListenAndSendPort p=nullptr;
     {

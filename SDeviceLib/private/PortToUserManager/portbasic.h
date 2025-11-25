@@ -25,7 +25,7 @@ using PStaticsticData=std::shared_ptr<StaticsticData>;
 class Filter
 {
 public:
-    Filter(WizbusProtocol p,const SDevMessageFilter* f)
+    Filter(SDeviceProtocol p,const SDevMessageFilter* f)
         :directionFilter(f->directionFilter),filterType(f->idFilterType),filterMode(f->idFilterMode)
         ,protocol(f->protocol)
     {
@@ -36,15 +36,15 @@ public:
             idLen= f->idLeng;
 
         switch (p) {
-        case WizbusCAN:
+        case Proto_CAN:
             idList.insert(idList.end(),(uint32_t*)f->idList,(uint32_t*)f->idList+idLen);
              break;
-        case WizbusLIN:
+        case Proto_LIN:
             for(c_uint32_t i=0;i<idLen;i++){
                 idList.emplace_back((uint32_t)f->idList[i].linId.linId);
             }
             break;
-        case WizbusFLEXRAY:
+        case Proto_FLEXRAY:
             for(c_uint32_t i=0;i<idLen;i++){
                 idList.emplace_back((uint32_t)f->idList[i].flexrayId.slotId);
             }
@@ -74,8 +74,8 @@ public:
     };
     PortBasic(uint16_t maxbuffer,bool enablePolling);
     virtual ~PortBasic();
-    void addMessageFilter(WizbusProtocol,const SDevMessageFilter*);
-    bool getMessageFilter(WizbusProtocol p, SDevMessageFilter*);
+    void addMessageFilter(SDeviceProtocol,const SDevMessageFilter*);
+    bool getMessageFilter(SDeviceProtocol p, SDevMessageFilter*);
     void clearFilter();
     RecvResult recvDataMessage(const SPData& data,const std::string& portName);
     void recvBusLoadMessage(const SPData& data,const std::string& portName);
@@ -117,7 +117,7 @@ protected:
     std::mutex filterMutex;
     typedef std::shared_ptr<Filter> PFilter;
 
-    std::unordered_map<WizbusProtocol,PFilter> msgFilterMap;
+    std::unordered_map<SDeviceProtocol,PFilter> msgFilterMap;
     //负载率数据
     SPData busLoad=nullptr;
     //错误数据

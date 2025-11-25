@@ -123,7 +123,7 @@ static std::wstring getLogFilePathW()
 int SDev_GetAvaliableChns(c_int8_t *Chns, c_uint16_t length)
 {
     std::list<std::string> list;
-    auto ret=CommInstance->getAllPorts(WizbusUNKNOWN,list);
+    auto ret=CommInstance->getAllPorts(Proto_UNKNOWN,list);
     if(SUCCESS!=ret)
         return ret;
     std::string str;
@@ -325,10 +325,10 @@ int SDev_UnbindChnFromHandle(const C_HANDLE handle, const c_int8_t *portname)
 
 }
 
-int SDev_BindFilterToHandle(const C_HANDLE handle, PROTOCOL pt, const SDevMessageFilter *filter)
+int SDev_BindFilterToHandle(const C_HANDLE handle, BUSPROTOCOL pt, const SDevMessageFilter *filter)
 {
    auto p=getBusProtocol(pt);
-    if(p==WizbusUNKNOWN)
+    if(p==Proto_UNKNOWN)
        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
    return Usermanager->setHandleMessageFilter(handle,p,filter);
 }
@@ -370,7 +370,7 @@ int SDev_GetProtocolByChnName(const c_int8_t *chnName, c_uint8_t *protocol)
 {
  std::string port(chnName);
  auto porto=CommInstance->getPortProtocol(port);
- if(porto==WizbusProtocol::WizbusUNKNOWN)
+ if(porto==SDeviceProtocol::Proto_UNKNOWN)
         return NO_PORT_FOUND;
  else
  {
@@ -399,13 +399,13 @@ int SDev_ClearChnsChangeCallBack()
  return CommInstance->clearPortInfoChangedCallback();
 }
 
-int setCommWithSDevManagerStateCallBack(CommStateCallBack callback)
+int SDev_SetCommWithSDevManagerStateCallBack(CommStateCallBack callback)
 {
  auto func=std::bind(callback,std::placeholders::_1);
  return CommInstance->setCommStateCallBack(func);
 }
 
-int clearCommWithSDevManagerStateCallBack()
+int SDev_ClearCommWithSDevManagerStateCallBack()
 {
  return CommInstance->clearCommStateCallBack();
 }
@@ -447,10 +447,10 @@ int SDev_SetRecvFilterParamit(const c_int8_t *chnName,
      return Usermanager->addmessageFilter(name,NOT_CERTAIN,&filter);
 }
 
-int SDdev_SetFilterParaOfHandle(const C_HANDLE handle, PROTOCOL pt, c_uint8_t direction, c_uint8_t filterType, c_uint8_t filterMode, MessageID *idList, c_uint32_t idLen, c_uint8_t protocol)
+int SDdev_SetFilterParaOfHandle(const C_HANDLE handle, BUSPROTOCOL pt, c_uint8_t direction, c_uint8_t filterType, c_uint8_t filterMode, MessageID *idList, c_uint32_t idLen, c_uint8_t protocol)
 {
     auto p=getBusProtocol(pt);
-    if(p==WizbusUNKNOWN)
+    if(p==Proto_UNKNOWN)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
      SDevMessageFilter filter;
      filter.directionFilter=(FilterDirection)direction;
@@ -1044,7 +1044,7 @@ int SDev_WriteBlfLogEx(BLF_FILE_HANDLE fileHandle, c_uint32_t id, c_uint8_t *dat
     msg.option.CanOption.option = option >> 8;
     msg.option.CanOption.frameType = option;
     msg.isTx = isTx;
-    msg.protocol = (PROTOCOL)protocol;
+    msg.protocol = (BUSPROTOCOL)protocol;
     msg.m_timestamp.alltime = time;
 
     return SDev_WriteBlfLog(fileHandle,&msg,chnIndex);
@@ -1174,7 +1174,7 @@ int SDev_RecvMsgBlockedByHandle(const C_HANDLE handle, RxDataMessage *msg, c_uin
 
 void parseReturnCodeToString(int ret, CodeString str)
 {
-    switch ((FunctionReturnCode)ret) {
+    switch ((ReturnCode)ret) {
     case SUCCESS:
         sprintf(str, "SUCCESS");
         return;
@@ -1311,7 +1311,7 @@ void parseReturnCodeToString(int ret, CodeString str)
         break;
     }
 
-    switch ((emErrorCode)ret)
+    switch ((ErrorCode)ret)
     {
     case EXEC_FAIL:
         sprintf(str, "WB_FAIL");
@@ -1640,7 +1640,7 @@ void parseReturnCodeToString(int ret, CodeString str)
     }
 }
 
-void parseErrorCodeToString(emErrorCode code, CodeString str)
+void parseErrorCodeToString(ErrorCode code, CodeString str)
 {
     parseReturnCodeToString(int(code),str);
 }

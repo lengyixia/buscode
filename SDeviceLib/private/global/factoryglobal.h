@@ -103,9 +103,9 @@ bool contains(const T1& t1,const T2& t2)
     return std::find(t1.begin(),t1.end(),t2)!=t1.end();
 }
 
-WizbusProtocol getBusProtocol(PROTOCOL_T t);
+SDeviceProtocol getBusProtocol(PROTOCOL_T t);
 
-PROTOCOL_T getBusFromProtocol(WizbusProtocol p);
+PROTOCOL_T getBusFromProtocol(SDeviceProtocol p);
 
 void Stringsplit(const std::string& str, const std::string& split, std::vector<std::string>& res);
 

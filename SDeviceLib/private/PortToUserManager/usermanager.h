@@ -39,11 +39,11 @@ public:
     UserManager();
     ~UserManager();
     void init();
-    typedef std::pair<WizbusProtocol_T,ListenAndSendPort> ProPortl;
+    typedef std::pair<SDeviceProtocol_T,ListenAndSendPort> ProPortl;
     ProPortl getOpendPort(const std::string& portName);
-    int sendMessage(const std::string& port, WizbusProtocol_T p, TxDataMessage* message, bool isDiagnose,uint32_t diagnoseWaitTime=1000);//向某个端口发送数据
+    int sendMessage(const std::string& port, SDeviceProtocol_T p, TxDataMessage* message, bool isDiagnose,uint32_t diagnoseWaitTime=1000);//向某个端口发送数据
     int sendDiagnoseMessageWaitResp(const std::string& port,
-                                    WizbusProtocol_T p,
+                                    SDeviceProtocol_T p,
                                     TxDataMessage* message,
                                     uint32_t sendRequestTime,
                                     bool needResp,
@@ -53,15 +53,15 @@ public:
                                     uint32_t recvRespTime,
                                     uint32_t recvRespTimeIfNRC78
                                     );//向某个端口发送数据
-    int readMessage(const std::string& port, WizbusProtocol_T p, RxDataMessage* message, c_uint32_t *realread, int maxtime);
-    int readMessage(const std::string& port, WizbusProtocol_T p, PRxMsgVec& vec, c_uint32_t* realread, int maxtime);
-    int readMessageBlocked(const std::string& port, WizbusProtocol_T p, RxDataMessage* message, c_uint32_t *realread, int maxtime);
-    int readMessageBlocked(const std::string& port, WizbusProtocol_T p, PRxMsgVec& vec, c_uint32_t* realread, int maxtime);
+    int readMessage(const std::string& port, SDeviceProtocol_T p, RxDataMessage* message, c_uint32_t *realread, int maxtime);
+    int readMessage(const std::string& port, SDeviceProtocol_T p, PRxMsgVec& vec, c_uint32_t* realread, int maxtime);
+    int readMessageBlocked(const std::string& port, SDeviceProtocol_T p, RxDataMessage* message, c_uint32_t *realread, int maxtime);
+    int readMessageBlocked(const std::string& port, SDeviceProtocol_T p, PRxMsgVec& vec, c_uint32_t* realread, int maxtime);
     int readOneDiagnoseMessage(const std::string& port, uByteArray& message, int maxtime);
 
     //发送端口配置数据
-    int sendChnSetCommand(const std::string& port, WizbusProtocol_T p, const uByteArray& command, bool isDiagnose);
-    int sendChnSetCommandWaitAnswer(const std::string& devName, WizbusProtocol_T p, const uByteArray& command, bool isDiagnose, uByteArray& answer, uint32_t maxwaittime);
+    int sendChnSetCommand(const std::string& port, SDeviceProtocol_T p, const uByteArray& command, bool isDiagnose);
+    int sendChnSetCommandWaitAnswer(const std::string& devName, SDeviceProtocol_T p, const uByteArray& command, bool isDiagnose, uByteArray& answer, uint32_t maxwaittime);
 
     //发送设备全局配置数据
     int sendDevSettingCommand(const string& key, const uByteArray &command);
@@ -71,19 +71,19 @@ public:
 
     int OpenPort(const std::string& port, uint16_t buffernum);
     int ClosePort(const std::string& port);
-    int setEnablePolling(const std::string& port, WizbusProtocol_T p, bool enalbe);
+    int setEnablePolling(const std::string& port, SDeviceProtocol_T p, bool enalbe);
 
     bool portIsOpen(const std::string& port)const;
-    WizbusProtocol_T getPortProtol(const std::string& port);
+    SDeviceProtocol_T getPortProtol(const std::string& port);
 
-    int addmessageFilter(const std::string& port, WizbusProtocol_T p, const SDevMessageFilter *);
-    int getmessageFilter(const std::string& port, WizbusProtocol_T p, SDevMessageFilter*filter);
-    int clearMessageFilter(const std::string&, WizbusProtocol_T p);
+    int addmessageFilter(const std::string& port, SDeviceProtocol_T p, const SDevMessageFilter *);
+    int getmessageFilter(const std::string& port, SDeviceProtocol_T p, SDevMessageFilter*filter);
+    int clearMessageFilter(const std::string&, SDeviceProtocol_T p);
 
-    int setRxMessageCallBack(const std::string&,WizbusProtocol_T,RECV_FUNCITON_OBJECT);
-    int clearRxMessageCallBack(const std::string&, WizbusProtocol_T p);
-    int clearRxMessageBuffer(const std::string& portname, WizbusProtocol_T p);
-    int clearDiagRespBuffer(const std::string& portname, WizbusProtocol_T p);
+    int setRxMessageCallBack(const std::string&,SDeviceProtocol_T,RECV_FUNCITON_OBJECT);
+    int clearRxMessageCallBack(const std::string&, SDeviceProtocol_T p);
+    int clearRxMessageBuffer(const std::string& portname, SDeviceProtocol_T p);
+    int clearDiagRespBuffer(const std::string& portname, SDeviceProtocol_T p);
     int getRxMsgNum(const std::string& portname,c_uint32_t* number);
     uByteArray getLastDeviceErrorCode()const{return lastDeviceErrorCode;}
     int setRecvBusLoadCallback(const std::string&,BUSLOAD_FUNCTION_OBJ);
@@ -91,7 +91,7 @@ public:
     int getDiinputData(const std::string&);
     //CAN错误帧
     int readCanErrors(const std::string&,c_uint8_t* rxnum,c_uint8_t* txnum,c_uint32_t* lost,c_uint64_t* time);
-    int setRecvErrCallback(const std::string&, WizbusProtocol_T p, BUS_ERROR_FUNCTION_OBJ);
+    int setRecvErrCallback(const std::string&, SDeviceProtocol_T p, BUS_ERROR_FUNCTION_OBJ);
     int clearRecvErrCallback(const std::string&);
     //通过Handel接收数据
     int creatRecvHandel(C_HANDLE*,uint16_t maxbuffer);
@@ -99,8 +99,8 @@ public:
     void clearRecvHandle();
     int addListenPort(C_HANDLE,const std::string& portname);
     int removeListenPort(C_HANDLE,const std::string& portname);
-    int setHandleMessageFilter(C_HANDLE, WizbusProtocol p,const SDevMessageFilter *filter);
-    int getHandleMessageFilter(C_HANDLE, WizbusProtocol p,SDevMessageFilter*filter);
+    int setHandleMessageFilter(C_HANDLE, SDeviceProtocol p,const SDevMessageFilter *filter);
+    int getHandleMessageFilter(C_HANDLE, SDeviceProtocol p,SDevMessageFilter*filter);
     int clearHandleMessageFilter(C_HANDLE);
     int clearHandleRxBuffer(C_HANDLE);
     int setHandleRxCallBack(C_HANDLE,RECV_FUNCITON_OBJECT);

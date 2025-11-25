@@ -10,7 +10,7 @@
 int SDev_GetLinChns(c_int8_t *chns, c_uint16_t length)
 {
     std::list<std::string> list;
-    auto ret=CommInstance->getAllPorts(WizbusLIN,list);
+    auto ret=CommInstance->getAllPorts(Proto_LIN,list);
     if(SUCCESS!=ret)
         return ret;
     std::string str;
@@ -36,7 +36,7 @@ int SDev_OpenLinChn(const c_int8_t *chnName, c_uint16_t buffersize)
     if(!CommInstance->isPortNameValid(port))
         return NO_PORT_FOUND;
     auto protocol=CommInstance->getPortProtocol(port);
-    if(WizbusLIN!=protocol)
+    if(Proto_LIN!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->OpenPort(port,buffersize);
 }
@@ -45,7 +45,7 @@ int SDev_OpenLinChn(const c_int8_t *chnName, c_uint16_t buffersize)
 static int sendLinSetCommandCheckOk(const std::string &portname,const uByteArray& command,bool isDiagnose)
 {
     uByteArray response;
-    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,WizbusLIN,command,isDiagnose,response,MAX_RESPONSE_TIME);
+    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,Proto_LIN,command,isDiagnose,response,MAX_RESPONSE_TIME);
     if(ret)
         return ret;
     if(response.size()<13)
@@ -62,7 +62,7 @@ static int sendLinSetCommandCheckOk(const std::string &portname,const uByteArray
 static int sendLinSetCommandWaitResponse(const std::string& portname,const uByteArray& command,bool isDiagnose,uByteArray& response,uint32_t maxwaittime)
 {
     uByteArray res;
-    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,WizbusLIN,command,isDiagnose,res,MAX_RESPONSE_TIME);
+    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,Proto_LIN,command,isDiagnose,res,MAX_RESPONSE_TIME);
     if(ret)
         return ret;
     if(res.size()<13)
@@ -84,7 +84,7 @@ int SDev_CloseLinChn(const c_int8_t *chnName)
 {
     std::string port(chnName);
     auto protoocol=Usermanager->getPortProtol(port);
-    if(WizbusLIN!=protoocol)
+    if(Proto_LIN!=protoocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->ClosePort(port);
 }
@@ -158,7 +158,7 @@ int SDev_LinMasterSendHead(const c_int8_t *chnName, c_uint8_t id)
     txmess.dataLen=0;
     txmess.option.LinOption.needAddChecksum=0;
 
-    return Usermanager->sendMessage(port,WizbusLIN,&txmess,false);
+    return Usermanager->sendMessage(port,Proto_LIN,&txmess,false);
 }
 
 int SDev_LinMasterSendHeadWithData(const c_int8_t *chnName, c_uint8_t id, c_uint8_t *data, c_uint8_t length, c_uint8_t addCheckSum)
@@ -171,7 +171,7 @@ int SDev_LinMasterSendHeadWithData(const c_int8_t *chnName, c_uint8_t id, c_uint
     txmess.data=data;
     txmess.option.LinOption.needAddChecksum=addCheckSum;
 
-    return Usermanager->sendMessage(port,WizbusLIN,&txmess,false);
+    return Usermanager->sendMessage(port,Proto_LIN,&txmess,false);
 }
 
 int SDev_SetLinSlaveData(const c_int8_t *chnName, c_uint8_t id, c_uint8_t *data, c_uint8_t length, c_uint8_t autoCheckSum, c_uint8_t saveFlag)
@@ -260,7 +260,7 @@ int SDev_RecvLinMsg(const c_int8_t *chnName, c_uint8_t *flag, c_uint8_t *id, c_u
     RxDataMessage rxMess;
     memset(&rxMess,0,sizeof(RxDataMessage));
     c_uint32_t leng=1;
-    int ret=Usermanager->readMessage(port,WizbusLIN,&rxMess,&leng,maxWaitTime);
+    int ret=Usermanager->readMessage(port,Proto_LIN,&rxMess,&leng,maxWaitTime);
     if(ret)
       return ret;
     memcpy(timestamp,&rxMess.m_timestamp,sizeof(c_uint64_t));
@@ -305,19 +305,19 @@ int SDev_SetLinRecvCallBack(const c_int8_t *chnName, LinRecvCallBack cb)
 {
     std::string port(chnName);
     auto func=std::bind(analysisLindata,cb,std::placeholders::_1);
-    return Usermanager->setRxMessageCallBack(port,WizbusLIN,func);
+    return Usermanager->setRxMessageCallBack(port,Proto_LIN,func);
 }
 
 int SDev_ClearLinRecvQueue(const c_int8_t *chnName)
 {
     std::string port(chnName);
-    return Usermanager->clearRxMessageBuffer(port,WizbusLIN);
+    return Usermanager->clearRxMessageBuffer(port,Proto_LIN);
 }
 
 int SDev_ClearLinRecvCallBack(const c_int8_t *chnName)
 {
     std::string port(chnName);
-    return Usermanager->clearRxMessageCallBack(port,WizbusLIN);
+    return Usermanager->clearRxMessageCallBack(port,Proto_LIN);
 }
 
 //以下为DoLin函数
@@ -578,7 +578,7 @@ int SDev_SendDoLinData(const c_int8_t *chnName,
     message.m_Id.msgid=0;
     message.option.LinOption.needAddChecksum=0;
 
-    int ret=Usermanager->sendMessage(port,WizbusLIN,&message,true,maxTime);
+    int ret=Usermanager->sendMessage(port,Proto_LIN,&message,true,maxTime);
     return ret;
 }
 
@@ -596,7 +596,7 @@ int SDev_SendDoLinDataWithOption(const c_int8_t *chnName,
     message.m_Id.msgid=0;
     message.option.LinOption.needAddChecksum=useNad7f;
 
-    int ret=Usermanager->sendMessage(port,WizbusLIN,&message,true,maxTime);
+    int ret=Usermanager->sendMessage(port,Proto_LIN,&message,true,maxTime);
     return ret;
 }
 
@@ -659,7 +659,7 @@ int SDev_ClearRecvDoLinDataCallBack(const c_int8_t *chnName
 int SDev_EnableRecvByLinChn(const c_int8_t *chnName, c_int8_t enable)
 {
     std::string port(chnName);
-    return Usermanager->setEnablePolling(port,WizbusLIN,enable);
+    return Usermanager->setEnablePolling(port,Proto_LIN,enable);
 }
 
 int SDev_LoadLinDbFile(const char *chnName, const char *ldfPath)
@@ -931,7 +931,7 @@ int SDev_RecvLinMsgExt(const c_int8_t *chnName, c_uint8_t *flag, c_uint8_t *id,
     RxDataMessage rxMess;
     memset(&rxMess,0,sizeof(RxDataMessage));
     c_uint32_t leng=1;
-    int ret=Usermanager->readMessage(port,WizbusLIN,&rxMess,&leng,maxWaitTime);
+    int ret=Usermanager->readMessage(port,Proto_LIN,&rxMess,&leng,maxWaitTime);
     if(ret)
         return ret;
     memcpy(timestamp,&rxMess.m_timestamp,sizeof(c_uint64_t));
@@ -986,9 +986,9 @@ int SDev_CreateScheduleTable(const char *chnName, const char *scheduleTableName)
 {
     std::string port(chnName);
     OpenedPort openPort=Usermanager->getOpendPort(port);
-    if(openPort.first==WizbusUNKNOWN)
+    if(openPort.first==Proto_UNKNOWN)
         return PORT_NOT_OPEN;
-    if(openPort.first!=WizbusLIN)
+    if(openPort.first!=Proto_LIN)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
 
     std::static_pointer_cast<LinPort>(openPort.second)->creatSchedule(std::string(scheduleTableName));
@@ -1020,9 +1020,9 @@ int SDev_DestroyScheduleTable(const char *chnName, const char *scheduleTableName
 {
     std::string port(chnName);
     OpenedPort openPort=Usermanager->getOpendPort(port);
-    if(openPort.first==WizbusUNKNOWN)
+    if(openPort.first==Proto_UNKNOWN)
         return PORT_NOT_OPEN;
-    if(openPort.first!=WizbusLIN)
+    if(openPort.first!=Proto_LIN)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
 
     std::static_pointer_cast<LinPort>(openPort.second)->destroySchedule(std::string(scheduleTableName));
@@ -1033,9 +1033,9 @@ int SDev_AddScheduleData(const char *chnName, const char *scheduleTableName, c_u
 {
     std::string port(chnName);
     OpenedPort openPort=Usermanager->getOpendPort(port);
-    if(openPort.first==WizbusUNKNOWN)
+    if(openPort.first==Proto_UNKNOWN)
         return PORT_NOT_OPEN;
-    if(openPort.first!=WizbusLIN)
+    if(openPort.first!=Proto_LIN)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     LINID linId;
     linId.linId=id;
@@ -1048,9 +1048,9 @@ int SDev_AddScheduleLdfFrame(const char *chnName, const char *scheduleTableName,
 {
     std::string port(chnName);
     OpenedPort openPort=Usermanager->getOpendPort(port);
-    if(openPort.first==WizbusUNKNOWN)
+    if(openPort.first==Proto_UNKNOWN)
         return PORT_NOT_OPEN;
-    if(openPort.first!=WizbusLIN)
+    if(openPort.first!=Proto_LIN)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
 
     typedef int(*FUNC)(const char *, const char*,MessageID& id,
@@ -1076,9 +1076,9 @@ int SDev_RemoveScheduleData(const char *chnName, const char *scheduleTableName, 
 {
     std::string port(chnName);
     OpenedPort openPort=Usermanager->getOpendPort(port);
-    if(openPort.first==WizbusUNKNOWN)
+    if(openPort.first==Proto_UNKNOWN)
         return PORT_NOT_OPEN;
-    if(openPort.first!=WizbusLIN)
+    if(openPort.first!=Proto_LIN)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     LINID linId;
     linId.linId=id;
@@ -1090,9 +1090,9 @@ int SDev_RemoveScheduleLdfFrame(const char *chnName, const char *scheduleTableNa
 {
     std::string port(chnName);
     OpenedPort openPort=Usermanager->getOpendPort(port);
-    if(openPort.first==WizbusUNKNOWN)
+    if(openPort.first==Proto_UNKNOWN)
         return PORT_NOT_OPEN;
-    if(openPort.first!=WizbusLIN)
+    if(openPort.first!=Proto_LIN)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
 
     typedef int(*FUNC)(const char *, const char*,MessageID& id,
@@ -1115,9 +1115,9 @@ int SDev_StartScheduleTable(const char *chnName)
 {
     std::string port(chnName);
     OpenedPort openPort=Usermanager->getOpendPort(port);
-    if(openPort.first==WizbusUNKNOWN)
+    if(openPort.first==Proto_UNKNOWN)
         return PORT_NOT_OPEN;
-    if(openPort.first!=WizbusLIN)
+    if(openPort.first!=Proto_LIN)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     std::static_pointer_cast<LinPort>(openPort.second)->startSchedule();
     return SUCCESS;
@@ -1127,9 +1127,9 @@ int SDev_StopScheduleTable(const char *chnName)
 {
     std::string port(chnName);
     OpenedPort openPort=Usermanager->getOpendPort(port);
-    if(openPort.first==WizbusUNKNOWN)
+    if(openPort.first==Proto_UNKNOWN)
         return PORT_NOT_OPEN;
-    if(openPort.first!=WizbusLIN)
+    if(openPort.first!=Proto_LIN)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     std::static_pointer_cast<LinPort>(openPort.second)->stopSchedule();
     return SUCCESS;
@@ -1158,7 +1158,7 @@ int SDev_SendDoLinDataWaitResp(const c_int8_t *chnName,
     message.option.LinOption.needAddChecksum=useNad7f;
     uByteArray resp;
     uint8_t nrc78=0;
-    int ret=Usermanager->sendDiagnoseMessageWaitResp(port,WizbusLIN,
+    int ret=Usermanager->sendDiagnoseMessageWaitResp(port,Proto_LIN,
                                                        &message,
                                                        maxSendReqTime,
                                                        needResp,recvRespDelay,
@@ -1204,9 +1204,9 @@ int SDev_AddScheduleDataExt(const char *chnName, const char *scheduleTableName, 
 {
     std::string port(chnName);
     OpenedPort openPort=Usermanager->getOpendPort(port);
-    if(openPort.first==WizbusUNKNOWN)
+    if(openPort.first==Proto_UNKNOWN)
         return PORT_NOT_OPEN;
-    if(openPort.first!=WizbusLIN)
+    if(openPort.first!=Proto_LIN)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     PScheduleData shdata=std::make_unique<NormalScheduleData>(msg->id,msg->data,msg->dataLen,msg->useUserCheckSum,msg->UserCheckSum,msg->delay);
     std::static_pointer_cast<LinPort>(openPort.second)->addScheduleData(std::string(scheduleTableName),shdata);
@@ -1217,9 +1217,9 @@ int SDev_SetScheduleEnabled(const char *chnName, const char *scheduleTableName, 
 {
     std::string port(chnName);
     OpenedPort openPort=Usermanager->getOpendPort(port);
-    if(openPort.first==WizbusUNKNOWN)
+    if(openPort.first==Proto_UNKNOWN)
         return PORT_NOT_OPEN;
-    if(openPort.first!=WizbusLIN)
+    if(openPort.first!=Proto_LIN)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return std::static_pointer_cast<LinPort>(openPort.second)->setSchetableEnabled(std::string(scheduleTableName),enable);
 }
@@ -1229,9 +1229,9 @@ int SDev_AddDiagnosticReqToSchedule(const char *chnName, const char *scheduleTab
 {
     std::string port(chnName);
     OpenedPort openPort=Usermanager->getOpendPort(port);
-    if(openPort.first==WizbusUNKNOWN)
+    if(openPort.first==Proto_UNKNOWN)
         return PORT_NOT_OPEN;
-    if(openPort.first!=WizbusLIN)
+    if(openPort.first!=Proto_LIN)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     PScheduleData shdata(new DiagScheduleData(diagName,diagMsg));
     std::static_pointer_cast<LinPort>(openPort.second)->addScheduleData(std::string(scheduleTableName),shdata);
@@ -1242,9 +1242,9 @@ int SDev_RemoveDiagnosticReqFromSchedule(const char *chnName, const char *schedu
 {
     std::string port(chnName);
     OpenedPort openPort=Usermanager->getOpendPort(port);
-    if(openPort.first==WizbusUNKNOWN)
+    if(openPort.first==Proto_UNKNOWN)
         return PORT_NOT_OPEN;
-    if(openPort.first!=WizbusLIN)
+    if(openPort.first!=Proto_LIN)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     std::static_pointer_cast<LinPort>(openPort.second)->removeScheduleData(std::string(scheduleTableName),std::string(diagName));
     return SUCCESS;
@@ -1254,9 +1254,9 @@ int SDev_ChangeDiagnosticReqDataInSchedule(const char *chnName, const char *sche
 {
     std::string port(chnName);
     OpenedPort openPort=Usermanager->getOpendPort(port);
-    if(openPort.first==WizbusUNKNOWN)
+    if(openPort.first==Proto_UNKNOWN)
         return PORT_NOT_OPEN;
-    if(openPort.first!=WizbusLIN)
+    if(openPort.first!=Proto_LIN)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     uByteArray newData(data,data+dataLen);
     std::static_pointer_cast<LinPort>(openPort.second)->changeScheduleData(std::string(scheduleTableName),std::string(diagName),newData);

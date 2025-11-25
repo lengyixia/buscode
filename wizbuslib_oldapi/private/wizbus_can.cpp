@@ -3,9 +3,6 @@
 #include <string>
 #include "wizbus_error.h"
 #include "wizbus_docan.h"
-#include "factoryglobal.h"
-#include "usermanager.h"
-#include "icommunication.h"
 
 std::map<CanBaudrate,wb_uint8_t> CanRateMap{
     {BAUDRATE_50000,15},
