@@ -190,7 +190,7 @@ QString BusDataFrame::getFrameKey()
     return "";
 }
 
-PROTOCOL BusDataFrame::getProtocol() const
+BUSPROTOCOL BusDataFrame::getProtocol() const
 {
     return rxMsg->protocol;
 }
@@ -225,7 +225,7 @@ void BusDataFrame::sendMessage()
 
 QString BusDataFrame::getLinChecksum()
 {
-    if(PROTOCOL::BusLIN==rxMsg->protocol)
+    if(BUSPROTOCOL::BusLIN==rxMsg->protocol)
     {
         return QString::number(m_linChecksum,16).toUpper();
     }

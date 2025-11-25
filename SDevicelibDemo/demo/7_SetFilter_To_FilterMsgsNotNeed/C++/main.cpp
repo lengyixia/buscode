@@ -34,23 +34,23 @@ int initLibAndStartSDeviceManager()
     char SDeviceManagerPathBuffer[1000]{0};
     c_uint16_t SDeviceManagerPathBufferLen{1000};
     auto ret{getDllPath(SDeviceManagerPathBuffer,SDeviceManagerPathBufferLen)};
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
         return ret;
     }
     std::string SDeviceManagerPath{SDeviceManagerPathBuffer};
-    SDeviceManagerPath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
+    SDeviceManagerPath.append("\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
 
     bool hideSDeviceManagerGui{true};//以后台服务的形式启动SDeviceManager
     ret = SDev_LibInitExt(SDeviceManagerPath.c_str(),hideSDeviceManagerGui);//初始化库并启动驱动SDeviceManager，调用其他函数前必须先调用这个函数
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_LibInitExt:"<<ret<<endl;
         return ret;
     }
 
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -63,7 +63,7 @@ int openAndConfigureCanChannel(const string &channelName)
     c_uint16_t bufferSize{2000};//CAN1通道可缓存2000帧消息
     //打开CAN通道
     auto ret{SDev_OpenCanChn(channelName.c_str(),bufferSize)};
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_OpenCanChn:"<<ret<<endl;
         return ret;
@@ -73,21 +73,21 @@ int openAndConfigureCanChannel(const string &channelName)
     c_uint8_t enableCanfd{true};//启用CAN FD功能
     c_uint8_t enableCanfdBrs{true};//启用可变波特率功能
     ret=SDev_SetCanfdOption(channelName.c_str(),enableCanfd,enableCanfdBrs);//使能CAN1 CANFD功能，启用数据域可变波特率
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_EnableRecvByCanChn:"<<ret<<endl;
         return ret;
     }
     //设置CAN总线仲裁段波特率,设备出厂时默认值500Kbps，如果波特率与ECU不匹配将导致通信失败可选
     ret=SDev_SetCanBaudrate(channelName.c_str(),BAUDRATE_500000);
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_SetCanBaudrate:"<<ret<<endl;
         return ret;
     }
     //设置CAN FD数据段波特率，默认2Mbps
     ret=SDev_SetCanDataBaudrate(channelName.c_str(),BAUDRATE_2000000);
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_SetCanDataBaudrate:"<<ret<<endl;
         return ret;
@@ -112,7 +112,7 @@ int openAndConfigureCanChannel(const string &channelName)
 
     samplePoint.baudrate=BAUDRATE_500000;
     ret=SDev_SetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//2，设置总线仲裁段波特率和采样点
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_SetCanSamplePoint:"<<ret<<endl;
         return ret;
@@ -127,13 +127,13 @@ int openAndConfigureCanChannel(const string &channelName)
     samplePoint.preDivider=0;
     samplePoint.rJumpwidth=1;
     ret=SDev_SetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//2，设置总线仲裁段波特率和采样点
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_SetCanSamplePoint:"<<ret<<endl;
         return ret;
     }
 
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -224,7 +224,7 @@ int setFilter(const char *channelName)
         cout<<"SDev_ClearRecvQueue:"<<ret<<endl;
         return ret;
     }
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -265,7 +265,7 @@ int checkFilterResult(const char *channelName)
             }
         }
     }
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 //1.展示对CAN通道接收到的消息使用ID进行过滤

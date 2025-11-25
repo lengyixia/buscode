@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "SDev_Types.h"
 #include <QObject>
 #include <QMap>
@@ -7,7 +7,7 @@
 struct DiagnosticData
 {
     QByteArray m_rawData;
-    PROTOCOL m_protocol{PROTOCOL::BusOTHER};
+    SDevice::BUSPROTOCOL m_protocol{SDevice::BUSPROTOCOL::BusOTHER};
     quint32 m_frameId{0};//docan target logic address
     QString m_service;
     QString m_subfunction;

@@ -10,9 +10,10 @@ add_executable(${PROJECT_NAME}
   main.cpp
 )
 
-set(LIB_DIR ${CMAKE_SOURCE_DIR}/../../../SDK/C++/)
-target_include_directories(${PROJECT_NAME} PRIVATE ${LIB_DIR}/headfiles)
-message(INCLUDE_DIR ${LIB_DIR}/headfiles)
+set(LIB_DIR ${CMAKE_SOURCE_DIR}/../../../SDK/Dll/)
+set(INCLUDE_DIR ${CMAKE_SOURCE_DIR}/../../../SDK/C++/)
+
+target_include_directories(${PROJECT_NAME} PRIVATE ${INCLUDE_DIR})
 if(MSVC)
     target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/Dll_x64/SDeviceLib.lib")
 else()

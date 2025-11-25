@@ -32,23 +32,23 @@ int initLibAndStartSDeviceManager()
     char SDeviceManagerPathBuffer[1000]{0};//缓冲区
     c_uint16_t SDeviceManagerPathBufferLen{1000};//缓冲区长度
     auto ret{getDllPath(SDeviceManagerPathBuffer,SDeviceManagerPathBufferLen)};
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
         return ret;
     }
     std::string SDeviceManagerPath{SDeviceManagerPathBuffer};
-    SDeviceManagerPath.append("\\..\\..\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
+    SDeviceManagerPath.append("\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
 
     bool hideSDeviceManagerGui{true};//以后台服务的形式启动SDeviceManager
     ret = SDev_LibInitExt(SDeviceManagerPath.c_str(),hideSDeviceManagerGui);//初始化库并启动驱动SDeviceManager，调用其他函数前必须先调用这个函数
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_LibInitExt:"<<ret<<endl;
         return ret;
     }
 
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 
@@ -63,7 +63,7 @@ int openAndConfigureLinChannel(const vector<string> &channelNames)
     for(auto &channelName:channelNames)
     {
         auto &&ret{SDev_OpenLinChn(channelName.c_str(),bufferSize)};//打开”LIN1“通道
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_OpenLinChn:"<<ret<<endl;
             return ret;
@@ -71,7 +71,7 @@ int openAndConfigureLinChannel(const vector<string> &channelNames)
 
         //设置LIN总线波特率：范围1K-20Kbps,出厂默认19.2Kbps
         ret = SDev_SetLinBaudrate(channelName.c_str(),19200);//设置LIN总线波特率为19200bps
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_SetLinBaudrate:"<<ret<<endl;
             return ret;
@@ -79,13 +79,13 @@ int openAndConfigureLinChannel(const vector<string> &channelNames)
         //设置LIN总线协议版本，支持1.3和2.x版本，出厂默认版本是2.0
         LinVersion versionn{LinVersion::VERSION2_0};
         ret = SDev_SetLinVersion(channelName.c_str(),versionn);//设置LIN总线协议为2.0版本
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_SetLinVersion:"<<ret<<endl;
             return ret;
         }
     }
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -114,13 +114,13 @@ int enableChannelReceive(const vector<string> &channelNames)
     for(const auto &channelName:channelNames)
     {
         auto &&ret{SDev_EnableRecvByChn(channelName.data(),enableReceive)}; //使能通道接收数据
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_EnableRecvByChn:"<<ret<<endl;
             return ret;
         }
     }
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -151,7 +151,7 @@ int printFrameAllSignalsRawValue(const char *channelName,const char *frameName)
     char signalsNameBuffer[500][120]{0};
     int signalsNameBufferLen{500};
     auto &&ret{SDev_GetLinSignalsInFrame(channelName,frameName,signalsNameBuffer,&signalsNameBufferLen)};//获取帧里所有信号名称
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_GetLinSignalsInFrame:"<<dec<<ret<<endl;
         return ret;
@@ -162,7 +162,7 @@ int printFrameAllSignalsRawValue(const char *channelName,const char *frameName)
         for(int i{0};i!=signalsNameBufferLen-1;++i)
         {
             ret=SDev_GetLinSignalRawValue(channelName,frameName,signalsNameBuffer[i],&signalRawValue);//获取信号值
-            if(ret!=FunctionReturnCode::SUCCESS)
+            if(ret!=ReturnCode::SUCCESS)
             {
                 cout<<"SDev_GetLinSignalRawValue:"<<dec<<ret<<endl;
                 continue;
@@ -170,7 +170,7 @@ int printFrameAllSignalsRawValue(const char *channelName,const char *frameName)
             cout<<string{signalsNameBuffer[i]}<<":"<<dec<<signalRawValue<<endl;
         }
     }
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -183,7 +183,7 @@ int printFrameAllSignalsRawValue(const char *channelName,const char *frameName)
 int sendAndReceiveMasterFrame(const char *channel1,const char *channel2,const char *frameName)
 {
     auto &&ret{SDev_LinMasterSendFrame(channel1,frameName)};//使用消息在数据库中的名称发送一帧消息
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_LinMasterSendFrameId:"<<ret<<endl;
         return ret;
@@ -199,7 +199,7 @@ int sendAndReceiveMasterFrame(const char *channel1,const char *channel2,const ch
     c_int8_t   msgNameBuffer[120]{0} ;
     c_uint32_t maxWaitTime{5000};//当接收缓冲区没有数据时最长等待5秒然后返回
     ret=SDev_RecvLinMsgExt(channel2,&flag,&id,data,&dataLen,&checkSum,&timeStamp,&errCode,msgNameBuffer,maxWaitTime);
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_RecvLinMsgExt:"<<dec<<ret<<endl;
         return ret;
@@ -208,7 +208,7 @@ int sendAndReceiveMasterFrame(const char *channel1,const char *channel2,const ch
     cout<<"msgNameBuffer:"<<string{msgNameBuffer}<<endl;
     printFrameAllSignalsRawValue(channel2,msgNameBuffer);
     cout<<endl;
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -220,7 +220,7 @@ int sendAndReceiveMasterFrame(const char *channel1,const char *channel2,const ch
 int sendAndReceiveSlaveFrame(const char *masterChannel,const char *frameName)
 {
     auto &&ret{SDev_LinMasterSendFrameId(masterChannel,frameName)};//使用消息在数据库中的名称发送一帧消息
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_LinMasterSendFrameId:"<<ret<<endl;
         return ret;
@@ -236,7 +236,7 @@ int sendAndReceiveSlaveFrame(const char *masterChannel,const char *frameName)
     c_int8_t   msgNameBuffer[120]{0} ;
     c_uint32_t maxWaitTime{5000};//当接收缓冲区没有数据时最长等待5秒然后返回
     ret=SDev_RecvLinMsgExt(masterChannel,&flag,&id,data,&dataLen,&checkSum,&timeStamp,&errCode,msgNameBuffer,maxWaitTime);
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_RecvLinMsgExt:"<<dec<<ret<<endl;
         return ret;
@@ -245,7 +245,7 @@ int sendAndReceiveSlaveFrame(const char *masterChannel,const char *frameName)
     cout<<"msgNameBuffer:"<<string{msgNameBuffer}<<endl;
     printFrameAllSignalsRawValue(masterChannel,msgNameBuffer);
     cout<<endl;
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -259,7 +259,7 @@ int changeAllSignalsInFrame(const char *slaveChannel,const char *frameName)
     char signalsName[500][120]{{0}};//ldf数据库中所有消息的帧名称缓冲区，帧名称最长为120字节
     int signalsNameLen{500};//缓冲长度
     auto &&ret{SDev_GetLinSignalsInFrame(slaveChannel,frameName,signalsName,&signalsNameLen)};
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_GetLinSignalsInFrame:"<<ret<<endl;
         return ret;
@@ -270,7 +270,7 @@ int changeAllSignalsInFrame(const char *slaveChannel,const char *frameName)
         for(int i{0};i!=signalsNameLen-1;++i)
         {
             ret=SDev_ChangeLinSignalRawValue(slaveChannel,frameName,signalsName[i],newRawValue);
-            if(ret!=FunctionReturnCode::SUCCESS)
+            if(ret!=ReturnCode::SUCCESS)
             {
                 cout<<"SDev_ChangeLinSignalRawValue:"<<ret<<endl;
                 return ret;
@@ -281,7 +281,7 @@ int changeAllSignalsInFrame(const char *slaveChannel,const char *frameName)
     {
         cout<<"There no signal in frame:"<<frameName<<endl;
     }
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 /**
@@ -294,14 +294,14 @@ void sendAndRecvLdfMasterMsg(const string &channel1,const string &channel2)
     char msgsName[1000][120]{{0}};//ldf数据库中所有消息的帧名称缓冲区，帧名称最长为120字节
     int msgNumber{1000};//缓冲长度
     auto ret{SDev_GetAllLinFrameNames(channel1.c_str(),msgsName,&msgNumber)};//获取帧名
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_GetAllLINFrameNames:"<<ret<<endl;
         return;
     }
 
     ret=SDev_ClearRecvQueue(channel1.c_str());//收发前清空通道2，即接收通道的接收缓冲区
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_ClearRecvQueue:"<<ret<<endl;
         return;
@@ -311,21 +311,21 @@ void sendAndRecvLdfMasterMsg(const string &channel1,const string &channel2)
     {
         //先发信号值没被修改前的帧
         ret=sendAndReceiveMasterFrame(channel1.c_str(),channel2.c_str(),msgsName[i]);
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"sendAndReceiveMasterFrame:"<<dec<<ret<<endl;
             continue;
         }
         //修改帧里的每一个信号
         ret=changeAllSignalsInFrame(channel1.c_str(),msgsName[i]);
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"sendAndReceiveFrame:"<<dec<<ret<<endl;
             continue;
         }
         //再发送一次修改信号后的帧
         ret=sendAndReceiveMasterFrame(channel1.c_str(),channel2.c_str(),msgsName[i]);
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"sendAndReceiveFrame:"<<dec<<ret<<endl;
             continue;
@@ -344,14 +344,14 @@ void sendAndRecvLdfSlaveMsg(const string &channel1,const string &channel2)
     char msgsName[1000][120]{{0}};//ldf数据库中所有消息的帧名称缓冲区，帧名称最长为120字节
     int msgNumber{1000};//缓冲长度
     auto ret{SDev_GetAllLinFrameNames(channel1.c_str(),msgsName,&msgNumber)};//获取帧名
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_GetAllLINFrameNames:"<<ret<<endl;
         return;
     }
 
     ret=SDev_ClearRecvQueue(channel1.c_str());//收发前清空通道2，即接收通道的接收缓冲区
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"SDev_ClearRecvQueue:"<<ret<<endl;
         return;
@@ -360,21 +360,21 @@ void sendAndRecvLdfSlaveMsg(const string &channel1,const string &channel2)
     for(int i{0};i!=msgNumber-1;++i)
     {
         auto &&ret{SDev_LinSlaveSetFrame(channel2.c_str(),msgsName[i])};//配置从节点帧
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_LinSlaveSetFrame:"<<ret<<endl;
             continue;
         }
 
         ret=sendAndReceiveSlaveFrame(channel1.c_str(),msgsName[i]);
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"sendAndReceiveSlaveFrame:"<<dec<<ret<<endl;
             continue;
         }
 
         ret=SDev_LinSlaveDelFrame(channel2.c_str(),msgsName[i]);//收发完成后删除配置好的从节点帧
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_LinSlaveDelFrame:"<<ret<<endl;
             continue;
@@ -392,7 +392,7 @@ int loadLdf(const vector<string> &channelNames)
     c_int8_t dllPathBuffer[500]{0};//SDeviceLib.dll路径缓冲
     c_uint16_t dllPathBufferLen{sizeof(dllPathBuffer)};//缓冲大小
     auto ret{getDllPath(dllPathBuffer,dllPathBufferLen)};//获取路径
-    if(ret!=FunctionReturnCode::SUCCESS)
+    if(ret!=ReturnCode::SUCCESS)
     {
         cout<<"getDllPath:"<<ret<<endl;
         return ret;
@@ -403,13 +403,13 @@ int loadLdf(const vector<string> &channelNames)
     for(auto &channel:channelNames)
     {
         ret=SDev_LoadLinDbFile(channel.c_str(),ldfPath.c_str());//通道1加载数据库
-        if(ret!=FunctionReturnCode::SUCCESS)
+        if(ret!=ReturnCode::SUCCESS)
         {
             cout<<"SDev_LoadLinDbFile:"<<ret<<endl;
             return ret;
         }
     }
-    return FunctionReturnCode::SUCCESS;
+    return ReturnCode::SUCCESS;
 }
 
 

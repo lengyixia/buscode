@@ -53,7 +53,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseErrObjectToCanFrame(const VBLCA
     frame->rxMsg->m_Id.canId = canMsg.mID&0x1fffffff;
     frame->rxMsg->protocol = BusCAN;
     frame->rxMsg->isTx = CAN_MSG_DIR(canMsg.mFlags);
-    frame->rxMsg->m_errCode.errCode.codeNumber = emErrorCode(canMsg.mFlagsExt);
+    frame->rxMsg->m_errCode.errCode.codeNumber = ErrorCode(canMsg.mFlagsExt);
     frame->rxMsg->dataLeng = dlc2DataSize(canMsg.mDLC);
     memcpy(frame->rxMsg->data,canMsg.mData,frame->rxMsg->dataLeng);
     frame->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000;
@@ -134,7 +134,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseErrObjectToCanFdFrame(const VBL
     frame->rxMsg->option.CanOption.option =canFdMsg.mExtFlags;
     if(canFdMsg.mBtrCfgArb != canFdMsg.mBtrCfgData) frame->rxMsg->option.CanOption.option |= 0x40;
     frame->rxMsg->isTx = canFdMsg.mFlags;
-    frame->rxMsg->m_errCode.errCode.codeNumber = emErrorCode(canFdMsg.mErrorCodeExt);
+    frame->rxMsg->m_errCode.errCode.codeNumber = ErrorCode(canFdMsg.mErrorCodeExt);
     frame->rxMsg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
     memcpy(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
     frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000;
