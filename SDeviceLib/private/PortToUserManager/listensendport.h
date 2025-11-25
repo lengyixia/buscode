@@ -22,7 +22,7 @@ public:
     int sendCommandWaitAnswer(const uByteArray &command,bool isDiagnose, uByteArray& answer, uint32_t waittime);
     virtual void recvDiagnoseMessage(const SPData& data)=0;
     int readOneDiagnoseMessages(uByteArray& msg, int waitTime);//读取数据
-    virtual bool protocolMatch(WizbusProtocol type)=0;
+    virtual bool protocolMatch(SDeviceProtocol type)=0;
     virtual void recieveCommanAnswer(const SPData&);
     void setEnalbePolling(bool v) override;
     void clearRxBuffer()override;

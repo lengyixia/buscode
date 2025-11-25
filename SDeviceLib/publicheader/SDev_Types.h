@@ -32,21 +32,7 @@
 
 #define ARRAY_SIZE(x)                   sizeof((x))/sizeof((x)[0])
 
-//协议类型定义
-typedef enum PROTOCOL:unsigned char
-{
-    BusCAN=0 ,
-    BusLIN=1 ,
-    BusFLEXRAY=2 ,
-    BusETHERNET=3,
-    BusOTHER=0xff
-}PROTOCOL_T;
 
-typedef enum DevType:unsigned char{
-    BusSimulator=0,  //
-    EthGateWay,//以太网网关
-    UNKNOWNTYPE=0xff
-}TagDeviceType;
 
 //数据类型定义
 typedef char c_int8_t;
@@ -62,31 +48,9 @@ typedef void* C_HANDLE;
 
 typedef std::vector<c_uint8_t> uByteArray;
 //CAN 波特率定义
-enum CanBaudrate:c_uint64_t{
-    //仲裁段和数据段可设置的波特率
-    BAUDRATE_50000 =50000,   //50k
-    BAUDRATE_100000 =100000,   //100k
-    BAUDRATE_125000 =125000,   //125k
-    BAUDRATE_160000 =160000,   //160k
-    BAUDRATE_200000 =200000,   //200k
-    BAUDRATE_250000 =250000,   //250k
-    BAUDRATE_400000 =400000,   //400k
-    BAUDRATE_500000 =500000,   //500k
-    BAUDRATE_800000 =800000,   //800k
-    BAUDRATE_1000000 =1000000,   //1M
-
-    //以下为CANFD数据段可设置的波特率
-    BAUDRATE_1250000 =1250000,   //1.25M
-    BAUDRATE_1600000 =1600000,   //1.6M
-    BAUDRATE_2000000 =2000000,   //2.0M
-    BAUDRATE_2500000 =2500000,   //2.5M
-    BAUDRATE_4000000 =4000000,   //4.0M
-    BAUDRATE_5000000 =5000000,   //5.0M
-};
-
 typedef void* PDatabase;
 
-enum FunctionReturnCode{
+enum ReturnCode{
     SUCCESS            =                  0,
     NO_PORT_FOUND      =                 -1,             //未找到端口（或因端口名输入错误导致查不到端口）
     PORT_NOT_OPEN      =                 -2,             //端口未打开
@@ -112,6 +76,7 @@ enum FunctionReturnCode{
     ERR_TOO_MANY_FR_MSG        =         -110,            //当一个Flexray端口fr消息数量超过最大时，返回此错误
     ERR_FR_MSG_NOT_CONFIG        =         -111,            //当一个Flexray端口fr消息数量超过最大时，返回此错误
 
+    //BLF LOG
     ERR_BLF_CREATE_FAIL        =         -111,            //创建blf handle失败
     ERR_BLF_FRAME_TYPE         =         -112,            //传入错误的帧类型
     ERR_BLF_WRITE_FRAME        =         -113,            //写入blf文件失败
@@ -145,7 +110,8 @@ enum FunctionReturnCode{
     FRAME_E2E_OPTION_NOT_CONFIG   =       -301,             //E2E参数没配置
     FRAME_E2ESIG_NAME_NOT_FOUND   =       -302,             //E2E参数没配置
     FIND_SIGS_TO_CAL_FAIL         =       -303,             //
-    FRAME_ROLLSIG_NAME_NOT_FOUND  =       -304,              //
+    FRAME_ROLLSIG_NAME_NOT_FOUND  =       -304,             //
+    DATABASE_DO_NOT_SUPPORT                =       -305,             //
 
     //UDS
     RECV_NRC78_OVER_TIMES          =      -400,              //UDS诊断接收NRC78超次数
@@ -155,9 +121,7 @@ enum FunctionReturnCode{
     OPEN_UDSKey_Exe32_FAIL         =      -404
 };
 
-
-
-enum emModuleName:c_uint8_t{
+enum ErrModuleName:c_uint8_t{
     CAN_ERR_ID =0,
     CANFD_ERR_ID =1,
     ISO15765_ERR_ID =2,
@@ -171,7 +135,7 @@ enum emModuleName:c_uint8_t{
     APP_MEM_ERR_ID =10
 };
 
-enum emErrorCode:c_uint8_t{
+enum ErrorCode:c_uint8_t{
     EXEC_SUCCESS                     = 0x00,
     EXEC_FAIL                        = 0x01,
     FRAME_LEN_TOO_LONG          = 0x02,
@@ -282,70 +246,47 @@ enum emErrorCode:c_uint8_t{
     GET_MSG_1500_NULL              = 0x6E
 };
 
-typedef struct {
-    c_uint8_t  gColdstartAttempts;
-    c_uint8_t  gdActionPointOffset;
-    c_uint8_t  gdCASRxLowMax;
-    c_uint8_t  gdDynamicSlotIdlePhase;
-    c_uint8_t  gdMinislot;
-    c_uint8_t  gdMinislotActionPointOffset;
-    c_uint16_t gdStaticSlot;
-    c_uint8_t  gdSymbolWindow;
-    c_uint8_t  gdTSSTransmitter;
-    c_uint8_t  gdWakeupSymbolRxIdle;
-    c_uint8_t  gdWakeupSymbolRxLow;
-    c_uint16_t gdWakeupSymbolRxWindow;
-    c_uint8_t  gdWakeupSymbolTxIdle;
-    c_uint8_t  gdWakeupSymbolTxLow;
-    c_uint8_t  gListenNoise;
-    c_uint8_t  gMaxWithoutClockCorrectionFatal;
-    c_uint8_t  gMaxWithoutClockCorrectionPassive;
-    c_uint8_t  gPayloadLengthStatic;
-    c_uint8_t  gSyncNodeMax;
-    c_uint8_t  gNetworkManagementVectorLength;
-    c_uint16_t gMacroPerCycle;
-    c_uint16_t gNumberOfMinislots;
-    c_uint16_t gNumberOfStaticSlots;
-    c_uint16_t gOffsetCorrectionStart;
-    c_uint8_t  _Reserved[2];
-} fr_ClusterParameters;
 
-typedef struct {
-    c_uint8_t  pAllowHaltDueToClock;
-    c_uint8_t  pAllowPassiveToActive;
-    c_uint16_t pdAcceptedStartupRange;
-    c_uint8_t  pClusterDriftDamping;
-    c_uint8_t  pDecodingCorrection;
-    c_uint8_t  pDelayCompensation_A;
-    c_uint8_t  pDelayCompensation_B;
-    c_uint32_t pdListenTimeout;
-    c_uint8_t  pExternOffsetCorrection;
-    c_uint8_t  pExternRateCorrection;
-    c_uint16_t pKeySlotId;
-    c_uint8_t  pKeySlotUsedForStartup;
-    c_uint8_t  pKeySlotUsedForSync;
-    c_uint16_t pLatestTx;
-    c_uint8_t  pMacroInitialOffset_A;
-    c_uint8_t  pMacroInitialOffset_B;
-    c_uint8_t  pMicroInitialOffset_A;
-    c_uint8_t  pMicroInitialOffset_B;
-    c_uint32_t pMicroPerCycle;
-    c_uint16_t pOffsetCorrectionOut;
-    c_uint16_t pRateCorrectionOut;
-    c_uint8_t  pSingleSlotEnabled;
-    c_uint8_t  pWakeupChannel;
-    c_uint8_t  pWakeupPattern;
-    c_uint8_t  pPayloadLengthDynMax;
-    c_uint16_t _HeaderCrcForKeySlot;
-    c_uint8_t  _Reserved[2];
-} fr_NodeParameters;
-
-typedef struct{
-    fr_ClusterParameters frClusterPara;
-    fr_NodeParameters    frNodePara;
-}Fr_ControllerParamit;
 
 namespace SDevice {
+
+//协议类型定义
+typedef enum BUSPROTOCOL:unsigned char
+{
+    BusCAN=0 ,
+    BusLIN=1 ,
+    BusFLEXRAY=2 ,
+    BusETHERNET=3,
+    BusOTHER=0xff
+}PROTOCOL_T;
+
+typedef enum SDeviceType:unsigned char{
+    BusSimulator=0,  //
+    EthGateWay,//以太网网关
+    UNKNOWNTYPE=0xff
+}TagDeviceType;
+
+enum CAN_Baudrate:c_uint64_t{
+    //仲裁段和数据段可设置的波特率
+    BAUDRATE_50000 =50000,   //50k
+    BAUDRATE_100000 =100000,   //100k
+    BAUDRATE_125000 =125000,   //125k
+    BAUDRATE_160000 =160000,   //160k
+    BAUDRATE_200000 =200000,   //200k
+    BAUDRATE_250000 =250000,   //250k
+    BAUDRATE_400000 =400000,   //400k
+    BAUDRATE_500000 =500000,   //500k
+    BAUDRATE_800000 =800000,   //800k
+    BAUDRATE_1000000 =1000000,   //1M
+
+    //以下为CANFD数据段可设置的波特率
+    BAUDRATE_1250000 =1250000,   //1.25M
+    BAUDRATE_1600000 =1600000,   //1.6M
+    BAUDRATE_2000000 =2000000,   //2.0M
+    BAUDRATE_2500000 =2500000,   //2.5M
+    BAUDRATE_4000000 =4000000,   //4.0M
+    BAUDRATE_5000000 =5000000,   //5.0M
+};
 
 typedef c_uint32_t  CANID;
 
@@ -413,8 +354,8 @@ union OPTION{
 typedef union ErrCode{
     struct
     {
-        emErrorCode  codeNumber;
-        emModuleName moduleName;
+        ErrorCode  codeNumber;
+        ErrModuleName moduleName;
     }errCode;
     c_uint16_t errCodeRaw;
 }tagErrCode;
@@ -435,7 +376,7 @@ struct RxDataMessage{
     c_uint8_t isTx; //bit6:1:发送的消息，0：接收的消息
     c_int8_t chnName[MAX_PORTNAME_LEN]; //接收到这条消息的端口名
     c_int8_t frameName[120];  //消息名称
-    PROTOCOL protocol;    //这条消息的协议
+    BUSPROTOCOL protocol;    //这条消息的协议
 };
 
 typedef void (*FUNCTIONCALLBACK)(RxDataMessage*);
@@ -737,6 +678,68 @@ struct LinDiagScheduleTableMsg{
 #define FRAMESIG_NUM     500
 #define FRAMERCV_NUM     30
 
+typedef struct {
+    c_uint8_t  gColdstartAttempts;
+    c_uint8_t  gdActionPointOffset;
+    c_uint8_t  gdCASRxLowMax;
+    c_uint8_t  gdDynamicSlotIdlePhase;
+    c_uint8_t  gdMinislot;
+    c_uint8_t  gdMinislotActionPointOffset;
+    c_uint16_t gdStaticSlot;
+    c_uint8_t  gdSymbolWindow;
+    c_uint8_t  gdTSSTransmitter;
+    c_uint8_t  gdWakeupSymbolRxIdle;
+    c_uint8_t  gdWakeupSymbolRxLow;
+    c_uint16_t gdWakeupSymbolRxWindow;
+    c_uint8_t  gdWakeupSymbolTxIdle;
+    c_uint8_t  gdWakeupSymbolTxLow;
+    c_uint8_t  gListenNoise;
+    c_uint8_t  gMaxWithoutClockCorrectionFatal;
+    c_uint8_t  gMaxWithoutClockCorrectionPassive;
+    c_uint8_t  gPayloadLengthStatic;
+    c_uint8_t  gSyncNodeMax;
+    c_uint8_t  gNetworkManagementVectorLength;
+    c_uint16_t gMacroPerCycle;
+    c_uint16_t gNumberOfMinislots;
+    c_uint16_t gNumberOfStaticSlots;
+    c_uint16_t gOffsetCorrectionStart;
+    c_uint8_t  _Reserved[2];
+} fr_ClusterParameters;
+
+typedef struct {
+    c_uint8_t  pAllowHaltDueToClock;
+    c_uint8_t  pAllowPassiveToActive;
+    c_uint16_t pdAcceptedStartupRange;
+    c_uint8_t  pClusterDriftDamping;
+    c_uint8_t  pDecodingCorrection;
+    c_uint8_t  pDelayCompensation_A;
+    c_uint8_t  pDelayCompensation_B;
+    c_uint32_t pdListenTimeout;
+    c_uint8_t  pExternOffsetCorrection;
+    c_uint8_t  pExternRateCorrection;
+    c_uint16_t pKeySlotId;
+    c_uint8_t  pKeySlotUsedForStartup;
+    c_uint8_t  pKeySlotUsedForSync;
+    c_uint16_t pLatestTx;
+    c_uint8_t  pMacroInitialOffset_A;
+    c_uint8_t  pMacroInitialOffset_B;
+    c_uint8_t  pMicroInitialOffset_A;
+    c_uint8_t  pMicroInitialOffset_B;
+    c_uint32_t pMicroPerCycle;
+    c_uint16_t pOffsetCorrectionOut;
+    c_uint16_t pRateCorrectionOut;
+    c_uint8_t  pSingleSlotEnabled;
+    c_uint8_t  pWakeupChannel;
+    c_uint8_t  pWakeupPattern;
+    c_uint8_t  pPayloadLengthDynMax;
+    c_uint16_t _HeaderCrcForKeySlot;
+    c_uint8_t  _Reserved[2];
+} fr_NodeParameters;
+
+typedef struct{
+    fr_ClusterParameters frClusterPara;
+    fr_NodeParameters    frNodePara;
+}Fr_ControllerParamit;
 
 struct FibexSignalInfo
 {

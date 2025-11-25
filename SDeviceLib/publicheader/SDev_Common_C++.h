@@ -1,5 +1,5 @@
-﻿#ifndef WIZBUS_BASIC_CP_H
-#define WIZBUS_BASIC_CP_H
+﻿#ifndef SDEVCOMMON_CPP_H
+#define SDEVCOMMON_CPP_H
 
 
 /*Notes:functions in this page are designed for C++.

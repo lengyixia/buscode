@@ -9,7 +9,7 @@
 static int sendFrSetCommandCheckOk(const std::string &portname,const uByteArray& command,bool isDiagnose)
 {
     uByteArray response;
-    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,WizbusFLEXRAY,command,isDiagnose,response,MAX_RESPONSE_TIME);
+    int ret=Usermanager->sendChnSetCommandWaitAnswer(portname,Proto_FLEXRAY,command,isDiagnose,response,MAX_RESPONSE_TIME);
     if(ret)
         return ret;
     if(response.size()<13)
@@ -27,7 +27,7 @@ static int sendFrSetCommandCheckOk(const std::string &portname,const uByteArray&
 int SDev_GetFrChns(c_int8_t *portinfo, c_uint16_t len)
 {
     std::list<std::string> list;
-    auto ret=CommInstance->getAllPorts(WizbusFLEXRAY,list);
+    auto ret=CommInstance->getAllPorts(Proto_FLEXRAY,list);
     if(SUCCESS!=ret)
         return ret;
     std::string str;
@@ -54,7 +54,7 @@ int SDev_OpenFrChn(const c_int8_t *portname, c_uint16_t buffersize)
     if(!CommInstance->isPortNameValid(port))
         return NO_PORT_FOUND;
     auto protocol=CommInstance->getPortProtocol(port);
-    if(WizbusFLEXRAY!=protocol)
+    if(Proto_FLEXRAY!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->OpenPort(port,buffersize);
 }
@@ -62,14 +62,14 @@ int SDev_OpenFrChn(const c_int8_t *portname, c_uint16_t buffersize)
 int SDev_EnableRecvByFrChn(const c_int8_t *chnName, c_int8_t enable)
 {
     std::string port(chnName);
-    return Usermanager->setEnablePolling(port,WizbusFLEXRAY,enable);
+    return Usermanager->setEnablePolling(port,Proto_FLEXRAY,enable);
 }
 
 int SDev_CloseFrChn(const c_int8_t *portname)
 {
     std::string port(portname);
     auto protocol=Usermanager->getPortProtol(port);
-    if(WizbusFLEXRAY!=protocol)
+    if(Proto_FLEXRAY!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->ClosePort(port);
 }
@@ -93,7 +93,7 @@ int SDev_SendFrMsg(const c_int8_t *portname, c_uint8_t option, c_uint16_t slotid
     txmess.data=data;
     txmess.dataLen=datalen;
     txmess.option.FrOption.frOption=option;
-    return Usermanager->sendMessage(port,WizbusFLEXRAY,&txmess,false);
+    return Usermanager->sendMessage(port,Proto_FLEXRAY,&txmess,false);
 }
 
 static void analysisFrdata(FrRecvCallBack callback,PRxMsg&& messag)
@@ -110,7 +110,7 @@ int SDev_SetFrRecvCallBack(const c_int8_t *portname, FrRecvCallBack cb)
 {
     std::string port(portname);
     auto func=std::bind(analysisFrdata,cb,std::placeholders::_1);
-    return Usermanager->setRxMessageCallBack(port,WizbusFLEXRAY,func);
+    return Usermanager->setRxMessageCallBack(port,Proto_FLEXRAY,func);
 }
 
 int SDev_EnableFrTimeTriggerMsg(const c_int8_t *portname, c_uint16_t slotid, c_uint8_t offset, c_uint8_t repetition, c_uint8_t enable)
@@ -141,7 +141,7 @@ int SDev_EnableFrTimeTriggerMsg(const c_int8_t *portname, c_uint16_t slotid, c_u
     //  - 0x30: Delete all messsages
     //  - 0xA0: Save all Time-Triggered messages
     cmd.emplace_back(enable?0x00:0x01);//操作编码
-    return Usermanager->sendChnSetCommand(portname,WizbusFLEXRAY,cmd,false);
+    return Usermanager->sendChnSetCommand(portname,Proto_FLEXRAY,cmd,false);
 }
 
 int SDev_RecvFrMsg(const c_int8_t *portname,
@@ -161,7 +161,7 @@ int SDev_RecvFrMsg(const c_int8_t *portname,
     RxDataMessage rxMess;
     memset(&rxMess,0,sizeof(RxDataMessage));
     c_uint32_t leng=1;
-    int ret=Usermanager->readMessage(port,WizbusFLEXRAY,&rxMess,&leng,maxWaitTime);
+    int ret=Usermanager->readMessage(port,Proto_FLEXRAY,&rxMess,&leng,maxWaitTime);
     if(ret)
         return ret;
     if((*readDataLen)<rxMess.dataLeng)
@@ -187,13 +187,13 @@ int SDev_RecvFrMsg(const c_int8_t *portname,
 int SDev_ClearFrRecvQueue(const c_int8_t *portname)
 {
     std::string port(portname);
-    return Usermanager->clearRxMessageBuffer(port,WizbusFLEXRAY);
+    return Usermanager->clearRxMessageBuffer(port,Proto_FLEXRAY);
 }
 
 int SDev_ClearFrRecvCallBack(const c_int8_t *portname)
 {
     std::string port(portname);
-    return Usermanager->clearRxMessageCallBack(port,WizbusFLEXRAY);
+    return Usermanager->clearRxMessageCallBack(port,Proto_FLEXRAY);
 }
 
 int SDev_SetFrTimeTriggerMsg(const c_int8_t *chnName, c_uint8_t option, c_uint16_t slotid, c_uint8_t offset, c_uint8_t repetition, c_uint8_t *data, c_uint8_t datalen)
@@ -220,7 +220,7 @@ int SDev_SetFrTimeTriggerMsg(const c_int8_t *chnName, c_uint8_t option, c_uint16
         {
             for(auto& cmd:cmdList)
             {
-                ret=Usermanager->sendChnSetCommand(port,WizbusFLEXRAY,cmd,false);
+                ret=Usermanager->sendChnSetCommand(port,Proto_FLEXRAY,cmd,false);
                 if(ret)
                     return ret;
             }
@@ -273,7 +273,7 @@ int SDev_SetFrTimeTriggerMsg(const c_int8_t *chnName, c_uint8_t option, c_uint16
 
     //BYTE[9-N]:数据
     cmd.insert(cmd.end(),data,data+datalen);
-    return Usermanager->sendChnSetCommand(port,WizbusFLEXRAY,cmd,false);
+    return Usermanager->sendChnSetCommand(port,Proto_FLEXRAY,cmd,false);
 }
 
 int SDev_DelFrTimeTriggerMsg(const c_int8_t *chnName, c_uint16_t slotid, c_uint8_t offset, c_uint8_t repetition)
@@ -305,7 +305,7 @@ int SDev_DelFrTimeTriggerMsg(const c_int8_t *chnName, c_uint16_t slotid, c_uint8
     //  - 0x30: Delete all messsages
     //  - 0xA0: Save all Time-Triggered messages
     cmd.emplace_back(0x10);//操作编码
-    return Usermanager->sendChnSetCommand(port,WizbusFLEXRAY,cmd,false);
+    return Usermanager->sendChnSetCommand(port,Proto_FLEXRAY,cmd,false);
 }
 
 int SDev_DelAllFrTimeTriggerMsg(const c_int8_t *chnName)
@@ -327,7 +327,7 @@ int SDev_DelAllFrTimeTriggerMsg(const c_int8_t *chnName)
     //  - 0x30: Delete all messsages
     //  - 0xA0: Save all Time-Triggered messages
     cmd.emplace_back(0x30);//操作编码
-    return Usermanager->sendChnSetCommand(port,WizbusFLEXRAY,cmd,false);
+    return Usermanager->sendChnSetCommand(port,Proto_FLEXRAY,cmd,false);
 }
 
 int SDev_LoadFrDbFile(const char *chnName, const char *fibexPath)
@@ -411,7 +411,7 @@ int   SDev_SetFrProtocolPara( const char *chnName,
     {
         for(auto& cmd:cmdlist)
         {
-           ret= Usermanager->sendChnSetCommand(port,WizbusFLEXRAY,cmd,false);
+           ret= Usermanager->sendChnSetCommand(port,Proto_FLEXRAY,cmd,false);
            if(ret)
                return ret;
         }
@@ -427,7 +427,7 @@ int   SDev_SetFrProtocolPara( const char *chnName,
     nm.emplace_back(0x13);
     nm.insert(nm.end(),ecuName,ecuName+strlen(ecuName)+1);
     nm.emplace_back(0x01);
-    ret=Usermanager->sendChnSetCommand(port,WizbusFLEXRAY,nm,false);
+    ret=Usermanager->sendChnSetCommand(port,Proto_FLEXRAY,nm,false);
     return ret;
 
 }
@@ -474,7 +474,7 @@ int SDev_StartSendFrFrame(const char *chnName, const char *frameName, c_uint8_t 
                 fun3(chnName,frameName,index,option,cmdList);
                 for(auto& cmd:cmdList)
                 {
-                    ret=Usermanager->sendChnSetCommand(port,WizbusFLEXRAY,cmd,false);
+                    ret=Usermanager->sendChnSetCommand(port,Proto_FLEXRAY,cmd,false);
                     if(ret)
                         return ret;
                 }
@@ -542,7 +542,7 @@ int SDev_SaveFrTimeTriggerMsg(const c_int8_t *chnName, c_uint16_t slotid, c_uint
     //  - 0x30: Delete all messsages
     //  - 0xA0: Save all Time-Triggered messages
     cmd.emplace_back(0xA0);//操作编码
-    return Usermanager->sendChnSetCommand(port,WizbusFLEXRAY,cmd,false);
+    return Usermanager->sendChnSetCommand(port,Proto_FLEXRAY,cmd,false);
 }
 
 int  SDev_DelFrFrameFromDevice(const char* chnName,
@@ -749,7 +749,7 @@ int SDev_GetInsideAssistNodeEnable(const c_int8_t *chnName, c_int8_t *enable)
     std::string port(chnName);
     uByteArray arr{0xee,0xe4,0x12};
     uByteArray response;
-    int ret=Usermanager->sendChnSetCommandWaitAnswer(port,WizbusFLEXRAY,arr,false,response,MAX_RESPONSE_TIME);
+    int ret=Usermanager->sendChnSetCommandWaitAnswer(port,Proto_FLEXRAY,arr,false,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
         if(response.size()<16)

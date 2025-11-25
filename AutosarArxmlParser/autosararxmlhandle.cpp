@@ -167,6 +167,14 @@ AutosarFramePtr AutosarArxmlHandle::getFbFrame(const std::string &name)
     return iter->second;
 }
 
+AutosarFramePtr AutosarArxmlHandle::getCanFrame(const std::string &name)
+{
+    auto iter=m_canFrameMapByName.find(name);
+    if(iter==m_canFrameMapByName.end())
+        return nullptr;
+    return iter->second;
+}
+
 AutosarEcuPtr AutosarArxmlHandle::getFlexrayNodeByName(const std::string &node)
 {
     if(m_ecuFlexrayMap.find(node)!=m_ecuFlexrayMap.end())

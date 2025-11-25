@@ -73,38 +73,38 @@ void Stringsplit(const std::string& str, const std::string& split, std::vector<s
      res.emplace_back(last);
 }
 
-WizbusProtocol getBusProtocol(PROTOCOL_T t)
+SDeviceProtocol getBusProtocol(PROTOCOL_T t)
 {
   switch (t) {
-  case BusCAN:return WizbusCAN;
-  case BusLIN:return WizbusLIN;
-  case BusFLEXRAY:return WizbusFLEXRAY;
-  case BusETHERNET:return WizbusETHERNET;
+  case BusCAN:return Proto_CAN;
+  case BusLIN:return Proto_LIN;
+  case BusFLEXRAY:return Proto_FLEXRAY;
+  case BusETHERNET:return Proto_ETHERNET;
      break;
   default:
-     return WizbusUNKNOWN;
+     return Proto_UNKNOWN;
      break;
   }
 }
 
-PROTOCOL_T getBusFromProtocol(WizbusProtocol p)
+PROTOCOL_T getBusFromProtocol(SDeviceProtocol p)
 {
   switch (p) {
-  case WizbusCAN:
-  case WizbusISO15765:
+  case Proto_CAN:
+  case Proto_ISO15765:
      return
          BusCAN;
      break;
-  case WizbusLIN:
-  case WizbusDOLIN:
+  case Proto_LIN:
+  case Proto_DOLIN:
      return
          BusLIN;
      break;
-  case WizbusFLEXRAY:
+  case Proto_FLEXRAY:
      return
          BusFLEXRAY;
      break;
-  case WizbusETHERNET:
+  case Proto_ETHERNET:
      return
          BusETHERNET;
      break;
@@ -118,16 +118,16 @@ ListenSendPort *CreatPort(const std::string &portname, PortOption option, c_uint
 {
     ListenSendPort * basic=nullptr;
     switch (std::get<0>(option)) {
-    case WizbusCAN:
+    case Proto_CAN:
         basic=new CanPort(portname,option,maxbuffer);
         break;
-    case WizbusLIN:
+    case Proto_LIN:
         basic=new LinPort(portname,option,maxbuffer);
         break;
-    case WizbusFLEXRAY:
+    case Proto_FLEXRAY:
         basic=new FlexrayPort(portname,option,maxbuffer);
         break;
-    case WizbusETHERNET:
+    case Proto_ETHERNET:
         basic=new EthernetPort(portname,option,maxbuffer);
         break;
     default:

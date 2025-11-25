@@ -12,15 +12,15 @@ FlexrayPort::~FlexrayPort()
 
 }
 
-bool FlexrayPort::protocolMatch(WizbusProtocol type)
+bool FlexrayPort::protocolMatch(SDeviceProtocol type)
 {
-    return type==WizbusFLEXRAY||type==WizbusGLOBAL;
+    return type==Proto_FLEXRAY||type==Proto_GLOBAL;
 }
 
 bool FlexrayPort::ifMessageMatchFilter(const SPData &data)
 {
     std::unique_lock<std::mutex> lock(filterMutex);
-    auto filter=msgFilterMap[(WizbusProtocol)data->at(0)];
+    auto filter=msgFilterMap[(SDeviceProtocol)data->at(0)];
     if(!filter)
         return true;
     bool istx=data->at(1)&0x40;
@@ -129,7 +129,7 @@ int FlexrayPort::getMsgIndex(const MessageID &id)
 
 void FlexrayPort::packDataFrame(const TxDataMessage *message, uByteArray &dest)
 {
-    dest.emplace_back(WizbusFLEXRAY);
+    dest.emplace_back(Proto_FLEXRAY);
     packInstance(false, dest);
 
     c_uint8_t op=message->option.FrOption.frOption;
@@ -160,9 +160,9 @@ uByteArray FlexrayPort::packSendCommand(const uByteArray &command, bool isDiagno
     packDataHead(dest);
     int size=dest.size();
     if(isDiagnose)
-        dest.emplace_back(WizbusGLOBAL);
+        dest.emplace_back(Proto_GLOBAL);
     else
-        dest.emplace_back(WizbusFLEXRAY);
+        dest.emplace_back(Proto_FLEXRAY);
 
     packInstance(true, dest);
     dest.insert(dest.end(),command.begin(),command.end());

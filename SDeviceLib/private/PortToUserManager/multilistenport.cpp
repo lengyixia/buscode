@@ -38,7 +38,7 @@ void MultiListenPort::removeListenPort(const std::string &str)
 bool MultiListenPort::ifMessageMatchFilter(const SPData &data)
 {
     std::unique_lock<std::mutex> lock(filterMutex);
-    auto filter=msgFilterMap[(WizbusProtocol)data->at(0)];
+    auto filter=msgFilterMap[(SDeviceProtocol)data->at(0)];
     if(!filter)
         return true;
     bool istx=data->at(1)&0x40;
@@ -56,7 +56,7 @@ bool MultiListenPort::ifMessageMatchFilter(const SPData &data)
     }
 
    //当为CAN协议时区分CAN和CANFD
-    if(data->at(0)==WizbusProtocol_T::WizbusCAN)
+    if(data->at(0)==SDeviceProtocol_T::Proto_CAN)
     {
         switch(filter->protocol)
         {

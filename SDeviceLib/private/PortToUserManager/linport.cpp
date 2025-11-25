@@ -19,9 +19,9 @@ LinPort::~LinPort()
 
 extern
 
-bool LinPort::protocolMatch(WizbusProtocol type)
+bool LinPort::protocolMatch(SDeviceProtocol type)
 {
-    return type==WizbusLIN||type==WizbusDOLIN||type==WizbusGLOBAL;
+    return type==Proto_LIN||type==Proto_DOLIN||type==Proto_GLOBAL;
 }
 
 void LinPort::recvDiagnoseMessage(const SPData &data)
@@ -303,7 +303,7 @@ int LinPort::startSchedule()
 
 void LinPort::packDataFrame(const TxDataMessage *message, uByteArray &dest)
 {
-    dest.emplace_back(WizbusLIN);
+    dest.emplace_back(Proto_LIN);
     packInstance(false, dest);
     if(message->option.LinOption.needAddChecksum&0x1) //需要计算校验
     {
@@ -320,7 +320,7 @@ void LinPort::packDataFrame(const TxDataMessage *message, uByteArray &dest)
 
 void LinPort::packDiagnoseDataFrame(const TxDataMessage *message, uByteArray &dest)
 {
-    dest.emplace_back(WizbusDOLIN);
+    dest.emplace_back(Proto_DOLIN);
     packInstance(false, dest);
     if(message->option.LinOption.needAddChecksum&0x1) //需要计算校验
     {
@@ -340,9 +340,9 @@ uByteArray LinPort::packSendCommand(const uByteArray &command, bool isDiagnose, 
     packDataHead(dest);
     int size=dest.size();
     if(isDiagnose)
-        dest.emplace_back(WizbusDOLIN);
+        dest.emplace_back(Proto_DOLIN);
     else
-        dest.emplace_back(WizbusLIN);
+        dest.emplace_back(Proto_LIN);
     packInstance(true, dest);
     dest.insert(dest.end(),command.begin(),command.end());
     return uByteArray(dest.begin()+size,dest.begin()+size+3);
