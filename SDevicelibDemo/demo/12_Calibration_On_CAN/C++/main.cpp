@@ -367,7 +367,7 @@ int startDeviceManagerAndOpenA2l()
 
     auto sDeviceManagerPath{xcpDllPath+"\\SDeviceManager\\SDeviceManager.exe"};//根据SDevXcpLib.dll路径获取SDeviceManager.exe路径
     bool hideSDeviceManagerGui{false};//启动SDeviceManager.exe时显示GUI并且最小化后放在托盘
-    ret=xcpDllInitAndStartEngine(sDeviceManagerPath.c_str(),hideSDeviceManagerGui);
+    ret=xcpDllInitExt(sDeviceManagerPath.c_str(),hideSDeviceManagerGui);
     if(ret!=XCP_SUCCESS)
     {
         cout<<"getXcpDllPath:"<<ret<<endl;
