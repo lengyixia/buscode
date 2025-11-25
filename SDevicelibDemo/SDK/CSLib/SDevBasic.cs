@@ -642,8 +642,6 @@ namespace SDevBasic
                     msgs[i] = (RxMsg)Marshal.PtrToStructure(ptr, typeof(RxMsg));
                 }
                 Array.Resize<RxMsg>(ref msgs, len);
-
-
             }
             Marshal.FreeHGlobal(pt);
             return ret;
