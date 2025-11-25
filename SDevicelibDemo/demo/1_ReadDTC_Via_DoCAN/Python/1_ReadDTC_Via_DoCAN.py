@@ -6,29 +6,28 @@ current_dir_path = Path(current_dir)
 module_dir = current_dir_path.parent.parent.parent
 print(str(module_dir))
 sys.path.append(str(module_dir))
-sys.path.append(str(module_dir) + "/" + "PythonLib")
+sys.path.append(str(module_dir) + '/SDK')
+sys.path.append(str(module_dir) + '/SDK/PythonLib')
 
 """
 Demo实现的功能：展示使用SDeviceLib的API开发CAN诊断的流程。
-用户可基于此DEMO流程，开发自己的业务逻辑。
-
+用户可基于此DEMO流程，开发自己的业务逻辑
 具体实现：
 1. 初始化库并启动驱动程序
 2. 初始化设备：打开CAN通道，设定通信参数
 3. 检查总线通信状态（如果用户通过其他途径确认总线正常，此步可忽略）
 4. 设定诊断传输层ISO15765-2相关的参数
-5. 请求进入扩展会话.请求密钥，计算key并发送，解锁扩展会话
+5. 请求进入扩展会话（如果用户通过其他途径确认总线正常，此步可忽略）
 6. 启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）
 7. 读取一百次DTC数据(19服务)
 8. 结束诊断，退出程序
 
 Demo运行条件：
-1. 连接上鼎煜汽车总线仿真设备。
-2. 其中一个端口的名称为CAN1。
-3. CAN1端口连接着被诊断ECU（如无实际ECU可使用鼎煜汽车模拟ECU代替）。
-4. 运行环境：Python 3.x（需兼容Wizbus SDK的Python绑定）。
+1. 连接上鼎煜汽车仿真设备并打开SDeviceManager
+2. 其中一个端口的名称为CAN1
+3. 运行环境：Python 3.x（需安装对应的依赖库）
 """
-from PythonLib.SDev_DoCAN import *
+from SDK.PythonLib.SDev_DoCAN import *
 
 import time
 
@@ -56,7 +55,7 @@ def send_docan_data(docan: SDev_DoCAN, request_data: bytes, ena_docan_fd_brs: c_
         return resp_data
 
 """
-    @brief open_and_configure_can_channel 实例化并打开用于诊断的端口，设置总线参数，返回SDev_CAN实例对象
+    @brief open_and_configure_can_channel 实例化并打开用于诊断的端口自动使能通道接收功能，设置总线参数，返回函数调用返回值，SDev_CAN实例对象
     @param chn_name 通道名
     @return 成功/失败返回：函数返回值, WizbusCAN实例对象 配置是否成功通过函数返回值判断
 """
@@ -146,11 +145,13 @@ def unlock(docan: SDev_DoCAN, dll_path: str, ena_canfd_brs: c_bool):
     request_data = b'\x27\x01' # 请求种子
     # 发送请求种子请求
     result = docan.sendDoCanDataWaitResp(request_data, enable_brs, max_sendreq_time, need_resp, max_recvresp_time, maxtime_if_nrc78, recv_nrc78, resp_data)
+    print(bytes(resp_data).hex())
     if result != RESULT.SUCCESS:
         print('Request seed failed.error code=', result)
         return False
     elif len(resp_data) > 2: # 处理请求种子结果
         if resp_data[0] == 0x67: # 正响应，获取种子成功
+            print(bytes(resp_data))
             seed = resp_data[2:]
             print('Seed:', seed.hex()) #打印种子
             
@@ -162,7 +163,7 @@ def unlock(docan: SDev_DoCAN, dll_path: str, ena_canfd_brs: c_bool):
             if result.value != 0:
                 print('calcUdskeyFromseed', result)
                 return False
-            if len(key_buffer) <= 0 or cal_ret.value != 0:
+            if len(key_buffer) <= 0 or cal_ret.value != 0: # Key为空或者dll返回计算失败
                 print('keyLen<=0')
                 return False
             
@@ -209,19 +210,19 @@ def enter_extended_diagnostic_session(docan: SDev_DoCAN, ena_canfd_brs: c_bool):
     else:
         # 判断肯定或者否定响应
         if len(resp_data) > 0 and resp_data[0] == 0x50: # 肯定响应
-            return True
-        elif len(resp_data) > 2 and (resp_data[0] == 0x7f and resp_data[1] == 0x10 and resp_data[2] == 0x33):
+            return True # 进入扩展会话成功
+        elif len(resp_data) > 2 and (resp_data[0] == 0x7f and resp_data[1] == 0x10 and resp_data[2] == 0x33): # 否定响应，明确返回需要解锁才能进入扩展会话
             # ----------在demo程序中计算密钥的DemoGenerateKey.dll放在SDL路径的上一层，
             # 在demo中使用的相对路径去查找dll，用户在使用时,需替换成自己的密钥dll，
             # 也可以直接指定绝对路径
             dll_path_buffer = bytearray(b'')
-            result = SDev_Global.get_dll_path(dll_path_buffer) # 获取wizbus_lib.dll路径
+            result = SDev_Global.getLibPath(dll_path_buffer) # 获取wizbus_lib.dll路径
             if result != RESULT.SUCCESS:
-                print('get_dll_path', result)
+                print('getLibPath', result)
                 return False
             seed_and_key_path = dll_path_buffer.decode()
-            # 根据wizbus_lib.dll和GenerateKey.dll相对路径获取GenerateKey.dll的绝对路径
-            seedAndKeyDllPath = seed_and_key_path + "\\..\\GenerateKey.dll"
+            # 根据SDeviceLib.dll和DemoGenerateKey.dll相对路径获取DemoGenerateKey.dll的绝对路径
+            seedAndKeyDllPath = seed_and_key_path + "\\..\\..\\..\\demodatabase\\DemoGenerateKey.dll"
             normalized_path = os.path.abspath(seedAndKeyDllPath)
             print('seedAndKeyDllPath', normalized_path)
             return unlock(docan, normalized_path, enable_brs)
@@ -329,7 +330,7 @@ def start_read_dtc(docan: SDev_DoCAN, ena_docan_fdbrs: c_bool):
             else:
                 print('Read DTC failed.response=', result.hex())
         cycle_count = cycle_count - 1
-    time.sleep(10)
+        time.sleep(3.8)
     # 如果还要继续诊断则继续调用 send_docan_data_waitresp
     
 """
@@ -337,15 +338,12 @@ def start_read_dtc(docan: SDev_DoCAN, ena_docan_fdbrs: c_bool):
     @param can_chn SDev_CAN 类型实例对象
     @param docan SDev_DoCAN 类型实例对象
 """
-def run_diagnostic_work(can_chn: SDev_CAN, docan: SDev_DoCAN):
-    result = can_chn.setRecieveEnabled()
-    if result != RESULT.SUCCESS:
-        print('setRecieveEnabled', result)
-        return
+def run_diagnostic_work(docan: SDev_DoCAN):
     enable_docan_fdbrs = True # 针对CAN FD诊断时是否启用可变波特率
     # 5.请求进入扩展会话.请求密钥，计算key并发送，解锁扩展会话
     if enter_extended_diagnostic_session(docan, enable_docan_fdbrs): # 进入扩展会话
         print('Enter extended diagnostics session success.')
+        # 6.启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）
         enable_canfd_andbrs = 0xc0 # 使能CAN FD和可变波特率
         cycle = 3800 # 发送周期为3800毫秒
         ret = docan.startDoCanAutoTesterPresent(enable_canfd_andbrs, cycle, None) # 启动保持会话功能
@@ -360,16 +358,15 @@ def run_diagnostic_work(can_chn: SDev_CAN, docan: SDev_DoCAN):
             return
     else:
         print('Enter extended diagnostics session failed.')
-        
+
+# Demo实现的功能：展示使用SDeviceLib的API开发CAN诊断的流程,用户可基于此DEMO流程，开发自己的业务逻辑。     
 def main():
     # 1.初始化库并启动驱动程序
     result = SDev_Global.LibInitAndStartSDeviceManager()
     if result != RESULT.SUCCESS:
         exit_demo(None, None)
         print("启动iEngine_Pro失败，请检查路径是否有误")
-    
-    chn_list = []
-    SDev_Global.getAvaliableChannel(Protocol.BusCAN, chn_list)
+        return 1
         
     # 2.使用通道名称为“CAN1”的通道进行诊断,打开将用于诊断的通道并设置通信参数
     result, can_chn = open_and_configure_can_channel('CAN1')
@@ -393,8 +390,7 @@ def main():
         return 4
     
     # 开始诊断
-    run_diagnostic_work(can_chn, docan)
-    
+    run_diagnostic_work(docan)
     
     exit_demo(docan, can_chn)
     return 0

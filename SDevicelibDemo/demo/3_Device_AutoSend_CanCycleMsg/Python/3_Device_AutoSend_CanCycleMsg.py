@@ -6,7 +6,8 @@ current_dir_path = Path(current_dir)
 module_dir = current_dir_path.parent.parent.parent
 print(str(module_dir))
 sys.path.append(str(module_dir))
-sys.path.append(str(module_dir) + "/" + "PythonLib")
+sys.path.append(str(module_dir) + '/SDK')
+sys.path.append(str(module_dir) + '/SDK/PythonLib')
 
 # Demo功能：
 # 1. 展示使用SDeviceLib清除CAN仿真设备的周期性消息配置，并重新设置设备的CAN周期性消息
@@ -24,7 +25,7 @@ sys.path.append(str(module_dir) + "/" + "PythonLib")
 # 4. CAN和LIN的周期性消息配置方法一致，以CAN为例
 # 5. 运行环境：Python 3.x（需匹配相关库的版本要求）
 
-from PythonLib.SDev_CAN import *
+from SDev_CAN import *
 
 '''
  * @brief exit_demo 退出应用
@@ -40,7 +41,7 @@ def exit_demo(can_chn: SDev_CAN):
     
 '''
  * @brief set_cycle_msg 配置周期性消息
- * @param can_chn SDev_CAN实例对象
+ * @param can_chn SDev_CAN实例对象，基于此进行CAN相关操作
  * @return true=配置成功，false=配置失败
 '''
 def set_cycle_msg(can_chn: SDev_CAN):
@@ -56,13 +57,12 @@ def set_cycle_msg(can_chn: SDev_CAN):
     msg_id.canid.canid = 1 # CAN ID=0X01
     
     data = b'\x01\x13\x11\x01\xe2\xf3'
-    data_len = len(data)
     option = OPTION()
     # option: bit7:是否使用CAN FD，bit6：是否brs，其他bit为0
     option.can_option.option = 0 # 不使用CAN FD
     option.can_option.frame_type = 0 # 发送数据帧
     message.messageID = msg_id
-    message.dataLeng = data_len
+    message.dataLeng = len(data)
     message.data = data
     message.option = option
     # 4.逐个设置周期性消息，从0到8
@@ -74,6 +74,7 @@ def set_cycle_msg(can_chn: SDev_CAN):
     
     message.messageID.canid.canid = 2 # 修改CAN ID
     data = b'\x02\x13\x11\x01\xe2\xf3' # 修改第一个字节
+    message.dataLen = len(data)
     message.data = data
     result = can_chn.setCycleMsgInHw(1, 500, 15, message) # 置index为1的周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
@@ -82,6 +83,7 @@ def set_cycle_msg(can_chn: SDev_CAN):
     
     message.messageID.canid.canid = 3 # 修改CAN ID
     data = b'\x03\x13\x11\x01\xe2\xf3' # 修改第一个字节
+    message.dataLeng = len(data)
     message.data = data
     result = can_chn.setCycleMsgInHw(2, 500, 15, message) # 置index为2的周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
@@ -90,6 +92,7 @@ def set_cycle_msg(can_chn: SDev_CAN):
     
     message.messageID.canid.canid = 4 # 修改CAN ID
     data = b'\x04\x13\x11\x01\xe2\xf3' # 修改第一个字节
+    message.dataLeng = len(data)
     message.data = data
     result = can_chn.setCycleMsgInHw(3, 500, 15, message) # 置index为3的周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
@@ -98,6 +101,7 @@ def set_cycle_msg(can_chn: SDev_CAN):
     
     message.messageID.canid.canid = 5 # 修改CAN ID
     data = b'\x05\x13\x11\x01\xe2\xf3' # 修改第一个字节
+    message.dataLeng = len(data)
     message.data = data
     result = can_chn.setCycleMsgInHw(4, 500, 15, message) # 置index为4的周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
@@ -106,6 +110,7 @@ def set_cycle_msg(can_chn: SDev_CAN):
     
     message.messageID.canid.canid = 6 # 修改CAN ID
     data = b'\x06\x13\x11\x01\xe2\xf3' # 修改第一个字节
+    message.dataLeng = len(data)
     message.data = data
     result = can_chn.setCycleMsgInHw(5, 500, 15, message) # 置index为5的周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
@@ -114,6 +119,7 @@ def set_cycle_msg(can_chn: SDev_CAN):
     
     message.messageID.canid.canid = 7 # 修改CAN ID
     data = b'\x07\x13\x11\x01\xe2\xf3' # 修改第一个字节
+    message.dataLeng = len(data)
     message.data = data
     result = can_chn.setCycleMsgInHw(6, 500, 15, message) # 置index为6的周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
@@ -122,6 +128,7 @@ def set_cycle_msg(can_chn: SDev_CAN):
     
     message.messageID.canid.canid = 8 # 修改CAN ID
     data = b'\x08\x13\x11\x01\xe2\xf3' # 修改第一个字节
+    message.dataLeng = len(data)
     message.data = data
     result = can_chn.setCycleMsgInHw(7, 500, 15, message) # 置index为7的周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
@@ -130,6 +137,7 @@ def set_cycle_msg(can_chn: SDev_CAN):
     
     message.messageID.canid.canid = 9 # 修改CAN ID
     data = b'\x09\x13\x11\x01\xe2\xf3' # 修改第一个字节
+    message.dataLeng = len(data)
     message.data = data
     result = can_chn.setCycleMsgInHw(8, 500, 15, message) # 置index为8的周期性消息，周期为500毫秒，延时为15毫秒
     if result != RESULT.SUCCESS:
@@ -151,12 +159,13 @@ def set_cycle_msg(can_chn: SDev_CAN):
 def save_cyclemsg_tohardware(can_chn: SDev_CAN):
     device_name = bytearray(b'')
     result = can_chn.getDeviceName(device_name) # 获取CAN1通道所属设备名
-    print('getDeviceName', device_name)
+    print('getDeviceName', device_name.decode())
     print('getDeviceName', result)
+    # 保存CAN仿真设备的参数配置，如果有周期性消息配置且使能，则在之后每次上电时自动发送配置的周期性消息
     result = SDev_Global.saveUserConfig(device_name.decode()) # 将内存中设备的所有参数都永久保存到flash中，周期性消息也会永久保存
     print('save_user_config', result)
 
-# 1.展示使用Wizbus SDK永久设置盒子的CAN周期性消息
+# 1.展示使用SDeviceLib永久设置盒子的CAN周期性消息
 def main():
     # 2.初始化库并启动驱动程序
     result = SDev_Global.LibInitAndStartSDeviceManager()

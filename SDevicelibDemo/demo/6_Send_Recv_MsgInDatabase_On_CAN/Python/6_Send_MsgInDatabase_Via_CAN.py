@@ -4,13 +4,14 @@ from pathlib import Path
 current_dir = os.path.dirname(os.path.abspath(__file__))
 current_dir_path = Path(current_dir)
 module_dir = current_dir_path.parent.parent.parent
-sys.path.append(str(module_dir))
 print(str(module_dir))
-sys.path.append(str(module_dir) + "/" + "PythonLib")
+sys.path.append(str(module_dir))
+sys.path.append(str(module_dir) + '/SDK')
+sys.path.append(str(module_dir) + '/SDK/PythonLib')
 
 # Demo功能：
 # 1. 展示发送和接收dbc数据库中的CAN消息，接收消息可以通过handle合并多路通道接收，也可以通过chn通道名接收
-# 用户可以根据自己的场景选择。本例中通过RECV_MSG_BY_HANDLE宏控制
+# 用户可以根据自己的场景选择。本例中通过recvmsg_byhandle控制
 # 2. 初始化库并启动驱动程序
 # 3. 打开CAN1 CAN2两个通道，并设置通信参数
 # 4. 使能两个通道接收消息
@@ -35,10 +36,10 @@ import time
 '''
  * @brief open_and_configure_canchannel 实例化并使能CAN端口，启用端口接收功能，函数调用成功实例对象存储在列表中，通过返回第二个返回值进行返回
  * @param name_list 通道名
- * @return 成功返回0，失败返回其他
+ * @return 函数调用返回值（见RESULT定义），通道实例列表
 '''
 def open_and_configure_canchannel(name_list: list):
-    channel_list = [] # 存储配置成功的WizbusCAN实例对象
+    channel_list = [] # 存储配置成功的SDev_CAN实例对象
     buffer_size = 2000 # CAN通道接收缓冲区大小为2000帧消息
     for chn_name in name_list:
         # 实例化CAN通道
@@ -160,15 +161,15 @@ def load_dbc(channel1: SDev_CAN, channel2: SDev_CAN):
     dllpath_buffer = bytearray(b'')
     ret = SDev_Global.getLibPath(dllpath_buffer)
     if ret != RESULT.SUCCESS:
-        print('get_dll_path', ret)
+        print('getLibPath', ret)
         return ret
     
     dbc_path = dllpath_buffer.decode() + '\\..\\..\\..\\demodatabase\\demoDBC.dbc' # 使用SDeviceLib.dll路径获取dbc数据库路径
-    ret = channel1.loadDbcFile(dbc_path)
+    ret = channel1.loadDbcFile(dbc_path) # 通道1加载数据库
     if ret != RESULT.SUCCESS:
         print('loadDbcFile1', ret)
         return ret
-    ret = channel2.loadDbcFile(dbc_path)
+    ret = channel2.loadDbcFile(dbc_path) # 通道2加载数据库
     if ret != RESULT.SUCCESS:
         print('loadDbcFile2', ret)
         return ret
@@ -215,7 +216,7 @@ def startrecv_bychn(canchn: SDev_CAN):
             # max_waittime: 如果接收缓冲区没数据，最长等待时间
             # bufferlen: 传入用户分配的接收数据大小，传出实际接收到的数据的个数
             ret = canchn.recvMsg(rxmsg_list, 100, max_waittime)
-            if ret == RESULT.SUCCESS: # 未接收到消息则继续循环，使用枚举
+            if ret == RESULT.NO_MESSAGE_RECEIVED: # 未接收到消息则继续循环，使用枚举
                 continue
             if ret != RESULT.SUCCESS:
                 print('recvMsg', ret)

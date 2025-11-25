@@ -6,7 +6,8 @@ current_dir_path = Path(current_dir)
 module_dir = current_dir_path.parent.parent.parent
 print(str(module_dir))
 sys.path.append(str(module_dir))
-sys.path.append(str(module_dir) + "/" + "PythonLib")
+sys.path.append(str(module_dir) + '/SDK')
+sys.path.append(str(module_dir) + '/SDK/PythonLib')
 
 # Demo功能：
 # 1. 展示使用SDeviceLib清除LIN仿真设备的周期性消息配置，并重新设置设备的LIN周期性消息，
@@ -24,7 +25,7 @@ sys.path.append(str(module_dir) + "/" + "PythonLib")
 # 4. CAN和LIN的周期性消息配置方法一致，以Lin为例
 # 5. 编译条件：Python 3.x
 
-from PythonLib.SDev_LIN import *
+from SDev_LIN import *
 
 '''
  * @brief exit_demo 退出应用
@@ -71,7 +72,7 @@ def set_cycle_msg(lin_chn: SDev_LIN):
         print('setCycleMsgInHw', result)
         return False
     
-    message.messageID.linid.linid = 2 # 修改CAN ID
+    message.messageID.linid.linid = 2 # 修改LIN ID
     # 配置此周期性消息只发HEADER
     message.data = b''
     message.dataLeng = 0
@@ -80,7 +81,7 @@ def set_cycle_msg(lin_chn: SDev_LIN):
         print('setCycleMsgInHw', result)
         return False
     
-    message.messageID.linid.linid = 3 # 修改CAN ID
+    message.messageID.linid.linid = 3 # 修改LIN ID
     # 配置此周期性消息发头和数据
     message.data = data
     message.dataLeng = len(data)
@@ -89,7 +90,7 @@ def set_cycle_msg(lin_chn: SDev_LIN):
         print('setCycleMsgInHw', result)
         return False
     
-    message.messageID.linid.linid = 4 # 修改CAN ID
+    message.messageID.linid.linid = 4 # 修改LIN ID
     data = b'\x04\x13\x11\x01\xe2\xf3'
     message.data = data
     message.dataLeng = len(data)
@@ -98,7 +99,7 @@ def set_cycle_msg(lin_chn: SDev_LIN):
         print('setCycleMsgInHw', result)
         return False
     
-    message.messageID.linid.linid = 5 # 修改CAN ID
+    message.messageID.linid.linid = 5 # 修改LIN ID
     data = b'\x05\x13\x11\x01\xe2\xf3'
     message.data = data
     message.dataLeng = len(data)
@@ -107,7 +108,7 @@ def set_cycle_msg(lin_chn: SDev_LIN):
         print('setCycleMsgInHw', result)
         return False
     
-    message.messageID.linid.linid = 6 # 修改CAN ID
+    message.messageID.linid.linid = 6 # 修改LIN ID
     data = b'\x06\x13\x11\x01\xe2\xf3'
     message.data = data
     message.dataLeng = len(data)
@@ -116,7 +117,7 @@ def set_cycle_msg(lin_chn: SDev_LIN):
         print('setCycleMsgInHw', result)
         return False
     
-    message.messageID.linid.linid = 7 # 修改CAN ID
+    message.messageID.linid.linid = 7 # 修改LIN ID
     data = b'\x07\x13\x11\x01\xe2\xf3'
     message.data = data
     message.dataLeng = len(data)
@@ -125,7 +126,7 @@ def set_cycle_msg(lin_chn: SDev_LIN):
         print('setCycleMsgInHw', result)
         return False
     
-    message.messageID.linid.linid = 8 # 修改CAN ID
+    message.messageID.linid.linid = 8 # 修改LIN ID
     data = b'\x08\x13\x11\x01\xe2\xf3'
     message.data = data
     message.dataLeng = len(data)
@@ -134,7 +135,7 @@ def set_cycle_msg(lin_chn: SDev_LIN):
         print('setCycleMsgInHw', result)
         return False
     
-    message.messageID.linid.linid = 9 # 修改CAN ID
+    message.messageID.linid.linid = 9 # 修改LIN ID
     data = b'\x09\x13\x11\x01\xe2\xf3'
     message.data = data
     message.dataLeng = len(data)
@@ -155,7 +156,7 @@ def save_cyclicmessage_to_hardware(lin_chn: SDev_LIN):
     result = SDev_Global.saveUserConfig(device_name.decode()) # 将内存中设备的所有参数都永久保存到flash中，周期性消息也会永久保存
     print('save_user_config', result)
     
-# 1.展示使用Wizbus SDK永久设置盒子的CAN周期性消息
+# 1.展示使用SDeviceLib永久设置盒子的Lin周期性消息
 def main():
     # 2.初始化库并启动驱动程序
     result = SDev_Global.LibInitAndStartSDeviceManager()
