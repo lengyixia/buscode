@@ -144,6 +144,8 @@ int SDev_OpenChn(const c_int8_t *portname, c_uint16_t maxBuffer)
     std::string port(portname);
     if(Usermanager->portIsOpen(portname))
         return SUCCESS;
+    if(!CommInstance->getIsPortHasRequested())
+        CommInstance->getAllPorts();
     return Usermanager->OpenPort(port,maxBuffer);
 }
 

@@ -50,8 +50,6 @@ int SDev_OpenCanChn(const c_int8_t *portname, c_uint16_t buffersize)
         return SUCCESS;
     if(!CommInstance->getIsPortHasRequested())
         CommInstance->getAllPorts();
-    if(!CommInstance->isPortNameValid(portname))
-        return NO_PORT_FOUND;
     auto protocol=CommInstance->getPortProtocol(portname);
     if(WizbusCAN!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
