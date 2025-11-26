@@ -506,7 +506,10 @@ void EcuWidget::onGetNewDaqData(const QByteArray & msg)
             }
         }
         if(nullptr==targetDaqList)
+        {
+            sabug<<"nullptr==targetDaqList:"<<" mode:"<<hex<<(int)mode<<" daqListNumber:"<<(int)daqListNumber;
             return;
+        }
         targetDaqList->m_start=mode;
 
         QByteArray data;

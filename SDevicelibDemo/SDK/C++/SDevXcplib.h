@@ -24,6 +24,7 @@ int  SDEV_XCPLIB_EXPORT getXcpDllPath(char* path,uint16_t len);
 int  SDEV_XCPLIB_EXPORT xcpDllInit();
 void SDEV_XCPLIB_EXPORT XcpLibSetLogLevel(int level,const char* logDir);
 int  SDEV_XCPLIB_EXPORT xcpDllInitAndStartEngine(const char* iEnginePath,bool asService);
+int  SDEV_XCPLIB_EXPORT xcpDllInitExt(const char* deviceManagerPath,bool asService);
 /*!
  *  Exit the library and release memory, which must be called before programe exit,
  *  after this funciton called,you must not call any other funcitons in the library.
