@@ -106,6 +106,8 @@ std::shared_ptr<thread> readMeasurementByPolling(const XCPHandle &handle)
     return pollingThread;
 }
 
+
+
 int readMeasurementByDaqInThread(const XCPHandle &handle)
 {
     int channelCount{0};

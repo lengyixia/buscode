@@ -1,4 +1,4 @@
-#ifndef FXRCONFIGURATIONWIDGET_H
+﻿#ifndef FXRCONFIGURATIONWIDGET_H
 #define FXRCONFIGURATIONWIDGET_H
 
 #include "channel.h"
@@ -54,17 +54,12 @@ private slots:
 
     void on_findBtn_clicked();
 
-
-
     void on_addFromDbBtn_clicked();
 
 private:
     void initMsgView(const Channel &chn,QList<FxrPeriodicMessage*> &fxrPeriodicMsgs);
     void initSigView(const Channel &chn,QList<FxrPeriodicMessage*> &fxrPeriodicMsgs);
     void setMessageFromDb();
-
-    void addsignalselect(const QString& winName,const QString& signalName,const QString &chnname);
-    void addsignalDataWindow(const QString& winName,const QString& signalName,const QString &chnname);
 private:
     Ui::FxrConfigurationWidget *ui;
     QList<FxrPeriodicMessage*> &m_fxrPeriodicMsgs;

@@ -1,4 +1,4 @@
-#ifndef DATASTREAM_H
+﻿#ifndef DATASTREAM_H
 #define DATASTREAM_H
 #include <cassert>
 #include <string>
@@ -82,7 +82,13 @@ public:
         if(isBigEndian)
             changeEndianSelf(data);
         return * this;}
-    DataStream& test(size_t& data){memcpy(&data, & srcData[0],  sizeof(data));
+
+    DataStream& test(long long& data){memcpy(&data, & srcData[0],  sizeof(data));
+        if(isBigEndian)
+            changeEndianSelf(data);
+        return * this;}
+
+    DataStream& test(unsigned long long& data){memcpy(&data, & srcData[0],  sizeof(data));
         if(isBigEndian)
             changeEndianSelf(data);
         return * this;}

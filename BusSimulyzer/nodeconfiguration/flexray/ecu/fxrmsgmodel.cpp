@@ -407,6 +407,19 @@ QString FxrMsgModel::getMsgChnName(const QModelIndex &index)
     return m_fxrPeriodicMsgs.at(index.row())->getChnName();
 }
 
+QString FxrMsgModel::getCurMsgName(const QModelIndex &index)
+{
+    if(!index.isValid()||index.row()>=m_fxrPeriodicMsgs.size())
+        return "";
+    auto p=m_fxrPeriodicMsgs.at(index.row());
+    FibexFrameKey frkey(p->getId(),p->getOffset(),p->getRepetition());
+    QVariant val;
+    val.setValue(frkey);
+    auto chname=m_fxrPeriodicMsgs.at(index.row())->getChnName();
+
+    return AppSingleton<DataBaseManager>::instance().getFrameNameByIdVarient(chname,val);
+}
+
 void FxrMsgModel::refresh()
 {
     beginResetModel();

@@ -13,11 +13,15 @@ SUBDIRS += AutosarArxmlParser \
            SDeviceDbManager \
            SDeviceSomeip \
            SDeviceLib\
-           SDeviceManager\   #进程
+
+contains(QT_ARCH,x86_64){
+SUBDIRS += SDeviceManager\   #进程
            dbcBrowser\
            BusSimulyzer\
            LDF_Browser\
            UdsEcuSimulation\
+
+}
 
 CONFIG += resources_big
 CONFIG += ordered

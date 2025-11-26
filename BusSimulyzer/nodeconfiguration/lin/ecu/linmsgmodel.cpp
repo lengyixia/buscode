@@ -342,6 +342,15 @@ QString LinMsgModel::getCurChnName(const QModelIndex &index)
     return m_linPeriodicMsgs.at(index.row())->getChnName();
 }
 
+QString LinMsgModel::getCurMsgName(const QModelIndex &index)
+{
+    if(!index.isValid()||index.row()>=m_linPeriodicMsgs.size())
+        return "";
+    auto chnnmae=m_linPeriodicMsgs.at(index.row())->getChnName();
+    auto id=m_linPeriodicMsgs.at(index.row())->getId();
+    return AppSingleton<DataBaseManager>::instance().getFrameNameByIdVarient(chnnmae,id);
+}
+
 void LinMsgModel::refresh()
 {
     beginResetModel();

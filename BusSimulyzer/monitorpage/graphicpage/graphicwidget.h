@@ -1,4 +1,4 @@
-#ifndef GRAPHICWIDGET_H
+﻿#ifndef GRAPHICWIDGET_H
 #define GRAPHICWIDGET_H
 
 #include <QWidget>
@@ -118,6 +118,7 @@ private:
     int m_lastX;
     bool m_multiaxisMode;
     QMenu *m_menu;
+    //key统一为 帧名称-信号名称
     QMap<QString,QCPAxisRect*> m_axisRectMap;
     QMap<QString,QCPGraph*> m_graphMap;
     QMap<QCPGraph *, QCPItemTracer *> m_tracer;

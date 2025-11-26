@@ -1,4 +1,4 @@
-#ifndef CANMSGMODEL_H
+﻿#ifndef CANMSGMODEL_H
 #define CANMSGMODEL_H
 
 #include <QAbstractTableModel>
@@ -25,6 +25,7 @@ public:
     void copyRow(int row,const QModelIndex &parent = QModelIndex());
 
     QString getCurChnName(const QModelIndex& index);
+    QString getCurMsgName(const QModelIndex& index);
 
 public slots:
     void refresh();

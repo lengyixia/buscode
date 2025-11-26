@@ -1,4 +1,4 @@
-#ifndef PROJECTSAVEHELPER_H
+﻿#ifndef PROJECTSAVEHELPER_H
 #define PROJECTSAVEHELPER_H
 #include <QString>
 #include <QObject>
@@ -64,6 +64,11 @@ public:
              m_workWindowManager.removeWidget(w);
         });
     }
+
+    void addSignalToGraphic(QWidget* src,const QString &winName,const QString& frameName,const QString &signalName, const QString &chnname);
+    void addSignalToDataWin(QWidget* src,const QString &winName,const QString& frameName,const QString &signalName, const QString &chnname);
+
+
 private:
     //将创建的QMdiSubWindow中的widget都进行保存
     void addWidget(TracePage *w);

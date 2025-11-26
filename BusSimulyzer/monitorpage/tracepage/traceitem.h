@@ -65,6 +65,7 @@ public:
     std::shared_ptr<DgDoIpData> getDoipDataFrame() { return m_doipDataFrame; }
     std::shared_ptr<SomeIpRawData> getSomeipDataFrame() { return m_someipDataFrame; }
     bool isDiagnoseItem();
+    QString getFrameName()const;
 
 private:
     TraceItem *m_parentItem = nullptr;

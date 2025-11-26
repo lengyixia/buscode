@@ -25,6 +25,12 @@ QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseSignalInfo(DbDis
     return getBaseResult();
 }
 
+QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseFrameSignalInfo(ChannelFlag flag)
+{
+    resetChnList(getProtocolChannels(flag));
+    return getBaseFSResult();
+}
+
 QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseSignalInfo(const Channel &chn)
 {
     resetChnList(QList<Channel>()<<chn);
@@ -810,7 +816,7 @@ QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseResult()
     SigInfo sigInfo;
 
     QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
-    for(const auto &index : indexes)
+    for(const auto& index : std::as_const(indexes))
     {
         if (index.column() != 0) continue;
         QModelIndex sourceIndex = m_sortModel->mapToSource(index);
@@ -833,6 +839,55 @@ QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseResult()
         }
         if(!item->data(Qt::UserRole+21).isValid())
             sigInfo.m_sigName = sourceIndexC0.data().toString();
+        else
+        {
+            sigInfo.m_sigName=item->data(SIGNALDIALOG_PROPERTY_PATH).toString();
+            sigInfo.m_cpp=item->data(STORAGE_CPPSTRUCT).value<std::shared_ptr<Cpp>>();
+            sigInfo.m_isField=true;
+            QStandardItem *fieldItem=getFieldItem(item);
+            if(fieldItem)
+            {
+                sigInfo.m_fileName=fieldItem->data(RESTORE_FILE_NAME).toString();
+            }
+        }
+        ret.append(std::make_pair(vname,sigInfo));
+    }
+    return ret;
+}
+
+QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseFSResult()
+{
+    QList<std::pair<QString, SigInfo>> ret;
+    if(exec()!=QDialog::Accepted) return ret;
+    SigInfo sigInfo;
+
+    QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
+    for(const auto& index : std::as_const(indexes))
+    {
+        if (index.column() != 0) continue;
+        QModelIndex sourceIndex = m_sortModel->mapToSource(index);
+        if (!sourceIndex.isValid()) continue;
+
+        QModelIndex sourceIndexC0 = sourceIndex.sibling(sourceIndex.row(), 0);
+        if (!sourceIndexC0.isValid()) continue;
+
+        QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
+        QVariant var = item->data(Qt::UserRole+1);
+        if (!var.isValid()) continue;
+
+        QString vname;
+        QString signame;
+        QStandardItem *p = item->parent();
+        while(p!=nullptr)
+        {
+            vname = p->text();
+            p = p->parent();
+        }
+        if(!item->data(Qt::UserRole+21).isValid())
+        {
+            sigInfo.m_sigName = sourceIndexC0.data().toString();
+            sigInfo.m_fileName=AppSingleton<DataBaseManager>::instance().getFrameNameByIdVarient(vname,var);
+        }
         else
         {
             sigInfo.m_sigName=item->data(SIGNALDIALOG_PROPERTY_PATH).toString();

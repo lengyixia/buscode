@@ -11,6 +11,28 @@
 #include "comwithiengine/ienginecomm.h"
 #include "comwithiengine/ienginecommprotocol.h"
 
+void Stringsplit(const std::string& str, const std::string& split,vector<string>& res)
+{
+    size_t curpos=0;
+    size_t pos=str.find(split,curpos);
+    int step = split.size();
+    while(pos!=str.npos)
+    {
+        auto mid=str.substr(curpos,pos-curpos);
+        curpos=(pos+step);
+        pos=str.find(split,curpos);
+        if(mid.empty())
+            continue;
+        res.emplace_back(mid);
+    }
+    if(curpos==str.size()) //以分隔符结尾
+        return;
+
+    std::string last=str.substr(curpos,str.size()-curpos);
+    if(!last.empty())
+        res.emplace_back(last);
+}
+
 namespace DySomeIp{
 
 PSMng SomeIpMng=nullptr;
@@ -931,19 +953,23 @@ int SomeIpManager::getNotifyService(ServiceNotify *offerServices, uint32_t *offe
     int i=0;
     for(auto & offer:OfferServiceNotify)
     {
-        offerServices[i].serviceId= offer>>64;
-        offerServices[i].instanceId=offer>>48;
-        offerServices[i].majorVersion=offer>>32;
-        offerServices[i].minorVersion=offer;
+        vector<string> list;
+        Stringsplit(offer,"_",list);
+        offerServices[i].serviceId= atoi(list.at(0).c_str());
+        offerServices[i].instanceId=atoi(list.at(1).c_str());
+        offerServices[i].majorVersion=atoi(list.at(2).c_str());
+        offerServices[i].minorVersion=atoi(list.at(3).c_str());
         i++;
     }
     i=0;
     for(auto & find:requiredServiceNotify)
     {
-        findServices[i].serviceId= find>>64;
-        findServices[i].instanceId=find>>48;
-        findServices[i].majorVersion=find>>32;
-        findServices[i].minorVersion=find;
+        vector<string> list;
+        Stringsplit(find,"_",list);
+        findServices[i].serviceId= atoi(list.at(0).c_str());
+        findServices[i].instanceId=atoi(list.at(1).c_str());
+        findServices[i].majorVersion=atoi(list.at(2).c_str());
+        findServices[i].minorVersion=atoi(list.at(3).c_str());
         i++;
     }
     *offerNumber=OfferServiceNotify.size();
@@ -1382,7 +1408,10 @@ void SomeIpManager::dealSdEntried(const vector<PSomeIpSd> &list, const string& a
         {
             /// @date: 2025.07.25 change by mahg
             /// @brief:添加可以查询当前有哪些服务功能
-            __uint128_t s=((__uint128_t)entry.second->serviceId<<64)+((__uint128_t)entry.second->instanceId<<48)+((__uint128_t)entry.second->majorVersion<<32)+entry.second->minVersion;
+            auto s=std::to_string(entry.second->serviceId)+"_"+
+                     std::to_string(entry.second->instanceId)+"_"+
+                     std::to_string(entry.second->majorVersion)+"_"+
+                     std::to_string(entry.second->minVersion);
             requiredServiceNotify.insert(s);
             //-------------------------
             auto& myService=someIpSd.entryes.offerService;
@@ -1410,7 +1439,10 @@ void SomeIpManager::dealSdEntried(const vector<PSomeIpSd> &list, const string& a
         {
             /// @date: 2025.07.25 change by mahg
             /// @brief:添加可以查询当前有哪些服务功能
-            __uint128_t s=((__uint128_t)entry.second->serviceId<<64)+((__uint128_t)entry.second->instanceId<<48)+((__uint128_t)entry.second->majorVersion<<32)+entry.second->minVersion;
+            auto s=std::to_string(entry.second->serviceId)+"_"+
+                     std::to_string(entry.second->instanceId)+"_"+
+                     std::to_string(entry.second->majorVersion)+"_"+
+                     std::to_string(entry.second->minVersion);
             OfferServiceNotify.insert(s);
             //---------------------
 

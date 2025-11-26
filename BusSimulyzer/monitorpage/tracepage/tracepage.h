@@ -1,4 +1,4 @@
-#ifndef TRACEPAGE_H
+﻿#ifndef TRACEPAGE_H
 #define TRACEPAGE_H
 #include "SDev_Common.h"
 #include "tracefilterdata.h"
@@ -42,8 +42,6 @@ private:
     TraceModel *getCurModel();
     TraceProxyModel *getCurProxyModel();
     void stopRecording();
-    void addsignalselect(const QString& winName,const QString& signalName,const QString& chnname);
-    void addsignalDataWindow(const QString& winName,const QString& signalName,const QString& chnname);
     void searchText(bool findNext);
 
 private slots:

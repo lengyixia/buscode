@@ -1,4 +1,4 @@
-#ifndef SIGNALDISPLAYDIALOG_H
+﻿#ifndef SIGNALDISPLAYDIALOG_H
 #define SIGNALDISPLAYDIALOG_H
 
 #include "dbdisplaydialog.h"
@@ -10,7 +10,7 @@ class Cpp;
 struct SigInfo
 {
     QString m_sigName;
-    QString m_fileName;
+    QString m_fileName; //存储文件名(arxml)或帧名
     std::shared_ptr<Cpp> m_cpp;
     bool m_isField=false;
 };
@@ -25,6 +25,8 @@ public:
 
     //返回<vname,signame>
     QList<std::pair<QString,SigInfo>> getBaseSignalInfo(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
+    //返回值中含有帧名称
+    QList<std::pair<QString,SigInfo>> getBaseFrameSignalInfo(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
     QList<std::pair<QString,SigInfo>> getBaseSignalInfo(const Channel &chn);
     //返回<vname,signame,id>
     QList<std::tuple<QString,QString,quint32>> getAllSignalInfo(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
@@ -51,6 +53,7 @@ private:
     void constructPathInfo(QStandardItem *parentItem,QStandardItem *item,const QString &addString);
     QString getVector2StName(std::shared_ptr<Cpp> cpp);
     QList<std::pair<QString,SigInfo>> getBaseResult();
+    QList<std::pair<QString,SigInfo>> getBaseFSResult();//返回值中包含帧名称
     QList<std::tuple<QString,QString,quint32>> getAllResult();
     QStandardItem *m_ethRootItem=nullptr;
 };
