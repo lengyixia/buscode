@@ -106,9 +106,15 @@ class SDev_DoCAN:
         resp = self.dll.SDev_SendDoCanData(bytes(self.channel.channelName, encoding="utf-8"), data, datalen, option, maxTime)
         return RESULT(resp)
     
-    # isotp发送请求并等待回复
-    # 参数：data:诊断内容，比如10 01,data_len:数据长度,option:选项：bit0：当使用canfd时是否使用brs，max_send_req_time:如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败,need_resp:是否需要回复,max_recv_resp_time:接收回复的最长等待时间,max_time_if_nrc78:收到78命令后最长的等待时间，超时则判定为诊断失败
-    # 返回值：RespResult.py见，诊断响应数据，响应数据长度
+    '''发送诊断请求并等待回复
+    参数:
+        data: 诊断请求数据
+        option: 选项：bit0：当使用canfd时是否使用brs
+        max_sendreq_time: 如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
+        need_resp: 是否需要回复
+        max_recvresp_time: 接收回复的最长等待时间
+        max_time_if_nrc78: 收到78命令后最长的等待时间，超时则判定为诊断失败
+    '''
     def sendDoCanDataWaitResp(self, data: bytes, option: c_uint8, max_sendreq_time: c_uint32, need_resp: c_uint8, max_recvresp_time: c_uint32, maxtime_if_nrc78: c_uint32, recv_nrc78: c_uint8, resp_data: bytearray):
         resp_data.clear()
         port_bytes = bytes(self.channel.channelName,encoding = "utf-8")
@@ -118,9 +124,11 @@ class SDev_DoCAN:
         resp_data.extend(buffter[: resp_data_len.value])
         return RESULT(ret)
         
-    # isotp接收请求
-    # 参数：data:诊断时ECU返回的诊断数据，recdataLen：数据字节数，maxTime：调用函数后最长等待时间
-    # 返回值：RespResult.py见
+    '''接收诊断数据
+    参数:
+        data: 诊断时ECU返回的诊断数据
+        maxTime: 调用函数后最长等待时间
+    '''
     def recvDoCanData(self, data:bytearray, maxTime: c_uint16):
         recdataLen=c_uint16(4096)
         buffter = (c_char * 4096)()
@@ -129,24 +137,29 @@ class SDev_DoCAN:
             data.extend(buffter[:recdataLen.value])
         return RESULT(resp)
         
-    #通过注册回调函数来接收消息，同一个端口同一时间只能注册一个回调函数，注册函数后，使用wb_ReadMessage函数将读取不到消息
-    #参数:cb:ctypes包装好的回调函数，具体见demo 
-    #返回值:RespResult.py见
+    '''通过注册回调函数来接收消息，同一个端口同一时间只能注册一个回调函数，注册函数后，使用wb_ReadMessage函数将读取不到消息
+    参数:
+        cb: ctypes包装好的回调函数
+    '''
     def setRecvDoCanDataCallBack(self,cb):
         resp= self.dll.SDev_SetRecvDoCanDataCallBack(bytes(self.channel.channelName,encoding = "utf-8"), cb)
         return RESULT(resp)
          
-    #通过注册回调函数来接收消息，同一个端口同一时间只能注册一个回调函数，注册函数后，使用wb_ReadMessage函数将读取不到消息
-    #返回值:RespResult.py见
+    '''通过注册回调函数来接收消息，同一个端口同一时间只能注册一个回调函数，注册函数后，使用wb_ReadMessage函数将读取不到消息
+    '''
     def clearRecvDoCanDataCallBack(self):
         resp= self.dll.SDev_ClearRecvDoCanDataCallBack(bytes(self.channel.channelName,encoding = "utf-8"))
         return RESULT(resp)
     
+    '''开启CAN通道发送TesterPresent
+    '''
     def startDoCanAutoTesterPresent(self, option: c_uint8, max_delaytime: c_uint32, resp_callback):
         port_bytes = bytes(self.channel.channelName, 'utf-8')
         resp = self.dll.SDev_StartDoCanAutoTesterPresent(port_bytes, option, max_delaytime, resp_callback)
         return RESULT(resp)
     
+    '''关闭CAN通道发送TesterPresent
+    '''
     def stopDoCanAutoTesterPresent(self):
         port_bytes = bytes(self.channel.channelName, 'utf-8')
         resp = self.dll.SDev_StopDoCanAutoTesterPresent(port_bytes)
