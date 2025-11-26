@@ -9,15 +9,13 @@
 
 /*
  * Demo功能：
-1.展示发送和接收dbc数据库中的CAN消息，接收消息可以通过handle合并多路通道接收，也可以通过chn通道名接收
-  用户可以根据自己的场景选择。本例中通过RECV_MSG_BY_HANDLE宏控制
+1.展示发送数据库中带e2e的CAN消息
 2.初始化库并启动驱动程序
 3.打开CAN1 CAN2两个通道,并设置通信参数
-4.使能两个通道接收消息
-5.加载数据库到两个通道
-6.将数据库中的消息边发边收，循环发送一遍数据库中所有消息
-7.卸载通道上加载好的数据库
-8.关闭CAN1 CAN2,退出库
+4.加载数据库到两个通道
+5.通过CAN1发送数据库中的帧，每帧发送2次，第二次发送前修改其中的信号值
+6.卸载通道上加载的数据库
+7.关闭CAN1 CAN2,退出库
 
 运行条件：
 1.连接上鼎煜汽车仿真设备并打开SDeviceManager
@@ -159,26 +157,6 @@ void exitDemo(const vector<string> &channelNames)
 }
 
 /**
- * @brief enableChannelReceive 使能通道接收消息
- * @param channelNames 通道名称
- * @return 成功返回0，失败返回其他
- */
-int enableChannelReceive(const vector<string> &channelNames)
-{
-    c_int8_t enableReceive{true};//使能接收消息
-    for(const auto &channelName:channelNames)
-    {
-        auto &&ret{SDev_EnableRecvByChn(channelName.data(),enableReceive)}; //使能通道接收数据
-        if(ret!=ReturnCode::SUCCESS)
-        {
-            cout<<"SDev_EnableRecvByChn:"<<ret<<endl;
-            return ret;
-        }
-    }
-    return ReturnCode::SUCCESS;
-}
-
-/**
  * @brief unloadDbc 卸载已经加载的数据库
  * @param channel1 被卸载通道1名称
  * @param channel2 被卸载通道2名称
@@ -192,6 +170,13 @@ void unloadDbc(const string &channel1,const string &channel2)
     cout<<"SDev_UnloadCanDbFile2:"<<ret<<endl;
 }
 
+/**
+ * @brief calcCrc8：计算CRC8
+ * @param data：数据
+ * @param length：数据长度
+ * @param poly：多项式参数
+ * @return ：计算得到的CRC8值
+ */
 uint8_t calcCrc8(uint8_t* data, uint16_t length, uint8_t poly)
 {
     uint8_t i;
@@ -210,14 +195,22 @@ uint8_t calcCrc8(uint8_t* data, uint16_t length, uint8_t poly)
     return crc;
 }
 
+/**
+ * @brief calcE2eCallback：计算e2e值的回调函数，用户可根据自己的实际情况修改这个回调函数计算自己的e2e值
+ * @param frameName：数据库中的帧名
+ * @param canID：要发送的帧ID
+ * @param rollingCounter
+ * @param data：数据库中的帧，尾部加了rollingCounter和校验和两个字节
+ * @param dataLen：数据长度
+ */
 void calcE2eCallback(const char* frameName,c_uint32_t canID,int rollingCounter,c_uint8_t* data,c_uint32_t dataLen)
 {
     if(dataLen<2)
         return;
-    data[dataLen-2]=rollingCounter;
+    data[dataLen-2]=rollingCounter;//设置rooling counter
 
     list<c_uint8_t> tmp;
-    for(int i{0};i!=dataLen-1;++i)
+    for(int i{0};i!=dataLen-1;++i)//四位膨胀成一个字节
     {
         auto &oneByte{*(data+i)};
         tmp.push_back((oneByte>>4)&0x0f);
@@ -225,7 +218,7 @@ void calcE2eCallback(const char* frameName,c_uint32_t canID,int rollingCounter,c
     }
     vector<c_uint8_t> buffer{tmp.cbegin(),tmp.cend()};
     cout<<"dataLen:"<<dec<<dataLen<<" buffer.size():"<<buffer.size()<<endl;
-    auto crc8Result{calcCrc8(buffer.data(),buffer.size(),0x31)};
+    auto crc8Result{calcCrc8(buffer.data(),buffer.size(),0x31)};//计算crc8
     cout<<"crc8Result:"<<hex<<(int)crc8Result<<endl;
     data[dataLen-1]=crc8Result;
 }
@@ -242,42 +235,9 @@ int sendFrame(const string &channel,const char *frameName)
     c_uint8_t enableCanFdAndBrs{0xc0};//bit7: =1表示使用了canfd传输, bit6: =1 表示使用了可变波特率
     static c_uint8_t rollingCounter{0};
     auto &&ret{SDev_SendCanFrameHasE2E(channel.c_str(),frameName/*帧名称*/,enableCanFdAndBrs,rollingCounter,calcE2eCallback)};//使用消息在数据库中的名称发送一帧消息
-    ++rollingCounter;
+    ++rollingCounter;//发送一次计数加一
     return ret;
 }
-
-/**
- * @brief changeFirstSignalInFrame 修改帧的第一个信号值
- * @param channel1 通道名称
- * @param frameName 帧名
- * @return 0=成功，其他=失败
- */
-int changeFirstSignalInFrame(const string &channel1,const char *frameName)
-{
-    char signalsName[500][120]{{0}};//dbc数据库中所有消息的帧名称缓冲区，帧名称最长为120字节
-    int signalsNameLen{500};//缓冲长度
-    auto &&ret{SDev_GetCanSignalsInFrame(channel1.c_str(),frameName,signalsName,&signalsNameLen)};
-    if(ret!=ReturnCode::SUCCESS)
-    {
-        cout<<"SDev_GetCanSignalsInFrame:"<<dec<<ret<<endl;
-        return ret;
-    }
-    if(signalsNameLen>0)
-    {
-        c_int64_t signalNewRawValue{1};
-        ret=SDev_ChangeCanSignalRawValue(channel1.c_str(),frameName,signalsName[0],signalNewRawValue);
-        if(ret!=ReturnCode::SUCCESS)
-        {
-            return ret;
-        }
-    }
-    else
-    {
-        cout<<"Empty frame:"<<frameName<<endl;
-    }
-    return ReturnCode::SUCCESS;
-}
-
 
 /**
  * @brief loadDbc 两个通道加载数据库
@@ -360,6 +320,11 @@ std::thread startRecvByChn(std::string& chn)
     return std::thread(f);
 }
 
+/**
+ * @brief startSendMsgInDatabase：发送数据库中的帧
+ * @param chn：通道名称
+ * @return ：发送线程
+ */
 std::thread startSendMsgInDatabase(const string& chn)
 {
     auto f=[chn]()
@@ -388,7 +353,7 @@ std::thread startSendMsgInDatabase(const string& chn)
     return std::thread(f);
 }
 
-//1.展示发送和接收dbc数据库中的CAN消息
+//1.展示发送数据库中带e2e的CAN消息
 int main(int argc, char *argv[])
 {
     int ret{-1};//接口返回值，0为成功，其他请详细查阅SDev_Types.h
@@ -416,7 +381,7 @@ int main(int argc, char *argv[])
         return 2;
     }
 
-    //3.加载数据库到两个通道
+    //4.加载数据库到两个通道
     ret=loadDbc(can1,can2);
     if(ret)
     {
@@ -428,14 +393,16 @@ int main(int argc, char *argv[])
     //开始接收线程
     recvThread=startRecvByChn(can2);
 
-    //4.通过CAN1发送数据库中的帧，每帧发送2次，第二次发送前修改其中的信号值
+    //5.通过CAN1发送数据库中的帧，每帧发送2次，第二次发送前修改其中的信号值
     txThread=startSendMsgInDatabase(can1);
 
-    //5.等待发送和接收完毕
-    txThread.join();
+    //等待发送和接收完毕
+    if(txThread.joinable())
+        txThread.join();
     std::this_thread::sleep_for(std::chrono::seconds(1));
     stop_flag=true;
-    recvThread.join();
+    if(recvThread.joinable())
+        recvThread.join();
 
     //6.卸载通道上加载的数据库
     unloadDbc(can1,can2);
