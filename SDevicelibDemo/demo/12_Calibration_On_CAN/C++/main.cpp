@@ -314,7 +314,10 @@ int calibrationInthread(const XCPHandle &handle)
         if(ret!=XCP_SUCCESS)
         {
             cout<<"setCalibrationValue:"<<ret<<endl;
-            ret=setXcpCalPage(handle,0x83,0x00,0x01);
+            uint8_t mode{0x83};//选中所有段，逻辑段序号segmentNumber不起作用，并且生ECU和XCP驱动都可以访问所有段
+            uint8_t segmentNumber{0x00};//段序号
+            uint8_t pageNumber{0x01};//页序号
+            ret=setXcpCalPage(handle,mode,segmentNumber,pageNumber);//切换到标定页
             if(ret!=XCP_SUCCESS)
             {
                 cout<<"setXcpCalPage:"<<ret<<endl;
