@@ -611,7 +611,7 @@ class LinDiagScheduleTableMsg(Structure):
         ('maxRecvRespTime', c_uint32), # ms，第一次接收到回复最长等待时间
         ('maxTimeIfNRC78', c_uint32), # ms，回复78时继续等待的时间
         ('delay', c_uint16), # 诊断完等待的时间，单位：ms
-        ('respCallBack', LinDiagScheduleRespCb)
+        ('respCallBack', c_void_p)
     ]
     # 类型注解：明确各字段的功能约束与类型关联
     reqData: POINTER(c_uint8)
@@ -623,4 +623,3 @@ class LinDiagScheduleTableMsg(Structure):
     maxRecvRespTime: TIMESTAMP
     maxTimeIfNRC78: c_uint32
     delay: c_uint16
-    respCallBack: LinDiagScheduleRespCb

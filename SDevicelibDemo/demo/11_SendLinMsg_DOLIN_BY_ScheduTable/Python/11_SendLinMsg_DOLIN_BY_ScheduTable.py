@@ -152,10 +152,11 @@ def set_dolin_parameters(channel_instance: SDev_LIN):
  * @brief configureDoLinScheduleTableCallback 从调度表中接收诊断回复的回调函数，打印诊断名称和回复数据
  * @param responseData 响应数据
 '''
+@LinDiagScheduleRespCb
 def configure_dolin_scheduletable_callback(response_data: POINTER(LinDiagScheduleRespData)):
     print('-------------------------------------')
-    print('response_data.diagName:', response_data.diagName.value.decode())
-    print('responseData:', response_data.respData[: response_data.respDataLen])
+    print('response_data.diagName:', response_data.contents.diagName.decode())
+    print('responseData:', bytes(response_data.contents.respData[: response_data.contents.respDataLen]).hex())
     print('-------------------------------------')    
 
 def configure_dolin_scheduletable(request_channel: SDev_LIN, schedule_tablename: str):
@@ -178,8 +179,7 @@ def configure_dolin_scheduletable(request_channel: SDev_LIN, schedule_tablename:
     回调函数指针，用于通知用户诊断的返回数据和执行结果，可以为nullptr，此时该诊断不会通知用户。
     如不为空必须保证在调度表执行期间，该函数始终有效。
     '''
-    callback_func = CFUNCTYPE(None, POINTER(LinDiagScheduleRespData))
-    diag_message.respCallBack = callback_func(configure_dolin_scheduletable_callback) # 设置回调函数
+    diag_message.respCallBack = cast(configure_dolin_scheduletable_callback, c_void_p) # 设置回调函数
     # 添加一个诊断任务到调度表
     diagnose_1003 = '1003' # 诊断名称，用户可以在回调函数中根据名称区分是哪个任务返回的数据
     ret = request_channel.addDiagnosticReqToSchedule(schedule_tablename, diagnose_1003, diag_message)
