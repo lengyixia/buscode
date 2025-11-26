@@ -1,4 +1,4 @@
-from SDev_Channel import *
+from .SDev_Channel import *
 
 class LinVersion(c_uint8):
     Version1_3 = 0
@@ -413,7 +413,7 @@ class SDev_LIN(SDev_Channel):
         senddata: 标志位 0:只发送帧头,1:发送帧头+数据
         use_userchecksum: 是否使用用户自定义校验和，1使用，0不使用
     '''
-    def addScheduleLdfFrame(self, schedule_tablename: str, frame_name: str, senddata: c_uint8 = 0, use_userchecksum: c_uint8 = 0, delay_time: c_uint32 = 30):
+    def addScheduleLdfFrame(self, schedule_tablename: str, frame_name: str, senddata: c_uint8 = 1, use_userchecksum: c_uint8 = 0, delay_time: c_uint32 = 30):
         nm = bytes(self.channelName, 'utf-8')
         sn = bytes(schedule_tablename, 'utf-8')
         fm = bytes(frame_name, 'utf-8')

@@ -7,7 +7,6 @@ module_dir = current_dir_path.parent.parent.parent
 print(str(module_dir))
 sys.path.append(str(module_dir))
 sys.path.append(str(module_dir) + '/SDK')
-sys.path.append(str(module_dir) + '/SDK/PythonLib')
 
 # Demo功能：
 # 1. 展示一个线程发送CAN消息，并在另一个线程使用通道名或者句柄方式接收消息。两个线程并行执行。
@@ -28,11 +27,11 @@ sys.path.append(str(module_dir) + '/SDK/PythonLib')
 # 2. 有名称为CAN1和CAN2的两个通道，且可互相通信
 # 3. 运行环境：Python 3.x
 
-from SDev_CAN import *
+from SDK.PythonLib.SDev_CAN import *
 import threading
 import time
 
-recv_byhandle = True # 控制接收消息方式为通过句柄接收
+recv_byhandle = False # 控制接收消息方式为通过句柄接收
 stop_flag = threading.Event() # 线程安全的标志位
 
 '''
@@ -194,7 +193,7 @@ def start_recvbychn(canchn: SDev_CAN):
                 print('recvMsg', ret)
                 return
             for rxmsg in rxmsg_list:
-                print(f'channel receive message : {bytes(rxmsg.data[rxmsg.dataLeng])}')
+                print(f'channel receive message : {bytes(rxmsg.data[: rxmsg.dataLeng])}')
     return threading.Thread(target=recvbychn)
 
 def start_sendthread(canchn: SDev_CAN):
@@ -217,6 +216,7 @@ def main():
     name_list = [can1_name, can2_name]
     recvthread = threading.Thread()
     sendthread = threading.Thread()
+    
     ret, chn_list = open_and_configure_canchannel(name_list)
     if ret != RESULT.SUCCESS:
         print('打开端口失败，请检查端口是否存在')

@@ -7,7 +7,6 @@ module_dir = current_dir_path.parent.parent.parent
 print(str(module_dir))
 sys.path.append(str(module_dir))
 sys.path.append(str(module_dir) + '/SDK')
-sys.path.append(str(module_dir) + '/SDK/PythonLib')
 
 # Demo功能：
 # 1. 展示使用SDeviceLib清除CAN仿真设备的周期性消息配置，并重新设置设备的CAN周期性消息
@@ -25,7 +24,7 @@ sys.path.append(str(module_dir) + '/SDK/PythonLib')
 # 4. CAN和LIN的周期性消息配置方法一致，以CAN为例
 # 5. 运行环境：Python 3.x（需匹配相关库的版本要求）
 
-from SDev_CAN import *
+from SDK.PythonLib.SDev_CAN import *
 
 '''
  * @brief exit_demo 退出应用

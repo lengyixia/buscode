@@ -7,7 +7,6 @@ module_dir = current_dir_path.parent.parent.parent
 print(str(module_dir))
 sys.path.append(str(module_dir))
 sys.path.append(str(module_dir) + '/SDK')
-sys.path.append(str(module_dir) + '/SDK/PythonLib')
 
 """
 Demo实现的功能：展示使用SDeviceLib的API开发CAN诊断的流程。
@@ -356,6 +355,7 @@ def run_diagnostic_work(docan: SDev_DoCAN):
         if ret != RESULT.SUCCESS:
             print('stopDoCanAutoTesterPresent', ret)
             return
+        time.sleep(20)
     else:
         print('Enter extended diagnostics session failed.')
 

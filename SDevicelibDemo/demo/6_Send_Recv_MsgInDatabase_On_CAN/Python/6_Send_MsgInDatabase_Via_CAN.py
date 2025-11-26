@@ -7,7 +7,6 @@ module_dir = current_dir_path.parent.parent.parent
 print(str(module_dir))
 sys.path.append(str(module_dir))
 sys.path.append(str(module_dir) + '/SDK')
-sys.path.append(str(module_dir) + '/SDK/PythonLib')
 
 # Demo功能：
 # 1. 展示发送和接收dbc数据库中的CAN消息，接收消息可以通过handle合并多路通道接收，也可以通过chn通道名接收
@@ -25,10 +24,10 @@ sys.path.append(str(module_dir) + '/SDK/PythonLib')
 # 2. 有名称为CAN1和CAN2的两个通道，且可互相通信
 # 3. 运行环境：Python 3.x（需安装对应依赖库）
 
-from PythonLib.SDev_CAN import *
+from SDK.PythonLib.SDev_CAN import *
 import threading
 
-recvmsg_byhandle = True
+recvmsg_byhandle = False
 
 stop_flag = threading.Event() # 线程安全的标志位
 import time
@@ -216,12 +215,13 @@ def startrecv_bychn(canchn: SDev_CAN):
             # max_waittime: 如果接收缓冲区没数据，最长等待时间
             # bufferlen: 传入用户分配的接收数据大小，传出实际接收到的数据的个数
             ret = canchn.recvMsg(rxmsg_list, 100, max_waittime)
-            if ret == RESULT.NO_MESSAGE_RECEIVED: # 未接收到消息则继续循环，使用枚举
+            if ret == RESULT.NO_MESSAGE_RECIEVED: # 未接收到消息则继续循环，使用枚举
                 continue
             if ret != RESULT.SUCCESS:
                 print('recvMsg', ret)
             for rxmsg in rxmsg_list:
-                print(f'receive message, msg name: {bytes(rxmsg.framename).decode()} data: {bytes(rxmsg.data[rxmsg.dataLeng])}')
+                print(f'receive message, msg name: {bytes(rxmsg.frameName).decode()} data: {bytes(rxmsg.data[:rxmsg.dataLeng])}')
+    return threading.Thread(target=recvbychn)
                 
 def start_sendmsg_indatabase(canchn: SDev_CAN):
     def sendmsgindatabase():

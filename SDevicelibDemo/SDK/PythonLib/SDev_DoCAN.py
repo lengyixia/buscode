@@ -1,5 +1,4 @@
-from PythonLib.SDev_CAN import *
-
+from .SDev_CAN import *
 
 class SDev_DoCAN:
     '''基于一个can端口对象构造docan对象
