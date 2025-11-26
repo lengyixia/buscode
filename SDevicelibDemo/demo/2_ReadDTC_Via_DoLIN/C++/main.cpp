@@ -3,9 +3,6 @@
 #include <iostream>
 #include <string>
 #include <thread>
-#include <atomic>
-#include <memory>
-#include <mutex>
 
 /*
  * 本Demo演示使用SDK的API开发LIN诊断的流程。用户可基于此DEMO流程，添加自己的业务逻辑。
