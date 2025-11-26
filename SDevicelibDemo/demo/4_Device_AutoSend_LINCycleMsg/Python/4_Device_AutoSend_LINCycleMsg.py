@@ -143,6 +143,12 @@ def set_cycle_msg(lin_chn: SDev_LIN):
         print('setCycleMsgInHw', result)
         return False
     
+    result = lin_chn.setCycleMsgEnabled(-1, True) # 使能已经配置的所有周期性消息
+    if result != RESULT.SUCCESS:
+        print('setCycleMsgEnabled', ret)
+        return False
+    return True
+    
 '''
  * @brief save_cyclicmessage_to_hardware 永久保存周期性消息到下位机
  * @param lin_chn WizbusLIN实例对象

@@ -355,6 +355,7 @@ def run_diagnostic_work(docan: SDev_DoCAN):
         if ret != RESULT.SUCCESS:
             print('stopDoCanAutoTesterPresent', ret)
             return
+        time.sleep(20)
     else:
         print('Enter extended diagnostics session failed.')
 

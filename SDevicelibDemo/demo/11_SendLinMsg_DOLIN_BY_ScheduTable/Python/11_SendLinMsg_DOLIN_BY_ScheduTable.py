@@ -13,14 +13,13 @@ Demo功能：
 1. 展示使用调度表发送LIN消息的同时进行LIN诊断
 2. 初始化库并启动驱动程序
 3. 打开LIN1 通道,并设置通信参数
-4. 使能LIN1通道接收消息
-5. 加载数据库到LIN通道
-6. 创建2个调度表，分别用于发送普通帧和诊断数据
-7. 数据库中所有帧添加到普通帧调度表中
-8. 设定诊断传输层相关的参数，添加诊断数据到诊断调度表
-9. 运行调度表60秒
-10.卸载通道上加载好的数据库
-11.关闭LIN1,退出库
+4. 加载数据库到LIN通道
+5. 创建2个调度表，分别用于发送普通帧和诊断数据
+6. 数据库中所有帧添加到普通帧调度表中
+7. 设定诊断传输层相关的参数，添加诊断数据到诊断调度表
+8. 运行调度表60秒
+9.卸载通道上加载好的数据库
+10.关闭LIN1,退出库
 
 运行条件：
 1. 连接上鼎煜汽车仿真设备并打开SDeviceManager
@@ -37,7 +36,7 @@ import time
  * @return 成功返回0，失败返回其他
 '''
 def openandconfigure_linchannel(name_list: list):
-    channel_instance_list = []
+    channel_instance_list = [] # 该列表用于存储所有LIN实例对象
     buffer_size = 1000 # 通道可缓存1000帧消息
     for channelname in name_list:
         # 实例化LIN通道
@@ -116,11 +115,13 @@ def configure_ldfframe_scheduletable(channel_instance: SDev_LIN, scheduletable_n
         return ret
     msgname_list = [] # 该列表用于存储ldf数据库中所有消息的帧名称
     ret = channel_instance.getAllLinFrameNames(msgname_list) # 获取帧名
+    print('msgname_list', msgname_list)
     if ret != RESULT.SUCCESS:
         print('getAllLinFrameNames', ret)
         return ret
     for msgname in msgname_list:
         ret = channel_instance.addScheduleLdfFrame(scheduletable_name, msgname) # ldf数据库中的帧添加到调度表
+        print('addScheduleLdfFrame', ret)
         if ret != RESULT.SUCCESS:
             print('addScheduleLdfFrame', ret)
             return ret
@@ -287,7 +288,7 @@ def main():
     # 7.运行调度表20秒
     runscheduletable_20seconds(channelistance_list[0], scheduletable_name, dolin_scheduletable_name)
     # 8.卸载通道上加载好的数据库
-    unload_ldf(channelistance_list)
+    unload_ldf(channelistance_list[0])
     # 9.关闭lin1 lin3,退出库
     exit_demo(channelistance_list)
     print('skaldksa;lda')
