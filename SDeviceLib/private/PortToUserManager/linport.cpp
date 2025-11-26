@@ -387,6 +387,7 @@ void LinPort::runSchedule()
                     int ret=sendDiagnoseDataWaitResp(&msg,msgdiag->maxSendReqTime,msgdiag->needResp,msgdiag->recvRespDelay,resp,recvNRC78,
                                                        msgdiag->maxRecvRespTime,msgdiag->maxTimeIfNRC78);
                     if(msgdiag->respCallBack){
+                        std::cout << "asjsdkasjdlkwqeulwquejkqwelkwqsad" << std::endl;
                         LinDiagScheduleRespData respData;
                         memset(&respData,0,sizeof(LinDiagScheduleRespData));
                         respData.diagName=msgdiag->name.c_str();
@@ -394,6 +395,7 @@ void LinPort::runSchedule()
                         respData.recvNRC78Times=recvNRC78;
                         if(ret==SUCCESS)
                         {
+                            std::cout << "sahdksbqwnmenm xcbkjwkd xc wk dd" << std::endl;
                             uByteArray last(resp.end()-8-2,resp.end());
                             if(last.at(1))
                             {

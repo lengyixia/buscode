@@ -7,7 +7,6 @@ module_dir = current_dir_path.parent.parent.parent
 print(str(module_dir))
 sys.path.append(str(module_dir))
 sys.path.append(str(module_dir) + '/SDK')
-sys.path.append(str(module_dir) + '/SDK/PythonLib')
 
 # Demo功能：
 # 1. 展示使用SDeviceLib清除LIN仿真设备的周期性消息配置，并重新设置设备的LIN周期性消息，
@@ -25,7 +24,7 @@ sys.path.append(str(module_dir) + '/SDK/PythonLib')
 # 4. CAN和LIN的周期性消息配置方法一致，以Lin为例
 # 5. 编译条件：Python 3.x
 
-from SDev_LIN import *
+from SDK.PythonLib.SDev_LIN import *
 
 '''
  * @brief exit_demo 退出应用

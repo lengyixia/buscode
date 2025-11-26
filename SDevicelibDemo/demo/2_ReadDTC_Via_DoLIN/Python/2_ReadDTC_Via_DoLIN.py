@@ -7,7 +7,6 @@ module_dir = current_dir_path.parent.parent.parent
 print(str(module_dir))
 sys.path.append(str(module_dir))
 sys.path.append(str(module_dir) + '/SDK')
-sys.path.append(str(module_dir) + '/SDK/PythonLib')
 
 # 本Demo演示使用SDK的API开发LIN诊断的流程。用户可基于此DEMO流程，添加自己的业务逻辑。
 # 具体实现功能：
@@ -25,7 +24,7 @@ sys.path.append(str(module_dir) + '/SDK/PythonLib')
 # 3. LIN1通道连接着被诊断ECU（如无实际ECU可使用鼎煜汽车模拟ECU代替）
 # 4. 运行环境：Python 3.x（需匹配相关库的版本要求）
 
-from SDev_DoLIN import *
+from SDK.PythonLib.SDev_DoLIN import *
 import time
 
 """

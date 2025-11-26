@@ -1,4 +1,4 @@
-from SDev_Type import *
+from .SDev_Type import *
 
 class SDev_Global:
     def __init__(self):
@@ -13,7 +13,7 @@ class SDev_Global:
         SDev_Global.LibInitAndStartSDeviceManager()
     '''
     @staticmethod
-    def LibInitAndStartSDeviceManager(dll_path: str = 'SDK\C++\Dll_x64\SDeviceLib.dll', sdevicemanager_path: str = 'SDeviceManager\SDeviceManager.exe'):#可换成32位dll路径
+    def LibInitAndStartSDeviceManager(dll_path: str = 'SDK\Dll\Dll_x64\SDeviceLib.dll', sdevicemanager_path: str = 'SDK\Dll\Dll_x64\SDeviceManager\SDeviceManager.exe'):#可换成32位dll路径
         SDev_Global.dll = CDLL(dll_path)
         sdevicemanager_path = bytes(sdevicemanager_path, 'utf-8')
         ret = SDev_Global.dll.SDev_LibInitExt(sdevicemanager_path, True)

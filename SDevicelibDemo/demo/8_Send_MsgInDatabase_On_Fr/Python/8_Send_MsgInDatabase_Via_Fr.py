@@ -6,7 +6,7 @@ current_dir_path = Path(current_dir)
 module_dir = current_dir_path.parent.parent.parent
 print(str(module_dir))
 sys.path.append(str(module_dir))
-sys.path.append(str(module_dir) + "/" + "PythonLib")
+sys.path.append(str(module_dir) + "/" + "SDK")
 
 # Demo功能说明：
 # 1. 演示如何使用SDeviceLib发送数据库中定义的FlexRay消息和自定义FlexRay消息
@@ -24,26 +24,26 @@ sys.path.append(str(module_dir) + "/" + "PythonLib")
 # 2. 硬件需支持fr1通道（推荐使用支持自组网的5282型号盒子）
 # 3. Python环境需满足：Python 3.x
 
-from PythonLib.SDev_Flexray import *
+from SDK.PythonLib.SDev_Flexray import *
 
 import threading
 import time
 
-g_sendFinished = threading.Event() # 用于结束接收线程
+g_demofinished = threading.Event() # 用于结束接收线程
 
 '''
  * @brief change_frame_allsignals 修改某一帧消息中的所有信号值
- * @param channelName FR通道名
+ * @param fxr_chn SDev_FR实例对象
  * @param frameName 帧名称
  * @return 0=成功，其他=失败
 '''
 def change_frame_allsignals(fxr_chn: SDev_FR, frame_name: str):
-    signal_list = []
+    signal_list = [] # 该列表用于存储获取到的所有信号名称
     ret = fxr_chn.getFrSignalsInFrame(frame_name, signal_list)
     if ret != RESULT.SUCCESS:
         print('getFrSignalsInFrame', ret)
         return ret
-    if signal_list.count() > 0:
+    if len(signal_list) > 0:
         new_rawvalue = 1
         for signal in signal_list:
             print(signal, '++++++++++++++++++++++++++++++++++++++++')
@@ -59,64 +59,44 @@ def change_frame_allsignals(fxr_chn: SDev_FR, frame_name: str):
  * @return 0=成功，其他=失败
 '''
 def print_frame_all_signals_rawvalue(channel: SDev_FR, frame_name: str):
-    signal_names = []
+    signal_names = [] # 该列表用于存储获取到的所有信号名称
     ret = channel.getFrSignalsInFrame(frame_name, signal_names)
     if ret != RESULT.SUCCESS:
+        print('frame_name', frame_name)
         print('getFrSignalsInFrame', ret)
         return ret
-    if signal_names.count() > 0:
+    if len(signal_names) > 0:
         signal_rawvalue = c_uint64(0)
         for signal_name in signal_names:
             ret = channel.getFrSignalRawValue(frame_name, signal_name, signal_rawvalue)
             if ret != RESULT.SUCCESS:
                 print('getFrSignalRawValue', ret)
                 continue
-            print(signal_name, ':', signal_rawvalue)
+            print(signal_name, ':', signal_rawvalue.value)
     return RESULT.SUCCESS
 
-'''
- * @brief send_data 发送消息线程,发送20帧自定义消息和数据库中的消息
- * @param fxr_channel SDev_FR实例对象
-'''
-def send_data(fxr_channel: SDev_FR):
-    # 发送数据库中的消息
-    frame_name = 'CemBackBoneFr02' # 数据库中消息名称
-    sendcold_startframe = True
-    ret = fxr_channel.sendFrFrameOnce(frame_name, sendcold_startframe) # 发送冷启动帧
-    if ret == RESULT.SUCCESS:
-        time.sleep(0.05) # 线程休眠50毫秒
-        print('-----------------------------------------')
-        change_frame_allsignals(fxr_channel, frame_name)
-        time.sleep(0.005) # 线程休眠5毫秒
-        ret = fxr_channel.sendFrFrameOnce(frame_name, sendcold_startframe)
-        if ret != RESULT.SUCCESS:
-            print('sendFrFrameOnce', ret)
-    else:
-        print('sendFrFrameOnce', ret)
-    
-    g_sendFinished.set()
-    
 '''
  * @brief recv_data 接收消息线程（单个通道接收消息）
  * @param fxr_chn SDev_FR实例对象
 '''
 def recv_data(fxr_chn: SDev_FR):
+    # 此处演示通过通道实例对象接收FR数据，当有多个通道时，也可以通过handle接收多个通道的数据
     flag = c_uint8(0) # bit0: 为1表示发送，为0表示接收
     id = c_uint16(0)
     offset = c_uint8(0)
     repetition = c_uint8(0)
     cycle_count = c_uint8(0)
-    data = bytearray(b'')
+    data = bytearray(b'') # 接收数据的缓冲区
     time_stamp = c_uint64(0) # 接收到消息时的时间戳
-    error_code = c_uint16(0) # 如果发生错误则用于传出错误码
+    error_code = c_uint16(0) # 如果发生错误则用于传出错误码，可转为TagErrorCode看错误码名称
     msg_name = bytearray(b'') # 接收到的消息在数据库中的名称
     maw_waittime = 1000 # 接收消息时最长的等待时间
     while True:
+        if g_demofinished.is_set(): # 如果已经发送完成，结束接收
+            break
         # 主动接收消息
         ret = fxr_chn.recvFrMsg(flag, id, offset, repetition, cycle_count, data, time_stamp, error_code, msg_name, maw_waittime)
         if ret == RESULT.NO_MESSAGE_RECIEVED:
-            if g_sendFinished.is_set():
-                break
             continue # 未收到消息，则继续循环接收
         if ret != RESULT.SUCCESS:
             print('recvFrMsg', ret)
@@ -130,12 +110,12 @@ def open_and_configure_frchannel(channel_name: str):
     buffer_size = 1000 # 通道可缓存1000帧消息
     # 实例化通道fr1
     frchn = SDev_FR(channel_name, buffer_size)
-    # 打开通道fr1
+    # 打开通道fr1,并使能通道接收功能
     ret = frchn.open()
     if ret != RESULT.SUCCESS:
         print('open', ret)
         return ret, None
-    # 4.fr1通道加载数据库
+    # 通道加载数据库
     # 实际运行时需要替换路径，数据库在样例路径下
     dllpath_buffer = bytearray(b'')
     ret = SDev_Global.getLibPath(dllpath_buffer)
@@ -150,7 +130,7 @@ def open_and_configure_frchannel(channel_name: str):
         print('loadFibexFile', ret)
         return ret, None
     
-    # 5.设置主机节点和从机节点
+    # 设置主机节点和从机节点参数
     ecuname_list = []
     ret = frchn.getFibexEcuList(ecuname_list)
     if ret != RESULT.SUCCESS:
@@ -189,36 +169,66 @@ def exit_demo(fxr_chn: SDev_FR):
     ret = SDev_Global.LibExit()
     print('LibExit', ret)
     
-def transmission_frdb_message(frchn: SDev_FR):
-    # 6.启动接收线程
-    # 启用读写线程进行消息的收发
-    recv_thread = threading.Thread(target=recv_data, args=(frchn, ))
-    recv_thread.start()
-    # 7.启动发送线程发送自定义消息和数据库中的消息
-    send_thread = threading.Thread(target=send_data, args=(frchn, ))
-    send_thread.start()
-    # 8.发送完成后结束线程
-    recv_thread.join()
-    send_thread.join()
+def transmission_frdb_message(frchn: SDev_FR, framename: str):
+    # 修改帧中信号值
+    ret = change_frame_allsignals(frchn, framename)
+    # 开始发送此帧数据，Fr设备会根据帧参数（slotid，base，repetition）周期性的发送此帧数据
+    ret = frchn.startSendFrFrame(framename, 0)
+    print('startSendFrFrame', ret)
+    # 如果用户只想发送一次消息，调用下面的函数
+    ret = frchn.sendFrFrameOnce(framename, 0)
+    print('sendFrFrameOnce', ret)
     
-# 1.展示使用SDeviceLib发送数据中和自定义的FlexRay消息  
+def start_recvfrmsg_thread(frchn: SDev_FR):
+    def recvfrmsg():
+        recv_data(frchn)
+    return threading.Thread(target=recvfrmsg)
+
+      
 def main():
-    # 2.初始化库并启动驱动程序
+    # 1.初始化库并启动驱动程序
     ret = SDev_Global.LibInitAndStartSDeviceManager()
     if ret != RESULT.SUCCESS:
         print('启动SDeviceManager失败，请检查路径是否有误')
         return 1
     fr1_name = 'fr1' # 假设有fr1通道名
-    SDev_Global.getAvaliableChannel(Protocol.BusFLEXRAY, [])
-    # 配置通道
+    # 2.打开通道，打开数据库并根据数据库中的参数配置通道
+    # 数据库可以是xml文件或 arxml文件，
+    # 当使用arxml文件时，可能缺少一些必要的参数，导致fr配置失败，此时可以使用我司的仿真软件配置
     ret, fr1_chn = open_and_configure_frchannel(fr1_name)
     if ret != RESULT.SUCCESS:
         print('open_and_configure_frchannel', ret)
         exit_demo(None)
         return 2
-    # 收发数据
-    transmission_frdb_message(fr1_chn)
-    # 9.关闭端口，退出库
+    # 3.启动线程接收fr数据
+    recvfrmsg_thread = start_recvfrmsg_thread(fr1_chn)
+    recvfrmsg_thread.start()
+    # 4.修改数据库中信号值，并发送数据库中的消息。最多支持同时发送127条FR消息。
+    framename = 'CemBackBoneFr02' # 数据库中消息名称
+    transmission_frdb_message(fr1_chn, framename)
+    framename = 'CemBackBoneFr03' # 数据库中消息名称
+    transmission_frdb_message(fr1_chn, framename)
+    framename = 'CemBackBoneFr04' # 数据库中消息名称
+    transmission_frdb_message(fr1_chn, framename)
+    framename = 'CemBackBoneFr05' # 数据库中消息名称
+    transmission_frdb_message(fr1_chn, framename)
+    framename = 'CemBackBoneFr06' # 数据库中消息名称
+    transmission_frdb_message(fr1_chn, framename)
+    framename = 'CemBackBoneFr07' # 数据库中消息名称
+    transmission_frdb_message(fr1_chn, framename)
+    
+    print('---------------------------------------------------------------------------------------------------------------------------------')
+    # 等待用户按下q按键结束程序
+    while True:
+        user_input = input().strip()  # 阻塞等待用户输入
+        print('user_input', user_input.encode())
+        if user_input.lower() == 'q':
+           break
+    g_demofinished.set()
+    recvfrmsg_thread.join()
+    # 5.停止发送FR MSG
+    fr1_chn.delAllFrTimeTriggerMsg()
+    # 6.关闭端口，退出库
     exit_demo(fr1_chn)
     return 0
 

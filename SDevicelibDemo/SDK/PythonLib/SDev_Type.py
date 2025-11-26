@@ -596,6 +596,10 @@ class LinDiagScheduleRespData(Structure):
     respDataLen: c_uint16
     time: TIMESTAMP
     
+LinDiagScheduleRespCb = CFUNCTYPE(
+    None,                # 返回值：void（对应 C++ void）
+    POINTER(LinDiagScheduleRespData)  # 参数：LinDiagScheduleRespData*（指针）
+)
 class LinDiagScheduleTableMsg(Structure):
     _fields_ = [
         ('reqData', POINTER(c_uint8)),
@@ -604,10 +608,10 @@ class LinDiagScheduleTableMsg(Structure):
         ('maxSendReqTime', c_uint32), # ms，发送3C和数据最长等待时间
         ('needResp', c_uint8), # 是否需要接收回复
         ('recvRespDelay', c_uint16), # ms，发送万3C数据到发送3D等待的时间
-        ('maxRecvRespTime', TIMESTAMP), # ms，第一次接收到回复最长等待时间
+        ('maxRecvRespTime', c_uint32), # ms，第一次接收到回复最长等待时间
         ('maxTimeIfNRC78', c_uint32), # ms，回复78时继续等待的时间
         ('delay', c_uint16), # 诊断完等待的时间，单位：ms
-        ('respCallBack', c_void_p)
+        ('respCallBack', LinDiagScheduleRespCb)
     ]
     # 类型注解：明确各字段的功能约束与类型关联
     reqData: POINTER(c_uint8)
@@ -619,4 +623,4 @@ class LinDiagScheduleTableMsg(Structure):
     maxRecvRespTime: TIMESTAMP
     maxTimeIfNRC78: c_uint32
     delay: c_uint16
-    respCallBack: c_void_p
+    respCallBack: LinDiagScheduleRespCb

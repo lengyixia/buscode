@@ -1,4 +1,4 @@
-from SDev_Channel import *
+from .SDev_Channel import *
 
 class LinVersion(c_uint8):
     Version1_3 = 0

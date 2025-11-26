@@ -7,7 +7,6 @@ module_dir = current_dir_path.parent.parent.parent
 print(str(module_dir))
 sys.path.append(str(module_dir))
 sys.path.append(str(module_dir) + '/SDK')
-sys.path.append(str(module_dir) + '/SDK/PythonLib')
 
 # Demo功能：
 # 1. 展示发送和接收dbc数据库中的CAN消息，接收消息可以通过handle合并多路通道接收，也可以通过chn通道名接收
@@ -25,7 +24,7 @@ sys.path.append(str(module_dir) + '/SDK/PythonLib')
 # 2. 有名称为CAN1和CAN2的两个通道，且可互相通信
 # 3. 运行环境：Python 3.x（需安装对应依赖库）
 
-from PythonLib.SDev_CAN import *
+from SDK.PythonLib.SDev_CAN import *
 import threading
 
 recvmsg_byhandle = True

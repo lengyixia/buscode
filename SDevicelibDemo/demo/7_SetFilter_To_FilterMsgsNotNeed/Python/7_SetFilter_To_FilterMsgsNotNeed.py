@@ -7,7 +7,6 @@ module_dir = current_dir_path.parent.parent.parent
 print(str(module_dir))
 sys.path.append(str(module_dir))
 sys.path.append(str(module_dir) + '/SDK')
-sys.path.append(str(module_dir) + '/SDK/PythonLib')
 
 # Demo功能：
 # 1. 展示对CAN通道接收到的消息使用ID进行过滤
@@ -24,7 +23,7 @@ sys.path.append(str(module_dir) + '/SDK/PythonLib')
 # 4. CAN和LIN的消息过滤方式一样，以CAN为例
 # 5. 运行环境：Python 3.x（需匹配相关库的版本要求）
 
-from SDev_CAN import *
+from SDK.PythonLib.SDev_CAN import *
 
 '''
  * @brief open_and_configure_can_channel  实例化并使能CAN端口，启用端口接收功能，函数调用成功实例对象存储在列表中，通过返回第二个返回值进行返回
