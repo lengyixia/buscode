@@ -2,7 +2,7 @@
 #define SOMEIPMANAGER_H
 
 #include <memory>
-#include <SomeIpDefine.h>
+#include <SDevSomeIpDefine.h>
 #include "someipsd.h"
 #include <winsock2.h>
 #include <shared_mutex>
@@ -144,10 +144,9 @@ private:
     EthRawDataCallbackObj RawDataCallBack=nullptr;
     SubscripteStateCallbackObj subscriptCallback=nullptr;
 
-    //采用128bit整数保存
-    //serviceid:16bit,instanceid:16bit;mainverins:16bit;minversion:32bit
-    std::set<__uint128_t> OfferServiceNotify;
-    std::set<__uint128_t> requiredServiceNotify;
+    //存储方式:serviceid_instanceid_mainversion_minversion
+    std::set<string> OfferServiceNotify;
+    std::set<string> requiredServiceNotify;
     set<string> IpAddrToJion;
 private://functions
     void sendSdData(int mincycle, int maxCycle);

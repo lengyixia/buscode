@@ -1,4 +1,4 @@
-#ifndef SDEVSOMEIP_GLOBAL_H
+﻿#ifndef SDEVSOMEIP_GLOBAL_H
 #define SDEVSOMEIP_GLOBAL_H
 
 #  ifdef _WIN32
@@ -10,7 +10,7 @@
 #    define Q_DECL_HIDDEN     __attribute__((visibility("hidden")))
 #  endif
 
-#if defined(SOMEIPFORDY_LIBRARY)
+#if defined(SDEVSOMEIP_LIBRARY)
 #define SOMEIPFORDY_EXPORT Q_DECL_EXPORT
 #else
 #define SOMEIPFORDY_EXPORT Q_DECL_IMPORT

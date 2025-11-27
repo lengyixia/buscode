@@ -205,14 +205,14 @@ const QMap<QString, SigValueInfo> &BusDataFrame::getSigMap()
   return sigMap;
 }
 
-const QString &BusDataFrame::getNodeName()
+const QString &BusDataFrame::getFrameName()
 {
-    if(!nodeNameHasAnlasis)
+    if(!frameNameHasAnlasis)
     {
-        nodeNameHasAnlasis=true;
+        frameNameHasAnlasis=true;
         fillDbFrameNameInfo();
     }
-    return nodeName;
+    return frameName;
 }
 
 void BusDataFrame::sendMessage()
@@ -254,13 +254,13 @@ void BusDataFrame::fillCanDbFrameNameInfo()
         auto frame=AutosarArxmlHandle->getCanFrameById(rxMsg->m_Id.canId);
         if(!frame)
             return;
-        nodeName = frame->name.data();
+        frameName = frame->name.data();
     }
     else
     {
         auto dbcMsg = AppSingleton<DataBaseManager>::instance().getDbcMessagePtr(vChnName,rxMsg->m_Id.canId);
         if(!dbcMsg) return;
-        nodeName = dbcMsg->name;
+        frameName = dbcMsg->name;
     }
 }
 
@@ -275,13 +275,13 @@ void BusDataFrame::fillLinDbFrameNameInfo()
         auto frame=AutosarArxmlHandle->getLinFrameById(rxMsg->m_Id.linId.linId);
         if(!frame)
             return;
-        nodeName=frame->name.data();
+        frameName=frame->name.data();
     }
     else
     {
         auto ldfFrame = AppSingleton<DataBaseManager>::instance().getLdfFrame(vChnName,rxMsg->m_Id.linId.linId);
         if(!ldfFrame) return;
-        nodeName = ldfFrame->name();
+        frameName = ldfFrame->name();
     }
 }
 
@@ -296,7 +296,7 @@ void BusDataFrame::fillFxrDbFrameNameInfo()
         auto fbFrame=AutosarArxmlHandle->getFbFrame(rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
         if(!fbFrame)
             return;
-        nodeName = fbFrame->name.data();
+        frameName = fbFrame->name.data();
         rxMsg->m_Id.flexrayId.offset = fbFrame->offset;
         rxMsg->m_Id.flexrayId.repetition = fbFrame->repetation;
     }
@@ -305,7 +305,7 @@ void BusDataFrame::fillFxrDbFrameNameInfo()
         auto fxrFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(vChnName,rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
         if(!fxrFrame) return;
 
-        nodeName = fxrFrame->name();
+        frameName = fxrFrame->name();
         rxMsg->m_Id.flexrayId.offset = fxrFrame->m_baseCycle;
         rxMsg->m_Id.flexrayId.repetition = fxrFrame->m_cycleRepetition;
     }

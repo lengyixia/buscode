@@ -2,7 +2,7 @@
 #define SOMEIPMANAGER_H
 
 #include <QObject>
-#include "SomeIpDefine.h"
+#include "SDevSomeIpDefine.h"
 #include <QMap>
 #include <QMutex>
 #include <vector>

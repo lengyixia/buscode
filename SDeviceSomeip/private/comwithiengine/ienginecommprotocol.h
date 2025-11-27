@@ -1,7 +1,7 @@
 
 #ifndef IENGINECOMMPROTOCOL_H
 #define IENGINECOMMPROTOCOL_H
-#include "SomeIpDefine.h"
+#include "SDevSomeIpDefine.h"
 class IengineCommProtocol
 {
 public:

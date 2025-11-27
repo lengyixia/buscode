@@ -1,6 +1,6 @@
 #ifndef SOMEIPMESSAGEHEAD_H
 #define SOMEIPMESSAGEHEAD_H
-#include "SomeIpDefine.h"
+#include "SDevSomeIpDefine.h"
 #include <memory>
 
 class SomeIpMessageHead;

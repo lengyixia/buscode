@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <vector>
 #include <memory>
-#include "SomeIpDefine.h"
+#include "SDevSomeIpDefine.h"
 #include "someipmessagehead.h"
 #include "CommunicationEndPoint.h"
 #include <set>

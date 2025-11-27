@@ -1,4 +1,4 @@
-#ifndef FXRMSGMODEL_H
+﻿#ifndef FXRMSGMODEL_H
 #define FXRMSGMODEL_H
 
 #include "channel.h"
@@ -24,7 +24,7 @@ public:
     void copyRow(int row);
 
     QString getMsgChnName(const QModelIndex& index);
-
+    QString getCurMsgName(const QModelIndex& index);
 public slots:
     void refresh();
 

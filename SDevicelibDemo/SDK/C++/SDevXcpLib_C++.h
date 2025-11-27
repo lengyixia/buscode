@@ -2,9 +2,9 @@
 #define SDEVXCPLIB_CH
 
 #include "SDevXcplib_global.h"
-#include "A2lLib.h"
-#include "GlobalDefine.h"
-#include "ErrorDefine.h"
+#include "SDevXcpA2lLib.h"
+#include "SDevXcpGlobalDefine.h"
+#include "SDevXcpErrorDefine.h"
 
 using namespace  std;
 #ifdef __cplusplus

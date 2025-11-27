@@ -285,63 +285,6 @@ void FxrConfigurationWidget::setMessageFromDb()
     m_fxrPeriodicMsgs[row]->setDataFromDb(chnName,key);
 }
 
-void FxrConfigurationWidget::addsignalselect(const QString &winName, const QString &signalName,const QString &chnname)
-{
-//    QString chnname = m_channel.name;
-
-    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-    if(winName == ""){
-        obj.getMainwindow()->quickCreateGraphic();
-        QList<GraphicWidget *> graphiclist = obj.getGraphicList();
-
-        GraphicWidget *latestPage = graphiclist.last();
-        SigInfo sigInfo;
-        sigInfo.m_sigName=signalName;
-        latestPage->addSignal(chnname,sigInfo);
-        latestPage->show();
-
-    }else {
-        QList<GraphicWidget *> graphiclist = obj.getGraphicList();
-        for (GraphicWidget *page : graphiclist)
-        {
-            if (page->windowTitle() == winName)
-            {
-                SigInfo sigInfo;
-                sigInfo.m_sigName=signalName;
-                if(!page->addSignal(chnname,sigInfo))
-                {
-                    AppMessageBox::information(this,tr("Tip"),tr("There are added signals that have been ignored."));
-                }
-                break;
-            }
-        }
-    }
-}
-
-void FxrConfigurationWidget::addsignalDataWindow(const QString &winName, const QString &signalName,const QString &chnname)
-{
-//    QString chnname = m_channel.name;
-    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-    if(winName == ""){
-        obj.getMainwindow()->quickCreateData();
-        QList<DataWindow *> datalist = obj.getDataWindowList();
-
-        DataWindow *latestPage = datalist.last();
-        latestPage->addselectSignal(chnname,signalName);
-        latestPage->show();
-
-    }else {
-        QList<DataWindow *> datalist = obj.getDataWindowList();
-        for (DataWindow *page : datalist)
-        {
-            if (page->windowTitle() == winName)
-            {
-                page->addselectSignal(chnname,signalName);
-                break;
-            }
-        }
-    }
-}
 
 void FxrConfigurationWidget::on_msgTableView_clicked(const QModelIndex &index)
 {
@@ -393,13 +336,13 @@ void FxrConfigurationWidget::onContextMenuRequested(const QPoint &pos)
         QAbstractItemModel* msgModel = ui->msgTableView->model(); // 获取msg model
         QModelIndex msgindex = msgModel->index(m_sigModel->getActivedMsgIdx(), 4);
         QString chnname = msgModel->data(msgindex).toString();
-
+        QString fname=qobject_cast<FxrMsgModel*>(msgModel)->getCurMsgName(msgindex);
 
         QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
         QModelIndex index = ui->sigTableView->indexAt(pos);
         QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
         QString name = model->data(index1).toString();
-        addsignalselect("",name,chnname);
+        AppSingleton<ProjectSaveHelper>::instance().addSignalToGraphic(this,"",fname,name,chnname);
     });
     graphicMenu.addSeparator();
     for(auto& str:list)
@@ -409,12 +352,13 @@ void FxrConfigurationWidget::onContextMenuRequested(const QPoint &pos)
            QAbstractItemModel* msgModel = ui->msgTableView->model(); // 获取msg model
            QModelIndex msgindex = msgModel->index(m_sigModel->getActivedMsgIdx(), 4);
            QString chnname = msgModel->data(msgindex).toString();
+           QString fname=qobject_cast<FxrMsgModel*>(msgModel)->getCurMsgName(msgindex);
 
            QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
            QModelIndex index = ui->sigTableView->indexAt(pos);
            QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
            QString name = model->data(index1).toString();
-           addsignalselect(str,name,chnname);
+           AppSingleton<ProjectSaveHelper>::instance().addSignalToGraphic(this,str,fname,name,chnname);
        });
     }
 //==========================================================
@@ -422,12 +366,13 @@ void FxrConfigurationWidget::onContextMenuRequested(const QPoint &pos)
         QAbstractItemModel* msgModel = ui->msgTableView->model(); // 获取msg model
         QModelIndex msgindex = msgModel->index(m_sigModel->getActivedMsgIdx(), 4);
         QString chnname = msgModel->data(msgindex).toString();
+        QString fname=qobject_cast<FxrMsgModel*>(msgModel)->getCurMsgName(msgindex);
 
         QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
         QModelIndex index = ui->sigTableView->indexAt(pos);
         QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
         QString name = model->data(index1).toString();
-        addsignalDataWindow("",name,chnname);
+        AppSingleton<ProjectSaveHelper>::instance().addSignalToDataWin(this,"",fname,name,chnname);
     });
     dataMenu.addSeparator();
     for(auto& str:list_2)
@@ -437,12 +382,13 @@ void FxrConfigurationWidget::onContextMenuRequested(const QPoint &pos)
             QAbstractItemModel* msgModel = ui->msgTableView->model(); // 获取msg model
             QModelIndex msgindex = msgModel->index(m_sigModel->getActivedMsgIdx(), 4);
             QString chnname = msgModel->data(msgindex).toString();
+            QString fname=qobject_cast<FxrMsgModel*>(msgModel)->getCurMsgName(msgindex);
 
             QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
             QModelIndex index = ui->sigTableView->indexAt(pos);
             QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
             QString name = model->data(index1).toString();
-            addsignalDataWindow(str,name,chnname);
+            AppSingleton<ProjectSaveHelper>::instance().addSignalToDataWin(this,str,fname,name,chnname);
         });
     }
 

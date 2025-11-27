@@ -2,8 +2,8 @@
 #define DYXCPLIB_H
 
 #include "SDevXcplib_global.h"
-#include "GlobalDefine.h"
-#include "ErrorDefine.h"
+#include "SDevXcpGlobalDefine.h"
+#include "SDevXcpErrorDefine.h"
 
 using namespace  std;
 #ifdef __cplusplus
@@ -23,7 +23,6 @@ void SDEV_XCPLIB_EXPORT getXcpLibVersion(char* version,uint8_t len);
 int  SDEV_XCPLIB_EXPORT getXcpDllPath(char* path,uint16_t len);
 int  SDEV_XCPLIB_EXPORT xcpDllInit();
 void SDEV_XCPLIB_EXPORT XcpLibSetLogLevel(int level,const char* logDir);
-int  SDEV_XCPLIB_EXPORT xcpDllInitAndStartEngine(const char* iEnginePath,bool asService);
 int  SDEV_XCPLIB_EXPORT xcpDllInitExt(const char* deviceManagerPath,bool asService);
 /*!
  *  Exit the library and release memory, which must be called before programe exit,
@@ -90,7 +89,7 @@ int SDEV_XCPLIB_EXPORT getSlaveStatus(XCPHandle h,SlaveStatus* status);
 int SDEV_XCPLIB_EXPORT readCalibrationValueExt(XCPHandle h,const char* name,Variant* valuePtr,uint32_t* valueNumber,CalibrationValueDimention* dimetion);
 int SDEV_XCPLIB_EXPORT readCalibrationValueByIndexExt(XCPHandle h,const char* name,Variant* valuePtr,uint32_t* valueNumber,CalibrationValueDimention* dimetion,uint32_t fromIndex,uint32_t readNumber);
 //根据地址读取标定量的值
-int SDEV_XCPLIB_EXPORT readCalibrationValueByAddr(XCPHandle h,int addr,uint8_t extAddr,ElementsType type,Variant* valuesPtr,uint32_t varNumber);
+int SDEV_XCPLIB_EXPORT readCalibrationValueByAddr(XCPHandle h,int addr,uint8_t extAddr,ElementValueType type,Variant* valuesPtr,uint32_t varNumber);
 //读取一次测量量的值
 /// @date: 2025.03.05 change by mahg
 /// @brief:添加功能，当测量量是一个数组时，通过arrIndex 指定读取数组的第几个元素
@@ -144,7 +143,7 @@ int SDEV_XCPLIB_EXPORT addMeasureInfoToDaq(XCPHandle h,
                                         const char* name,
                                         uint32_t addr,
                                         uint8_t extAddr,
-                                        ElementsType type);
+                                        ElementValueType type);
 
 
 //添加一个自定义测量量到 测量列表,采集到值时用用户给的名称区分测量值
@@ -153,7 +152,7 @@ int SDEV_XCPLIB_EXPORT addMeasureInfoToDaqExt(XCPHandle h,
                                         const char* name,
                                         uint32_t addr,
                                         uint8_t extAddr,
-                                        ElementsType type,
+                                        ElementValueType type,
                                         const ElementCompuMethod& compuMethod);
 //获取实际的Daq 采集序列的顺序
 int SDEV_XCPLIB_EXPORT getRealDaqElementsNamesOrder(XCPHandle h,int channel,char* nameOrder,uint32_t size);
@@ -200,7 +199,7 @@ int SDEV_XCPLIB_EXPORT stopWirteLog(XCPHandle h);
 
 //declare funcitons import from other dll.
 extern "C" int __declspec(dllimport) readDataFromDevice(XCPHandle,uint32_t bytes, uint32_t addr, uint8_t externAddr, ByteArray &data);
-extern "C" int __declspec(dllimport) downloadDataToDevice(XCPHandle,const std::vector<XcpElements>& data,uint32_t addr,uint8_t externAddr);
+extern "C" int __declspec(dllimport) downloadDataToDevice(XCPHandle,const std::vector<XcpElementValue>& data,uint32_t addr,uint8_t externAddr);
 
 template <typename T>
 int  pollingValueFromDevice(XCPHandle h,uint32_t addr,uint8_t externAddr,T& ret){
@@ -215,12 +214,12 @@ int  pollingValueFromDevice(XCPHandle h,uint32_t addr,uint8_t externAddr,T& ret)
 template <typename T>
 int  downloadValueToDevice(XCPHandle h,const T& value,uint32_t addr,uint8_t externAddr)
 {
-    if(sizeof(T)>ElementsType::E_DOUBLE)
+    if(sizeof(T)>ElementValueType::E_DOUBLE)
         return XCP_VALUE_TYPE_NOT_SUPPORT;
-    XcpElements elements;
+    XcpElementValue elements;
     elements.fillTypeByLen(sizeof(T));
     memcpy(&elements.Data,&value,sizeof(T));
-    std::vector<XcpElements> vec;
+    std::vector<XcpElementValue> vec;
     vec.push_back(elements);
     return downloadDataToDevice(h,vec,addr,externAddr);
 }

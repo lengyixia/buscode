@@ -1,4 +1,4 @@
-#ifndef DATAWINDOW_H
+﻿#ifndef DATAWINDOW_H
 #define DATAWINDOW_H
 
 #include <QLabel>
@@ -10,7 +10,7 @@
 #include "busdataframe.h"
 #include <boost/logic/tribool.hpp>
 #include "periodicmsgreceiver.h"
-#include "SomeIpDefine.h"
+#include "SDevSomeIpDefine.h"
 
 class QVBoxLayout;
 class SigInfo;
@@ -59,7 +59,7 @@ public:
     void addNewSignals(const QList<std::pair<QString,SigInfo>> &sigList);
 
 public slots:
-    void addselectSignal(QString,QString);
+    void addselectSignal(const QString&,const QString&,const QString&);
     void onSigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
 
 private slots:

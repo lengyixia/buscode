@@ -2,8 +2,8 @@
 #define SDEVICESOMEIP_H
 
 #include "SDevSomeip_global.h"
-#include "SomeIpDefine.h"
-#include "etharxmldefine.h"
+#include "SDevSomeIpDefine.h"
+#include "SDevEthArxmlDefine.h"
 
 #define SIGNAME_LEN      120
 #define SHORTNAME_LEN    120;
@@ -15,30 +15,30 @@ extern "C" {
 typedef void* HANDLE;
 //ARXML解析相关接口
 //打开一个arxml文件
-int SOMEIPFORDY_EXPORT creatArxmlParser(HANDLE *handle, const wb_int8_t *filePath);
+int SOMEIPFORDY_EXPORT creatArxmlParser(HANDLE *handle, const c_int8_t *filePath);
 //关闭一个打开的arxml文件
 int SOMEIPFORDY_EXPORT destroyArxmlParser(HANDLE handle);
 //关闭所有打开的arxml文件
 int SOMEIPFORDY_EXPORT destroyAllParser();
 //获取一个arxml中所有的服务接口，多个接口以","分隔
-int SOMEIPFORDY_EXPORT getAllServiceInterfaceNames(HANDLE handle,wb_int8_t* interfaceNames, wb_uint16_t length);
+int SOMEIPFORDY_EXPORT getAllServiceInterfaceNames(HANDLE handle,c_int8_t* interfaceNames, c_uint16_t length);
 //获取所有服务的实例
-int SOMEIPFORDY_EXPORT getAllRequiredServiceInstanceNames(HANDLE handle,wb_int8_t* instanceNames,wb_uint16_t length);
+int SOMEIPFORDY_EXPORT getAllRequiredServiceInstanceNames(HANDLE handle,c_int8_t* instanceNames,c_uint16_t length);
 //获取所有providedServiceInstanceNames
-int SOMEIPFORDY_EXPORT getAllProvidedServiceInstanceNames(HANDLE handle,wb_int8_t* instanceNames,wb_uint16_t length);
+int SOMEIPFORDY_EXPORT getAllProvidedServiceInstanceNames(HANDLE handle,c_int8_t* instanceNames,c_uint16_t length);
 
 //通过服务名称获取服务的所有信息
-int SOMEIPFORDY_EXPORT getServiceInterfaceInformation(HANDLE handle,const wb_int8_t * interfaceName,InterfaceInfo *interfaceInfo);
+int SOMEIPFORDY_EXPORT getServiceInterfaceInformation(HANDLE handle,const c_int8_t * interfaceName,InterfaceInfo *interfaceInfo);
 
 //通过接口名称获取服务的client实例
-int SOMEIPFORDY_EXPORT getServiceRequiredInstance(HANDLE handle ,const wb_int8_t * interfaceName,RequiredServiceInstaceInformation requiredServiceInstaces[],wb_uint16_t *Number);
+int SOMEIPFORDY_EXPORT getServiceRequiredInstance(HANDLE handle ,const c_int8_t * interfaceName,RequiredServiceInstaceInformation requiredServiceInstaces[],c_uint16_t *Number);
 
 //通过接口名称获取服务的server实例
-int SOMEIPFORDY_EXPORT getServiceProvidedInstance(HANDLE handle,const wb_int8_t * interfaceName,ProvidedServiceInstaceInformation providedServiceInstaces[],wb_uint16_t *Number);
+int SOMEIPFORDY_EXPORT getServiceProvidedInstance(HANDLE handle,const c_int8_t * interfaceName,ProvidedServiceInstaceInformation providedServiceInstaces[],c_uint16_t *Number);
 //rwa到phy转化
 int SOMEIPFORDY_EXPORT  rawToPhyString(HANDLE handle,long long raw,char * phy,const char * cppName);
 
-int SOMEIPFORDY_EXPORT  getServiceIdByName(HANDLE handle, const wb_int8_t *interfaceName,ServiceId* id);
+int SOMEIPFORDY_EXPORT  getServiceIdByName(HANDLE handle, const c_int8_t *interfaceName,ServiceId* id);
 
 //someip 通信相关接口
 int SOMEIPFORDY_EXPORT libSomeIpInit(int clientId);
@@ -85,81 +85,81 @@ int SOMEIPFORDY_EXPORT setServiceMethodCallRun(ServiceId serviceId,MethodId meth
 int SOMEIPFORDY_EXPORT readLastMethodCallInfo(ServiceId serviceId,MethodId methodId,FieldValue* in,FieldValue* out,char* returnCode);
 //通过数据库添加服务
 int SOMEIPFORDY_EXPORT addOfferServiceFromDatabase(HANDLE handle,
-                                                   const wb_int8_t* instanceName,
-                                                   const wb_int8_t *interfaceName,
+                                                   const c_int8_t* instanceName,
+                                                   const c_int8_t *interfaceName,
                                                    const EndPoint* GateWayMappedipAddr=nullptr);
 
 
 int SOMEIPFORDY_EXPORT addRequiredServiceFromDatabase(HANDLE handle,
-                                                   const wb_int8_t* instanceName,
-                                                   const wb_int8_t *interfaceName,
+                                                   const c_int8_t* instanceName,
+                                                   const c_int8_t *interfaceName,
                                                    EventGroupInfoForSuscript groupToSubcript,//当eventGroupNum==0时为订阅所有
                                                    const EndPoint* GateWayMappedipAddr=nullptr);
 
 //列出服务下面有
 int SOMEIPFORDY_EXPORT getServiceInterfaceFieldNames(HANDLE handle,
-                                                 const wb_int8_t* serviceName,
+                                                 const c_int8_t* serviceName,
                                                  char*  name,
-                                                 wb_uint32_t nameLen
+                                                 c_uint32_t nameLen
                                                  );
 
 //列出当前的field路径下有哪些类型的元素和元素名称，只会查找到当前级的下一级
 //path格式： servicename.fieldname.subelementname.subelementname...
 int SOMEIPFORDY_EXPORT getElementInfoInFieldPath(HANDLE handle,
-                                                 const wb_int8_t* namePath,//一级级使用.连接
+                                                 const c_int8_t* namePath,//一级级使用.连接
                                                  CppValueTemplateInfo*  info,
-                                                 wb_uint32_t infoNumber,
-                                                 wb_uint32_t *realNumber
+                                                 c_uint32_t infoNumber,
+                                                 c_uint32_t *realNumber
                                                  );
 
 //只有FieldCategory 为 VECTOR的 才可以设置，路径中如果有数组或者VECTOR,必须使用[n]标识第几个（要设定的除外）
 int SOMEIPFORDY_EXPORT setServiceValueVectorSize(HANDLE handle,
-                                                 const wb_int8_t* namePath,//一级级使用.连接
-                                                 wb_uint32_t  size
+                                                 const c_int8_t* namePath,//一级级使用.连接
+                                                 c_uint32_t  size
                                                  );
 
 //获取field中某一个属性的值类型，路径中如果有数组或者VECTOR,必须使用[n]标识第几个
 //type: 定义在ElementValueType中
 int SOMEIPFORDY_EXPORT getElementPhysicalType(HANDLE handle,
-                                            const wb_int8_t* namePath,//每一级间使用.连接
-                                            wb_uint8_t*  type
+                                            const c_int8_t* namePath,//每一级间使用.连接
+                                            c_uint8_t*  type
                                                       );
 
 //读取数据库field中某一个属性的值类型，路径中如果有数组或者VECTOR,必须使用[n]标识第几个，
 int SOMEIPFORDY_EXPORT getElementPhysicalValue(HANDLE handle,
-                                               const wb_int8_t* namePath,//每一级间使用.连接
+                                               const c_int8_t* namePath,//每一级间使用.连接
                                                ElementValue*  value
                                                );
 
 int SOMEIPFORDY_EXPORT makeDataArrayFromDb(HANDLE handle,
-                                           const wb_int8_t* serviceName,//每一级间使用.连接,
-                                           const wb_int8_t* fieldName,//每一级间使用.连接,
+                                           const c_int8_t* serviceName,//每一级间使用.连接,
+                                           const c_int8_t* fieldName,//每一级间使用.连接,
                                            char* buffer,
-                                           wb_uint32_t bufferSize,
-                                           wb_uint32_t* realSize
+                                           c_uint32_t bufferSize,
+                                           c_uint32_t* realSize
                                            );
 int SOMEIPFORDY_EXPORT setElementValueToRaw(HANDLE handle,
-                                           const wb_int8_t* namePath,//每一级间使用.连接
+                                           const c_int8_t* namePath,//每一级间使用.连接
                                            char* rawData,
-                                           wb_uint32_t rawDataSize,
+                                           c_uint32_t rawDataSize,
                                            ElementValue elementValue
                                            );
 
 //从ElementValue中某一个属性的值，路径中如果有数组或者VECTOR,必须使用[n]标识第几个，只能设定叶子节点的值
 int SOMEIPFORDY_EXPORT getElementValueFromRaw(HANDLE handle,
-                                              const wb_int8_t* namePath,//每一级间使用.连接
+                                              const c_int8_t* namePath,//每一级间使用.连接
                                               const FieldValue*  fieldValue,//必须为读取到的值
                                               ElementValue* value
                                               );
 
 int SOMEIPFORDY_EXPORT modifyFieldValueToNetWork(HANDLE handle,
-                                                 const wb_int8_t* serviceName,
-                                                 const wb_int8_t* fieldName,
+                                                 const c_int8_t* serviceName,
+                                                 const c_int8_t* fieldName,
                                                  const FieldValue* value
                                             );
 
 int SOMEIPFORDY_EXPORT modifyVectorCppByRawData(HANDLE handle,
-                                                const wb_int8_t* namePath,//每一级间使用.连接
+                                                const c_int8_t* namePath,//每一级间使用.连接
                                                 const FieldValue*  fieldValue//必须为读取到的值
                                                 );
 
@@ -196,7 +196,7 @@ int SOMEIPFORDY_EXPORT setSubscripteStateCallbackObj(SubscripteStateCallbackObj)
 class SomeIpRawDataParsed;
 using PSomeIpRawDataParsed=std::unique_ptr<SomeIpRawDataParsed>;
 using SomeIpRawDataParsedVec=std::vector<PSomeIpRawDataParsed>;
-int SOMEIPFORDY_EXPORT parseSomeIpRawData(const wb_int8_t* data,wb_uint64_t datalen,SomeIpRawDataParsedVec& result);
+int SOMEIPFORDY_EXPORT parseSomeIpRawData(const c_int8_t* data,c_uint64_t datalen,SomeIpRawDataParsedVec& result);
 
 
 class SOMEIPFORDY_EXPORT SomeipForDy

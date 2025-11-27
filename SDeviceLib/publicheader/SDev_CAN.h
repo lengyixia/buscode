@@ -927,7 +927,7 @@ SDEVICE_EXPORT int    SDev_RecvDoCanData(const c_int8_t *chnName,
                                                  c_uint32_t  maxSendReqTime, //ms
                                                  c_uint8_t   needResp,
                                                  c_uint32_t  maxRecvRespTime, //ms
-                                       c_uint32_t  maxTimeIfNRC78, //ms
+                                             c_uint32_t  maxTimeIfNRC78, //ms
                                              c_uint8_t*  recvNRC78,
                                              c_uint8_t*  respData,
                                              c_uint16_t* respDataLen

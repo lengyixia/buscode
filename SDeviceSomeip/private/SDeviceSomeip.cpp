@@ -1,6 +1,5 @@
 ﻿#include "SDeviceSomeip.h"
 #include "someipmanager.h"
-#include "ErrorDefine.h"
 #include <Iphlpapi.h>
 #include <iostream>
 #include <set>
@@ -40,7 +39,7 @@ std::vector<std::string> Stringsplit(const std::string& str, const std::string& 
     return res;
 }
 
-int  creatArxmlParser(HANDLE *h,const wb_int8_t * filePath)
+int  creatArxmlParser(HANDLE *h,const c_int8_t * filePath)
 {
     EthArxmlFile *handle=new EthArxmlFile(filePath);
     int ret=handle->parse();
@@ -54,7 +53,7 @@ int  creatArxmlParser(HANDLE *h,const wb_int8_t * filePath)
     return 0;
 }
 
-int getAllServiceInterfaceNames(HANDLE handle,wb_int8_t* msgsName, wb_uint16_t length)
+int getAllServiceInterfaceNames(HANDLE handle,c_int8_t* msgsName, c_uint16_t length)
 {
     int ret=0;
     std::vector<std::string> serviceInterfaceNames;
@@ -82,7 +81,7 @@ int getAllServiceInterfaceNames(HANDLE handle,wb_int8_t* msgsName, wb_uint16_t l
     return 0;
 }
 
-int getAllRequiredServiceInstanceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint16_t length)
+int getAllRequiredServiceInstanceNames(HANDLE handle,c_int8_t* msgsName,c_uint16_t length)
 {
     int ret=0;
     std::vector<std::string> requiredServiceInstanceNames;
@@ -109,7 +108,7 @@ int getAllRequiredServiceInstanceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint
     return ret;
 }
 
-int getAllProvidedServiceInstanceNames(HANDLE handle,wb_int8_t* msgsName,wb_uint16_t length)
+int getAllProvidedServiceInstanceNames(HANDLE handle,c_int8_t* msgsName,c_uint16_t length)
 {
     std::vector<std::string> providedServiceInstanceNames;
     auto us=static_cast<EthArxmlFile*>(handle);
@@ -239,7 +238,7 @@ int ServerConfigToServerTimerConfig(std::shared_ptr<ServerConfig> config,ServerT
 }
 
 //通过服务名称获取服务的client实例
-int getServiceRequiredInstance(HANDLE handle,const wb_int8_t * interfaceName,RequiredServiceInstaceInformation requiredServiceInstaces[],wb_uint16_t *number)
+int getServiceRequiredInstance(HANDLE handle,const c_int8_t * interfaceName,RequiredServiceInstaceInformation requiredServiceInstaces[],c_uint16_t *number)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
@@ -276,7 +275,7 @@ int getServiceRequiredInstance(HANDLE handle,const wb_int8_t * interfaceName,Req
 }
 
 //通过服务名称获取服务的server实例
-int getServiceProvidedInstance(HANDLE handle,const wb_int8_t * interfaceName,ProvidedServiceInstaceInformation providedServiceInstaces[],wb_uint16_t *number)
+int getServiceProvidedInstance(HANDLE handle,const c_int8_t * interfaceName,ProvidedServiceInstaceInformation providedServiceInstaces[],c_uint16_t *number)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
@@ -309,7 +308,7 @@ int getServiceProvidedInstance(HANDLE handle,const wb_int8_t * interfaceName,Pro
 }
 
 //通过服务名称获取服务的所有信息
-int getServiceInterfaceInformation(HANDLE handle, const wb_int8_t * interfaceName,InterfaceInfo *interfaceInfo)
+int getServiceInterfaceInformation(HANDLE handle, const c_int8_t * interfaceName,InterfaceInfo *interfaceInfo)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     {
@@ -753,7 +752,7 @@ bool isFieldHasNotifier(uint8_t state)
     return state & 0x01;
 }
 
-int addOfferServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName, const wb_int8_t *interfaceName, const EndPoint *GateWayMappedipAddr)
+int addOfferServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *interfaceName, const EndPoint *GateWayMappedipAddr)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
@@ -871,7 +870,7 @@ int addOfferServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName, co
     }
 }
 
-int addRequiredServiceFromDatabase(HANDLE handle, const wb_int8_t *instanceName, const wb_int8_t *interfaceName, EventGroupInfoForSuscript groupToSubcript, const EndPoint *GateWayMappedipAddr)
+int addRequiredServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *interfaceName, EventGroupInfoForSuscript groupToSubcript, const EndPoint *GateWayMappedipAddr)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
@@ -1012,7 +1011,7 @@ std::shared_ptr<Cpp> findNextLevelCppByName(std::shared_ptr<Cpp> cpp,const strin
     return nullptr;
 }
 
-int getElementInfoInFieldPath(HANDLE handle, const wb_int8_t *namePath, CppValueTemplateInfo *info, wb_uint32_t infoNumber, wb_uint32_t *realNumber)
+int getElementInfoInFieldPath(HANDLE handle, const c_int8_t *namePath, CppValueTemplateInfo *info, c_uint32_t infoNumber, c_uint32_t *realNumber)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
@@ -1073,7 +1072,7 @@ int getElementInfoInFieldPath(HANDLE handle, const wb_int8_t *namePath, CppValue
     }
 }
 
-int getServiceInterfaceFieldNames(HANDLE handle, const wb_int8_t *serviceName, char *name, wb_uint32_t nameLen)
+int getServiceInterfaceFieldNames(HANDLE handle, const c_int8_t *serviceName, char *name, c_uint32_t nameLen)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
@@ -1103,7 +1102,7 @@ std::shared_ptr<Cpp> makeCppFromTemplate(std::shared_ptr<Cpp>& temp){
     return std::shared_ptr<Cpp>(new Cpp(*temp));
 }
 
-int getPathCpp(HANDLE handle, const wb_int8_t *namePath,std::shared_ptr<Cpp> &cppRet)
+int getPathCpp(HANDLE handle, const c_int8_t *namePath,std::shared_ptr<Cpp> &cppRet)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
@@ -1134,7 +1133,7 @@ int getPathCpp(HANDLE handle, const wb_int8_t *namePath,std::shared_ptr<Cpp> &cp
     return SOMEIP_SUCCESS;
 }
 
-int setServiceValueVectorSize(HANDLE handle, const wb_int8_t *namePath, wb_uint32_t size)
+int setServiceValueVectorSize(HANDLE handle, const c_int8_t *namePath, c_uint32_t size)
 {
     std::shared_ptr<Cpp> cpp;
     int ret=getPathCpp(handle,namePath,cpp);
@@ -1227,7 +1226,7 @@ int getCppPhyType(std::shared_ptr<Cpp>& cpp){
     }
 }
 
-int getElementPhysicalType(HANDLE handle, const wb_int8_t *namePath, wb_uint8_t *type)
+int getElementPhysicalType(HANDLE handle, const c_int8_t *namePath, c_uint8_t *type)
 {
     std::shared_ptr<Cpp> cpp;
     int ret=getPathCpp(handle,namePath,cpp);
@@ -1240,7 +1239,7 @@ int getElementPhysicalType(HANDLE handle, const wb_int8_t *namePath, wb_uint8_t 
 }
 
 
-int getElementPhysicalValue(HANDLE handle, const wb_int8_t *namePath, ElementValue *value)
+int getElementPhysicalValue(HANDLE handle, const c_int8_t *namePath, ElementValue *value)
 {
     std::shared_ptr<Cpp> cpp;
     int ret=getPathCpp(handle,namePath,cpp);
@@ -1305,7 +1304,7 @@ int getElementPhysicalValue(HANDLE handle, const wb_int8_t *namePath, ElementVal
     return VALUE_TYPE_NOT_MATCH;
 }
 
-int modifyFieldValueToNetWork(HANDLE handle, const wb_int8_t *serviceName, const wb_int8_t *fieldName,const FieldValue* value)
+int modifyFieldValueToNetWork(HANDLE handle, const c_int8_t *serviceName, const c_int8_t *fieldName,const FieldValue* value)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
@@ -1324,7 +1323,7 @@ int modifyFieldValueToNetWork(HANDLE handle, const wb_int8_t *serviceName, const
 }
 
 
-int makeDataArrayFromDb(HANDLE handle, const wb_int8_t *serviceName, const wb_int8_t *fieldName, char *buffer, wb_uint32_t bufferSize, wb_uint32_t *realSize)
+int makeDataArrayFromDb(HANDLE handle, const c_int8_t *serviceName, const c_int8_t *fieldName, char *buffer, c_uint32_t bufferSize, c_uint32_t *realSize)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
@@ -1352,7 +1351,7 @@ int makeDataArrayFromDb(HANDLE handle, const wb_int8_t *serviceName, const wb_in
 
 }
 
-int getElementValueFromRaw(HANDLE handle, const wb_int8_t *namePath, const FieldValue *fieldValue, ElementValue *value)
+int getElementValueFromRaw(HANDLE handle, const c_int8_t *namePath, const FieldValue *fieldValue, ElementValue *value)
 {
 
     auto us=static_cast<EthArxmlFile*>(handle);
@@ -1387,7 +1386,7 @@ int getElementValueFromRaw(HANDLE handle, const wb_int8_t *namePath, const Field
     return 0;
 }
 
-int setElementValueToRaw(HANDLE handle, const wb_int8_t *namePath, char *rawData, wb_uint32_t rawDataSize, ElementValue elementValue)
+int setElementValueToRaw(HANDLE handle, const c_int8_t *namePath, char *rawData, c_uint32_t rawDataSize, ElementValue elementValue)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
@@ -1444,7 +1443,7 @@ int getEventGroupsSubscripted(ServiceId serviceId, vector<EventGroupId> &ret)
     return SomeIpMng->getEventGroupsHasBeenSubscripted(serviceId,ret);
 }
 
-int modifyVectorCppByRawData(HANDLE handle, const wb_int8_t *namePath, const FieldValue *fieldValue)
+int modifyVectorCppByRawData(HANDLE handle, const c_int8_t *namePath, const FieldValue *fieldValue)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
@@ -1487,7 +1486,7 @@ int readLastMethodCallInfo(ServiceId serviceId, MethodId methodId, FieldValue *i
 
 
 
-int getServiceIdByName(HANDLE handle, const wb_int8_t *interfaceName, ServiceId *id)
+int getServiceIdByName(HANDLE handle, const c_int8_t *interfaceName, ServiceId *id)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     {
@@ -1527,7 +1526,7 @@ int setSomeIpRawDataCallbackObj(EthRawDataCallbackObj cb)
     return SOMEIP_SUCCESS;
 }
 
-int parseSomeIpRawData(const wb_int8_t *data, wb_uint64_t datalen, SomeIpRawDataParsedVec &result)
+int parseSomeIpRawData(const c_int8_t *data, c_uint64_t datalen, SomeIpRawDataParsedVec &result)
 {
     ByteArray raw(data,data+datalen);
     SomeIpManager::parseSomeIpRawData(raw,result);;
