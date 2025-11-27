@@ -1,7 +1,7 @@
 ﻿#include "Button.h"
 #include "ui_Button.h"
 #include "someipmanager.h"
-#include"etharxmldefine.h"
+#include"SDevEthArxmlDefine.h"
 #include"someiphelp.h"
 #include "etharxmlparser.h"
 #include "autosarArxmlHandle.h"

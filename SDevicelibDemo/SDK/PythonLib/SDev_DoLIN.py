@@ -1,4 +1,4 @@
-from SDev_LIN import *
+from .SDev_LIN import *
 
 class DoLINWorkMode(c_uint8):
     Master = 0

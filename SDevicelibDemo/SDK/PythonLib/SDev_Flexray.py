@@ -1,4 +1,4 @@
-from SDev_Channel import *
+from .SDev_Channel import *
 
 class SDev_FR(SDev_Channel):
     '''flexray端口构造函数
@@ -34,13 +34,13 @@ class SDev_FR(SDev_Channel):
         repetition: frame repetition
         data: 要发送的消息数据
     '''
-    def setFrTimeTriggerMsg(self, slotid: c_uint16, offset: c_uint8, repetition:c_uint8, data: bytes):
+    def setFrTimeTriggerMsg(self, option: c_uint8, slotid: c_uint16, offset: c_uint8, repetition:c_uint8, data: bytes):
         nm = bytes(self.channelName, 'utf-8')
         length = len(data)
         if length == 0:
-            ret = self.dll.SDev_SetFrTimeTriggerMsg(c_char_p(nm), c_uint8(self.__option), c_uint16(slotid), c_uint8(offset), c_uint8(repetition), None, c_uint8(0))
+            ret = self.dll.SDev_SetFrTimeTriggerMsg(c_char_p(nm), c_uint8(option), c_uint16(slotid), c_uint8(offset), c_uint8(repetition), None, c_uint8(0))
         else:
-            ret = self.dll.SDev_SetFrTimeTriggerMsg(c_char_p(nm), c_uint8(self.__option), c_uint16(slotid),  c_uint8(offset), c_uint8(repetition), c_char_p(data), c_uint8(length))
+            ret = self.dll.SDev_SetFrTimeTriggerMsg(c_char_p(nm), c_uint8(option), c_uint16(slotid),  c_uint8(offset), c_uint8(repetition), c_char_p(data), c_uint8(length))
 
         return RESULT(ret)
 
@@ -100,6 +100,8 @@ class SDev_FR(SDev_Channel):
     '''
     def recvFrMsg(self, flag: c_uint8, id: c_uint16, offset: c_int8, repetition: c_uint8, cyclecount: c_uint8, data: bytearray, time_stamp: c_uint64,
                   errcode: c_uint16, msg_name: bytearray, max_waittime: int):
+        data.clear()
+        msg_name.clear()
         nm = bytes(self.channelName, 'utf-8')
         rxdata = (c_char * 255)()
         length = c_uint16(255)
@@ -279,7 +281,7 @@ class SDev_FR(SDev_Channel):
     def startSendFrFrame(self, frame_name: str, option: c_uint8):
         nm = bytes(self.channelName, 'utf-8')
         ff = bytes(frame_name, 'utf-8')
-        ret = self.dll.SDev_StartSendFrFrame(c_char_p(nm), c_char_p(ff), c_uint8(optionn))
+        ret = self.dll.SDev_StartSendFrFrame(c_char_p(nm), c_char_p(ff), c_uint8(option))
 
         return RESULT(ret)
 

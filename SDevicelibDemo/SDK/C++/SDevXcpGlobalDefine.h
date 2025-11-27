@@ -73,7 +73,7 @@ enum XcpAg{
     XCP_INVALID_AG=0xff
 };
 
-enum ElementsType:char{
+enum ElementValueType:char{
     E_UNKOWN_TYPE=0,
     E_CHAR=1,
     E_UCHAR=2,
@@ -89,8 +89,8 @@ enum ElementsType:char{
     E_LONGLONG=8,
     E_DOUBLE=9
 };
-struct XcpElements{
-  ElementsType elementType=E_UNKOWN_TYPE;
+struct XcpElementValue{
+  ElementValueType elementValueType=E_UNKOWN_TYPE;
   union{
       int8_t chData;
       uint8_t uchData;
@@ -106,9 +106,9 @@ struct XcpElements{
   } Data;
 
   int getTypeLen()const{
-    return getTypeLen(elementType);
+    return getTypeLen(elementValueType);
   }
-  static int getTypeLen(ElementsType type){
+  static int getTypeLen(ElementValueType type){
       switch (type) {
       case E_CHAR:
       case E_UCHAR:
@@ -133,25 +133,25 @@ struct XcpElements{
   void fillTypeByLen(int len){
       switch (len) {
       case 1:
-          elementType=E_UCHAR;
+          elementValueType=E_UCHAR;
           break;
       case 2:
-          elementType=E_UWORD;
+          elementValueType=E_UWORD;
           break;
       case 4:
-          elementType=E_UDWORD;
+          elementValueType=E_UDWORD;
           break;
       case 8:
-          elementType=E_LONGLONG;
+          elementValueType=E_LONGLONG;
           break;
       default:
-          elementType=E_UNKOWN_TYPE;
+          elementValueType=E_UNKOWN_TYPE;
           break;
       }
   }
 
   double value()const{
-      switch (elementType) {
+      switch (elementValueType) {
       case E_CHAR:
           return Data.chData;
       case E_UCHAR:
@@ -176,8 +176,8 @@ struct XcpElements{
           break;
       }
   }
-  void setValue(ElementsType type,double value){
-      elementType=type;
+  void setValue(ElementValueType type,double value){
+      elementValueType=type;
       switch (type) {
       case E_CHAR:
           Data.chData=value;
@@ -211,15 +211,15 @@ struct XcpElements{
       }
   }
   void setValue(double value){
-      setValue(elementType,value);
+      setValue(elementValueType,value);
   }
 };
 
-typedef XcpElements Variant;
+typedef XcpElementValue Variant;
 struct DaqMeasuredValue{
-    char chnName[64];
+    char elementName[64];
     uint64_t time;
-    XcpElements value;
+    XcpElementValue value;
     int daqChannel;
 };
 
@@ -362,14 +362,14 @@ struct DaqEventChannelInfo{
 struct CharactorInfo
 {
     char name[128];
-    CalibrationValueType elementType;
+    CalibrationValueType calibateValueType;
     uint32_t address;
     uint8_t extAddress;
     char unit[16];
     double upLimit;
     double lowLimit;
     bool byteOrder; //暂时没用
-    ElementsType valueType;
+    ElementValueType elementValueType;
 };
 
 struct MeasuredInfo
@@ -381,7 +381,7 @@ struct MeasuredInfo
     double upLimit;
     double lowLimit;
     bool byteOrder;
-    ElementsType valueType;
+    ElementValueType valueType;
     uint32_t arraySize=1;
 };
 

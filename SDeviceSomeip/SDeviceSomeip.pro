@@ -1,7 +1,7 @@
 QT -= gui core
 
 TEMPLATE = lib
-DEFINES += SOMEIPFORDY_LIBRARY
+DEFINES += SDEVSOMEIP_LIBRARY
 
 CONFIG += c++17
 
@@ -29,12 +29,11 @@ HEADERS += \
     private/datastream.h \
     private/someipmanager.h \
     private/someipmessagehead.h \
-    public/ErrorDefine.h \
+    public/SDevEthArxmlDefine.h \
+    public/SDevSomeIpDefine.h \
     public/SDevSomeip_global.h \
     public/SDeviceSomeip.h \
-    public/SomeIpDefine.h \
-    private/someipsd.h \
-    public/etharxmldefine.h
+    private/someipsd.h
 
 # Default rules for deployment.
 unix {

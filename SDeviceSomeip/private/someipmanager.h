@@ -2,7 +2,7 @@
 #define SOMEIPMANAGER_H
 
 #include <memory>
-#include <SomeIpDefine.h>
+#include <SDevSomeIpDefine.h>
 #include "someipsd.h"
 #include <winsock2.h>
 #include <shared_mutex>

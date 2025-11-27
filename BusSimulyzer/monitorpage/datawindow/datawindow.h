@@ -10,7 +10,7 @@
 #include "busdataframe.h"
 #include <boost/logic/tribool.hpp>
 #include "periodicmsgreceiver.h"
-#include "SomeIpDefine.h"
+#include "SDevSomeIpDefine.h"
 
 class QVBoxLayout;
 class SigInfo;

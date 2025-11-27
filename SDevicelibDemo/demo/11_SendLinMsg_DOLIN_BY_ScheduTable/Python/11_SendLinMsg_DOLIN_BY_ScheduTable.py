@@ -6,28 +6,27 @@ current_dir_path = Path(current_dir)
 module_dir = current_dir_path.parent.parent.parent
 print(str(module_dir))
 sys.path.append(str(module_dir))
-sys.path.append(str(module_dir) + "/" + "PythonLib")
+
 
 """
 Demo功能：
 1. 展示使用调度表发送LIN消息的同时进行LIN诊断
 2. 初始化库并启动驱动程序
 3. 打开LIN1 通道,并设置通信参数
-4. 使能LIN1通道接收消息
-5. 加载数据库到LIN通道
-6. 创建2个调度表，分别用于发送普通帧和诊断数据
-7. 数据库中所有帧添加到普通帧调度表中
-8. 设定诊断传输层相关的参数，添加诊断数据到诊断调度表
-9. 运行调度表60秒
-10.卸载通道上加载好的数据库
-11.关闭LIN1,退出库
+4. 加载数据库到LIN通道
+5. 创建2个调度表，分别用于发送普通帧和诊断数据
+6. 数据库中所有帧添加到普通帧调度表中
+7. 设定诊断传输层相关的参数，添加诊断数据到诊断调度表
+8. 运行调度表60秒
+9.卸载通道上加载好的数据库
+10.关闭LIN1,退出库
 
 运行条件：
 1. 连接上鼎煜汽车仿真设备并打开SDeviceManager
 2. 有名称为LIN1，且可和被诊断设备通信
 3. 运行环境：Python 3.x（需安装对应的依赖库）
 """
-from PythonLib.SDev_DoLIN import *
+from SDK.PythonLib.SDev_DoLIN import *
 
 import time
 
@@ -37,11 +36,12 @@ import time
  * @return 成功返回0，失败返回其他
 '''
 def openandconfigure_linchannel(name_list: list):
-    channel_instance_list = []
+    channel_instance_list = [] # 该列表用于存储所有LIN实例对象
     buffer_size = 1000 # 通道可缓存1000帧消息
     for channelname in name_list:
         # 实例化LIN通道
         linchn = SDev_LIN(channelname, buffer_size)
+        # 将实例化后的LIN通道添加到列表当中
         channel_instance_list.append(linchn)
         # 打开LIN通道自动使能通道接收功能
         ret = linchn.open()
@@ -115,11 +115,13 @@ def configure_ldfframe_scheduletable(channel_instance: SDev_LIN, scheduletable_n
         return ret
     msgname_list = [] # 该列表用于存储ldf数据库中所有消息的帧名称
     ret = channel_instance.getAllLinFrameNames(msgname_list) # 获取帧名
+    print('msgname_list', msgname_list)
     if ret != RESULT.SUCCESS:
         print('getAllLinFrameNames', ret)
         return ret
     for msgname in msgname_list:
         ret = channel_instance.addScheduleLdfFrame(scheduletable_name, msgname) # ldf数据库中的帧添加到调度表
+        print('addScheduleLdfFrame', ret)
         if ret != RESULT.SUCCESS:
             print('addScheduleLdfFrame', ret)
             return ret
@@ -136,7 +138,6 @@ def configure_ldfframe_scheduletable(channel_instance: SDev_LIN, scheduletable_n
  * @return 0=成功，其他=失败
 '''
 def set_dolin_parameters(channel_instance: SDev_LIN):
-    enable_dolin = True
     # 实例化SDev_DoLIN，同时启用Dolin功能，设置工作模式为Master，Nad为0x2
     dolin = SDev_DoLIN(channel_instance, DoLINWorkMode.Master, 0x2)
     # 
@@ -152,10 +153,11 @@ def set_dolin_parameters(channel_instance: SDev_LIN):
  * @brief configureDoLinScheduleTableCallback 从调度表中接收诊断回复的回调函数，打印诊断名称和回复数据
  * @param responseData 响应数据
 '''
-def configure_dolin_scheduletable_callback(response_data: LinDiagScheduleRespData):
+@LinDiagScheduleRespCb
+def configure_dolin_scheduletable_callback(response_data: POINTER(LinDiagScheduleRespData)):
     print('-------------------------------------')
-    print('response_data.diagName:', response_data.diagName.value.decode())
-    print('responseData:', response_data.respData[: response_data.respDataLen])
+    print('response_data.diagName:', response_data.contents.diagName.decode())
+    print('responseData:', bytes(response_data.contents.respData[: response_data.contents.respDataLen]).hex())
     print('-------------------------------------')    
 
 def configure_dolin_scheduletable(request_channel: SDev_LIN, schedule_tablename: str):
@@ -178,7 +180,7 @@ def configure_dolin_scheduletable(request_channel: SDev_LIN, schedule_tablename:
     回调函数指针，用于通知用户诊断的返回数据和执行结果，可以为nullptr，此时该诊断不会通知用户。
     如不为空必须保证在调度表执行期间，该函数始终有效。
     '''
-    diag_message.respCallBack = configure_dolin_scheduletable_callback # 设置回调函数
+    diag_message.respCallBack = cast(configure_dolin_scheduletable_callback, c_void_p) # 设置回调函数
     # 添加一个诊断任务到调度表
     diagnose_1003 = '1003' # 诊断名称，用户可以在回调函数中根据名称区分是哪个任务返回的数据
     ret = request_channel.addDiagnosticReqToSchedule(schedule_tablename, diagnose_1003, diag_message)
@@ -186,14 +188,16 @@ def configure_dolin_scheduletable(request_channel: SDev_LIN, schedule_tablename:
         print('addDiagnosticReqToSchedule', ret)
         return ret
     diagnose_1002 = '1002'
-    diag_message.reqData = b'\x10\x02' # 修改诊断请求数据
+    request_data = b'\x10\x02'
+    diag_message.reqData = cast(request_data, POINTER(c_uint8)) # 修改诊断请求数据
     ret = request_channel.addDiagnosticReqToSchedule(schedule_tablename, diagnose_1002, diag_message)
     if ret != RESULT.SUCCESS:
         print('addDiagnosticReqToSchedule', ret)
         return ret
     
     diagnose_1001 = '1001'
-    diag_message.reqData = b'\x10\x01' # 修改诊断请求数据
+    request_data = b'\x10\x01'
+    diag_message.reqData = cast(request_data, POINTER(c_uint8)) # 修改诊断请求数据
     ret = request_channel.addDiagnosticReqToSchedule(schedule_tablename, diagnose_1001, diag_message)
     if ret != RESULT.SUCCESS:
         print('addDiagnosticReqToSchedule', ret)
@@ -204,6 +208,7 @@ def configure_dolin_scheduletable(request_channel: SDev_LIN, schedule_tablename:
     if ret != RESULT.SUCCESS:
         print('setScheduleEnabled', ret)
         return ret
+    print('sadalskd;laskd;ljfkmewe ,n     ')
     return RESULT.SUCCESS
 
 '''
@@ -220,9 +225,11 @@ def runscheduletable_20seconds(channel_instance: SDev_LIN, schedule_table1: str,
     当一个调度表未使能时，跳过该表中的所有任务
     '''
     ret = channel_instance.startScheduleTable()
+    print('startScheduleTable', ret)
     if ret != RESULT.SUCCESS:
         print('startScheduleTable', ret)
-    time.sleep(60)
+    time.sleep(30)
+    print('dsajdlkjsalkda')
     # 停止调度表功能
     ret = channel_instance.stopScheduleTable()
     if ret != RESULT.SUCCESS:
@@ -248,7 +255,7 @@ def main():
     假设收发的两个通道名称为lin1 lin3，实际使用时需改为实际通道名称，
     实际通道名称见SDeviceManager界面，也可右击名称修改通道名
     '''
-    lin1 = 'LIN13'
+    lin1 = 'LIN1'
     name_list = [lin1]
     ret, channelistance_list = openandconfigure_linchannel(name_list)
     if ret != RESULT.SUCCESS:
@@ -279,9 +286,12 @@ def main():
         print('configure_dolin_scheduletable', ret)
         return 7
     # 7.运行调度表20秒
-    runscheduletable_20seconds(channelistance_list, scheduletable_name, dolin_scheduletable_name)
+    runscheduletable_20seconds(channelistance_list[0], scheduletable_name, dolin_scheduletable_name)
     # 8.卸载通道上加载好的数据库
-    unload_ldf(channelistance_list)
+    unload_ldf(channelistance_list[0])
     # 9.关闭lin1 lin3,退出库
     exit_demo(channelistance_list)
+    print('skaldksa;lda')
     return 0
+
+main()

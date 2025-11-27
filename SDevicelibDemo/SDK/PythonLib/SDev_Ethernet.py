@@ -1,4 +1,4 @@
-from SDev_Channel import *
+from .SDev_Channel import *
 
 class IpString(Structure):
     _fields_ = [

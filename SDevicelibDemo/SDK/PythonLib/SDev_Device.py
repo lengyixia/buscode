@@ -1,8 +1,9 @@
-from SDev_Global import *
-class WizbusDevice:
+from .SDev_Global import *
+
+class SDev_Device:
     def __init__(self, device_name: str):
         self.devName = device_name
-        self.dll = WizbusGlobal.dll
+        self.dll = SDev_Global.dll
 
     '''使能/禁用设备Trigger in功能
     参数:

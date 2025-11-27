@@ -7,7 +7,7 @@
 
 #include "ethernetarxmlfile.h"
 #include "databasemanager.h"
-#include "SomeIpDefine.h"
+#include "SDevSomeIpDefine.h"
 
 enum InstanceType
 {

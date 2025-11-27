@@ -28,6 +28,7 @@ class RESULT(Enum):
     ERR_BLF_WRITE_FRAME                      =  -113            #写入blf文件失败
     ERR_COMPRESSION_FAILED                   =  -114            #压缩ipv6地址失败
     ERR_DATA_DETRYPT_ERROR                   =  -115            #数据加密校验失败
+    ERR_INDEX_NOT_SUPPORT                    =  -116            #下位机不支持该index
     NAME_NOT_FOUND_IN_DATABASE               =  -120            #在数据库中没找帧/节点名
     LOAD_DLL_ERROR                           =  -121            #加载DLL动态库错误
     GET_DLL_FUNC_ERROR                       =  -122            #查找DLL中函数错误
@@ -38,8 +39,24 @@ class RESULT(Enum):
     VALUE_OVER_RANGE                         =  -127            #值超出范围
     DATABASE_ALREADY_LOADED                  =  -128            #端口已经加载数据库
     SIGNAL_NAME_NOT_FOUND                    =  -129            #信号名没找到
+    UNKNOWN_DATABASE_TYPE                    =  -130            #信号名没找到
+    PDU_OF_SIGNAL_PARSE_FAIL                 =  -131            #信号所属的PDU解析失败
+    OTHER_UNKNOWN_ERROR                      =  -132            #信号所属的PDU解析失败
     SCHEDULE_NOT_FOUND                       =  -201             
     SCHEDULE_IS_EMPTY                        =  -202
+    SCHEDULE_IS_RUNNING                      =  -203
+    SCHEDULE_IS_EXIST                        =  -204
+    SCHEDULE_ITEM_NOT_FOUND                  =  -205
+    FRAME_E2E_OPTION_NOT_CONFIG              =  -301            #E2E参数没配置
+    FRAME_E2ESIG_NAME_NOT_FOUND              =  -302            #E2E参数没配置
+    FIND_SIGS_TO_CAL_FAIL                    =  -303
+    FRAME_ROLLSIG_NAME_NOT_FOUND             =  -304
+    DATABASE_DO_NOT_SUPPORT                  =  -305
+    RECV_NRC78_OVER_TIMES                    =  -400            #UDS诊断接收NRC78超次数
+    RECV_Diag_RESP_OVERTIME                  =  -401
+    CAL_UDSKey_FAIL                          =  -402
+    CAL_UDSKey_Exe32_FAIL                    =  -403
+    OPEN_UDSKey_Exe32_FAIL                   =  -404
     
 # 协议类型定义
 class Protocol(c_uint8):
@@ -88,7 +105,6 @@ class LINID(Structure):
         ("linid",      c_uint32, 8),     # bit0-bit7：LIN标识符（8位有效位）
         ("reserved",   c_uint32, 24)     # bit8-bit31：保留位（24位，暂未使用）
     ]
-    
     # 类型注解：明确各字段的数据类型
     linid: c_uint32        # LIN总线标识符，占用低8位
     reserved: c_uint32     # 保留位字段，占用高24位
@@ -97,6 +113,7 @@ class CANID(Structure):
     _fields_ = [
         ("canid", c_uint32)
     ]
+    canid: c_uint32
 
 class Tsp(Structure):
     """时间戳结构体，用于精确表示时间（包含秒、毫秒、微秒）"""
@@ -217,7 +234,7 @@ class MessageFilter(Structure):
         # - 段过滤：[起始ID, 结束ID]（闭区间内匹配）
         # - 掩码过滤：[ID模板, 掩码]（(消息ID & 掩码) == (模板 & 掩码)时匹配）
         # - 列表过滤：[ID1, ID2, ..., IDn]（与列表中任一ID完全相等时匹配）
-        ("idList", POINTER(c_uint32)),
+        ("idList", POINTER(RxMessageID)),
         # ID列表长度：列表过滤时需指定实际元素数量（≤数组容量），其他过滤方式可设为0
         ("idLeng", c_uint32),
         # 保留字段：4个32位无符号整数（共16字节），用于未来功能扩展，建议初始化为0
@@ -370,7 +387,7 @@ class RxDataMessage(Structure):
         ("isTx",        c_uint8),           # 收发标识：bit7=1表示发送的消息，bit7=0表示接收的消息
         ("chnname",     c_int8 * 20),       # 端口名称（接收/发送消息的通道名，最大19字节+终止符）
         ("frameName",   c_int8 * 120),      # 帧名称（消息帧的逻辑名称，最大119字节+终止符）
-        ("protocol",    Protocol)           # 协议类型（标识消息所属的总线协议）
+        ("protocol",    c_uint8)           # 协议类型（标识消息所属的总线协议）
     ]
     
     # 类型注解：明确各字段的类型与功能定位
@@ -557,8 +574,126 @@ class EthDevWorkMode(c_uint8):
     Switch = 1
     Router = 2
     
-class Fr_ControllerParamit:
-    pass
+class fr_ClusterParameters(Structure):
+    _fields_ = [
+        ('gColdstartAttempts', c_uint8),
+        ('gdActionPointOffset', c_uint8),
+        ('gdCASRxLowMax', c_uint8),
+        ('gdDynamicSlotIdlePhase', c_uint8),
+        ('gdMinislot', c_uint8),
+        ('gdMinislotActionPointOffset', c_uint8),
+        ('gdStaticSlot', c_uint16),
+        ('gdSymbolWindow', c_uint8),
+        ('gdTSSTransmitter', c_uint8),
+        ('gdWakeupSymbolRxIdle', c_uint8),
+        ('gdWakeupSymbolRxLow', c_uint8),
+        ('gdWakeupSymbolRxWindow', c_uint16),
+        ('gdWakeupSymbolTxIdle', c_uint8),
+        ('gdWakeupSymbolTxLow', c_uint8),
+        ('gListenNoise', c_uint8),
+        ('gMaxWithoutClockCorrectionFatal', c_uint8),
+        ('gMaxWithoutClockCorrectionPassive', c_uint8),
+        ('gPayloadLengthStatic', c_uint8),
+        ('gSyncNodeMax', c_uint8),
+        ('gNetworkManagementVectorLength', c_uint8),
+        ('gMacroPerCycle', c_uint16),
+        ('gNumberOfMinislots', c_uint16),
+        ('gNumberOfStaticSlots', c_uint16),
+        ('gOffsetCorrectionStart', c_uint16),
+        ('_Reserved', c_uint8 * 2)
+    ]
+    
+    gColdstartAttempts: c_uint8
+    gdActionPointOffset: c_uint8
+    gdCASRxLowMax: c_uint8
+    gdDynamicSlotIdlePhase: c_uint8
+    gdMinislot: c_uint8
+    gdMinislotActionPointOffset: c_uint8
+    gdStaticSlot: c_uint16
+    gdSymbolWindow: c_uint8
+    gdTSSTransmitter: c_uint8
+    gdWakeupSymbolRxIdle: c_uint8
+    gdWakeupSymbolRxLow: c_uint8
+    gdWakeupSymbolRxWindow: c_uint16
+    gdWakeupSymbolTxIdle: c_uint8
+    gdWakeupSymbolTxLow: c_uint8
+    gListenNoise: c_uint8
+    gMaxWithoutClockCorrectionFatal: c_uint8
+    gMaxWithoutClockCorrectionPassive: c_uint8
+    gPayloadLengthStatic: c_uint8
+    gSyncNodeMax: c_uint8
+    gNetworkManagementVectorLength: c_uint8
+    gMacroPerCycle: c_uint16
+    gNumberOfMinislots: c_uint16
+    gNumberOfStaticSlots: c_uint16
+    gOffsetCorrectionStart: c_uint16
+    _Reserved: c_uint8 * 2
+    
+class fr_NodeParameters(Structure):
+    _fields_ = [
+        ('pAllowHaltDueToClock', c_uint8),
+        ('pAllowPassiveToActive', c_uint8),
+        ('pdAcceptedStartupRange', c_uint16),
+        ('pClusterDriftDamping', c_uint8),
+        ('pDecodingCorrection', c_uint8),
+        ('pDelayCompensation_A', c_uint8),
+        ('pDelayCompensation_B', c_uint8),
+        ('pdListenTimeout', c_uint32),
+        ('pExternOffsetCorrection', c_uint8),
+        ('pExternRateCorrection', c_uint8),
+        ('pKeySlotId', c_uint16),
+        ('pKeySlotUsedForStartup', c_uint8),
+        ('pKeySlotUsedForSync', c_uint8),
+        ('pLatestTx', c_uint16),
+        ('pMacroInitialOffset_A', c_uint8),
+        ('pMacroInitialOffset_B', c_uint8),
+        ('pMicroInitialOffset_A', c_uint8),
+        ('pMicroInitialOffset_B', c_uint8),
+        ('pMicroPerCycle', c_uint32),
+        ('pOffsetCorrectionOut', c_uint16),
+        ('pRateCorrectionOut', c_uint16),
+        ('pSingleSlotEnabled', c_uint8),
+        ('pWakeupChannel', c_uint8),
+        ('pWakeupPattern', c_uint8),
+        ('pPayloadLengthDynMax', c_uint8),
+        ('_HeaderCrcForKeySlot', c_uint16),
+        ('_Reserved', c_uint8 * 2),
+    ]
+    pAllowHaltDueToClock: c_uint8
+    pAllowPassiveToActive: c_uint8
+    pdAcceptedStartupRange: c_uint16
+    pClusterDriftDamping: c_uint8
+    pDecodingCorrection: c_uint8
+    pDelayCompensation_A: c_uint8
+    pDelayCompensation_B: c_uint8
+    pdListenTimeout: c_uint32
+    pExternOffsetCorrection: c_uint8
+    pExternRateCorrection: c_uint8
+    pKeySlotId: c_uint16
+    pKeySlotUsedForStartup: c_uint8
+    pKeySlotUsedForSync: c_uint8
+    pLatestTx: c_uint8
+    pMacroInitialOffset_A: c_uint8
+    pMacroInitialOffset_B: c_uint8
+    pMicroInitialOffset_A: c_uint8
+    pMicroInitialOffset_B: c_uint8
+    pMicroPerCycle: c_uint32
+    pOffsetCorrectionOut: c_uint16
+    pRateCorrectionOut: c_uint16
+    pSingleSlotEnabled: c_uint8
+    pWakeupChannel: c_uint8
+    pWakeupPattern: c_uint8
+    pPayloadLengthDynMax: c_uint8
+    _HeaderCrcForKeySlot: c_uint16
+    _Reserved: c_uint8 * 2
+    
+class Fr_ControllerParamit(Structure):
+    _fields_ = [
+        ('frClusterPara', fr_ClusterParameters),
+        ('frNodePara', fr_NodeParameters)
+    ]
+    frClusterPara: fr_ClusterParameters
+    frNodePara: fr_NodeParameters
 
 class LinScheduleTableMsg(Structure):
     _fields_ = [
@@ -596,6 +731,10 @@ class LinDiagScheduleRespData(Structure):
     respDataLen: c_uint16
     time: TIMESTAMP
     
+LinDiagScheduleRespCb = CFUNCTYPE(
+    None,                # 返回值：void（对应 C++ void）
+    POINTER(LinDiagScheduleRespData)  # 参数：LinDiagScheduleRespData*（指针）
+)
 class LinDiagScheduleTableMsg(Structure):
     _fields_ = [
         ('reqData', POINTER(c_uint8)),
@@ -604,7 +743,7 @@ class LinDiagScheduleTableMsg(Structure):
         ('maxSendReqTime', c_uint32), # ms，发送3C和数据最长等待时间
         ('needResp', c_uint8), # 是否需要接收回复
         ('recvRespDelay', c_uint16), # ms，发送万3C数据到发送3D等待的时间
-        ('maxRecvRespTime', TIMESTAMP), # ms，第一次接收到回复最长等待时间
+        ('maxRecvRespTime', c_uint32), # ms，第一次接收到回复最长等待时间
         ('maxTimeIfNRC78', c_uint32), # ms，回复78时继续等待的时间
         ('delay', c_uint16), # 诊断完等待的时间，单位：ms
         ('respCallBack', c_void_p)
@@ -616,7 +755,7 @@ class LinDiagScheduleTableMsg(Structure):
     maxSendReqTime: c_uint32
     needResp: c_uint8
     recvRespDelay: c_uint16
-    maxRecvRespTime: TIMESTAMP
+    maxRecvRespTime: c_uint32
     maxTimeIfNRC78: c_uint32
     delay: c_uint16
     respCallBack: c_void_p

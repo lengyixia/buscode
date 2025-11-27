@@ -6,7 +6,7 @@
 #include <QLabel>
 #include <qcustomplot.h>
 #include "periodicmsgreceiver.h"
-#include "SomeIpDefine.h"
+#include "SDevSomeIpDefine.h"
 
 class QTableWidget;
 class QStackedWidget;

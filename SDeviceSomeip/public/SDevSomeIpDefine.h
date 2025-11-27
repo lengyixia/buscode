@@ -1,11 +1,37 @@
-﻿#ifndef SOMEIPDEFINE_H
-#define SOMEIPDEFINE_H
+﻿#ifndef SDEVSOMEIPDEFINE_H
+#define SDEVSOMEIPDEFINE_H
 #include <stdint.h>
 #include <vector>
 #include <algorithm>
 #include <functional>
 #include <memory>
 #include <cstring>
+
+
+enum SomeIpError{
+    SOMEIP_SUCCESS = 0,
+    SOMEIP_NOT_START = -1,
+    METHOD_NOT_FOUND =-2,
+    SERVICE_NOT_FOUND =-3,
+    NETWORK_INTERFACE_INVALID = -4,
+    UDP_JOIN_MULTICAST_FAIL = -5,
+    NO_OFFER_SERVICE_ENDPOINT_FOUND = -6,
+    CREAT_ENDPOINT_TO_SENDDATA_FAIL = -7,
+    LIB_NOT_INIT = -8,
+
+
+    INVALID_ARXML_HANDLE = -100,
+    NEED_MORE_SPACE = -101,
+    SERVICE_NAME_NOT_FOUND = -102,
+    FIELD_NAME_NOT_FOUND = -103,
+    PATH_IS_INVALID = -104,
+    ELEMENT_IS_NOT_VECTOR = -105,
+    OVER_MAX_VECTOR_SIZE = -106,
+    VALUE_TYPE_NOT_MATCH = -107,
+
+    CONNECT_TO_IENGINE_FAIL = -201
+
+};
 
 enum ServiceEntryType:uint8_t{
     FINDSERVICE=0,
@@ -497,4 +523,4 @@ typedef void (*EthRawDataCallback)(const EthRawData*);
 typedef std::function<void(ServiceId serviceId,MethodId methodId,const FieldValue* value,const char* fieldName)> FiedValueCallBackObj;
 typedef std::function<void(ServiceId serviceId,MethodId methodId,const FieldValue* in,FieldValue* output)> MethodCallRunObj;
 typedef std::function<void(ServiceId serviceId,MethodId methodId,const FieldValue* result,char returnCode)> MethodCallRespCallbackObj;
-#endif // SOMEIPDEFINE_H
+#endif // SDEVSOMEIPDEFINE_H

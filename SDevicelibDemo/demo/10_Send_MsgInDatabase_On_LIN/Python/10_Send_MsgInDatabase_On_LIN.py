@@ -6,7 +6,6 @@ current_dir_path = Path(current_dir)
 module_dir = current_dir_path.parent.parent.parent
 print(str(module_dir))
 sys.path.append(str(module_dir))
-sys.path.append(str(module_dir) + "/" + "PythonLib")
 
 # Demo功能：
 # 1.展示发送和接收ldf数据库中的LIN消息
@@ -24,12 +23,12 @@ sys.path.append(str(module_dir) + "/" + "PythonLib")
 # 2.有名称为lin1和lin3的两个通道，且可互相通信
 # 3.编译条件：C++11及以上
 
-from PythonLib.SDev_LIN import *
+from SDK.PythonLib.SDev_LIN import *
 
 '''
  * @brief openandconfigure_linchannel 实例化并打开LIN通道，进行参数配置，将实例化后的LIN通道存储在列表中通道函数第二个返回值进行返回
  * @param name_list 该列表存储了LIN通道的名称
- * @return result(见RESULT定义)，vhninstance_list(该列表存储实例化后的LIN通道，元素为SDev_LIN类型)
+ * @return result(见RESULT定义)，chninstance_list(该列表存储实例化后的LIN通道，元素为SDev_LIN类型)
 '''
 def openandconfigure_linchannel(name_list: list):
     chninstance_list = []
@@ -39,7 +38,7 @@ def openandconfigure_linchannel(name_list: list):
         linchn = SDev_LIN(chnname, buffer_size)
         # 将通道实例添加到列表当中，传出供用户使用
         chninstance_list.append(linchn)
-        # 打开LIN通道
+        # 打开LIN通道，使能通道接收功能
         ret = linchn.open()
         if ret != RESULT.SUCCESS:
             print('open', ret)
@@ -111,7 +110,7 @@ def print_frameallsignals_rawvalue(channel: SDev_LIN, framename: str):
  * @return 0=成功，其他=失败
 '''
 def sendandreceive_masterframe(channel1: SDev_LIN, channel2: SDev_LIN, framename: str):
-    ret = channel1.linMasterSendFrame(framename)
+    ret = channel1.linMasterSendFrame(framename) # 使用消息在数据库中的名称发送一帧消息
     if ret != RESULT.SUCCESS:
         print('linMasterSendFrame', ret)
         return ret
@@ -120,10 +119,10 @@ def sendandreceive_masterframe(channel1: SDev_LIN, channel2: SDev_LIN, framename
     data = bytearray(b'')
     checksum = c_uint8(0)
     timestamp = c_uint64(0) # 时间戳
-    errorcode = c_uint16(0) # 用于获取接收消息时是否发生错误，0没有发生，其他见SDev_Types.h tagErrCode
+    errorcode = c_uint16(0) # 用于获取接收消息时是否发生错误，0没有发生，其他见SDev_Types tagErrCode
     msgname_buffer = bytearray(b'')
     max_waittime = 5000 # 当缓冲区没有数据时最长等待5s然后返回
-    ret = channel1.recvLinMsgExt(flag, id, data, checksum, timestamp, errorcode, msgname_buffer, max_waittime)
+    ret = channel2.recvLinMsgExt(flag, id, data, checksum, timestamp, errorcode, msgname_buffer, max_waittime)
     if ret != RESULT.SUCCESS:
         print('recvLinMsgExt', ret)
         return ret
@@ -140,7 +139,7 @@ def sendandreceive_masterframe(channel1: SDev_LIN, channel2: SDev_LIN, framename
  * @return 0=成功，其他=失败
 '''
 def sendandreceive_slaveframe(master_channel: SDev_LIN, framename: str):
-    ret = master_channel.linMasterSendFrameId(framename)
+    ret = master_channel.linMasterSendFrameId(framename) # 使用消息在数据库中的名称发送一帧消息
     if ret != RESULT.SUCCESS:
         print('linMasterSendFrameId', ret)
         return ret
@@ -153,6 +152,10 @@ def sendandreceive_slaveframe(master_channel: SDev_LIN, framename: str):
     errorcode = c_uint16(0) # 用于获取接收消息时是否发生错误，0没有发生，其他见SDev_Types.h tagErrCode
     msgname_buffer = bytearray(b'')
     max_waittime = 5000 # 当缓冲区没有数据时最长等待5s然后返回
+    ret = master_channel.recvLinMsgExt(flag, id, data, checksum, timestamp, errorcode, msgname_buffer, max_waittime)
+    if ret != RESULT.SUCCESS:
+        print('recvLinMsgExt', ret)
+        return ret
     # 打印接收到的帧名和数据
     print('msgname_buffer', bytes(msgname_buffer).decode())
     print_frameallsignals_rawvalue(master_channel, bytes(msgname_buffer).decode())
@@ -206,6 +209,7 @@ def sendandrecv_ldfmastermsg(channel1: SDev_LIN, channel2: SDev_LIN):
         if ret != RESULT.SUCCESS:
             print('changeallsignals_inframe', ret)
             continue
+        
         # 再发送一次修改信号后的帧
         ret = sendandreceive_masterframe(channel1, channel2, msgname)
         if ret != RESULT.SUCCESS:
@@ -240,7 +244,12 @@ def sendandrecv_ldfslavemsg(channel1: SDev_LIN, channel2: SDev_LIN):
             print('linSlaveDelFrame', ret)
             continue
         
-def loadldf(chnlist: list[SDev_LIN]):
+'''
+ * @brief loadldf 两个通道加载数据库
+ * @param chnlist 通道实例列表
+ * @return 成功返回0，失败返回其他
+'''
+def loadldf(chnlist: list):
     dllpath_buffer = bytearray(b'')
     ret = SDev_Global.getLibPath(dllpath_buffer)
     if ret != RESULT.SUCCESS:
@@ -272,18 +281,19 @@ def main():
         print('打开端口失败，请检查端口是否存在')
         exit_demo(channel_list)
         return 2
-    # 5.加载数据库到两个通道
+    # 4.加载数据库到两个通道
     ret = loadldf(channel_list)
     if ret != RESULT.SUCCESS:
         print('loadLdf:', ret)
         exit_demo(channel_list)
         return 4
-    # 6.将数据库中的消息使用master发送报头和slave发送数据的模式收发，循环收发一遍数据库中所有消息
+    # 5.将数据库中的消息使用master发送报头和slave发送数据的模式收发，循环收发一遍数据库中所有消息
     sendandrecv_ldfslavemsg(channel_list[0], channel_list[1])
-    # 7.将数据库中的消息使用master发送报头和数据的模式，循环收发一遍数据库中所有消息
+    # 6.将数据库中的消息使用master发送报头和数据的模式，循环收发一遍数据库中所有消息
     sendandrecv_ldfmastermsg(channel_list[0], channel_list[1])
-    # 8.卸载通道上加载好的数据库
+    # 7.卸载通道上加载好的数据库
     unload_ldf(channel_list[0], channel_list[1])
-    # 9.关闭lin1 lin3,退出库
+    # 8.关闭lin1 lin3,退出库
     exit_demo(channel_list)
     return 0
+main()

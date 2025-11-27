@@ -1,6 +1,5 @@
 # This Python file uses the following encoding: utf-8
-from SDev_Global import *
-
+from .SDev_Global import *
 
 class SDev_Channel:
     '''端口构造函数
