@@ -26,11 +26,11 @@ std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<ArgumentDataProt
 }
 std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<DataConstrs>>> ArxmlParse::getDataConstrsMap()
 {
-    return this->dataConstrsMap=dataConstrsMap;
+    return this->dataConstrsMap;
 }
-void ArxmlParse::setDataConstrsMap(std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<DataConstrs>>> dataConstrsMap)
+void ArxmlParse::setDataConstrsMap(std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<DataConstrs>>> mp)
 {
-    this->dataConstrsMap=dataConstrsMap;
+    this->dataConstrsMap=mp;
 }
  std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<CompuMethod>>> ArxmlParse::getCompuMethodMap()
 {
@@ -125,7 +125,6 @@ std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ServiceInstance
 {
     return this->mapping;
 }
-//std::unordered_map <std::string, ServiceInstanceToMachineMappings*>* mapping ;
 void ArxmlParse::setMapping(std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<ServiceInstanceToMachineMappings>>> mapping)
 {
     this->mapping=mapping;
@@ -134,9 +133,9 @@ std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<TransformationP
 {
     return this->transformationPropSet;
 }
-void ArxmlParse::setTransformationPropSet (std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<TransformationPropSet>>>)
+void ArxmlParse::setTransformationPropSet (std::shared_ptr<std::unordered_map <std::string, std::shared_ptr<TransformationPropSet>>> set)
 {
-    this->transformationPropSet=transformationPropSet;
+    this->transformationPropSet=set;
 }
 
 ArxmlParse::ArxmlParse(const char* filePath )
@@ -267,13 +266,15 @@ int ArxmlParse::parseClientConfig(std::shared_ptr<std::unordered_map < std::stri
             this->xpathCtx->node = node;
             if (node->type == XML_ELEMENT_NODE)
             {
-                ClientConfig* clientfig = new ClientConfig();
                 //SHORTNAME
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)shortNameXpathExpr.c_str(), this->xpathCtx);
+
                 if (xpathObj2 == nullptr)
                 {
+                    xmlXPathFreeObject(xpathObj);
                     return 1;
                 }
+
                 nodes2 = xpathObj2->nodesetval;
                 node2 = nodes2->nodeTab[0];
                 if (node->type == XML_ELEMENT_NODE)
@@ -293,10 +294,12 @@ int ArxmlParse::parseClientConfig(std::shared_ptr<std::unordered_map < std::stri
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)delayMaxNameXpathExpr.c_str(), this->xpathCtx);
                 if (xpathObj2 == nullptr)
                 {
+                    xmlXPathFreeObject(xpathObj);
                     return 1;
                 }
                 nodes2 = xpathObj2->nodesetval;
                 node2 = nodes2->nodeTab[0];
+                ClientConfig* clientfig = new ClientConfig();
                 if (node->type == XML_ELEMENT_NODE)
                 {
                     xmlChar* content = xmlNodeGetContent(node2);
@@ -311,6 +314,8 @@ int ArxmlParse::parseClientConfig(std::shared_ptr<std::unordered_map < std::stri
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)delayMinNameXpathExpr.c_str(), this->xpathCtx);
                 if (xpathObj2 == nullptr)
                 {
+                    xmlXPathFreeObject(xpathObj);
+                    delete clientfig;
                     return 1;
                 }
                 nodes2 = xpathObj2->nodesetval;
@@ -330,6 +335,8 @@ int ArxmlParse::parseClientConfig(std::shared_ptr<std::unordered_map < std::stri
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)repetitionBaseDelayShortNameXpathExpr.c_str(), this->xpathCtx);
                 if (xpathObj2 == nullptr)
                 {
+                    xmlXPathFreeObject(xpathObj);
+                    delete clientfig;
                     return 1;
                 }
                 nodes2 = xpathObj2->nodesetval;
@@ -349,6 +356,8 @@ int ArxmlParse::parseClientConfig(std::shared_ptr<std::unordered_map < std::stri
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)repetitionsMaxShortNameXpathExpr.c_str(), this->xpathCtx);
                 if (xpathObj2 == nullptr)
                 {
+                    xmlXPathFreeObject(xpathObj);
+                    delete clientfig;
                     return 1;
                 }
                 nodes2 = xpathObj2->nodesetval;
@@ -368,6 +377,8 @@ int ArxmlParse::parseClientConfig(std::shared_ptr<std::unordered_map < std::stri
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)timrToLiveShortNameXpathExpr.c_str(), this->xpathCtx);
                 if (xpathObj2 == nullptr)
                 {
+                    xmlXPathFreeObject(xpathObj);
+                    delete clientfig;
                     return 1;
                 }
                 nodes2 = xpathObj2->nodesetval;
@@ -383,7 +394,6 @@ int ArxmlParse::parseClientConfig(std::shared_ptr<std::unordered_map < std::stri
                 }
                 xmlXPathFreeObject(xpathObj2);
                 clientConfig->insert(std::make_pair(shortName, clientfig));
-                //delete(clientfig);
             }
         }
     }
@@ -434,6 +444,8 @@ int ArxmlParse::parseServerConfig(std::shared_ptr<std::unordered_map < std::stri
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)shortNameXpathExpr.c_str(), this->xpathCtx);
                 if (xpathObj2 == nullptr)
                 {
+                    xmlXPathFreeObject(xpathObj);
+                    delete servercig;
                     return 1;
                 }
                 nodes2 = xpathObj2->nodesetval;
@@ -452,6 +464,8 @@ int ArxmlParse::parseServerConfig(std::shared_ptr<std::unordered_map < std::stri
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)delayMaxNameXpathExpr.c_str(), this->xpathCtx);
                 if (xpathObj2 == nullptr)
                 {
+                    xmlXPathFreeObject(xpathObj);
+                    delete servercig;
                     return 1;
                 }
                 nodes2 = xpathObj2->nodesetval;
@@ -471,6 +485,8 @@ int ArxmlParse::parseServerConfig(std::shared_ptr<std::unordered_map < std::stri
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)delayMinNameXpathExpr.c_str(), this->xpathCtx);
                 if (xpathObj2 == nullptr)
                 {
+                    xmlXPathFreeObject(xpathObj);
+                    delete servercig;
                     return 1;
                 }
                 nodes2 = xpathObj2->nodesetval;
@@ -490,6 +506,8 @@ int ArxmlParse::parseServerConfig(std::shared_ptr<std::unordered_map < std::stri
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)repetitionBaseDelayShortNameXpathExpr.c_str(), this->xpathCtx);
                 if (xpathObj2 == nullptr)
                 {
+                    xmlXPathFreeObject(xpathObj);
+                    delete servercig;
                     return 1;
                 }
                 nodes2 = xpathObj2->nodesetval;
@@ -509,6 +527,8 @@ int ArxmlParse::parseServerConfig(std::shared_ptr<std::unordered_map < std::stri
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)repetitionsMaxShortNameXpathExpr.c_str(), this->xpathCtx);
                 if (xpathObj2 == nullptr)
                 {
+                    xmlXPathFreeObject(xpathObj);
+                    delete servercig;
                     return 1;
                 }
                 nodes2 = xpathObj2->nodesetval;
@@ -528,6 +548,8 @@ int ArxmlParse::parseServerConfig(std::shared_ptr<std::unordered_map < std::stri
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)offerCyclicDelay.c_str(), this->xpathCtx);
                 if (xpathObj2 == nullptr)
                 {
+                    xmlXPathFreeObject(xpathObj);
+                    delete servercig;
                     return 1;
                 }
                 nodes2 = xpathObj2->nodesetval;
@@ -547,6 +569,8 @@ int ArxmlParse::parseServerConfig(std::shared_ptr<std::unordered_map < std::stri
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)requestResponseDelayMax.c_str(), this->xpathCtx);
                 if (xpathObj2 == nullptr)
                 {
+                    xmlXPathFreeObject(xpathObj);
+                    delete servercig;
                     return 1;
                 }
                 nodes2 = xpathObj2->nodesetval;
@@ -566,6 +590,8 @@ int ArxmlParse::parseServerConfig(std::shared_ptr<std::unordered_map < std::stri
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)requestResponseDelayMin.c_str(), this->xpathCtx);
                 if (xpathObj2 == nullptr)
                 {
+                    xmlXPathFreeObject(xpathObj);
+                    delete servercig;
                     return 1;
                 }
                 nodes2 = xpathObj2->nodesetval;
@@ -585,6 +611,8 @@ int ArxmlParse::parseServerConfig(std::shared_ptr<std::unordered_map < std::stri
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)timrToLiveShortNameXpathExpr.c_str(), this->xpathCtx);
                 if (xpathObj2 == nullptr)
                 {
+                    xmlXPathFreeObject(xpathObj);
+                    delete servercig;
                     return 1;
                 }
                 nodes2 = xpathObj2->nodesetval;
@@ -598,9 +626,8 @@ int ArxmlParse::parseServerConfig(std::shared_ptr<std::unordered_map < std::stri
 
                     }
                 }
-               // xmlXPathFreeObject(xpathObj2);
+                xmlXPathFreeObject(xpathObj2);
                 serverConfig->insert(std::make_pair(shortName, servercig));
-
             }
         }
     xmlXPathFreeObject(xpathObj);
@@ -634,10 +661,16 @@ int ArxmlParse::parseDataConstrs(std::shared_ptr<std::unordered_map <std::string
             nodes2=xpathObj2->nodesetval;
             node2=nodes2->nodeTab[0];
             if(node2->type!=XML_ELEMENT_NODE)
+            {
+                xmlXPathFreeObject(xpathObj2);
                 continue;
+            }
             xmlChar* content=xmlNodeGetContent(node2);
             if(!content)
+            {
+                xmlXPathFreeObject(xpathObj2);
                 continue;
+            }
             std::string shortName=(const char*)content;
             xmlXPathFreeObject(xpathObj2);
             xmlFree(content);
@@ -648,10 +681,16 @@ int ArxmlParse::parseDataConstrs(std::shared_ptr<std::unordered_map <std::string
             nodes2=xpathObj2->nodesetval;
             node2=nodes2->nodeTab[0];
             if(node2->type!=XML_ELEMENT_NODE)
+            {
+                xmlXPathFreeObject(xpathObj2);
                 continue;
+            }
             content=xmlNodeGetContent(node2);
             if(!content)
+            {
+                xmlXPathFreeObject(xpathObj2);
                 continue;
+            }
             long long lowerLimit=std::stod((const char*)content);
             xmlXPathFreeObject(xpathObj2);
             xmlFree(content);
@@ -662,10 +701,16 @@ int ArxmlParse::parseDataConstrs(std::shared_ptr<std::unordered_map <std::string
             nodes2=xpathObj2->nodesetval;
             node2=nodes2->nodeTab[0];
             if(node2->type!=XML_ELEMENT_NODE)
+            {
+                xmlXPathFreeObject(xpathObj2);
                 continue;
+            }
             content=xmlNodeGetContent(node2);
             if(!content)
+            {
+                xmlXPathFreeObject(xpathObj2);
                 continue;
+            }
             long long upperLimit=std::stod((const char*)content);
             xmlXPathFreeObject(xpathObj2);
             xmlFree(content);
@@ -688,7 +733,7 @@ int ArxmlParse::parseCompuMethod(std::shared_ptr<std::unordered_map<std::string,
     std::string xpathExpr="//ns:COMPU-METHOD";
     xmlXPathContext* tmpXPathContext=this->xpathCtx;
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(),this->xpathCtx);
-    if(!xpathObj||!xpathObj->nodesetval)
+    if(!xpathObj||!xpathObj->nodesetval||!xpathObj->nodesetval->nodeNr)
     {
         xmlXPathFreeObject(xpathObj);
         return 1;
@@ -710,10 +755,16 @@ int ArxmlParse::parseCompuMethod(std::shared_ptr<std::unordered_map<std::string,
         xmlNodeSet* nodesSn=xpathObjSn->nodesetval;
         xmlNode* nodeSn=nodesSn->nodeTab[0];
         if(nodeSn->type!=XML_ELEMENT_NODE)
+        {
+            xmlXPathFreeObject(xpathObjSn);
             continue;
+        }
         xmlChar* contentSn=xmlNodeGetContent(nodeSn);
         if(!contentSn)
+        {
+            xmlXPathFreeObject(xpathObjSn);
             continue;
+        }
         std::string shortName=(const char*)contentSn;
         xmlFree(contentSn);
         xmlXPathFreeObject(xpathObjSn);
@@ -725,35 +776,45 @@ int ArxmlParse::parseCompuMethod(std::shared_ptr<std::unordered_map<std::string,
         xmlNodeSet* nodesCg=xpathObjCg->nodesetval;
         xmlNode* nodeCg=nodesCg->nodeTab[0];
         if(nodeCg->type!=XML_ELEMENT_NODE)
+        {
+            xmlXPathFreeObject(xpathObjCg);
             continue;
+        }
         xmlChar* contentCg=xmlNodeGetContent(nodeCg);
         if(!contentCg)
+        {
+            xmlXPathFreeObject(xpathObjCg);
             continue;
+        }
         std::string category=(const char*)contentCg;
         xmlFree(contentCg);
         xmlXPathFreeObject(xpathObjCg);
 
-        CompuMethod* compu = new CompuMethod();
-
         if(category=="Linear_Type")
         {
+            CompuMethod* compu = new CompuMethod();
             compu->category=Linear_Type;
             compuMethodMap->insert(std::make_pair(shortName,compu));
             continue;
         }
         if(category=="IDENTICAL")
         {
+            CompuMethod* compu = new CompuMethod();
             compu->category=Identical_Type;
             compuMethodMap->insert(std::make_pair(shortName,compu));
             continue;
         }
         // 此时COMPUMETHOD是TEXTTABLE类型，对TEXTTABLE标签下的内容进行解析
+        CompuMethod* compu = new CompuMethod();
         compu->category=TextTable_Type;
         compu->table=make_shared<TextTable>();
         std::shared_ptr<TextTable> textTable=std::make_shared<TextTable>();
         xmlXPathObject* xpathObjCs=xmlXPathEvalExpression((const xmlChar*)".//ns:COMPU-SCALE",this->xpathCtx);
         if(!xpathObjCs||!xpathObjCs->nodesetval||!xpathObjCs->nodesetval->nodeNr)
+        {
+            delete compu;
             continue;
+        }
         xmlNodeSet* nodesCs=xpathObjCs->nodesetval;
         for(int k=0;k<xpathObjCs->nodesetval->nodeNr;k++)
         {
@@ -818,8 +879,6 @@ int ArxmlParse::parseCompuMethod(std::shared_ptr<std::unordered_map<std::string,
 
 int ArxmlParse::parseNetworkEndpoint(std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<Endpoint>>> endpoint)
 {
-    int counnt=0;
-    int counnt2=0;
     this->xpathCtx=this->defaultxpathCtx;
     xmlXPathObject* xpathObj;
     xmlNodeSet* nodes;
@@ -897,7 +956,10 @@ int ArxmlParse::parseNetworkEndpoint(std::shared_ptr<std::unordered_map<std::str
             node3=nodes3->nodeTab[0];
             content=xmlNodeGetContent(node3);
             if(!content)
+            {
+                xmlXPathFreeObject(xpathObj3);
                 continue;
+            }
             std::string shortname=(const char*)content;
             xmlXPathFreeObject(xpathObj3);
             xmlFree(content);
@@ -947,8 +1009,6 @@ int ArxmlParse::parseNetworkEndpoint(std::shared_ptr<std::unordered_map<std::str
                 xmlXPathFreeObject(xpathObj3);
             }
 
-            counnt2++;
-
             // NETWORK-MASK
             std::string networkMask;
             xpathObj3=xmlXPathEvalExpression((xmlChar*)".//ns:NETWORK-MASK",this->xpathCtx);
@@ -991,7 +1051,6 @@ int ArxmlParse::parseNetworkEndpoint(std::shared_ptr<std::unordered_map<std::str
                 endpt->type="multicast";
             else
                 endpt->type="unicast";
-            counnt++;
             endpoint->insert(std::make_pair(shortname,endpt));
         }
         xmlXPathFreeObject(xpathObj2);
@@ -1030,8 +1089,6 @@ int ArxmlParse::fieldInterface(std::shared_ptr<std::vector<std::shared_ptr<Inter
                     if (content)
                     {
                         field->shortName = (const char*)content;
-                       // field->shortName=
-                       // // std::cout << "shortName: " << content << std::endl;
                     }
                     xmlXPathFreeObject(xpathObj2);
                 }
@@ -1052,7 +1109,7 @@ int ArxmlParse::fieldInterface(std::shared_ptr<std::vector<std::shared_ptr<Inter
                         {
                             field->hasGetter = false;
                         }
-                      //  // std::cout << "hasGetter: " << content << std::endl;
+                        xmlFree(content);
                     }
                     xmlXPathFreeObject(xpathObj2);
                 }
@@ -1074,6 +1131,7 @@ int ArxmlParse::fieldInterface(std::shared_ptr<std::vector<std::shared_ptr<Inter
                         {
                             field->hasNotifier = false;
                         }
+                        xmlFree(content);
                     }
                     xmlXPathFreeObject(xpathObj2);
                 }
@@ -1095,6 +1153,7 @@ int ArxmlParse::fieldInterface(std::shared_ptr<std::vector<std::shared_ptr<Inter
                         {
                             field->hasSetter= false;
                         }
+                        xmlFree(content);
                     }
                     xmlXPathFreeObject(xpathObj2);
                 }
@@ -1118,13 +1177,12 @@ int ArxmlParse::fieldInterface(std::shared_ptr<std::vector<std::shared_ptr<Inter
                         {
                             field->cppImplementationDataType = nullptr;
                         }
-
+                        xmlFree(content);
                     }
                     xmlXPathFreeObject(xpathObj2);
                 }
                 interfaceField->push_back(field);
                 this->interfaceFieldMap->insert(std::make_pair(field->shortName,field));
-             //   this->interfaceFieldMap->insert(std::make_pair(field->shortName, field));
             }
         }
     }
@@ -1160,8 +1218,8 @@ int ArxmlParse::methodInterfaceArgument(xmlNode* xnode, std::shared_ptr<std::vec
                 xmlChar* content = xmlNodeGetContent(node2);
                 if (content)
                 {
-                    argu->shortName = (const char*)content;
-                   // // std::cout << "shortName: " << content << std::endl;
+                    argu->shortName = string((const char*)content);
+                    xmlFree(content);
                 }
                 xmlXPathFreeObject(xpathObj2);
             }
@@ -1174,7 +1232,8 @@ int ArxmlParse::methodInterfaceArgument(xmlNode* xnode, std::shared_ptr<std::vec
                 xmlChar* content = xmlNodeGetContent(node2);
                 if (content)
                 {
-                    argu->direction = (const char*)content;
+                    argu->direction = string((const char*)content);
+                    xmlFree(content);
                 }
                 xmlXPathFreeObject(xpathObj2);
             }
@@ -1199,11 +1258,11 @@ int ArxmlParse::methodInterfaceArgument(xmlNode* xnode, std::shared_ptr<std::vec
                     {
                         argu->cppImplementationDataType = nullptr;
                     }
+                    xmlFree(content);
                 }
                 xmlXPathFreeObject(xpathObj2);
             }
             argumentDataPrototype->push_back(argu);
-         //   this->interfaceMethodArgumentMap->insert(std::make_pair(argu->shortName, argu));
         }
     }
     xmlXPathFreeObject(xpathObj);
@@ -1238,8 +1297,8 @@ int ArxmlParse::methodInterface(std::shared_ptr< std::vector<std::shared_ptr<Int
                 xmlChar* content = xmlNodeGetContent(node2);
                 if (content)
                 {
-                  //  // std::cout << "shortName: " << content << std::endl;
                     method->shortName = (const char*)content;
+                    xmlFree(content);
                 }
                 xmlXPathFreeObject(xpathObj2);
             }
@@ -1253,6 +1312,7 @@ int ArxmlParse::methodInterface(std::shared_ptr< std::vector<std::shared_ptr<Int
                 if (content)
                 {
                     method->fireAndForget = (const char*)content;
+                    xmlFree(content);
                 }
                 xmlXPathFreeObject(xpathObj2);
             }
@@ -1296,7 +1356,10 @@ int ArxmlParse:: parseServiceInterface(std::shared_ptr<std::unordered_map<std::s
             node2=nodes2->nodeTab[0];
             xmlChar *content=xmlNodeGetContent(node2);
             if(!content)
+            {
+                xmlXPathFreeObject(xpathObj2);
                 continue;
+            }
             std::string shortname=(const char*)content;
             interface->shortName=shortname;
             interface->interfaceField=std::make_shared<std::vector<std::shared_ptr<InterfaceField>>>();
@@ -1328,7 +1391,7 @@ int ArxmlParse::cppImplementationDataTypeElementTypeStruct(xmlNode *xnode,std::s
     this->xpathCtx->node = xnode;
     //SHORT-NAME
     xpathObj = xmlXPathEvalExpression((const xmlChar*)".//ns:CPP-IMPLEMENTATION-DATA-TYPE-ELEMENT", this->xpathCtx);
-    if (xpathObj != nullptr || xpathObj->nodesetval->nodeNr != 0)
+    if (xpathObj != nullptr && xpathObj->nodesetval->nodeNr != 0)
     {
         nodes = xpathObj->nodesetval;
         for (int i = 0; i < nodes->nodeNr; i++)
@@ -1348,7 +1411,8 @@ int ArxmlParse::cppImplementationDataTypeElementTypeStruct(xmlNode *xnode,std::s
                         xmlChar* content = xmlNodeGetContent(node2);
                         if (content)
                         {
-                            shortName = (const char*)content;      
+                            shortName = (const char*)content;
+                            xmlFree(content);
                         }
                     }
                     xmlXPathFreeObject(xpathObj2);
@@ -1393,10 +1457,7 @@ int ArxmlParse::cppImplementationDataTypeElementTypeStruct(xmlNode *xnode,std::s
                                         nodes3 = xpathObj3->nodesetval;
                                         node3 = nodes3->nodeTab[0];
                                         node3 = node3->parent;
-                                        //std::vector< SwDataDefPropsConditional*>* sw = new std::vector<SwDataDefPropsConditional*>();
-                                        //std::vector<CppImplementationDataTypeElement*>* cp = new std::vector< CppImplementationDataTypeElement*>();
-                                        //CppImplementationDataType* type = new CppImplementationDataType();
-                                        //std::vector<CppImplementationDataType*> *cppTemplateArgument=new std::vector<CppImplementationDataType*>();
+
 
                                         std::shared_ptr<std::vector<std::shared_ptr< SwDataDefPropsConditional>>> sw=std::make_shared<std::vector<std::shared_ptr< SwDataDefPropsConditional>>>();
                                         std::shared_ptr<std::vector<std::shared_ptr<CppImplementationDataTypeElement>>> cp=std::make_shared<std::vector<std::shared_ptr<CppImplementationDataTypeElement>>>();
@@ -1416,8 +1477,10 @@ int ArxmlParse::cppImplementationDataTypeElementTypeStruct(xmlNode *xnode,std::s
                                         {
                                            cpp->cppImplementationDataTypeElement->push_back(cpp3);
                                         }
+                                        xmlXPathFreeObject(xpathObj3);
                                     }
                                 }
+                                xmlFree(content);
                             }
                         }
                     }
@@ -1445,7 +1508,7 @@ int ArxmlParse::cppImplementationCppTemplateArgument(xmlNode *xnode,std::shared_
     this->xpathCtx->node = xnode;
     //SHORT-NAME
     xpathObj = xmlXPathEvalExpression((const xmlChar*)".//ns:CPP-TEMPLATE-ARGUMENT", this->xpathCtx);
-    if (xpathObj != nullptr || xpathObj->nodesetval->nodeNr != 0)
+    if (xpathObj != nullptr && xpathObj->nodesetval->nodeNr != 0)
     {
         nodes = xpathObj->nodesetval;
         for (int i = 0; i < nodes->nodeNr; i++)
@@ -1511,9 +1574,11 @@ int ArxmlParse::cppImplementationCppTemplateArgument(xmlNode *xnode,std::shared_
                                         {
                                            cpp->cppTemplateArgument->push_back(cpp2);
                                         }
+                                        xmlXPathFreeObject(xpathObj3);
 
                                     }
                                 }
+                                xmlFree(content);
                             }
                         }
                     }
@@ -1921,7 +1986,7 @@ int ArxmlParse::fieldDeployment(xmlNode* xnode,std::shared_ptr<std::vector<std::
 
         //SET
         xpathObj2 = xmlXPathEvalExpression((xmlChar*)".//ns:SET/ns:METHOD-ID", this->xpathCtx);
-        if (xpathObj2 != nullptr && xpathObj2->nodesetval!=nullptr)
+        if (xpathObj2 != nullptr && xpathObj2->nodesetval!=nullptr&&xpathObj2->nodesetval->nodeNr!=0)
         {
             nodes2 = xpathObj2->nodesetval;
             node2 = nodes2->nodeTab[0];
@@ -1934,7 +1999,7 @@ int ArxmlParse::fieldDeployment(xmlNode* xnode,std::shared_ptr<std::vector<std::
         }
 
         xpathObj2 = xmlXPathEvalExpression((xmlChar*)".//ns:SET/ns:TRANSPORT-PROTOCOL", this->xpathCtx);
-        if (xpathObj2 != nullptr && xpathObj2->nodesetval!=nullptr)
+        if (xpathObj2 != nullptr && xpathObj2->nodesetval!=nullptr&&xpathObj2->nodesetval->nodeNr!=0)
         {
             nodes2 = xpathObj2->nodesetval;
             node2 = nodes2->nodeTab[0];
