@@ -154,9 +154,10 @@ class SDev_LIN(SDev_Channel):
         ret = self.dll.SDev_UnloadLinDbFile(c_char_p(nm))
 
         return RESULT(ret)
+    
     '''获取LDF文件中包含的所有ECU
     参数:
-
+        ecuname_list: 函数调用成功存储所有解析出来的ecu
     '''
     # 获取LDF文件中的所有ECU
     # ecuNameList: 用户传入用于存储ECU名字的列表
