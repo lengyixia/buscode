@@ -75,6 +75,7 @@
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -114,6 +115,7 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -153,6 +155,7 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -192,6 +195,7 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -231,6 +235,7 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -270,6 +275,7 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -309,6 +315,7 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -348,6 +355,7 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -400,7 +408,7 @@ border: none;
           <string/>
          </property>
          <property name="icon">
-          <iconset resource="resource.qrc">
+          <iconset>
            <normaloff>:/resource/mainwindow/newIcon/HideToolBar.svg</normaloff>:/resource/mainwindow/newIcon/HideToolBar.svg</iconset>
          </property>
         </widget>
@@ -440,7 +448,7 @@ border: none;
        <number>0</number>
       </property>
       <property name="currentIndex">
-       <number>4</number>
+       <number>7</number>
       </property>
       <widget class="QWidget" name="projectPage">
        <layout class="QHBoxLayout" name="horizontalLayout_9">
@@ -468,6 +476,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -479,7 +488,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/newIcon/newProject.svg</normaloff>:/resource/mainwindow/newIcon/newProject.svg</iconset>
+            <normaloff>:/resource/images/mainwindow/newProject.svg</normaloff>:/resource/images/mainwindow/newProject.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -519,6 +528,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -530,7 +540,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/newIcon/open_pro.svg</normaloff>:/resource/mainwindow/newIcon/open_pro.svg</iconset>
+            <normaloff>:/resource/images/mainwindow/open_pro.svg</normaloff>:/resource/images/mainwindow/open_pro.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -570,6 +580,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -581,7 +592,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/newIcon/save.svg</normaloff>:/resource/mainwindow/newIcon/save.svg</iconset>
+            <normaloff>:/resource/images/mainwindow/save.svg</normaloff>:/resource/images/mainwindow/save.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -625,6 +636,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -636,7 +648,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/chnmapping.png</normaloff>:/resource/mainwindow/chnmapping.png</iconset>
+            <normaloff>:/resource/images/mainwindow/chnmapping.png</normaloff>:/resource/images/mainwindow/chnmapping.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -673,6 +685,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -684,7 +697,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/hwsetting.png</normaloff>:/resource/mainwindow/hwsetting.png</iconset>
+            <normaloff>:/resource/images/mainwindow/hwsetting.png</normaloff>:/resource/images/mainwindow/hwsetting.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -728,6 +741,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -739,7 +753,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/lddatabase.png</normaloff>:/resource/mainwindow/lddatabase.png</iconset>
+            <normaloff>:/resource/images/mainwindow/database.png</normaloff>:/resource/images/mainwindow/database.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -793,6 +807,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -804,7 +819,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/newIcon/IOControl.svg</normaloff>:/resource/mainwindow/newIcon/IOControl.svg</iconset>
+            <normaloff>:/resource/images/mainwindow/IOControl_.svg</normaloff>:/resource/images/mainwindow/IOControl_.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -848,6 +863,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -859,7 +875,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/newIcon/device_mgt.svg</normaloff>:/resource/mainwindow/newIcon/device_mgt.svg</iconset>
+            <normaloff>:/resource/images/mainwindow/device_mgt_.svg</normaloff>:/resource/images/mainwindow/device_mgt_.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -925,6 +941,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -936,7 +953,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/chnsetting.png</normaloff>:/resource/mainwindow/chnsetting.png</iconset>
+            <normaloff>:/resource/images/mainwindow/traceWin.png</normaloff>:/resource/images/mainwindow/traceWin.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -980,6 +997,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -991,7 +1009,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/graphicWin.png</normaloff>:/resource/mainwindow/graphicWin.png</iconset>
+            <normaloff>:/resource/images/mainwindow/graphicWin.png</normaloff>:/resource/images/mainwindow/graphicWin.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1035,6 +1053,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1046,7 +1065,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/dataWin.png</normaloff>:/resource/mainwindow/dataWin.png</iconset>
+            <normaloff>:/resource/images/mainwindow/dataWin.png</normaloff>:/resource/images/mainwindow/dataWin.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1090,6 +1109,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1101,7 +1121,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/statisticWin.png</normaloff>:/resource/mainwindow/statisticWin.png</iconset>
+            <normaloff>:/resource/images/mainwindow/statisticWin.png</normaloff>:/resource/images/mainwindow/statisticWin.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1145,6 +1165,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1156,7 +1177,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/logWin.png</normaloff>:/resource/mainwindow/logWin.png</iconset>
+            <normaloff>:/resource/images/mainwindow/logWin.png</normaloff>:/resource/images/mainwindow/logWin.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1210,6 +1231,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1221,7 +1243,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/newIcon/openDBC.svg</normaloff>:/resource/mainwindow/newIcon/openDBC.svg</iconset>
+            <normaloff>:/resource/images/mainwindow/openDBC.png</normaloff>:/resource/images/mainwindow/openDBC.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1265,6 +1287,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1276,7 +1299,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/newIcon/openLdf.svg</normaloff>:/resource/mainwindow/newIcon/openLdf.svg</iconset>
+            <normaloff>:/resource/images/mainwindow/openLdf.png</normaloff>:/resource/images/mainwindow/openLdf.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1320,6 +1343,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1331,7 +1355,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/convert.png</normaloff>:/resource/mainwindow/convert.png</iconset>
+            <normaloff>:/resource/images/mainwindow/convert.png</normaloff>:/resource/images/mainwindow/convert.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1375,6 +1399,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1386,7 +1411,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/newIcon/frCarConfig.svg</normaloff>:/resource/mainwindow/newIcon/frCarConfig.svg</iconset>
+            <normaloff>:/resource/images/mainwindow/frCarConfig.png</normaloff>:/resource/images/mainwindow/frCarConfig.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1430,6 +1455,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1441,7 +1467,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/ECU.svg</normaloff>:/resource/mainwindow/ECU.svg</iconset>
+            <normaloff>:/resource/images/mainwindow/ecu.png</normaloff>:/resource/images/mainwindow/ecu.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1495,6 +1521,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1506,7 +1533,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/newIcon/language.svg</normaloff>:/resource/mainwindow/newIcon/language.svg</iconset>
+            <normaloff>:/resource/images/mainwindow/language_.svg</normaloff>:/resource/images/mainwindow/language_.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1550,6 +1577,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1560,7 +1588,7 @@ border: none;
            <string>Open Demo</string>
           </property>
           <property name="icon">
-           <iconset resource="resource.qrc">
+           <iconset>
             <normaloff>:/resource/mainwindow/demo0.svg</normaloff>:/resource/mainwindow/demo0.svg</iconset>
           </property>
           <property name="iconSize">
@@ -1605,6 +1633,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1616,7 +1645,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/newIcon/MPIS-Upgrade.svg</normaloff>:/resource/mainwindow/newIcon/MPIS-Upgrade.svg</iconset>
+            <normaloff>:/resource/images/mainwindow/Upgrade_.svg</normaloff>:/resource/images/mainwindow/Upgrade_.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1660,6 +1689,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1671,7 +1701,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/newIcon/about.svg</normaloff>:/resource/mainwindow/newIcon/about.svg</iconset>
+            <normaloff>:/resource/images/mainwindow/about.svg</normaloff>:/resource/images/mainwindow/about.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1734,6 +1764,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1744,8 +1775,9 @@ border: none;
            <string>ECU Node</string>
           </property>
           <property name="icon">
-           <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/ecuNodeWin.png</normaloff>:/resource/mainwindow/ecuNodeWin.png</iconset>
+           <iconset>
+            <normalon>:/resource/images/mainwindow/ecuNodeWin.png</normalon>
+           </iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1789,6 +1821,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1799,8 +1832,9 @@ border: none;
            <string>Send Message</string>
           </property>
           <property name="icon">
-           <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/sendMsgWin.png</normaloff>:/resource/mainwindow/sendMsgWin.png</iconset>
+           <iconset>
+            <normaloff>:/resource/mainwindow/sendMsgWin.png</normaloff>
+            <normalon>:/resource/images/mainwindow/sendMsgWin.png</normalon>:/resource/mainwindow/sendMsgWin.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1844,6 +1878,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1854,8 +1889,9 @@ border: none;
            <string>Panel</string>
           </property>
           <property name="icon">
-           <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/panelWin.png</normaloff>:/resource/mainwindow/panelWin.png</iconset>
+           <iconset>
+            <normaloff>:/resource/mainwindow/panelWin.png</normaloff>
+            <normalon>:/resource/images/mainwindow/panelWin.png</normalon>:/resource/mainwindow/panelWin.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1899,6 +1935,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1909,8 +1946,9 @@ border: none;
            <string>Replay</string>
           </property>
           <property name="icon">
-           <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/replayWin.png</normaloff>:/resource/mainwindow/replayWin.png</iconset>
+           <iconset>
+            <normaloff>:/resource/mainwindow/replayWin.png</normaloff>
+            <normalon>:/resource/images/mainwindow/replayWin.png</normalon>:/resource/mainwindow/replayWin.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1973,6 +2011,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1984,7 +2023,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/newIcon/diagnose.svg</normaloff>:/resource/mainwindow/newIcon/diagnose.svg</iconset>
+            <normaloff>:/resource/images/mainwindow/diagnose_.svg</normaloff>:/resource/images/mainwindow/diagnose_.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -2047,6 +2086,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2058,7 +2098,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/newIcon/python (2).svg</normaloff>:/resource/mainwindow/newIcon/python (2).svg</iconset>
+            <normaloff>:/resource/images/mainwindow/python (2)_.svg</normaloff>:/resource/images/mainwindow/python (2)_.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -2102,6 +2142,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2112,7 +2153,7 @@ border: none;
            <string>Python Console</string>
           </property>
           <property name="icon">
-           <iconset resource="resource.qrc">
+           <iconset>
             <normaloff>:/resource/mainwindow/sapyWin.png</normaloff>:/resource/mainwindow/sapyWin.png</iconset>
           </property>
           <property name="iconSize">
@@ -2157,6 +2198,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2168,7 +2210,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/mainwindow/systemVariable.svg</normaloff>:/resource/mainwindow/systemVariable.svg</iconset>
+            <normaloff>:/resource/images/mainwindow/systemVariable_.svg</normaloff>:/resource/images/mainwindow/systemVariable_.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -2267,8 +2309,8 @@ border: none;
            </property>
            <property name="icon">
             <iconset resource="resource.qrc">
-             <normaloff>:/resource/python/start.svg</normaloff>
-             <normalon>:/resource/python/stop.svg</normalon>:/resource/python/start.svg</iconset>
+             <normaloff>:/resource/images/python/start.svg</normaloff>
+             <normalon>:/resource/images/python/stop.svg</normalon>:/resource/images/python/start.svg</iconset>
            </property>
            <property name="iconSize">
             <size>
@@ -2306,8 +2348,7 @@ border: none;
            </property>
            <property name="icon">
             <iconset resource="resource.qrc">
-             <normaloff>:/resource/mainwindow/tiled.png</normaloff>
-             <normalon>:/resource/mainwindow/canlin.png</normalon>:/resource/mainwindow/tiled.png</iconset>
+             <normaloff>:/resource/images/mainwindow/tiled.png</normaloff>:/resource/images/mainwindow/tiled.png</iconset>
            </property>
            <property name="iconSize">
             <size>
@@ -2348,7 +2389,7 @@ border: none;
             <string/>
            </property>
            <property name="icon">
-            <iconset resource="resource.qrc">
+            <iconset>
              <normaloff>:/resource/mainwindow/addQuick.svg</normaloff>:/resource/mainwindow/addQuick.svg</iconset>
            </property>
            <property name="iconSize">
@@ -2515,7 +2556,7 @@ border: none;
                     <string>New Project</string>
                    </property>
                    <property name="icon">
-                    <iconset resource="resource.qrc">
+                    <iconset>
                      <normaloff>:/resource/mainwindow/newproject.png</normaloff>:/resource/mainwindow/newproject.png</iconset>
                    </property>
                    <property name="iconSize">
@@ -2547,7 +2588,7 @@ border: none;
                     <string>Open Project</string>
                    </property>
                    <property name="icon">
-                    <iconset resource="resource.qrc">
+                    <iconset>
                      <normaloff>:/resource/mainwindow/openproject.png</normaloff>:/resource/mainwindow/openproject.png</iconset>
                    </property>
                    <property name="iconSize">
@@ -2597,6 +2638,7 @@ border: none;
                  <property name="font">
                   <font>
                    <pointsize>10</pointsize>
+                   <weight>75</weight>
                    <bold>true</bold>
                   </font>
                  </property>

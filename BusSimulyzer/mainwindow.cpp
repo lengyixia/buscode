@@ -189,7 +189,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->tabWidget->tabBar(),&QTabBar::customContextMenuRequested,this,&MainWindow::slotPopMenu);
 
     auto addTabButton{new QToolButton{ui->tabWidget->tabBar()}};
-    addTabButton->setIcon(QIcon{":/resource/mainwindow/newWorkSpace.svg"});
+    addTabButton->setIcon(QIcon{":/resource/images/mainwindow/newWorkSpace_.svg"});
     addTabButton->setStyleSheet("border:none;");
     addTabButton->setToolTip(tr("Add New Workspace"));
 
