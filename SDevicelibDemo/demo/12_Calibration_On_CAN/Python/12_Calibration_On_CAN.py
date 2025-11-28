@@ -262,7 +262,7 @@ def calibration(xcp_instance: SDevXCPInstance):
     return threading.Thread(target=calibration_inthread, args=(xcp_instance, ))
 
 '''
- * @brief startDeviceManagerAndOpenA2l：启动SDeviceManager并加载a2l数据库
+ * @brief start_devicemanager_andopena2l：启动SDeviceManager并加载a2l数据库：启动SDeviceManager并加载a2l数据库
  * @return：0=成功，其他=失败
 '''
 def start_devicemanager_andopena2l():
@@ -303,7 +303,7 @@ def set_currentecu():
     return RESULT.XCP_SUCCESS
 
 '''
- * @brief getMeasurementNamesAndCharacteristicNames：获取测量量个标定量名称
+ * @brief get_measurementname_andcharacteristicnames：获取测量量个标定量名称
  * @return ：0=成功，其他=失败
 '''
 def get_measurementname_andcharacteristicnames():
@@ -318,8 +318,8 @@ def get_measurementname_andcharacteristicnames():
     return RESULT.XCP_SUCCESS
 
 '''
- * @brief setBusParameterAndBindHandle：根据a2l设置CAN总线，并将句柄绑定到具体的端口
- * @param can1Handle：代表ECU的句柄
+ * @brief set_busparameter_andbindhandle：根据a2l设置CAN总线
+ * @param xcp_instance：SDevXCPInstance实例
  * @return ：0=成功，其他=失败
 '''
 def set_busparameter_andbindhandle(xcp_instance: SDevXCPInstance):
