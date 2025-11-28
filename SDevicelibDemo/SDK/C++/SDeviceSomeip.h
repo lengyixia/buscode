@@ -15,6 +15,7 @@ extern "C" {
 typedef void* HANDLE;
 //ARXML解析相关接口
 //打开一个arxml文件
+int SOMEIPFORDY_EXPORT getSomeipDllPath(char* path, c_uint16_t bufferSize);
 int SOMEIPFORDY_EXPORT creatArxmlParser(HANDLE *handle, const c_int8_t *filePath);
 //关闭一个打开的arxml文件
 int SOMEIPFORDY_EXPORT destroyArxmlParser(HANDLE handle);

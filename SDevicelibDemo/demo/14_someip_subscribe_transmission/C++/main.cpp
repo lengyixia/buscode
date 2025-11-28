@@ -23,7 +23,6 @@
 */
 
 using namespace std;
-const int g_clientId{1};
 vector<string> g_providedServiceInstanceNames;
 vector<string> g_requiredServiceInstanceNames;
 vector<string> g_serviceInterfaceNames;
@@ -48,10 +47,93 @@ void splitStr(const string& input,vector<string> &splistResult,const char separa
 }
 
 
-//1.展示发送数据库中带e2e的CAN消息
-int main(int argc, char *argv[])
+int changeElementValue(HANDLE &client1Handle,const string &elementPath,FieldValue &fieldValue)
 {
-    auto ret{libSomeIpInit(g_clientId)};
+    ElementValue elementValue;
+    auto ret{getElementValueFromRaw(client1Handle,elementPath.c_str(),&fieldValue,&elementValue)};
+    if(ret!=SOMEIP_SUCCESS)
+    {
+        cout<<"getElementValueFromRaw:"<<ret<<endl;
+        return ret;
+    }
+    cout<<"field element-->name:"<<elementPath<<" value:"<<elementValue.value()<<endl;
+
+    elementValue.setValue(1);
+    ret=setElementValueToRaw(client1Handle,elementPath.c_str(),fieldValue.value,fieldValue.len,elementValue);
+    if(ret!=SOMEIP_SUCCESS)
+    {
+        cout<<"setElementValueToRaw:"<<ret<<endl;
+        return ret;
+    }
+    return SOMEIP_SUCCESS;
+}
+
+
+int changeFieldValue(HANDLE &client1Handle,const string &fieldPath,FieldValue &fieldValue)
+{
+    vector<CppValueTemplateInfo> cppValueInfoBuffer{100};
+    c_uint32_t cppValueInfoCount{0};
+    auto ret{getElementInfoInFieldPath(client1Handle,
+                                  fieldPath.c_str(),
+                                  cppValueInfoBuffer.data(),
+                                  cppValueInfoBuffer.size(),
+                                  &cppValueInfoCount)
+    };
+    if(ret!=SOMEIP_SUCCESS)
+    {
+        cout<<"getElementInfoInFieldPath:"<<ret<<endl;
+        return ret;
+    }
+    for(auto begin{cppValueInfoBuffer.begin()};begin!=cppValueInfoBuffer.begin()+cppValueInfoCount;++begin)
+    {
+        switch (begin->categorgy)
+        {
+        case VALUE:
+        case STRING:
+        case TYPE_REFERENCE://等同value
+        {
+            auto elementPath{fieldPath+'.'+string{begin->name}};
+            changeElementValue(client1Handle,elementPath,fieldValue);
+            break;
+        }
+        case ARRAY:
+        case VECTOR:
+        {
+            int index{0};
+            auto elementPath{fieldPath+'.'+string{begin->name}};
+            do
+            {
+                elementPath.append('['+std::to_string(index)+']');
+                ret=changeElementValue(client1Handle,elementPath,fieldValue);
+                ++index;
+            }while(ret==SOMEIP_SUCCESS);
+            break;
+        }
+        case STRUCTURE:
+        {
+            auto elementPath{fieldPath+'.'+string{begin->name}};
+            changeFieldValue(client1Handle,elementPath,fieldValue);
+            break;
+        }
+        case NONE:
+        {
+            cout<<"NONE cppvalue type"<<endl;
+            break;
+        }
+        default:
+        {
+            cout<<"Unknow cppvalue type"<<endl;
+            break;
+        }
+        }
+    }
+    return SOMEIP_SUCCESS;
+}
+
+int initSomeIp()
+{
+    const int clientId{5};
+    auto ret{libSomeIpInit(clientId)};
     if(ret!=SOMEIP_SUCCESS)
     {
         cout<<"libSomeIpInit:"<<ret<<endl;
@@ -60,7 +142,7 @@ int main(int argc, char *argv[])
 
     string netWorkInterface{"192.168.99.100"};
     int udpPort{31400};
-    int tcpServerPort{31400};
+    int tcpServerPort{32400};
     int sdPort{30490};
     ret=libStartSomeIp(netWorkInterface.c_str(),udpPort,tcpServerPort,sdPort);
     if(ret!=SOMEIP_SUCCESS)
@@ -68,21 +150,26 @@ int main(int argc, char *argv[])
         cout<<"libStartSomeIp:"<<ret<<endl;
         return ret;
     }
+    return SOMEIP_SUCCESS;
 
-    HANDLE client1Handle{nullptr};
+}
+
+int loadArxmlAndGetNames(HANDLE &client1Handle)
+{
     string arxmlFilePath{"C:/Users/lai/Desktop/BusInsight_Pro/businsight4/SDevicelibDemo/demodatabase/demoSOMEIPARXML.arxml"};
-    ret=creatArxmlParser(&client1Handle,arxmlFilePath.c_str());
+    auto ret{creatArxmlParser(&client1Handle,arxmlFilePath.c_str())};
     if(ret!=SOMEIP_SUCCESS)
     {
         cout<<"creatArxmlParser:"<<ret<<endl;
         return ret;
     }
 
-    vector<char> serviceInstanceNamesBuffer(1024*1024,0);
+    vector<char> serviceInstanceNamesBuffer(5*1024*1024,0);
+    cout<<"serviceInstanceNamesBuffer.size():"<<serviceInstanceNamesBuffer.size()<<endl;
     ret=getAllProvidedServiceInstanceNames(&client1Handle,serviceInstanceNamesBuffer.data(),serviceInstanceNamesBuffer.size());
     if(ret!=SOMEIP_SUCCESS)
     {
-        cout<<"getAllProvidedServiceInstanceNames:"<<ret<<endl;
+        cout<<"getAllProvidedServiceInstanceNames:"<<dec<<ret<<endl;
         return ret;
     }
     splitStr(serviceInstanceNamesBuffer.data(),g_providedServiceInstanceNames,',');
@@ -114,16 +201,18 @@ int main(int argc, char *argv[])
     {
         cout<<"serviceInterfaceName:"<<serviceInterfaceName<<endl;
     }
+    return SOMEIP_SUCCESS;
+}
 
-    serviceInstanceNamesBuffer.reserve(0);
-
+int addRequiredService(HANDLE &client1Handle)
+{
     InterfaceInfo interfaceInfo;
     EventGroupInfoForSuscript eventGroupInfo;
     FieldValue fieldValue;
     int interfaceCount{0};
     for(const auto &interfaceName:g_serviceInterfaceNames)
     {
-        ret=getServiceInterfaceInformation(&client1Handle,interfaceName.data(),&interfaceInfo);
+        auto ret{getServiceInterfaceInformation(&client1Handle,interfaceName.data(),&interfaceInfo)};
         if(ret!=SOMEIP_SUCCESS)
         {
             cout<<"getServiceInterfaceInformation:"<<ret<<endl;
@@ -152,26 +241,23 @@ int main(int argc, char *argv[])
         }
         for(c_uint16_t i{0};i!=interfaceInfo.fieldNumber;++i)
         {
+            const auto &fieldName{(interfaceInfo.field+i)->shortName};
             ret=readServiceFieldValue(interfaceInfo.serviceInterfaceId,
-                                                 (interfaceInfo.field+i)->shortName,
-                                                 &fieldValue);
+                                        fieldName,
+                                        &fieldValue);
             if(ret!=SOMEIP_SUCCESS)
             {
                 cout<<"readServiceFieldValue:"<<ret<<endl;
                 return ret;
             }
-            cout<<"fielName:"<<(interfaceInfo.field+i)->shortName<<endl<<"value:";
-            for(uint32_t j{0};j!=fieldValue.len;++j)
-            {
-                auto &oneByte{*(fieldValue.value+j)};
-                cout<<hex<<(int)oneByte;
-                oneByte=0x01;//使用setElementValueToRaw，如何获取名称
-            }
-            cout<<endl;
+
+            string namePath{string{interfaceInfo.shortName}+'.'+string{(interfaceInfo.field+i)->shortName}};
+
+            changeFieldValue(client1Handle,namePath,fieldValue);
 
             ret=setServiceFieldValue(interfaceInfo.serviceInterfaceId,
-                                        (interfaceInfo.field+i)->shortName,
-                                        &fieldValue);
+                                       (interfaceInfo.field+i)->shortName,
+                                       &fieldValue);
             if(ret!=SOMEIP_SUCCESS)
             {
                 cout<<"setServiceFieldValue:"<<ret<<endl;
@@ -182,11 +268,38 @@ int main(int argc, char *argv[])
         if(interfaceCount>2)
             break;
     }
+    return SOMEIP_SUCCESS;
 
-    ret=libStopSomeIp();
+}
+//1.展示发送数据库中带e2e的CAN消息
+int main(int argc, char *argv[])
+{
+    auto ret{initSomeIp()};
     if(ret!=SOMEIP_SUCCESS)
     {
-        cout<<"libStopSomeIp:"<<ret<<endl;
+        cout<<"initSomeIp:"<<ret<<endl;
+        return ret;
+    }
+
+    HANDLE client1Handle;
+    ret=loadArxmlAndGetNames(client1Handle);
+    if(ret!=SOMEIP_SUCCESS)
+    {
+        cout<<"loadArxmlAndGetNames:"<<ret<<endl;
+        return ret;
+    }
+
+    ret=loadArxmlAndGetNames(client1Handle);
+    if(ret!=SOMEIP_SUCCESS)
+    {
+        cout<<"loadArxmlAndGetNames:"<<ret<<endl;
+        return ret;
+    }
+
+    ret=addRequiredService(client1Handle);
+    if(ret!=SOMEIP_SUCCESS)
+    {
+        cout<<"addRequiredService:"<<ret<<endl;
         return ret;
     }
 
