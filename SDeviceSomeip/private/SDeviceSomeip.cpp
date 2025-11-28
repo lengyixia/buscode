@@ -15,6 +15,92 @@ std::unordered_map<EthArxmlFile*,PEthArxmlFile> RecvHandleMap;
 #define WRITELOCKMAP std::unique_lock<shared_mutex>lock(handleMutex)
 #define READLOCKMAP std::shared_lock<shared_mutex>lock(handleMutex)
 
+
+#ifdef _WIN32  // Windows平台
+#include <windows.h>
+
+std::wstring Utf8ToWchar(const std::string& utf8Str) {
+    int len = MultiByteToWideChar(CP_UTF8, 0, utf8Str.c_str(), -1, NULL, 0);
+    if (len == 0) {
+        throw std::runtime_error("Failed to convert UTF-8 to wchar_t");
+    }
+    std::wstring wstr(len, L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, utf8Str.c_str(), -1, &wstr[0], len);
+    return wstr;
+}
+
+
+std::string lpwstr_to_utf8(LPWSTR wstr) {
+    if (wstr == nullptr) {
+        return "";
+    }
+
+    // 第一步：获取转换所需的UTF-8字节数（包含终止符）
+    int utf8_len = WideCharToMultiByte(
+        CP_UTF8,               // 目标编码：UTF-8
+        0,                     // 转换选项：默认
+        wstr,                  // 源宽字符串
+        -1,                    // 自动计算源字符串长度（包含终止符）
+        nullptr,               // 目标缓冲区：先不分配
+        0,                     // 目标缓冲区大小：0（仅获取所需长度）
+        nullptr, nullptr       // 不使用默认字符
+        );
+
+    if (utf8_len == 0) {
+        return ""; // 转换失败
+    }
+
+    // 第二步：分配缓冲区并执行转换
+    std::string utf8_str(utf8_len, '\0');
+    WideCharToMultiByte(
+        CP_UTF8,
+        0,
+        wstr,
+        -1,
+        &utf8_str[0],          // 目标缓冲区
+        utf8_len,              // 目标缓冲区大小
+        nullptr, nullptr
+        );
+
+    // 移除多余的终止符（因为WideCharToMultiByte会添加\0，而std::string已包含空间）
+    utf8_str.pop_back();
+    return utf8_str;
+}
+
+#define USE_WCHAR_PATH
+
+std::string GetDynamicLibraryPath()
+{
+    HMODULE hModule = GetModuleHandleA(BUILD_OUTPUT_NAME);
+    /// @date: 2025.08.20 change by mahg
+    /// @brief:修改成wchar,然后统一使用utf-8字符
+#ifdef USE_WCHAR_PATH
+    WCHAR path[MAX_PATH];
+    GetModuleFileName(hModule, path, MAX_PATH);
+    std::string fullPath=lpwstr_to_utf8(path);
+#else
+    CHAR path[MAX_PATH];
+    GetModuleFileNameA(hModule, path, MAX_PATH);
+    std::string fullPath(path);
+#endif
+    size_t pos = fullPath.find_last_of("\\/");
+    return fullPath.substr(0, pos);
+}
+
+#elif __linux__  // Linux平台
+
+std::string GetDynamicLibraryPath()
+{
+    Dl_info dlInfo;
+    dladdr((void*)GetDynamicLibraryPath, &dlInfo);
+    char* path = realpath(dlInfo.dli_fname, NULL);
+    std::string fullPath(path);
+    free(path);
+    size_t pos = fullPath.find_last_of("/");
+    return fullPath.substr(0, pos);
+}
+#endif
+
 std::vector<std::string> Stringsplit(const std::string& str, const std::string& split)
 {
     std::vector<std::string> res;
@@ -1607,5 +1693,14 @@ int libSomeIpExit()
         SomeIpMng->stopSomeIp();
     }
     SomeIpMng.reset();
+    return SOMEIP_SUCCESS;
+}
+
+int getSomeipDllPath(char *path, c_uint16_t bufferSize)
+{
+    string apath=GetDynamicLibraryPath();
+    if(apath.size()+1>=bufferSize)
+        return NEED_MORE_SPACE;
+    strcpy(path,apath.c_str());
     return SOMEIP_SUCCESS;
 }
