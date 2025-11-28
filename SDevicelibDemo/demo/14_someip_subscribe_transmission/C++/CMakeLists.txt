@@ -15,9 +15,9 @@ set(INCLUDE_DIR ${CMAKE_SOURCE_DIR}/../../../SDK/C++/)
 target_include_directories(${PROJECT_NAME} PRIVATE ${INCLUDE_DIR})
 
 if(MSVC)
-    target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/Dll_x64/SDeviceLib.lib")
+    target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/Dll_x64/SDeviceSomeip.lib")
 else()
-    target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/Dll_x64/SDeviceLib.dll")
+    target_link_libraries(${PROJECT_NAME} "${LIB_DIR}/Dll_x64/SDeviceSomeip.dll")
 endif()
 
 

@@ -1,7 +1,6 @@
-﻿#include "SDev_Common.h"
-#include "SDev_CAN.h"
+﻿#include "SDeviceSomeip.h".h"
 #include <iostream>
-#include <iomanip>
+#include <sstream>
 #include <string>
 #include <thread>
 #include <atomic>
@@ -24,391 +23,178 @@
 */
 
 using namespace std;
-
-std::atomic<bool> stop_flag(false); // 线程安全的标志位
-/**
- * @brief initLibAndStartSDeviceManager 初始化SDeviceManager库函数并启动SDeviceManager
- * @return 0=成功，其他=失败
- */
-int initLibAndStartSDeviceManager()
-{
-    //根据dll所在路径获取SDeviceManager路径，实际使用需根据SDeviceLib.dll和SDeviceManager相对路径改为SDeviceManager实际的路径
-    char SDeviceManagerPathBuffer[1000]{0};//缓冲区
-    c_uint16_t SDeviceManagerPathBufferLen{1000};//缓冲区长度
-    auto ret{getDllPath(SDeviceManagerPathBuffer,SDeviceManagerPathBufferLen)};
-    if(ret!=ReturnCode::SUCCESS)
-    {
-        cout<<"getDllPath:"<<ret<<endl;
-        return ret;
-    }
-    std::string SDeviceManagerPath{SDeviceManagerPathBuffer};
-    SDeviceManagerPath.append("\\SDeviceManager\\SDeviceManager.exe");//SDeviceManager相对路径
-
-    bool hideSDeviceManagerGui{true};//以后台服务的形式启动SDeviceManager
-    ret = SDev_LibInitExt(SDeviceManagerPath.c_str(),hideSDeviceManagerGui);//初始化库并启动驱动SDeviceManager，调用其他函数前必须先调用这个函数
-    if(ret!=ReturnCode::SUCCESS)
-    {
-        cout<<"SDev_LibInitExt:"<<ret<<endl;
-        return ret;
-    }
-
-    return ReturnCode::SUCCESS;
-}
+const int g_clientId{1};
+vector<string> g_providedServiceInstanceNames;
+vector<string> g_requiredServiceInstanceNames;
+vector<string> g_serviceInterfaceNames;
 
 /**
- * @brief openCanChannel 打开用于诊断的端口并设置总线参数
- * @param channelNames 通道名
- * @return 成功返回0，失败返回其他
+ * @brief splitStr：input按separateChar拆成多个子字符串放到splistResult里
+ * @param input：被拆字符串
+ * @param splistResult：拆分得到的子字符串
+ * @param separateChar：分界标记字符
  */
-int openAndConfigureCanChannel(const vector<string> &channelNames)
+void splitStr(const string& input,vector<string> &splistResult,const char separateChar=';')
 {
-    c_uint16_t bufferSize{2000};//CAN通道接收缓冲区大小为2000帧消息
-    for(const auto &channelName:channelNames)
+    list<string> result;
+    stringstream ss(input);
+    string token;
+    while (getline(ss, token, separateChar))
     {
-        auto ret{SDev_OpenCanChn(channelName.c_str(),bufferSize)};//打开CAN通道
-        if(ret!=ReturnCode::SUCCESS)
-        {
-            cout<<"SDev_OpenCanChn:"<<ret<<endl;
-            return ret;
-        }
-
-        //设定是否启用CAN FD和BRS.设备出厂时默认启动CANFD和BRS
-        c_uint8_t enableCanfd{true};//启用CAN FD功能
-        c_uint8_t enableCanfdBrs{true};//启用可变波特率功能
-        ret=SDev_SetCanfdOption(channelName.c_str(),enableCanfd,enableCanfdBrs);//使能CAN1 CANFD功能，启用数据域可变波特率
-        if(ret!=ReturnCode::SUCCESS)
-        {
-            cout<<"SDev_EnableRecvByCanChn:"<<ret<<endl;
-            return ret;
-        }
-
-        //设置CAN总线仲裁段波特率,设备出厂时默认值500Kbps，如果波特率与ECU不匹配将导致通信失败可选
-        ret=SDev_SetCanBaudrate(channelName.c_str(),BAUDRATE_500000);
-        if(ret!=ReturnCode::SUCCESS)
-        {
-            cout<<"SDev_SetCanBaudrate:"<<ret<<endl;
-            return ret;
-        }
-
-        //设置CAN FD数据段波特率，默认2Mbps
-        ret=SDev_SetCanDataBaudrate(channelName.c_str(),BAUDRATE_2000000);
-        if(ret!=ReturnCode::SUCCESS)
-        {
-            cout<<"SDev_SetCanDataBaudrate:"<<ret<<endl;
-            return ret;
-        }
-
-        //设置采样点的过程为可选，如被诊断ECU和WIZBUS总线已经可正常通信，可跳过这一步，
-        //也可使用BusSimulyzer设置采样点,如采样点设置错误可能会无法通信或者通信不稳定
-        //如默认值不符合需求，到BusSimulyzer->Hardware Setting->CAN Settings获取相应参数
-        //设备出厂时仲裁段默认采样点85%，数据段默认采样点85%
-
-        //设置仲裁段采样点为80%
-        SamplePoint samplePoint;
-        samplePoint.baudrate=BAUDRATE_500000;//1，按自己的需求修改仲裁段波特率和采样点
-        samplePoint.sample=80.0;//采样点
-        samplePoint.pro_seg=0;
-        samplePoint.phase_seg1=14;
-        samplePoint.phase_seg2=3;
-        samplePoint.preDivider=3;
-        samplePoint.rJumpwidth=1;
-        c_uint8_t userCustomSamplePoint{true};//使用用户自定义的采样点
-        c_uint8_t isDataField{false};//设置仲裁段
-
-        samplePoint.baudrate=BAUDRATE_500000;//波特率
-        ret=SDev_SetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//2，设置总线仲裁段波特率和采样点
-        if(ret!=ReturnCode::SUCCESS)
-        {
-            cout<<"SDev_SetCanSamplePoint:"<<ret<<endl;
-            return ret;
-        }
-        //设置数据段采样点为80%
-        isDataField=true;//设置CAN FD数据域采样点
-        samplePoint.baudrate=BAUDRATE_2000000;//1，按自己的需求修改数据域波特率和采样点
-        samplePoint.sample=80.0;//采样点
-        samplePoint.pro_seg=0;
-        samplePoint.phase_seg1=14;
-        samplePoint.phase_seg2=3;
-        samplePoint.preDivider=0;
-        samplePoint.rJumpwidth=1;
-        ret=SDev_SetCanSamplePoint(channelName.c_str(),&samplePoint,userCustomSamplePoint,isDataField);//2，设置总线仲裁段波特率和采样点
-        if(ret!=ReturnCode::SUCCESS)
-        {
-            cout<<"SDev_SetCanSamplePoint:"<<ret<<endl;
-            return ret;
-        }
+        result.push_back(token);
     }
-    return ReturnCode::SUCCESS;
+    vector<string> tmp(result.cbegin(),result.cend());
+    splistResult.swap(tmp);
 }
 
-/**
- * @brief exitDemo 退出应用
- * @param channelNames CAN通道名称
- */
-void exitDemo(const vector<string> &channelNames)
-{
-    for(const auto &channelName:channelNames)
-    {
-        auto ret{SDev_CloseCanChn(channelName.c_str())};//关闭通道
-        cout<<"SDev_CloseCanChn:"<<std::dec<<ret<<endl;
-    }
-    auto ret{SDev_LibExit()};//清除连接、结束后台线程等
-    cout<<"SDev_LibExit:"<<std::dec<<ret<<endl;
-}
-
-/**
- * @brief unloadDbc 卸载已经加载的数据库
- * @param channel1 被卸载通道1名称
- * @param channel2 被卸载通道2名称
- */
-void unloadDbc(const string &channel1,const string &channel2)
-{
-    auto ret{SDev_UnloadCanDbFile(channel1.c_str())};
-    cout<<"SDev_UnloadCanDbFile1:"<<ret<<endl;
-
-    SDev_UnloadCanDbFile(channel2.c_str());
-    cout<<"SDev_UnloadCanDbFile2:"<<ret<<endl;
-}
-
-/**
- * @brief calcCrc8：计算CRC8
- * @param data：数据
- * @param length：数据长度
- * @param poly：多项式参数
- * @return ：计算得到的CRC8值
- */
-uint8_t calcCrc8(uint8_t* data, uint16_t length, uint8_t poly)
-{
-    uint8_t i;
-    uint8_t crc = 0;        // Initial value
-    while (length--)
-    {
-        crc ^= *data++;        // crc ^= *data; data++;
-        for (i = 0; i < 8; i++)
-        {
-            if (crc & 0x80)
-                crc = (crc << 1) ^ poly;
-            else
-                crc <<= 1;
-        }
-    }
-    return crc;
-}
-
-/**
- * @brief calcE2eCallback：计算e2e值的回调函数，用户可根据自己的实际情况修改这个回调函数计算自己的e2e值
- * @param frameName：数据库中的帧名
- * @param canID：要发送的帧ID
- * @param rollingCounter
- * @param data：数据库中的帧，尾部加了rollingCounter和校验和两个字节
- * @param dataLen：数据长度
- */
-void calcE2eCallback(const char* frameName,c_uint32_t canID,int rollingCounter,c_uint8_t* data,c_uint32_t dataLen)
-{
-    if(dataLen<2)
-        return;
-    data[dataLen-2]=rollingCounter;//设置rooling counter
-
-    list<c_uint8_t> tmp;
-    for(int i{0};i!=dataLen-1;++i)//四位膨胀成一个字节
-    {
-        auto &oneByte{*(data+i)};
-        tmp.push_back((oneByte>>4)&0x0f);
-        tmp.push_back(oneByte&0x0f);
-    }
-    vector<c_uint8_t> buffer{tmp.cbegin(),tmp.cend()};
-    cout<<"dataLen:"<<dec<<dataLen<<" buffer.size():"<<buffer.size()<<endl;
-    auto crc8Result{calcCrc8(buffer.data(),buffer.size(),0x31)};//计算crc8
-    cout<<"crc8Result:"<<hex<<(int)crc8Result<<endl;
-    data[dataLen-1]=crc8Result;
-}
-
-/**
- * @brief sendAndReceiveFrame 从一个通道发送消息并从另一个通道接收消息并显示消息数据
- * @param channel1 发送通道名
- * @param channel2 接收通道名
- * @param frameName 帧消息
- * @return 0=成功，其他=失败
- */
-int sendFrame(const string &channel,const char *frameName)
-{
-    c_uint8_t enableCanFdAndBrs{0xc0};//bit7: =1表示使用了canfd传输, bit6: =1 表示使用了可变波特率
-    static c_uint8_t rollingCounter{0};
-    auto &&ret{SDev_SendCanFrameHasE2E(channel.c_str(),frameName/*帧名称*/,enableCanFdAndBrs,rollingCounter,calcE2eCallback)};//使用消息在数据库中的名称发送一帧消息
-    ++rollingCounter;//发送一次计数加一
-    return ret;
-}
-
-/**
- * @brief loadDbc 两个通道加载数据库
- * @param channel1 被加载数据的通道1名称
- * @param channel2 被加载数据的通道2名称
- * @return 成功返回0，失败返回其他
- */
-int loadDbc(const string &channel1,const string &channel2)
-{
-    c_int8_t dllPathBuffer[500]{0};//SDeviceLib.dll路径缓冲
-    c_uint16_t dllPathBufferLen{sizeof(dllPathBuffer)};//缓冲大小
-    auto ret{getDllPath(dllPathBuffer,dllPathBufferLen)};//获取路径
-    if(ret!=ReturnCode::SUCCESS)
-    {
-        cout<<"getDllPath:"<<ret<<endl;
-        return ret;
-    }
-
-    string dllPath{dllPathBuffer};
-    auto dbcPath{dllPath+"\\..\\..\\..\\demodatabase\\demoDBC.dbc"};//使用SDeviceLib.dll路径获取dbc数据库路径
-    ret=SDev_LoadCanDbFile(channel1.c_str(),dbcPath.c_str());//通道1加载数据库
-    if(ret!=ReturnCode::SUCCESS)
-    {
-        cout<<"SDev_LoadCanDbFile1:"<<ret<<endl;
-        return ret;
-    }
-
-    ret=SDev_LoadCanDbFile(channel2.c_str(),dbcPath.c_str());//通道2加载数据库
-    if(ret!=ReturnCode::SUCCESS)
-    {
-        cout<<"SDev_LoadCanDbFile2:"<<ret<<endl;
-        SDev_UnloadCanDbFile(channel1.c_str());
-        return ret;
-    }
-
-    return ReturnCode::SUCCESS;
-}
-
-std::thread startRecvByChn(std::string& chn)
-{
-    c_int8_t enableReceive{true};
-    auto ret{SDev_EnableRecvByChn(chn.c_str(),enableReceive)};
-    if(ret != ReturnCode::SUCCESS)
-    {
-        cout<<"SDev_EnableRecvByChn:"<<ret<<endl;
-    }
-    auto f=[chn]()
-    {
-        c_uint32_t maxWaitTime{0};//最大等待时间，0默认为10ms
-        while(1)
-        {
-            if(stop_flag)//一直循环接收，直到标志位被置位
-                break;
-            c_uint32_t bufferLen{100};
-            RxDataMessage message[100];//接收帧数组
-            //maxWaitTime：如果接收缓冲区没数据，最长等待的时间
-            //bufferLen： 传入用户分配的接收数据大小，传出实际接收到的数据的个数
-            auto ret{SDev_RecvMsg(chn.c_str(),message,&bufferLen,maxWaitTime)};
-            if(ret == ReturnCode::NO_MESSAGE_RECIEVED)//未接收到消息则继续循环
-            {
-                continue;
-            }
-            if(ret != ReturnCode::SUCCESS)
-            {
-                cout<<"SDev_RecvMsg by channel:"<<ret<<endl;
-                return;
-            }
-
-            for (auto i = 0; i < bufferLen; i++)
-            {
-                cout <<chn<< "receive message,msg name:"<<message[i].frameName<<"data:";
-                for (auto j = 0; j < message[i].dataLeng; j++)
-                {
-                    cout << hex << setw(2) << setfill('0') << (int)message[i].data[j];
-                }
-                cout << endl;
-            }
-        }
-    };
-    return std::thread(f);
-}
-
-/**
- * @brief startSendMsgInDatabase：发送数据库中的帧
- * @param chn：通道名称
- * @return ：发送线程
- */
-std::thread startSendMsgInDatabase(const string& chn)
-{
-    auto f=[chn]()
-    {
-        char msgsName[1000][120]{{0}};//dbc数据库中所有消息的帧名称缓冲区，帧名称最长为120字节
-        int msgNumber{1000};//缓冲长度
-        auto ret{SDev_GetAllCanFrameNames(chn.c_str(),msgsName,&msgNumber)};//获取帧名
-        if(ret!=ReturnCode::SUCCESS)
-        {
-            cout<<"SDev_GetAllCanFrameNames:"<<ret<<endl;
-            return;
-        }
-
-        for(int i{0};i!=msgNumber-1;++i)
-        {
-            ret=sendFrame(chn,msgsName[i]);
-            if(ret!=ReturnCode::SUCCESS)
-            {
-                cout<<"send frame"<<msgsName[i]<< "fail:"<<dec<<ret<<endl;
-                return;
-            }
-            std::this_thread::sleep_for(std::chrono::milliseconds(1));
-        }
-    };
-
-    return std::thread(f);
-}
 
 //1.展示发送数据库中带e2e的CAN消息
 int main(int argc, char *argv[])
 {
-    int ret{-1};//接口返回值，0为成功，其他请详细查阅SDev_Types.h
-    std::thread recvThread;
-    std::thread txThread;
-    //2.初始化库并启动驱动程序
-    ret=initLibAndStartSDeviceManager();
-    if(ret)
+    auto ret{libSomeIpInit(g_clientId)};
+    if(ret!=SOMEIP_SUCCESS)
     {
-        cout<<"启动SDeviceManager失败，请检查路径是否有误"<<endl;
-        return 1;
+        cout<<"libSomeIpInit:"<<ret<<endl;
+        return ret;
     }
 
-    //3.打开CAN1 CAN2两个通道,并设置通信参数
-    //假设收发的两个通道名称为CAN1 CAN2，实际使用时需改为实际通道名称，
-    //实际通道名称见SDeviceManager界面，也可右击名称修改通道名
-    string can1{"CAN1"};
-    string can2{"CAN2"};
-    vector<string> channelNames{can1,can2};
-    ret=openAndConfigureCanChannel(channelNames);
-    if(ret)
+    string netWorkInterface{"192.168.99.100"};
+    int udpPort{31400};
+    int tcpServerPort{31400};
+    int sdPort{30490};
+    ret=libStartSomeIp(netWorkInterface.c_str(),udpPort,tcpServerPort,sdPort);
+    if(ret!=SOMEIP_SUCCESS)
     {
-        cout<<"打开端口失败，请检查端口是否存在"<<endl;
-        exitDemo(channelNames);
-        return 2;
+        cout<<"libStartSomeIp:"<<ret<<endl;
+        return ret;
     }
 
-    //4.加载数据库到两个通道
-    ret=loadDbc(can1,can2);
-    if(ret)
+    HANDLE client1Handle{nullptr};
+    string arxmlFilePath{"C:/Users/lai/Desktop/BusInsight_Pro/businsight4/SDevicelibDemo/demodatabase/demoSOMEIPARXML.arxml"};
+    ret=creatArxmlParser(&client1Handle,arxmlFilePath.c_str());
+    if(ret!=SOMEIP_SUCCESS)
     {
-        cout<<"loadDbc:"<<ret<<endl;
-        exitDemo(channelNames);
-        return 4;
+        cout<<"creatArxmlParser:"<<ret<<endl;
+        return ret;
     }
 
-    //开始接收线程
-    recvThread=startRecvByChn(can2);
+    vector<char> serviceInstanceNamesBuffer(1024*1024,0);
+    ret=getAllProvidedServiceInstanceNames(&client1Handle,serviceInstanceNamesBuffer.data(),serviceInstanceNamesBuffer.size());
+    if(ret!=SOMEIP_SUCCESS)
+    {
+        cout<<"getAllProvidedServiceInstanceNames:"<<ret<<endl;
+        return ret;
+    }
+    splitStr(serviceInstanceNamesBuffer.data(),g_providedServiceInstanceNames,',');
+    for(const auto &providedServiceInstanceName:g_providedServiceInstanceNames)
+    {
+        cout<<"instanceName:"<<providedServiceInstanceName<<endl;
+    }
 
-    //5.通过CAN1发送数据库中的帧，每帧发送2次，第二次发送前修改其中的信号值
-    txThread=startSendMsgInDatabase(can1);
+    ret=getAllRequiredServiceInstanceNames(&client1Handle,serviceInstanceNamesBuffer.data(),serviceInstanceNamesBuffer.size());
+    if(ret!=SOMEIP_SUCCESS)
+    {
+        cout<<"getAllRequiredServiceInstanceNames:"<<ret<<endl;
+        return ret;
+    }
+    splitStr(serviceInstanceNamesBuffer.data(),g_requiredServiceInstanceNames,',');
+    for(const auto &requiredInstanceName:g_requiredServiceInstanceNames)
+    {
+        cout<<"requiredInstanceName:"<<requiredInstanceName<<endl;
+    }
 
-    //等待发送和接收完毕
-    if(txThread.joinable())
-        txThread.join();
-    std::this_thread::sleep_for(std::chrono::seconds(1));
-    stop_flag=true;
-    if(recvThread.joinable())
-        recvThread.join();
+    ret=getAllServiceInterfaceNames(&client1Handle,serviceInstanceNamesBuffer.data(),serviceInstanceNamesBuffer.size());
+    if(ret!=SOMEIP_SUCCESS)
+    {
+        cout<<"getAllServiceInterfaceNames:"<<ret<<endl;
+        return ret;
+    }
+    splitStr(serviceInstanceNamesBuffer.data(),g_serviceInterfaceNames,',');
+    for(const auto &serviceInterfaceName:g_serviceInterfaceNames)
+    {
+        cout<<"serviceInterfaceName:"<<serviceInterfaceName<<endl;
+    }
 
-    //6.卸载通道上加载的数据库
-    unloadDbc(can1,can2);
+    serviceInstanceNamesBuffer.reserve(0);
 
-    //7.关闭CAN1 CAN2,退出库
-    exitDemo(channelNames);
-    return 0;
+    InterfaceInfo interfaceInfo;
+    EventGroupInfoForSuscript eventGroupInfo;
+    FieldValue fieldValue;
+    int interfaceCount{0};
+    for(const auto &interfaceName:g_serviceInterfaceNames)
+    {
+        ret=getServiceInterfaceInformation(&client1Handle,interfaceName.data(),&interfaceInfo);
+        if(ret!=SOMEIP_SUCCESS)
+        {
+            cout<<"getServiceInterfaceInformation:"<<ret<<endl;
+            return ret;
+        }
+        eventGroupInfo.ttl=interfaceInfo.requiredServiceInstaceInfo->sd.endpoint.ttl;
+        eventGroupInfo.eventGroupNum=interfaceInfo.eventGroupNumber;
+        vector<c_uint16_t> idVec(interfaceInfo.eventGroupNumber,0);
+        for(c_uint16_t i{0};i!=interfaceInfo.eventGroupNumber;++i)
+        {
+            idVec[i]=(interfaceInfo.eventGroup+i)->eventGroupId;
+        }
+        eventGroupInfo.eventGroupId=idVec.data();
+
+        for(c_uint16_t i{0};i!=interfaceInfo.requiredServiceInstaceInfoNumber;++i)
+        {
+            ret=addRequiredServiceFromDatabase(&client1Handle,
+                                                 (interfaceInfo.requiredServiceInstaceInfo+i)->shortName,
+                                                 interfaceName.c_str(),
+                                                 eventGroupInfo);
+            if(ret!=SOMEIP_SUCCESS)
+            {
+                cout<<"addRequiredServiceFromDatabase:"<<ret<<endl;
+                return ret;
+            }
+        }
+        for(c_uint16_t i{0};i!=interfaceInfo.fieldNumber;++i)
+        {
+            ret=readServiceFieldValue(interfaceInfo.serviceInterfaceId,
+                                                 (interfaceInfo.field+i)->shortName,
+                                                 &fieldValue);
+            if(ret!=SOMEIP_SUCCESS)
+            {
+                cout<<"readServiceFieldValue:"<<ret<<endl;
+                return ret;
+            }
+            cout<<"fielName:"<<(interfaceInfo.field+i)->shortName<<endl<<"value:";
+            for(uint32_t j{0};j!=fieldValue.len;++j)
+            {
+                auto &oneByte{*(fieldValue.value+j)};
+                cout<<hex<<(int)oneByte;
+                oneByte=0x01;//使用setElementValueToRaw，如何获取名称
+            }
+            cout<<endl;
+
+            ret=setServiceFieldValue(interfaceInfo.serviceInterfaceId,
+                                        (interfaceInfo.field+i)->shortName,
+                                        &fieldValue);
+            if(ret!=SOMEIP_SUCCESS)
+            {
+                cout<<"setServiceFieldValue:"<<ret<<endl;
+                return ret;
+            }
+        }
+        ++interfaceCount;
+        if(interfaceCount>2)
+            break;
+    }
+
+    ret=libStopSomeIp();
+    if(ret!=SOMEIP_SUCCESS)
+    {
+        cout<<"libStopSomeIp:"<<ret<<endl;
+        return ret;
+    }
+
+    ret=libSomeIpExit();
+    if(ret!=SOMEIP_SUCCESS)
+    {
+        cout<<"libSomeIpExit:"<<ret<<endl;
+        return ret;
+    }
 }
 
