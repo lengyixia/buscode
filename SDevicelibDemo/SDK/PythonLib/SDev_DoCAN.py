@@ -101,7 +101,7 @@ class SDev_DoCAN:
         data: 诊断数据
         option: 
     '''
-    def sendDoCanData(self, data: bytes, option: c_uint8, maxTime: c_uint16):
+    def sendDoCanData(self, data: bytes, option: c_uint8, maxTime: c_uint32):
         datalen = len(data)
         resp = self.dll.SDev_SendDoCanData(bytes(self.channel.channelName, encoding="utf-8"), data, datalen, option, maxTime)
         return RESULT(resp)

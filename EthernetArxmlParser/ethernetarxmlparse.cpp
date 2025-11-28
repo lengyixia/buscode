@@ -1921,7 +1921,7 @@ int ArxmlParse::fieldDeployment(xmlNode* xnode,std::shared_ptr<std::vector<std::
 
         //SET
         xpathObj2 = xmlXPathEvalExpression((xmlChar*)".//ns:SET/ns:METHOD-ID", this->xpathCtx);
-        if (xpathObj2 != nullptr && xpathObj2->nodesetval!=nullptr)
+        if (xpathObj2 != nullptr && xpathObj2->nodesetval!=nullptr && xpathObj2->nodesetval->nodeNr)
         {
             nodes2 = xpathObj2->nodesetval;
             node2 = nodes2->nodeTab[0];
