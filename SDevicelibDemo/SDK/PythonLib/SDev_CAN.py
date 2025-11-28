@@ -491,6 +491,13 @@ class SDev_CAN(SDev_Channel):
             rawData.extend(rawBytes)
         return RESULT(ret)
     
+    def sendCanFrameHasE2E(self, framename: str, option: c_uint8, rollingcounter: c_int, call_back):
+        port_bytes = bytes(self.channelName, 'utf-8')
+        frame_bytes = bytes(framename, 'utf-8')
+        ret = self.dll.SDev_SendCanFrameHasE2E(port_bytes, frame_bytes, option, rollingcounter, call_back)
+        return RESULT(ret)
+    
+    
 
 
 

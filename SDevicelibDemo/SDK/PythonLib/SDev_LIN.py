@@ -159,9 +159,6 @@ class SDev_LIN(SDev_Channel):
     参数:
         ecuname_list: 函数调用成功存储所有解析出来的ecu
     '''
-    # 获取LDF文件中的所有ECU
-    # ecuNameList: 用户传入用于存储ECU名字的列表
-    # 返回值: 成功返回RESULT.SUCCESS, 其他参见RespResult模块中RESULT定义
     def getLdfEcuList(self, ecuname_list: list):
         nm = bytes(self.channelName, 'utf-8')
         length = 2048
