@@ -11,12 +11,6 @@
 // 2:空指针异常
 // 3：解析出错
 
-
-enum CppError
-{
-
-};
-
 class ETHERNET_ARXML_EXPORT Cpp
 {
 public:
