@@ -5,7 +5,7 @@
 #include <string>
 #include <thread>
 #include <atomic>
-#include "SomeIpDefine.h"
+#include "SDevSomeIpDefine.h"
 
 #if defined(__WIN32__)
 #include <WinSock2.h>

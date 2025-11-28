@@ -1,4 +1,4 @@
-#include "traceitem.h"
+﻿#include "traceitem.h"
 #include "busdataframe.h"
 #include "utils.h"
 #include "projectobject.h"
@@ -75,7 +75,7 @@ QVariant TraceItem::data(int column)
             switch (column)
             {
                 case 0: return "";
-                case 1: return m_dataFrame->getNodeName();
+                case 1: return m_dataFrame->getFrameName();
                 case 2: return m_dataFrame->vChnName;
                 case 3:
                 {
@@ -176,4 +176,11 @@ bool TraceItem::isDiagnoseItem()
     if(m_someipDataFrame)
         return false;
     return m_dataFrame->isDiagnoseData();
+}
+
+QString TraceItem::getFrameName() const
+{
+    if(m_dataFrame)
+        return m_dataFrame->getFrameName();
+    return "";
 }

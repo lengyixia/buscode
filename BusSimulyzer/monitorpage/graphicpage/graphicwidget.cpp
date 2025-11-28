@@ -453,7 +453,8 @@ QList<QPair<QString, QString> > GraphicWidget::getChannelAndSignals()
 
 bool GraphicWidget::addSignal(const QString &chnName, const SigInfo &sigInfo)
 {
-    if(m_axisRectMap.contains(chnName + ":" + sigInfo.m_sigName)) return false;
+
+    if(m_axisRectMap.contains(chnName + ":"+sigInfo.m_fileName+"-" + sigInfo.m_sigName)) return false;
 
     const int row = m_tableWidget->rowCount();
     QColor color = getColor(row);
@@ -469,8 +470,8 @@ bool GraphicWidget::addSignal(const QString &chnName, const SigInfo &sigInfo)
             minStr = QString("[%1]%2").arg(QString::number(min),sigMap[min]);
             maxStr = QString("[%1]%2").arg(QString::number(max),sigMap[max]);
         }
-        addTableRow(row,color,chnName,sigInfo.m_sigName,minStr,maxStr);
-        addAxisRect(row,color,chnName,sigInfo.m_sigName,sigMap);
+        addTableRow(row,color,chnName,sigInfo.m_fileName+"-"+sigInfo.m_sigName,minStr,maxStr);
+        addAxisRect(row,color,chnName,sigInfo.m_fileName+"-"+sigInfo.m_sigName,sigMap);
     }
     else
     {
@@ -1004,10 +1005,10 @@ void GraphicWidget::setDotStyleButtonIcon()
 
 void GraphicWidget::onAddActTriggered()
 {
-    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseSignalInfo();
+    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseFrameSignalInfo();
 
     bool flag = true;
-    for(const auto &[vName,sigInfo] : sigInfoList)
+    for(const auto &[vName,sigInfo] : std::as_const(sigInfoList))
     {
         flag = addSignal(vName,sigInfo) && flag;
     }
@@ -1352,10 +1353,6 @@ void GraphicWidget::onTableWidgetCustomContextMenu(const QPoint &pos)
 
             removeSignal(row);
         }
-        //can没有ChangeValue，暂时不需要
-        //else if(act->text() == "Change Value")
-        //{
-        //}
     }
 }
 
@@ -1386,9 +1383,11 @@ void GraphicWidget::onDataFrameReadyRead(const PDataFrames &dataframes)
     for(const auto &frame : *dataframes)
     {
         auto & mp=frame->getSigMap();
+        auto fname=frame->getFrameName();
         for(auto it = mp.cbegin();it!=mp.cend();++it)
         {
-            addCoordinatePoint(QString("%1:%2").arg(frame->vChnName).arg(it.key()),it.value(),frame->absolutTime/1000);
+            auto fsigname=fname+"-"+it.key();
+            addCoordinatePoint(QString("%1:%2").arg(frame->vChnName,fsigname),it.value(),frame->absolutTime/1000);
         }
     }
 }

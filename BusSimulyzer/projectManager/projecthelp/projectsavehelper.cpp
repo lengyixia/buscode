@@ -31,6 +31,7 @@
 #include "mainwindow.h"
 #include "projectmanager.h"
 #include "diagnosewindow.h"
+#include "signaldisplaydialog.h"
 
 QString ProjectSaveHelper::savePath="";
 using namespace WizbusPorject;
@@ -269,6 +270,56 @@ QList<SomeipServerClientSettingWindow *> ProjectSaveHelper::getSomeipSimulationL
 QString ProjectSaveHelper::getCurSavePath()
 {
     return savePath;
+}
+
+void ProjectSaveHelper::addSignalToGraphic(QWidget *src, const QString &winName, const QString &frameName, const QString &signalName, const QString &chnname)
+{
+    if(winName == ""){
+        m_mainWindow->quickCreateGraphic();
+        GraphicWidget *latestPage = m_graphicList.last();
+        SigInfo sigInfo;
+        sigInfo.m_sigName=signalName;
+        sigInfo.m_fileName=frameName;
+        latestPage->addSignal(chnname,sigInfo);
+        latestPage->show();
+
+    }else {
+        for (GraphicWidget* page : m_graphicList)
+        {
+            if (page->windowTitle() == winName)
+            {
+                SigInfo sigInfo;
+                sigInfo.m_sigName=signalName;
+                sigInfo.m_fileName=frameName;
+                if(!page->addSignal(chnname,sigInfo))
+                {
+                    AppMessageBox::information(src,"Tip","There are added signals that have been ignored.");
+                }
+                break;
+            }
+        }
+    }
+}
+
+void ProjectSaveHelper::addSignalToDataWin(QWidget *src, const QString &winName, const QString &frameName, const QString &signalName, const QString &chnname)
+{
+    Q_UNUSED(src);
+    if(winName == ""){
+        m_mainWindow->quickCreateData();
+        DataWindow *latestPage = m_dataList.last();
+        latestPage->addselectSignal(chnname,frameName,signalName);
+        latestPage->show();
+
+    }else {
+        for (DataWindow *page : std::as_const(m_dataList))
+        {
+            if (page->windowTitle() == winName)
+            {
+                page->addselectSignal(chnname,frameName,signalName);
+                break;
+            }
+        }
+    }
 }
 
 void ProjectSaveHelper::addWidget(TracePage *w)

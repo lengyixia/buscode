@@ -1,4 +1,4 @@
-#include "tracepage.h"
+﻿#include "tracepage.h"
 #include "ui_tracepage.h"
 #include <QDebug>
 #include <QCheckBox>
@@ -264,60 +264,6 @@ void TracePage::stopRecording()
     }
 }
 
-void TracePage::addsignalselect(const QString &winName, const QString &signalName, const QString &chnname)
-{
-    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-    if(winName == ""){
-        obj.getMainwindow()->quickCreateGraphic();
-        QList<GraphicWidget *> graphiclist = obj.getGraphicList();
-
-        GraphicWidget *latestPage = graphiclist.last();
-        SigInfo sigInfo;
-        sigInfo.m_sigName=signalName;
-        latestPage->addSignal(chnname,sigInfo);
-        latestPage->show();
-
-    }else {
-        QList<GraphicWidget *> graphiclist = obj.getGraphicList();
-        for (GraphicWidget *page : graphiclist)
-        {
-            if (page->windowTitle() == winName)
-            {
-                SigInfo sigInfo;
-                sigInfo.m_sigName=signalName;
-                if(!page->addSignal(chnname,sigInfo))
-                {
-                    AppMessageBox::information(this,tr("Tip"),tr("There are added signals that have been ignored."));
-                }
-                break;
-            }
-        }
-    }
-}
-
-void TracePage::addsignalDataWindow(const QString &winName, const QString &signalName, const QString &chnname)
-{
-    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-    if(winName == ""){
-        obj.getMainwindow()->quickCreateData();
-        QList<DataWindow *> dataWindowlist = obj.getDataWindowList();
-
-        DataWindow *latestPage = dataWindowlist.last();
-        latestPage->addselectSignal(chnname,signalName);
-        latestPage->show();
-
-    }else {
-        QList<DataWindow *> dataWindowlist = obj.getDataWindowList();
-        for (DataWindow *page : dataWindowlist)
-        {
-            if (page->windowTitle() == winName)
-            {
-                page->addselectSignal(chnname,signalName);
-                break;
-            }
-        }
-    }
-}
 
 void TracePage::searchText(bool findNext)
 {
@@ -688,8 +634,8 @@ void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
     // 连接菜单项的信号和槽函数
     connect(action1, &QAction::triggered, this,[=](){
         QString name = item->data(0).toString();
-        qDebug()<<"name"<<name;
-        addsignalselect("",name,chnname);
+        QString framenam = parentItem->getFrameName();
+        AppSingleton<ProjectSaveHelper>::instance().addSignalToGraphic(this,"",framenam,name,chnname);
     });
     graphicMenu.addSeparator();
     for(auto& str:list)
@@ -697,15 +643,15 @@ void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
         QAction *action2 = graphicMenu.addAction(str);
         connect(action2, &QAction::triggered, this,[=](){
             QString name = item->data(0).toString();
-            qDebug()<<"name"<<name;
-            addsignalselect(str,name,chnname);
+            QString framenam = parentItem->getFrameName();
+            AppSingleton<ProjectSaveHelper>::instance().addSignalToGraphic(this,str,framenam,name,chnname);
         });
     }
     //==========================================================
     connect(action3, &QAction::triggered, this,[=](){
         QString name = item->data(0).toString();
-        qDebug()<<"name"<<name;
-        addsignalDataWindow("",name,chnname);
+        QString framenam = parentItem->getFrameName();
+        AppSingleton<ProjectSaveHelper>::instance().addSignalToDataWin(this,"",framenam,name,chnname);
     });
     dataMenu.addSeparator();
     for(auto& str:list_2)
@@ -713,9 +659,9 @@ void TracePage::on_treeView_customContextMenuRequested(const QPoint &pos)
         QAction *action4 = dataMenu.addAction(str);
         connect(action4, &QAction::triggered, this,[=](){
             QString name = item->data(0).toString();
-            qDebug()<<"name"<<name;
-            addsignalDataWindow(str,name,chnname);
-        });
+            QString framenam = parentItem->getFrameName();
+            AppSingleton<ProjectSaveHelper>::instance().addSignalToDataWin(this,str,framenam,name,chnname);
+ });
     }
 
     // 显示菜单栏

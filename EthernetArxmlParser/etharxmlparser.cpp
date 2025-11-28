@@ -495,12 +495,8 @@ int EthArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppIm
     return 0;
 }
 
-int EthArxmlParser::getCppStruct(const wb_int8_t * fieldName,std::shared_ptr<Cpp> cpp)
+int EthArxmlParser::getCppStruct(const c_int8_t * fieldName,std::shared_ptr<Cpp> cpp)
 {
-    //std::shared_ptr<FieldSturct> field = std::make_shared<FieldSturct>();
-    //从map中找到interfaceField
-    //this->serviceInterfaceDeploymentMap();
-
     std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceField>>> interfaceFieldMap=this->getInterfaceFieldMap();
 
     auto it=interfaceFieldMap->find(fieldName);

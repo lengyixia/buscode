@@ -288,7 +288,7 @@ void LogViewWidget::onStopParse(const PDataFrames &dataframes, bool ok, const QS
     //只负责插入数据
     for(size_t i =0;i<dataframes->size();++i)
     {
-        (*dataframes)[i]->getNodeName();
+        (*dataframes)[i]->getFrameName();
         m_logViewModel->appendData((*dataframes)[i]);
         m_filterTreeWidget->appendData((*dataframes)[i]);
     }

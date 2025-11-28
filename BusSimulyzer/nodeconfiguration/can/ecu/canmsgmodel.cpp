@@ -344,6 +344,15 @@ QString CanMsgModel::getCurChnName(const QModelIndex &index)
     return m_periodicMessages.at(index.row())->getChnName();
 }
 
+QString CanMsgModel::getCurMsgName(const QModelIndex &index)
+{
+    if(!index.isValid()||index.row()>=m_periodicMessages.size())
+        return "";
+    auto id= m_periodicMessages.at(index.row())->getId();
+    auto chnname=m_periodicMessages.at(index.row())->getChnName();
+    return AppSingleton<DataBaseManager>::instance().getFrameNameByIdVarient(chnname,id);
+}
+
 void CanMsgModel::refresh()
 {
     beginResetModel();

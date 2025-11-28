@@ -1,4 +1,4 @@
-#ifndef DATABASEMANAGER_H
+﻿#ifndef DATABASEMANAGER_H
 #define DATABASEMANAGER_H
 
 #include "channel.h"
@@ -27,6 +27,8 @@ public:
     QMap<QString,QString> getDbFilePathMap();
     QMap<QString,QString> getArxmlFilePathMap();
     QString getDbFilePath(const QString &chnName);
+
+    QString getFrameNameByIdVarient(const QString &chnName,const QVariant& id);
 
     Vector::DBC::DbcFile *getDbcHandle(const QString &chnName);
     Vector::DBC::Network *getDbcNetwork(const QString &chnName);

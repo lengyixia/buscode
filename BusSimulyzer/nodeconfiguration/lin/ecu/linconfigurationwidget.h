@@ -1,4 +1,4 @@
-#ifndef LINCONFIGURATIONWIDGET_H
+﻿#ifndef LINCONFIGURATIONWIDGET_H
 #define LINCONFIGURATIONWIDGET_H
 
 #include <QWidget>
@@ -44,8 +44,6 @@ private slots:
 private:
     void initMsgView(const Channel &chn,QList<LinPeriodicMessage*> &linPeriodicMsgs);
     void initSigView(const Channel &chn,QList<LinPeriodicMessage*> &linPeriodicMsgs);
-    void addsignalselect(const QString& winName,const QString& signalName,const QString &chnname);
-    void addsignalDataWindow(const QString& winName,const QString& signalName,const QString &chnname);
     void setMessageFromDb();
 
 private:

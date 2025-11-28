@@ -1,4 +1,4 @@
-#include "canconfigurationwidget.h"
+﻿#include "canconfigurationwidget.h"
 #include "ui_canconfigurationwidget.h"
 #include <QDebug>
 #include <QMenu>
@@ -148,64 +148,6 @@ void CanConfigurationWidget::initSigView(const Channel &chn,QList<CanPeriodicMes
     for(int i =0;i<sigTableWidths.size();++i)
     {
         ui->sigTableView->setColumnWidth(i,sigTableWidths[i]);
-    }
-}
-
-void CanConfigurationWidget::addsignalselect(const QString &winName, const QString &signalName,const QString &chnname)
-{
-    //    QString chnname = m_channel.name;
-
-    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-    if(winName == ""){
-        obj.getMainwindow()->quickCreateGraphic();
-        QList<GraphicWidget *> graphiclist = obj.getGraphicList();
-
-        GraphicWidget *latestPage = graphiclist.last();
-        SigInfo sigInfo;
-        sigInfo.m_sigName=signalName;
-        latestPage->addSignal(chnname,sigInfo);
-        latestPage->show();
-
-    }else {
-        QList<GraphicWidget *> graphiclist = obj.getGraphicList();
-        for (GraphicWidget *page : graphiclist)
-        {
-            if (page->windowTitle() == winName)
-            {
-                SigInfo sigInfo;
-                sigInfo.m_sigName=signalName;
-                if(!page->addSignal(chnname,sigInfo))
-                {
-                    AppMessageBox::information(this,tr("Tip"),tr("There are added signals that have been ignored."));
-                }
-                break;
-            }
-        }
-    }
-}
-
-void CanConfigurationWidget::addsignalDataWindow(const QString &winName, const QString &signalName,const QString &chnname)
-{
-    //    QString chnname = m_channel.name;
-    ProjectSaveHelper &obj = AppSingleton<ProjectSaveHelper>::instance();
-    if(winName == ""){
-        obj.getMainwindow()->quickCreateData();
-        QList<DataWindow *> datalist = obj.getDataWindowList();
-
-        DataWindow *latestPage = datalist.last();
-        latestPage->addselectSignal(chnname,signalName);
-        latestPage->show();
-
-    }else {
-        QList<DataWindow *> datalist = obj.getDataWindowList();
-        for (DataWindow *page : datalist)
-        {
-            if (page->windowTitle() == winName)
-            {
-                page->addselectSignal(chnname,signalName);
-                break;
-            }
-        }
     }
 }
 
@@ -458,12 +400,12 @@ void CanConfigurationWidget::onContextMenuRequested(const QPoint &pos)
         QAbstractItemModel* msgModel = ui->msgTableView->model(); // 获取msg model
         QModelIndex msgindex = msgModel->index(m_sigmodel->getActivedMsgIdx(), 2);
         QString chnname = msgModel->data(msgindex).toString();
-
+        QString fname=qobject_cast<CanMsgModel*>(msgModel)->getCurMsgName(msgindex);
         QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
         QModelIndex index = ui->sigTableView->indexAt(pos);
         QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
         QString name = model->data(index1).toString();
-        addsignalselect("",name,chnname);
+        AppSingleton<ProjectSaveHelper>::instance().addSignalToGraphic(this,"",fname,name,chnname);
     });
     graphicMenu.addSeparator();
     for(auto& str:list)
@@ -473,12 +415,12 @@ void CanConfigurationWidget::onContextMenuRequested(const QPoint &pos)
             QAbstractItemModel* msgModel = ui->msgTableView->model(); // 获取msg model
             QModelIndex msgindex = msgModel->index(m_sigmodel->getActivedMsgIdx(), 2);
             QString chnname = msgModel->data(msgindex).toString();
-
+            QString fname=qobject_cast<CanMsgModel*>(msgModel)->getCurMsgName(msgindex);
             QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
             QModelIndex index = ui->sigTableView->indexAt(pos);
             QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
             QString name = model->data(index1).toString();
-            addsignalselect(str,name,chnname);
+            AppSingleton<ProjectSaveHelper>::instance().addSignalToGraphic(this,str,fname,name,chnname);
         });
     }
 
@@ -487,12 +429,13 @@ void CanConfigurationWidget::onContextMenuRequested(const QPoint &pos)
         QAbstractItemModel* msgModel = ui->msgTableView->model(); // 获取msg model
         QModelIndex msgindex = msgModel->index(m_sigmodel->getActivedMsgIdx(), 2);
         QString chnname = msgModel->data(msgindex).toString();
+        QString fname=qobject_cast<CanMsgModel*>(msgModel)->getCurMsgName(msgindex);
 
         QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
         QModelIndex index = ui->sigTableView->indexAt(pos);
         QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
         QString name = model->data(index1).toString();
-        addsignalDataWindow("",name,chnname);
+        AppSingleton<ProjectSaveHelper>::instance().addSignalToDataWin(this,"",fname,name,chnname);
     });
     dataMenu.addSeparator();
     for(auto& str:list_2)
@@ -502,12 +445,13 @@ void CanConfigurationWidget::onContextMenuRequested(const QPoint &pos)
             QAbstractItemModel* msgModel = ui->msgTableView->model(); // 获取msg model
             QModelIndex msgindex = msgModel->index(m_sigmodel->getActivedMsgIdx(), 2);
             QString chnname = msgModel->data(msgindex).toString();
+            QString fname=qobject_cast<CanMsgModel*>(msgModel)->getCurMsgName(msgindex);
 
             QAbstractItemModel* model = ui->sigTableView->model();  // 获取 QTableView 的模型
             QModelIndex index = ui->sigTableView->indexAt(pos);
             QModelIndex index1 = model->index(index.row(), 0);  // 假设列索引为 0
             QString name = model->data(index1).toString();
-            addsignalDataWindow(str,name,chnname);
+            AppSingleton<ProjectSaveHelper>::instance().addSignalToDataWin(this,str,fname,name,chnname);
         });
     }
 

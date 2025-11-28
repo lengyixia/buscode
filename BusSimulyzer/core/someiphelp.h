@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <vector>
 #include "SDev_ETHERNET.h"
-#include "SomeIpDefine.h"
+#include "SDevSomeIpDefine.h"
 #include <QtCore>
 #include <string>
 

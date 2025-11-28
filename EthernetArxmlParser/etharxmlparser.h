@@ -72,9 +72,9 @@ public:
 
     int makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppImplementationDataType> cppImplementationDataType);
     //获取CPP结构体
-    int getCppStruct(const wb_int8_t * fieldName,std::shared_ptr<Cpp> cpp);
+    int getCppStruct(const c_int8_t * fieldName,std::shared_ptr<Cpp> cpp);
 
-    int getMethodStruct(const wb_int8_t * fieldName, std::shared_ptr<std::vector<std::shared_ptr<FieldInfo>>> field);
+    int getMethodStruct(const c_int8_t * fieldName, std::shared_ptr<std::vector<std::shared_ptr<FieldInfo>>> field);
 
     int makefieldMap();
 

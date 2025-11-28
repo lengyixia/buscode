@@ -1,4 +1,4 @@
-#ifndef LINMSGMODEL_H
+﻿#ifndef LINMSGMODEL_H
 #define LINMSGMODEL_H
 
 #include <QAbstractTableModel>
@@ -23,6 +23,7 @@ public:
     void copyRow(int row);
 
     QString getCurChnName(const QModelIndex& index);
+    QString getCurMsgName(const QModelIndex& index);
 
 public slots:
     void refresh();

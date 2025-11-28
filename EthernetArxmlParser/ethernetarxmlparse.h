@@ -16,7 +16,7 @@
 #include <libxml/tree.h>
 #include <libxml/xpath.h>
 
-#include "etharxmldefine.h"
+#include "SDevEthArxmlDefine.h"
 #include "EthArxmlGlobalDefine.h"
  class  ArxmlParse
 {

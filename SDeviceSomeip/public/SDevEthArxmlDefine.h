@@ -1,23 +1,21 @@
-#ifndef ETHARXMLDEFINE_H
-#define ETHARXMLDEFINE_H
+#ifndef SDEVETHARXMLDEFINE_H
+#define SDEVETHARXMLDEFINE_H
 
 #include <string>
 #include <vector>
-#include "SomeIpDefine.h"
+#include "SDevSomeIpDefine.h"
 
-// using namespace std;
-//CppImplementationDataType相关
 //数据类型定义
-typedef char wb_int8_t;
-typedef unsigned char wb_uint8_t;
-typedef short wb_int16_t;
-typedef unsigned short wb_uint16_t;
-typedef int wb_int32_t;                 ///< 32-bit integer
-typedef unsigned int wb_uint32_t;       ///< 32-bit unsigned integer
-typedef long long wb_int64_t;
-typedef unsigned long long wb_uint64_t;
-typedef float wb_float32_t;
-typedef void* WB_HANDLE;
+typedef char c_int8_t;
+typedef unsigned char c_uint8_t;
+typedef short c_int16_t;
+typedef unsigned short c_uint16_t;
+typedef int c_int32_t;                 ///< 32-bit integer
+typedef unsigned int c_uint32_t;       ///< 32-bit unsigned integer
+typedef long long c_int64_t;
+typedef unsigned long long c_uint64_t;
+typedef float c_float32_t;
+typedef void* C_HANDLE;
 
 struct Linear {
     double slope; //斜率
@@ -76,19 +74,19 @@ enum Type
 //C风格
 struct Get
 {
-    wb_uint16_t methodId;
-    wb_int8_t * transportProtocol;
+    c_uint16_t methodId;
+    c_int8_t * transportProtocol;
 };
 struct Set
 {
-    wb_uint16_t methodId;
-    wb_int8_t *transportProtocol;
+    c_uint16_t methodId;
+    c_int8_t *transportProtocol;
 };
 struct Notified
 {
-    const wb_int8_t* shortName;
-    wb_int16_t eventId;
-    wb_int8_t *transportProtocol;
+    const c_int8_t* shortName;
+    c_int16_t eventId;
+    c_int8_t *transportProtocol;
 };
 enum DataType
 {
@@ -129,7 +127,7 @@ struct Limit {
 struct CompuScaleTag {
     Limit LowerLimit;
     Limit UpperLimit;
-    wb_int8_t* text;
+    c_int8_t* text;
 
     //是否在给定的区间内
     bool isValueIn(long long v)
@@ -150,7 +148,7 @@ struct CompuScaleTag {
 struct TextTableType {
     CompuScaleTag compuScales[120];
     int compuScalesNumber;
-    wb_int8_t* getTextFromValue(long long v) {
+    c_int8_t* getTextFromValue(long long v) {
         for(auto& tb: compuScales)
             if(tb.isValueIn(v))
                 return tb.text;
@@ -175,7 +173,7 @@ struct DataConstrsTag {
 struct CppTag;
 struct SubElementTag
 {
-    const wb_int8_t *shortName;
+    const c_int8_t *shortName;
     CppTag* subCpp;
 };
 struct Computhed
@@ -185,12 +183,12 @@ struct Computhed
 
 struct CppTag
 {
-    const wb_int8_t* shortName;
+    const c_int8_t* shortName;
     FieldCategory categry;
     CppTag *temArgument;
-    wb_uint16_t temArgumentNumber;
+    c_uint16_t temArgumentNumber;
     SubElementTag *subElement;
-    wb_uint16_t subElementNumber;
+    c_uint16_t subElementNumber;
     struct Computhed *computhed;
     struct DataConstrs* dataConstrs;
     Type type;
@@ -203,10 +201,10 @@ struct CppTag
 
 struct Field
 {
-    const wb_int8_t *shortName;
+    const c_int8_t *shortName;
     FieldCategory categry;
     //按照get,set,notifier的顺序排列，0代表没有该函数，1代表有该函数。
-    wb_int8_t hasGetSetNotifier;
+    c_int8_t hasGetSetNotifier;
     Get *getting;
     Set *setting;
     Notified *notifier;
@@ -214,73 +212,73 @@ struct Field
 
 struct Argument
 {
-    const wb_int8_t * shortName;
+    const c_int8_t * shortName;
     FieldCategory categry;
-    const wb_int8_t * direction;
+    const c_int8_t * direction;
 };
 struct Method
 {
-    const wb_int8_t * shortName;
-    wb_uint8_t  methodId;
-    const wb_int8_t * transportProtocol;
+    const c_int8_t * shortName;
+    c_uint8_t  methodId;
+    const c_int8_t * transportProtocol;
     Argument *argumentData;
-    wb_uint16_t argumentDataNumber;
-    const wb_int8_t * fireAndForget;
+    c_uint16_t argumentDataNumber;
+    const c_int8_t * fireAndForget;
 };
 
 //定义服务发现过程中Client的时间信息
 struct ClientTimerConfig
 {
-    wb_uint16_t initalDelayMaxValue;   //ms
-    wb_uint16_t initalDelayMinValue;
-    wb_uint16_t initialRepetitionsBaseDelay;
-    wb_uint16_t initialRepetitionMax;
-    wb_uint16_t serviceFindTimeToLive;
+    c_uint16_t initalDelayMaxValue;   //ms
+    c_uint16_t initalDelayMinValue;
+    c_uint16_t initialRepetitionsBaseDelay;
+    c_uint16_t initialRepetitionMax;
+    c_uint16_t serviceFindTimeToLive;
 };
 //定义服务发现过程中Server的时间信息
 struct ServerTimerConfig
 {
-    wb_uint16_t initalDelayMaxValue;   //ms
-    wb_uint16_t initalDelayMinValue;
-    wb_uint16_t initialRepetitionsBaseDelay;
-    wb_uint16_t initialRepetitionMax;
-    wb_uint16_t serviceFindTimeToLive;
-    wb_uint16_t offerCyclicDelay;
-    wb_uint16_t requestResponseDelayMax;
-    wb_uint16_t requestResponseDelayMin;
-    wb_uint16_t serviceOfferTimeToLive;
+    c_uint16_t initalDelayMaxValue;   //ms
+    c_uint16_t initalDelayMinValue;
+    c_uint16_t initialRepetitionsBaseDelay;
+    c_uint16_t initialRepetitionMax;
+    c_uint16_t serviceFindTimeToLive;
+    c_uint16_t offerCyclicDelay;
+    c_uint16_t requestResponseDelayMax;
+    c_uint16_t requestResponseDelayMin;
+    c_uint16_t serviceOfferTimeToLive;
 };
 //地址信息
 struct EndpointInfo
 {
-    wb_int8_t * type; //unicast,multicast;
-    wb_int8_t * ipAddressKeepBehavior;
-    wb_int8_t * address;
-    wb_int8_t * source; //fixed或dhcp
-    wb_int8_t * networkMask;
-    wb_uint16_t ttl;
+    c_int8_t * type; //unicast,multicast;
+    c_int8_t * ipAddressKeepBehavior;
+    c_int8_t * address;
+    c_int8_t * source; //fixed或dhcp
+    c_int8_t * networkMask;
+    c_uint16_t ttl;
     //vlan名称
-    wb_int8_t * vlanName;
+    c_int8_t * vlanName;
     //vlan的ID
-    wb_uint16_t vlanIdentifier;
+    c_uint16_t vlanIdentifier;
 };
 
 struct SD
 {
     EndpointInfo endpoint;
-    wb_int8_t * SDPort;
+    c_int8_t * SDPort;
 };
 
 //client实例
 struct RequiredServiceInstaceInformation
 {
-    const wb_int8_t * shortName;
+    const c_int8_t * shortName;
     ClientTimerConfig config;
-    wb_uint32_t requiredMinorVersion;
-    wb_uint16_t requiredServiceInstanceId;
+    c_uint32_t requiredMinorVersion;
+    c_uint16_t requiredServiceInstanceId;
     //实例的协议和端口号
-    wb_int8_t * protocol;
-    wb_uint16_t port;
+    c_int8_t * protocol;
+    c_uint16_t port;
     //unicast的Endpoint
     EndpointInfo  unicastEndpoint;
     //sd相关
@@ -289,12 +287,12 @@ struct RequiredServiceInstaceInformation
 //service实例
 struct ProvidedServiceInstaceInformation
 {
-    const wb_int8_t * shortName;
+    const c_int8_t * shortName;
     ServerTimerConfig config;
-    wb_uint16_t serviceInstanceId;
+    c_uint16_t serviceInstanceId;
         //实例的协议和端口号
-    wb_int8_t * protocol;
-    wb_uint16_t port;
+    c_int8_t * protocol;
+    c_uint16_t port;
         //unicast的Endpoint
     EndpointInfo unicastEndpoint;
     //sd相关
@@ -303,60 +301,60 @@ struct ProvidedServiceInstaceInformation
 //Deployment标签的EventGroup的信息
 struct EventGroupInfomation
 {
-    const wb_int8_t * shortName;
-    wb_uint16_t eventGroupId;
+    const c_int8_t * shortName;
+    c_uint16_t eventGroupId;
     Notified *notifier;
-    wb_uint16_t notifierNumber;
+    c_uint16_t notifierNumber;
 };
 //网络传输相关设置
 struct TransformationPropSetInfo
 {
     //数据对齐要求
-    wb_uint8_t alignment;
+    c_uint8_t alignment;
     //字节序
-    wb_int8_t * byteOrder;
+    c_int8_t * byteOrder;
     //s是否使用了旧版本的字符串序列化方式
     bool implementLengthStringSerialization;
     //某个字段是否为动态长度字段
     bool isDynamicLengthFieldSize;
     //会话功能状态
-    wb_int8_t * sessionHandling;
+    c_int8_t * sessionHandling;
     //数组长度字段的大小
-    wb_uint8_t sizeOfArrayLengthField;
+    c_uint8_t sizeOfArrayLengthField;
     //存储字符串长度的字段
-    wb_uint8_t sizeOfStringLengthField;
+    c_uint8_t sizeOfStringLengthField;
     //结构体长度的信息
-    wb_uint8_t sizeOfStructLengthField;
+    c_uint8_t sizeOfStructLengthField;
     //联合体数据长度的字段
-    wb_uint8_t sizeOfUnionLengthField;
+    c_uint8_t sizeOfUnionLengthField;
     //识别联合体当前正在使用的成员类型
-    wb_uint8_t sizeOfUnionTypeSelectorField;
+    c_uint8_t sizeOfUnionTypeSelectorField;
     //字节编码
-    wb_int8_t * stringEncoding;
+    c_int8_t * stringEncoding;
 };
 //服务信息
 struct InterfaceInfo
 {
-    wb_uint16_t serviceInterfaceId;
+    c_uint16_t serviceInterfaceId;
         //版本信息
-    wb_uint16_t interfaceMajorversion;
-    wb_uint32_t interfaceMinorVersion;
-    wb_int8_t * shortName;
+    c_uint16_t interfaceMajorversion;
+    c_uint32_t interfaceMinorVersion;
+    c_int8_t * shortName;
     //field
     Field *field;
-    wb_uint16_t fieldNumber;
+    c_uint16_t fieldNumber;
     //method
     Method* method;
-    wb_uint16_t methodNumber;
+    c_uint16_t methodNumber;
     //事件组
     EventGroupInfomation* eventGroup;
-    wb_uint16_t eventGroupNumber;
+    c_uint16_t eventGroupNumber;
 
     RequiredServiceInstaceInformation *requiredServiceInstaceInfo;
-    wb_uint16_t requiredServiceInstaceInfoNumber;
+    c_uint16_t requiredServiceInstaceInfoNumber;
 
     ProvidedServiceInstaceInformation *providedServiceInstaceInfo;
-    wb_uint16_t providedServiceInstaceInfoNumber;
+    c_uint16_t providedServiceInstaceInfoNumber;
 
     //传输相关设置
     TransformationPropSetInfo transformationPropSet;
@@ -369,4 +367,4 @@ struct CppValueTemplateInfo{
 };
 
 
-#endif // ETHARXMLDEFINE_H
+#endif // SDEVETHARXMLDEFINE_H

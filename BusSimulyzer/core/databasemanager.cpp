@@ -33,6 +33,42 @@ QString DataBaseManager::getDbFilePath(const QString &chnName)
     return m_dbFilePathMap[chnName];
 }
 
+QString DataBaseManager::getFrameNameByIdVarient(const QString &chnName, const QVariant &id)
+{
+    auto chnType=Channel::getTypeByStr(chnName);
+    Channel ch(chnType,chnName);
+    switch (chnType) {
+    case CAN:
+        if(!isLoadArxml(ch))
+            return getDbcMessagePtr(chnName,id.toUInt())->name;
+        else
+            return QString::fromStdString(getCanAutosarArxmlHandle(chnName)->getCanFrameById(id.toUInt())->name);
+        break;
+    case LIN:
+        if(!isLoadArxml(ch))
+            return getLdfFrame(chnName,id.toUInt())->name();
+        else
+            return QString::fromStdString(getLinAutosarArxmlHandle(chnName)->getLinFrameById(id.toUInt())->name);
+        break;
+    case FLEXRAY:
+    {
+        auto frkey=id.value<FibexFrameKey>();
+        if(!isLoadArxml(ch))
+            return getFbFrame(chnName,frkey)->name();
+        else
+            return QString::fromStdString(getFlexrayAutosarArxmlHandle(chnName)->getFbFrame(frkey.m_slotId,frkey.m_baseCycle,frkey.m_cycleRepetition)->name);
+
+        break;
+    }
+    case ETHERNET:
+
+        break;
+    default:
+        break;
+    }
+    return "";
+}
+
 Vector::DBC::DbcFile *DataBaseManager::getDbcHandle(const QString &chnName)
 {
     Channel chn(CAN,chnName);

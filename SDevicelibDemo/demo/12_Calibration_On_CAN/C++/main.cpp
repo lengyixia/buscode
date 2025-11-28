@@ -206,19 +206,6 @@ int readMeasurementByDaqInThread(const XCPHandle &handle)
         return ret;
     }
 
-    ret=startAllDaqList(handle);//启动测量
-    if(ret!=XCP_SUCCESS)
-    {
-        cout<<"startAllDaqList:"<<ret<<endl;
-        return ret;
-    }
-
-    //    ret=startDaqlist(handle,daqChannelNumber);//启动某个daq通道开始测量
-    //    if(ret!=XCP_SUCCESS)
-    //    {
-    //        cout<<"startDaqlist:"<<ret<<endl;
-    //        return ret;
-    //    }
     uint32_t daqDataCountInQueue{0};//接收队列里待接收的测量量个数
     vector<DaqMeasuredValue> valuesBuffer(500);//接收到的测量量缓冲
     int daqDataCount{(int)valuesBuffer.size()};
@@ -242,7 +229,7 @@ int readMeasurementByDaqInThread(const XCPHandle &handle)
             for(int i{0};i!=daqDataCount;++i)//打印读取到的测量量值
             {
                 const auto &measuredValue{valuesBuffer[i]};
-                cout<<"channelName:"<<measuredValue.chnName<<" daqChannel:"<<measuredValue.daqChannel<<" time:"<<measuredValue.time
+                cout<<"channelName:"<<measuredValue.elementName<<" daqChannel:"<<measuredValue.daqChannel<<" time:"<<measuredValue.time
                    <<" value:"<<measuredValue.value.value()<<endl;
             }
         }
@@ -532,38 +519,11 @@ void exitDemo(XCPHandle &can1Handle)
     }
 }
 
-/**
- * @brief measurementAndCalibration：启动测量和标定
- * @param can1Handle：代表ECU的句柄
- */
-void measurementAndCalibration(XCPHandle &can1Handle)
-{
-#ifdef DAQ_MODE//使用宏定义控制使用daq模式还是polling模式进行测量
-    auto &&daqThread{readMeasurementByDaq(can1Handle)};//在子线程中启动daq测量并接收测量结果
-    this_thread::sleep_for(chrono::seconds(1));//等待daq配置完成
-#else
-    auto &&pollingThread{readMeasurementByPolling(can1Handle)};//启动polling测量
-#endif
-    auto &&calibrationThread{calibration(can1Handle)};//启动标定流程
-
-    waitForExit();//等待用户输入'q'结束测量和标定
-
-//等待线程结束
-#ifdef DAQ_MODE
-    if(daqThread.joinable())
-        daqThread.join();
-#else
-    if(pollingThread.joinable())
-        pollingThread.join();
-#endif
-    if(calibrationThread.joinable())
-        calibrationThread.join();
-}
-
-//1.展示使用SDevXcpLib库实现测量和标定功能
 int main()
 {
-    //2.启动SDeviceManager并加载a2l数据库
+    //1.启动SDeviceManager并加载标定所使用的a2l数据库
+    std::thread measurementThread;
+    std::thread calibrationThread;
     auto ret{startDeviceManagerAndOpenA2l()};
     if(ret!=XCP_SUCCESS)
     {
@@ -572,7 +532,7 @@ int main()
         return ret;
     }
 
-    //3.显示当前a2l包含的ECU名称和设置需要标定的ECU
+    //2.显示当前a2l包含的ECU名称和设置需要标定的ECU，
     ret=setCurrentEcu();
     if(ret!=XCP_SUCCESS)
     {
@@ -581,7 +541,9 @@ int main()
         return ret;
     }
 
-    //4.获取标定量和测量量名称
+    //3.获取A2L中标定量和测量量名称，在有A2L的情况下，尽量使用A2L中的名称来进行标定和测量，
+    //避免直接使用地址进行（SDK中提供了直接使用地址读取和标定参数的接口，仅推荐在没有A2L文件但是知道变量的具体地址和类型时使用），
+    //以防输入不正确的地址，导致测量值或标定出错。
     ret=getMeasurementNamesAndCharacteristicNames();
     if(ret!=XCP_SUCCESS)
     {
@@ -590,7 +552,10 @@ int main()
         return ret;
     }
 
-    //5.创建句柄并绑定具体的标定通道到句柄
+    //4.创建句柄并绑定将要使用的CAN通道，并根据A2L中CAN参数设定总线参数
+    //SDK支持多路CAN同时进行标定和测量工作，用户可以创建多个handle，并绑定到不同的CAN通道
+    //以进行多个设备的同时测量和标定
+    //注意:避免多个handle绑定相同的通道
     XCPHandle can1Handle{nullptr};
     ret=createXcpHandle(&can1Handle);
     if(ret!=XCP_SUCCESS)
@@ -599,7 +564,6 @@ int main()
         xcpDllExit();
         return ret;
     }
-
     ret=setBusParameterAndBindHandle(can1Handle);
     if(ret!=XCP_SUCCESS)
     {
@@ -608,7 +572,10 @@ int main()
         return ret;
     }
 
-    //6.连接到ECU
+    //5.连接到ECU
+    //进行标定和测量前，必须使用XCP协议链接ECU
+    //在链接ECU过程中，如果检测到有些功能被加锁保护了（如DAQ或标定），需要解密
+    //用户需要提前调用 setXcpCalcKeyDllPath设定计算key的dll路径
     ret=connectXcpDevice(can1Handle);
     if(ret!=XCP_SUCCESS)
     {
@@ -617,16 +584,39 @@ int main()
         return ret;
     }
 
-    //7.在子线程中启动测量和标定
-    measurementAndCalibration(can1Handle);
+    //6.开始测量线程
+    //SDK支持通过DAQ或Polling方式读取测量量数据，在本demo中可以通过DAQ_MODE宏切换
+    //在正常生产环境，在ECU支持DAQ的情形下，推荐用DAQ读取测量数据，效率更高。
+    //在本demo中演示了读取5个测量量，其中几个测量量为数组。
+#ifdef DAQ_MODE
+    measurementThread=readMeasurementByDaq(can1Handle);
+#else
+    measurementThread=readMeasurementByPolling(can1Handle);//启动polling测量
+#endif
 
-    //8.断开连接
+    //7.启动标定线程
+    //在有UI的程序中，标定功能可以和UI放在同一个线程。
+    //标定量的类型有多种，如单个值，Array，Curve，Map，Cube等
+    //当为Map、cube等复杂类型时，用户需自己计算需要读取的值的index，根据起始index和读取个数，读取标定量的值
+    //尽量避免一次性读取大量值，比如一个10*10*10的map类型标定量，如果数值类型为float型数据
+    //则把这个标定量的值一次性读取出来需要至少4500字节以上（算上XCP协议开销，对于不支持块传输的ECU开销更大）
+    calibrationThread=calibration(can1Handle);//启动标定流程
+
+    //8.等待用户退出程序:输入q
+    waitForExit();//等待用户输入'q'结束测量和标定
+
+    if(measurementThread.joinable())
+        measurementThread.join();
+    if(calibrationThread.joinable())
+        calibrationThread.join();
+
+    //9.断开连接
     ret=disConnectXcpDevice(can1Handle);//
     if(ret!=XCP_SUCCESS)
     {
         cout<<"disConnectXcpDevice:"<<ret<<endl;
     }
-    //9.释放资源，退出库
+    //10.释放资源，退出库
     exitDemo(can1Handle);
 }
 

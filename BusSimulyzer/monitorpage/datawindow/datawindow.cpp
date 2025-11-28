@@ -130,9 +130,10 @@ void DataWindow::addNewSignals(const QList<std::pair<QString, SigInfo> > &sigLis
      bool hasRepeat = false;
     for(int i =0;i<sigList.size();++i)
     {
-        const QString chnname = sigList[i].first;
-        const QString signame = sigList[i].second.m_sigName;
-        const QString realname = QString("%1:%2").arg(chnname).arg(signame);
+        const QString& chnname = sigList[i].first;
+        const QString& signame = sigList[i].second.m_sigName;
+        const QString& fname = sigList[i].second.m_fileName;
+        const QString realname = QString("%1:%2").arg(chnname,fname+"-"+signame);
         if(signalRowMap.contains(realname))
         {
             hasRepeat = true;
@@ -146,12 +147,13 @@ void DataWindow::addNewSignals(const QList<std::pair<QString, SigInfo> > &sigLis
     }
 }
 
-void DataWindow::addselectSignal(QString chnname, QString signalName)
+void DataWindow::addselectSignal(const QString &chnname, const QString &frameName, const QString & sigName)
 {
     QList<std::pair<QString,SigInfo>> sigList;
     std::pair<QString,SigInfo> pair;
     pair.first = chnname;
-    pair.second.m_sigName = signalName;
+    pair.second.m_sigName = sigName;
+    pair.second.m_fileName = frameName;
     sigList.append(pair);
     addNewSignals(sigList);
 }
@@ -230,7 +232,7 @@ void DataWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const
 
 void DataWindow::addSignal()
 {
-    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseSignalInfo();
+    auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseFrameSignalInfo();
     addNewSignals(sigInfoList);
 }
 
@@ -387,7 +389,7 @@ QWidget* DataWindow::createCoreWidget()
 void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo)
 {
     const QString signame=siginfo.m_sigName;
-    const QString realname = QString("%1:%2").arg(vname,signame);
+    const QString realname = QString("%1:%2").arg(vname,siginfo.m_fileName+"-"+signame);
     int row = tableWidget->rowCount();
 
     if(!siginfo.m_isField)
@@ -406,7 +408,7 @@ void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo
         signalRowMap.insert(realname,row);
         tableWidget->setRowHeight(row,ROW_HEIGHT);
         tableWidget->setItem(row,0,new QTableWidgetItem(vname));
-        tableWidget->setItem(row,1,new QTableWidgetItem(signame));
+        tableWidget->setItem(row,1,new QTableWidgetItem(realname));
         tableWidget->setItem(row,2,new QTableWidgetItem(""));
         tableWidget->setItem(row,3,new QTableWidgetItem(unit.isEmpty()?"-":unit));
         tableWidget->setItem(row,4,new QTableWidgetItem(QString::number(rawvalue,'f',6)));

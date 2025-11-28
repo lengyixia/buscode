@@ -24,7 +24,7 @@ public:
     QString getFrameKey();
     BUSPROTOCOL getProtocol()const;
     const QMap<QString, SigValueInfo> &getSigMap();
-    const  QString& getNodeName();
+    const  QString& getFrameName();
     void sendMessage();
     QString getLinChecksum();
     QString vChnName;
@@ -35,7 +35,6 @@ public:
     qint64 relativeTime;        //相对上一个id相同帧的时间间隔
     qint64 currentTime = 0;     //下位机回上来的时间戳
     c_uint8_t m_linChecksum{0};
-
 
 private:
     void fillDbFrameNameInfo();
@@ -52,9 +51,9 @@ private:
     void sendLinMessage();
     void sendFxrMessage();
 
-    QString nodeName;   //消息所在数据库的节点名称
+    QString frameName;   //消息所在数据库的节点名称
     QMap<QString,SigValueInfo> sigMap;
-    bool nodeNameHasAnlasis=false;
+    bool frameNameHasAnlasis=false;
     bool sigMapHasAnlysis=false;
 };
 typedef BusDataFrame* BusDataFrameptr;
