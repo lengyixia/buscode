@@ -775,7 +775,6 @@ RESOURCES += \
 DISTFILES += \
     resource/BusSimulyzerPy/BusSimulyzerPyLib.py \
     resource/BusSimulyzerPy/BusSimulyzerjedi.py \
-    resource/mainwindow/addQuick.svg \
     script/src/src.pri
 
 TRANSLATIONS += \
