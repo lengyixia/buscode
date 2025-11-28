@@ -182,7 +182,7 @@ QsciScintilla *pythonIDE::creatOneCodeEdit()
     codeEdit->append("#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom BusSimulyzerPyLib import *\n");
     //代码提示
     QsciAPIs *pythonApis = new QsciAPIs(textLexer);
-    pythonApis->load(":/resource/python_tips/Python-3.8.api");
+    pythonApis->load(":/resource/BusSimulyzerPy/Python-3.8.api");
     pythonApis->prepare();
     updateApisDatabase(pythonApis);
 
