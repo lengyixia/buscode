@@ -1745,7 +1745,7 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
                 BsCore &bscore = AppSingleton<BsCore>::instance();
                 if(PythonQt::self())
                     emit bscore.eventTrigger(BsCore::eStop, QVariant("default"));
-                // ui->projectStartBtn->setText(isChinese ? "开始" : "START");
+                SomeIpManager::Instance()->WillStopSomeIP();
                 return obj->event(event);
             }
             else //开始项目
@@ -1799,7 +1799,16 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
                 QDateTime currentDateTime = QDateTime::currentDateTime();
                 qint64 timeStart = currentDateTime.toMSecsSinceEpoch();
                 AppSingleton<ProjectObject>::instance().setTimeStart(timeStart);
-
+                if(SomeIpManager::Instance()->isUsingSomeip())
+                {
+                    if(!SomeIpManager::Instance()->WillStartSomeIP())
+                    {
+                        QMessageBox::warning(nullptr,tr("Warning"),tr("SOME/IP parameter configuration is incorrect. Please check the SOME/IP configuration."));
+                        SomeIpInterfaceSettingDialog dialog;
+                        dialog.activateWindow();
+                        dialog.exec();
+                    }
+                }
                 if(PythonQt::self())
                     emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eStart, QVariant("default"));
                 return QMainWindow::eventFilter(obj,event);

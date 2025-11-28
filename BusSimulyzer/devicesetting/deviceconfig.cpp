@@ -5792,7 +5792,9 @@ void DeviceConfig::onDeviceNumChange(const QString  deviceNames)
     QString names{deviceNames};
     auto nameList{names.split(',',Qt::SkipEmptyParts)};
     auto childCount{topItem->childCount()};
-    bool needFlush=childCount==0?true:false;
+    bool needFlush=false;
+    if(childCount==0&&nameList.size()>0)
+        needFlush=true;
     if(nameList.size()<childCount) //设备减少了
     {
         needFlush=true;
@@ -5818,8 +5820,16 @@ void DeviceConfig::onDeviceNumChange(const QString  deviceNames)
     }
     if(needFlush)
     {
-        ui->treeWidget->setCurrentItem(topItem->child(0));
-        queryChildItemData(0,1);
+        if(topItem->childCount()>0)
+        {
+            ui->treeWidget->setCurrentItem(topItem->child(0));
+            queryChildItemData(0,1);
+        }
+        else
+        {
+           ui->treeWidget->setCurrentItem(topItem);
+           queryParentItemData((int)TreeWidgetHardwareRow::kDeviceList);
+        }
     }
 }
 
