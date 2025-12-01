@@ -337,16 +337,16 @@ QWidget* DataWindow::createToolBar()
     toolBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
     toolBar->setIconSize(QSize(size, size));
 
-    QAction *action = toolBar->addAction(QIcon(":/resource/images/simulationpage/addSignal.png"),tr("Add Signal"));
+    QAction *action = toolBar->addAction(QIcon(":/resource/images/monitorpage/addSignal.png"),tr("Add Signal"));
     connect(action,&QAction::triggered,this,&DataWindow::addSignal);
 
-    action = toolBar->addAction(QIcon(":/resource/images/simulationpage/deleteSignal.png"),tr("Delete Selected Signal"));
+    action = toolBar->addAction(QIcon(":/resource/images/monitorpage/deleteSignal.png"),tr("Delete Selected Signal"));
     connect(action,&QAction::triggered,this,&DataWindow::deleteSignal);
 
-    action = toolBar->addAction(QIcon(":/resource/images/simulationpage/deleteAllSignal.png"),tr("Delete All Signal"));
+    action = toolBar->addAction(QIcon(":/resource/images/monitorpage/deleteAllSignal.png"),tr("Delete All Signal"));
     connect(action,&QAction::triggered,this,&DataWindow::deleteAllsignal);
 
-    QAction *findAct = toolBar->addAction(QIcon(":/resource/images/monitorpage/find.png"),tr("Search Signals"));
+    QAction *findAct = toolBar->addAction(QIcon(":/resource/images/allused/find.png"),tr("Search Signals"));
     connect(findAct,&QAction::triggered,this,&DataWindow::findSignal);
 
     return toolBar;

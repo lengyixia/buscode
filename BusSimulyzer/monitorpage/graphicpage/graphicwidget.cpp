@@ -205,15 +205,15 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     toolBar->setIconSize(QSize(size, size));
 
     //添加
-    QAction *addAct = toolBar->addAction(QIcon(":/resource/images/simulationpage/addSignal.png"),tr("Add Signal"));
+    QAction *addAct = toolBar->addAction(QIcon(":/resource/images/monitorpage/addSignal.png"),tr("Add Signal"));
     connect(addAct,&QAction::triggered,this,&GraphicWidget::onAddActTriggered);
 
     //删除选中的信号
-    QAction *delSignal = toolBar->addAction(QIcon(":/resource/images/simulationpage/deleteSignal.png"),tr("Delete selected Signals"));
+    QAction *delSignal = toolBar->addAction(QIcon(":/resource/images/monitorpage/deleteSignal.png"),tr("Delete selected Signals"));
     connect(delSignal,&QAction::triggered,this,&GraphicWidget::onDelSigTriggered);
 
     //删除
-    QAction *delAct = toolBar->addAction(QIcon(":/resource/images/simulationpage/deleteAllSignal.png"),tr("Delete All Signals"));
+    QAction *delAct = toolBar->addAction(QIcon(":/resource/images/monitorpage/deleteAllSignal.png"),tr("Delete All Signals"));
     connect(delAct,&QAction::triggered,this,&GraphicWidget::onDelActTriggered);
 
     //暂停
@@ -286,7 +286,7 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     setLineStyleButtonIcon();
 
     //查找信号
-    QAction *findAction = toolBar->addAction(QIcon(":/resource/images/monitorpage/find.png"),tr("Find Signal"));
+    QAction *findAction = toolBar->addAction(QIcon(":/resource/images/allused/find.png"),tr("Find Signal"));
     connect(findAction,&QAction::triggered,this,&GraphicWidget::onFindActTriggered);
 
     //2.初始化tablewidget
