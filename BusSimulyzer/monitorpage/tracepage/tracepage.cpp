@@ -96,7 +96,7 @@ void TracePage::initToolBar()
     ui->verticalLayout->insertWidget(0,toolBar);
 
     //控制折叠模式
-    m_foldAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_toggleDisplayMode.png"),tr("Toggle Display Mode"));
+    m_foldAct = toolBar->addAction(QIcon(":/resource/images/monitorpage/tb_toggleDisplayMode.png"),tr("Toggle Display Mode"));
     m_foldAct->setCheckable(true);
     connect(m_foldAct,&QAction::triggered,this,&TracePage::onFoldActTriggered);
 
@@ -108,7 +108,7 @@ void TracePage::initToolBar()
                         "width:0px;"
                         "}");
     m_timeBtn->setStyleSheet(stylesheelt);
-    m_timeBtn->setIcon(QIcon(":/resource/monitorpage/tb_toggleTime.png"));
+    m_timeBtn->setIcon(QIcon(":/resource/images/monitorpage/tb_toggleTime.png"));
     m_timeBtn->setToolTip(tr("Toggle Time Absolute/Relative"));
     m_timeMenu = new QMenu(this);
     m_timeBtn->setMenu(m_timeMenu);
@@ -132,22 +132,22 @@ void TracePage::initToolBar()
     }
 
     //清除数据
-    QAction *clearAct = toolBar->addAction(QIcon(":/resource/monitorpage/cross.png"),tr("Clear All"));
+    QAction *clearAct = toolBar->addAction(QIcon(":/resource/images/allused/cross.png"),tr("Clear All"));
     connect(clearAct,&QAction::triggered,this,&TracePage::onClearActTriggered);
 
     //暂停
-    m_pauseAct = toolBar->addAction(QIcon(":/resource/trace/stop.png"),tr("Pause"));
+    m_pauseAct = toolBar->addAction(QIcon(":/resource/images/allused/stop.png"),tr("Pause"));
     m_pauseAct->setCheckable(true);
     connect(m_pauseAct,&QAction::triggered,[&]()
     {
         if(m_pauseAct->isChecked())
         {
-            m_pauseAct->setIcon(QIcon(":/resource/trace/start.png"));
+            m_pauseAct->setIcon(QIcon(":/resource/images/allused/start.png"));
             m_pauseAct->setToolTip(tr("Resume"));
         }
         else
         {
-            m_pauseAct->setIcon(QIcon(":/resource/trace/stop.png"));
+            m_pauseAct->setIcon(QIcon(":/resource/images/allused/stop.png"));
             m_pauseAct->setToolTip(tr("Pause"));
             emit continueAppendData(1);
         }
@@ -161,11 +161,11 @@ void TracePage::initToolBar()
     connect(m_searchLineEdit,&QLineEdit::returnPressed,this,&TracePage::onSearchLineEditReturnPressed);
 
     //前一个
-    QAction *prevAct = toolBar->addAction(QIcon(":/resource/monitorpage/prevpage.png"),tr("Search Prev"));
+    QAction *prevAct = toolBar->addAction(QIcon(":/resource/images/monitorpage/prevpage.png"),tr("Search Prev"));
     connect(prevAct,&QAction::triggered,this,&TracePage::onPrevActTriggered);
 
     //下一个
-    QAction *nextAct = toolBar->addAction(QIcon(":/resource/monitorpage/nextpage.png"),tr("Search Next"));
+    QAction *nextAct = toolBar->addAction(QIcon(":/resource/images/monitorpage/nextpage.png"),tr("Search Next"));
     connect(nextAct,&QAction::triggered,this,&TracePage::onNextActTriggered);
 
     toolBar->addSeparator();
