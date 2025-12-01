@@ -124,7 +124,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
         return;
     m_contextMenuPos=event->pos();
     QMenu menu;
-    menu.addAction(QIcon(":/resource/mainwindow/bs_setting.png"),tr("Configure"),[&]()
+    menu.addAction(QIcon(":/resource/images/monitorpage/setting.png"),tr("Configure"),[&]()
     {
         if(m_editor==nullptr)
         {
@@ -145,7 +145,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     });
     if(this->getItemType() == ItemType::ControlGroupBox)
     {
-        menu.addAction(QIcon(":/resource/mainwindow/tb_clear.png"),tr("Break up the GroupBox"),[&]()
+        menu.addAction(QIcon(":/resource/images/mainwindow/deletewindow.png"),tr("Break up the GroupBox"),[&]()
         {
             ButtonNames btnNames;
             btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
@@ -243,7 +243,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     connect(act, &QAction::triggered, [=](){
         p_BelongPanelView->addCopyControls(this);
     });
-    menu.addAction(QIcon(":/resource/mainwindow/bs_setting.png"),tr("Add to My Components List"),[&]()
+    menu.addAction(QIcon(":/resource/images/monitorpage/setting.png"),tr("Add to My Components List"),[&]()
     {
         QString name;
         bool isTheNameExist{false};

@@ -407,7 +407,7 @@ void PanelWindow::addTabWidgetPage(int idx, const QString &name)
 
 bool PanelWindow::isTheWorkNameExist(const QString &name)
 {
-    for(auto workName:m_viewInfoList)
+    foreach(auto& workName,m_viewInfoList)
     {
         if(workName.m_viewName==name)
         {
@@ -713,12 +713,12 @@ void PanelWindow::on_action_userMode_triggered()
     if(m_isUserMode)
     {
         ui->action_userMode->setToolTip("Designer Mode");
-        ui->action_userMode->setIcon(QIcon{":/resource/images/panelIcon/designerMode.svg"});
+        ui->action_userMode->setIcon(QIcon{":/resource/images/simulationpage/designerMode_.svg"});
     }
     else
     {
         ui->action_userMode->setToolTip("User Mode");
-        ui->action_userMode->setIcon(QIcon{":/resource/images/panelIcon/disableDesignerMode.svg"});
+        ui->action_userMode->setIcon(QIcon{":/resource/images/simulationpage/disableDesignerMode.svg"});
 
     }
     ui->tabWidget_main->setTabsClosable(!m_isUserMode);

@@ -45,7 +45,7 @@
   <action name="actionClear">
    <property name="icon">
     <iconset resource="../resource.qrc">
-     <normaloff>:/resource/python/tb_clear.png</normaloff>:/resource/python/tb_clear.png</iconset>
+     <normaloff>:/resource/images/python/clean.png</normaloff>:/resource/images/python/clean.png</iconset>
    </property>
    <property name="text">
     <string>Clear</string>

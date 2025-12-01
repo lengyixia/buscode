@@ -88,8 +88,6 @@
         <file>resource/images/panelIcon/combobox.png</file>
         <file>resource/images/panelIcon/controlGroupBox.svg</file>
         <file>resource/images/panelIcon/dashboard.png</file>
-        <file>resource/images/panelIcon/designerMode.svg</file>
-        <file>resource/images/panelIcon/disableDesignerMode.svg</file>
         <file>resource/images/panelIcon/groupbox.png</file>
         <file>resource/images/panelIcon/LCDDisplay.png</file>
         <file>resource/images/panelIcon/ledLight.png</file>
@@ -165,5 +163,8 @@
         <file>resource/images/mainwindow/deletewindow.png</file>
         <file>resource/images/python/clean.png</file>
         <file>resource/images/simulationpage/canlin.png</file>
+        <file>resource/images/monitorpage/no_cursor.png</file>
+        <file>resource/images/monitorpage/hengxian.svg</file>
+        <file>resource/images/simulationpage/disableDesignerMode.svg</file>
     </qresource>
 </RCC>
