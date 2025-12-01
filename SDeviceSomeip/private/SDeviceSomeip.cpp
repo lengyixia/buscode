@@ -139,7 +139,7 @@ int  creatArxmlParser(HANDLE *h,const c_int8_t * filePath)
     return 0;
 }
 
-int getAllServiceInterfaceNames(HANDLE handle,c_int8_t* msgsName, c_uint16_t length)
+int getAllServiceInterfaceNames(HANDLE handle,c_int8_t* msgsName, c_uint32_t length)
 {
     int ret=0;
     std::vector<std::string> serviceInterfaceNames;
@@ -167,7 +167,7 @@ int getAllServiceInterfaceNames(HANDLE handle,c_int8_t* msgsName, c_uint16_t len
     return 0;
 }
 
-int getAllRequiredServiceInstanceNames(HANDLE handle,c_int8_t* msgsName,c_uint16_t length)
+int getAllRequiredServiceInstanceNames(HANDLE handle,c_int8_t* msgsName,c_uint32_t length)
 {
     int ret=0;
     std::vector<std::string> requiredServiceInstanceNames;
@@ -194,7 +194,7 @@ int getAllRequiredServiceInstanceNames(HANDLE handle,c_int8_t* msgsName,c_uint16
     return ret;
 }
 
-int getAllProvidedServiceInstanceNames(HANDLE handle,c_int8_t* msgsName,c_uint16_t length)
+int getAllProvidedServiceInstanceNames(HANDLE handle,c_int8_t* msgsName,c_uint32_t length)
 {
     std::vector<std::string> providedServiceInstanceNames;
     auto us=static_cast<EthArxmlFile*>(handle);
