@@ -472,11 +472,11 @@ void MainWindow::initbutton()
     {
         m_saveMenu = new QMenu(this);
         QAction *pact = new QAction(tr("Save"));
-        pact->setIcon(QIcon(":/resource/mainwindow/save.png"));
+        pact->setIcon(QIcon(":/resource/images/mainwindow/save.svg"));
         connect(pact, &QAction::triggered, this, &MainWindow::saveProject);
         m_saveMenu->addAction(pact);
         pact = new QAction(tr("Save As"));
-        pact->setIcon(QIcon(":/resource/mainwindow/saveas.png"));
+        pact->setIcon(QIcon(":/resource/images/python/save-as_.svg"));
         connect(pact, &QAction::triggered, this, [=](){
             if(windowTitle() == "BusInsight Pro:New Project")
                 saveAsProject(false);
@@ -485,7 +485,7 @@ void MainWindow::initbutton()
         });
         m_saveMenu->addAction(pact);
         pact = new QAction(tr("Export"));
-        pact->setIcon(QIcon(":/resource/mainwindow/export.png"));
+        pact->setIcon(QIcon(":/resource/images/mainwindow/export_.svg"));
         connect(pact, &QAction::triggered, this, [=](){exportProject();});
         m_saveMenu->addAction(pact);
     }
