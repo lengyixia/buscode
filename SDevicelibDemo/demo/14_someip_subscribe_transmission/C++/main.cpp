@@ -1,4 +1,4 @@
-﻿#include "SDeviceSomeip.h".h"
+﻿#include "SDeviceSomeip.h"
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -164,21 +164,21 @@ int loadArxmlAndGetNames(HANDLE &client1Handle)
         return ret;
     }
 
-    vector<char> serviceInstanceNamesBuffer(5*1024*1024,0);
-    cout<<"serviceInstanceNamesBuffer.size():"<<serviceInstanceNamesBuffer.size()<<endl;
-    ret=getAllProvidedServiceInstanceNames(&client1Handle,serviceInstanceNamesBuffer.data(),serviceInstanceNamesBuffer.size());
+    vector<char> serviceInstanceNamesBuffer(50*1024*1024,0);
+    ret=getAllProvidedServiceInstanceNames(client1Handle,serviceInstanceNamesBuffer.data(),serviceInstanceNamesBuffer.size());
     if(ret!=SOMEIP_SUCCESS)
     {
         cout<<"getAllProvidedServiceInstanceNames:"<<dec<<ret<<endl;
         return ret;
     }
+
     splitStr(serviceInstanceNamesBuffer.data(),g_providedServiceInstanceNames,',');
     for(const auto &providedServiceInstanceName:g_providedServiceInstanceNames)
     {
         cout<<"instanceName:"<<providedServiceInstanceName<<endl;
     }
 
-    ret=getAllRequiredServiceInstanceNames(&client1Handle,serviceInstanceNamesBuffer.data(),serviceInstanceNamesBuffer.size());
+    ret=getAllRequiredServiceInstanceNames(client1Handle,serviceInstanceNamesBuffer.data(),serviceInstanceNamesBuffer.size());
     if(ret!=SOMEIP_SUCCESS)
     {
         cout<<"getAllRequiredServiceInstanceNames:"<<ret<<endl;
@@ -190,7 +190,7 @@ int loadArxmlAndGetNames(HANDLE &client1Handle)
         cout<<"requiredInstanceName:"<<requiredInstanceName<<endl;
     }
 
-    ret=getAllServiceInterfaceNames(&client1Handle,serviceInstanceNamesBuffer.data(),serviceInstanceNamesBuffer.size());
+    ret=getAllServiceInterfaceNames(client1Handle,serviceInstanceNamesBuffer.data(),serviceInstanceNamesBuffer.size());
     if(ret!=SOMEIP_SUCCESS)
     {
         cout<<"getAllServiceInterfaceNames:"<<ret<<endl;
@@ -212,7 +212,7 @@ int addRequiredService(HANDLE &client1Handle)
     int interfaceCount{0};
     for(const auto &interfaceName:g_serviceInterfaceNames)
     {
-        auto ret{getServiceInterfaceInformation(&client1Handle,interfaceName.data(),&interfaceInfo)};
+        auto ret{getServiceInterfaceInformation(client1Handle,interfaceName.data(),&interfaceInfo)};
         if(ret!=SOMEIP_SUCCESS)
         {
             cout<<"getServiceInterfaceInformation:"<<ret<<endl;
@@ -229,7 +229,7 @@ int addRequiredService(HANDLE &client1Handle)
 
         for(c_uint16_t i{0};i!=interfaceInfo.requiredServiceInstaceInfoNumber;++i)
         {
-            ret=addRequiredServiceFromDatabase(&client1Handle,
+            ret=addRequiredServiceFromDatabase(client1Handle,
                                                  (interfaceInfo.requiredServiceInstaceInfo+i)->shortName,
                                                  interfaceName.c_str(),
                                                  eventGroupInfo);
@@ -274,6 +274,7 @@ int addRequiredService(HANDLE &client1Handle)
 //1.展示发送数据库中带e2e的CAN消息
 int main(int argc, char *argv[])
 {
+    cout<<"main:"<<endl;
     auto ret{initSomeIp()};
     if(ret!=SOMEIP_SUCCESS)
     {
@@ -281,7 +282,7 @@ int main(int argc, char *argv[])
         return ret;
     }
 
-    HANDLE client1Handle;
+    HANDLE client1Handle{nullptr};
     ret=loadArxmlAndGetNames(client1Handle);
     if(ret!=SOMEIP_SUCCESS)
     {
@@ -289,25 +290,18 @@ int main(int argc, char *argv[])
         return ret;
     }
 
-    ret=loadArxmlAndGetNames(client1Handle);
-    if(ret!=SOMEIP_SUCCESS)
-    {
-        cout<<"loadArxmlAndGetNames:"<<ret<<endl;
-        return ret;
-    }
+   ret=addRequiredService(client1Handle);
+   if(ret!=SOMEIP_SUCCESS)
+   {
+       cout<<"addRequiredService:"<<ret<<endl;
+       return ret;
+   }
 
-    ret=addRequiredService(client1Handle);
-    if(ret!=SOMEIP_SUCCESS)
-    {
-        cout<<"addRequiredService:"<<ret<<endl;
-        return ret;
-    }
-
-    ret=libSomeIpExit();
-    if(ret!=SOMEIP_SUCCESS)
-    {
-        cout<<"libSomeIpExit:"<<ret<<endl;
-        return ret;
-    }
+   ret=libSomeIpExit();
+   if(ret!=SOMEIP_SUCCESS)
+   {
+       cout<<"libSomeIpExit:"<<ret<<endl;
+       return ret;
+   }
 }
 
