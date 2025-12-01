@@ -182,7 +182,7 @@ QsciScintilla *pythonIDE::creatOneCodeEdit()
     codeEdit->append("#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom BusSimulyzerPyLib import *\n");
     //代码提示
     QsciAPIs *pythonApis = new QsciAPIs(textLexer);
-    pythonApis->load(":/resource/python_tips/Python-3.8.api");
+    pythonApis->load(":/resource/BusSimulyzerPy/Python-3.8.api");
     pythonApis->prepare();
     updateApisDatabase(pythonApis);
 
@@ -933,7 +933,7 @@ void pythonIDE::loadTableOfContents(const QJsonObject &bookObj, QTreeWidget *tre
         {
             // 创建子项
             QTreeWidgetItem *sectionItem = new QTreeWidgetItem(chapterItem);
-            sectionItem->setIcon(0,QIcon{":/resource/python/function.svg"});
+            sectionItem->setIcon(0,QIcon{":/resource/images/python/function_.svg"});
             QJsonObject sectionObj = sectionValue.toObject();
             QString functionName = sectionObj["functionName"].toString();
             QString insertedCode = sectionObj["insertedCode"].toString();
@@ -1227,14 +1227,14 @@ void pythonIDE::on_testRun_clicked()
     runState=!runState;
     if(runState)
     {
-        ui->testRun->setIcon(QIcon{":/resource/python/stop.svg"});
+        ui->testRun->setIcon(QIcon{":/resource/images/python/stop.svg"});
         ui->testRun->setToolTip(tr("Stop"));
         testRunSapy();
         ui->twCodeWindow->setTabsClosable(false);
     }
     else
     {
-        ui->testRun->setIcon(QIcon{":/resource/python/start.svg"});
+        ui->testRun->setIcon(QIcon{":/resource/images/python/start.svg"});
         ui->testRun->setToolTip(tr("Run"));
         testStopSapy();
         ui->twCodeWindow->setTabsClosable(true);
@@ -1248,13 +1248,13 @@ void pythonIDE::on_chanelList_currentIndexChanged(const QString &arg1)
     if(moduleInfo.m_isInstalled)
     {
         runState=true;
-        ui->testRun->setIcon(QIcon{":/resource/python/stop.svg"});
+        ui->testRun->setIcon(QIcon{":/resource/images/python/stop.svg"});
         ui->testRun->setToolTip(tr("Stop"));
     }
     else
     {
         runState=false;
-        ui->testRun->setIcon(QIcon{":/resource/python/start.svg"});
+        ui->testRun->setIcon(QIcon{":/resource/images/python/start.svg"});
         ui->testRun->setToolTip(tr("Run"));
     }
     closeAllFiles();

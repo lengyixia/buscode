@@ -22,11 +22,11 @@ int SOMEIPFORDY_EXPORT destroyArxmlParser(HANDLE handle);
 //关闭所有打开的arxml文件
 int SOMEIPFORDY_EXPORT destroyAllParser();
 //获取一个arxml中所有的服务接口，多个接口以","分隔
-int SOMEIPFORDY_EXPORT getAllServiceInterfaceNames(HANDLE handle,c_int8_t* interfaceNames, c_uint16_t length);
+int SOMEIPFORDY_EXPORT getAllServiceInterfaceNames(HANDLE handle,c_int8_t* interfaceNames, c_uint32_t length);
 //获取所有服务的实例
-int SOMEIPFORDY_EXPORT getAllRequiredServiceInstanceNames(HANDLE handle,c_int8_t* instanceNames,c_uint16_t length);
+int SOMEIPFORDY_EXPORT getAllRequiredServiceInstanceNames(HANDLE handle,c_int8_t* instanceNames,c_uint32_t length);
 //获取所有providedServiceInstanceNames
-int SOMEIPFORDY_EXPORT getAllProvidedServiceInstanceNames(HANDLE handle,c_int8_t* instanceNames,c_uint16_t length);
+int SOMEIPFORDY_EXPORT getAllProvidedServiceInstanceNames(HANDLE handle,c_int8_t* instanceNames,c_uint32_t length);
 
 //通过服务名称获取服务的所有信息
 int SOMEIPFORDY_EXPORT getServiceInterfaceInformation(HANDLE handle,const c_int8_t * interfaceName,InterfaceInfo *interfaceInfo);

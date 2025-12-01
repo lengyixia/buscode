@@ -182,14 +182,14 @@ void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QStrin
         {
             QStandardItem *fieldItem=new QStandardItem(field);
             fieldItem->setData("field",ITEM_FUNCTION_ROLE);
-            fieldItem->setIcon(QIcon(":/resource/someip/field_off.svg"));
+            fieldItem->setIcon(QIcon(":/resource/images/simulationpage/field_off.svg"));
             item->appendRow(fieldItem);
         }
         for(auto &method:methods)
         {
             QStandardItem *methodItem=new QStandardItem(method);
             methodItem->setData("method",ITEM_FUNCTION_ROLE);
-            methodItem->setIcon(QIcon(":/resource/someip/function.svg"));
+            methodItem->setIcon(QIcon(":/resource/images/simulationpage/function_.svg"));
             item->appendRow(methodItem);
         }
         ui->serviceView->expand(item->index());
@@ -204,7 +204,7 @@ void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QStrin
             if(instanceRoleEnum==InstanceRole::Server)
             {
                 ret=someIpManger->configInstance(winId(),fileName,requiredInstance,instanceRoleEnum);
-                item->setIcon(QIcon(":/resource/someip/offerservice_off.svg"));
+                item->setIcon(QIcon(":/resource/images/simulationpage/offerservice_off.svg"));
             }
             else if(instanceRoleEnum==InstanceRole::Client)
             {
@@ -217,12 +217,12 @@ void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QStrin
                     ret=someIpManger->configInstance(winId(),fileName,requiredInstance,instanceRoleEnum,EventGroupMode::SingleGroup,eventIds[0].toUInt());
                 else if(eventIds.size()>1)
                     ret=someIpManger->configInstance(winId(),fileName,requiredInstance,instanceRoleEnum,EventGroupMode::AllGroup);
-                item->setIcon(QIcon(":/resource/someip/customerservice.svg"));
+                item->setIcon(QIcon(":/resource/images/simulationpage/customerservice_.svg"));
             }
             else
             {
                 ret=someIpManger->configInstance(winId(), fileName, requiredInstance, InstanceRole::Server);
-                item->setIcon(QIcon(":/resource/someip/offerservice_off.svg"));
+                item->setIcon(QIcon(":/resource/images/simulationpage/offerservice_off.svg"));
             }
         }
         else if(roleInArxml==PROVIDED_INSTANCE)
@@ -248,12 +248,12 @@ void SomeipServerClientSettingWindow::loadConfigInstance(const QList<QMap<QStrin
                     ret=someIpManger->configInstance(winId(),fileName,provideInstance,instanceRoleEnum,EventGroupMode::SingleGroup,eventIds[0].toUInt());
                 else if(eventIds.size() > 1)
                     ret=someIpManger->configInstance(winId(),fileName,provideInstance,instanceRoleEnum,EventGroupMode::AllGroup);
-                item->setIcon(QIcon(":/resource/someip/customerservice.svg"));
+                item->setIcon(QIcon(":/resource/images/simulationpage/customerservice_on.svg"));
             }
             else
             {
                 ret=someIpManger->configInstance(winId(), fileName, provideInstance, InstanceRole::Server);
-                item->setIcon(QIcon(":/resource/someip/offerservice.svg"));
+                item->setIcon(QIcon(":/resource/images/simulationpage/offerservice_on.svg"));
             }
         }
         else

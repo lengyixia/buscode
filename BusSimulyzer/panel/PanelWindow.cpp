@@ -331,7 +331,7 @@ void PanelWindow::addCustomComponent(const QString &name, const ItemType &type)
     }
     case ItemType::ControlGroupBox:
     {
-        componentItem->setIcon(0,QIcon(":/resource/panelIcon/controlGroupBox.svg"));
+        componentItem->setIcon(0,QIcon(":/resource/images/panelIcon/controlGroupBox.svg"));
         break;
     }
     default:
@@ -383,7 +383,7 @@ void PanelWindow::initTabwidget()
     connect(ui->tabWidget_main->tabBar(),&QTabBar::customContextMenuRequested,this,&PanelWindow::onTabCustomContextMenuRequested);
 
     mp_addTabButton=new QToolButton{ui->tabWidget_main->tabBar()};
-    mp_addTabButton->setIcon(QIcon{":/resource/panelIcon/newWorkSpace.svg"});
+    mp_addTabButton->setIcon(QIcon{":/resource/images/panelIcon/newWorkSpace.svg"});
     mp_addTabButton->setStyleSheet("border:none;");
     mp_addTabButton->setToolTip(tr("Add New Panel"));
     connect(mp_addTabButton,&QToolButton::clicked,this,[&]()
@@ -731,12 +731,12 @@ void PanelWindow::on_action_userMode_triggered()
     if(m_isUserMode)
     {
         ui->action_userMode->setToolTip("Designer Mode");
-        ui->action_userMode->setIcon(QIcon{":/resource/panelIcon/designerMode.svg"});
+        ui->action_userMode->setIcon(QIcon{":/resource/images/panelIcon/designerMode.svg"});
     }
     else
     {
         ui->action_userMode->setToolTip("User Mode");
-        ui->action_userMode->setIcon(QIcon{":/resource/panelIcon/disableDesignerMode.svg"});
+        ui->action_userMode->setIcon(QIcon{":/resource/images/panelIcon/disableDesignerMode.svg"});
 
     }
     ui->tabWidget_main->setTabsClosable(!m_isUserMode);
