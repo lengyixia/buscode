@@ -22,9 +22,9 @@
 
 
 extern bool isChinese;
-Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,grey,(QPixmap(":/resource/monitorpage/lamp_grey.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)))
-Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,green,(QPixmap(":/resource/monitorpage/lamp_green.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)))
-Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,red,(QPixmap(":/resource/monitorpage/lamp_red.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)))
+Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,grey,(QPixmap(":/resource/images/monitorpage/lamp_grey.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)))
+Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,green,(QPixmap(":/resource/images/monitorpage/lamp_green.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)))
+Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,red,(QPixmap(":/resource/images/monitorpage/lamp_red.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)))
 
 QString disable = "QProgressBar {\
     border: 2px solid ;\
@@ -337,16 +337,16 @@ QWidget* DataWindow::createToolBar()
     toolBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
     toolBar->setIconSize(QSize(size, size));
 
-    QAction *action = toolBar->addAction(QIcon(":/resource/monitorpage/addSignal.png"),tr("Add Signal"));
+    QAction *action = toolBar->addAction(QIcon(":/resource/images/simulationpage/addSignal.png"),tr("Add Signal"));
     connect(action,&QAction::triggered,this,&DataWindow::addSignal);
 
-    action = toolBar->addAction(QIcon(":/resource/monitorpage/deleteSignal.png"),tr("Delete Selected Signal"));
+    action = toolBar->addAction(QIcon(":/resource/images/simulationpage/deleteSignal.png"),tr("Delete Selected Signal"));
     connect(action,&QAction::triggered,this,&DataWindow::deleteSignal);
 
-    action = toolBar->addAction(QIcon(":/resource/monitorpage/deleteAllSignal.png"),tr("Delete All Signal"));
+    action = toolBar->addAction(QIcon(":/resource/images/simulationpage/deleteAllSignal.png"),tr("Delete All Signal"));
     connect(action,&QAction::triggered,this,&DataWindow::deleteAllsignal);
 
-    QAction *findAct = toolBar->addAction(QIcon(":/resource/monitorpage/find.png"),tr("Search Signals"));
+    QAction *findAct = toolBar->addAction(QIcon(":/resource/images/monitorpage/find.png"),tr("Search Signals"));
     connect(findAct,&QAction::triggered,this,&DataWindow::findSignal);
 
     return toolBar;
