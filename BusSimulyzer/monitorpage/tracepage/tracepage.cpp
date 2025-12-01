@@ -171,22 +171,22 @@ void TracePage::initToolBar()
     toolBar->addSeparator();
 
     //设置
-    QAction *settingAct = toolBar->addAction(QIcon(":/resource/monitorpage/setting.png"),tr("Trace Setting"));
+    QAction *settingAct = toolBar->addAction(QIcon(":/resource/images/monitorpage/setting.png"),tr("Trace Setting"));
     connect(settingAct,&QAction::triggered,this,&TracePage::onSettingActTriggered);
 
     //日志
-    m_logAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_traceLog.png"),tr("Log Message To File"));
+    m_logAct = toolBar->addAction(QIcon(":/resource/images/monitorpage/tb_traceLog.png"),tr("Log Message To File"));
     m_logAct->setCheckable(true);
     connect(m_logAct,&QAction::triggered,this,&TracePage::onLogActTriggered);
 
     //显示过滤栏
-    QAction *filterAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_filter.png"),tr("Filter/Statistics"));
+    QAction *filterAct = toolBar->addAction(QIcon(":/resource/images/monitorpage/tb_filter.png"),tr("Filter/Statistics"));
     connect(filterAct,&QAction::triggered,this,&TracePage::onFilterActTriggered);
 
     //选择需要显示的列
     QToolButton *showColumnBtn = new QToolButton(this);
     showColumnBtn->setPopupMode(QToolButton::InstantPopup);
-    showColumnBtn->setIcon(QIcon(":/resource/monitorpage/showColumn.png"));
+    showColumnBtn->setIcon(QIcon(":/resource/images/monitorpage/showColumn.png"));
     showColumnBtn->setToolTip(tr("Show Column"));
     showColumnBtn->setStyleSheet(stylesheelt);
     m_showColumnMenu = new QMenu(this);

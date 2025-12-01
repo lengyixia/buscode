@@ -1227,14 +1227,14 @@ void pythonIDE::on_testRun_clicked()
     runState=!runState;
     if(runState)
     {
-        ui->testRun->setIcon(QIcon{":/resource/images/python/stop.svg"});
+        ui->testRun->setIcon(QIcon{":/resource/images/mainwindow/stop.svg"});
         ui->testRun->setToolTip(tr("Stop"));
         testRunSapy();
         ui->twCodeWindow->setTabsClosable(false);
     }
     else
     {
-        ui->testRun->setIcon(QIcon{":/resource/images/python/start.svg"});
+        ui->testRun->setIcon(QIcon{":/resource/images/mainwindow/start.svg"});
         ui->testRun->setToolTip(tr("Run"));
         testStopSapy();
         ui->twCodeWindow->setTabsClosable(true);
@@ -1248,13 +1248,13 @@ void pythonIDE::on_chanelList_currentIndexChanged(const QString &arg1)
     if(moduleInfo.m_isInstalled)
     {
         runState=true;
-        ui->testRun->setIcon(QIcon{":/resource/images/python/stop.svg"});
+        ui->testRun->setIcon(QIcon{":/resource/images/mainwindow/stop.svg"});
         ui->testRun->setToolTip(tr("Stop"));
     }
     else
     {
         runState=false;
-        ui->testRun->setIcon(QIcon{":/resource/images/python/start.svg"});
+        ui->testRun->setIcon(QIcon{":/resource/images/mainwindow/start.svg"});
         ui->testRun->setToolTip(tr("Run"));
     }
     closeAllFiles();
