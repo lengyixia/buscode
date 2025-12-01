@@ -1,4 +1,4 @@
-#include "addnode.h"
+﻿#include "addnode.h"
 #include <QDebug>
 #include <QMenu>
 
@@ -6,7 +6,7 @@ AddNode::AddNode(QWidget *parent)
     : BusNode(BusNode::VirtualNode,parent)
 {
     setName("New Node");
-    setBkPixmap(":/resource/simulation/addnode.png");
+    setBkPixmap(":/resource/images/simulationpage/addnode.png");
 }
 
 void AddNode::onLeftButtonClicked()

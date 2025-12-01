@@ -441,7 +441,7 @@ border: none;
        <number>0</number>
       </property>
       <property name="currentIndex">
-       <number>4</number>
+       <number>7</number>
       </property>
       <widget class="QWidget" name="projectPage">
        <layout class="QHBoxLayout" name="horizontalLayout_9">
@@ -2063,7 +2063,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/images/mainwindow/python (2).svg</normaloff>:/resource/images/mainwindow/python (2).svg</iconset>
+            <normaloff>:/resource/images/mainwindow/pythonide.svg</normaloff>:/resource/images/mainwindow/pythonide.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -2117,8 +2117,8 @@ border: none;
            <string>Python Console</string>
           </property>
           <property name="icon">
-           <iconset>
-            <normaloff>:/resource/mainwindow/sapyWin.png</normaloff>:/resource/mainwindow/sapyWin.png</iconset>
+           <iconset resource="resource.qrc">
+            <normaloff>:/resource/images/mainwindow/pythonconsole.svg</normaloff>:/resource/images/mainwindow/pythonconsole.svg</iconset>
           </property>
           <property name="iconSize">
            <size>

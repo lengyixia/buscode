@@ -1,4 +1,4 @@
-#include "rootnode.h"
+﻿#include "rootnode.h"
 #include <QDebug>
 #include <QLabel>
 #include <QComboBox>
@@ -34,8 +34,8 @@ void RootNode::initUi()
 
 void RootNode::setConnStatus(bool isconn)
 {
-    if(isconn) m_connectLabel->setPixmap(QPixmap(":/resource/simulation/lab_norconn.png").scaled(m_connlabSize));
-    else m_connectLabel->setPixmap(QPixmap(":/resource/simulation/lab_errconn.png").scaled(m_connlabSize));
+    if(isconn) m_connectLabel->setPixmap(QPixmap(":/resource/images/simulationpage/lab_norconn.png").scaled(m_connlabSize));
+    else m_connectLabel->setPixmap(QPixmap(":/resource/images/simulationpage/lab_errconn.png").scaled(m_connlabSize));
 }
 
 void RootNode::onBindChnChanged()

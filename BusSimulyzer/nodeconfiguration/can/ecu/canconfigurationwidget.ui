@@ -109,7 +109,7 @@ QTableView::item:selected
         </property>
         <property name="icon">
          <iconset resource="../../../resource.qrc">
-          <normaloff>:/resource/monitorpage/addFromDb.svg</normaloff>:/resource/monitorpage/addFromDb.svg</iconset>
+          <normaloff>:/resource/images/allused/addFromDb_.svg</normaloff>:/resource/images/allused/addFromDb_.svg</iconset>
         </property>
        </widget>
       </item>
@@ -122,7 +122,7 @@ QTableView::item:selected
          <string/>
         </property>
         <property name="icon">
-         <iconset resource="../../../resource.qrc">
+         <iconset>
           <normaloff>:/resource/monitorpage/newfile.png</normaloff>:/resource/monitorpage/newfile.png</iconset>
         </property>
        </widget>
@@ -136,7 +136,7 @@ QTableView::item:selected
          <string/>
         </property>
         <property name="icon">
-         <iconset resource="../../../resource.qrc">
+         <iconset>
           <normaloff>:/resource/trace/clone.png</normaloff>:/resource/trace/clone.png</iconset>
         </property>
        </widget>
@@ -150,7 +150,7 @@ QTableView::item:selected
          <string/>
         </property>
         <property name="icon">
-         <iconset resource="../../../resource.qrc">
+         <iconset>
           <normaloff>:/resource/trace/delete.png</normaloff>:/resource/trace/delete.png</iconset>
         </property>
        </widget>
@@ -164,7 +164,7 @@ QTableView::item:selected
          <string/>
         </property>
         <property name="icon">
-         <iconset resource="../../../resource.qrc">
+         <iconset>
           <normaloff>:/resource/trace/enableAll.png</normaloff>:/resource/trace/enableAll.png</iconset>
         </property>
        </widget>
@@ -178,7 +178,7 @@ QTableView::item:selected
          <string/>
         </property>
         <property name="icon">
-         <iconset resource="../../../resource.qrc">
+         <iconset>
           <normaloff>:/resource/trace/disableAll.png</normaloff>:/resource/trace/disableAll.png</iconset>
         </property>
        </widget>
@@ -192,7 +192,7 @@ QTableView::item:selected
          <string/>
         </property>
         <property name="icon">
-         <iconset resource="../../../resource.qrc">
+         <iconset>
           <normaloff>:/resource/monitorpage/find.png</normaloff>:/resource/monitorpage/find.png</iconset>
         </property>
        </widget>

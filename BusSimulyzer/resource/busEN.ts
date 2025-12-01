@@ -83,7 +83,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../dbdisplaydialog/arxmlfiledialog.ui" line="25"/>
+        <location filename="../dbdisplaydialog/arxmlfiledialog.ui" line="22"/>
+        <source>filter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../dbdisplaydialog/arxmlfiledialog.ui" line="29"/>
         <source>Add Arxml File</source>
         <translation type="unfinished"></translation>
     </message>
@@ -204,42 +209,32 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="179"/>
-        <source>Tip</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="179"/>
-        <source>There are added signals that have been ignored.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="449"/>
+        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="391"/>
         <source>Add to Graphic Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="450"/>
+        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="392"/>
         <source>Add to Data Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="454"/>
+        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="396"/>
         <source>New Graphic Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="455"/>
+        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="397"/>
         <source>New Data Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="540"/>
+        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="484"/>
         <source>Find failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="540"/>
+        <location filename="../nodeconfiguration/can/ecu/canconfigurationwidget.cpp" line="484"/>
         <source>There is no signal for %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -366,82 +361,82 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="358"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="367"/>
         <source>Message Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="361"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="370"/>
         <source>Message Parameters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="363"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="372"/>
         <source>Identifier</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="367"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="376"/>
         <source>Channel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="371"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="380"/>
         <source>Format</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="375"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="384"/>
         <source>Brs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="379"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="388"/>
         <source>DataLen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="384"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="393"/>
         <source>Triggering</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="386"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="395"/>
         <source>Enable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="391"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="400"/>
         <source>Period</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="396"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="405"/>
         <source>Delay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="401"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="410"/>
         <source>Times</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="408"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="417"/>
         <source>Data Field</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="411"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="420"/>
         <source>%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="416"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="425"/>
         <source>+</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="422"/>
+        <location filename="../nodeconfiguration/can/ecu/canmsgmodel.cpp" line="431"/>
         <source>Comment</source>
         <translation type="unfinished"></translation>
     </message>
@@ -996,59 +991,59 @@
     </message>
     <message>
         <location filename="../monitorpage/datawindow/datawindow.cpp" line="68"/>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="338"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="340"/>
         <source>Add Signal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../monitorpage/datawindow/datawindow.cpp" line="69"/>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="255"/>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="295"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="257"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="297"/>
         <source>Delete Signal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="145"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="146"/>
         <source>Tip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="145"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="146"/>
         <source>There are added signals that have been ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="328"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="330"/>
         <source>Find failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="328"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="330"/>
         <source>There is no signal for %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="341"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="343"/>
         <source>Delete Selected Signal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="344"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="346"/>
         <source>Delete All Signal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="347"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="349"/>
         <source>Search Signals</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="440"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="442"/>
         <source>Warning</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/datawindow/datawindow.cpp" line="440"/>
+        <location filename="../monitorpage/datawindow/datawindow.cpp" line="442"/>
         <source>The instance that this property is part of hasn&apos;t been set up yet. Please set it up first.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2523,69 +2518,69 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6275"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6291"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6307"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6323"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6339"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6355"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6285"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6301"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6317"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6333"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6349"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6365"/>
         <source>Warning</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6275"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6285"/>
         <source>Mac Address Setting Error: [1]</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6291"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6301"/>
         <source>Mac Address Setting Error: [2]</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6307"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6317"/>
         <source>Mac Address Setting Error: [3]</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6323"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6333"/>
         <source>Mac Address Setting Error: [4]</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6339"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6349"/>
         <source>Mac Address Setting Error: [5]</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6355"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6365"/>
         <source>Mac Address Setting Error: [6]</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6370"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6387"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6380"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6397"/>
         <source>Prompt</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6370"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6380"/>
         <source>Supports up to 5 IP addresses and 5 MAC addresses.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6387"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6397"/>
         <source>Are you sure you want to delete this entry? [ip: %1, mac: %2]</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6406"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6420"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6416"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6430"/>
         <source>Address Format Invalid</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6263"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6273"/>
         <source>Set FlexRay Channel-2 failed!!!
 Error code：%1</source>
         <translation type="unfinished"></translation>
@@ -2606,8 +2601,8 @@ Error code:%1</source>
         <location filename="../devicesetting/deviceconfig.ui" line="24016"/>
         <location filename="../devicesetting/deviceconfig.cpp" line="1405"/>
         <location filename="../devicesetting/deviceconfig.cpp" line="1589"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6109"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6174"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6119"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6184"/>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2739,7 +2734,7 @@ Error code：</source>
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.cpp" line="2253"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6263"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6273"/>
         <source>Information</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2772,21 +2767,21 @@ Error code：%1</source>
     <message>
         <location filename="../devicesetting/deviceconfig.cpp" line="5747"/>
         <location filename="../devicesetting/deviceconfig.cpp" line="5755"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6457"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6469"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6487"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6501"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6515"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6467"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6479"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6497"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6511"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6525"/>
         <source>Save Failed!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.cpp" line="5747"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6457"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6469"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6487"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6501"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="6515"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6467"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6479"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6497"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6511"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="6525"/>
         <source>Get real channel name failed.
 Please check the connection status of device.</source>
         <translation type="unfinished"></translation>
@@ -2807,14 +2802,14 @@ Please check the connection status of device.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="5871"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="5897"/>
-        <location filename="../devicesetting/deviceconfig.cpp" line="5914"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="5881"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="5907"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="5924"/>
         <source>Input Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../devicesetting/deviceconfig.cpp" line="5871"/>
+        <location filename="../devicesetting/deviceconfig.cpp" line="5881"/>
         <source>Only values between 0 and 99999 can be entered.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4189,42 +4184,32 @@ getReturnCodeStr(ret)%1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="313"/>
-        <source>Tip</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="313"/>
-        <source>There are added signals that have been ignored.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="383"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="326"/>
         <source>Add to Graphic Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="384"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="327"/>
         <source>Add to Data Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="388"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="331"/>
         <source>New Graphic Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="389"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="332"/>
         <source>New Data Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="525"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="471"/>
         <source>Find failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="525"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp" line="471"/>
         <source>There is no signal for %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4265,77 +4250,77 @@ getReturnCodeStr(ret)%1.</source>
 <context>
     <name>FxrMsgModel</name>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="421"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="434"/>
         <source>Message Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="424"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="437"/>
         <source>Message Parameters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="426"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="439"/>
         <source>SlotID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="429"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="442"/>
         <source>Offset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="432"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="445"/>
         <source>Repetition</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="435"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="448"/>
         <source>Channel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="438"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="451"/>
         <source>Sync</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="441"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="454"/>
         <source>NF</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="444"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="457"/>
         <source>PP</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="447"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="460"/>
         <source>DataLen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="451"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="464"/>
         <source>Triggering</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="453"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="466"/>
         <source>Enable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="456"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="469"/>
         <source>Tx Flag</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="460"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="473"/>
         <source>Data Field</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="472"/>
+        <location filename="../nodeconfiguration/flexray/ecu/fxrmsgmodel.cpp" line="485"/>
         <source>Comment</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4451,19 +4436,19 @@ getReturnCodeStr(ret)%1.</source>
     </message>
     <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="249"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1118"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1119"/>
         <source>No Cursor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="250"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1123"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1124"/>
         <source>Measurement Cursor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="251"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1128"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1129"/>
         <source>Difference Cursor</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4534,74 +4519,74 @@ getReturnCodeStr(ret)%1.</source>
     </message>
     <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="424"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1336"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1337"/>
         <source>Delete Signal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="480"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="481"/>
         <source>Warning</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="480"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="481"/>
         <source>The instance that this property is part of hasn&apos;t been set up yet. Please set it up first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="907"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="908"/>
         <source>  Time:
   t:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1017"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1018"/>
         <source>Tip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1017"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1018"/>
         <source>There are added signals that have been ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1029"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1054"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1030"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1055"/>
         <source>Please confirm deletion</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1029"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1030"/>
         <source>This operation will delete all selected signals. Please operate with caution.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1054"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1055"/>
         <source>This operation will delete the selected signal. Please operate with caution.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1080"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1081"/>
         <source>Find failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1080"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1081"/>
         <source>There is no signal for %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1497"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1496"/>
         <source>Begin: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1498"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1497"/>
         <source>End: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1499"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1498"/>
         <source>Div: </source>
         <translation type="unfinished"></translation>
     </message>
@@ -5106,22 +5091,12 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="262"/>
-        <source>Tip</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="262"/>
-        <source>There are added signals that have been ignored.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="516"/>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="466"/>
         <source>Find failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="516"/>
+        <location filename="../nodeconfiguration/lin/ecu/linconfigurationwidget.cpp" line="466"/>
         <source>There is no signal for %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5152,68 +5127,68 @@ Error code:%1</source>
 <context>
     <name>LinMsgModel</name>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="356"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="365"/>
         <source>Message Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="359"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="368"/>
         <source>Message Parameters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="361"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="370"/>
         <source>Identifier</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="364"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="373"/>
         <source>Channel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="367"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="376"/>
         <source>DataLen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="371"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="380"/>
         <source>Triggering</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="373"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="382"/>
         <source>Enable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="376"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="385"/>
         <source>Delay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="379"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="388"/>
         <source>Times</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="383"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="392"/>
         <source>Data Field</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="394"/>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="400"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="403"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="409"/>
         <source>Checksum</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="397"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="406"/>
         <source>User Defined</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="403"/>
+        <location filename="../nodeconfiguration/lin/ecu/linmsgmodel.cpp" line="412"/>
         <source>Comment</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5538,22 +5513,22 @@ Error code:%1</source>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../mainwindow.ui" line="935"/>
+        <location filename="../mainwindow.ui" line="936"/>
         <source>Trace</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1100"/>
+        <location filename="../mainwindow.ui" line="1101"/>
         <source>Statistics</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1155"/>
+        <location filename="../mainwindow.ui" line="1156"/>
         <source>Logging</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1045"/>
+        <location filename="../mainwindow.ui" line="1046"/>
         <source>Data</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5579,82 +5554,82 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="580"/>
+        <location filename="../mainwindow.ui" line="581"/>
         <source>Save Project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="738"/>
+        <location filename="../mainwindow.ui" line="739"/>
         <source>Load DataBase</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="858"/>
+        <location filename="../mainwindow.ui" line="859"/>
         <source>Device Data Monitor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1330"/>
+        <location filename="../mainwindow.ui" line="1331"/>
         <source>Log To CSV Convertor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1385"/>
+        <location filename="../mainwindow.ui" line="1386"/>
         <source>Car Config</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1615"/>
+        <location filename="../mainwindow.ui" line="1616"/>
         <source>Check New Version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1744"/>
+        <location filename="../mainwindow.ui" line="1745"/>
         <source>ECU Node</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1799"/>
+        <location filename="../mainwindow.ui" line="1801"/>
         <source>Send Message</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1854"/>
+        <location filename="../mainwindow.ui" line="1857"/>
         <source>Panel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1909"/>
+        <location filename="../mainwindow.ui" line="1913"/>
         <source>Replay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="2057"/>
+        <location filename="../mainwindow.ui" line="2062"/>
         <source>Python IDE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="2112"/>
+        <location filename="../mainwindow.ui" line="2117"/>
         <source>Python Console</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="2167"/>
+        <location filename="../mainwindow.ui" line="2172"/>
         <source>System Variables</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="2260"/>
+        <location filename="../mainwindow.ui" line="2265"/>
         <source>Start/Stop Project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="2299"/>
+        <location filename="../mainwindow.ui" line="2304"/>
         <source>Tile/Cascade window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="2604"/>
+        <location filename="../mainwindow.ui" line="2608"/>
         <source>History Projects</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5679,13 +5654,13 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1505"/>
+        <location filename="../mainwindow.ui" line="1506"/>
         <source>Language</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="803"/>
-        <location filename="../mainwindow.cpp" line="1996"/>
+        <location filename="../mainwindow.ui" line="804"/>
+        <location filename="../mainwindow.cpp" line="2005"/>
         <source>IO Controller</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5695,51 +5670,51 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="478"/>
-        <location filename="../mainwindow.ui" line="2515"/>
+        <location filename="../mainwindow.ui" line="479"/>
+        <location filename="../mainwindow.ui" line="2519"/>
         <source>New Project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="635"/>
+        <location filename="../mainwindow.ui" line="636"/>
         <source>Interface Mapping</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="683"/>
+        <location filename="../mainwindow.ui" line="684"/>
         <source>Network Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1220"/>
+        <location filename="../mainwindow.ui" line="1221"/>
         <source>CAN DB Browser</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1275"/>
+        <location filename="../mainwindow.ui" line="1276"/>
         <source>LIN DB Browser</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1440"/>
+        <location filename="../mainwindow.ui" line="1441"/>
         <source> ECU Simulation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1983"/>
+        <location filename="../mainwindow.ui" line="1988"/>
         <source>Diagnostics</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="990"/>
+        <location filename="../mainwindow.ui" line="991"/>
         <source>Graphics</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="529"/>
-        <location filename="../mainwindow.ui" line="2547"/>
+        <location filename="../mainwindow.ui" line="530"/>
+        <location filename="../mainwindow.ui" line="2551"/>
         <location filename="../mainwindow.cpp" line="1370"/>
-        <location filename="../mainwindow.cpp" line="2096"/>
+        <location filename="../mainwindow.cpp" line="2105"/>
         <source>Open Project</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5756,12 +5731,12 @@ Error code:%1</source>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="365"/>
-        <location filename="../mainwindow.ui" line="1670"/>
+        <location filename="../mainwindow.ui" line="1671"/>
         <source>About</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1560"/>
+        <location filename="../mainwindow.ui" line="1561"/>
         <source>Open Demo</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5833,12 +5808,22 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="2088"/>
+        <location filename="../mainwindow.cpp" line="1806"/>
+        <source>Warning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="1806"/>
+        <source>SOME/IP parameter configuration is incorrect. Please check the SOME/IP configuration.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="2097"/>
         <source>Information</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="2088"/>
+        <location filename="../mainwindow.cpp" line="2097"/>
         <source>Start UDS ECU Simulation Failed.
 %1</source>
         <translation type="unfinished"></translation>
@@ -6052,7 +6037,7 @@ Error code:%1</source>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="1370"/>
-        <location filename="../mainwindow.cpp" line="2096"/>
+        <location filename="../mainwindow.cpp" line="2105"/>
         <source>Project File(*.xml *.bip)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10361,22 +10346,22 @@ Please check the media service plugins are installed.</source>
 <context>
     <name>SignalDisplayDialog</name>
     <message>
-        <location filename="../dbdisplaydialog/signaldisplaydialog.cpp" line="51"/>
+        <location filename="../dbdisplaydialog/signaldisplaydialog.cpp" line="57"/>
         <source>Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../dbdisplaydialog/signaldisplaydialog.cpp" line="51"/>
+        <location filename="../dbdisplaydialog/signaldisplaydialog.cpp" line="57"/>
         <source>Tx Node</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../dbdisplaydialog/signaldisplaydialog.cpp" line="51"/>
+        <location filename="../dbdisplaydialog/signaldisplaydialog.cpp" line="57"/>
         <source>Id</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../dbdisplaydialog/signaldisplaydialog.cpp" line="51"/>
+        <location filename="../dbdisplaydialog/signaldisplaydialog.cpp" line="57"/>
         <source>Comment</source>
         <translation type="unfinished"></translation>
     </message>
@@ -11207,58 +11192,52 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="290"/>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="326"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="272"/>
         <source>Tip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="290"/>
-        <source>There are added signals that have been ignored.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="326"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="272"/>
         <source>The search function only supports use in pause mode.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="338"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="284"/>
         <source>Search Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="338"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="284"/>
         <source>Can not find frame that contains text &quot;%1&quot;!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="586"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="532"/>
         <source>Save</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="586"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="532"/>
         <source>Log Files (*.blf);;ASC Files (*.asc)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="679"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="625"/>
         <source>Add to Graphic Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="680"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="626"/>
         <source>Add to Data Windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="686"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="632"/>
         <source>New Graphic Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="687"/>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="633"/>
         <source>New Data Window</source>
         <translation type="unfinished"></translation>
     </message>
