@@ -50,7 +50,7 @@ CustomAction::CustomAction(const QString &text, bool hasBtn,QObject *parent)
     if(hasBtn)
     {
         QPushButton *btn = new QPushButton();
-        btn->setIcon(QIcon((":/resource/images/monitorpage/tb_clear.png")));
+        btn->setIcon(QIcon((":/resource/images/mainwindow/deletewindow.png")));
         btn->setStyleSheet("QPushButton{border: 5px solid #ffffff;border-width:0px;}");
         QFont font;
         font.setFamily("等线");

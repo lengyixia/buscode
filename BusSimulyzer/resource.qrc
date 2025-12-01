@@ -74,7 +74,6 @@
         <file>resource/images/monitorpage/stepCenter.png</file>
         <file>resource/images/monitorpage/stepLeft.png</file>
         <file>resource/images/monitorpage/stepRight.png</file>
-        <file>resource/images/monitorpage/tb_clear.png</file>
         <file>resource/images/monitorpage/tb_filter.png</file>
         <file>resource/images/monitorpage/tb_pause.png</file>
         <file>resource/images/monitorpage/tb_searchXminus.png</file>
@@ -117,7 +116,6 @@
         <file>resource/images/python/newVariable_.svg</file>
         <file>resource/images/python/python  console.png</file>
         <file>resource/images/python/save-as_.svg</file>
-        <file>resource/images/python/tb_clear.png</file>
         <file>resource/images/python/tb_compile.png</file>
         <file>resource/images/python/tb_fileNew.png</file>
         <file>resource/images/python/tb_fileOpen.png</file>
@@ -165,5 +163,7 @@
         <file>resource/images/monitorpage/addSignal.png</file>
         <file>resource/images/monitorpage/deleteAllSignal.png</file>
         <file>resource/images/monitorpage/deleteSignal.png</file>
+        <file>resource/images/mainwindow/deletewindow.png</file>
+        <file>resource/images/python/clean.png</file>
     </qresource>
 </RCC>
