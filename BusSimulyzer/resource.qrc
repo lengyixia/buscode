@@ -53,7 +53,6 @@
         <file>resource/images/monitorpage/diamond.png</file>
         <file>resource/images/monitorpage/difference_cursor.png</file>
         <file>resource/images/monitorpage/disc.png</file>
-        <file>resource/images/monitorpage/hide.png</file>
         <file>resource/images/monitorpage/impulse.png</file>
         <file>resource/images/monitorpage/lamp_green.png</file>
         <file>resource/images/monitorpage/lamp_grey.png</file>
@@ -165,5 +164,6 @@
         <file>resource/images/monitorpage/deleteSignal.png</file>
         <file>resource/images/mainwindow/deletewindow.png</file>
         <file>resource/images/python/clean.png</file>
+        <file>resource/images/simulationpage/canlin.png</file>
     </qresource>
 </RCC>

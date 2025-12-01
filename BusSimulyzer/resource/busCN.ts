@@ -15049,7 +15049,7 @@ Please check the media service plugins are installed.</source>
     <message>
         <location filename="../monitorpage/tracepage/tracepage.cpp" line="121"/>
         <source>Toggle Time </source>
-        <translation>切换时间 </translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../monitorpage/tracepage/tracepage.cpp" line="135"/>
