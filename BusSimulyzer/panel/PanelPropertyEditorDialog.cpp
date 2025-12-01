@@ -346,7 +346,7 @@ void PanelPropertyEditorDialog::editMap(const QString &propName,const QString &d
     layout->addWidget(comBox);
 
     auto colorButton=new QToolButton(ui->tableWidget);
-    colorButton->setIcon(QIcon{":/resource/panelIcon/newWorkSpace.svg"});
+    colorButton->setIcon(QIcon{":/resource/images/mainwindow/newWorkSpace_.svg"});
     colorButton->setSizePolicy(QSizePolicy(QSizePolicy::Minimum,QSizePolicy::Preferred));
     layout->addWidget(colorButton);
     layout->setStretch(0,1);

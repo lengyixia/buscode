@@ -448,7 +448,7 @@ border: none;
        <number>0</number>
       </property>
       <property name="currentIndex">
-       <number>7</number>
+       <number>0</number>
       </property>
       <widget class="QWidget" name="projectPage">
        <layout class="QHBoxLayout" name="horizontalLayout_9">
@@ -875,7 +875,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/images/mainwindow/device_mgt_.svg</normaloff>:/resource/images/mainwindow/device_mgt_.svg</iconset>
+            <normaloff>:/resource/images/mainwindow/device_mgt.svg</normaloff>:/resource/images/mainwindow/device_mgt.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1533,7 +1533,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/images/mainwindow/language_.svg</normaloff>:/resource/images/mainwindow/language_.svg</iconset>
+            <normaloff>:/resource/images/mainwindow/language.svg</normaloff>:/resource/images/mainwindow/language.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -2023,7 +2023,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/images/mainwindow/diagnose_.svg</normaloff>:/resource/images/mainwindow/diagnose_.svg</iconset>
+            <normaloff>:/resource/images/mainwindow/diagnose.svg</normaloff>:/resource/images/mainwindow/diagnose.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -2098,7 +2098,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/images/mainwindow/python (2)_.svg</normaloff>:/resource/images/mainwindow/python (2)_.svg</iconset>
+            <normaloff>:/resource/images/mainwindow/python (2).svg</normaloff>:/resource/images/mainwindow/python (2).svg</iconset>
           </property>
           <property name="iconSize">
            <size>

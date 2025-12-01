@@ -20,19 +20,15 @@
         <file>resource/images/mainwindow/convert.png</file>
         <file>resource/images/mainwindow/database.png</file>
         <file>resource/images/mainwindow/dataWin.png</file>
-        <file>resource/images/mainwindow/device_mgt_.svg</file>
-        <file>resource/images/mainwindow/devicelink_.svg</file>
-        <file>resource/images/mainwindow/diagnose_.svg</file>
         <file>resource/images/mainwindow/ecu.png</file>
         <file>resource/images/mainwindow/ecuNodeWin.png</file>
         <file>resource/images/mainwindow/export_.svg</file>
         <file>resource/images/mainwindow/frCarConfig.png</file>
         <file>resource/images/mainwindow/graphicWin.png</file>
-        <file>resource/images/mainwindow/HideToolBar_.svg</file>
+        <file>resource/images/mainwindow/HideToolBar.svg</file>
         <file>resource/images/mainwindow/hwsetting.png</file>
         <file>resource/images/mainwindow/iconClassConsole_.svg</file>
         <file>resource/images/mainwindow/IOControl_.svg</file>
-        <file>resource/images/mainwindow/language_.svg</file>
         <file>resource/images/mainwindow/logWin.png</file>
         <file>resource/images/mainwindow/newProject.svg</file>
         <file>resource/images/mainwindow/newWorkSpace_.svg</file>
@@ -41,12 +37,10 @@
         <file>resource/images/mainwindow/openLdf.png</file>
         <file>resource/images/mainwindow/openproject.png</file>
         <file>resource/images/mainwindow/panelWin.png</file>
-        <file>resource/images/mainwindow/python (2)_.svg</file>
         <file>resource/images/mainwindow/replayWin.png</file>
         <file>resource/images/mainwindow/save.svg</file>
         <file>resource/images/mainwindow/sendMsgWin.png</file>
         <file>resource/images/mainwindow/ShowToolBar_.svg</file>
-        <file>resource/images/mainwindow/SOMEIP_.svg</file>
         <file>resource/images/mainwindow/statisticWin.png</file>
         <file>resource/images/mainwindow/systemVariable_.svg</file>
         <file>resource/images/mainwindow/tiled.png</file>
@@ -158,5 +152,12 @@
         <file>resource/images/simulationpage/verticalLine_.svg</file>
         <file>resource/images/simulationpage/virtualnode.png</file>
         <file>resource/images/simulationpage/virtualnode_disable.png</file>
+        <file>resource/images/mainwindow/device_mgt.svg</file>
+        <file>resource/images/mainwindow/devicelink.svg</file>
+        <file>resource/images/mainwindow/diagnose.svg</file>
+        <file>resource/images/mainwindow/language.svg</file>
+        <file>resource/images/mainwindow/python (2).svg</file>
+        <file>resource/images/mainwindow/SOMEIP.svg</file>
+        <file>resource/images/mainwindow/Thumbs.db</file>
     </qresource>
 </RCC>

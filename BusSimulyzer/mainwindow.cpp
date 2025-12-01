@@ -189,7 +189,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->tabWidget->tabBar(),&QTabBar::customContextMenuRequested,this,&MainWindow::slotPopMenu);
 
     auto addTabButton{new QToolButton{ui->tabWidget->tabBar()}};
-    addTabButton->setIcon(QIcon{":/resource/images/mainwindow/newWorkSpace_.svg"});
+    addTabButton->setIcon(QIcon{":/resource/images/mainwindow/newWorkSpace.svg"});
     addTabButton->setStyleSheet("border:none;");
     addTabButton->setToolTip(tr("Add New Workspace"));
 
@@ -1539,13 +1539,13 @@ void MainWindow::hideToolBar(const bool &hide)
     if(hide&&ui->stackedWidget->isVisible())
     {
         ui->stackedWidget->hide();
-        ui->toolButtonHideToolBar->setIcon(QIcon{":/resource/mainwindow/newIcon/ShowToolBar.svg"});
+        ui->toolButtonHideToolBar->setIcon(QIcon{":/resource/images/mainwindow/ShowToolBar_.svg"});
         ui->toolButtonHideToolBar->setToolTip(tr("Show Toolbar"));
     }
     else if(ui->stackedWidget->isHidden())
     {
         ui->stackedWidget->show();
-        ui->toolButtonHideToolBar->setIcon(QIcon{":/resource/mainwindow/newIcon/HideToolBar.svg"});
+        ui->toolButtonHideToolBar->setIcon(QIcon{":/resource/images/mainwindow/HideToolBar.svg"});
         ui->toolButtonHideToolBar->setToolTip(tr("Hide Toolbar"));
     }
 }
@@ -1853,98 +1853,98 @@ void MainWindow::addShortCut(const QStringList shortCutList)
         switch (key) {
         case 1:
         {
-            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/chnmapping.png", "Channel Mapping");
+            QToolButton *toolButton = getShortCutToolButton(":/resource/images/mainwindow/chnmapping.png", "Channel Mapping");
             connect(toolButton, &QToolButton::clicked, this, &MainWindow::on_mappingBtn_clicked);
             qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
         }
         break;
         case 2:
         {
-            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/lddatabase.png", "Load DataBase");
+            QToolButton *toolButton = getShortCutToolButton(":/resource/images/mainwindow/database.png", "Load DataBase");
             connect(toolButton, &QToolButton::clicked, this, &MainWindow::on_loadDatabaseBtn_clicked);
             qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
         }
         break;
         case 3:
         {
-            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/ecuNodeWin.png", "ECU Node");
+            QToolButton *toolButton = getShortCutToolButton(":/resource/images/mainwindow/ecuNodeWin.png", "ECU Node");
             connect(toolButton, &QToolButton::clicked, this, &MainWindow::ecuWBtn_shortCut_clicked);
             qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
         }
         break;
         case 4:
         {
-            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/sendMsgWin.png", "Send Message");
+            QToolButton *toolButton = getShortCutToolButton(":/resource/images/mainwindow/sendMsgWin.png", "Send Message");
             connect(toolButton, &QToolButton::clicked, this, &MainWindow::sendMsgWBtn_shortCut_clicked);
             qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
         }
         break;
         case 5:
         {
-            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/panelWin.png", "Panel");
+            QToolButton *toolButton = getShortCutToolButton(":/resource/images/mainwindow/panelWin.png", "Panel");
             connect(toolButton, &QToolButton::clicked, this, &MainWindow::panelWBtn_shortCut_clicked);
             qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
         }
         break;
         case 6:
         {
-            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/replayWin.png", "Replay");
+            QToolButton *toolButton = getShortCutToolButton(":/resource/images/mainwindow/replayWin.png", "Replay");
             connect(toolButton, &QToolButton::clicked, this, &MainWindow::replayWBtn_shortCut_clicked);
             qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
         }
         break;
         case 7:
         {
-            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/traceWin.png", "Trace");
+            QToolButton *toolButton = getShortCutToolButton(":/resource/images/mainwindow/traceWin.png", "Trace");
             connect(toolButton, &QToolButton::clicked, this, &MainWindow::traceWBtn_shortCut_clicked);
             qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
         }
         break;
         case 8:
         {
-            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/graphicWin.png", "Graphics");
+            QToolButton *toolButton = getShortCutToolButton(":/resource/images/mainwindow/graphicWin.png", "Graphics");
             connect(toolButton, &QToolButton::clicked, this, &MainWindow::graphicWBtn_shortCut_clicked);
             qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
         }
         break;
         case 9:
         {
-            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/statisticWin.png", "Statistics");
+            QToolButton *toolButton = getShortCutToolButton(":/resource/images/mainwindow/statisticWin.png", "Statistics");
             connect(toolButton, &QToolButton::clicked, this, &MainWindow::busloadWBtn_shortCut_clicked);
             qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
         }
         break;
         case 10:
         {
-            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/logWin.png", "Logging");
+            QToolButton *toolButton = getShortCutToolButton(":/resource/images/mainwindow/logWin.png", "Logging");
             connect(toolButton, &QToolButton::clicked, this, &MainWindow::logviewWBtn_shortCut_clicked);
             qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
         }
         break;
         case 11:
         {
-            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/hwsetting.png", "Hardware Setting");
+            QToolButton *toolButton = getShortCutToolButton(":/resource/images/mainwindow/hwsetting.png", "Hardware Setting");
             connect(toolButton, &QToolButton::clicked, this, &MainWindow::on_hardwareBtn_clicked);
             qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
         }
         break;
         case 12:
         {
-            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/newIcon/diagnose.svg", "Diagnostics");
+            QToolButton *toolButton = getShortCutToolButton(":/resource/images/mainwindow/diagnose.svg", "Diagnostics");
             connect(toolButton, &QToolButton::clicked, this, &MainWindow::diagnoseTask_shortCut_clicked);
             qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
         }
         break;
         case 13:
         {
-            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/convert.png", "Log To CSV Convertor");
+            QToolButton *toolButton = getShortCutToolButton(":/resource/images/mainwindow/convert.png", "Log To CSV Convertor");
             connect(toolButton, &QToolButton::clicked, this, &MainWindow::on_logToCsvBt_clicked);
             qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
         }
         break;
         case 14:
         {
-            QToolButton *toolButton = getShortCutToolButton(":/resource/mainwindow/uds ECU.svg", "UDS ECU Simulation");
+            QToolButton *toolButton = getShortCutToolButton(":/resource/images/mainwindow/ecu.png", "UDS ECU Simulation");
             connect(toolButton, &QToolButton::clicked, this, &MainWindow::on_toolButtonUdsEcuSimulation_clicked);
             qobject_cast<QVBoxLayout*>(ui->leftToolBarFrame->layout())->insertWidget(count - 2, toolButton);
         }

@@ -47,7 +47,7 @@ void SysVarTableDialog::on_toolButtonEdit_clicked()
     auto &curSysVar{m_userDefinedModel.getData(curIndex)};
     SysVarEditor editor{curSysVar,this};
     editor.setWindowTitle(tr("Edit System Variable"));
-    editor.setWindowIcon(QIcon{":/resource/panelIcon/designerMode.svg"});
+    editor.setWindowIcon(QIcon{":/resource/images/panelIcon/designerMode.svg"});
     if(QDialog::Accepted==editor.exec())
     {
         SysVarsModel::updataPythonSrc();
