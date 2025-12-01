@@ -101,7 +101,6 @@ public slots:
     static void getLineNumbers(int& cannum,int& linnum);
     void initShortCuts();
 
-
 private slots:
     void onLeftBtnsClicked(int idx);
     void openRecentProject(QAction *action);

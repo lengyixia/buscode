@@ -1,10 +1,10 @@
-#include "appmessagebox.h"
+﻿#include "appmessagebox.h"
 #include "ui_appmessagebox.h"
 #include <QPushButton>
 
 AppMessageBox::AppMessageBox(const QString &title, const QString &content, const ButtonNames &btnNames, const QString &iconPath, QWidget *parent) :
-    QDialog(parent),clickValue(No),
-    ui(new Ui::AppMessageBox)
+    QDialog(parent),
+    ui(new Ui::AppMessageBox),clickValue(No)
 {
     ui->setupUi(this);
     setWindowFlags(this->windowFlags() | Qt::Drawer);
@@ -28,28 +28,28 @@ AppMessageBox::~AppMessageBox()
 
 ButtonValue AppMessageBox::information(QWidget *parent, const QString &title, const QString &content, const ButtonNames &btnNames)
 {
-    AppMessageBox m(title,content,btnNames,":/resource/simplecontrols/infomation.png",parent);
+    AppMessageBox m(title,content,btnNames,":/resource/images/messageBox/infomation.png",parent);
     m.exec();
     return m.clickValue;
 }
 
 ButtonValue AppMessageBox::question(QWidget *parent, const QString &title, const QString &content, const ButtonNames &btnNames)
 {
-    AppMessageBox m(title,content,btnNames,":/resource/simplecontrols/question.png",parent);
+    AppMessageBox m(title,content,btnNames,":/resource/images/messageBox/question.png",parent);
     m.exec();
     return m.clickValue;
 }
 
 ButtonValue AppMessageBox::warning(QWidget *parent, const QString &title, const QString &content, const ButtonNames &btnNames)
 {
-    AppMessageBox m(title,content,btnNames,":/resource/simplecontrols/warning.png",parent);
+    AppMessageBox m(title,content,btnNames,":/resource/images/messageBox/warning.png",parent);
     m.exec();
     return m.clickValue;
 }
 
 ButtonValue AppMessageBox::critical(QWidget *parent, const QString &title, const QString &content, const ButtonNames &btnNames)
 {
-    AppMessageBox m(title,content,btnNames,":/resource/simplecontrols/critical.png",parent);
+    AppMessageBox m(title,content,btnNames,":/resource/images/messageBox/critical.png",parent);
     m.exec();
     return m.clickValue;
 }

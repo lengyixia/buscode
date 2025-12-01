@@ -75,7 +75,6 @@
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
-           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -115,7 +114,6 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
-           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -155,7 +153,6 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
-           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -195,7 +192,6 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
-           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -235,7 +231,6 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
-           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -275,7 +270,6 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
-           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -315,7 +309,6 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
-           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -355,7 +348,6 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
-           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -408,8 +400,9 @@ border: none;
           <string/>
          </property>
          <property name="icon">
-          <iconset>
-           <normaloff>:/resource/mainwindow/newIcon/HideToolBar.svg</normaloff>:/resource/mainwindow/newIcon/HideToolBar.svg</iconset>
+          <iconset resource="resource.qrc">
+           <normaloff>:/resource/images/mainwindow/HideToolBar.svg</normaloff>
+           <normalon>:/resource/images/mainwindow/ShowToolBar_.svg</normalon>:/resource/images/mainwindow/HideToolBar.svg</iconset>
          </property>
         </widget>
        </item>
@@ -448,7 +441,7 @@ border: none;
        <number>0</number>
       </property>
       <property name="currentIndex">
-       <number>0</number>
+       <number>4</number>
       </property>
       <widget class="QWidget" name="projectPage">
        <layout class="QHBoxLayout" name="horizontalLayout_9">
@@ -476,7 +469,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -528,7 +520,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -580,7 +571,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -636,7 +626,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -685,7 +674,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -741,7 +729,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -807,7 +794,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -863,7 +849,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -941,7 +926,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -997,7 +981,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1053,7 +1036,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1109,7 +1091,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1165,7 +1146,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1231,7 +1211,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1287,7 +1266,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1343,7 +1321,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1399,7 +1376,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1455,7 +1431,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1521,7 +1496,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1577,7 +1551,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1588,8 +1561,8 @@ border: none;
            <string>Open Demo</string>
           </property>
           <property name="icon">
-           <iconset>
-            <normaloff>:/resource/mainwindow/demo0.svg</normaloff>:/resource/mainwindow/demo0.svg</iconset>
+           <iconset resource="resource.qrc">
+            <normaloff>:/resource/images/mainwindow/opendemo.svg</normaloff>:/resource/images/mainwindow/opendemo.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -1633,7 +1606,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1689,7 +1661,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1764,7 +1735,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1821,7 +1791,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1878,7 +1847,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1935,7 +1903,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2011,7 +1978,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2086,7 +2052,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2142,7 +2107,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2198,7 +2162,6 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
-            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2309,8 +2272,8 @@ border: none;
            </property>
            <property name="icon">
             <iconset resource="resource.qrc">
-             <normaloff>:/resource/images/python/start.svg</normaloff>
-             <normalon>:/resource/images/python/stop.svg</normalon>:/resource/images/python/start.svg</iconset>
+             <normaloff>:/resource/images/mainwindow/start.svg</normaloff>
+             <normalon>:/resource/images/mainwindow/stop.svg</normalon>:/resource/images/mainwindow/start.svg</iconset>
            </property>
            <property name="iconSize">
             <size>
@@ -2389,8 +2352,8 @@ border: none;
             <string/>
            </property>
            <property name="icon">
-            <iconset>
-             <normaloff>:/resource/mainwindow/addQuick.svg</normaloff>:/resource/mainwindow/addQuick.svg</iconset>
+            <iconset resource="resource.qrc">
+             <normaloff>:/resource/images/mainwindow/addQuick.svg</normaloff>:/resource/images/mainwindow/addQuick.svg</iconset>
            </property>
            <property name="iconSize">
             <size>
@@ -2638,7 +2601,6 @@ border: none;
                  <property name="font">
                   <font>
                    <pointsize>10</pointsize>
-                   <weight>75</weight>
                    <bold>true</bold>
                   </font>
                  </property>

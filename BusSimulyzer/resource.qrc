@@ -118,8 +118,6 @@
         <file>resource/images/python/newVariable_.svg</file>
         <file>resource/images/python/python  console.png</file>
         <file>resource/images/python/save-as_.svg</file>
-        <file>resource/images/python/start.svg</file>
-        <file>resource/images/python/stop.svg</file>
         <file>resource/images/python/tb_clear.png</file>
         <file>resource/images/python/tb_compile.png</file>
         <file>resource/images/python/tb_fileNew.png</file>
@@ -159,5 +157,10 @@
         <file>resource/images/mainwindow/python (2).svg</file>
         <file>resource/images/mainwindow/SOMEIP.svg</file>
         <file>resource/images/mainwindow/Thumbs.db</file>
+        <file>resource/images/mainwindow/opendemo.svg</file>
+        <file>resource/images/mainwindow/addQuick.svg</file>
+        <file>resource/images/mainwindow/Open Recent.svg</file>
+        <file>resource/images/mainwindow/start.svg</file>
+        <file>resource/images/mainwindow/stop.svg</file>
     </qresource>
 </RCC>

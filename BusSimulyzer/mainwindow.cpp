@@ -189,7 +189,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->tabWidget->tabBar(),&QTabBar::customContextMenuRequested,this,&MainWindow::slotPopMenu);
 
     auto addTabButton{new QToolButton{ui->tabWidget->tabBar()}};
-    addTabButton->setIcon(QIcon{":/resource/images/mainwindow/newWorkSpace.svg"});
+    addTabButton->setIcon(QIcon{":/resource/images/mainwindow/newWorkSpace_.svg"});
     addTabButton->setStyleSheet("border:none;");
     addTabButton->setToolTip(tr("Add New Workspace"));
 
@@ -459,11 +459,11 @@ void MainWindow::initbutton()
         m_openProjectMenu = new QMenu(this);
         m_openRecent = new QMenu(m_openProjectMenu);
         m_openRecent->setTitle("Open Recent Projects");
-        m_openRecent->setIcon(QIcon(":/resource/mainwindow/Open Recent.svg"));
+        m_openRecent->setIcon(QIcon(":/resource/images/mainwindow/Open Recent.svg"));
         m_openProjectMenu->addMenu(m_openRecent);
         setRecentProjectAction();
         QAction *pact = new QAction(tr("Open Project In Other Path"));
-        pact->setIcon(QIcon(":/resource/mainwindow/openProject1.svg"));
+        pact->setIcon(QIcon(":/resource/images/mainwindow/openproject.png"));
         connect(pact, &QAction::triggered, this, &MainWindow::openProject);
         m_openProjectMenu->addAction(pact);
     }
