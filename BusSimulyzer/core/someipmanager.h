@@ -48,10 +48,10 @@ public:
 
     int addOfferService(WindowId Winid,const OfferServiceInfo* serviceInfo,
                          DataTransmitProtocol protocolType,
-                         const char* SdIpAddr,
+                         const char* SdIpAddr,uint16_t port,
                          const EndPoint* GateWayMappedipAddr=nullptr);
     int rmOfferService(WindowId winid,ServiceId id);
-    int addRequiredService(WindowId winid,const RequiredServiceInfo* info, const char *SdIpAddr,const EndPoint* ipAddr=nullptr);
+    int addRequiredService(WindowId winid,const RequiredServiceInfo* info, const char *SdIpAddr,uint16_t port,const EndPoint* ipAddr=nullptr);
     int rmRequiredService(WindowId Winid,ServiceId id);
     int readFieldValue(ServiceId serviceId,const char* fieldName,FieldValue* value);
     int setFielValue(ServiceId serviceId,const char* fieldName,const FieldValue* value);

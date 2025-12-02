@@ -293,7 +293,7 @@ int EthArxmlFile::getFieldInfoByName(const c_int8_t * fieldName,std::shared_ptr<
     std::vector<std::string> names;
     this->getAllServiceInterfaceNames(names);
      std::vector<std::shared_ptr<FieldInfo>> field;
-    for(std::string name:names)
+    for(std::string& name:names)
     {
         this->getServiceInterfaceFiled(name.c_str(),field);
         for(int i=0;i<field.size();i++)
@@ -314,7 +314,7 @@ int EthArxmlFile::getMethodInfoByName(const c_int8_t * methodName,std::shared_pt
     std::vector<std::string> names;
     this->getAllServiceInterfaceNames(names);
      std::vector<std::shared_ptr<MethodInfo>> method;
-    for(std::string name:names)
+    for(std::string& name:names)
     {
         this->getServiceInterfaceMethod(name.c_str(),method);
         for(int i=0;i<method.size();i++)
@@ -399,7 +399,7 @@ int EthArxmlFile::getEventGroupByName(const c_int8_t * eventGroupName,std::share
     std::vector<std::string> names;
     this->getAllServiceInterfaceNames(names);
     std::vector<std::shared_ptr<FieldInfo>> field;
-    for(std::string name:names)
+    for(std::string& name:names)
     {
         std::shared_ptr<InterfaceInformation> interfaceInfo;
         this->getServiceInterfaceInformation(name.c_str(),interfaceInfo);

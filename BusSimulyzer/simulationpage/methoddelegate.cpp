@@ -197,68 +197,68 @@ QWidget *MethodDelegate::makeEditorData(QWidget *parent, std::shared_ptr<Cpp> &c
         auto type=cpp->type;
         switch(type)
         {
-        case bool_type:
+        case type_bool:
         {
             bool tmpVal=item->getDataExt(cpp).toBool();
             leEdit->setText(QString::number(tmpVal));
             break;
         }
-        case uint8_t_type:
+        case type_uint8_t:
         {
             uint8_t tmpVal=item->getDataExt(cpp).toUInt();
             leEdit->setText(QString::number(tmpVal));
             break;
         }
-        case int8_t_type:
+        case type_int8_t:
         {
             int8_t tmpVal=item->getDataExt(cpp).toInt();
             leEdit->setText(QString::number(tmpVal));
             break;
         }
-        case uint16_t_type:
+        case type_uint16_t:
         {
             uint16_t tmpVal=item->getDataExt(cpp).toUInt();
             leEdit->setText(QString::number(tmpVal));
             break;
         }
-        case int16_t_type:
+        case type_int16_t:
         {
             int16_t tmpVal=item->getDataExt(cpp).toInt();
             leEdit->setText(QString::number(tmpVal));
             break;
         }
-        case uint32_t_type:
+        case type_uint32_t:
         {
             uint32_t tmpVal=item->getDataExt(cpp).toUInt();
             leEdit->setText(QString::number(tmpVal));
             break;
         }
-        case int32_t_type:
+        case type_int32_t:
         {
             int32_t tmpVal=item->getDataExt(cpp).toInt();
             leEdit->setText(QString::number(tmpVal));
             break;
         }
-        case uint64_t_type:
+        case type_uint64_t:
         {
             uint64_t tmpVal=item->getDataExt(cpp).toULongLong();
             leEdit->setText(QString::number(tmpVal));
             break;
         }
-        case int64_t_type:
+        case type_int64_t:
         {
             int64_t tmpVal=item->getDataExt(cpp).toLongLong();
             leEdit->setText(QString::number(tmpVal));
             break;
         }
-        case float_type:
+        case type_float:
         {
             float tmpVal=item->getDataExt(cpp).toFloat();
             leEdit->setText(QString::number(tmpVal));
             break;
 
         }
-        case double_type:
+        case type_double:
         {
             double tmpVal=item->getDataExt(cpp).toDouble();
             leEdit->setText(QString::number(tmpVal));
@@ -280,68 +280,68 @@ QWidget *MethodDelegate::makeEditorData(QWidget *parent, std::shared_ptr<Cpp> &c
             auto type=cpp->type;
             switch (type)
             {
-            case bool_type:
+            case type_bool:
             {
                 bool tmpVal=item->getDataExt(cpp).toBool();
                 leEdit->setText(QString::number(tmpVal));
                 break;
             }
-            case uint8_t_type:
+            case type_uint8_t:
             {
                 uint8_t tmpVal=item->getDataExt(cpp).toUInt();
                 leEdit->setText(QString::number(tmpVal));
                 break;
             }
-            case int8_t_type:
+            case type_int8_t:
             {
                 int8_t tmpVal=item->getDataExt(cpp).toInt();
                 leEdit->setText(QString::number(tmpVal));
                 break;
             }
-            case uint16_t_type:
+            case type_uint16_t:
             {
                 uint16_t tmpVal=item->getDataExt(cpp).toUInt();
                 leEdit->setText(QString::number(tmpVal));
                 break;
             }
-            case int16_t_type:
+            case type_int16_t:
             {
                 int16_t tmpVal=item->getDataExt(cpp).toInt();
                 leEdit->setText(QString::number(tmpVal));
                 break;
             }
-            case uint32_t_type:
+            case type_uint32_t:
             {
                 uint32_t tmpVal=item->getDataExt(cpp).toUInt();
                 leEdit->setText(QString::number(tmpVal));
                 break;
             }
-            case int32_t_type:
+            case type_int32_t:
             {
                 int32_t tmpVal=item->getDataExt(cpp).toInt();
                 leEdit->setText(QString::number(tmpVal));
                 break;
             }
-            case uint64_t_type:
+            case type_uint64_t:
             {
                 uint64_t tmpVal=item->getDataExt(cpp).toULongLong();
                 leEdit->setText(QString::number(tmpVal));
                 break;
             }
-            case int64_t_type:
+            case type_int64_t:
             {
                 int64_t tmpVal=item->getDataExt(cpp).toLongLong();
                 leEdit->setText(QString::number(tmpVal));
                 break;
             }
-            case float_type:
+            case type_float:
             {
                 float tmpVal=item->getDataExt(cpp).toFloat();
                 leEdit->setText(QString::number(tmpVal));
                 break;
 
             }
-            case double_type:
+            case type_double:
             {
                 double tmpVal=item->getDataExt(cpp).toDouble();
                 leEdit->setText(QString::number(tmpVal));
@@ -367,67 +367,67 @@ QWidget *MethodDelegate::makeEditorData(QWidget *parent, std::shared_ptr<Cpp> &c
             auto type=cpp->type;
             switch (type)
             {
-            case bool_type:
+            case type_bool:
             {
                 bool tmpVal=item->getDataExt(cpp).toBool();
                 cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
                 break;
             }
-            case uint8_t_type:
+            case type_uint8_t:
             {
                 uint8_t tmpVal=item->getDataExt(cpp).toUInt();
                 cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
                 break;
             }
-            case int8_t_type:
+            case type_int8_t:
             {
                 int8_t tmpVal=item->getDataExt(cpp).toInt();
                 cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
                 break;
             }
-            case uint16_t_type:
+            case type_uint16_t:
             {
                 uint16_t tmpVal=item->getDataExt(cpp).toUInt();
                 cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
                 break;
             }
-            case int16_t_type:
+            case type_int16_t:
             {
                 int16_t tmpVal=item->getDataExt(cpp).toInt();
                 cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
                 break;
             }
-            case uint32_t_type:
+            case type_uint32_t:
             {
                 uint32_t tmpVal=item->getDataExt(cpp).toUInt();
                 cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
                 break;
             }
-            case int32_t_type:
+            case type_int32_t:
             {
                 int32_t tmpVal=item->getDataExt(cpp).toInt();
                 cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
                 break;
             }
-            case uint64_t_type:
+            case type_uint64_t:
             {
                 uint64_t tmpVal=item->getDataExt(cpp).toULongLong();
                 cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
                 break;
             }
-            case int64_t_type:
+            case type_int64_t:
             {
                 int64_t tmpVal=item->getDataExt(cpp).toLongLong();
                 cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
                 break;
             }
-            case float_type:
+            case type_float:
             {
                 float tmpVal=item->getDataExt(cpp).toFloat();
                 cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
                 break;
             }
-            case double_type:
+            case type_double:
             {
                 double tmpVal=item->getDataExt(cpp).toDouble();
                 cb->setCurrentText(compuMethod->getTextableText(tmpVal).data());
@@ -456,67 +456,67 @@ void MethodDelegate::setEditorDataExt(QWidget *editor, QVariant value, std::shar
             QLineEdit *leEdit=static_cast<QLineEdit*>(editor);
             switch (type)
             {
-            case bool_type:
+            case type_bool:
             {
                 bool tmpVal=value.toBool();
                 leEdit->setText(QString::number(tmpVal));
                 break;
             }
-            case uint8_t_type:
+            case type_uint8_t:
             {
                 uint8_t tmpVal=value.toUInt();
                 leEdit->setText(QString::number(tmpVal));
                 break;
             }
-            case int8_t_type:
+            case type_int8_t:
             {
                 int8_t tmpVal=value.toInt();
                 leEdit->setText(QString::number(tmpVal));
                 break;
             }
-            case uint16_t_type:
+            case type_uint16_t:
             {
                 uint16_t tmpVal=value.toUInt();
                 leEdit->setText(QString::number(tmpVal));
                 break;
             }
-            case int16_t_type:
+            case type_int16_t:
             {
                 int16_t tmpVal=value.toInt();
                 leEdit->setText(QString::number(tmpVal));
                 break;
             }
-            case uint32_t_type:
+            case type_uint32_t:
             {
                 uint32_t tmpVal=value.toUInt();
                 leEdit->setText(QString::number(tmpVal));
                 break;
             }
-            case int32_t_type:
+            case type_int32_t:
             {
                 int32_t tmpVal=value.toInt();
                 leEdit->setText(QString::number(tmpVal));
                 break;
             }
-            case uint64_t_type:
+            case type_uint64_t:
             {
                 uint64_t tmpVal=value.toULongLong();
                 leEdit->setText(QString::number(tmpVal));
                 break;
             }
-            case int64_t_type:
+            case type_int64_t:
             {
                 int64_t tmpVal=value.toLongLong();
                 leEdit->setText(QString::number(tmpVal));
                 break;
             }
-            case float_type:
+            case type_float:
             {
                 float tmpVal=value.toFloat();
                 leEdit->setText(QString::number(tmpVal));
                 break;
             }
-            case double_type:
+            case type_double:
             {
                 double tmpVal=value.toDouble();
                 leEdit->setText(QString::number(tmpVal));
@@ -534,57 +534,57 @@ void MethodDelegate::setEditorDataExt(QWidget *editor, QVariant value, std::shar
             QComboBox *cb=static_cast<QComboBox*>(editor);
             switch (type)
             {
-            case bool_type:
+            case type_bool:
             {
                 cb->setCurrentText(value.toString());
                 break;
             }
-            case uint8_t_type:
+            case type_uint8_t:
             {
                 cb->setCurrentText(value.toString());
                 break;
             }
-            case int8_t_type:
+            case type_int8_t:
             {
                 cb->setCurrentText(value.toString());
                 break;
             }
-            case uint16_t_type:
+            case type_uint16_t:
             {
                 cb->setCurrentText(value.toString());
                 break;
             }
-            case int16_t_type:
+            case type_int16_t:
             {
                 cb->setCurrentText(value.toString());
                 break;
             }
-            case uint32_t_type:
+            case type_uint32_t:
             {
                 cb->setCurrentText(value.toString());
                 break;
             }
-            case int32_t_type:
+            case type_int32_t:
             {
                 cb->setCurrentText(value.toString());
                 break;
             }
-            case uint64_t_type:
+            case type_uint64_t:
             {
                 cb->setCurrentText(value.toString());
                 break;
             }
-            case int64_t_type:
+            case type_int64_t:
             {
                 cb->setCurrentText(value.toString());
                 break;
             }
-            case float_type:
+            case type_float:
             {
                 cb->setCurrentText(value.toString());
                 break;
             }
-            case double_type:
+            case type_double:
             {
                 cb->setCurrentText(value.toString());
                 break;
@@ -602,67 +602,67 @@ void MethodDelegate::setEditorDataExt(QWidget *editor, QVariant value, std::shar
         QLineEdit *leEdit=static_cast<QLineEdit*>(editor);
         switch (type)
         {
-        case bool_type:
+        case type_bool:
         {
             bool tmpVal=value.toBool();
             leEdit->setText(QString::number(tmpVal));
             break;
         }
-        case uint8_t_type:
+        case type_uint8_t:
         {
             uint8_t tmpVal=value.toUInt();
             leEdit->setText(QString::number(tmpVal));
             break;
         }
-        case int8_t_type:
+        case type_int8_t:
         {
             int8_t tmpVal=value.toInt();
             leEdit->setText(QString::number(tmpVal));
             break;
         }
-        case uint16_t_type:
+        case type_uint16_t:
         {
             uint16_t tmpVal=value.toUInt();
             leEdit->setText(QString::number(tmpVal));
             break;
         }
-        case int16_t_type:
+        case type_int16_t:
         {
             int16_t tmpVal=value.toInt();
             leEdit->setText(QString::number(tmpVal));
             break;
         }
-        case uint32_t_type:
+        case type_uint32_t:
         {
             uint32_t tmpVal=value.toUInt();
             leEdit->setText(QString::number(tmpVal));
             break;
         }
-        case int32_t_type:
+        case type_int32_t:
         {
             int32_t tmpVal=value.toInt();
             leEdit->setText(QString::number(tmpVal));
             break;
         }
-        case uint64_t_type:
+        case type_uint64_t:
         {
             uint64_t tmpVal=value.toULongLong();
             leEdit->setText(QString::number(tmpVal));
             break;
         }
-        case int64_t_type:
+        case type_int64_t:
         {
             int64_t tmpVal=value.toLongLong();
             leEdit->setText(QString::number(tmpVal));
             break;
         }
-        case float_type:
+        case type_float:
         {
             float tmpVal=value.toFloat();
             leEdit->setText(QString::number(tmpVal));
             break;
         }
-        case double_type:
+        case type_double:
         {
             double tmpVal=value.toDouble();
             leEdit->setText(QString::number(tmpVal));
@@ -694,57 +694,57 @@ void MethodDelegate::setModelDataExt(QWidget *editor, std::shared_ptr<Cpp> &cpp,
             QComboBox *cb=static_cast<QComboBox*>(editor);
             switch(type)
             {
-            case bool_type:
+            case type_bool:
             {
                 variant=cb->itemData(cb->currentIndex(),Qt::UserRole + 1);
                 break;
             }
-            case uint8_t_type:
+            case type_uint8_t:
             {
                 variant=cb->itemData(cb->currentIndex(),Qt::UserRole + 1);
                 break;
             }
-            case int8_t_type:
+            case type_int8_t:
             {
                 variant=cb->itemData(cb->currentIndex(),Qt::UserRole + 1);
                 break;
             }
-            case uint16_t_type:
+            case type_uint16_t:
             {
                 variant=cb->itemData(cb->currentIndex(),Qt::UserRole + 1);
                 break;
             }
-            case int16_t_type:
+            case type_int16_t:
             {
                 variant=cb->itemData(cb->currentIndex(),Qt::UserRole + 1);
                 break;
             }
-            case uint32_t_type:
+            case type_uint32_t:
             {
                 variant=cb->itemData(cb->currentIndex(),Qt::UserRole + 1);
                 break;
             }
-            case int32_t_type:
+            case type_int32_t:
             {
                 variant=cb->itemData(cb->currentIndex(),Qt::UserRole + 1);
                 break;
             }
-            case uint64_t_type:
+            case type_uint64_t:
             {
                 variant=cb->itemData(cb->currentIndex(),Qt::UserRole + 1);
                 break;
             }
-            case int64_t_type:
+            case type_int64_t:
             {
                 variant=cb->itemData(cb->currentIndex(),Qt::UserRole + 1);
                 break;
             }
-            case float_type:
+            case type_float:
             {
                 variant=cb->itemData(cb->currentIndex(),Qt::UserRole + 1);
                 break;
             }
-            case double_type:
+            case type_double:
             {
                 variant=cb->itemData(cb->currentIndex(),Qt::UserRole + 1);
                 break;
@@ -772,7 +772,7 @@ void MethodDelegate::judgeDataRange(QWidget *editor, std::shared_ptr<Cpp> &cpp, 
         auto type = cpp->type;
         switch (type)
         {
-        case bool_type:
+        case type_bool:
         {
             bool val = text.toUInt();
             if(text.toInt() > upperLimit)
@@ -792,7 +792,7 @@ void MethodDelegate::judgeDataRange(QWidget *editor, std::shared_ptr<Cpp> &cpp, 
             variant = val;
             break;
         }
-        case uint8_t_type:
+        case type_uint8_t:
         {
             uint8_t val = text.toUInt();
             if(text.toUInt() > upperLimit)
@@ -811,7 +811,7 @@ void MethodDelegate::judgeDataRange(QWidget *editor, std::shared_ptr<Cpp> &cpp, 
             }
             break;
         }
-        case int8_t_type:
+        case type_int8_t:
         {
             int8_t val = text.toInt();
             if(text.toInt() > upperLimit)
@@ -830,7 +830,7 @@ void MethodDelegate::judgeDataRange(QWidget *editor, std::shared_ptr<Cpp> &cpp, 
             }
             break;
         }
-        case uint16_t_type:
+        case type_uint16_t:
         {
             uint16_t val = text.toUInt();
             if(text.toUInt() > upperLimit)
@@ -849,7 +849,7 @@ void MethodDelegate::judgeDataRange(QWidget *editor, std::shared_ptr<Cpp> &cpp, 
             }
             break;
         }
-        case int16_t_type:
+        case type_int16_t:
         {
             int16_t val = text.toInt();
             if(text.toInt() > upperLimit)
@@ -868,7 +868,7 @@ void MethodDelegate::judgeDataRange(QWidget *editor, std::shared_ptr<Cpp> &cpp, 
             }
             break;
         }
-        case uint32_t_type:
+        case type_uint32_t:
         {
             uint32_t val = text.toUInt();
             if(text.toUInt() > upperLimit)
@@ -887,7 +887,7 @@ void MethodDelegate::judgeDataRange(QWidget *editor, std::shared_ptr<Cpp> &cpp, 
             }
             break;
         }
-        case int32_t_type:
+        case type_int32_t:
         {
             int32_t val = text.toInt();
             if(text.toInt() > upperLimit)
@@ -906,7 +906,7 @@ void MethodDelegate::judgeDataRange(QWidget *editor, std::shared_ptr<Cpp> &cpp, 
             }
             break;
         }
-        case uint64_t_type:
+        case type_uint64_t:
         {
             uint64_t val = text.toULongLong();
             if(text.toULongLong() > upperLimit)
@@ -925,7 +925,7 @@ void MethodDelegate::judgeDataRange(QWidget *editor, std::shared_ptr<Cpp> &cpp, 
             }
             break;
         }
-        case int64_t_type:
+        case type_int64_t:
         {
             int64_t val = text.toLongLong();
             if(text.toLongLong() > upperLimit)
@@ -944,7 +944,7 @@ void MethodDelegate::judgeDataRange(QWidget *editor, std::shared_ptr<Cpp> &cpp, 
             }
             break;
         }
-        case float_type:
+        case type_float:
         {
             float val = text.toFloat();
             if(text.toFloat() > upperLimit)
@@ -963,7 +963,7 @@ void MethodDelegate::judgeDataRange(QWidget *editor, std::shared_ptr<Cpp> &cpp, 
             }
             break;
         }
-        case double_type:
+        case type_double:
         {
             double val = text.toDouble();
             if(text.toDouble() > upperLimit)
@@ -993,57 +993,57 @@ void MethodDelegate::judgeDataRange(QWidget *editor, std::shared_ptr<Cpp> &cpp, 
         auto type = cpp->type;
         switch (type)
         {
-        case bool_type:
+        case type_bool:
         {
             variant=text.toUInt();
             break;
         }
-        case uint8_t_type:
+        case type_uint8_t:
         {
             variant=text.toUInt();
             break;
         }
-        case int8_t_type:
+        case type_int8_t:
         {
             variant=text.toInt();
             break;
         }
-        case uint16_t_type:
+        case type_uint16_t:
         {
             variant=text.toUInt();
             break;
         }
-        case int16_t_type:
+        case type_int16_t:
         {
             variant=text.toInt();
             break;
         }
-        case uint32_t_type:
+        case type_uint32_t:
         {
             variant=text.toUInt();
             break;
         }
-        case int32_t_type:
+        case type_int32_t:
         {
             variant=text.toInt();
             break;
         }
-        case uint64_t_type:
+        case type_uint64_t:
         {
             variant=text.toULongLong();
             break;
         }
-        case int64_t_type:
+        case type_int64_t:
         {
             variant=text.toLongLong();
             break;
         }
-        case float_type:
+        case type_float:
         {
             variant=text.toFloat();
             break;
         }
-        case double_type:
+        case type_double:
         {
             variant=text.toDouble();
             break;

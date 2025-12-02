@@ -1,4 +1,4 @@
-#ifndef METHODMODEL_H
+﻿#ifndef METHODMODEL_H
 #define METHODMODEL_H
 
 #include <QAbstractItemModel>
@@ -60,7 +60,7 @@ private:
 
     bool setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType &rawData, FieldRawDataType &retData);
 
-    int getLenByType(Type type);
+    int getLenByType(DataType type);
 signals:
     void updateVectorData();
 };

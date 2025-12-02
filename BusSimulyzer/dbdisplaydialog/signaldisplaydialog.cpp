@@ -769,27 +769,27 @@ QString SignalDisplayDialog::getVector2StName(std::shared_ptr<Cpp> cpp)
         auto type = temCpp->type;
         switch (type)
         {
-        case bool_type:
+        case type_bool:
             return "bool";
-        case uint8_t_type:
+        case type_uint8_t:
             return "uint8";
-        case int8_t_type:
+        case type_int8_t:
             return "int8";
-        case uint16_t_type:
+        case type_uint16_t:
             return "uint16";
-        case int16_t_type:
+        case type_int16_t:
             return "int16";
-        case uint32_t_type:
+        case type_uint32_t:
             return "uint32";
-        case int32_t_type:
+        case type_int32_t:
             return "int32";
-        case uint64_t_type:
+        case type_uint64_t:
             return "uint64";
-        case int64_t_type:
+        case type_int64_t:
             return "int64";
-        case float_type:
+        case type_float:
             return "float";
-        case double_type:
+        case type_double:
             return "double";
         default:
             return "Unknow";
