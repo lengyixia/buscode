@@ -148,10 +148,10 @@ AllSdMsg ServieEntryData::makeSDEntryData()
         data.emplace_back('\0'); //reserved
         data.emplace_back('\0'); //reserved
         data.emplace_back('\0'); //reserved
-        uint32_t len=msg.second.size();
+        uint32_t len=msg.second.second.size();
         auto arr=changeEndian(len);
         data.insert(data.end(),arr.begin(),arr.end());
-        msg.second.insert(msg.second.begin(),data.begin(),data.end());
+        msg.second.second.insert(msg.second.second.begin(),data.begin(),data.end());
     }
     return msgMap;
 }
@@ -337,9 +337,9 @@ AllSdMsg SomeIpSd::makeSdMessage(){
         auto bytes=entryes.getOptionData(msg.first);
         uint32_t len=bytes.size();
         auto arr3=changeEndian(len);
-        msg.second.insert(msg.second.end(),arr3.begin(),arr3.end());
-        msg.second.insert(msg.second.end(),bytes.begin(),bytes.end());
-        msg.second=someIpMsgHead.makeSomeIpSdData(msg.second);
+        msg.second.second.insert(msg.second.second.end(),arr3.begin(),arr3.end());
+        msg.second.second.insert(msg.second.second.end(),bytes.begin(),bytes.end());
+        msg.second.second=someIpMsgHead.makeSomeIpSdData(msg.second.second);
     }
     someIpMsgHead.sessionId++;
     return arr;
@@ -685,8 +685,9 @@ void ProvideServiceEntryInfo::makeOfferEntryDataFromThis(AllSdMsg &msgMap, vecto
     arr=changeEndian(minVersion);
     ret.insert(ret.end(),arr.begin(),arr.end());
 
-    auto& vec=msgMap[OfferSdAddress];
+    auto& vec=msgMap[OfferSdAddress].second;
     vec.insert(vec.end(),ret.begin(),ret.end());
+    msgMap[OfferSdAddress].first=OfferSdTargetPort;
 }
 
 void ProvideServiceEntryInfo::makeOfferEntryDataFromThis(ByteArray &ret, vector<POption> &optionList)
@@ -803,7 +804,7 @@ int ProvideServiceEntryInfo::getEventValuePhy(const char *name, FieldValue &valu
 {
     string nm(name);
     if(nm.empty())
-        return METHOD_NOT_FOUND;
+        return FUNCTION_PARAMIT_ERROR;
     try{
         auto v=notifierValueMap.at(nm);
         value=makeFieldValueFromByteArr(v->fieldValue);
@@ -1001,8 +1002,9 @@ void RequiredServiceEventEntryInfo::makeFindEntryDataFromThis(AllSdMsg &msgMap)
     arr=changeEndian(minVersion);
     ret.insert(ret.end(),arr.begin(),arr.end());
 
-    auto& vec=msgMap[RequiredSdAddress];
+    auto& vec=msgMap[RequiredSdAddress].second;
     vec.insert(vec.end(),ret.begin(),ret.end());
+    msgMap[RequiredSdAddress].first=RequiredSdTargetPort;
 }
 
 void RequiredServiceEventEntryInfo::setRemoteServerOption(const vector<POption> &list){
@@ -1104,7 +1106,7 @@ int RequiredServiceEventEntryInfo::getEventValuePhy(const char *e, FieldValue &v
 {
     string name(e);
     if(name.empty())
-        return METHOD_NOT_FOUND;
+        return FUNCTION_PARAMIT_ERROR;
     for(auto& v:notifierValueMap )
     {
         if(v.second->fieldName==name)
@@ -1120,7 +1122,7 @@ int RequiredServiceEventEntryInfo::setEventValuePhy(const char *e, const FieldVa
 {
     string name(e);
     if(name.empty())
-        return METHOD_NOT_FOUND;
+        return FUNCTION_PARAMIT_ERROR;
     for(auto& v:setterValueMap)
     {
         if(v.second->fieldName==name){
@@ -1409,7 +1411,7 @@ int DySomeIp::ProvideServiceEntryInfo::setEventValuePhy(const char *name, const 
 {
     string nm(name);
     if(nm.empty())
-        return METHOD_NOT_FOUND;
+        return FUNCTION_PARAMIT_ERROR;
     try{
         auto v=notifierValueMap.at(nm);
         v->fieldValue=makeByteArrFromFieldValue(value);

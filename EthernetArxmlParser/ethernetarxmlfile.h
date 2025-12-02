@@ -29,7 +29,7 @@ public:
     // std::shared_ptr<std::vector<std::shared_ptr<SubElement>>> subElement; //存structure的 元素
     std::shared_ptr<CompuMethod>  computhed;
     std::shared_ptr<DataConstrs>  dataConstrs;
-    Type  type;
+    DataType  type;
     //array类型长度
     c_int32_t arraySize; //无用
     //vector类型最大长度

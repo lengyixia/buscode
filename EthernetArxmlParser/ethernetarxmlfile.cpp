@@ -141,7 +141,6 @@ int EthArxmlFile::getServiceRequiredInstance(const c_int8_t * interfaceName,std:
     {
         return 1;
     }
-    return 1;
 }
 
 int EthArxmlFile::getServiceProvidedInstance(const c_int8_t * interfaceName,std::vector<std::shared_ptr<ProvidedServiceInstaceInfo>> &providedServiceInstace)
@@ -516,77 +515,77 @@ int Cpp::makeRawData(std::shared_ptr<Cpp> cpp, std::vector<char> &rawData)
         auto type = cpp->type;
         switch (type)
         {
-        case bool_type:
+        case type_bool:
         {
             bool tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
         }
-        case uint8_t_type:
+        case type_uint8_t:
         {
             uint8_t tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
         }
-        case int8_t_type:
+        case type_int8_t:
         {
             int8_t tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
         }
-        case uint16_t_type:
+        case type_uint16_t:
         {
             uint16_t tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
         }
-        case int16_t_type:
+        case type_int16_t:
         {
             int16_t tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
         }
-        case uint32_t_type:
+        case type_uint32_t:
         {
             uint32_t tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
         }
-        case int32_t_type:
+        case type_int32_t:
         {
             int32_t tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
         }
-        case uint64_t_type:
+        case type_uint64_t:
         {
             uint64_t tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
         }
-        case int64_t_type:
+        case type_int64_t:
         {
             int64_t tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
         }
-        case float_type:
+        case type_float:
         {
             float tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(), &tmpVal, sizeof(tmpVal));
             break;
         }
-        case double_type:
+        case type_double:
         {
             double tmpVal = cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
@@ -685,57 +684,57 @@ int Cpp::configCppInTypeReference(vector<char> &rawData)
     int typeLen = 0;
     switch (type)
     {
-    case bool_type:
+    case type_bool:
     {
         typeLen = sizeof(bool);
         break;
     }
-    case uint8_t_type:
+    case type_uint8_t:
     {
         typeLen = sizeof(uint8_t);
         break;
     }
-    case int8_t_type:
+    case type_int8_t:
     {
         typeLen = sizeof(int8_t);
         break;
     }
-    case uint16_t_type:
+    case type_uint16_t:
     {
         typeLen = sizeof(uint16_t);
         break;
     }
-    case int16_t_type:
+    case type_int16_t:
     {
         typeLen = sizeof(int16_t);
         break;
     }
-    case uint32_t_type:
+    case type_uint32_t:
     {
         typeLen = sizeof(uint32_t);
         break;
     }
-    case int32_t_type:
+    case type_int32_t:
     {
         typeLen = sizeof(int32_t);
         break;
     }
-    case uint64_t_type:
+    case type_uint64_t:
     {
         typeLen = sizeof(uint64_t);
         break;
     }
-    case int64_t_type:
+    case type_int64_t:
     {
         typeLen = sizeof(int64_t);
         break;
     }
-    case float_type:
+    case type_float:
     {
         typeLen = sizeof(float);
         break;
     }
-    case double_type:
+    case type_double:
     {
         typeLen = sizeof(double);
         break;
@@ -882,7 +881,7 @@ int Cpp::makeRawDataInTypeReference(vector<char> &rawData, std::shared_ptr<Cpp> 
     auto cppType = cpp->type;
     switch (cppType)
     {
-    case bool_type:
+    case type_bool:
     {
         bool tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(bool));
@@ -890,7 +889,7 @@ int Cpp::makeRawDataInTypeReference(vector<char> &rawData, std::shared_ptr<Cpp> 
         swapEndian(tmpData);
         break;
     }
-    case uint8_t_type:
+    case type_uint8_t:
     {
         uint8_t tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(uint8_t));
@@ -898,7 +897,7 @@ int Cpp::makeRawDataInTypeReference(vector<char> &rawData, std::shared_ptr<Cpp> 
         swapEndian(tmpData);
         break;
     }
-    case int8_t_type:
+    case type_int8_t:
     {
         int8_t tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(int8_t));
@@ -906,7 +905,7 @@ int Cpp::makeRawDataInTypeReference(vector<char> &rawData, std::shared_ptr<Cpp> 
         swapEndian(tmpData);
         break;
     }
-    case uint16_t_type:
+    case type_uint16_t:
     {
         uint16_t tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(uint16_t));
@@ -914,7 +913,7 @@ int Cpp::makeRawDataInTypeReference(vector<char> &rawData, std::shared_ptr<Cpp> 
         swapEndian(tmpData);
         break;
     }
-    case int16_t_type:
+    case type_int16_t:
     {
         int16_t tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(int16_t));
@@ -922,7 +921,7 @@ int Cpp::makeRawDataInTypeReference(vector<char> &rawData, std::shared_ptr<Cpp> 
         swapEndian(tmpData);
         break;
     }
-    case uint32_t_type:
+    case type_uint32_t:
     {
         uint32_t tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(uint32_t));
@@ -930,7 +929,7 @@ int Cpp::makeRawDataInTypeReference(vector<char> &rawData, std::shared_ptr<Cpp> 
         swapEndian(tmpData);
         break;
     }
-    case int32_t_type:
+    case type_int32_t:
     {
         int32_t tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(int32_t));
@@ -938,7 +937,7 @@ int Cpp::makeRawDataInTypeReference(vector<char> &rawData, std::shared_ptr<Cpp> 
         swapEndian(tmpData);
         break;
     }
-    case uint64_t_type:
+    case type_uint64_t:
     {
         uint64_t tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(uint64_t));
@@ -946,7 +945,7 @@ int Cpp::makeRawDataInTypeReference(vector<char> &rawData, std::shared_ptr<Cpp> 
         swapEndian(tmpData);
         break;
     }
-    case int64_t_type:
+    case type_int64_t:
     {
         int64_t tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(int64_t));
@@ -954,7 +953,7 @@ int Cpp::makeRawDataInTypeReference(vector<char> &rawData, std::shared_ptr<Cpp> 
         swapEndian(tmpData);
         break;
     }
-    case float_type:
+    case type_float:
     {
         float tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(float));
@@ -962,7 +961,7 @@ int Cpp::makeRawDataInTypeReference(vector<char> &rawData, std::shared_ptr<Cpp> 
         swapEndian(tmpData);
         break;
     }
-    case double_type:
+    case type_double:
     {
         double tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(double));
@@ -1071,7 +1070,7 @@ int Cpp::configCppInTypeReference(std::shared_ptr<Cpp> cpp, vector<char> &rawDat
     int typeLen = 0;
     switch (type)
     {
-    case bool_type:
+    case type_bool:
     {
         bool tmpVal;
         vector<char> tmpData(rawData.begin(), rawData.begin() + 1);
@@ -1081,7 +1080,7 @@ int Cpp::configCppInTypeReference(std::shared_ptr<Cpp> cpp, vector<char> &rawDat
         cpp->currntValue = tmpVal;
         break;
     }
-    case uint8_t_type:
+    case type_uint8_t:
     {
         uint8_t tmpVal;
         vector<char> tmpData(rawData.begin(), rawData.begin() + 1);
@@ -1091,7 +1090,7 @@ int Cpp::configCppInTypeReference(std::shared_ptr<Cpp> cpp, vector<char> &rawDat
         cpp->currntValue = tmpVal;
         break;
     }
-    case int8_t_type:
+    case type_int8_t:
     {
         int8_t tmpVal;
         vector<char> tmpData(rawData.begin(), rawData.begin() + 1);
@@ -1101,7 +1100,7 @@ int Cpp::configCppInTypeReference(std::shared_ptr<Cpp> cpp, vector<char> &rawDat
         cpp->currntValue = tmpVal;
         break;
     }
-    case uint16_t_type:
+    case type_uint16_t:
     {
         uint16_t tmpVal;
         vector<char> tmpData(rawData.begin(), rawData.begin() + 2);
@@ -1111,7 +1110,7 @@ int Cpp::configCppInTypeReference(std::shared_ptr<Cpp> cpp, vector<char> &rawDat
         cpp->currntValue = tmpVal;
         break;
     }
-    case int16_t_type:
+    case type_int16_t:
     {
         int16_t tmpVal;
         vector<char> tmpData(rawData.begin(), rawData.begin() + 2);
@@ -1121,7 +1120,7 @@ int Cpp::configCppInTypeReference(std::shared_ptr<Cpp> cpp, vector<char> &rawDat
         cpp->currntValue = tmpVal;
         break;
     }
-    case uint32_t_type:
+    case type_uint32_t:
     {
         uint32_t tmpVal;
         vector<char> tmpData(rawData.begin(), rawData.begin() + 4);
@@ -1131,7 +1130,7 @@ int Cpp::configCppInTypeReference(std::shared_ptr<Cpp> cpp, vector<char> &rawDat
         cpp->currntValue = tmpVal;
         break;
     }
-    case int32_t_type:
+    case type_int32_t:
     {
         int32_t tmpVal;
         vector<char> tmpData(rawData.begin(), rawData.begin() + 4);
@@ -1141,7 +1140,7 @@ int Cpp::configCppInTypeReference(std::shared_ptr<Cpp> cpp, vector<char> &rawDat
         cpp->currntValue = tmpVal;
         break;
     }
-    case uint64_t_type:
+    case type_uint64_t:
     {
         uint64_t tmpVal;
         vector<char> tmpData(rawData.begin(), rawData.begin() + 8);
@@ -1151,7 +1150,7 @@ int Cpp::configCppInTypeReference(std::shared_ptr<Cpp> cpp, vector<char> &rawDat
         cpp->currntValue = tmpVal;
         break;
     }
-    case int64_t_type:
+    case type_int64_t:
     {
         int64_t tmpVal;
         vector<char> tmpData(rawData.begin(), rawData.begin() + 8);
@@ -1161,7 +1160,7 @@ int Cpp::configCppInTypeReference(std::shared_ptr<Cpp> cpp, vector<char> &rawDat
         cpp->currntValue = tmpVal;
         break;
     }
-    case float_type:
+    case type_float:
     {
         float tmpVal;
         vector<char> tmpData(rawData.begin(), rawData.begin() + 4);
@@ -1171,7 +1170,7 @@ int Cpp::configCppInTypeReference(std::shared_ptr<Cpp> cpp, vector<char> &rawDat
         cpp->currntValue = tmpVal;
         break;
     }
-    case double_type:
+    case type_double:
     {
         double tmpVal;
         vector<char> tmpData(rawData.begin(), rawData.begin() + 8);
@@ -1363,67 +1362,67 @@ int Cpp::modifyCppInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<std::str
     auto typeReferenceType = cpp->type;
     switch (typeReferenceType)
     {
-    case bool_type:
+    case type_bool:
     {
         bool tmpVal = value.value();
         cpp->currntValue = tmpVal;
         break;
     }
-    case uint8_t_type:
+    case type_uint8_t:
     {
         uint8_t tmpVal = value.value();
         cpp->currntValue = tmpVal;
         break;
     }
-    case int8_t_type:
+    case type_int8_t:
     {
         int8_t tmpVal = value.value();
         cpp->currntValue = tmpVal;
         break;
     }
-    case uint16_t_type:
+    case type_uint16_t:
     {
         uint16_t tmpVal = value.value();
         cpp->currntValue = tmpVal;
         break;
     }
-    case int16_t_type:
+    case type_int16_t:
     {
         int16_t tmpVal = value.value();
         cpp->currntValue = tmpVal;
         break;
     }
-    case uint32_t_type:
+    case type_uint32_t:
     {
         uint32_t tmpVal = value.value();
         cpp->currntValue = tmpVal;
         break;
     }
-    case int32_t_type:
+    case type_int32_t:
     {
         int32_t tmpVal = value.value();
         cpp->currntValue = tmpVal;
         break;
     }
-    case uint64_t_type:
+    case type_uint64_t:
     {
         uint64_t tmpVal = value.value();
         cpp->currntValue = tmpVal;
         break;
     }
-    case int64_t_type:
+    case type_int64_t:
     {
         int64_t tmpVal = value.value();
         cpp->currntValue = tmpVal;
         break;
     }
-    case float_type:
+    case type_float:
     {
         float tmpVal = value.value();
         cpp->currntValue = tmpVal;
         break;
     }
-    case double_type:
+    case type_double:
     {
         double tmpVal = value.value();
         cpp->currntValue = tmpVal;
@@ -1545,67 +1544,67 @@ int Cpp::getElementValueInTypeReference(std::shared_ptr<Cpp> cpp, std::vector<st
     auto typeReferenceType = cpp->type;
     switch (typeReferenceType)
     {
-    case bool_type:
+    case type_bool:
     {
         bool tmpVal = cpp->currntValue;
         value.setValue(ElementValueType::E_BOOL, tmpVal);
         break;
     }
-    case uint8_t_type:
+    case type_uint8_t:
     {
         uint8_t tmpVal = cpp->currntValue;
         value.setValue(ElementValueType::E_UCHAR, tmpVal);
         break;
     }
-    case int8_t_type:
+    case type_int8_t:
     {
         int8_t tmpVal = cpp->currntValue;
         value.setValue(ElementValueType::E_CHAR, tmpVal);
         break;
     }
-    case uint16_t_type:
+    case type_uint16_t:
     {
         uint16_t tmpVal = cpp->currntValue;
         value.setValue(ElementValueType::E_USHORT, tmpVal);
         break;
     }
-    case int16_t_type:
+    case type_int16_t:
     {
         int16_t tmpVal = cpp->currntValue;
         value.setValue(ElementValueType::E_SHORT, tmpVal);
         break;
     }
-    case uint32_t_type:
+    case type_uint32_t:
     {
         uint32_t tmpVal = cpp->currntValue;
         value.setValue(ElementValueType::E_UINT, tmpVal);
         break;
     }
-    case int32_t_type:
+    case type_int32_t:
     {
         int32_t tmpVal = cpp->currntValue;
         value.setValue(ElementValueType::E_INT, tmpVal);
         break;
     }
-    case uint64_t_type:
+    case type_uint64_t:
     {
         uint64_t tmpVal = cpp->currntValue;
         value.setValue(ElementValueType::E_ULONGLONG, tmpVal);
         break;
     }
-    case int64_t_type:
+    case type_int64_t:
     {
         int64_t tmpVal = cpp->currntValue;
         value.setValue(ElementValueType::E_LONGLONG, tmpVal);
         break;
     }
-    case float_type:
+    case type_float:
     {
         float tmpVal = cpp->currntValue;
         value.setValue(ElementValueType::E_FLOAT, tmpVal);
         break;
     }
-    case double_type:
+    case type_double:
     {
         double tmpVal = cpp->currntValue;
         value.setValue(ElementValueType::E_DOUBLE, tmpVal);

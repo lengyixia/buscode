@@ -194,7 +194,8 @@ void SomeIpManager::clearSdExternOptionData()
 }
 
 
-int SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo,const char* addr,DataTransmitProtocol type,const EndPoint *optionIp)
+int SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo,const char* addr,
+                                   uint16_t targetPort,DataTransmitProtocol type,const EndPoint *optionIp)
 {
     //添加SD的Addr,如果 不一样，则需要
     string address(addr);
@@ -212,6 +213,7 @@ int SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo,const cha
     newEntry->ttlTime.ttlRaw.ttl=serviceInfo.ttl;
     newEntry->instanceId=serviceInfo.instanceId;
     newEntry->OfferSdAddress=address;
+    newEntry->OfferSdTargetPort=targetPort;
     newEntry->transProtocol=type;
     if(optionIp)
     {
@@ -242,11 +244,9 @@ int SomeIpManager::addOfferService(const OfferServiceInfo &serviceInfo,const cha
     }
 
     //添加method列表
-    for(auto i=0;i<serviceInfo.methodIdNumber;i++){
+    for(uint32_t i=0;i<serviceInfo.methodIdNumber;i++){
         newEntry->MethodCallRunParamitMap.insert(std::make_pair(serviceInfo.methodId[i],ServerMethodCallForClient()));
     }
-
-
 
     unique_lock<shared_mutex> lock(sdMutex);
     someIpSd.entryes.offerService[serviceInfo.serviceId]=ProviceServiceEntry(newEntry);
@@ -259,7 +259,7 @@ void SomeIpManager::removeOfferService(const ServiceId &serviceId)
     someIpSd.entryes.offerService.erase(serviceId);
 }
 
-int SomeIpManager::addRequestServiceInfo(const RequiredServiceInfo &required, const char *addr,const EndPoint* ipAddr)
+int SomeIpManager::addRequestServiceInfo(const RequiredServiceInfo &required, const char *addr,uint16_t targetSdPort,const EndPoint* ipAddr)
 {
     string address(addr);
     IpAddrToJion.emplace(address);
@@ -276,13 +276,13 @@ int SomeIpManager::addRequestServiceInfo(const RequiredServiceInfo &required, co
     info->eventGroupIdsToSubscript=vector<EventGroupId>(required.groupToSubscript.eventGroupId,required.groupToSubscript.eventGroupId+required.groupToSubscript.eventGroupNum);
     info->majorVersion=required.majorVersion;
     info->ttlTime.ttlRaw.ttl=required.ttl;
-//    std::cout << "info->ttlTime.ttlRaw.ttl" << info->ttlTime.ttlRaw.ttl << endl;
     info->flags.flag.initialDataRequestFlag=required.groupToSubscript.initialData;
     info->flags.flag.counter=0;
     info->flags.flag.reserved2=0;
     info->isReliable=required.groupToSubscript.isReliable;
     info->subscritptWhenFound=required.groupToSubscript.subscritptWhenFound;
     info->RequiredSdAddress=address;
+    info->RequiredSdTargetPort=targetSdPort;
     //添加事件和值
     for(auto i=0;i<required.fieldNumber;i++){
         PFieldParamitClient pa(new FieldParamitForClient);
@@ -554,8 +554,8 @@ void SomeIpManager::sendSdData(int mincycle, int maxCycle)
             memset(&remote_addr,0,sizeof(remote_addr));
             remote_addr.sin_family=AF_INET;
             remote_addr.sin_addr.s_addr=inet_addr(msg.first.c_str());
-            remote_addr.sin_port=htons(someIpSdPort);
-            size_t len= udpForSd->writeUdpData(msg.second,&remote_addr);
+            remote_addr.sin_port=htons(msg.second.first);
+            size_t len= udpForSd->writeUdpData(msg.second.second,&remote_addr);
             if(len<arr.size())
             {
                 perror("udo write short than need!");

@@ -1,4 +1,4 @@
-#ifndef ETHARXMLGLOBALDEFINE_H
+﻿#ifndef ETHARXMLGLOBALDEFINE_H
 #define ETHARXMLGLOBALDEFINE_H
 
 #include "SDevEthArxmlDefine.h"
@@ -49,74 +49,74 @@ struct Formula {
 // rawvalue与phyvalue相互转换的结构体
 struct SomeIPElement
 {
-    Type elementType=Type::none_type;
+    DataType elementType=DataType::type_none;
 
-    SomeIPElement(Type type,double value)
+    SomeIPElement(DataType type,double value)
     {
         elementType=type;
         switch (elementType)
         {
-        case bool_type:
+        case type_bool:
         {
             bool tmpvalue=value;
             setvalue(tmpvalue);
             break;
         }
-        case uint8_t_type:
+        case type_uint8_t:
         {
             uint8_t tmpvalue=value;
             setvalue(tmpvalue);
             break;
         }
-        case int8_t_type:
+        case type_int8_t:
         {
             int8_t tmpvalue=value;
             setvalue(tmpvalue);
             break;
         }
-        case uint16_t_type:
+        case type_uint16_t:
         {
             uint16_t tmpvalue=value;
             setvalue(tmpvalue);
             break;
         }
-        case int16_t_type:
+        case type_int16_t:
         {
             int16_t tmpvalue=value;
             setvalue(tmpvalue);
             break;
         }
-        case uint32_t_type:
+        case type_uint32_t:
         {
             uint32_t tmpvalue=value;
             setvalue(tmpvalue);
             break;
         }
-        case int32_t_type:
+        case type_int32_t:
         {
             int32_t tmpvalue=value;
             setvalue(tmpvalue);
             break;
         }
-        case uint64_t_type:
+        case type_uint64_t:
         {
             uint64_t tmpvalue=value;
             setvalue(tmpvalue);
             break;
         }
-        case int64_t_type:
+        case type_int64_t:
         {
             int64_t tmpvalue=value;
             setvalue(tmpvalue);
             break;
         }
-        case float_type:
+        case type_float:
         {
             float tmpvalue=value;
             setvalue(tmpvalue);
             break;
         }
-        case double_type:
+        case type_double:
         {
             double tmpvalue=value;
             setvalue(tmpvalue);
@@ -146,37 +146,37 @@ struct SomeIPElement
     {
         switch (elementType)
         {
-        case bool_type:
+        case type_bool:
             elementValue.boolValue=std::get<bool>(value);
             break;
-        case uint8_t_type:
+        case type_uint8_t:
             elementValue.uint8Value=std::get<uint8_t>(value);
             break;
-        case int8_t_type:
+        case type_int8_t:
             elementValue.int8Value=std::get<int8_t>(value);
             break;
-        case uint16_t_type:
+        case type_uint16_t:
             elementValue.uint16Value=std::get<uint16_t>(value);
             break;
-        case int16_t_type:
+        case type_int16_t:
             elementValue.int16Value=std::get<int16_t>(value);
             break;
-        case uint32_t_type:
+        case type_uint32_t:
             elementValue.uint32Value=std::get<uint32_t>(value);
             break;
-        case int32_t_type:
+        case type_int32_t:
             elementValue.int32Value=std::get<int32_t>(value);
             break;
-        case uint64_t_type:
+        case type_uint64_t:
             elementValue.uint64Value=std::get<uint64_t>(value);
             break;
-        case int64_t_type:
+        case type_int64_t:
             elementValue.int64Value=std::get<int64_t>(value);
             break;
-        case float_type:
+        case type_float:
             elementValue.floatValue=std::get<float>(value);
             break;
-        case double_type:
+        case type_double:
             elementValue.doubleValue=std::get<double>(value);
             break;
         default:
@@ -188,27 +188,27 @@ struct SomeIPElement
     {
         switch (elementType)
         {
-        case bool_type:
+        case type_bool:
             return elementValue.boolValue;
-        case uint8_t_type:
+        case type_uint8_t:
             return elementValue.uint8Value;
-        case int8_t_type:
+        case type_int8_t:
             return elementValue.int8Value;
-        case uint16_t_type:
+        case type_uint16_t:
             return elementValue.uint16Value;
-        case int16_t_type:
+        case type_int16_t:
             return elementValue.int16Value;
-        case uint32_t_type:
+        case type_uint32_t:
             return elementValue.uint32Value;
-        case int32_t_type:
+        case type_int32_t:
             return elementValue.int32Value;
-        case uint64_t_type:
+        case type_uint64_t:
             return elementValue.uint64Value;
-        case int64_t_type:
+        case type_int64_t:
             return elementValue.int64Value;
-        case float_type:
+        case type_float:
             return elementValue.floatValue;
-        case double_type:
+        case type_double:
             return elementValue.doubleValue;
         default:
             return 0;
