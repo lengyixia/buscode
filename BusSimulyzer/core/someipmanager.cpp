@@ -65,6 +65,7 @@ int SomeIpManager::rmRequiredService(WindowId Winid, ServiceId id)
 
 int SomeIpManager::readFieldValue(ServiceId serviceId, const char *fieldName, FieldValue* value)
 {
+    qDebug()<<"readFieldValue serviceId:"<<(int)serviceId<<"fieldName:"<<QString{fieldName}<<endl;
     return readServiceFieldValue(serviceId,fieldName,value);
 }
 
