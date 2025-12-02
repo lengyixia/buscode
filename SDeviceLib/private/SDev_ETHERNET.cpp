@@ -9,9 +9,8 @@
 
 #define DEVICE_DOUBLE_IPV6
 
-uByteArray unCompressIpv6(const c_int8_t *ipstr)
+int unCompressIpv6(const c_int8_t *ipstr,uByteArray& ipv6Addr)
 {
-    uByteArray ipv6Addr;
     ipv6Addr.resize(16);
 
     // 使用std::stringstream来解析IPv6地址
@@ -87,7 +86,7 @@ uByteArray unCompressIpv6(const c_int8_t *ipstr)
         }
     }
 
-    return ipv6Addr;
+    return 0;
 }
 
 static int sendEthSetCommandCheckOk(const std::string& portname,const uByteArray& command,bool isDiagnose)
@@ -509,7 +508,8 @@ int SDev_SetEthChnLanIpv6(const c_int8_t *chnName, c_int8_t index, char* ip)
     string port(chnName);
 
     // 定义一个数组来存储解析后的IPv6地址，每个元素为16位（2字节）
-    std::vector<uint8_t> ipv6Addr=unCompressIpv6(ip);
+    std::vector<uint8_t> ipv6Addr;
+    unCompressIpv6(ip,ipv6Addr);
     // 将解析后的IPv6地址放入到uByteArray数组中
     uByteArray arr={0x04};
     arr.emplace_back(index);
@@ -690,7 +690,8 @@ int SDev_SetTargetEcuIpv6(const c_int8_t *devName, c_int8_t index, c_int8_t* ip,
 {
     std::string name(devName);
     // 定义一个数组来存储解析后的IPv6地址，每个元素为16位（2字节）
-    std::vector<uint8_t> ipv6Addr=unCompressIpv6(ip);
+    std::vector<uint8_t> ipv6Addr;
+    unCompressIpv6(ip,ipv6Addr);
     // 将解析后的IPv6地址放入到uByteArray数组中
     uByteArray arr{0x06};
     arr.emplace_back(index);
@@ -917,7 +918,8 @@ int SDev_SetTesterIpv4(const c_int8_t *chnName, c_int8_t *ip)
 
 int SDev_SetTesterIpv6(const c_int8_t *chnName, c_int8_t *ip)
 {
-  auto ipv6=unCompressIpv6(ip);
+  std::vector<uint8_t> ipv6;
+  unCompressIpv6(ip,ipv6);
   // 将解析后的IPv6地址放入到uByteArray数组中
   uByteArray arr{0x0b};
   arr.insert(arr.end(), ipv6.begin(), ipv6.end());
@@ -995,7 +997,8 @@ int SDev_SetSpecifyDeviceIpV6(const c_int8_t *chnName, c_int8_t index, c_int8_t*
 {
     std::string devName(chnName);
     // 定义一个数组来存储解析后的IPv6地址，每个元素为16位（2字节）
-    std::vector<uint8_t> ipv6Addr=unCompressIpv6(ip);
+    std::vector<uint8_t> ipv6Addr;
+    unCompressIpv6(ip,ipv6Addr);
     // 将解析后的IPv6地址放入到uByteArray数组中
     uByteArray arr{0x09};
     arr.emplace_back(index);
@@ -1168,7 +1171,8 @@ int SDev_GetRoutingIpv4(const c_int8_t *chnName, c_int32_t *ip, c_int32_t *mask,
 
 int SDev_SetRoutingIpv6(const c_int8_t *chnName, const c_int8_t *ip, c_int8_t maskLen)
 {
-    auto ipv6=unCompressIpv6(ip);
+    std::vector<uint8_t> ipv6;
+    unCompressIpv6(ip,ipv6);
     // 将解析后的IPv6地址放入到uByteArray数组中
     uByteArray arr{0x0e};
     arr.insert(arr.end(), ipv6.begin(), ipv6.end());
