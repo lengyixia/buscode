@@ -909,7 +909,12 @@ int addOfferServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, con
 
         offer.eventGroup=eventGroups.data();
         offer.eventGroupNumber=eventGroups.size();
-        addOfferService(&offer, UseUdpOnly, providedServiceInstaces->sd->endpoint->address.data(), GateWayMappedipAddr);
+        DataTransmitProtocol protocol=UseUdpOrTcp;
+        if(providedServiceInstaces->protocol=="UDP")
+            protocol= UseUdpOnly;
+        if(providedServiceInstaces->protocol=="TCP")
+            protocol = UseTcpOnly;
+        addOfferService(&offer, protocol, providedServiceInstaces->sd->endpoint->address.data(), GateWayMappedipAddr);
         return SOMEIP_SUCCESS;
     }
     else{
@@ -945,7 +950,12 @@ int addOfferServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, con
             }
             offer.eventGroup=eventGroups.data();
             offer.eventGroupNumber=eventGroups.size();
-            addOfferService(&offer, UseUdpOnly, requiredServiceInstaces->sd->endpoint->address.data(), GateWayMappedipAddr);
+            DataTransmitProtocol protocol=UseUdpOrTcp;
+            if(requiredServiceInstaces->protocol=="UDP")
+                protocol= UseUdpOnly;
+            if(requiredServiceInstaces->protocol=="TCP")
+                protocol = UseTcpOnly;
+            addOfferService(&offer, protocol, requiredServiceInstaces->sd->endpoint->address.data(), GateWayMappedipAddr);
             return SOMEIP_SUCCESS;
         }
         else
@@ -998,7 +1008,7 @@ int addRequiredServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, 
         rqsInfo.minorVersion = iface->interfaceMinorVersion;
         rqsInfo.ttl = providedServiceInstaces->sd->endpoint->ttl;
         rqsInfo.field=serviceFields.data();
-        rqsInfo.fieldNumber=serviceFields.size();
+        rqsInfo.fieldNumber=serviceFields.size();       
         auto eventGrps = iface->eventGroup;
         vector<uint16_t> eventGrpVec;
         if(groupToSubcript.eventGroupNum == 0)
@@ -1011,6 +1021,12 @@ int addRequiredServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, 
             groupToSubcript.eventGroupNum = eventGrpVec.size();
         }
         rqsInfo.groupToSubscript=groupToSubcript;
+        rqsInfo.groupToSubscript.subscritptWhenFound=1;
+        rqsInfo.groupToSubscript.initialData=1;
+        if(providedServiceInstaces->protocol=="TCP")
+            rqsInfo.groupToSubscript.isReliable = 1;
+        else
+            rqsInfo.groupToSubscript.isReliable = 0;
         addRequiredService(&rqsInfo, providedServiceInstaces->sd->endpoint->address.data(),GateWayMappedipAddr);
         return SOMEIP_SUCCESS;
     }
@@ -1039,6 +1055,12 @@ int addRequiredServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, 
                 groupToSubcript.eventGroupNum = eventGrpVec.size();
             }
             rqsInfo.groupToSubscript=groupToSubcript;
+            rqsInfo.groupToSubscript.subscritptWhenFound=1;
+            rqsInfo.groupToSubscript.initialData=1;
+            if(requiredServiceInstaces->protocol=="TCP")
+                rqsInfo.groupToSubscript.isReliable = 1;
+            else
+                rqsInfo.groupToSubscript.isReliable = 0;
 
             addRequiredService(&rqsInfo, requiredServiceInstaces->sd->endpoint->address.data(),GateWayMappedipAddr);
             return SOMEIP_SUCCESS;

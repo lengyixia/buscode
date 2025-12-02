@@ -1009,9 +1009,7 @@ vector<POption> SomeIpManager::getOptionForSd(DataTransmitProtocol type, const P
         op->portNumber=TcpServerPort;
         vecOption.emplace_back(op);
     }
-    else
-
-    if(type==UseUdpOnly)
+    else if(type==UseUdpOnly)
     {
         auto option=UdpForSendServiceDataEndPoint->copyComOption();
         if(option)
