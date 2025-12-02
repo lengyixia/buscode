@@ -48,10 +48,9 @@ void splitStr(const string& input,vector<string> &splistResult,const char separa
 }
 
 
-
-
 int changeElementValue(HANDLE &client1Handle,const string &elementPath,FieldValue &fieldValue)
 {
+    cout<<"changeElementValue elementPath:"<<elementPath<<endl;
     ElementValue elementValue;
     auto ret{getElementValueFromRaw(client1Handle,elementPath.c_str(),&fieldValue,&elementValue)};
     if(ret!=SOMEIP_SUCCESS)
@@ -74,6 +73,7 @@ int changeElementValue(HANDLE &client1Handle,const string &elementPath,FieldValu
 
 int changeFieldValue(HANDLE &client1Handle,const string &fieldPath,FieldValue &fieldValue)
 {
+    cout<<"changeFieldValue fieldPath:"<<fieldPath<<endl;
     vector<CppValueTemplateInfo> cppValueInfoBuffer{100};
     c_uint32_t cppValueInfoCount{0};
     auto ret{getElementInfoInFieldPath(client1Handle,
@@ -95,6 +95,7 @@ int changeFieldValue(HANDLE &client1Handle,const string &fieldPath,FieldValue &f
         case STRING:
         case TYPE_REFERENCE://等同value
         {
+            cout<<"TYPE_REFERENCE"<<endl;
             auto elementPath{fieldPath+'.'+string{begin->name}};
             changeElementValue(client1Handle,elementPath,fieldValue);
             break;
@@ -143,7 +144,7 @@ void subscriptionStateChangedCallback(const SubscriptState* OffersState,
         for(int i{0};i!=requiresNumber;++i)
         {
             const auto state{(requiresState+i)};
-            cout<<"state->serviceId:"<<hex<<state->serviceId<<"  state->state:"<<state->state<<endl;
+            cout<<"state->serviceId:"<<hex<<state->serviceId<<"  state->state:"<<state->state<<dec<<endl;
         }
     }
     if(OffersStateNumber>0)
@@ -151,7 +152,7 @@ void subscriptionStateChangedCallback(const SubscriptState* OffersState,
         for(int i{0};i!=OffersStateNumber;++i)
         {
             const auto state{(OffersState+i)};
-            cout<<"OffersState->serviceId:"<<hex<<state->serviceId<<"  OffersState->state:"<<state->state<<endl;
+            cout<<"OffersState->serviceId:"<<hex<<state->serviceId<<"  OffersState->state:"<<state->state<<dec<<endl;
         }
     }
 }
@@ -238,9 +239,132 @@ int loadArxmlAndGetNames(HANDLE &client1Handle)
     return SOMEIP_SUCCESS;
 }
 
-
+void printFieldValue(const string &fieldName,const FieldValue& fieldValue)
+{
+    cout<<"Field Length:"<<fieldValue.len<<endl;
+    cout<<fieldName<<":";
+    for(uint32_t i{0};i!=fieldValue.len;++i)
+    {
+        cout<<hex<<(int)(*(fieldValue.value+i));
+    }
+    cout<<dec<<endl;
+}
 
 int addRequiredService(HANDLE &client1Handle)
+{
+    InterfaceInfo interfaceInfo;
+    EventGroupInfoForSuscript eventGroupInfo;
+    FieldValue fieldValue;
+    int interfaceCount{0};
+
+    for(const auto &interfaceName:g_serviceInterfaceNames)
+    {
+        auto ret{getServiceInterfaceInformation(client1Handle,interfaceName.data(),&interfaceInfo)};
+        if(ret!=SOMEIP_SUCCESS)
+        {
+            cout<<"getServiceInterfaceInformation:"<<ret<<endl;
+            return ret;
+        }
+
+        vector<c_uint16_t> idVec(interfaceInfo.eventGroupNumber,0);
+        for(c_uint16_t i{0};i!=interfaceInfo.eventGroupNumber;++i)
+        {
+            idVec[i]=(interfaceInfo.eventGroup+i)->eventGroupId;
+        }
+        eventGroupInfo.eventGroupId=idVec.data();
+        eventGroupInfo.eventGroupNum=0;
+        eventGroupInfo.subscritptWhenFound=1;
+        if(interfaceInfo.providedServiceInstaceInfoNumber>0)
+        {
+            eventGroupInfo.ttl=interfaceInfo.providedServiceInstaceInfo->sd.endpoint.ttl;
+            for(c_uint16_t i{0};i!=interfaceInfo.providedServiceInstaceInfoNumber;++i)
+            {
+                ret=addRequiredServiceFromDatabase(client1Handle,
+                                                   (interfaceInfo.providedServiceInstaceInfo+i)->shortName,
+                                                   interfaceName.c_str(),
+                                                   eventGroupInfo);
+                if(ret!=SOMEIP_SUCCESS)
+                {
+                    cout<<"addRequiredServiceFromDatabase:"<<ret<<endl;
+                    return ret;
+                }
+            }
+        }
+        else if(interfaceInfo.requiredServiceInstaceInfoNumber>0)
+        {
+            eventGroupInfo.ttl=interfaceInfo.requiredServiceInstaceInfo->sd.endpoint.ttl;
+            for(c_uint16_t i{0};i!=interfaceInfo.requiredServiceInstaceInfoNumber;++i)
+            {
+                ret=addRequiredServiceFromDatabase(client1Handle,
+                                                   (interfaceInfo.requiredServiceInstaceInfo+i)->shortName,
+                                                   interfaceName.c_str(),
+                                                   eventGroupInfo);
+                if(ret!=SOMEIP_SUCCESS)
+                {
+                    cout<<"addRequiredServiceFromDatabase:"<<ret<<endl;
+                    return ret;
+                }
+            }
+        }
+        else
+        {
+            cout<<interfaceName<<" contains neither provided service nor required service."<<endl;
+        }
+
+        this_thread::sleep_for(chrono::seconds(2));
+
+        for(c_uint16_t i{0};i!=interfaceInfo.fieldNumber;++i)
+        {
+            auto fieldObj{interfaceInfo.field+i};
+            const auto &fieldName{fieldObj->shortName};
+            if(nullptr!=fieldObj->getting)
+            {
+                bool needResp{true};
+                ret=callServiceMethod(interfaceInfo.serviceInterfaceId,fieldObj->getting->methodId,&fieldValue,needResp);
+                if(ret!=SOMEIP_SUCCESS)
+                {
+                    cout<<"callServiceMethod:"<<ret<<endl;
+                    return ret;
+                }
+            }
+            FieldValue methodArgument;
+            FieldValue methodReturn;
+            char returnCode{0};
+            this_thread::sleep_for(chrono::seconds(10));
+            ret=readLastMethodCallInfo(interfaceInfo.serviceInterfaceId,
+                                       fieldObj->getting->methodId,
+                                       &methodArgument,&methodReturn,
+                                       &returnCode);
+            if(ret!=SOMEIP_SUCCESS)
+            {
+                cout<<"readLastMethodCallInfo:"<<ret<<endl;
+                return ret;
+            }
+            this_thread::sleep_for(chrono::seconds(2));
+            printFieldValue(fieldName,methodReturn);
+
+            //            string namePath{string{interfaceInfo.shortName}+'.'+string{(interfaceInfo.field+i)->shortName}};
+            //            changeFieldValue(client1Handle,namePath,fieldValue);
+
+            //            ret=setServiceFieldValue(interfaceInfo.serviceInterfaceId,
+            //                                     (interfaceInfo.field+i)->shortName,
+            //                                     &fieldValue);
+            //            if(ret!=SOMEIP_SUCCESS)
+            //            {
+            //                cout<<"setServiceFieldValue:"<<ret<<endl;
+            //                return ret;
+            //            }
+        }
+        ++interfaceCount;
+        if(interfaceCount>1)
+            break;
+    }
+    return SOMEIP_SUCCESS;
+
+}
+
+
+int addOfferService(HANDLE &client1Handle)
 {
     InterfaceInfo interfaceInfo;
     EventGroupInfoForSuscript eventGroupInfo;
@@ -263,17 +387,17 @@ int addRequiredService(HANDLE &client1Handle)
         if(interfaceInfo.providedServiceInstaceInfoNumber>0)
         {
             instanceNumber=interfaceInfo.providedServiceInstaceInfoNumber;
-            cout<<"interfaceInfo.requiredServiceInstaceInfoNumber11:"<<endl;
             eventGroupInfo.ttl=interfaceInfo.providedServiceInstaceInfo->sd.endpoint.ttl;
         }
         else if(interfaceInfo.requiredServiceInstaceInfoNumber>0)
         {
             instanceNumber=interfaceInfo.requiredServiceInstaceInfoNumber;
-
             eventGroupInfo.ttl=interfaceInfo.requiredServiceInstaceInfo->sd.endpoint.ttl;
         }
         //eventGroupInfo.eventGroupNum=interfaceInfo.eventGroupNumber;
         eventGroupInfo.eventGroupNum=0;
+        cout<<"eventGroupInfo.subscritptWhenFound:"<<eventGroupInfo.subscritptWhenFound<<endl;
+        eventGroupInfo.subscritptWhenFound=1;
         vector<c_uint16_t> idVec(interfaceInfo.eventGroupNumber,0);
         for(c_uint16_t i{0};i!=interfaceInfo.eventGroupNumber;++i)
         {
@@ -282,19 +406,12 @@ int addRequiredService(HANDLE &client1Handle)
         eventGroupInfo.eventGroupId=idVec.data();
         for(c_uint16_t i{0};i!=instanceNumber;++i)
         {
-            cout<<"interfaceInfo.serviceInterfaceId:"<<interfaceInfo.serviceInterfaceId<<endl;
-//            ret=addRequiredServiceFromDatabase(client1Handle,
-//                                               (interfaceInfo.providedServiceInstaceInfo+i)->shortName,
-//                                               interfaceName.c_str(),
-//                                               eventGroupInfo);
-//            if(ret!=SOMEIP_SUCCESS)
-//            {
-//                cout<<"addRequiredServiceFromDatabase:"<<ret<<endl;
-//                return ret;
-//            }
+            cout<<"eventGroupInfo.subscritptWhenFound:"<<endl;
             ret=addOfferServiceFromDatabase(client1Handle,
-                                               (interfaceInfo.providedServiceInstaceInfo+i)->shortName,
-                                               interfaceName.c_str());
+                                            (interfaceInfo.providedServiceInstaceInfo+i)->shortName,
+                                            interfaceName.c_str());
+            cout<<"eventGroupInfo.subscritptWhenFound:"<<endl;
+
             if(ret!=SOMEIP_SUCCESS)
             {
                 cout<<"addOfferServiceFromDatabase:"<<ret<<endl;
@@ -305,7 +422,7 @@ int addRequiredService(HANDLE &client1Handle)
                 cout<<"addOfferServiceFromDatabase success:"<<ret<<endl;
             }
         }
-        this_thread::sleep_for(chrono::seconds(20));
+        this_thread::sleep_for(chrono::seconds(2));
 
         cout<<"interfaceInfo.fieldNumber:"<<(int)interfaceInfo.fieldNumber<<endl;
         for(c_uint16_t i{0};i!=interfaceInfo.fieldNumber;++i)
@@ -340,6 +457,7 @@ int addRequiredService(HANDLE &client1Handle)
     return SOMEIP_SUCCESS;
 
 }
+
 
 //1.展示发送数据库中带e2e的CAN消息
 int main(int argc, char *argv[])

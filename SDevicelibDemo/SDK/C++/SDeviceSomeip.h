@@ -37,7 +37,7 @@ int SOMEIPFORDY_EXPORT getServiceRequiredInstance(HANDLE handle ,const c_int8_t 
 //通过接口名称获取服务的server实例
 int SOMEIPFORDY_EXPORT getServiceProvidedInstance(HANDLE handle,const c_int8_t * interfaceName,ProvidedServiceInstaceInformation providedServiceInstaces[],c_uint16_t *Number);
 //rwa到phy转化
-int SOMEIPFORDY_EXPORT  rawToPhyString(HANDLE handle,long long raw,char * phy,const char * cppName);
+int SOMEIPFORDY_EXPORT  rawToPhyString(HANDLE handle,long long raw,char * phyStr,c_uint8_t strlen,const char * cppName);
 
 int SOMEIPFORDY_EXPORT  getServiceIdByName(HANDLE handle, const c_int8_t *interfaceName,ServiceId* id);
 
