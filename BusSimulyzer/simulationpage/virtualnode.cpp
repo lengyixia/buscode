@@ -1,11 +1,11 @@
-#include "virtualnode.h"
+﻿#include "virtualnode.h"
 #include <QMenu>
 
 VirtualNode::VirtualNode(const QString &chnName, QWidget *parent)
     : BusNode(BusNode::VirtualNode,parent)
     , m_chnName(chnName)
 {
-    setBkPixmap(":/resource/simulation/virtualnode.png");
+    setBkPixmap(":/resource/images/simulationpage/virtualnode.png");
 
     m_menu = new QMenu(this);
     m_menu->addAction("Configure",this,&VirtualNode::onLeftButtonDoubleClicked);
@@ -19,12 +19,12 @@ void VirtualNode::setIsEnable(bool b)
     if(m_enable)
     {
         enableAction->setText("Disable");
-        setBkPixmap(":/resource/simulation/virtualnode.png");
+        setBkPixmap(":/resource/images/simulationpage/virtualnode.png");
     }
     else
     {
         enableAction->setText("Enable");
-        setBkPixmap(":/resource/simulation/virtualnode_disable.png");
+        setBkPixmap(":/resource/images/simulationpage/virtualnode_disable.png");
     }
     setActiveState(m_enable);
 }

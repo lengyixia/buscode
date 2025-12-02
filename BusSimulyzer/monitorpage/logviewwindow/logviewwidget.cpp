@@ -1,4 +1,4 @@
-#include "logviewwidget.h"
+﻿#include "logviewwidget.h"
 #include "ui_logviewwidget.h"
 #include <QFileDialog>
 #include <QLabel>
@@ -100,7 +100,7 @@ void LogViewWidget::initToolBar()
     ui->verticalLayout->insertWidget(0,toolBar);
 
     //打开文件
-    QAction *openAct = toolBar->addAction(QIcon(":/resource/monitorpage/openfile.png"),tr("Open Log"));
+    QAction *openAct = toolBar->addAction(QIcon(":/resource/images/monitorpage/openfile.png"),tr("Open Log"));
     connect(openAct,&QAction::triggered,this,&LogViewWidget::onOpenActTriggered);
 
     //文件路径lineedit
@@ -111,7 +111,7 @@ void LogViewWidget::initToolBar()
     toolBar->addSeparator();
 
     //上一页
-    m_prevPageAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_searchXminus.png"),tr("Prev Page"));
+    m_prevPageAct = toolBar->addAction(QIcon(":/resource/images/monitorpage/tb_searchXminus.png"),tr("Prev Page"));
     m_prevPageAct->setEnabled(false);
     connect(m_prevPageAct,&QAction::triggered,this,&LogViewWidget::onPrevPageActTriggered);
 
@@ -122,7 +122,7 @@ void LogViewWidget::initToolBar()
     toolBar->addWidget(m_pageComboBox);
 
     //下一页
-    m_nextPageAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_searchXplus.png"),tr("Next Page"));
+    m_nextPageAct = toolBar->addAction(QIcon(":/resource/images/monitorpage/tb_searchXplus.png"),tr("Next Page"));
     m_nextPageAct->setEnabled(false);
     connect(m_nextPageAct,&QAction::triggered,this,&LogViewWidget::onNextPageActTriggered);
     toolBar->addSeparator();
@@ -134,16 +134,16 @@ void LogViewWidget::initToolBar()
     connect(m_searchLineEdit,&QLineEdit::returnPressed,this,&LogViewWidget::onSearchLineEditReturnPressed);
 
     //查前一个
-    QAction *prevSearchAct = toolBar->addAction(QIcon(":/resource/monitorpage/prevpage.png"),tr("Search Prev"));
+    QAction *prevSearchAct = toolBar->addAction(QIcon(":/resource/images/monitorpage/prevpage.png"),tr("Search Prev"));
     connect(prevSearchAct,&QAction::triggered,this,&LogViewWidget::onPrevSearchActTriggered);
 
     //查后一个
-    QAction *nexSearchtAct = toolBar->addAction(QIcon(":/resource/monitorpage/nextpage.png"),tr("Search Next"));
+    QAction *nexSearchtAct = toolBar->addAction(QIcon(":/resource/images/monitorpage/nextpage.png"),tr("Search Next"));
     connect(nexSearchtAct,&QAction::triggered,this,&LogViewWidget::onNextSearchActTriggered);
     toolBar->addSeparator();
 
     //过滤
-    QAction *filterAct = toolBar->addAction(QIcon(":/resource/monitorpage/tb_filter.png"),tr("Filter"));
+    QAction *filterAct = toolBar->addAction(QIcon(":/resource/images/monitorpage/tb_filter.png"),tr("Filter"));
     connect(filterAct,&QAction::triggered,this,&LogViewWidget::onFilterActTriggered);
 
     QString stylesheelt("QToolButton::menu-indicator"
@@ -153,8 +153,8 @@ void LogViewWidget::initToolBar()
     //控制显示的时间格式
     QToolButton *timeBtn = new QToolButton(this);
     timeBtn->setPopupMode(QToolButton::InstantPopup);
-    timeBtn->setIcon(QIcon(":/resource/monitorpage/tb_toggleTime.png"));
-    timeBtn->setToolTip(tr("Toggle Time Absolute/Relative"));
+    timeBtn->setIcon(QIcon(":/resource/images/monitorpage/tb_toggleTime.png"));
+    timeBtn->setToolTip(tr("Absolute/Relative"));
     timeBtn->setStyleSheet(stylesheelt);
     QMenu *timeMenu = new QMenu(this);
     timeBtn->setMenu(timeMenu);
@@ -164,7 +164,7 @@ void LogViewWidget::initToolBar()
     QActionGroup *timeActGroup = new QActionGroup(timeMenu);
     for(int i = 0;i < timeModeList.size();++i)
     {
-        QAction *act = timeMenu->addAction(QString(tr("Toggle Time ")).append(timeModeList[i]));
+        QAction *act = timeMenu->addAction(timeModeList[i]);
         act->setCheckable(true);
         act->setChecked(i==0);
         timeActGroup->addAction(act);
@@ -178,7 +178,7 @@ void LogViewWidget::initToolBar()
     //选择需要显示的列
     QToolButton *showColumnBtn = new QToolButton(this);
     showColumnBtn->setPopupMode(QToolButton::InstantPopup);
-    showColumnBtn->setIcon(QIcon(":/resource/monitorpage/showColumn.png"));
+    showColumnBtn->setIcon(QIcon(":/resource/images/monitorpage/showColumn.png"));
     showColumnBtn->setToolTip(tr("Show Column"));
     showColumnBtn->setStyleSheet(stylesheelt);
     QMenu *showColumnMenu = new QMenu(this);

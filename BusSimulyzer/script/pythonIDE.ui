@@ -76,7 +76,7 @@ p, li { white-space: pre-wrap; }
         </property>
         <property name="icon">
          <iconset resource="../resource.qrc">
-          <normaloff>:/resource/python/tb_fileNew.png</normaloff>:/resource/python/tb_fileNew.png</iconset>
+          <normaloff>:/resource/images/python/tb_fileNew.png</normaloff>:/resource/images/python/tb_fileNew.png</iconset>
         </property>
         <property name="iconSize">
          <size>
@@ -114,7 +114,7 @@ p, li { white-space: pre-wrap; }
         </property>
         <property name="icon">
          <iconset resource="../resource.qrc">
-          <normaloff>:/resource/python/tb_fileOpen.png</normaloff>:/resource/python/tb_fileOpen.png</iconset>
+          <normaloff>:/resource/images/python/tb_fileOpen.png</normaloff>:/resource/images/python/tb_fileOpen.png</iconset>
         </property>
         <property name="iconSize">
          <size>
@@ -152,7 +152,7 @@ p, li { white-space: pre-wrap; }
         </property>
         <property name="icon">
          <iconset resource="../resource.qrc">
-          <normaloff>:/resource/python/tb_fileSave.png</normaloff>:/resource/python/tb_fileSave.png</iconset>
+          <normaloff>:/resource/images/python/tb_fileSave.png</normaloff>:/resource/images/python/tb_fileSave.png</iconset>
         </property>
         <property name="iconSize">
          <size>
@@ -190,7 +190,7 @@ p, li { white-space: pre-wrap; }
         </property>
         <property name="icon">
          <iconset resource="../resource.qrc">
-          <normaloff>:/resource/python/save-as.svg</normaloff>:/resource/python/save-as.svg</iconset>
+          <normaloff>:/resource/images/python/save-as_.svg</normaloff>:/resource/images/python/save-as_.svg</iconset>
         </property>
         <property name="iconSize">
          <size>
@@ -228,7 +228,8 @@ p, li { white-space: pre-wrap; }
         </property>
         <property name="icon">
          <iconset resource="../resource.qrc">
-          <normaloff>:/resource/python/start.svg</normaloff>:/resource/python/start.svg</iconset>
+          <normaloff>:/resource/images/mainwindow/start.svg</normaloff>
+          <normalon>:/resource/images/mainwindow/stop.svg</normalon>:/resource/images/mainwindow/start.svg</iconset>
         </property>
         <property name="iconSize">
          <size>
@@ -251,7 +252,7 @@ p, li { white-space: pre-wrap; }
         </property>
         <property name="icon">
          <iconset resource="../resource.qrc">
-          <normaloff>:/resource/mainwindow/systemVariable.svg</normaloff>:/resource/mainwindow/systemVariable.svg</iconset>
+          <normaloff>:/resource/images/mainwindow/systemVariable_.svg</normaloff>:/resource/images/mainwindow/systemVariable_.svg</iconset>
         </property>
         <property name="iconSize">
          <size>
@@ -474,7 +475,7 @@ p, li { white-space: pre-wrap; }
            </property>
            <property name="icon">
             <iconset resource="../resource.qrc">
-             <normaloff>:/resource/python/tb_clear.png</normaloff>:/resource/python/tb_clear.png</iconset>
+             <normaloff>:/resource/images/python/tb_clear.png</normaloff>:/resource/images/python/tb_clear.png</iconset>
            </property>
            <property name="autoDefault">
             <bool>false</bool>

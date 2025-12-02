@@ -53,8 +53,6 @@
         <file>resource/images/monitorpage/diamond.png</file>
         <file>resource/images/monitorpage/difference_cursor.png</file>
         <file>resource/images/monitorpage/disc.png</file>
-        <file>resource/images/monitorpage/find.png</file>
-        <file>resource/images/monitorpage/hide.png</file>
         <file>resource/images/monitorpage/impulse.png</file>
         <file>resource/images/monitorpage/lamp_green.png</file>
         <file>resource/images/monitorpage/lamp_grey.png</file>
@@ -75,7 +73,6 @@
         <file>resource/images/monitorpage/stepCenter.png</file>
         <file>resource/images/monitorpage/stepLeft.png</file>
         <file>resource/images/monitorpage/stepRight.png</file>
-        <file>resource/images/monitorpage/tb_clear.png</file>
         <file>resource/images/monitorpage/tb_filter.png</file>
         <file>resource/images/monitorpage/tb_pause.png</file>
         <file>resource/images/monitorpage/tb_searchXminus.png</file>
@@ -91,8 +88,6 @@
         <file>resource/images/panelIcon/combobox.png</file>
         <file>resource/images/panelIcon/controlGroupBox.svg</file>
         <file>resource/images/panelIcon/dashboard.png</file>
-        <file>resource/images/panelIcon/designerMode.svg</file>
-        <file>resource/images/panelIcon/disableDesignerMode.svg</file>
         <file>resource/images/panelIcon/groupbox.png</file>
         <file>resource/images/panelIcon/LCDDisplay.png</file>
         <file>resource/images/panelIcon/ledLight.png</file>
@@ -118,22 +113,18 @@
         <file>resource/images/python/newVariable_.svg</file>
         <file>resource/images/python/python  console.png</file>
         <file>resource/images/python/save-as_.svg</file>
-        <file>resource/images/python/tb_clear.png</file>
         <file>resource/images/python/tb_compile.png</file>
         <file>resource/images/python/tb_fileNew.png</file>
         <file>resource/images/python/tb_fileOpen.png</file>
         <file>resource/images/python/tb_fileSave.png</file>
         <file>resource/images/simulationpage/add.png</file>
         <file>resource/images/simulationpage/addnode.png</file>
-        <file>resource/images/simulationpage/addSignal.png</file>
         <file>resource/images/simulationpage/apply_settings_.svg</file>
         <file>resource/images/simulationpage/clone.png</file>
         <file>resource/images/simulationpage/customerservice_.svg</file>
         <file>resource/images/simulationpage/customerservice_off.svg</file>
         <file>resource/images/simulationpage/customerservice_on.svg</file>
         <file>resource/images/simulationpage/delete.png</file>
-        <file>resource/images/simulationpage/deleteAllSignal.png</file>
-        <file>resource/images/simulationpage/deleteSignal.png</file>
         <file>resource/images/simulationpage/designerMode_.svg</file>
         <file>resource/images/simulationpage/disableAll.png</file>
         <file>resource/images/simulationpage/enableAll.png</file>
@@ -154,7 +145,6 @@
         <file>resource/images/mainwindow/devicelink.svg</file>
         <file>resource/images/mainwindow/diagnose.svg</file>
         <file>resource/images/mainwindow/language.svg</file>
-        <file>resource/images/mainwindow/python (2).svg</file>
         <file>resource/images/mainwindow/SOMEIP.svg</file>
         <file>resource/images/mainwindow/Thumbs.db</file>
         <file>resource/images/mainwindow/opendemo.svg</file>
@@ -162,5 +152,19 @@
         <file>resource/images/mainwindow/Open Recent.svg</file>
         <file>resource/images/mainwindow/start.svg</file>
         <file>resource/images/mainwindow/stop.svg</file>
+        <file>resource/images/mainwindow/pythonconsole.svg</file>
+        <file>resource/images/mainwindow/pythonide.svg</file>
+        <file>resource/images/simulationpage/lab_errconn.png</file>
+        <file>resource/images/simulationpage/lab_norconn.png</file>
+        <file>resource/images/allused/find.png</file>
+        <file>resource/images/monitorpage/addSignal.png</file>
+        <file>resource/images/monitorpage/deleteAllSignal.png</file>
+        <file>resource/images/monitorpage/deleteSignal.png</file>
+        <file>resource/images/mainwindow/deletewindow.png</file>
+        <file>resource/images/python/clean.png</file>
+        <file>resource/images/simulationpage/canlin.png</file>
+        <file>resource/images/monitorpage/no_cursor.png</file>
+        <file>resource/images/monitorpage/hengxian.svg</file>
+        <file>resource/images/simulationpage/disableDesignerMode.svg</file>
     </qresource>
 </RCC>

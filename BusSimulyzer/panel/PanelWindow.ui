@@ -208,8 +208,7 @@ QTreeWidget::item:hover {
   <action name="action_Load">
    <property name="icon">
     <iconset resource="../resource.qrc">
-     <normaloff>:/resource/mainwindow/openproject.png</normaloff>
-     <normalon>:/ICON/addSignal.png</normalon>:/resource/mainwindow/openproject.png</iconset>
+     <normaloff>:/resource/images/mainwindow/openproject.png</normaloff>:/resource/images/mainwindow/openproject.png</iconset>
    </property>
    <property name="text">
     <string>Load</string>
@@ -221,8 +220,8 @@ QTreeWidget::item:hover {
   <action name="action_Start">
    <property name="icon">
     <iconset resource="../resource.qrc">
-     <normaloff>:/resource/mainwindow/start.png</normaloff>
-     <normalon>:/ICON/start.png</normalon>:/resource/mainwindow/start.png</iconset>
+     <normaloff>:/resource/images/allused/start.png</normaloff>
+     <normalon>:/resource/images/allused/stop.png</normalon>:/resource/images/allused/start.png</iconset>
    </property>
    <property name="text">
     <string>Start</string>
@@ -236,7 +235,7 @@ QTreeWidget::item:hover {
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset resource="../resource.qrc">
+    <iconset>
      <normaloff>:/resource/monitorpage/hide.png</normaloff>:/resource/monitorpage/hide.png</iconset>
    </property>
    <property name="text">
@@ -249,7 +248,7 @@ QTreeWidget::item:hover {
   <action name="action_Save">
    <property name="icon">
     <iconset resource="../resource.qrc">
-     <normaloff>:/resource/mainwindow/save.png</normaloff>:/resource/mainwindow/save.png</iconset>
+     <normaloff>:/resource/images/python/tb_fileSave.png</normaloff>:/resource/images/python/tb_fileSave.png</iconset>
    </property>
    <property name="text">
     <string>Save</string>
@@ -261,7 +260,7 @@ QTreeWidget::item:hover {
   <action name="actiontest">
    <property name="icon">
     <iconset resource="../resource.qrc">
-     <normaloff>:/resource/mainwindow/canlin.png</normaloff>:/resource/mainwindow/canlin.png</iconset>
+     <normaloff>:/resource/images/simulationpage/canlin.png</normaloff>:/resource/images/simulationpage/canlin.png</iconset>
    </property>
    <property name="text">
     <string>Display</string>
@@ -279,7 +278,8 @@ QTreeWidget::item:hover {
    </property>
    <property name="icon">
     <iconset resource="../resource.qrc">
-     <normaloff>:/resource/panelIcon/disableDesignerMode.svg</normaloff>:/resource/panelIcon/disableDesignerMode.svg</iconset>
+     <normaloff>:/resource/images/simulationpage/disableDesignerMode.svg</normaloff>
+     <normalon>:/resource/images/simulationpage/designerMode_.svg</normalon>:/resource/images/simulationpage/disableDesignerMode.svg</iconset>
    </property>
    <property name="text">
     <string>User Mode</string>
@@ -294,7 +294,7 @@ QTreeWidget::item:hover {
    </property>
    <property name="icon">
     <iconset resource="../resource.qrc">
-     <normaloff>:/resource/panelIcon/verticalLine.svg</normaloff>:/resource/panelIcon/verticalLine.svg</iconset>
+     <normaloff>:/resource/images/panelIcon/verticalLine.svg</normaloff>:/resource/images/panelIcon/verticalLine.svg</iconset>
    </property>
    <property name="text">
     <string/>
@@ -309,7 +309,7 @@ QTreeWidget::item:hover {
   <action name="actionSystem_Variable">
    <property name="icon">
     <iconset resource="../resource.qrc">
-     <normaloff>:/resource/mainwindow/systemVariable.svg</normaloff>:/resource/mainwindow/systemVariable.svg</iconset>
+     <normaloff>:/resource/images/mainwindow/systemVariable_.svg</normaloff>:/resource/images/mainwindow/systemVariable_.svg</iconset>
    </property>
    <property name="text">
     <string>System Variable</string>

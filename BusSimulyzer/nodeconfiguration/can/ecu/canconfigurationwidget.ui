@@ -109,7 +109,7 @@ QTableView::item:selected
         </property>
         <property name="icon">
          <iconset resource="../../../resource.qrc">
-          <normaloff>:/resource/monitorpage/addFromDb.svg</normaloff>:/resource/monitorpage/addFromDb.svg</iconset>
+          <normaloff>:/resource/images/allused/addFromDb_.svg</normaloff>:/resource/images/allused/addFromDb_.svg</iconset>
         </property>
        </widget>
       </item>
@@ -123,7 +123,7 @@ QTableView::item:selected
         </property>
         <property name="icon">
          <iconset resource="../../../resource.qrc">
-          <normaloff>:/resource/monitorpage/newfile.png</normaloff>:/resource/monitorpage/newfile.png</iconset>
+          <normaloff>:/resource/images/simulationpage/add.png</normaloff>:/resource/images/simulationpage/add.png</iconset>
         </property>
        </widget>
       </item>
@@ -137,7 +137,7 @@ QTableView::item:selected
         </property>
         <property name="icon">
          <iconset resource="../../../resource.qrc">
-          <normaloff>:/resource/trace/clone.png</normaloff>:/resource/trace/clone.png</iconset>
+          <normaloff>:/resource/images/simulationpage/clone.png</normaloff>:/resource/images/simulationpage/clone.png</iconset>
         </property>
        </widget>
       </item>
@@ -151,7 +151,7 @@ QTableView::item:selected
         </property>
         <property name="icon">
          <iconset resource="../../../resource.qrc">
-          <normaloff>:/resource/trace/delete.png</normaloff>:/resource/trace/delete.png</iconset>
+          <normaloff>:/resource/images/simulationpage/delete.png</normaloff>:/resource/images/simulationpage/delete.png</iconset>
         </property>
        </widget>
       </item>
@@ -165,7 +165,7 @@ QTableView::item:selected
         </property>
         <property name="icon">
          <iconset resource="../../../resource.qrc">
-          <normaloff>:/resource/trace/enableAll.png</normaloff>:/resource/trace/enableAll.png</iconset>
+          <normaloff>:/resource/images/simulationpage/enableAll.png</normaloff>:/resource/images/simulationpage/enableAll.png</iconset>
         </property>
        </widget>
       </item>
@@ -179,7 +179,7 @@ QTableView::item:selected
         </property>
         <property name="icon">
          <iconset resource="../../../resource.qrc">
-          <normaloff>:/resource/trace/disableAll.png</normaloff>:/resource/trace/disableAll.png</iconset>
+          <normaloff>:/resource/images/simulationpage/disableAll.png</normaloff>:/resource/images/simulationpage/disableAll.png</iconset>
         </property>
        </widget>
       </item>
@@ -193,7 +193,7 @@ QTableView::item:selected
         </property>
         <property name="icon">
          <iconset resource="../../../resource.qrc">
-          <normaloff>:/resource/monitorpage/find.png</normaloff>:/resource/monitorpage/find.png</iconset>
+          <normaloff>:/resource/images/allused/find.png</normaloff>:/resource/images/allused/find.png</iconset>
         </property>
        </widget>
       </item>

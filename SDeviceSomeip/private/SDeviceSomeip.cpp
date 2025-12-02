@@ -526,24 +526,21 @@ int getServiceInterfaceInformation(HANDLE handle, const c_int8_t * interfaceName
         us->getArxml()->getEventGroupMap()->insert(std::make_pair(interfaceName,pt4));
 
         // getServiceRequiredInstance
-        if(it->second->requiredServiceInstaceInfo->size()>0)
+        uint16_t len6=(uint16_t)it->second->requiredServiceInstaceInfo->size();
+        interfaceInfo->requiredServiceInstaceInfoNumber=len6;
+        if(len6)
         {
-            uint16_t len6=(uint16_t)it->second->requiredServiceInstaceInfo->size();
-            interfaceInfo->requiredServiceInstaceInfoNumber=len6;
             std::shared_ptr<RequiredServiceInstaceInformation []> pt =std::shared_ptr<RequiredServiceInstaceInformation[]>(new RequiredServiceInstaceInformation[len6]);
-            // RequiredServiceInstaceInformation requiredServiceInstaces[len6];
             getServiceRequiredInstance(handle,interfaceName,pt.get(),&len6);
             interfaceInfo->requiredServiceInstaceInfo=pt.get();
             us->getArxml()->GetRuiredServiceInstaceInformationMap()->insert(std::make_pair(interfaceName,pt));
-
         }
+        uint16_t len7=(uint16_t)it->second->providedServiceInstaceInfo->size();
+        interfaceInfo->providedServiceInstaceInfoNumber=len7;
         if(it->second->providedServiceInstaceInfo->size()>0)
         {
-            uint16_t len6=(uint16_t)it->second->providedServiceInstaceInfo->size();
-            interfaceInfo->providedServiceInstaceInfoNumber=len6;
-            std::shared_ptr<ProvidedServiceInstaceInformation []> pt =std::shared_ptr<ProvidedServiceInstaceInformation[]>(new ProvidedServiceInstaceInformation[len6]);
-            //ProvidedServiceInstaceInformation providedServiceInstaces[len6];
-            getServiceProvidedInstance(handle,interfaceName,pt.get(),&len6);
+            std::shared_ptr<ProvidedServiceInstaceInformation []> pt =std::shared_ptr<ProvidedServiceInstaceInformation[]>(new ProvidedServiceInstaceInformation[len7]);
+            getServiceProvidedInstance(handle,interfaceName,pt.get(),&len7);
             interfaceInfo->providedServiceInstaceInfo=pt.get();
             us->getArxml()->GetProvidedServiceInstaceInformation()->insert(std::make_pair(interfaceName,pt));
         }
@@ -551,7 +548,7 @@ int getServiceInterfaceInformation(HANDLE handle, const c_int8_t * interfaceName
     return 0;
 }
 
-int  rawToPhyString(HANDLE handle,long long raw,char * phy,const char * cppName)
+int  rawToPhyString(HANDLE handle, long long raw, char * phyStr, c_uint8_t strlen, const char * cppName)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
@@ -565,8 +562,8 @@ int  rawToPhyString(HANDLE handle,long long raw,char * phy,const char * cppName)
         return 1;
     }
 
-//    std::string s=cpp->computhed->rawToPhyString(raw);
-//    phy=strcpy(phy,s.c_str());
+   std::string s=cpp->computhed->getTextableText(raw);
+   strncpy(phyStr,s.c_str(),strlen);
     return 0;
 }
 

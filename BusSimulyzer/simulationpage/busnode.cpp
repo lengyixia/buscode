@@ -1,4 +1,4 @@
-#include "busnode.h"
+﻿#include "busnode.h"
 #include <QDebug>
 #include <QLabel>
 
@@ -63,7 +63,7 @@ void BusNode::initRootNode()
     m_nameLabel->setGeometry(0,0,w,m_labHeight);
     m_centerWidget->setGeometry(0,m_labHeight,w,m_rootNodeSize.height());
     m_lineLabel->setGeometry(0,m_labHeight+m_rootNodeSize.height(),w,m_labHeight);
-    m_centerWidget->setBkPixmap(":/resource/simulation/rootnode.png");
+    m_centerWidget->setBkPixmap(":/resource/images/simulationpage/rootnode.png");
 }
 
 void BusNode::initVirtualNode()
@@ -74,7 +74,7 @@ void BusNode::initVirtualNode()
     m_nameLabel->setGeometry(0,0,w,m_labHeight);
     m_centerWidget->setGeometry(0,m_labHeight,w,m_normNodeSize.height());
     m_lineLabel->setGeometry((w-m_lineSize.width())/2,m_labHeight+m_normNodeSize.height(),m_lineSize.width(),m_lineSize.height());
-    m_centerWidget->setBkPixmap(":/resource/simulation/virtualnode.png");
+    m_centerWidget->setBkPixmap(":/resource/images/simulationpage/virtualnode.png");
     m_lineLabel->setStyleSheet("background-color:red");
 }
 
@@ -86,6 +86,6 @@ void BusNode::initRealNode()
     m_lineLabel->setGeometry((w-m_lineSize.width())/2,0,m_lineSize.width(),m_lineSize.height());
     m_centerWidget->setGeometry(0,m_lineSize.height(),w,m_normNodeSize.height());
     m_nameLabel->setGeometry(0,m_lineSize.height()+m_normNodeSize.height(),w,m_labHeight);
-    m_centerWidget->setBkPixmap(":/resource/simulation/realnode.png");
+    m_centerWidget->setBkPixmap(":/resource/images/simulationpage/realnode.png");
     m_lineLabel->setStyleSheet("background-color:blue");
 }
