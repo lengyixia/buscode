@@ -15,6 +15,14 @@
 #include "projectsavehelper.h"
 #include "mainwindow.h"
 
+#define SOMEIP_ITEMTYPE Qt::UserRole + 5 // 标识SOMEIP信号有关节点类型interface、instance、file
+#define RESTORE_ITEMPATH Qt::UserRole + 8
+#define RESTORE_INTERFACENAME Qt::UserRole + 7
+
+enum SOMEIP_ITEMTYPE_ENUM
+{
+    FILE_ITEM=1, INTERFACE_ITEM, INSTANCE_ITEM, FIELD_ITEM, VECTORSIZE_ITEM
+};
 DbDisplayDialog::DbDisplayDialog(QWidget *parent)
     : QDialog(parent)
     , ui(new Ui::DbDisplayDialog)
@@ -149,25 +157,29 @@ void DbDisplayDialog::on_lineEdit_textChanged(const QString &text)
 
 void DbDisplayDialog::on_treeView_doubleClicked(const QModelIndex &index)
 {
-    QModelIndex sourceIndex = m_sortModel->mapToSource(index);
+    QModelIndex sourceIndex{m_sortModel->mapToSource(index)};
     if (!sourceIndex.isValid()) return;
-    QStandardItem *sourceItem=static_cast<QStandardItem*>(m_model->itemFromIndex(sourceIndex));
-    QString itemInfo=sourceItem->data(Qt::UserRole+10).toString();
-    if(itemInfo=="VECTOR_SIZE")
+    QStandardItem *sourceItem{static_cast<QStandardItem*>(m_model->itemFromIndex(sourceIndex))};
+    auto itemtype{sourceItem->data(SOMEIP_ITEMTYPE).toUInt()};
+    if(itemtype==VECTORSIZE_ITEM)
     {
         ConfigVectorSizeDialog dialog;
         int vectorSize=dialog.getSpinBoxValue();
         if(vectorSize!=-1)
         {
-            auto fileName=getFileItem(sourceItem)->text();
-            auto instanceName = getInstanceItem(sourceItem)->data(Qt::UserRole + 4).toString();
-            auto vectorItemInfo = sourceItem->data(Qt::UserRole + 5).toString();
-            QStringList vectorItemInfList = vectorItemInfo.split('.');
-            vectorItemInfList[0] = instanceName;
-            vectorItemInfo = vectorItemInfList.join('.');
-            auto arxml = AppSingleton<ArxmlServiceInfo>::instance().getArxmlFileByFName(fileName);
-            setServiceValueVectorSize(arxml, vectorItemInfo.toLatin1().data(), vectorSize);
-            auto fieldItem = getFieldItem(sourceItem);
+            auto fileitem{findFileItem(sourceItem)};
+            auto instanceitem{findInstanceItem(sourceItem)};
+            if (!fileitem || !instanceitem)
+                return;
+            auto filename{fileitem->text()};
+            auto interfacename{instanceitem->data(RESTORE_INTERFACENAME).toString()};
+            auto itempath{sourceItem->data(RESTORE_ITEMPATH).toString()};
+            QStringList itempathList{itempath.split('.')};
+            itempathList[0]=interfacename;
+            itempath=itempathList.join('.');
+            auto arxml{AppSingleton<ArxmlServiceInfo>::instance().getArxmlFileByFName(filename)};
+            setServiceValueVectorSize(arxml, itempath.toStdString().data(), vectorSize);
+            auto fieldItem{findFieldItem(sourceItem)};
             clearFieldItemChilds(fieldItem);
             expandSomeIpFieldItem(fieldItem);
             updateItemVisable();
@@ -242,52 +254,78 @@ void DbDisplayDialog::resetChnList(const QList<Channel> &chnList)
     m_chnList = chnList;
 }
 
-QStandardItem *DbDisplayDialog::getFieldItem(QStandardItem *item)
+QStandardItem *DbDisplayDialog::findFieldItem(QStandardItem *item)
 {
-    if(item->data(SIGNALDIALOG_ITEMROLE).toString()=="Field")
-    {
+    if (!item)
+        return nullptr;
+
+    if (item->data(SOMEIP_ITEMTYPE).toUInt() == FIELD_ITEM)
         return item;
-    }
-    QStandardItem *parentItem=nullptr;
-    while(item->parent()!=nullptr)
+    while (item->parent() != nullptr)
     {
-        parentItem=item->parent();
-        auto fieldItemInfo=parentItem->data(SIGNALDIALOG_ITEMROLE).toString(); // 用于获得fieldItem节点，在改变vectorSize后对其进行重新展开
-        if(!fieldItemInfo.isEmpty()&&fieldItemInfo=="Field") break;
-        item=item->parent();
+        auto itemparent{item->parent()};
+        if (itemparent->data(SOMEIP_ITEMTYPE).toUInt() == FIELD_ITEM)
+            return itemparent;
+        item = item->parent();
     }
-    return parentItem;
+    return nullptr;
 }
 
-QStandardItem *DbDisplayDialog::getFileItem(QStandardItem *item)
+QStandardItem *DbDisplayDialog::findFileItem(QStandardItem *item)
 {
-    QStandardItem *parentItem=nullptr;
-    while(item->parent()!=nullptr)
+    if (!item)
+        return nullptr;
+
+    if (item->data(SOMEIP_ITEMTYPE).toUInt() == FILE_ITEM)
+        return item;
+    while (item->parent() != nullptr)
     {
-        parentItem=item->parent();
-        auto fieldItemInfo=parentItem->data(SIGNALDIALOG_ITEMROLE).toString(); // 用于获得fieldItem节点，在改变vectorSize后对其进行重新展开
-        if(!fieldItemInfo.isEmpty()&&fieldItemInfo=="File") break;
-        item=item->parent();
+        auto itemparent{item->parent()};
+        if (itemparent->data(SOMEIP_ITEMTYPE).toUInt() == FILE_ITEM)
+            return itemparent;
+        item = item->parent();
     }
-    return parentItem;
+    return nullptr;
 }
 
-QStandardItem *DbDisplayDialog::getInstanceItem(QStandardItem *item)
+QStandardItem *DbDisplayDialog::findInstanceItem(QStandardItem *item)
 {
-    QStandardItem *parentItem=nullptr;
-    while(item->parent()!=nullptr)
+    if (!item)
+        return nullptr;
+
+    if (item->data(SOMEIP_ITEMTYPE).toUInt() == INSTANCE_ITEM)
+        return item;
+    while (item->parent() != nullptr)
     {
-        parentItem=item->parent();
-        auto fieldItemInfo=parentItem->data(SIGNALDIALOG_ITEMROLE).toString(); // 用于获得fieldItem节点，在改变vectorSize后对其进行重新展开
-        if(!fieldItemInfo.isEmpty()&&fieldItemInfo=="Instance") break;
-        item=item->parent();
+        auto itemparent{item->parent()};
+        if (itemparent->data(SOMEIP_ITEMTYPE).toUInt() == INSTANCE_ITEM)
+            return itemparent;
+        item = item->parent();
     }
-    return parentItem;
+    return nullptr;
+}
+
+QStandardItem *DbDisplayDialog::createNodeItemAndSetParamit(const QString &text, QList<UserRolePair> userRoles, bool setToolTips)
+{
+    QStandardItem *displayItem = new QStandardItem(text);
+    if(!userRoles.isEmpty())
+    {
+        for(const auto &userrole : userRoles)
+        {
+            displayItem->setData(userrole.second, userrole.first);
+        }
+    }
+    if(setToolTips)
+    {
+        displayItem->setToolTip(text);
+    }
+    return displayItem;
 }
 
 void DbDisplayDialog::clearFieldItemChilds(QStandardItem *item)
 {
-    if(item == nullptr) return;
+    if (!item)
+        return;
     item->removeRow(0);
 }
 

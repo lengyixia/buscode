@@ -844,7 +844,7 @@ QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseResult()
             sigInfo.m_sigName=item->data(SIGNALDIALOG_PROPERTY_PATH).toString();
             sigInfo.m_cpp=item->data(STORAGE_CPPSTRUCT).value<std::shared_ptr<Cpp>>();
             sigInfo.m_isField=true;
-            QStandardItem *fieldItem=getFieldItem(item);
+            QStandardItem *fieldItem=findFieldItem(item);
             if(fieldItem)
             {
                 sigInfo.m_fileName=fieldItem->data(RESTORE_FILE_NAME).toString();
@@ -893,7 +893,7 @@ QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseFSResult()
             sigInfo.m_sigName=item->data(SIGNALDIALOG_PROPERTY_PATH).toString();
             sigInfo.m_cpp=item->data(STORAGE_CPPSTRUCT).value<std::shared_ptr<Cpp>>();
             sigInfo.m_isField=true;
-            QStandardItem *fieldItem=getFieldItem(item);
+            QStandardItem *fieldItem=findFieldItem(item);
             if(fieldItem)
             {
                 sigInfo.m_fileName=fieldItem->data(RESTORE_FILE_NAME).toString();

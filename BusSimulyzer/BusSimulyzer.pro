@@ -152,10 +152,12 @@ HEADERS += \
     core/someiphelp.h \
     core/someipmanager.h \
     customaction.h \
+    dbdisplaydialog/NodeType.h \
     dbdisplaydialog/arxmlfiledialog.h \
     dbdisplaydialog/canmsgdisplaydialog.h \
     dbdisplaydialog/configvectorsizedialog.h \
     dbdisplaydialog/dbdisplaydialog.h \
+    dbdisplaydialog/dbdisplaytreeitem.h \
     dbdisplaydialog/ethernetmsgdisplaydialog.h \
     dbdisplaydialog/fxrmsgdisplaydialog.h \
     dbdisplaydialog/linmsgdisplaydialog.h \
@@ -420,6 +422,7 @@ SOURCES += \
     dbdisplaydialog/canmsgdisplaydialog.cpp \
     dbdisplaydialog/configvectorsizedialog.cpp \
     dbdisplaydialog/dbdisplaydialog.cpp \
+    dbdisplaydialog/dbdisplaytreeitem.cpp \
     dbdisplaydialog/ethernetmsgdisplaydialog.cpp \
     dbdisplaydialog/fxrmsgdisplaydialog.cpp \
     dbdisplaydialog/linmsgdisplaydialog.cpp \

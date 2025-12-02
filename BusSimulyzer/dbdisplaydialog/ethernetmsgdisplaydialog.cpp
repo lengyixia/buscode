@@ -4,172 +4,129 @@
 #include "utils.h"
 #include "DBCHelper.h"
 
-#include <QStandardItemModel>
 #include <QSortFilterProxyModel>
 #include "appsingleton.h"
 #include "etharxmlserviceinfo.h"
+#include <QStandardItemModel>
+
+#define Restore_ItemType Qt::UserRole + 1 // 在getSelectResult函数中，由于只能选取instance节点，因此我们用该宏存储节点类型(filename、instance、interface)
+#define Restore_fileName Qt::UserRole + 2 // 在返回选取结果时，我们要以{instancename, filename}形式返回，因此要在instance类型节点存储文件名称
+
+enum ITEM_TYPE
+{
+    FILE_ITEM, INTERFACE_ITEM, INSTANCE_ITEM
+};
 
 EthernetMsgDisplayDialog::EthernetMsgDisplayDialog(QWidget *parent)
     : DbDisplayDialog(parent)
 {
     ui->treeView->setModel(m_sortModel);
-    setWindowTitle(tr("Select Instance"));
-    SameLevelSelectionModel* selectionModel = new SameLevelSelectionModel(m_sortModel, ui->treeView);
-    ui->treeView->setSelectionModel(selectionModel);
+
+    // 设置标题，treeview选择模式，标题尺寸
     ui->treeView->setSelectionMode(QAbstractItemView::ContiguousSelection);
     ui->treeView->header()->setSectionResizeMode(QHeaderView::Interactive);
-    connect(&AppSingleton<ArxmlServiceInfo>::instance(), &ArxmlServiceInfo::arxmlFileUpdate, this, [=](){
-        m_model->clear();
-        ui->treeView->header()->setSortIndicator(0, Qt::AscendingOrder);
-        ui->treeView->header()->setSectionResizeMode(QHeaderView::ResizeToContents);
-        ui->treeView->setSelectionBehavior(QAbstractItemView::SelectRows);
-        ui->treeView->setUniformRowHeights(true);
-        ui->lineEdit->clear();
-        buildModels();
-        ui->treeView->expandAll();
-    });
+    m_model->setHorizontalHeaderLabels(QStringList() << "Name" << "Id");
+    setWindowTitle(tr("Select Instance"));
+
+    // 加载新的arxml文件时，该槽函数响应，对ui进行更新
+    connect(&AppSingleton<ArxmlServiceInfo>::instance(), &ArxmlServiceInfo::arxmlFileUpdate, this, &EthernetMsgDisplayDialog::onArxmlFileUpdate);
     m_needUpdate = true;
 }
 
 StateMap EthernetMsgDisplayDialog::buildModels()
 {
-    QStandardItem *it=new QStandardItem("Eth");
-    m_model->appendRow(it);
-    m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Id"));
-//    QList<QString> inifList = AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformationsStr();
-    auto fileList=AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded();
-    for(auto &fm:fileList)
+    QList<UserRolePair> userRoles;
+    QStandardItem *item = createNodeItemAndSetParamit("Eth", userRoles);
+    m_model->appendRow(item);
+    // 获取ArxmlServiceInfo单例对象，所有与Arxml文件内容相关获取操作均与该类交互完成
+    auto &arxmlService = AppSingleton<ArxmlServiceInfo>::instance();
+    auto loadedFiles = arxmlService.getFileListLoaded();
+    for (const auto &loadedFile : loadedFiles)
     {
-        auto fileItem=new QStandardItem(fm);
-        fileItem->setToolTip(fm);
-        fileItem->setData("fileName", Qt::UserRole + 2);
-        auto interfaceList=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformationStrsByFName(fm);
-        for(auto &inf:interfaceList)
+        userRoles.clear();
+        userRoles.append({Restore_ItemType, FILE_ITEM});
+        QStandardItem *fileItem = createNodeItemAndSetParamit(loadedFile, userRoles);
+        item->appendRow(fileItem);
+        auto containedInterfaces = arxmlService.getInterfaceInformationStrsByFName(loadedFile);
+        for(const auto &containedInterface : containedInterfaces)
         {
-            auto interfaceItem=new QStandardItem(inf);
-            interfaceItem->setToolTip(inf);
-            interfaceItem->setData("interface",Qt::UserRole+2);
-            auto psvNmList=AppSingleton<ArxmlServiceInfo>::instance().getPsvcStrByIName(fm,inf);
-            if(psvNmList.size()!=0)
-            {
-                auto ProvideTitle=new QStandardItem("Provided Instances");
-                interfaceItem->appendRow(ProvideTitle);
-                for(auto &psvNm:psvNmList)
-                {
-                    auto psvItem = new QStandardItem(psvNm);
-                    psvItem->setToolTip(psvNm);
-                    psvItem->setData("instance", Qt::UserRole + 2);
-                    psvItem->setData(fm,Qt::UserRole+4);
-                    ProvideTitle->appendRow(psvItem);
-                }
-
-            }
-
-            auto rsvNmList = AppSingleton<ArxmlServiceInfo>::instance().getRsvcStrByIName(fm, inf);
-            if(rsvNmList.size()!=0)
-            {
-                auto RequiredTitle=new QStandardItem("Required Instances");
-                interfaceItem->appendRow(RequiredTitle);
-                for(auto &rsvNm:rsvNmList)
-                {
-                    auto rsvItem = new QStandardItem(rsvNm);
-                    rsvItem->setToolTip(rsvNm);
-                    rsvItem->setData("instance", Qt::UserRole + 2);
-                    rsvItem->setData(fm,Qt::UserRole+4);
-                    RequiredTitle->appendRow(rsvItem);
-                }
-            }
+            userRoles.clear();
+            userRoles.append({Restore_ItemType, INTERFACE_ITEM});
+            QStandardItem *interfaceItem = createNodeItemAndSetParamit(containedInterface, userRoles);
             fileItem->appendRow(interfaceItem);
+            auto providedInstances = arxmlService.getPsvcStrByIName(loadedFile, containedInterface);
+            userRoles.clear();
+            userRoles.append({Restore_ItemType, INSTANCE_ITEM});
+            userRoles.append({Restore_fileName, loadedFile});
+            if(!providedInstances.isEmpty())
+            {
+                auto proviedeTitleItem = createNodeItemAndSetParamit("Provided Instances");
+                interfaceItem->appendRow(proviedeTitleItem);
+                for(const auto &providedInstance : providedInstances)
+                {
+                    auto psvItem = createNodeItemAndSetParamit(providedInstance, userRoles);
+                    proviedeTitleItem->appendRow(psvItem);
+                }
+            }
+            auto requiredInstances = arxmlService.getRsvcStrByIName(loadedFile, containedInterface);
+            if(!requiredInstances.isEmpty())
+            {
+                auto requiredTitleItem = createNodeItemAndSetParamit("Required Instances");
+                interfaceItem->appendRow(requiredTitleItem);
+                for(const auto &requiredInstance : requiredInstances)
+                {
+                    auto rsvItem = createNodeItemAndSetParamit(requiredInstance, userRoles);
+                    requiredTitleItem->appendRow(rsvItem);
+                }
+            }
         }
-        it->appendRow(fileItem);
     }
-    ui->treeView->expandAll();
     return StateMap();
+}
+
+void EthernetMsgDisplayDialog::onArxmlFileUpdate()
+{
+    // 清空model中数据，根据文件信息重新构建节点
+    m_model->removeRows(0, m_model->rowCount());
+    ui->lineEdit->clear();
+    buildModels();
+    ui->treeView->expandAll();
 }
 
 QList<QPair<QString, QString>> EthernetMsgDisplayDialog::getSelectResult()
 {
-    QList<QPair<QString, QString>> retList;
-    if(exec()!=QDialog::Accepted) return retList;
+    // 返回值以列表返回，元素类型为{instancename, filename}
+    QList<QPair<QString, QString>> selectList;
+    if(exec() != QDialog::Accepted)
+        return selectList;
     // 查看是否有选项被选中
     QModelIndexList indexes = ui->treeView->selectionModel()->selection().indexes();
-    if(indexes.size()==0) return retList;
+    if(indexes.size() == 0)
+        return selectList;
     // 将过滤的Model映射到源Model
     for(auto index : indexes)
     {
         QModelIndex sourceIndex = m_sortModel->mapToSource(index);
-        if(!sourceIndex.isValid()) continue;
+        if(!sourceIndex.isValid())
+            continue;
         QModelIndex sourceIndexC0 = sourceIndex.sibling(sourceIndex.row(), 0);
-        if (!sourceIndexC0.isValid()) continue;
+        if (!sourceIndexC0.isValid())
+            continue;
         QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
-        if(item == nullptr) continue;
-        QString itemConStr = item->data(Qt::UserRole + 2).toString();
-        if(item->data(Qt::UserRole + 2)=="instance")
-        {
-            retList.append({item->text(),item->data(Qt::UserRole+4).toString()});
+        if(!item)
+            continue;
+        auto nodetype = item->data(Restore_ItemType).toUInt();
+        switch (nodetype) {
+        case INSTANCE_ITEM:
+            selectList.append({item->text(),item->data(Restore_fileName).toString()});
+            break;
+        default:
+            break;
         }
     }
     ui->treeView->clearSelection();
-    return retList;
+    return selectList;
 }
 
-int EthernetMsgDisplayDialog::getNodeDepth(const QModelIndex &index)
-{
-    int depth = 0;
-    QModelIndex current = index;
-    while (current.isValid())
-    {
-        current = current.parent();
-        depth++;
-    }
-    return depth;
-}
 
-bool EthernetMsgDisplayDialog::eventFilter(QObject *obj, QEvent *event)
-{
-    if (obj == ui->treeView)
-    {
-        if (event->type() == QEvent::MouseButtonPress)
-        {
-            QMouseEvent *mouseEvent = dynamic_cast<QMouseEvent*>(event);
-            if(mouseEvent == nullptr) return true;
-            if (mouseEvent->button() == Qt::LeftButton)
-            {
-                QModelIndex index = ui->treeView->indexAt(mouseEvent->pos());
-                if (index.isValid())
-                {
-                    startDepth = getNodeDepth(index);
-                    isDragging = true;
-                }
-            }
-        }
-        else if (event->type() == QEvent::MouseMove)
-        {
-            if (isDragging)
-            {
-                QMouseEvent *mouseEvent = static_cast<QMouseEvent*>(event);
-                QModelIndex index = ui->treeView->indexAt(mouseEvent->pos());
-                if (index.isValid())
-                {
-                    int currentDepth = getNodeDepth(index);
-                    if (currentDepth != startDepth)
-                    {
-                        if(m_selectionModel != nullptr)
-                        {
-                            m_selectionModel->clearSelection();
-                            startDepth = currentDepth;
-                        }
-                    }
-                }
-            }
-        }
-        else if (event->type() == QEvent::MouseButtonRelease)
-        {
-            if (static_cast<QMouseEvent*>(event)->button() == Qt::LeftButton)
-            {
-                isDragging = false;
-            }
-        }
-    }
-    return QDialog::eventFilter(obj, event);
-}
+
