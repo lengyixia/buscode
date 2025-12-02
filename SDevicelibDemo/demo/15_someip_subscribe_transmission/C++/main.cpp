@@ -168,7 +168,7 @@ int initSomeIp()
     }
 
     string netWorkInterface{"192.168.99.100"};
-    int udpPort{31400};//用于订阅后数据传输
+    int udpPort{33400};//用于订阅后数据传输
     int tcpServerPort{32400};
     int sdPort{30490};//用于订阅
     ret=libStartSomeIp(netWorkInterface.c_str(),udpPort,tcpServerPort,sdPort);
@@ -319,6 +319,7 @@ int addRequiredService(HANDLE &client1Handle)
             const auto &fieldName{fieldObj->shortName};
             if(nullptr!=fieldObj->getting)
             {
+                cout<<"nullptr!=fieldObj->getting"<<endl;
                 bool needResp{true};
                 ret=callServiceMethod(interfaceInfo.serviceInterfaceId,fieldObj->getting->methodId,&fieldValue,needResp);
                 if(ret!=SOMEIP_SUCCESS)
@@ -329,11 +330,12 @@ int addRequiredService(HANDLE &client1Handle)
             }
             FieldValue methodArgument;
             FieldValue methodReturn;
-            char returnCode{0};
-            this_thread::sleep_for(chrono::seconds(10));
+            char returnCode{-1};
+            this_thread::sleep_for(chrono::seconds(3));
             ret=readLastMethodCallInfo(interfaceInfo.serviceInterfaceId,
                                        fieldObj->getting->methodId,
-                                       &methodArgument,&methodReturn,
+                                       &methodArgument,
+                                       &methodReturn,
                                        &returnCode);
             if(ret!=SOMEIP_SUCCESS)
             {
@@ -342,6 +344,8 @@ int addRequiredService(HANDLE &client1Handle)
             }
             this_thread::sleep_for(chrono::seconds(2));
             printFieldValue(fieldName,methodReturn);
+            printFieldValue(fieldName,methodArgument);
+            cout<<"returnCode:"<<(int)returnCode<<endl;
 
             //            string namePath{string{interfaceInfo.shortName}+'.'+string{(interfaceInfo.field+i)->shortName}};
             //            changeFieldValue(client1Handle,namePath,fieldValue);
@@ -356,7 +360,7 @@ int addRequiredService(HANDLE &client1Handle)
             //            }
         }
         ++interfaceCount;
-        if(interfaceCount>1)
+        if(interfaceCount>0)
             break;
     }
     return SOMEIP_SUCCESS;
@@ -394,7 +398,7 @@ int addOfferService(HANDLE &client1Handle)
             instanceNumber=interfaceInfo.requiredServiceInstaceInfoNumber;
             eventGroupInfo.ttl=interfaceInfo.requiredServiceInstaceInfo->sd.endpoint.ttl;
         }
-        //eventGroupInfo.eventGroupNum=interfaceInfo.eventGroupNumber;
+
         eventGroupInfo.eventGroupNum=0;
         cout<<"eventGroupInfo.subscritptWhenFound:"<<eventGroupInfo.subscritptWhenFound<<endl;
         eventGroupInfo.subscritptWhenFound=1;
@@ -424,7 +428,6 @@ int addOfferService(HANDLE &client1Handle)
         }
         this_thread::sleep_for(chrono::seconds(2));
 
-        cout<<"interfaceInfo.fieldNumber:"<<(int)interfaceInfo.fieldNumber<<endl;
         for(c_uint16_t i{0};i!=interfaceInfo.fieldNumber;++i)
         {
             const auto &fieldName{(interfaceInfo.field+i)->shortName};
@@ -437,18 +440,18 @@ int addOfferService(HANDLE &client1Handle)
                 return ret;
             }
 
-            string namePath{string{interfaceInfo.shortName}+'.'+string{(interfaceInfo.field+i)->shortName}};
+//            string namePath{string{interfaceInfo.shortName}+'.'+string{(interfaceInfo.field+i)->shortName}};
 
-            changeFieldValue(client1Handle,namePath,fieldValue);
+//            changeFieldValue(client1Handle,namePath,fieldValue);
 
-            ret=setServiceFieldValue(interfaceInfo.serviceInterfaceId,
-                                     (interfaceInfo.field+i)->shortName,
-                                     &fieldValue);
-            if(ret!=SOMEIP_SUCCESS)
-            {
-                cout<<"setServiceFieldValue:"<<ret<<endl;
-                return ret;
-            }
+//            ret=setServiceFieldValue(interfaceInfo.serviceInterfaceId,
+//                                     (interfaceInfo.field+i)->shortName,
+//                                     &fieldValue);
+//            if(ret!=SOMEIP_SUCCESS)
+//            {
+//                cout<<"setServiceFieldValue:"<<ret<<endl;
+//                return ret;
+//            }
         }
         ++interfaceCount;
         if(interfaceCount>2)
