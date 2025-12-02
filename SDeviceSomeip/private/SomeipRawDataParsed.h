@@ -1,4 +1,4 @@
-#ifndef SOMEIPRAWDATAPARSED_H
+﻿#ifndef SOMEIPRAWDATAPARSED_H
 #define SOMEIPRAWDATAPARSED_H
 
 #include "someipsd.h"
@@ -23,7 +23,7 @@ struct SomeIpSdData{
     std::vector<POption> SdOptions;
 };
 
-class SOMEIPFORDY_EXPORT SomeIpRawDataParsed{
+class SDEVSOMEIP_EXPORT SomeIpRawDataParsed{
 public:
     SomeIpMessageHead head;
     ByteArray e2eData;

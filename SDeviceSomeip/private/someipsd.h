@@ -1,4 +1,4 @@
-#ifndef SOMEIPSD_H
+﻿#ifndef SOMEIPSD_H
 #define SOMEIPSD_H
 
 #include <map>
@@ -143,7 +143,8 @@ struct ServerMethodCallForClient{
 };
 
 typedef shared_ptr<FieldParamitForClient> PFieldParamitClient;
-typedef map<string,ByteArray> AllSdMsg;
+typedef pair<uint16_t/*port*/,ByteArray/*data*/> SDMsgData;
+typedef map<string,SDMsgData> AllSdMsg;
 typedef std::set<EventGroupId> EventGroups;
 typedef std::set<EventId> Events;
 
@@ -152,7 +153,7 @@ class ProvideServiceEntryInfo:public SdEntryBase{
 public:
     uint32_t minVersion;
     void makeOfferEntryDataFromThis(AllSdMsg& ret,vector<POption>& optionList); //用于发布服务
-    void makeOfferEntryDataFromThis(ByteArray& ret,vector<POption>& optionList);//用于回复别人的find
+    void makeOfferEntryDataFromThis(ByteArray& ret, vector<POption>& optionList);//用于回复别人的find
 
     const vector<POption>& getOptions(){return m_optionList;}
     bool addOption(const POption& opt);
@@ -165,6 +166,7 @@ public:
     int getEventValuePhy(const char* name,FieldValue& value);
     int setEventValuePhy(const char* name, const FieldValue &value);
     string OfferSdAddress;
+    uint16_t OfferSdTargetPort=30490;
     int readLastMethodCallInfo(MethodId id,FieldValue& in,FieldValue& out,char& returnCode);
     DataTransmitProtocol transProtocol;
 private:
@@ -231,6 +233,7 @@ public:
     int setEventValuePhy(const char* e, const FieldValue &value);
 
     string RequiredSdAddress;
+    uint16_t RequiredSdTargetPort=30490;
     int readLastMethodCallInfo(MethodId id,FieldValue& in,FieldValue& out,char& returnCode);
 private:
     void dealOptionData(vector<POption>&)override;

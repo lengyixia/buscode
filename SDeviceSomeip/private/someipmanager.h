@@ -41,11 +41,11 @@ public:
     int getServiceRole(ServiceId serviceId, ServiceRole *role);
     int readLastCallInfomation(ServiceId serviceId,MethodId methodId,FieldValue* in,FieldValue* out,char* returnCode);
   //SomeIp Service Sd Offer
-    int addOfferService(const OfferServiceInfo& serviceInfo,const char* addr,DataTransmitProtocol,const EndPoint *optionIp);
+    int addOfferService(const OfferServiceInfo& serviceInfo, const char* addr, uint16_t targetPort, DataTransmitProtocol, const EndPoint *optionIp);
     void removeOfferService(const ServiceId& serviceId);
 
     //SomeIp Event Group Sd Subcript
-    int addRequestServiceInfo(const RequiredServiceInfo& required,const char* addr,const EndPoint *ipAddr);
+    int addRequestServiceInfo(const RequiredServiceInfo& required, const char* addr, uint16_t targetSdPort, const EndPoint *ipAddr);
     void removeRequestService(const ServiceId& e);
     int getEventGroupsHasBeenSubscripted(const ServiceId& e,vector<EventGroupId>& ids);
 
