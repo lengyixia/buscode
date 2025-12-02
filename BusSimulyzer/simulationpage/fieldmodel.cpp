@@ -570,7 +570,7 @@ int FieldModel::expandStructureExt(FieldItem *structItem, FieldRawDataType &rawD
     }
     int itemSize = 0;
     auto elements = structCpp->subElements;
-    for(auto ele : *elements)
+    for(auto& ele : *elements)
     {
         auto childCag = ele->categry;
         switch (childCag)
@@ -762,36 +762,36 @@ int FieldModel::expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData, 
     return itemSize;
 }
 
-int FieldModel::getLenByType(Type type)
+int FieldModel::getLenByType(DataType type)
 {
     switch (type)
     {
-    case bool_type:
-    case uint8_t_type:
-    case int8_t_type:
+    case type_bool:
+    case type_uint8_t:
+    case type_int8_t:
     {
         return 1;
     }
-    case uint16_t_type:
-    case int16_t_type:
+    case type_uint16_t:
+    case type_int16_t:
     {
         return 2;
     }
-    case uint32_t_type:
-    case int32_t_type:
+    case type_uint32_t:
+    case type_int32_t:
     {
         return 4;
     }
-    case uint64_t_type:
-    case int64_t_type:
+    case type_uint64_t:
+    case type_int64_t:
     {
         return 8;
     }
-    case float_type:
+    case type_float:
     {
         return 4;
     }
-    case double_type:
+    case type_double:
     {
         return 8;
     }
@@ -808,7 +808,7 @@ bool FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
         return false;
     switch (type)
     {
-    case bool_type:
+    case type_bool:
     {
         retData.resize(1);
         if(rawData.size()<1)
@@ -816,13 +816,13 @@ bool FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
         bool phyvalue;
         memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
         rawData.erase(rawData.begin(),rawData.begin()+1);
-        SomeIPElement element(bool_type,phyvalue);
+        SomeIPElement element(type_bool,phyvalue);
         compumethod->convertPhysicalToRaw(element);
         bool rawvalue=getVariantValue(element.getValue());
         memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
-    case uint8_t_type:
+    case type_uint8_t:
     {
         retData.resize(1);
         if(rawData.size()<1)
@@ -830,13 +830,13 @@ bool FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
         uint8_t phyvalue;
         memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
         rawData.erase(rawData.begin(),rawData.begin()+1);
-        SomeIPElement element(uint8_t_type,phyvalue);
+        SomeIPElement element(type_uint8_t,phyvalue);
         compumethod->convertPhysicalToRaw(element);
         uint8_t rawvalue=getVariantValue(element.getValue());
         memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
-    case int8_t_type:
+    case type_int8_t:
     {
         retData.resize(1);
         if(rawData.size()<1)
@@ -844,13 +844,13 @@ bool FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
         int8_t phyvalue;
         memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
         rawData.erase(rawData.begin(),rawData.begin()+1);
-        SomeIPElement element(int8_t_type,phyvalue);
+        SomeIPElement element(type_int8_t,phyvalue);
         compumethod->convertPhysicalToRaw(element);
         int8_t rawvalue=getVariantValue(element.getValue());
         memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
-    case uint16_t_type:
+    case type_uint16_t:
     {
         retData.resize(2);
         if(rawData.size()<2)
@@ -858,13 +858,13 @@ bool FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
         uint16_t phyvalue;
         memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
         rawData.erase(rawData.begin(),rawData.begin()+2);
-        SomeIPElement element(uint16_t_type,phyvalue);
+        SomeIPElement element(type_uint16_t,phyvalue);
         compumethod->convertPhysicalToRaw(element);
         uint16_t rawvalue=getVariantValue(element.getValue());
         memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
-    case int16_t_type:
+    case type_int16_t:
     {
         retData.resize(2);
         if(rawData.size()<2)
@@ -872,13 +872,13 @@ bool FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
         int16_t phyvalue;
         memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
         rawData.erase(rawData.begin(),rawData.begin()+2);
-        SomeIPElement element(int16_t_type,phyvalue);
+        SomeIPElement element(type_int16_t,phyvalue);
         compumethod->convertPhysicalToRaw(element);
         int16_t rawvalue=getVariantValue(element.getValue());
         memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
-    case uint32_t_type:
+    case type_uint32_t:
     {
         retData.resize(4);
         if(rawData.size()<4)
@@ -886,13 +886,13 @@ bool FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
         uint32_t phyvalue;
         memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
         rawData.erase(rawData.begin(),rawData.begin()+4);
-        SomeIPElement element(uint32_t_type,phyvalue);
+        SomeIPElement element(type_uint32_t,phyvalue);
         compumethod->convertPhysicalToRaw(element);
         uint32_t rawvalue=getVariantValue(element.getValue());
         memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
-    case int32_t_type:
+    case type_int32_t:
     {
         retData.resize(4);
         if(rawData.size()<4)
@@ -900,13 +900,13 @@ bool FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
         int32_t phyvalue;
         memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
         rawData.erase(rawData.begin(),rawData.begin()+4);
-        SomeIPElement element(int32_t_type,phyvalue);
+        SomeIPElement element(type_int32_t,phyvalue);
         compumethod->convertPhysicalToRaw(element);
         int32_t rawvalue=getVariantValue(element.getValue());
         memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
-    case uint64_t_type:
+    case type_uint64_t:
     {
         retData.resize(8);
         if(rawData.size()<8)
@@ -914,13 +914,13 @@ bool FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
         uint64_t phyvalue;
         memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
         rawData.erase(rawData.begin(),rawData.begin()+8);
-        SomeIPElement element(uint64_t_type,phyvalue);
+        SomeIPElement element(type_uint64_t,phyvalue);
         compumethod->convertPhysicalToRaw(element);
         uint64_t rawvalue=getVariantValue(element.getValue());
         memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
-    case int64_t_type:
+    case type_int64_t:
     {
         retData.resize(8);
         if(rawData.size()<8)
@@ -928,13 +928,13 @@ bool FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
         int64_t phyvalue;
         memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
         rawData.erase(rawData.begin(),rawData.begin()+8);
-        SomeIPElement element(int64_t_type,phyvalue);
+        SomeIPElement element(type_int64_t,phyvalue);
         compumethod->convertPhysicalToRaw(element);
         int64_t rawvalue=getVariantValue(element.getValue());
         memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
-    case float_type:
+    case type_float:
     {
         retData.resize(4);
         if(rawData.size()<4)
@@ -942,13 +942,13 @@ bool FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
         float phyvalue;
         memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
         rawData.erase(rawData.begin(),rawData.begin()+4);
-        SomeIPElement element(float_type,phyvalue);
+        SomeIPElement element(type_float,phyvalue);
         compumethod->convertPhysicalToRaw(element);
         float rawvalue=getVariantValue(element.getValue());
         memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
         break;
     }
-    case double_type:
+    case type_double:
     {
         retData.resize(8);
         if(rawData.size()<8)
@@ -956,7 +956,7 @@ bool FieldModel::setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType
         double phyvalue;
         memcpy(&phyvalue,rawData.data(),sizeof(phyvalue));
         rawData.erase(rawData.begin(),rawData.begin()+8);
-        SomeIPElement element(double_type,phyvalue);
+        SomeIPElement element(type_double,phyvalue);
         compumethod->convertPhysicalToRaw(element);
         double rawvalue=getVariantValue(element.getValue());
         memcpy(retData.data(),&rawvalue,sizeof(rawvalue));
@@ -1030,7 +1030,6 @@ void FieldModel::makePanelSomeIpMessgaeItem(const QString &fileName, const QStri
                 bool flag = setTypeReferenceData(cpp, rawData, retData);
                 if(flag)
                 {
-                    errorFlag = true;
                     return;
                 }
                 fieldItem->appendChild(new FieldItem(TYPEREFERENCE_ROOT, cpp, field, retData, fieldItem));

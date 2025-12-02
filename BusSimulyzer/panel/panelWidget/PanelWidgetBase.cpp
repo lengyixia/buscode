@@ -929,57 +929,57 @@ void PanelWidgetBase::setElementValue(ElementValue &value, std::shared_ptr<Cpp> 
     auto type = cpp->type;
     switch (type)
     {
-    case bool_type:
+    case type_bool:
     {
         value.setValue(ElementValueType::E_BOOL, val);
         break;
     }
-    case uint8_t_type:
+    case type_uint8_t:
     {
         value.setValue(ElementValueType::E_UCHAR, val);
         break;
     }
-    case int8_t_type:
+    case type_int8_t:
     {
         value.setValue(ElementValueType::E_CHAR, val);
         break;
     }
-    case uint16_t_type:
+    case type_uint16_t:
     {
         value.setValue(ElementValueType::E_USHORT, val);
         break;
     }
-    case int16_t_type:
+    case type_int16_t:
     {
         value.setValue(ElementValueType::E_SHORT, val);
         break;
     }
-    case uint32_t_type:
+    case type_uint32_t:
     {
         value.setValue(ElementValueType::E_UINT, val);
         break;
     }
-    case int32_t_type:
+    case type_int32_t:
     {
         value.setValue(ElementValueType::E_INT, val);
         break;
     }
-    case uint64_t_type:
+    case type_uint64_t:
     {
         value.setValue(ElementValueType::E_ULONGLONG, val);
         break;
     }
-    case int64_t_type:
+    case type_int64_t:
     {
         value.setValue(ElementValueType::E_LONGLONG, val);
         break;
     }
-    case float_type:
+    case type_float:
     {
         value.setValue(ElementValueType::E_FLOAT, val);
         break;
     }
-    case double_type:
+    case type_double:
     {
         value.setValue(ElementValueType::E_DOUBLE, val);
         break;

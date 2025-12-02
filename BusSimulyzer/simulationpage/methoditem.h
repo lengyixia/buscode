@@ -49,7 +49,7 @@ private:
 
     QVariant valueConvert();
     QString valueConvertString();
-    QString getTypeStr(Type type);
+    QString getTypeStr(DataType type);
     void setDataExt(const std::shared_ptr<Cpp> &cppPtr);
     void setDataExt(const std::shared_ptr<Cpp> &cppPtr, const QVariant &value);
     void setDataExt(const QVariant &value);

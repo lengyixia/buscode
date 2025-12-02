@@ -259,11 +259,11 @@ void PanelSiganalDisplayDialog::fillSomeIpFieldInfo(signalInfo &sigInfo, QStanda
     sigInfo.m_cpp = cpp;
     auto compumethod = cpp->computhed;
     auto methodCategory = compumethod->category;
-    if(cpp->type == double_type)
+    if(cpp->type == type_double)
     {
         sigInfo.decimalNumber = 6;
     }
-    else if(cpp->type == float_type)
+    else if(cpp->type == type_float)
     {
         sigInfo.decimalNumber = 2;
     }
@@ -1611,57 +1611,57 @@ void PanelSiganalDisplayDialog::getVector2StName(std::shared_ptr<Cpp> cpp, QStri
         auto type = temCpp->type;
         switch (type)
         {
-        case bool_type:
+        case type_bool:
         {
             scName = "bool";
             break;
         }
-        case uint8_t_type:
+        case type_uint8_t:
         {
             scName = "uint8";
             break;
         }
-        case int8_t_type:
+        case type_int8_t:
         {
             scName = "int8";
             break;
         }
-        case uint16_t_type:
+        case type_uint16_t:
         {
             scName = "uint16";
             break;
         }
-        case int16_t_type:
+        case type_int16_t:
         {
             scName = "int16";
             break;
         }
-        case uint32_t_type:
+        case type_uint32_t:
         {
             scName = "uint32";
             break;
         }
-        case int32_t_type:
+        case type_int32_t:
         {
             scName = "int32";
             break;
         }
-        case uint64_t_type:
+        case type_uint64_t:
         {
             scName = "uint64";
             break;
         }
-        case int64_t_type:
+        case type_int64_t:
         {
             scName = "int64";
             break;
         }
-        case float_type:
+        case type_float:
         {
             scName = "float";
             break;
         }
-        case double_type:
+        case type_double:
         {
             scName = "double";
             break;

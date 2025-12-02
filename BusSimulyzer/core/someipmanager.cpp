@@ -24,14 +24,14 @@ SomeIpManager::SomeIpManager(QObject *parent)
 }
 
 
-int SomeIpManager::addOfferService(WindowId winid, const OfferServiceInfo *serviceInfo, DataTransmitProtocol protocolType, const char *SdIpAddr, const EndPoint *GateWayMappedipAddr)
+int SomeIpManager::addOfferService(WindowId winid, const OfferServiceInfo *serviceInfo, DataTransmitProtocol protocolType, const char *SdIpAddr, uint16_t port, const EndPoint *GateWayMappedipAddr)
 {
 
     auto& vec=OfferedServiceInfo[serviceInfo->serviceId];
     if(vec.contains(winid))
         return 0;
     vec.append(winid);
-    return ::addOfferService(serviceInfo,protocolType,SdIpAddr,GateWayMappedipAddr);
+    return ::addOfferService(serviceInfo,protocolType,SdIpAddr,port,GateWayMappedipAddr);
 }
 
 int SomeIpManager::rmOfferService(WindowId winid, ServiceId id)
@@ -44,13 +44,13 @@ int SomeIpManager::rmOfferService(WindowId winid, ServiceId id)
     return 0;
 }
 
-int SomeIpManager::addRequiredService(WindowId winid, const struct RequiredServiceInfo *info, const char *SdIpAddr, const EndPoint *ipAddr)
+int SomeIpManager::addRequiredService(WindowId winid, const struct RequiredServiceInfo *info, const char *SdIpAddr, uint16_t port, const EndPoint *ipAddr)
 {
     auto& vec=RequiredServiceInfo[info->serviceId];
     if(vec.contains(winid))
         return 0;
     vec.append(winid);
-    return ::addRequiredService(info,SdIpAddr,ipAddr);
+    return ::addRequiredService(info,SdIpAddr,port,ipAddr);
 }
 
 int SomeIpManager::rmRequiredService(WindowId Winid, ServiceId id)
@@ -102,77 +102,77 @@ bool SomeIpManager::makeRawData(RawDataType &rawData, std::shared_ptr<Cpp> cpp)
         auto type=cpp->type;
         switch (type)
         {
-        case bool_type:
+        case type_bool:
         {
             bool tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
-        case uint8_t_type:
+        case type_uint8_t:
         {
             uint8_t tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
-        case int8_t_type:
+        case type_int8_t:
         {
             int8_t tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
-        case uint16_t_type:
+        case type_uint16_t:
         {
             uint16_t tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
-        case int16_t_type:
+        case type_int16_t:
         {
             int16_t tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
-        case uint32_t_type:
+        case type_uint32_t:
         {
             uint32_t tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
-        case int32_t_type:
+        case type_int32_t:
         {
             int32_t tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
-        case uint64_t_type:
+        case type_uint64_t:
         {
             uint64_t tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
-        case int64_t_type:
+        case type_int64_t:
         {
             int64_t tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
-        case float_type:
+        case type_float:
         {
             float tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
             memcpy(rawData.data(),&tmpVal,sizeof(tmpVal));
             break;
         }
-        case double_type:
+        case type_double:
         {
             double tmpVal=cpp->currntValue;
             rawData.resize(sizeof(tmpVal));
@@ -380,23 +380,23 @@ bool SomeIpManager::configInstanceToServer(WindowId Winid, const QString fileNam
         if(ptcol=="TCP")
         {
             if(provideInstance)
-                ret=addOfferService(Winid,&offer,UseTcpOnly,provideInstance->sd->endpoint->address.data(),&first);
+                ret=addOfferService(Winid,&offer,UseTcpOnly,provideInstance->sd->endpoint->address.data(),atoi(provideInstance->sd->serviceDiscoveryPort.c_str()),&first);
             if(requiredInstance)
-                ret=addOfferService(Winid,&offer,UseTcpOnly,requiredInstance->sd->endpoint->address.data(),&first);
+                ret=addOfferService(Winid,&offer,UseTcpOnly,requiredInstance->sd->endpoint->address.data(),atoi(requiredInstance->sd->serviceDiscoveryPort.c_str()),&first);
         }
         else if(ptcol=="UDP")
         {
             if(provideInstance)
-                ret=addOfferService(Winid,&offer,UseUdpOnly,provideInstance->sd->endpoint->address.data(),&first);
+                ret=addOfferService(Winid,&offer,UseUdpOnly,provideInstance->sd->endpoint->address.data(),atoi(provideInstance->sd->serviceDiscoveryPort.c_str()),&first);
             if(requiredInstance)
-                ret=addOfferService(Winid,&offer,UseUdpOnly,requiredInstance->sd->endpoint->address.data(),&first);
+                ret=addOfferService(Winid,&offer,UseUdpOnly,requiredInstance->sd->endpoint->address.data(),atoi(requiredInstance->sd->serviceDiscoveryPort.c_str()),&first);
         }
         else
         {
             if(provideInstance)
-                ret=addOfferService(Winid,&offer,UseUdpOrTcp,provideInstance->sd->endpoint->address.data(),&first);
+                ret=addOfferService(Winid,&offer,UseUdpOrTcp,provideInstance->sd->endpoint->address.data(),atoi(provideInstance->sd->serviceDiscoveryPort.c_str()),&first);
             if(requiredInstance)
-                ret=addOfferService(Winid,&offer,UseUdpOrTcp,requiredInstance->sd->endpoint->address.data(),&first);
+                ret=addOfferService(Winid,&offer,UseUdpOrTcp,requiredInstance->sd->endpoint->address.data(),atoi(requiredInstance->sd->serviceDiscoveryPort.c_str()),&first);
         }
     }
     else
@@ -409,23 +409,23 @@ bool SomeIpManager::configInstanceToServer(WindowId Winid, const QString fileNam
         if(ptcol=="TCP")
         {
             if(provideInstance)
-                ret=addOfferService(Winid,&offer,UseTcpOnly,provideInstance->sd->endpoint->address.data(),nullptr);
+                ret=addOfferService(Winid,&offer,UseTcpOnly,provideInstance->sd->endpoint->address.data(),atoi(provideInstance->sd->serviceDiscoveryPort.c_str()),nullptr);
             if(requiredInstance)
-                ret=addOfferService(Winid,&offer,UseTcpOnly,requiredInstance->sd->endpoint->address.data(),nullptr);
+                ret=addOfferService(Winid,&offer,UseTcpOnly,requiredInstance->sd->endpoint->address.data(),atoi(requiredInstance->sd->serviceDiscoveryPort.c_str()),nullptr);
         }
         else if(ptcol=="UDP")
         {
             if(provideInstance)
-                ret=addOfferService(Winid,&offer,UseUdpOnly,provideInstance->sd->endpoint->address.data(),nullptr);
+                ret=addOfferService(Winid,&offer,UseUdpOnly,provideInstance->sd->endpoint->address.data(),atoi(provideInstance->sd->serviceDiscoveryPort.c_str()),nullptr);
             if(requiredInstance)
-                ret=addOfferService(Winid,&offer,UseUdpOnly,requiredInstance->sd->endpoint->address.data(),nullptr);
+                ret=addOfferService(Winid,&offer,UseUdpOnly,requiredInstance->sd->endpoint->address.data(),atoi(requiredInstance->sd->serviceDiscoveryPort.c_str()),nullptr);
         }
         else
         {
             if(provideInstance)
-                ret=addOfferService(Winid,&offer,UseUdpOrTcp,provideInstance->sd->endpoint->address.data(),nullptr);
+                ret=addOfferService(Winid,&offer,UseUdpOrTcp,provideInstance->sd->endpoint->address.data(),atoi(provideInstance->sd->serviceDiscoveryPort.c_str()),nullptr);
             if(requiredInstance)
-                ret=addOfferService(Winid,&offer,UseUdpOrTcp,requiredInstance->sd->endpoint->address.data(),nullptr);
+                ret=addOfferService(Winid,&offer,UseUdpOrTcp,requiredInstance->sd->endpoint->address.data(),atoi(requiredInstance->sd->serviceDiscoveryPort.c_str()),nullptr);
         }
     }
     for(auto methodId:methodVec)
@@ -542,16 +542,16 @@ bool SomeIpManager::configInstanceToClient(WindowId Winid, const QString fileNam
         first.IpString=arr.data();
         first.family=IpV4;
         if(requiredInfo)
-            ret=addRequiredService(Winid,&rqsInfo, requiredInfo->sd->endpoint->address.data(), &first);
+            ret=addRequiredService(Winid,&rqsInfo, requiredInfo->sd->endpoint->address.data(), atoi(requiredInfo->sd->serviceDiscoveryPort.c_str()),&first);
         if(providedInfo)
-            ret=addRequiredService(Winid,&rqsInfo, providedInfo->sd->endpoint->address.data(), &first);
+            ret=addRequiredService(Winid,&rqsInfo, providedInfo->sd->endpoint->address.data(), atoi(providedInfo->sd->serviceDiscoveryPort.c_str()),&first);
     }
     else
     {
         if(requiredInfo)
-            ret=addRequiredService(Winid,&rqsInfo, requiredInfo->sd->endpoint->address.data(), nullptr);
+            ret=addRequiredService(Winid,&rqsInfo, requiredInfo->sd->endpoint->address.data(),atoi(requiredInfo->sd->serviceDiscoveryPort.c_str()), nullptr);
         if(providedInfo)
-            ret=addRequiredService(Winid,&rqsInfo, providedInfo->sd->endpoint->address.data(), nullptr);
+            ret=addRequiredService(Winid,&rqsInfo, providedInfo->sd->endpoint->address.data(),atoi(providedInfo->sd->serviceDiscoveryPort.c_str()), nullptr);
     }
     if(!ret)
     {
@@ -880,7 +880,7 @@ int SomeIpManager::makeRawDataInTypeReference(RawDataType &rawData, std::shared_
     auto cppType = cpp->type;
     switch (cppType)
     {
-    case bool_type:
+    case type_bool:
     {
         bool tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(bool));
@@ -888,7 +888,7 @@ int SomeIpManager::makeRawDataInTypeReference(RawDataType &rawData, std::shared_
         swapEndian(tmpData);
         break;
     }
-    case uint8_t_type:
+    case type_uint8_t:
     {
         uint8_t tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(uint8_t));
@@ -896,7 +896,7 @@ int SomeIpManager::makeRawDataInTypeReference(RawDataType &rawData, std::shared_
         swapEndian(tmpData);
         break;
     }
-    case int8_t_type:
+    case type_int8_t:
     {
         int8_t tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(int8_t));
@@ -904,7 +904,7 @@ int SomeIpManager::makeRawDataInTypeReference(RawDataType &rawData, std::shared_
         swapEndian(tmpData);
         break;
     }
-    case uint16_t_type:
+    case type_uint16_t:
     {
         uint16_t tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(uint16_t));
@@ -912,7 +912,7 @@ int SomeIpManager::makeRawDataInTypeReference(RawDataType &rawData, std::shared_
         swapEndian(tmpData);
         break;
     }
-    case int16_t_type:
+    case type_int16_t:
     {
         int16_t tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(int16_t));
@@ -920,7 +920,7 @@ int SomeIpManager::makeRawDataInTypeReference(RawDataType &rawData, std::shared_
         swapEndian(tmpData);
         break;
     }
-    case uint32_t_type:
+    case type_uint32_t:
     {
         uint32_t tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(uint32_t));
@@ -928,7 +928,7 @@ int SomeIpManager::makeRawDataInTypeReference(RawDataType &rawData, std::shared_
         swapEndian(tmpData);
         break;
     }
-    case int32_t_type:
+    case type_int32_t:
     {
         int32_t tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(int32_t));
@@ -936,7 +936,7 @@ int SomeIpManager::makeRawDataInTypeReference(RawDataType &rawData, std::shared_
         swapEndian(tmpData);
         break;
     }
-    case uint64_t_type:
+    case type_uint64_t:
     {
         uint64_t tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(uint64_t));
@@ -944,7 +944,7 @@ int SomeIpManager::makeRawDataInTypeReference(RawDataType &rawData, std::shared_
         swapEndian(tmpData);
         break;
     }
-    case int64_t_type:
+    case type_int64_t:
     {
         int64_t tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(int64_t));
@@ -952,7 +952,7 @@ int SomeIpManager::makeRawDataInTypeReference(RawDataType &rawData, std::shared_
         swapEndian(tmpData);
         break;
     }
-    case float_type:
+    case type_float:
     {
         float tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(float));
@@ -960,7 +960,7 @@ int SomeIpManager::makeRawDataInTypeReference(RawDataType &rawData, std::shared_
         swapEndian(tmpData);
         break;
     }
-    case double_type:
+    case type_double:
     {
         double tmpVal = cpp->currntValue;
         tmpData.resize(sizeof(double));
