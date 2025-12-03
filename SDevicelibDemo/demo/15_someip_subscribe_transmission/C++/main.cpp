@@ -157,6 +157,17 @@ void subscriptionStateChangedCallback(const SubscriptState* OffersState,
     }
 }
 
+void readFieldValueCallback(ServiceId serviceId,MethodId methodId,const FieldValue* value,const char* fieldName)
+{
+    cout<<"serviceId:"<<(int)serviceId<<" methodId:"<<(int)methodId<<" fieldName:"<<string{fieldName}<<" value.len:"<<value->len<<endl;
+    cout<<"value:"<<hex;
+    for(uint32_t i{0};i!=value->len;++i )
+    {
+        cout<<int(*(value->value+i));
+    }
+    cout<<dec<<endl;
+}
+
 int initSomeIp()
 {
     const int clientId{0x10};
@@ -182,6 +193,13 @@ int initSomeIp()
     if(ret!=SOMEIP_SUCCESS)
     {
         cout<<"setSubscripteStateCallback:"<<ret<<endl;
+        return ret;
+    }
+
+    ret=setServiceFiledValueCallBack(readFieldValueCallback);
+    if(ret!=SOMEIP_SUCCESS)
+    {
+        cout<<"setServiceFiledValueCallBack:"<<ret<<endl;
         return ret;
     }
 
@@ -241,7 +259,7 @@ int loadArxmlAndGetNames(HANDLE &client1Handle)
 
 void printFieldValue(const string &fieldName,const FieldValue& fieldValue)
 {
-    cout<<"Field Length:"<<fieldValue.len<<endl;
+    cout<<"Field Length:"<<(int)fieldValue.len<<endl;
     cout<<fieldName<<":";
     for(uint32_t i{0};i!=fieldValue.len;++i)
     {
@@ -311,7 +329,7 @@ int addRequiredService(HANDLE &client1Handle)
             cout<<interfaceName<<" contains neither provided service nor required service."<<endl;
         }
 
-        this_thread::sleep_for(chrono::seconds(2));
+        this_thread::sleep_for(chrono::seconds(200));
 
         for(c_uint16_t i{0};i!=interfaceInfo.fieldNumber;++i)
         {
@@ -332,6 +350,7 @@ int addRequiredService(HANDLE &client1Handle)
             FieldValue methodReturn;
             char returnCode{-1};
             this_thread::sleep_for(chrono::seconds(3));
+            cout<<"interfaceInfo.serviceInterfaceId:"<<interfaceInfo.serviceInterfaceId<<"fieldObj->getting->methodId:"<<fieldObj->getting->methodId<<endl;
             ret=readLastMethodCallInfo(interfaceInfo.serviceInterfaceId,
                                        fieldObj->getting->methodId,
                                        &methodArgument,
@@ -348,16 +367,21 @@ int addRequiredService(HANDLE &client1Handle)
             cout<<"returnCode:"<<(int)returnCode<<endl;
 
             //            string namePath{string{interfaceInfo.shortName}+'.'+string{(interfaceInfo.field+i)->shortName}};
-            //            changeFieldValue(client1Handle,namePath,fieldValue);
+            //            //changeFieldValue(client1Handle,namePath,fieldValue);
 
-            //            ret=setServiceFieldValue(interfaceInfo.serviceInterfaceId,
-            //                                     (interfaceInfo.field+i)->shortName,
-            //                                     &fieldValue);
-            //            if(ret!=SOMEIP_SUCCESS)
-            //            {
-            //                cout<<"setServiceFieldValue:"<<ret<<endl;
-            //                return ret;
-            //            }
+            if(nullptr!=fieldObj->setting)
+            {
+                cout<<"nullptr!=fieldObj->setting"<<endl;
+                bool needResp{true};
+                ret=callServiceMethod(interfaceInfo.serviceInterfaceId,fieldObj->setting->methodId,&fieldValue,needResp);
+                if(ret!=SOMEIP_SUCCESS)
+                {
+                    cout<<"callServiceMethod:"<<ret<<endl;
+                    return ret;
+                }
+                this_thread::sleep_for(chrono::seconds(2));
+
+            }
         }
         ++interfaceCount;
         if(interfaceCount>0)
@@ -371,90 +395,94 @@ int addRequiredService(HANDLE &client1Handle)
 int addOfferService(HANDLE &client1Handle)
 {
     InterfaceInfo interfaceInfo;
-    EventGroupInfoForSuscript eventGroupInfo;
     FieldValue fieldValue;
     int interfaceCount{0};
 
     for(const auto &interfaceName:g_serviceInterfaceNames)
     {
-
         auto ret{getServiceInterfaceInformation(client1Handle,interfaceName.data(),&interfaceInfo)};
         if(ret!=SOMEIP_SUCCESS)
         {
             cout<<"getServiceInterfaceInformation:"<<ret<<endl;
             return ret;
         }
-        cout<<"interfaceInfo.shortName:"<<string{interfaceInfo.shortName}<<endl;
 
-
-        int instanceNumber{0};
-        if(interfaceInfo.providedServiceInstaceInfoNumber>0)
-        {
-            instanceNumber=interfaceInfo.providedServiceInstaceInfoNumber;
-            eventGroupInfo.ttl=interfaceInfo.providedServiceInstaceInfo->sd.endpoint.ttl;
-        }
-        else if(interfaceInfo.requiredServiceInstaceInfoNumber>0)
-        {
-            instanceNumber=interfaceInfo.requiredServiceInstaceInfoNumber;
-            eventGroupInfo.ttl=interfaceInfo.requiredServiceInstaceInfo->sd.endpoint.ttl;
-        }
-
-        eventGroupInfo.eventGroupNum=0;
-        cout<<"eventGroupInfo.subscritptWhenFound:"<<eventGroupInfo.subscritptWhenFound<<endl;
-        eventGroupInfo.subscritptWhenFound=1;
         vector<c_uint16_t> idVec(interfaceInfo.eventGroupNumber,0);
         for(c_uint16_t i{0};i!=interfaceInfo.eventGroupNumber;++i)
         {
             idVec[i]=(interfaceInfo.eventGroup+i)->eventGroupId;
         }
-        eventGroupInfo.eventGroupId=idVec.data();
-        for(c_uint16_t i{0};i!=instanceNumber;++i)
-        {
-            cout<<"eventGroupInfo.subscritptWhenFound:"<<endl;
-            ret=addOfferServiceFromDatabase(client1Handle,
-                                            (interfaceInfo.providedServiceInstaceInfo+i)->shortName,
-                                            interfaceName.c_str());
-            cout<<"eventGroupInfo.subscritptWhenFound:"<<endl;
 
-            if(ret!=SOMEIP_SUCCESS)
+        if(interfaceInfo.providedServiceInstaceInfoNumber>0)
+        {
+            for(c_uint16_t i{0};i!=interfaceInfo.providedServiceInstaceInfoNumber;++i)
             {
-                cout<<"addOfferServiceFromDatabase:"<<ret<<endl;
-                return ret;
-            }
-            else
-            {
-                cout<<"addOfferServiceFromDatabase success:"<<ret<<endl;
+                ret=addOfferServiceFromDatabase(client1Handle,
+                                                (interfaceInfo.providedServiceInstaceInfo+i)->shortName,
+                                                interfaceName.c_str());
+                if(ret!=SOMEIP_SUCCESS)
+                {
+                    cout<<"addOfferServiceFromDatabase:"<<ret<<endl;
+                    return ret;
+                }
             }
         }
-        this_thread::sleep_for(chrono::seconds(2));
+        else if(interfaceInfo.requiredServiceInstaceInfoNumber>0)
+        {
+            for(c_uint16_t i{0};i!=interfaceInfo.requiredServiceInstaceInfoNumber;++i)
+            {
+                ret=addOfferServiceFromDatabase(client1Handle,
+                                                (interfaceInfo.requiredServiceInstaceInfo+i)->shortName,
+                                                interfaceName.c_str());
+                if(ret!=SOMEIP_SUCCESS)
+                {
+                    cout<<"addOfferServiceFromDatabase:"<<ret<<endl;
+                    return ret;
+                }
+            }
+        }
+        else
+        {
+            cout<<interfaceName<<" contains neither provided service nor required service."<<endl;
+        }
 
         for(c_uint16_t i{0};i!=interfaceInfo.fieldNumber;++i)
         {
-            const auto &fieldName{(interfaceInfo.field+i)->shortName};
-            ret=readServiceFieldValue(interfaceInfo.serviceInterfaceId,
-                                      fieldName,
-                                      &fieldValue);
-            if(ret!=SOMEIP_SUCCESS)
-            {
-                cout<<"readServiceFieldValue:"<<ret<<endl;
-                return ret;
-            }
+            auto fieldObj{interfaceInfo.field+i};
 
-//            string namePath{string{interfaceInfo.shortName}+'.'+string{(interfaceInfo.field+i)->shortName}};
-
-//            changeFieldValue(client1Handle,namePath,fieldValue);
-
-//            ret=setServiceFieldValue(interfaceInfo.serviceInterfaceId,
-//                                     (interfaceInfo.field+i)->shortName,
-//                                     &fieldValue);
+//            ret=readServiceFieldValue(interfaceInfo.serviceInterfaceId,fieldObj->shortName,&fieldValue);
 //            if(ret!=SOMEIP_SUCCESS)
 //            {
-//                cout<<"setServiceFieldValue:"<<ret<<endl;
+//                cout<<"readServiceFieldValue:"<<ret<<endl;
 //                return ret;
 //            }
+//            printFieldValue(fieldObj->shortName,fieldValue);
+//            for(uint32_t i{0};i!=fieldValue.len;++i)
+//            {
+//                *(fieldValue.value+i)=0x01;
+//            }
+
+
+            char data[]{0x01,0x02,0x03,0x04,0x05,0x06,0x07};
+            fieldValue.value=data;
+            fieldValue.len=sizeof(data);
+            ret=modifyFieldValueToNetWork(client1Handle,interfaceInfo.shortName,fieldObj->shortName,&fieldValue);
+            if(ret!=SOMEIP_SUCCESS)
+            {
+                cout<<"modifyFieldValueToNetWork:"<<ret<<endl;
+                return ret;
+            }
+            this_thread::sleep_for(chrono::seconds(10));
+            ret=setServiceFieldValue(interfaceInfo.serviceInterfaceId,fieldObj->shortName,&fieldValue);
+            if(ret!=SOMEIP_SUCCESS)
+            {
+                cout<<"setServiceFieldValue:"<<ret<<endl;
+                return ret;
+            }
         }
+        this_thread::sleep_for(chrono::seconds(10));
         ++interfaceCount;
-        if(interfaceCount>2)
+        if(interfaceCount>0)
             break;
     }
     return SOMEIP_SUCCESS;
@@ -480,10 +508,17 @@ int main(int argc, char *argv[])
         return ret;
     }
 
-    ret=addRequiredService(client1Handle);
+//    ret=addRequiredService(client1Handle);
+//    if(ret!=SOMEIP_SUCCESS)
+//    {
+//        cout<<"addRequiredService:"<<ret<<endl;
+//        return ret;
+//    }
+
+    ret=addOfferService(client1Handle);
     if(ret!=SOMEIP_SUCCESS)
     {
-        cout<<"addRequiredService:"<<ret<<endl;
+        cout<<"addOfferService:"<<ret<<endl;
         return ret;
     }
 
