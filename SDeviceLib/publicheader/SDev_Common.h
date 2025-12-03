@@ -663,7 +663,7 @@ SDEVICE_EXPORT int encodeDataByPhy(c_uint8_t* dest,c_uint32_t startBit,c_uint8_t
 
 //UDS calc key from seed
 /*! @date: 2025.12.02 add by mahg
- * \brief calcUdsKeyFromSeed :
+ * \brief calcUdsKeyFromSeed : 使用第三方dll，根据seed，计算uds解锁需要的key
  * \param dllPath:计算key的dll的路径，dll必须和SDK架构相同
  * \param seed：参与计算key的seed
  * \param seedLen；参与计算key的seed的长度

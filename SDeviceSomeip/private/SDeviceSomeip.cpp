@@ -766,11 +766,11 @@ int setServiceFieldValue(ServiceId serviceId, const char *fieldName, const Field
 }
 
 
-int setServiceFieldValueCallBackObj(FiedValueCallBackObj obj)
+int setServiceFieldValueMethodCallRespCallBackObj(FieldValueMethodCallRespCallbackObj obj)
 {
     if(!SomeIpMng)
         return SOMEIP_LIB_NOT_INIT;
-    SomeIpMng->setServiceMethodCallCallBackObj(obj);
+    SomeIpMng->setServiceMethodCallRespFieldValCallBackObj(obj);
     return SOMEIP_SUCCESS;
 }
 
@@ -786,13 +786,13 @@ int getServiceRole(ServiceId serviceId, ServiceRole *role)
     return SomeIpMng->getServiceRole(serviceId,role);
 }
 
-int setServiceFiledValueCallBack(ValueCallBack cb)
+int setServiceFiledValueMethodCallRespCallBack(ValueRespCallBack cb)
 {
     if(!SomeIpMng)
         return SOMEIP_LIB_NOT_INIT;
     using namespace std::placeholders;
-    auto obj=std::bind(cb,_1,_2,_3,_4);
-    SomeIpMng->setServiceMethodCallCallBackObj(obj);
+    auto obj=std::bind(cb,_1,_2,_3,_4,_5);
+    SomeIpMng->setServiceMethodCallRespFieldValCallBackObj(obj);
     return SOMEIP_SUCCESS;
 }
 
@@ -1514,22 +1514,6 @@ int setElementValueToRaw(HANDLE handle, const c_int8_t *namePath, char *rawData,
     return cpp->modifyRawDataByName(&fv,strvec,elementValue);
 }
 
-int setMethodCallRespCallbackObj(MethodCallRespCallbackObj obj)
-{
-    if(!SomeIpMng)
-        return SOMEIP_LIB_NOT_INIT;
-    SomeIpMng->setServiceMethodCallRespCallBackObj(obj);
-    return SOMEIP_SUCCESS;
-}
-
-int setMethodCallRespCallback(MethodCallRespCallBack cb)
-{
-    if(!SomeIpMng)
-        return SOMEIP_LIB_NOT_INIT;
-    auto f=std::bind(cb,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3,std::placeholders::_4);
-    SomeIpMng->setServiceMethodCallRespCallBackObj(f);
-    return SOMEIP_SUCCESS;
-}
 
 int getEventGroupsSubscripted(ServiceId serviceId, vector<EventGroupId> &ret)
 {

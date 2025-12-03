@@ -41,7 +41,7 @@ SDEVICE_EXPORT int    SDev_GetChnsOfDev(const c_int8_t *devName, ChannelInfo* in
 SDEVICE_EXPORT int    SDev_GetDevFirmware(const c_int8_t *devname, c_int8_t*version,c_uint16_t len);
 
 /**
- * @brief wbGetDevType
+ * @brief SDev_GetDevType
  * @param devname
  * @param type   which is defined in TagDeviceType
  * @return
@@ -189,7 +189,7 @@ SDEVICE_EXPORT int  SDev_GetTrggerInEnable(const c_int8_t *devName,c_uint8_t* st
 SDEVICE_EXPORT int  SDev_ReadTriggerInState(const c_int8_t *devName,c_uint32_t* state);
 
 /**
- * @brief wbSetTriggerInStateChangeCallback：注册/清除设备电平采集口状态改变时调用的回调函数
+ * @brief 注册/清除设备DI采集口状态改变时调用的回调函数
  * @param devName：设备名
  * @param cb：回调函数
  * @return
@@ -197,7 +197,7 @@ SDEVICE_EXPORT int  SDev_ReadTriggerInState(const c_int8_t *devName,c_uint32_t* 
 SDEVICE_EXPORT int  SDev_SetTriggerInStateChangeCallback(const c_int8_t *devName,DIInputCallBack cb);
 SDEVICE_EXPORT int  SDev_ClearTriggerInStateChangeCallback(const c_int8_t *devName);
 /**
- * @brief wbClearAllTriggerInStateChangeCallback：清除所有电平改变回调函数
+ * @brief 清除所有DI采集回调函数
  * @return
  */
 SDEVICE_EXPORT int  SDev_ClearAllTriggerInStateChangeCallback();
@@ -357,6 +357,12 @@ SDEVICE_EXPORT int  SDev_GetIpSettings(const c_int8_t *devName,
                                      c_uint32_t* gateway
                                      );
 
+/*!
+ * \brief SDev_GetVlanSettings :读取下位机VLAN
+ * \param devName
+ * \param vlanid
+ * \return
+ */
 SDEVICE_EXPORT int  SDev_GetVlanSettings(const c_int8_t *devName,
                                      c_uint16_t* vlanid
                                      );
@@ -375,11 +381,17 @@ SDEVICE_EXPORT int  SDev_SetIpAddress(const c_int8_t *devName,
                                     c_uint32_t gateway
                                     );
 
+/*!
+ * \brief SDev_SetVlanSettings :设定下位机的VLAN,有些型号设备不支持VLAN设定
+ * \param devName
+ * \param vlanid
+ * \return
+ */
 SDEVICE_EXPORT int  SDev_SetVlanSettings(const c_int8_t *devName,
                                      c_uint16_t vlanid
                                     );
 /**
- * @brief wbSetIPV6Address set theIPV6 addr of a gateway,only used On Module Gateway
+ * @brief set/get theIPV6 addr of a gateway,only used On Module Gateway
  * @param chnName
  * @param ip
  * @param mask
@@ -467,8 +479,21 @@ SDEVICE_EXPORT int  SDev_GetEthDeviceWorkMode(const c_int8_t *devName,
 
 
 //设置以太网网关的电脑口是否统计数据
+/*!
+ * \brief SDev_SetEthCPortStatisticEnable:使能/禁用以太网的C口(与上位机连接的口)数据统计功能
+ * \param devName
+ * \param enable
+ * \return
+ */
 SDEVICE_EXPORT int SDev_SetEthCPortStatisticEnable(const c_int8_t *devName,c_int8_t enable);
 SDEVICE_EXPORT int SDev_GetEthCPortStatisticEnable(const c_int8_t *devName,c_int8_t *enable);
+/*!
+ * \brief SDev_ReadEthCPortStatistic:读取以太网的C口的统计数据
+ * \param devName
+ * \param staticticData
+ * \param time:
+ * \return
+ */
 SDEVICE_EXPORT int SDev_ReadEthCPortStatistic(const c_int8_t *devName,EthStaticsticData* staticticData,TIMESTAMP* time);
 #ifdef __cplusplus
 } // extern "C"

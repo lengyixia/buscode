@@ -1066,19 +1066,19 @@ void RequiredServiceEventEntryInfo::dealMethodCallResp(MethodId id, const ByteAr
 {
     if(!value.empty())
     {
-        try{
-            auto& fieldV=getterValueMap.at(id);
-            fieldV->fieldValue=value;
-            FieldValue val=makeFieldValueFromByteArr(fieldV->fieldValue);
-            notifierEventValueToUser((int)serviceId,id,fieldV->fieldName.c_str(),val);
+        WriteLock lock(MethodCallHistoryMapMutex);
+        MethodCallHistory[id].outParamit=value;
+        MethodCallHistory[id].returnCode=returnCode;
+        auto filedvalue=makeFieldValueFromByteArr(value);
+        auto iter=getterValueMap.find(id);
+        if(iter!=getterValueMap.end())
+        {
+            iter->second->fieldValue=value;
+            SomeIpMng->notifierMethodCallRespToUser(serviceId,id,filedvalue,returnCode,iter->second->fieldName.c_str());
         }
-        catch(std::out_of_range){
-            WriteLock lock(MethodCallHistoryMapMutex);
-            MethodCallHistory[id].outParamit=value;
-            MethodCallHistory[id].returnCode=returnCode;
-            auto filedvalue=makeFieldValueFromByteArr(value);
-            SomeIpMng->notifierMethodCallRespToUser(serviceId,id,filedvalue,returnCode);
-        }
+        else
+            SomeIpMng->notifierMethodCallRespToUser(serviceId,id,filedvalue,returnCode,"");
+
     }
     else
     {
@@ -1086,7 +1086,7 @@ void RequiredServiceEventEntryInfo::dealMethodCallResp(MethodId id, const ByteAr
         MethodCallHistory[id].outParamit=value;
         MethodCallHistory[id].returnCode=returnCode;
         auto filedvalue=makeFieldValueFromByteArr(value);
-        SomeIpMng->notifierMethodCallRespToUser(serviceId,id,filedvalue,returnCode);
+        SomeIpMng->notifierMethodCallRespToUser(serviceId,id,filedvalue,returnCode,"");
     }
 
 }
@@ -1403,7 +1403,7 @@ void SubcriptServiceEventEntryInfo::dealOptionData(vector<POption> &optionUsedLi
 
 void SdEntryBase::notifierEventValueToUser(const uint16_t &serviceId, const EventId &eventId, const char *name, const FieldValue& value)
 {
-    SomeIpMng->notifierEventValueToUser(serviceId,eventId,name,value);
+    SomeIpMng->notifierMethodCallRespToUser(serviceId,eventId,value,0,name);
 }
 
 

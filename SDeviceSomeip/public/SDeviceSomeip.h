@@ -106,14 +106,11 @@ int SDEVSOMEIP_EXPORT getServiceRole(ServiceId serviceId,ServiceRole* role);
 int SDEVSOMEIP_EXPORT readServiceFieldValue(ServiceId serviceId,const char* fieldName,FieldValue* value);
 //设定一个服务的一个属性的值，如果所属的事件组被订阅，则会发出notifier通知
 int SDEVSOMEIP_EXPORT setServiceFieldValue(ServiceId serviceId,const char* fieldName,const FieldValue* value);
-typedef void (*ValueCallBack)(ServiceId serviceId,MethodId methodId,const FieldValue* value,const char* fieldName);
-//设定一个回调函数，用于Field的值变更时，通知用户。在收到notifier消息或者setter 方法时，会触发。
-int SDEVSOMEIP_EXPORT setServiceFiledValueCallBack(ValueCallBack cb);
+typedef void (*ValueRespCallBack)(ServiceId serviceId,MethodId methodId,const FieldValue* value,char returnCode,const char* fieldName);
+//设定一个回调函数，用于Field的值变更或接收到method call的resp时，通知用户。在收到notifier消息或者方法调用，或方法调用的resp时，会触发。
+int SDEVSOMEIP_EXPORT setServiceFiledValueMethodCallRespCallBack(ValueRespCallBack cb);
 //作为client时，向服务器远程调用函数，也可以调method的 getter方法，此时paramit为空指针
 int SDEVSOMEIP_EXPORT callServiceMethod(ServiceId serviceId,MethodId methodId,const FieldValue* paramit,bool needResp);
-//作为client 时，向服务器远程调用时，用于接受服务器返回的调用结果
-typedef void (*MethodCallRespCallBack)(ServiceId serviceId,MethodId methodId,const FieldValue* result,char returnCode);
-int SDEVSOMEIP_EXPORT setMethodCallRespCallback(MethodCallRespCallBack cb);
 //作为offer时，用于在接收到client的远程调用计算远程调用的结果并回复client的远程调用,函数返回值：SomeIpReturnCode 类型
 //对于 out参数：用于传出回调函数计算的结果输出，需要用户自己申请内存，并把内存的地址和长度给out。
 //在用户写此函数的定义时，out 所指向的地址要在此函数执行完毕后依然存在（不能为回调函数内部的局部变量），可以为静态变量或全局变量
@@ -252,8 +249,7 @@ int SDEVSOMEIP_EXPORT getServicesNotified(ServiceNotify* offerServices,uint32_t*
 
 
 //interface for C++
-int SDEVSOMEIP_EXPORT setServiceFieldValueCallBackObj(FiedValueCallBackObj);
-int SDEVSOMEIP_EXPORT setMethodCallRespCallbackObj(MethodCallRespCallbackObj);
+int SDEVSOMEIP_EXPORT setServiceFieldValueMethodCallRespCallBackObj(FieldValueMethodCallRespCallbackObj);
 int SDEVSOMEIP_EXPORT setServiceMethodCallRunObj(ServiceId serviceId,MethodId methodId,MethodCallRunObj);
 //查询当前服务订阅了哪些事件组
 int SDEVSOMEIP_EXPORT getEventGroupsSubscripted(ServiceId serviceId,std::vector<EventGroupId>& ret);

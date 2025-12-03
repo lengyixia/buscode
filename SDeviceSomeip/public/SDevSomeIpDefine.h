@@ -536,7 +536,6 @@ typedef std::function<void(const PEthRawData&&)> EthRawDataCallbackObj;
 typedef void (*EthRawDataCallback)(const EthRawData*);
 
 
-typedef std::function<void(ServiceId serviceId,MethodId methodId,const FieldValue* value,const char* fieldName)> FiedValueCallBackObj;
+typedef std::function<void(ServiceId serviceId,MethodId methodId,const FieldValue* value,char returnCode,const char* fieldName)> FieldValueMethodCallRespCallbackObj;
 typedef std::function<void(ServiceId serviceId,MethodId methodId,const FieldValue* in,FieldValue* output)> MethodCallRunObj;
-typedef std::function<void(ServiceId serviceId,MethodId methodId,const FieldValue* result,char returnCode)> MethodCallRespCallbackObj;
 #endif // SDEVSOMEIPDEFINE_H

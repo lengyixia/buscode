@@ -51,9 +51,8 @@ public:
 
     int readServiceFieldValue(ServiceId serviceId, const char* fieldName, FieldValue &value);
     int setServiceFieldValue(ServiceId serviceId, const char* fieldName, const FieldValue &value);
-    void setServiceMethodCallCallBackObj(FiedValueCallBackObj);
-    void setServiceMethodCallRespCallBackObj(MethodCallRespCallbackObj);
-    void notifierMethodCallRespToUser(const uint16_t &serviceId, const MethodId &eventId, const FieldValue &,char returnCode);
+    void setServiceMethodCallRespFieldValCallBackObj(FieldValueMethodCallRespCallbackObj);
+    void notifierMethodCallRespToUser(const uint16_t &serviceId, const MethodId &eventId, const FieldValue &,char returnCode,const char* fieldName);
     //用我们作为客户端场景
     PComEndPiont makeCommunicationEndPoint(POption serverOption);
 
@@ -74,7 +73,6 @@ public:
     void sendNotifierDataMsgToOneSubscirptor(uint32_t serviceId, uint8_t serviceVersion, const vector<EventValuePair>&values, POption option);
     const string& getInterfaceIp()const{return interFaceIp;}
 
-    void notifierEventValueToUser(const uint16_t &serviceId, const EventId &eventId, const char* name, const FieldValue &);
     //组装Someip 数据类型消息
     vector<ByteArray> makeNotifierDataMsg(ServiceId,MethodId,uint8_t serviceversion,ByteArray& data,bool isTcp);
     //组装SomeIp request 数据类型消息：用于getter和setter
@@ -133,8 +131,7 @@ private:
     shared_mutex EventGroupSubcriptedMapMutex;//保护EventGroupSubcriptedMap
     map<uint32_t/*服务16位+事件组16位*/,vector<CommInfo>> EventGroupSubcriptedMap;
 
-    FiedValueCallBackObj methodCallCallback=nullptr;
-    MethodCallRespCallbackObj methodCallRespCallback=nullptr;
+    FieldValueMethodCallRespCallbackObj fieldvaluemethodCallRespCallback=nullptr;
     shared_mutex SbuscriptSessionIdMutex;//保护SbuscriptSessionId
     map<string,uint16_t> SbuscriptSessionId;//用于订阅回复的sessionId 的计算
 

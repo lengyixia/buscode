@@ -205,11 +205,11 @@ void SomeipOfferSubscriptInfo::initToolBar()
     toolBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
     toolBar->setIconSize(QSize(iconSize,iconSize));
     ui->verticalLayout_2->insertWidget(0,toolBar);
-    m_addAct=toolBar->addAction(QIcon(":/resource/images/simulationpage/addSignal.png"),tr("Add Address"));
+    m_addAct=toolBar->addAction(QIcon(":/resource/images/monitorpage/addSignal.png"),tr("Add Address"));
     connect(m_addAct,&QAction::triggered,this,&SomeipOfferSubscriptInfo::pb_add_clicked);
-    m_delAct=toolBar->addAction(QIcon(":/resource/images/simulationpage/deleteSignal.png"),tr("Delete Address"));
+    m_delAct=toolBar->addAction(QIcon(":/resource/images/monitorpage/deleteSignal.png"),tr("Delete Address"));
     connect(m_delAct,&QAction::triggered,this,&SomeipOfferSubscriptInfo::pb_delete_clicked);
-    m_delallAct=toolBar->addAction(QIcon(":/resource/images/simulationpage/deleteAllSignal.png"),tr("Delete All Address"));
+    m_delallAct=toolBar->addAction(QIcon(":/resource/images/monitorpage/deleteAllSignal.png"),tr("Delete All Address"));
     connect(m_delallAct,&QAction::triggered,this,&SomeipOfferSubscriptInfo::pb_deleteall_clicked);
     m_applyAct=toolBar->addAction(QIcon(":/resource/images/simulationpage/apply_settings_.svg"),tr("Apply"));
     connect(m_applyAct,&QAction::triggered,this,&SomeipOfferSubscriptInfo::pb_apply_clicked);

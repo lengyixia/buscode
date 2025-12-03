@@ -724,11 +724,8 @@ bool SomeIpManager::WillStartSomeIP()
     {
         m_configStatus=true;
         auto func=std::bind(&SomeIpManager::recvSomeIpValueNotifier,this,std::placeholders::_1,
-                              std::placeholders::_2,std::placeholders::_3,std::placeholders::_4);
-        setServiceFieldValueCallBackObj(FiedValueCallBackObj(func));
-        auto func1=std::bind(&SomeIpManager::recvSomeIpMethodNotifier,this,std::placeholders::_1,
-                              std::placeholders::_2,std::placeholders::_3,std::placeholders::_4);
-        setMethodCallRespCallbackObj(MethodCallRespCallbackObj(func1));
+                              std::placeholders::_2,std::placeholders::_3,std::placeholders::_4,std::placeholders::_5);
+        setServiceFieldValueMethodCallRespCallBackObj(func);
         // 注册Trace窗口使用到的回调函数
         auto func2=std::bind(&SomeIpManager::ethernetRawDataCallBack,this,std::placeholders::_1);
         setSomeIpRawDataCallbackObj(func2);
@@ -749,17 +746,16 @@ void SomeIpManager::WillStopSomeIP()
         libStopSomeIp();
 }
 
-void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method, const FieldValue* value, const char *fieldName)
+void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method, const FieldValue* value,char returncode, const char *fieldName)
 {
     QByteArray bytes(value->value, value->len);
-    emit sigRecvFieldValue(serviceId,method,QString(fieldName),bytes);
+    QString name(fieldName);
+    if(name.isEmpty())
+        emit sigRecvMethodValue(serviceId,method,bytes,returncode);
+    else
+        emit sigRecvFieldValue(serviceId,method,name,bytes);
 }
 
-void SomeIpManager::recvSomeIpMethodNotifier(ServiceId serviceId, MethodId methodId, const FieldValue *result, char returnCode)
-{
-    QByteArray bytes(result->value, result->len);
-    emit sigRecvMethodValue(serviceId, methodId, bytes, returnCode);
-}
 
 void SomeIpManager::MethodRun(ServiceId serviceId, MethodId methodId, const FieldValue* in, FieldValue *out)
 {

@@ -1091,6 +1091,7 @@ void SomeipServerClientSettingWindow::onClearAllInstance()
 void SomeipServerClientSettingWindow::onSettings()
 {
     SomeipOfferSubscriptInfo dialog;
+    dialog.setWindowTitle("Service Info Dialog");
     dialog.exec();
 }
 
