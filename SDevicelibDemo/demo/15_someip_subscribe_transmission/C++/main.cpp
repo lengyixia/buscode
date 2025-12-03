@@ -258,8 +258,16 @@ int registerCallback()
  */
 int loadArxmlAndGetNames(HANDLE &client1Handle)
 {
-    string arxmlFilePath{"C:/Users/lai/Desktop/BusInsight_Pro/businsight4/SDevicelibDemo/demodatabase/demoSOMEIPARXML.arxml"};
-    auto ret{creatArxmlParser(&client1Handle,arxmlFilePath.c_str())};//解析arxml
+    vector<char> dllPathBuffer(500,0);
+    auto ret{getSomeipDllPath(dllPathBuffer.data(),dllPathBuffer.size())};
+    if(ret!=SOMEIP_SUCCESS)
+    {
+        cout<<"creatArxmlParser:"<<ret<<endl;
+        return ret;
+    }
+
+    string arxmlFilePath{string{dllPathBuffer.data()}+"\\..\\..\\..\\demodatabase\\demoSOMEIPARXML.arxml"};
+    ret=creatArxmlParser(&client1Handle,arxmlFilePath.c_str());//解析arxml
     if(ret!=SOMEIP_SUCCESS)
     {
         cout<<"creatArxmlParser:"<<ret<<endl;
