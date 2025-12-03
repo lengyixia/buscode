@@ -12,199 +12,258 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+//ARXML文件的句柄
 typedef void* HANDLE;
+//获取此DLL运行时的路径
+int SDEVSOMEIP_EXPORT getSomeipDllPath(char* path, c_uint16_t bufferSize);
 //ARXML解析相关接口
-//打开一个arxml文件
-int SOMEIPFORDY_EXPORT getSomeipDllPath(char* path, c_uint16_t bufferSize);
-int SOMEIPFORDY_EXPORT creatArxmlParser(HANDLE *handle, const c_int8_t *filePath);
+//打开一个arxml文件，文件句柄存储在handle中，之后通过handle来操作文件
+//filePath：arxml文件路径
+//返回值：函数执行结果，见SomeIpError
+int SDEVSOMEIP_EXPORT creatArxmlParser(HANDLE *handle, const c_int8_t *filePath);
 //关闭一个打开的arxml文件
-int SOMEIPFORDY_EXPORT destroyArxmlParser(HANDLE handle);
+int SDEVSOMEIP_EXPORT destroyArxmlParser(HANDLE handle);
 //关闭所有打开的arxml文件
-int SOMEIPFORDY_EXPORT destroyAllParser();
-//获取一个arxml中所有的服务接口，多个接口以","分隔
-int SOMEIPFORDY_EXPORT getAllServiceInterfaceNames(HANDLE handle,c_int8_t* interfaceNames, c_uint32_t length);
-//获取所有服务的实例
-int SOMEIPFORDY_EXPORT getAllRequiredServiceInstanceNames(HANDLE handle,c_int8_t* instanceNames,c_uint32_t length);
-//获取所有providedServiceInstanceNames
-int SOMEIPFORDY_EXPORT getAllProvidedServiceInstanceNames(HANDLE handle,c_int8_t* instanceNames,c_uint32_t length);
+int SDEVSOMEIP_EXPORT destroyAllParser();
+//获取一个arxml中所有的服务接口名称，多个接口以","分隔
+//interfaceNames：用户预分配的空间，以存储名称
+//length：用户预分配的空间的大小(Byte)
+int SDEVSOMEIP_EXPORT getAllServiceInterfaceNames(HANDLE handle,c_int8_t* interfaceNames, c_uint32_t length);
+//获取该armxl中定义的所有订阅服务的实例,多个实例名称以","分隔
+//instanceNames：用户预分配的空间，以存储名称
+//length：用户预分配的空间的大小(Byte)
+int SDEVSOMEIP_EXPORT getAllRequiredServiceInstanceNames(HANDLE handle,c_int8_t* instanceNames,c_uint32_t length);
+//获取该armxl中定义的所有提供服务的实例,多个实例名称以","分隔
+//instanceNames：用户预分配的空间，以存储名称
+//length：用户预分配的空间的大小(Byte)
+int SDEVSOMEIP_EXPORT getAllProvidedServiceInstanceNames(HANDLE handle,c_int8_t* instanceNames,c_uint32_t length);
 
-//通过服务名称获取服务的所有信息
-int SOMEIPFORDY_EXPORT getServiceInterfaceInformation(HANDLE handle,const c_int8_t * interfaceName,InterfaceInfo *interfaceInfo);
+//通过服务名称获取一个服务的相信参数，结果存储在interfaceInfo中
+int SDEVSOMEIP_EXPORT getServiceInterfaceInformation(HANDLE handle,const c_int8_t * interfaceName,InterfaceInfo *interfaceInfo);
 
 //通过接口名称获取服务的client实例
-int SOMEIPFORDY_EXPORT getServiceRequiredInstance(HANDLE handle ,const c_int8_t * interfaceName,RequiredServiceInstaceInformation requiredServiceInstaces[],c_uint16_t *Number);
+int SDEVSOMEIP_EXPORT getServiceRequiredInstance(HANDLE handle ,const c_int8_t * interfaceName,RequiredServiceInstaceInformation requiredServiceInstaces[],c_uint16_t *Number);
 
 //通过接口名称获取服务的server实例
-int SOMEIPFORDY_EXPORT getServiceProvidedInstance(HANDLE handle,const c_int8_t * interfaceName,ProvidedServiceInstaceInformation providedServiceInstaces[],c_uint16_t *Number);
-//rwa到phy转化
-int SOMEIPFORDY_EXPORT  rawToPhyString(HANDLE handle,long long raw,char * phyStr,c_uint8_t strlen,const char * cppName);
+int SDEVSOMEIP_EXPORT getServiceProvidedInstance(HANDLE handle,const c_int8_t * interfaceName,ProvidedServiceInstaceInformation providedServiceInstaces[],c_uint16_t *Number);
+//根据数据库中的定义把RAW值转成PHY的STRING
+int SDEVSOMEIP_EXPORT  rawToPhyString(HANDLE handle,long long raw,char * phyStr,c_uint8_t strlen,const char * cppName);
 
-int SOMEIPFORDY_EXPORT  getServiceIdByName(HANDLE handle, const c_int8_t *interfaceName,ServiceId* id);
+//根据数据库中服务的名称获取服务的ID信息
+int SDEVSOMEIP_EXPORT  getServiceIdByName(HANDLE handle, const c_int8_t *interfaceName,ServiceId* id);
 
 //someip 通信相关接口
-int SOMEIPFORDY_EXPORT libSomeIpInit(int clientId);
-int SOMEIPFORDY_EXPORT libSomeIpExit();
-int SOMEIPFORDY_EXPORT libStartSomeIp(const char* netWorkInterface,int udpPort,int tcpServerPort,int SdPort=30490);
-int SOMEIPFORDY_EXPORT libStopSomeIp();
-int SOMEIPFORDY_EXPORT setLibSomeIpLogLevel();
+//初始化，必须调用，clientId：用户发布或订阅服务时的身份标识
+int SDEVSOMEIP_EXPORT libSomeIpInit(int clientId);
+//结束someip功能，关闭内部创建的一些socket，在程序退出前调用
+int SDEVSOMEIP_EXPORT libSomeIpExit();
+//开始Someip服务的发布订阅功能
+//netWorkInterface：使用的网卡接口的地址，在多网卡设备上必须指定，当查询不到所指定的接口时，返回错误
+//udpPort：当服务使用udp传输数据时，所使用的本地端口
+//tcpServerPort：当服务为Provider且为TCP传输时，所创建的本地TCP服务器所用的端口
+//SdPort: SomeIP-SD的UDP socket所使用的端口
+int SDEVSOMEIP_EXPORT libStartSomeIp(const char* netWorkInterface,int udpPort,int tcpServerPort,int SdPort=30490);
+//停止someip 服务
+int SDEVSOMEIP_EXPORT libStopSomeIp();
+//设定someipSDK 内部日志级别。目前无日志功能，作为调试保留接口，一直返回0.
+int SDEVSOMEIP_EXPORT setLibSomeIpLogLevel();
 
-//还未实现
-int SOMEIPFORDY_EXPORT setSomeIpSdEndPointOption(const char* ipAddr,int port);
+//设定SOMEIP-SD的ENDPOINT选项，使用不多，暂未实现此功能
+int SDEVSOMEIP_EXPORT setSomeIpSdEndPointOption(const char* ipAddr,int port);
 
-
-int SOMEIPFORDY_EXPORT addOfferService(const OfferServiceInfo* serviceInfo,
+//添加一个新提供的服务，在libStartSomeIp后会自动用SOMEIP-SD协议发送此服务信息，并自动接收处理订阅信息
+//serviceInfo:服务的详细信息
+//protocolType:服务数据的传输方式
+//SdIpAddr:SOMEIP-SD 发送此服务的目标地址
+//targetSdPort:SOMEIP-SD 发送此服务的目标端口
+//GateWayMappedipAddr:当使用我司的网关转发时,此时上位机IP可能和产品的IP不在同一个网段，映射的网关的端口的IP信息（因为此时产品是直接和网关通信，
+//所以要把option字段中填充为网关的ip）
+int SDEVSOMEIP_EXPORT addOfferService(const OfferServiceInfo* serviceInfo,
                                              DataTransmitProtocol protocolType,
-                                             const char* SdIpAddr,                                            
+                                             const char* SdIpAddr,
+                                             c_uint16_t targetSdPort=30490,
                                              const EndPoint* GateWayMappedipAddr=nullptr);
 
+//删除一个提供的服务
+int SDEVSOMEIP_EXPORT removeOfferService(ServiceId serviceId);
+//添加一个新需求的服务，在libStartSomeIp后会自动用SOMEIP-SD协议发送发现此服务信息，如果有Offer方，
+//则会根据用户的选项决定是否订阅服务
+//info:服务的详细信息
+//SdIpAddr:SOMEIP-SD 发送此服务的目标地址
+//targetSdPort:SOMEIP-SD 发送此服务的目标端口
+//GateWayMappedipAddr:当使用我司的网关转发时,此时上位机IP可能和产品的IP不在同一个网段，映射的网关的端口的IP信息（因为此时产品是直接和网关通信，
+//所以要把option字段中填充为网关的ip）
+int SDEVSOMEIP_EXPORT addRequiredService(const RequiredServiceInfo* info,
+                                         const char *SdIpAddr,
+                                         c_uint16_t targetSdPort=30490,
+                                         const EndPoint* GateWayMappedipAddr=nullptr);
+int SDEVSOMEIP_EXPORT removeRequiredService(ServiceId serviceId);
 
-int SOMEIPFORDY_EXPORT removeOfferService(ServiceId serviceId);
-int SOMEIPFORDY_EXPORT addRequiredService(const RequiredServiceInfo* info, const char *SdIpAddr,const EndPoint* GateWayMappedipAddr=nullptr);
-int SOMEIPFORDY_EXPORT removeRequiredService(ServiceId serviceId);
 
-
-//读取已经配置的一个service是作为提供者还是消费者
-int SOMEIPFORDY_EXPORT getServiceRole(ServiceId serviceId,ServiceRole* role);
-//读取值
-int SOMEIPFORDY_EXPORT readServiceFieldValue(ServiceId serviceId,const char* fieldName,FieldValue* value);
-//写入值
-int SOMEIPFORDY_EXPORT setServiceFieldValue(ServiceId serviceId,const char* fieldName,const FieldValue* value);
-typedef void (*ValueCallBack)(ServiceId serviceId,MethodId methodId,const FieldValue* value,const char* fieldName);
-int SOMEIPFORDY_EXPORT setServiceFiledValueCallBack(ValueCallBack cb);
+//读取已经配置的一个service是作为提供者还是消费者，
+int SDEVSOMEIP_EXPORT getServiceRole(ServiceId serviceId,ServiceRole* role);
+//读取服务中的一个属性的最新的值
+int SDEVSOMEIP_EXPORT readServiceFieldValue(ServiceId serviceId,const char* fieldName,FieldValue* value);
+//设定一个服务的一个属性的值，如果所属的事件组被订阅，则会发出notifier通知
+int SDEVSOMEIP_EXPORT setServiceFieldValue(ServiceId serviceId,const char* fieldName,const FieldValue* value);
+typedef void (*ValueRespCallBack)(ServiceId serviceId,MethodId methodId,const FieldValue* value,char returnCode,const char* fieldName);
+//设定一个回调函数，用于Field的值变更或接收到method call的resp时，通知用户。在收到notifier消息或者方法调用，或方法调用的resp时，会触发。
+int SDEVSOMEIP_EXPORT setServiceFiledValueMethodCallRespCallBack(ValueRespCallBack cb);
 //作为client时，向服务器远程调用函数，也可以调method的 getter方法，此时paramit为空指针
-int SOMEIPFORDY_EXPORT callServiceMethod(ServiceId serviceId,MethodId methodId,const FieldValue* paramit,bool needResp);
-//作为client 时，向服务器远程调用时，用于接受服务器返回的调用结果
-typedef void (*MethodCallRespCallBack)(ServiceId serviceId,MethodId methodId,const FieldValue* result,char returnCode);
-int SOMEIPFORDY_EXPORT setMethodCallRespCallback(MethodCallRespCallBack cb);
+int SDEVSOMEIP_EXPORT callServiceMethod(ServiceId serviceId,MethodId methodId,const FieldValue* paramit,bool needResp);
 //作为offer时，用于在接收到client的远程调用计算远程调用的结果并回复client的远程调用,函数返回值：SomeIpReturnCode 类型
 //对于 out参数：用于传出回调函数计算的结果输出，需要用户自己申请内存，并把内存的地址和长度给out。
 //在用户写此函数的定义时，out 所指向的地址要在此函数执行完毕后依然存在（不能为回调函数内部的局部变量），可以为静态变量或全局变量
 typedef  void(*MethodRun)(ServiceId serviceId,MethodId methodId,const FieldValue* in,FieldValue* out);
-int SOMEIPFORDY_EXPORT setServiceMethodCallRun(ServiceId serviceId,MethodId methodId,MethodRun function);
+int SDEVSOMEIP_EXPORT setServiceMethodCallRun(ServiceId serviceId,MethodId methodId,MethodRun function);
 
 //读取最后一次函数调用的结果，可读取服务端或客户端的调用历史结果
-int SOMEIPFORDY_EXPORT readLastMethodCallInfo(ServiceId serviceId,MethodId methodId,FieldValue* in,FieldValue* out,char* returnCode);
-//通过数据库添加服务
-int SOMEIPFORDY_EXPORT addOfferServiceFromDatabase(HANDLE handle,
+int SDEVSOMEIP_EXPORT readLastMethodCallInfo(ServiceId serviceId,MethodId methodId,FieldValue* in,FieldValue* out,char* returnCode);
+/*通过数据库添加提供服务
+    handle：数据库句柄
+    instanceName：数据库中服务实例名称
+    interfaceName：数据库中服务的名称
+    GateWayMappedipAddr:当使用我司的网关转发时,此时上位机IP可能和产品的IP不在同一个网段，映射的网关的端口的IP信息（因为此时产品是直接和网关通信，
+    所以要把option字段中填充为网关的ip）
+*/
+int SDEVSOMEIP_EXPORT addOfferServiceFromDatabase(HANDLE handle,
                                                    const c_int8_t* instanceName,
                                                    const c_int8_t *interfaceName,
                                                    const EndPoint* GateWayMappedipAddr=nullptr);
 
-
-int SOMEIPFORDY_EXPORT addRequiredServiceFromDatabase(HANDLE handle,
+/*通过数据库添加需求服务
+    handle：数据库句柄
+    instanceName：数据库中服务实例名称
+    interfaceName：数据库中服务的名称
+    groupToSubcript:需要订阅的事件组的参数，当eventGroupNum==0时为订阅所有该服务的事件组
+    GateWayMappedipAddr:当使用我司的网关转发时,此时上位机IP可能和产品的IP不在同一个网段，映射的网关的端口的IP信息（因为此时产品是直接和网关通信，
+    所以要把option字段中填充为网关的ip）
+*/
+int SDEVSOMEIP_EXPORT addRequiredServiceFromDatabase(HANDLE handle,
                                                    const c_int8_t* instanceName,
                                                    const c_int8_t *interfaceName,
-                                                   EventGroupInfoForSuscript groupToSubcript,//当eventGroupNum==0时为订阅所有
+                                                   EventGroupInfoForSuscript groupToSubcript,
                                                    const EndPoint* GateWayMappedipAddr=nullptr);
 
-//列出服务下面有
-int SOMEIPFORDY_EXPORT getServiceInterfaceFieldNames(HANDLE handle,
+//列出服务下面有哪些fields,名称之间用","间隔
+//serviceName：服务的名称
+//name:用户定义的数组首地址，用于存储fields 名称
+//nameLen：数组大小
+int SDEVSOMEIP_EXPORT getServiceInterfaceFieldNames(HANDLE handle,
                                                  const c_int8_t* serviceName,
                                                  char*  name,
                                                  c_uint32_t nameLen
                                                  );
 
 //列出当前的field路径下有哪些类型的元素和元素名称，只会查找到当前级的下一级
-//path格式： servicename.fieldname.subelementname.subelementname...
-int SOMEIPFORDY_EXPORT getElementInfoInFieldPath(HANDLE handle,
+//handle：数据库句柄
+//namePath：filed路径，格式：servicename.fieldname.subelementname.subelementname...
+//路径中有vector时，须用[n]标识第几个
+//info：用户定义的用于存储信息的数组
+//infoNumber：info的个数
+//realNumber：实际查询到的个数
+int SDEVSOMEIP_EXPORT getElementInfoInFieldPath(HANDLE handle,
                                                  const c_int8_t* namePath,//一级级使用.连接
                                                  CppValueTemplateInfo*  info,
                                                  c_uint32_t infoNumber,
                                                  c_uint32_t *realNumber
                                                  );
-
+//当一个元素类型为VECTOR时，设置VECTOR的大小，多级路径之间用"."连接
 //只有FieldCategory 为 VECTOR的 才可以设置，路径中如果有数组或者VECTOR,必须使用[n]标识第几个（要设定的除外）
-int SOMEIPFORDY_EXPORT setServiceValueVectorSize(HANDLE handle,
-                                                 const c_int8_t* namePath,//一级级使用.连接
+int SDEVSOMEIP_EXPORT setServiceValueVectorSize(HANDLE handle,
+                                                 const c_int8_t* namePath,
                                                  c_uint32_t  size
                                                  );
 
 //获取field中某一个属性的值类型，路径中如果有数组或者VECTOR,必须使用[n]标识第几个
 //type: 定义在ElementValueType中
-int SOMEIPFORDY_EXPORT getElementPhysicalType(HANDLE handle,
+int SDEVSOMEIP_EXPORT getElementPhysicalType(HANDLE handle,
                                             const c_int8_t* namePath,//每一级间使用.连接
                                             c_uint8_t*  type
                                                       );
 
-//读取数据库field中某一个属性的值类型，路径中如果有数组或者VECTOR,必须使用[n]标识第几个，
-int SOMEIPFORDY_EXPORT getElementPhysicalValue(HANDLE handle,
+//读取数据库field中某一个属性的值，路径中如果有数组或者VECTOR,必须使用[n]标识第几个，
+int SDEVSOMEIP_EXPORT getElementPhysicalValue(HANDLE handle,
                                                const c_int8_t* namePath,//每一级间使用.连接
                                                ElementValue*  value
                                                );
-
-int SOMEIPFORDY_EXPORT makeDataArrayFromDb(HANDLE handle,
-                                           const c_int8_t* serviceName,//每一级间使用.连接,
-                                           const c_int8_t* fieldName,//每一级间使用.连接,
+//根据数据库中定义，生成数据，数据存放在buffer中，如果field下面有VECTOR类型的元素，必须事先设定VECTOR的大小，否则大小为0
+int SDEVSOMEIP_EXPORT makeDataArrayFromDb(HANDLE handle,
+                                           const c_int8_t* serviceName,
+                                           const c_int8_t* fieldName,
                                            char* buffer,
                                            c_uint32_t bufferSize,
                                            c_uint32_t* realSize
                                            );
-int SOMEIPFORDY_EXPORT setElementValueToRaw(HANDLE handle,
+//修改一个RAW中一个元素的值，
+//namePath：filed路径，格式：servicename.fieldname.subelementname.subelementname...
+//路径中有vector时，须用[n]标识第几个，n从0开始
+//当根据数据库解析的VECTOR中元素的个数<用户指定的个数时，返回错误。比如其中一级为VECTOR，rawData解析出
+//只有3个元素，下标只有0，1，2，但是用户指定[3],会返回超出范围错误
+int SDEVSOMEIP_EXPORT setElementValueToRaw(HANDLE handle,
                                            const c_int8_t* namePath,//每一级间使用.连接
                                            char* rawData,
                                            c_uint32_t rawDataSize,
                                            ElementValue elementValue
                                            );
 
-//从ElementValue中某一个属性的值，路径中如果有数组或者VECTOR,必须使用[n]标识第几个，只能设定叶子节点的值
-int SOMEIPFORDY_EXPORT getElementValueFromRaw(HANDLE handle,
+//从ElementValue中读取某一个属性的值，路径中如果有数组或者VECTOR,必须使用[n]标识第几个，只能读取叶子节点的值
+int SDEVSOMEIP_EXPORT getElementValueFromRaw(HANDLE handle,
                                               const c_int8_t* namePath,//每一级间使用.连接
                                               const FieldValue*  fieldValue,//必须为读取到的值
                                               ElementValue* value
                                               );
-
-int SOMEIPFORDY_EXPORT modifyFieldValueToNetWork(HANDLE handle,
+//更新已经配置的服务的field的值，如果为offer，可能触发notifier，如果为required，可能触发setter
+int SDEVSOMEIP_EXPORT modifyFieldValueToNetWork(HANDLE handle,
                                                  const c_int8_t* serviceName,
                                                  const c_int8_t* fieldName,
                                                  const FieldValue* value
                                             );
-
-int SOMEIPFORDY_EXPORT modifyVectorCppByRawData(HANDLE handle,
-                                                const c_int8_t* namePath,//每一级间使用.连接
-                                                const FieldValue*  fieldValue//必须为读取到的值
+//修改数据库中预定义的field的元素的值
+//namePath：多级之间用.连接
+int SDEVSOMEIP_EXPORT modifyVectorCppByRawData(HANDLE handle,
+                                                const c_int8_t* namePath,
+                                                const FieldValue*  fieldValue
                                                 );
 
 //设定Someip RAW数据接收或发送的回调函数
-int SOMEIPFORDY_EXPORT setSomeIpRawDataCallback(EthRawDataCallback cb);
+int SDEVSOMEIP_EXPORT setSomeIpRawDataCallback(EthRawDataCallback cb);
 
 //把数据发送到软件界面显示，用于只使用SDK开发但是需要查看数据的情形
-int SOMEIPFORDY_EXPORT sendSomeIpDataToDisplay(const EthRawData* data);
+int SDEVSOMEIP_EXPORT sendSomeIpDataToDisplay(const EthRawData* data);
 
-//查询订阅状态
-int SOMEIPFORDY_EXPORT getSubscripteState(SubscriptState* OffersState,int* OffersStateNumber,
+//查询服务的状态：订阅状态和被订阅状态
+int SDEVSOMEIP_EXPORT getSubscripteState(SubscriptState* OffersState,int* OffersStateNumber,
                                           SubscriptState* requiresState,int* requiresNumber);
-
-int SOMEIPFORDY_EXPORT setSubscripteStateCallback(SubscripteStateCallback);
+//设定一个回调，用于服务的状态改变时，及时收到通知
+int SDEVSOMEIP_EXPORT setSubscripteStateCallback(SubscripteStateCallback);
 
 //添加查询当前发现的提供服务和需求服务功能
 //查询当前 SD加入了哪些组播组,多个地址之间用“,”分隔
-int SOMEIPFORDY_EXPORT getCurrentSdMuticastAddrs(char* addr,uint32_t len);
-//加入新组播组
-int SOMEIPFORDY_EXPORT sdJoinNewMultiAddr(char* addr);
-int SOMEIPFORDY_EXPORT getServicesNotified(ServiceNotify* offerServices,uint32_t* offerNumber,
+int SDEVSOMEIP_EXPORT getCurrentSdMuticastAddrs(char* addr,uint32_t len);
+//SOMEIP-SD加入新组播组
+int SDEVSOMEIP_EXPORT sdJoinNewMultiAddr(char* addr);
+//查询当前收到了哪些提供服务和需求服务的SOMEIP-SD消息
+int SDEVSOMEIP_EXPORT getServicesNotified(ServiceNotify* offerServices,uint32_t* offerNumber,
                                             ServiceNotify* findServices,uint32_t* findNumber);
+
+
 //interface for C++
-int SOMEIPFORDY_EXPORT setServiceFieldValueCallBackObj(FiedValueCallBackObj);
-int SOMEIPFORDY_EXPORT setMethodCallRespCallbackObj(MethodCallRespCallbackObj);
-int SOMEIPFORDY_EXPORT setServiceMethodCallRunObj(ServiceId serviceId,MethodId methodId,MethodCallRunObj);
+int SDEVSOMEIP_EXPORT setServiceFieldValueMethodCallRespCallBackObj(FieldValueMethodCallRespCallbackObj);
+int SDEVSOMEIP_EXPORT setServiceMethodCallRunObj(ServiceId serviceId,MethodId methodId,MethodCallRunObj);
 //查询当前服务订阅了哪些事件组
-int SOMEIPFORDY_EXPORT getEventGroupsSubscripted(ServiceId serviceId,std::vector<EventGroupId>& ret);
-int SOMEIPFORDY_EXPORT setSomeIpRawDataCallbackObj(EthRawDataCallbackObj cb);
+int SDEVSOMEIP_EXPORT getEventGroupsSubscripted(ServiceId serviceId,std::vector<EventGroupId>& ret);
+int SDEVSOMEIP_EXPORT setSomeIpRawDataCallbackObj(EthRawDataCallbackObj cb);
 
 
-int SOMEIPFORDY_EXPORT setSubscripteStateCallbackObj(SubscripteStateCallbackObj);
+int SDEVSOMEIP_EXPORT setSubscripteStateCallbackObj(SubscripteStateCallbackObj);
 //解析Someip raw数据，结果存在SomeIpRawDataParsed 类里;
 class SomeIpRawDataParsed;
 using PSomeIpRawDataParsed=std::unique_ptr<SomeIpRawDataParsed>;
 using SomeIpRawDataParsedVec=std::vector<PSomeIpRawDataParsed>;
-int SOMEIPFORDY_EXPORT parseSomeIpRawData(const c_int8_t* data,c_uint64_t datalen,SomeIpRawDataParsedVec& result);
+int SDEVSOMEIP_EXPORT parseSomeIpRawData(const c_int8_t* data,c_uint64_t datalen,SomeIpRawDataParsedVec& result);
 
 
-class SOMEIPFORDY_EXPORT SomeipForDy
-{
-public:
-    SomeipForDy();
-};
 
 #ifdef __cplusplus
 } // extern "C"

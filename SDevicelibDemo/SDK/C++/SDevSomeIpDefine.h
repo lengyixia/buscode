@@ -6,11 +6,12 @@
 #include <functional>
 #include <memory>
 #include <cstring>
+#include <atomic>
 
 
 enum SomeIpError{
     SOMEIP_SUCCESS = 0,
-    SOMEIP_NOT_START = -1,
+    SOMEIP_LIB_NOT_INIT = -1,
     METHOD_NOT_FOUND =-2,
     SERVICE_NOT_FOUND =-3,
     NETWORK_INTERFACE_INVALID = -4,
@@ -18,7 +19,6 @@ enum SomeIpError{
     NO_OFFER_SERVICE_ENDPOINT_FOUND = -6,
     CREAT_ENDPOINT_TO_SENDDATA_FAIL = -7,
     LIB_NOT_INIT = -8,
-
 
     INVALID_ARXML_HANDLE = -100,
     NEED_MORE_SPACE = -101,
@@ -28,8 +28,14 @@ enum SomeIpError{
     ELEMENT_IS_NOT_VECTOR = -105,
     OVER_MAX_VECTOR_SIZE = -106,
     VALUE_TYPE_NOT_MATCH = -107,
+    FUNCTION_PARAMIT_ERROR =-108,
 
-    CONNECT_TO_IENGINE_FAIL = -201
+    CONNECT_TO_IENGINE_FAIL = -201,
+
+    ARXML_PARSER_SUCCESS=SOMEIP_SUCCESS,
+    MSGPATH_NOT_FOUND_IN_ARXML = 1,
+    NULLPTR_IN_ARXML = 2,
+    ARXML_PARSE_FAIL = 3
 
 };
 
@@ -88,7 +94,7 @@ E_E2E_NO_NEW_DATA =	0x0F, //	没有进一步的E2E。
 
 enum RequiredServiceFindState{
     INIT = 0,
-    SERVICE_SERVER_STOP=0,
+    SERVICE_SERVER_STOP=0, //服务提供端已经停止提供服务
     SERVICE_FOUND=1,//服务已经发现
 };
 enum EventGroupSubsriptState{
@@ -98,12 +104,14 @@ enum EventGroupSubsriptState{
     SUBSCRIPT_REPEAT   //订阅成功后再发送订阅，进入此状态
 };
 
+//服务数据传输方式
 enum DataTransmitProtocol{
-    UseUdpOrTcp = 0,
-    UseUdpOnly = 1,
-    UseTcpOnly = 2
+    UseUdpOrTcp = 0, //可以使用UDP或TCP传输
+    UseUdpOnly = 1,  //使用UDP传输
+    UseTcpOnly = 2   //使用TCP传输
 };
 
+//IP地址种类
 enum IpFamily{
     IpV4=0,
     IpV6=1
@@ -125,6 +133,7 @@ struct EndPoint{
     char* IpString;
 };
 
+//定义一个属性/事件值的类型
 enum ElementValueType:int{
     E_UNKOWN_TYPE=0,
     E_BOOL=1,
@@ -143,7 +152,7 @@ enum ElementValueType:int{
     E_FLOAT=10,
     E_DOUBLE=11,
     E_STRING=12, //string类型
-    E_COMPLEX_TYPE=13, //复合类型类型
+    E_COMPLEX_TYPE=13, //复合类型类型，使用连续字节数组存储
 };
 
 struct ElementValue{
@@ -306,12 +315,12 @@ struct ElementValue{
         complexDataLen=0;
     }
 };
-typedef uint16_t ServiceId;
-typedef uint16_t ServiceInsId;
-typedef uint16_t EventGroupId;
-typedef uint16_t MethodId;
-typedef uint16_t NotifierId;
-typedef MethodId EventId;
+typedef uint16_t ServiceId; //服务的ID
+typedef uint16_t ServiceInsId; //服务的实例Id
+typedef uint16_t EventGroupId; //事件组的ID
+typedef uint16_t MethodId;  //方法的ID
+typedef uint16_t NotifierId; //通知的ID
+typedef MethodId EventId;  //事件ID
 
 typedef std::vector<char> ByteArray;
 
@@ -322,17 +331,20 @@ struct FieldValue{
 
 typedef FieldValue MethodParamit;
 
+//定义一个Field所支持的方法：65535代表不支持此方法
 struct FieldFunction{
     MethodId getter = 65535;
     MethodId setter = 65535;
     NotifierId notify = 65535;
 };
 
+//定义一个属性的参数：包括名称、值、方法
 struct ServiceField{
     const char* fieldName;
     FieldValue fieldValue;
     FieldFunction fieldFunction;
 };
+//定义事件组：事件组可能包括多个事件
 struct EventGroupInfo
 {
     NotifierId *notifierId;
@@ -341,31 +353,35 @@ struct EventGroupInfo
 };
 
 
-//用于提供服务
+//定义添加提供服务时使用的结构体
 struct OfferServiceInfo{
-    ServiceId serviceId;
-    ServiceInsId instanceId;
-    uint16_t majorVersion;
-    uint16_t fieldNumber;
-    ServiceField* field;
-    uint32_t ttl;
+    ServiceId serviceId; //服务ID
+    ServiceInsId instanceId; //服务实例的ID
+    uint16_t majorVersion; //服务主版本
+    uint16_t fieldNumber; //服务属性的个数
+    ServiceField* field; //服务的field数组首地址
+    uint32_t ttl;        //服务的ttl时间，一般为3
     uint16_t reserved;
-    uint16_t eventGroupNumber;
-    EventGroupInfo* eventGroup;
-    uint32_t minorVersion;
-    uint32_t methodIdNumber;
-    MethodId* methodId;
+    uint16_t eventGroupNumber; //服务的事件组的个数
+    EventGroupInfo* eventGroup;//事件组的数组的首地址
+    uint32_t minorVersion; //服务子版本
+    uint32_t methodIdNumber; //服务所支持的方法（远程调用）的个数
+    MethodId* methodId;  //方法的数组首地址
     };
 
-//用于订阅服务
+//定义事件组的详细信息
+//该结构体在64位环境为8字节对齐，总大小16字节
+//在32位环境为4字节对齐，总大小12字节
 struct EventGroupInfoForSuscript{
-    uint16_t* eventGroupId;
+    uint16_t* eventGroupId; //事件组的ID数组的首地址
     uint32_t ttl;
-    uint16_t eventGroupNum;
-    uint16_t initialData: 1;
-    uint16_t subscritptWhenFound: 1;
-    uint16_t isReliable: 1;
+    uint16_t eventGroupNum; //事件组的个数，可以为0，表示订阅全部事件组
+    uint16_t initialData: 1; //订阅成功后是否需要服务提供端立即发送一次值
+    uint16_t subscritptWhenFound: 1; //发现服务后是否立即订阅
+    uint16_t isReliable: 1; //是否优先使用TCP传输
 };
+
+//定义添加订阅服务时用到的结构体
 struct RequiredServiceInfo{
     ServiceId serviceId;
     ServiceInsId instanceId;
@@ -472,7 +488,7 @@ public:
         if(!p)
             throw(std::bad_alloc());
         p->dataLeng=datalen;
-        // 内存屏障
+        // 内存屏障,保证p->dataLeng赋值成功
         std::atomic_thread_fence(std::memory_order_seq_cst);
         // 或者可以添加一个空的asm语句防止优化
         // asm volatile("" : : : "memory");
@@ -520,7 +536,6 @@ typedef std::function<void(const PEthRawData&&)> EthRawDataCallbackObj;
 typedef void (*EthRawDataCallback)(const EthRawData*);
 
 
-typedef std::function<void(ServiceId serviceId,MethodId methodId,const FieldValue* value,const char* fieldName)> FiedValueCallBackObj;
+typedef std::function<void(ServiceId serviceId,MethodId methodId,const FieldValue* value,char returnCode,const char* fieldName)> FieldValueMethodCallRespCallbackObj;
 typedef std::function<void(ServiceId serviceId,MethodId methodId,const FieldValue* in,FieldValue* output)> MethodCallRunObj;
-typedef std::function<void(ServiceId serviceId,MethodId methodId,const FieldValue* result,char returnCode)> MethodCallRespCallbackObj;
 #endif // SDEVSOMEIPDEFINE_H
