@@ -1,4 +1,4 @@
-#include "logviewwidget.h"
+﻿#include "logviewwidget.h"
 #include "ui_logviewwidget.h"
 #include <QFileDialog>
 #include <QLabel>
@@ -154,7 +154,7 @@ void LogViewWidget::initToolBar()
     QToolButton *timeBtn = new QToolButton(this);
     timeBtn->setPopupMode(QToolButton::InstantPopup);
     timeBtn->setIcon(QIcon(":/resource/images/monitorpage/tb_toggleTime.png"));
-    timeBtn->setToolTip(tr("Toggle Time Absolute/Relative"));
+    timeBtn->setToolTip(tr("Absolute/Relative"));
     timeBtn->setStyleSheet(stylesheelt);
     QMenu *timeMenu = new QMenu(this);
     timeBtn->setMenu(timeMenu);
@@ -164,7 +164,7 @@ void LogViewWidget::initToolBar()
     QActionGroup *timeActGroup = new QActionGroup(timeMenu);
     for(int i = 0;i < timeModeList.size();++i)
     {
-        QAction *act = timeMenu->addAction(QString(tr("Toggle Time ")).append(timeModeList[i]));
+        QAction *act = timeMenu->addAction(timeModeList[i]);
         act->setCheckable(true);
         act->setChecked(i==0);
         timeActGroup->addAction(act);

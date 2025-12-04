@@ -109,7 +109,7 @@ void TracePage::initToolBar()
                         "}");
     m_timeBtn->setStyleSheet(stylesheelt);
     m_timeBtn->setIcon(QIcon(":/resource/images/monitorpage/tb_toggleTime.png"));
-    m_timeBtn->setToolTip(tr("Toggle Time Absolute/Relative"));
+    m_timeBtn->setToolTip(tr("Absolute/Relative"));
     m_timeMenu = new QMenu(this);
     m_timeBtn->setMenu(m_timeMenu);
     toolBar->addWidget(m_timeBtn);
@@ -118,7 +118,7 @@ void TracePage::initToolBar()
     QActionGroup *timeActGroup = new QActionGroup(m_timeMenu);
     for(int i = 0;i < timeModeList.size();++i)
     {
-        QAction *act = m_timeMenu->addAction(QString(tr("Toggle Time ")).append(timeModeList[i]));
+        QAction *act = m_timeMenu->addAction(timeModeList[i]);
         act->setCheckable(true);
         act->setChecked(i==0);
         timeActGroup->addAction(act);

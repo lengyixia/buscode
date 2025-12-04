@@ -1,4 +1,4 @@
-#ifndef FIELDMODEL_H
+﻿#ifndef FIELDMODEL_H
 #define FIELDMODEL_H
 
 #include <QAbstractItemModel>
@@ -36,7 +36,7 @@ public:
     void expandArray(FieldItem *arrayItem);
     int expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData, bool &errorFlag);
     FieldItem *getRootItem() { return p_RootItem; }
-    int getLenByType(Type type);
+    int getLenByType(DataType type);
     bool setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType &rawData, FieldRawDataType &retData);
     bool setStringData(FieldRawDataType &rawData, FieldRawDataType &retData);
     int getTypeSize(FieldRawDataType &rawData);

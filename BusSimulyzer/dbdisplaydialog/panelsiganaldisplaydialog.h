@@ -98,7 +98,6 @@ private:
     void makeArrayItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem, ParentItemType pItemType, const QString &cppName = "", int index = 0);
     void makeStructureItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem, ParentItemType pItemType, const QString &cppName = "", int index = 0);
     void makeItemByCategory(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem);
-    void getVector2StName(std::shared_ptr<Cpp> cpp, QString &scName);
     void makeItemFieldInfo(QStandardItem *item, QStandardItem *parentItem, const QString &info);
     void setTypeReferenceItemType(QStandardItem *item, std::shared_ptr<Cpp> cpp);
     void updateItemVisable() override;

@@ -1,4 +1,4 @@
-#include "someipserverclientsettingwindow.h"
+﻿#include "someipserverclientsettingwindow.h"
 #include "ui_someipserverclientsettingwindow.h"
 #include "ethernetmsgdisplaydialog.h"
 #include "appsingleton.h"
@@ -332,14 +332,14 @@ void SomeipServerClientSettingWindow::addInstance(const QString &instanceName,in
     {
         QStandardItem *fieldItem=new QStandardItem(field);
         fieldItem->setData("field",ITEM_FUNCTION_ROLE);
-        fieldItem->setIcon(QIcon(":/resource/someip/field_off.svg"));
+        fieldItem->setIcon(QIcon(":/resource/images/simulationpage/field_off.svg"));
         item->appendRow(fieldItem);
     }
     for(auto& method:methods)
     {
         QStandardItem *methodItem=new QStandardItem(method);
         methodItem->setData("method",ITEM_FUNCTION_ROLE);
-        methodItem->setIcon(QIcon(":/resource/someip/function.svg"));
+        methodItem->setIcon(QIcon(":/resource/images/simulationpage/function_.svg"));
         item->appendRow(methodItem);
     }
     ui->serviceView->expand(item->index());
@@ -352,12 +352,12 @@ void SomeipServerClientSettingWindow::addInstance(const QString &instanceName,in
         if(role==0)
         {
             ret=someIpManger->configInstance(winId(), fileName, providedInstance, Client, AllGroup);
-            item->setIcon(QIcon(":/resource/someip/offerservice_off.svg"));
+            item->setIcon(QIcon(":/resource/images/simulationpage/offerservice_off.svg"));
         }
         else
         {
             ret=someIpManger->configInstance(winId(), fileName, providedInstance, Server);
-            item->setIcon(QIcon(":/resource/someip/offerservice_off.svg"));
+            item->setIcon(QIcon(":/resource/images/simulationpage/offerservice_off.svg"));
         }
     }
     else if(type == PROVIDED_INSTANCE)
@@ -366,12 +366,12 @@ void SomeipServerClientSettingWindow::addInstance(const QString &instanceName,in
         if(role==0)
         {
             ret=someIpManger->configInstance(winId(), fileName, requiredInstance, Client, AllGroup);
-            item->setIcon(QIcon(":/resource/someip/customerservice_off.svg"));
+            item->setIcon(QIcon(":/resource/images/simulationpage/customerservice_off.svg"));
         }
         else
         {
             ret=someIpManger->configInstance(winId(), fileName, requiredInstance, Server);
-            item->setIcon(QIcon(":/resource/someip/customerservice_off.svg"));
+            item->setIcon(QIcon(":/resource/images/simulationpage/customerservice_off.svg"));
         }
     }
     if(!ret)
@@ -496,7 +496,7 @@ void SomeipServerClientSettingWindow::onsubscripteStateChange(const QList<Subscr
             continue;
         if(isSubscript)
         {
-            instanceItem->setIcon(QIcon(":/resource/someip/offerservice_on.svg"));
+            instanceItem->setIcon(QIcon(":/resource/images/simulationpage/offerservice_on.svg"));
             auto eventGrpIdCount=state.groupIdNumber;
             auto eventGrpIds=state.groupId;
             QStringList fieldList;
@@ -510,23 +510,23 @@ void SomeipServerClientSettingWindow::onsubscripteStateChange(const QList<Subscr
             {
                 auto fieldItem=instanceItem->child(row);
                 if(fieldList.contains(fieldItem->text()))
-                    fieldItem->setIcon(QIcon(":/resource/someip/field_on.svg"));
+                    fieldItem->setIcon(QIcon(":/resource/images/simulationpage/field_on.svg"));
                 else
                 {
                     if(fieldItem->data(ITEM_FUNCTION_ROLE).toString()=="field")
-                        fieldItem->setIcon(QIcon(":/resource/someip/field_off.svg"));
+                        fieldItem->setIcon(QIcon(":/resource/images/simulationpage/field_off.svg"));
                 }
             }
         }
         else
         {
-            instanceItem->setIcon(QIcon(":/resource/someip/offerservice_off.svg"));
+            instanceItem->setIcon(QIcon(":/resource/images/simulationpage/offerservice_off.svg"));
             auto fieldCount=instanceItem->rowCount();
             for(int row=0;row<fieldCount;row++)
             {
                 auto fieldItem=instanceItem->child(row);
                 if(fieldItem->data(ITEM_FUNCTION_ROLE).toString()=="field")
-                    fieldItem->setIcon(QIcon(":/resource/someip/field_off.svg"));
+                    fieldItem->setIcon(QIcon(":/resource/images/simulationpage/field_off.svg"));
             }
         }
     }
@@ -539,7 +539,7 @@ void SomeipServerClientSettingWindow::onsubscripteStateChange(const QList<Subscr
             continue;
         if(isSubscript)
         {
-            instanceItem->setIcon(QIcon(":/resource/someip/customerservice_on.svg"));
+            instanceItem->setIcon(QIcon(":/resource/images/simulationpage/customerservice_on.svg"));
             auto eventGrpIdCount=state.groupIdNumber;
             auto eventGrpIds=state.groupId;
             QStringList fieldList;
@@ -553,23 +553,23 @@ void SomeipServerClientSettingWindow::onsubscripteStateChange(const QList<Subscr
             {
                 auto fieldItem=instanceItem->child(row);
                 if(fieldList.contains(fieldItem->text()))
-                    fieldItem->setIcon(QIcon(":/resource/someip/field_on.svg"));
+                    fieldItem->setIcon(QIcon(":/resource/images/simulationpage/field_on.svg"));
                 else
                 {
                     if(fieldItem->data(ITEM_FUNCTION_ROLE).toString()=="field")
-                        fieldItem->setIcon(QIcon(":/resource/someip/field_off.svg"));
+                        fieldItem->setIcon(QIcon(":/resource/images/simulationpage/field_off.svg"));
                 }
             }
         }
         else
         {
-            instanceItem->setIcon(QIcon(":/resource/someip/customerservice_off.svg"));
+            instanceItem->setIcon(QIcon(":/resource/images/simulationpage/customerservice_off.svg"));
             auto fieldCount=instanceItem->rowCount();
             for(int row=0;row<fieldCount;row++)
             {
                 auto fieldItem=instanceItem->child(row);
                 if(fieldItem->data(ITEM_FUNCTION_ROLE).toString()=="field")
-                    fieldItem->setIcon(QIcon(":/resource/someip/field_off.svg"));
+                    fieldItem->setIcon(QIcon(":/resource/images/simulationpage/field_off.svg"));
             }
         }
 
@@ -590,11 +590,11 @@ void SomeipServerClientSettingWindow::onInstanceRoleChange(const QString &instan
         {
             if(role==Server)
             {
-                instanceItem->setIcon(QIcon(":/resource/someip/offerservice_off.svg"));
+                instanceItem->setIcon(QIcon(":/resource/images/simulationpage/offerservice_off.svg"));
             }
             else
             {
-                instanceItem->setIcon(QIcon(":/resource/someip/customerservice_off.svg"));
+                instanceItem->setIcon(QIcon(":/resource/images/simulationpage/customerservice_off.svg"));
             }
         }
     }
@@ -780,14 +780,14 @@ bool SomeipServerClientSettingWindow::addInstanceItem(const QPair<QString, QStri
     {
         QStandardItem *fieldItem=new QStandardItem(field);
         fieldItem->setData("field",ITEM_FUNCTION_ROLE);
-        fieldItem->setIcon(QIcon(":/resource/someip/field_off.svg"));
+        fieldItem->setIcon(QIcon(":/resource/images/simulationpage/field_off.svg"));
         item->appendRow(fieldItem);
     }
     for(auto& method:methods)
     {
         QStandardItem *methodItem=new QStandardItem(method);
         methodItem->setData("method",ITEM_FUNCTION_ROLE);
-        methodItem->setIcon(QIcon(":/resource/someip/function.svg"));
+        methodItem->setIcon(QIcon(":/resource/images/simulationpage/function_.svg"));
         item->appendRow(methodItem);
     }
     ui->serviceView->expand(item->index());
@@ -812,13 +812,13 @@ bool SomeipServerClientSettingWindow::configInstance(QStandardItem *item)
     {
         auto providedInstance=AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName,insName);
         ret=someIpManger->configInstance(winId(),fileName,providedInstance,Server);
-        item->setIcon(QIcon(":/resource/someip/offerservice_off.svg"));
+        item->setIcon(QIcon(":/resource/images/simulationpage/offerservice_off.svg"));
     }
     else if(type == PROVIDED_INSTANCE)
     {
         auto requiredInstance=AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(fileName,insName);
         ret=someIpManger->configInstance(winId(),fileName,requiredInstance,Client,AllGroup);
-        item->setIcon(QIcon(":/resource/someip/customerservice_off.svg"));
+        item->setIcon(QIcon(":/resource/images/simulationpage/customerservice_off.svg"));
     }
     return ret;
 }
@@ -1091,6 +1091,7 @@ void SomeipServerClientSettingWindow::onClearAllInstance()
 void SomeipServerClientSettingWindow::onSettings()
 {
     SomeipOfferSubscriptInfo dialog;
+    dialog.setWindowTitle("Service Info Dialog");
     dialog.exec();
 }
 
@@ -1148,7 +1149,7 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
                 QMessageBox::warning(this,tr("Waring"),tr("Failed to switch instance role."));
                 return;
             }
-            item->setIcon(QIcon(":/resource/someip/offerservice_off.svg"));
+            item->setIcon(QIcon(":/resource/images/simulationpage/offerservice_off.svg"));
         });
         QAction actSetAsRequired;
         actSetAsRequired.setText(tr("Switch to Required role"));
@@ -1183,7 +1184,7 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
                 QMessageBox::warning(this,tr("Waring"),tr("Failed to switch instance role."));
                 return;
             }
-            item->setIcon(QIcon(":/resource/someip/customerservice_off.svg"));
+            item->setIcon(QIcon(":/resource/images/simulationpage/customerservice_off.svg"));
         });
         QAction actLoadPythonFile;
         actLoadPythonFile.setCheckable(true);
@@ -1311,13 +1312,13 @@ void SomeipServerClientSettingWindow::initToolBar()
     toolBar->setIconSize(QSize(iconSize,iconSize));
     ui->verticalLayout_3->insertWidget(0,toolBar);
     // 添加服务实例
-    m_addAct=toolBar->addAction(QIcon(":/resource/monitorpage/addSignal.png"),tr("Add Instance"));
+    m_addAct=toolBar->addAction(QIcon(":/resource/images/monitorpage/addSignal.png"),tr("Add Instance"));
     connect(m_addAct,&QAction::triggered,this,&SomeipServerClientSettingWindow::onAddInstance);
     // 删除所有服务实例
-    m_clearAct=toolBar->addAction(QIcon(":/resource/monitorpage/deleteAllSignal.png"),tr("Delete All Instance"));
+    m_clearAct=toolBar->addAction(QIcon(":/resource/images/monitorpage/deleteAllSignal.png"),tr("Delete All Instance"));
     connect(m_clearAct,&QAction::triggered,this,&SomeipServerClientSettingWindow::onClearAllInstance);
     // 显示当前someip中的Offer以及Subscribe消息
-    m_settings=toolBar->addAction(QIcon(":/resource/someip/someipinfo.svg"),tr("Show Someip Network Info"));
+    m_settings=toolBar->addAction(QIcon(":/resource/images/simulationpage/someipinfo.svg"),tr("Show Someip Network Info"));
     connect(m_settings,&QAction::triggered,this,&SomeipServerClientSettingWindow::onSettings);
 }
 

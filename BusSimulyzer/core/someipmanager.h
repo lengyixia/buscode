@@ -48,10 +48,10 @@ public:
 
     int addOfferService(WindowId Winid,const OfferServiceInfo* serviceInfo,
                          DataTransmitProtocol protocolType,
-                         const char* SdIpAddr,
+                         const char* SdIpAddr,uint16_t port,
                          const EndPoint* GateWayMappedipAddr=nullptr);
     int rmOfferService(WindowId winid,ServiceId id);
-    int addRequiredService(WindowId winid,const RequiredServiceInfo* info, const char *SdIpAddr,const EndPoint* ipAddr=nullptr);
+    int addRequiredService(WindowId winid,const RequiredServiceInfo* info, const char *SdIpAddr,uint16_t port,const EndPoint* ipAddr=nullptr);
     int rmRequiredService(WindowId Winid,ServiceId id);
     int readFieldValue(ServiceId serviceId,const char* fieldName,FieldValue* value);
     int setFielValue(ServiceId serviceId,const char* fieldName,const FieldValue* value);
@@ -75,12 +75,12 @@ public:
 
 signals:
     void sigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
+    void sigUpDateFieldData(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
     void sigRecvMethodValue(ServiceId serviceId, MethodId method, const QByteArray& bytes, char returnCode);
     void updateVectorSize(const QString &fileName, const QString &fieldName);
     void updataMethodOutValueItem(ServiceId serviceId, MethodId methodId, RawDataType inData, RawDataType outData);
     // 用于将所有的SomeIp相关消息传递到Trace窗口
     void sigSomeIpDataReady(const std::shared_ptr<SomeIpRawData> ethRawData);
-    void sigUpDateFieldData(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
     void sigsubscripteStateChange(const QList<SubscriptState> &offersState, const QList<SubscriptState> &requiredState);
     void sigInstanceRoleChange(const QString &instanceName,InstanceRole role);
 
@@ -94,8 +94,8 @@ private:
     QMap<ServiceId,QList<WindowId>> OfferedServiceInfo;
     QMap<ServiceId,QList<WindowId>> RequiredServiceInfo;
     bool checkServiceIsOfferdByOtherWind();
-    void recvSomeIpValueNotifier(ServiceId serviceId,MethodId method,const FieldValue* value,const char* fieldName);
-    void recvSomeIpMethodNotifier(ServiceId serviceId, MethodId methodId, const FieldValue* result, char returnCode);
+    void recvSomeIpValueNotifier(ServiceId serviceId, MethodId method, const FieldValue* value,char returncode, const char *fieldName);
+    // void recvSomeIpMethodNotifier(ServiceId serviceId, MethodId methodId, const FieldValue* result, char returnCode);
     void MethodRun(ServiceId serviceId,MethodId methodId,const FieldValue* in,FieldValue* out);
     void ethernetRawDataCallBack(const PEthRawData&& ethRawData);
     void ethernetRawDataCallBackFromSDK(const PEthRawDataFromSomeIp&& ethRawData);

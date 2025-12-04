@@ -30,6 +30,8 @@
 //static const QString dCursorStr = QObject::tr("Difference Cursor");
 extern bool isChinese;
 
+#define RESTORE_FILE_NAME Qt::UserRole + 1
+
 static QColor getColor(int idx)
 {
     static QList<QColor> colorList = {
@@ -241,12 +243,12 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     QMenu *cursorMenu = new QMenu(this);
     m_cursorBtn->setToolTip(tr("Set Cursor Mode"));
     m_cursorBtn->setPopupMode(QToolButton::InstantPopup);
-    m_cursorBtn->setIcon(QIcon(":/resource/monitorpage/no_cursor.png"));
+    m_cursorBtn->setIcon(QIcon(":/resource/images/monitorpage/no_cursor.png"));
     m_cursorBtn->setMenu(cursorMenu);
     m_cursorBtn->setStyleSheet(stylesheelt);
     toolBar->addWidget(m_cursorBtn);
 
-    cursorMenu->addAction(QIcon(":/resource/monitorpage/no_cursor.png"),tr("No Cursor"),this,SLOT(switchCursorType()));
+    cursorMenu->addAction(QIcon(":/resource/images/monitorpage/no_cursor.png"),tr("No Cursor"),this,SLOT(switchCursorType()));
     cursorMenu->addAction(QIcon(":/resource/images/monitorpage/measurement_cursor.png"),tr("Measurement Cursor"),this,SLOT(switchCursorType()));
     cursorMenu->addAction(QIcon(":/resource/images/monitorpage/difference_cursor.png"),tr("Difference Cursor"),this,SLOT(switchCursorType()));
 
@@ -939,14 +941,14 @@ void GraphicWidget::addLineStyleAction(QMenu *menu)
 
 void GraphicWidget::addDotStyleAction(QMenu *menu)
 {
-    menu->addAction(QIcon(":/resource/monitorpage/cross.png"), "Cross", this, SLOT(dotStyleChanged()));
+    menu->addAction(QIcon(":/resource/images/allused/cross.png"), "Cross", this, SLOT(dotStyleChanged()));
     menu->addAction(QIcon(":/resource/images/monitorpage/plus_svg.svg"), "Plus", this, SLOT(dotStyleChanged()));
-    menu->addAction(QIcon(":/resource/monitorpage/circle.png"), "Circle", this, SLOT(dotStyleChanged()));
+    menu->addAction(QIcon(":/resource/images/simulationpage/disableAll.png"), "Circle", this, SLOT(dotStyleChanged()));
     menu->addAction(QIcon(":/resource/images/monitorpage/disc.png"), "Disc", this, SLOT(dotStyleChanged()));
     menu->addAction(QIcon(":/resource/images/monitorpage/square.png"), "Square", this, SLOT(dotStyleChanged()));
     menu->addAction(QIcon(":/resource/images/monitorpage/diamond.png"), "Diamond", this, SLOT(dotStyleChanged()));
     menu->addAction(QIcon(":/resource/images/monitorpage/triangle.png"), "Triangle", this, SLOT(dotStyleChanged()));
-    menu->addAction(QIcon(":/resource/mainwindow/hengxian.svg"), "Custom", this, SLOT(dotStyleChanged()));
+    menu->addAction(QIcon(":/resource/images/monitorpage/hengxian.svg"), "Custom", this, SLOT(dotStyleChanged()));
 }
 
 void GraphicWidget::setLineStyleButtonIcon()
@@ -977,13 +979,13 @@ void GraphicWidget::setDotStyleButtonIcon()
 {
     switch (m_dotStyle) {
     case QCPScatterStyle::ssCross:
-        m_dotBth->setIcon(QIcon(":/resource/monitorpage/cross.png"));
+        m_dotBth->setIcon(QIcon(":/resource/images/allused/cross.png"));
         break;
     case QCPScatterStyle::ssPlus:
         m_dotBth->setIcon(QIcon(":/resource/images/monitorpage/plus_svg.svg"));
         break;
     case QCPScatterStyle::ssCircle:
-        m_dotBth->setIcon(QIcon(":/resource/monitorpage/circle.png"));
+        m_dotBth->setIcon(QIcon(":/resource/images/simulationpage/disableAll.png"));
         break;
     case QCPScatterStyle::ssDisc:
         m_dotBth->setIcon(QIcon(":/resource/images/monitorpage/disc.png"));
@@ -998,7 +1000,9 @@ void GraphicWidget::setDotStyleButtonIcon()
         m_dotBth->setIcon(QIcon(":/resource/images/monitorpage/triangle.png"));
         break;
     case QCPScatterStyle::ssCustom:
-        m_dotBth->setIcon(QIcon(":/resource/mainwindow/hengxian.svg"));
+        m_dotBth->setIcon(QIcon(":/resource/images/monitorpage/hengxian.svg"));
+        break;
+    default:
         break;
     }
 }
@@ -1118,7 +1122,7 @@ void GraphicWidget::switchCursorType()
     const QString text = action->text();
     if(text == tr("No Cursor"))
     {
-        m_cursorBtn->setIcon(QIcon(":/resource/monitorpage/no_cursor.png"));
+        m_cursorBtn->setIcon(QIcon(":/resource/images/monitorpage/no_cursor.png"));
         m_cursorType = NoCursor;
     }
     else if(text == tr("Measurement Cursor"))

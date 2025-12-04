@@ -214,3 +214,12 @@ private:
     static QString m_proPath;
 };
 
+class BlockSignalsGuard
+{
+public:
+    BlockSignalsGuard(QObject *obj): m_obj(obj) { obj->blockSignals(true); }
+    ~BlockSignalsGuard() { m_obj->blockSignals(false); }
+private:
+    QObject *m_obj = nullptr;
+};
+

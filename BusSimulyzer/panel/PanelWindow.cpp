@@ -107,7 +107,6 @@ void PanelWindow::initToolBar()
     spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     ui->toolBar->addWidget(spacer);
     ui->toolBar->addAction(ui->action_hide);
-    //QTimer::singleShot(5,this,[&](){on_action_userMode_toggled(true);});
 
 }
 
@@ -119,32 +118,26 @@ void PanelWindow::initDockWidget()
     auto comboBoxItem=new QTreeWidgetItem(QStringList()<<tr("Combo Box"),(int)ItemType::ComboBox);
     comboBoxItem->setIcon(0,QIcon(":/resource/images/panelIcon/combobox.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,comboBoxItem);
-    //sm_componentNameList.insert("Combo Box");
 
     auto groupBoxItem = new QTreeWidgetItem(QStringList() << tr("Signal Group"),(int)ItemType::GroupBox);
     groupBoxItem->setIcon(0,QIcon(":/resource/images/panelIcon/groupbox.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,groupBoxItem);
-    //sm_componentNameList.insert("Signal Group");
 
     auto button=new QTreeWidgetItem(QStringList()<<tr("Button"),(int)ItemType::Button);
     button->setIcon(0,QIcon(":/resource/images/panelIcon/button.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,button);
-    //sm_componentNameList.insert("Button");
 
     auto spinbox=new QTreeWidgetItem(QStringList()<<tr("Spin Box"),(int)ItemType::SpinBox);
     spinbox->setIcon(0,QIcon(":/resource/images/panelIcon/spinbox.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,spinbox);
-    //sm_componentNameList.insert("Spin Box");
 
     auto checkbox=new QTreeWidgetItem(QStringList()<<tr("Check Box"),(int)ItemType::CheckBox);
     checkbox->setIcon(0,QIcon(":/resource/images/panelIcon/checkbox.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,checkbox);
-    //sm_componentNameList.insert("Check Box");
 
     auto radiobutton=new QTreeWidgetItem(QStringList()<<tr("Radio Button"),(int)ItemType::RadioButton);
     radiobutton->setIcon(0,QIcon(":/resource/images/panelIcon/radiobt.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,radiobutton);
-    //sm_componentNameList.insert("Radio Button");
 
     auto trackBar = new QTreeWidgetItem(QStringList()<<tr("Track Bar"),(int)ItemType::TrackBar);
     trackBar->setIcon(0,QIcon(":/resource/images/panelIcon/trackbar.png"));
@@ -159,59 +152,48 @@ void PanelWindow::initDockWidget()
     auto progressBarItem=new QTreeWidgetItem(QStringList()<<tr("Progress Bar"),(int)ItemType::ProgressBar);
     progressBarItem->setIcon(0,QIcon(":/resource/images/panelIcon/progressbar.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,progressBarItem);
-    //sm_componentNameList.insert("Progress Bar");
 
     auto ledDisplay = new QTreeWidgetItem(QStringList() << tr("LED"),(int)ItemType::LED);
     ledDisplay->setIcon(0,QIcon(":/resource/images/panelIcon/ledLight.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,ledDisplay);
-    //sm_componentNameList.insert("LED");
 
     auto pictureDisplay=new QTreeWidgetItem(QStringList()<<tr("Picture"),(int)ItemType::Picture);
     pictureDisplay->setIcon(0,QIcon(":/resource/images/panelIcon/backgroundpicture.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,pictureDisplay);
-    //sm_componentNameList.insert("Picture");
 
 
     auto lcdDisplay=new QTreeWidgetItem(QStringList()<<tr("LCD"),(int)ItemType::LCD);
     lcdDisplay->setIcon(0,QIcon(":/resource/images/panelIcon/LCDDisplay.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,lcdDisplay);
-    //sm_componentNameList.insert("LCD");
 
     auto analogGauge=new QTreeWidgetItem(QStringList()<<tr("Analog Gauge"),(int)ItemType::AnalogGauge);
     analogGauge->setIcon(0,QIcon(":/resource/images/panelIcon/dashboard.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,analogGauge);
-    //sm_componentNameList.insert("Analog Gauge");
 
     auto displayValue=new QTreeWidgetItem(QStringList()<<tr("Text Display"),(int)ItemType::DisplayValue);
     displayValue->setIcon(0,QIcon(":/resource/images/panelIcon/statictext.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,displayValue);
-    //sm_componentNameList.insert("Text Display");
 
     auto clockcontrol=new QTreeWidgetItem(QStringList()<<tr("Clock"),(int)ItemType::Clock);
     clockcontrol->setIcon(0,QIcon(":/resource/images/panelIcon/clock.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,clockcontrol);
-    //sm_componentNameList.insert("Clock");
 
     auto textEditor=new QTreeWidgetItem(QStringList()<<tr("Text Editor"),(int)ItemType::TextEditor);
     textEditor->setIcon(0,QIcon(":/resource/images/panelIcon/texteditor.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,textEditor);
-    //sm_componentNameList.insert("Text Editor");
 
 
     auto imageItem=new QTreeWidgetItem(QStringList()<<tr("Image Item"),(int)ItemType::ImageItem);
     imageItem->setIcon(0,QIcon(":/resource/images/panelIcon/picturecut.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,imageItem);
-    // sm_componentNameList.insert("Image Item");
 
     auto thermometer=new QTreeWidgetItem(QStringList()<<tr("Thermometer"),(int)ItemType::Thermometer);
     thermometer->setIcon(0,QIcon(":/resource/images/panelIcon/tempreture.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,thermometer);
-    //sm_componentNameList.insert("Thermometer");
 
     auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("Media Player"),(int)ItemType::MediaPlayer);
     mediaPlayer->setIcon(0,QIcon(":/resource/images/panelIcon/mediaplayer.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
-    //sm_componentNameList.insert("Media Player");
 
     auto itemWidth=ui->treeWidget->width();
     auto itemHeight=30;
@@ -383,7 +365,7 @@ void PanelWindow::initTabwidget()
     connect(ui->tabWidget_main->tabBar(),&QTabBar::customContextMenuRequested,this,&PanelWindow::onTabCustomContextMenuRequested);
 
     mp_addTabButton=new QToolButton{ui->tabWidget_main->tabBar()};
-    mp_addTabButton->setIcon(QIcon{":/resource/images/panelIcon/newWorkSpace.svg"});
+    mp_addTabButton->setIcon(QIcon{":/resource/images/mainwindow/newWorkSpace_.svg"});
     mp_addTabButton->setStyleSheet("border:none;");
     mp_addTabButton->setToolTip(tr("Add New Panel"));
     connect(mp_addTabButton,&QToolButton::clicked,this,[&]()
@@ -425,7 +407,7 @@ void PanelWindow::addTabWidgetPage(int idx, const QString &name)
 
 bool PanelWindow::isTheWorkNameExist(const QString &name)
 {
-    for(auto workName:m_viewInfoList)
+    foreach(auto& workName,m_viewInfoList)
     {
         if(workName.m_viewName==name)
         {
@@ -580,14 +562,14 @@ void PanelWindow::on_action_hide_toggled(bool arg1)
     {
         ui->dockWidget->hide();
         ui->action_hide->setToolTip("Show Toolbox");
-        ui->action_hide->setIcon(QIcon(":/resource/monitorpage/show.png"));
+        ui->action_hide->setIcon(QIcon(":/resource/images/monitorpage/prevpage.png"));
         ui->action_hide->setChecked(arg1);
     }
     else
     {
         ui->dockWidget->show();
         ui->action_hide->setToolTip("Hide Toolbox");
-        ui->action_hide->setIcon(QIcon(":/resource/images/monitorpage/hide.png"));
+        ui->action_hide->setIcon(QIcon(":/resource/images/monitorpage/nextpage.png"));
         ui->action_hide->setChecked(arg1);
     }
 }
@@ -731,12 +713,12 @@ void PanelWindow::on_action_userMode_triggered()
     if(m_isUserMode)
     {
         ui->action_userMode->setToolTip("Designer Mode");
-        ui->action_userMode->setIcon(QIcon{":/resource/images/panelIcon/designerMode.svg"});
+        ui->action_userMode->setIcon(QIcon{":/resource/images/simulationpage/designerMode_.svg"});
     }
     else
     {
         ui->action_userMode->setToolTip("User Mode");
-        ui->action_userMode->setIcon(QIcon{":/resource/images/panelIcon/disableDesignerMode.svg"});
+        ui->action_userMode->setIcon(QIcon{":/resource/images/simulationpage/disableDesignerMode.svg"});
 
     }
     ui->tabWidget_main->setTabsClosable(!m_isUserMode);

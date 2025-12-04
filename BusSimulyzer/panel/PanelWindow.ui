@@ -51,7 +51,7 @@
      <x>0</x>
      <y>0</y>
      <width>1032</width>
-     <height>23</height>
+     <height>21</height>
     </rect>
    </property>
   </widget>
@@ -99,7 +99,6 @@
        <property name="font">
         <font>
          <pointsize>10</pointsize>
-         <weight>50</weight>
          <bold>false</bold>
         </font>
        </property>
@@ -153,7 +152,6 @@ QTreeWidget::item:hover {
         </property>
         <property name="font">
          <font>
-          <weight>75</weight>
           <bold>true</bold>
          </font>
         </property>
@@ -164,7 +162,6 @@ QTreeWidget::item:hover {
         </property>
         <property name="font">
          <font>
-          <weight>75</weight>
           <bold>true</bold>
          </font>
         </property>
@@ -175,7 +172,6 @@ QTreeWidget::item:hover {
         </property>
         <property name="font">
          <font>
-          <weight>75</weight>
           <bold>true</bold>
          </font>
         </property>
@@ -264,7 +260,7 @@ QTreeWidget::item:hover {
   <action name="actiontest">
    <property name="icon">
     <iconset resource="../resource.qrc">
-     <normaloff>:/resource/BusSimulyzerPy/Python-3.8.api</normaloff>:/resource/BusSimulyzerPy/Python-3.8.api</iconset>
+     <normaloff>:/resource/images/simulationpage/canlin.png</normaloff>:/resource/images/simulationpage/canlin.png</iconset>
    </property>
    <property name="text">
     <string>Display</string>
@@ -282,8 +278,8 @@ QTreeWidget::item:hover {
    </property>
    <property name="icon">
     <iconset resource="../resource.qrc">
-     <normaloff>:/resource/images/panelIcon/disableDesignerMode.svg</normaloff>
-     <normalon>:/resource/images/panelIcon/designerMode.svg</normalon>:/resource/images/panelIcon/disableDesignerMode.svg</iconset>
+     <normaloff>:/resource/images/simulationpage/disableDesignerMode.svg</normaloff>
+     <normalon>:/resource/images/simulationpage/designerMode_.svg</normalon>:/resource/images/simulationpage/disableDesignerMode.svg</iconset>
    </property>
    <property name="text">
     <string>User Mode</string>

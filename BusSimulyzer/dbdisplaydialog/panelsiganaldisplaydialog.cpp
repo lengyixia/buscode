@@ -8,7 +8,9 @@
 #include "appsingleton.h"
 #include "AutosarArxmlLib.h"
 #include "AutosarArxmlHandle.h"
+#include "EthArxmlGlobalDefine.h"
 #include "dbdisplaytreeitem.h"
+#include "someiphelp.h"
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
 #include <DBCHelper.h>
@@ -294,11 +296,11 @@ void PanelSiganalDisplayDialog::fillSomeIpFieldInfo(signalInfo &sigInfo, QStanda
     sigInfo.m_cpp = cpp;
     auto compumethod{cpp->computhed};
     auto methodCategory{compumethod->category};
-    if(cpp->type == double_type)
+    if(cpp->type == type_double)
     {
         sigInfo.decimalNumber = 6;
     }
-    else if(cpp->type == float_type)
+    else if(cpp->type == type_float)
     {
         sigInfo.decimalNumber = 2;
     }
@@ -617,7 +619,8 @@ StateMap PanelSiganalDisplayDialog::buildModels()
         }
         else Q_ASSERT(false);
     }
-    if(hasEth)
+    auto &arxmlService{AppSingleton<ArxmlServiceInfo>::instance()};
+    if(!arxmlService.getFileListLoaded().isEmpty())
     {
         QStandardItem *chnNameItem{createNodeItemAndSetParamit("Eth")};
         m_ethRootItem=chnNameItem;
@@ -1316,8 +1319,7 @@ void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStanda
         vectorEle1_1 = createNodeItemAndSetParamit(QString("%1{min=0,max=%2}").arg(cppName).arg(vectorMaxSize), userRoles, true);
         itemInfo = cppName;
     }
-    QString vectorInfo2St;
-    getVector2StName(cpp, vectorInfo2St);
+    QString vectorInfo2St{getVector2StName(cpp)};
     auto vectorEle1_2{createNodeItemAndSetParamit(vectorInfo2St + QString("[%1]").arg(vectorMaxSize), userRoles, true)};
     parentItem->appendRow({vectorEle1_1, vectorEle1_2});
     auto vectorEle2_1{createNodeItemAndSetParamit("Items", userRoles, true)};
@@ -1339,8 +1341,8 @@ void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStanda
                 userRoles.clear();
                 userRoles.append({RESTORE_ITEMPATH, tmoItemInfoStr});
                 userRoles.append({SIGNAL_PROTOCOL, SOMEIP_TYPEREFERENCE});
-                auto typeItem_1{new QStandardItem(QString("Item[%1]").arg(i))};
-                auto typeItem_2{new QStandardItem(vectorEle->shortName.data())};
+                auto typeItem_1{createNodeItemAndSetParamit(QString("Item[%1]").arg(i), userRoles, true)};
+                auto typeItem_2{createNodeItemAndSetParamit(vectorEle->shortName.data())};
                 setTypeReferenceItemType(typeItem_1, vectorEle);
                 setTypeReferenceItemType(typeItem_2, vectorEle);
                 vectorEle2_1->appendRow({typeItem_1, typeItem_2});
@@ -1367,7 +1369,7 @@ void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStanda
                 userRoles.clear();
                 userRoles.append({SYSTEMVARANDSOMEIP_TYPE, STRING_TYPE});
                 userRoles.append({SIGNAL_PROTOCOL, SOMEIP_STRING});
-                auto strItem{new QStandardItem(QString("Item[%1]").arg(i))};
+                auto strItem{createNodeItemAndSetParamit(QString("Item[%1]").arg(i), userRoles, true)};
                 vectorEle2_1->appendRow(strItem);
                 break;
             }
@@ -1406,8 +1408,7 @@ void PanelSiganalDisplayDialog::makeArrayItem(std::shared_ptr<Cpp> cpp, QStandar
     auto eleCppList{cpp->subElements};
     if(!eleCppList->size()) return;
     auto eleCpp = eleCppList->at(0);
-    QString vectorInfo2St;
-    getVector2StName(cpp, vectorInfo2St);
+    QString vectorInfo2St{getVector2StName(cpp)};
     auto arrayEle1_2{createNodeItemAndSetParamit(vectorInfo2St + QString("[%1]").arg(arraySize), userRoles, true)};
     parentItem->appendRow({arrayEle1_1, arrayEle1_2});
     auto arrayEle2_1{createNodeItemAndSetParamit("Items", userRoles, true)};
@@ -1427,7 +1428,7 @@ void PanelSiganalDisplayDialog::makeArrayItem(std::shared_ptr<Cpp> cpp, QStandar
             userRoles.append({SIGNAL_PROTOCOL, SOMEIP_TYPEREFERENCE});
             auto typeItem_1{createNodeItemAndSetParamit(QString("Item[%1]").arg(i), userRoles, true)};
             userRoles.clear();
-            auto typeItem_2{createNodeItemAndSetParamit(eleCpp->shortName.data(), userRoles, true)};
+            auto typeItem_2{createNodeItemAndSetParamit(eleCpp->shortName.data())};
             setTypeReferenceItemType(typeItem_1, eleCpp);
             setTypeReferenceItemType(typeItem_2, eleCpp);
             arrayEle2_1->appendRow({typeItem_1, typeItem_2});
@@ -1582,35 +1583,6 @@ void PanelSiganalDisplayDialog::makeItemByCategory(std::shared_ptr<Cpp> cpp, QSt
     }
 }
 
-void PanelSiganalDisplayDialog::getVector2StName(std::shared_ptr<Cpp> cpp, QString &scName)
-{
-    auto temCpp{cpp->elementTemplate};
-    auto temCppCategory{temCpp->categry};
-    QMap<Type, QString> typeMap{{bool_type, "bool"}, {uint8_t_type, "uint8"}, {int8_t_type, "int8"},
-                                {uint16_t_type, "uint16"}, {int16_t_type, "int16"}, {uint32_t_type, "uint32"},
-                                {int32_t_type, "int32"}, {uint64_t_type, "uint64"}, {int64_t_type, "int64"},
-                                {float_type, "float"}, {double_type, "double"}};
-    switch (temCppCategory)
-    {
-    case TYPE_REFERENCE:
-    {
-        auto type{temCpp->type};
-        scName = typeMap.contains(type) ? typeMap[type] : "unknow";
-        break;
-    }
-    case VECTOR:
-    case STRUCTURE:
-    case ARRAY:
-    case STRING:
-    {
-        scName = temCpp->shortName.data();
-        break;
-    }
-    default:
-        break;
-    }
-}
-
 void PanelSiganalDisplayDialog::makeItemFieldInfo(QStandardItem *item, QStandardItem *parentItem, const QString &info)
 {
     QString parentItemInfo = parentItem->data(RESTORE_ITEMPATH).toString();
@@ -1648,7 +1620,6 @@ void PanelSiganalDisplayDialog::setTypeReferenceItemType(QStandardItem *item, st
 void PanelSiganalDisplayDialog::updateItemVisable()
 {
     showEsPanelSiganelDisDialog(m_type);
-    ui->treeView->expandAll();
 }
 
 void PanelSiganalDisplayDialog::setItemFlagsRecursively(QStandardItem *rootItem, signalType type, bool enableItem)

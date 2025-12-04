@@ -164,7 +164,7 @@ int loadArxmlAndGetNames(HANDLE &client1Handle)
         return ret;
     }
 
-    vector<char> serviceInstanceNamesBuffer(50*1024*1024,0);
+    vector<char> serviceInstanceNamesBuffer(5*1024*1024,0);
     ret=getAllProvidedServiceInstanceNames(client1Handle,serviceInstanceNamesBuffer.data(),serviceInstanceNamesBuffer.size());
     if(ret!=SOMEIP_SUCCESS)
     {
@@ -274,7 +274,7 @@ int addRequiredService(HANDLE &client1Handle)
 //1.展示发送数据库中带e2e的CAN消息
 int main(int argc, char *argv[])
 {
-    cout<<"main:"<<endl;
+    cout<<"main:"<<endl<<endl;
     auto ret{initSomeIp()};
     if(ret!=SOMEIP_SUCCESS)
     {

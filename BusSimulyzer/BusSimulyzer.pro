@@ -175,8 +175,6 @@ HEADERS += \
     diagnose/checkdiagnosisnamecollision.h \
     diagnose/dealDllFile/std_dllapi.h \
     diagnose/diagnosewindow.h \
-#    diagnose/doip/doipadu.h \
-#    diagnose/doip/prot_iso13400.h \
     diagnose/myservicedisplaywidget.h \
     diagnose/serviceType/customsevice.h \
     diagnose/serviceType/service_14.h \

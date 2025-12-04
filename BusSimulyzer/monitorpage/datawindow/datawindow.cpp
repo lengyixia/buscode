@@ -20,6 +20,9 @@
 
 #define  ROW_HEIGHT 30
 
+#define RESTORE_FILENAME Qt::UserRole + 1
+#define RESTORE_CPPSTRUCT Qt::UserRole + 2
+
 
 extern bool isChinese;
 Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,grey,(QPixmap(":/resource/images/monitorpage/lamp_grey.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)))
@@ -119,7 +122,7 @@ QList<QPair<QString, QString> > DataWindow::getChannelAndSignals()
     {
         const QString chnName = tableWidget->item(i,0)->text();
         const QString sigName = tableWidget->item(i,1)->text();
-        const QString fileName=tableWidget->item(i,1)->data(RESTORE_FILE_NAME).toString();
+        const QString fileName=tableWidget->item(i,1)->data(RESTORE_FILENAME).toString();
         list.append(qMakePair(chnName,sigName+":"+fileName));
     }
     return list;
@@ -170,7 +173,7 @@ void DataWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const
         auto sigItem=tableWidget->item(row,1);
         QString chnName=chnItem->text();
         QString sigPath=sigItem->text();
-        QString fileName=sigItem->data(RESTORE_FILE_NAME).toString();
+        QString fileName=sigItem->data(RESTORE_FILENAME).toString();
         QString realName=chnName+":"+sigPath;
         if(fileName.isEmpty())
             continue;
@@ -201,7 +204,7 @@ void DataWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const
             if(ret)
                 return;
             tableWidget->item(row,2)->setText(QString::number(someipValue.value()));
-            auto cpp=sigItem->data(STORAGE_CPPSTRUCT).value<std::shared_ptr<Cpp>>();
+            auto cpp=sigItem->data(RESTORE_CPPSTRUCT).value<std::shared_ptr<Cpp>>();
             if(!cpp)
                 return;
             SomeIPElement element(cpp->type,someipValue.value());
@@ -454,8 +457,8 @@ void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo
         tableWidget->setRowHeight(row,ROW_HEIGHT);
         tableWidget->setItem(row,0,new QTableWidgetItem(vname));
         tableWidget->setItem(row,1,new QTableWidgetItem(signame));
-        tableWidget->item(row,1)->setData(RESTORE_FILE_NAME,siginfo.m_fileName);
-        tableWidget->item(row,1)->setData(STORAGE_CPPSTRUCT,QVariant::fromValue(siginfo.m_cpp));
+        tableWidget->item(row,1)->setData(RESTORE_FILENAME,siginfo.m_fileName);
+        tableWidget->item(row,1)->setData(RESTORE_CPPSTRUCT,QVariant::fromValue(siginfo.m_cpp));
         tableWidget->setItem(row,2,new QTableWidgetItem(""));
         tableWidget->setItem(row,3,new QTableWidgetItem("-"));
         tableWidget->setItem(row,4,new QTableWidgetItem(QString::number(lowerLimit)));
@@ -502,7 +505,7 @@ void DataWindow::processData()
         auto& mp=(*dataframes)[i]->getSigMap();
         for(auto it = mp.begin();it!=mp.end();++it)
         {
-            appendOneSignal(QString("%1:%2").arg((*dataframes)[i]->vChnName,it.key()),it.value());
+            appendOneSignal(QString("%1:%2-%3").arg((*dataframes)[i]->vChnName,(*dataframes)[i]->getFrameName(),it.key()),it.value());
         }
     }
 
@@ -543,6 +546,9 @@ void DataWindow::appendOneSignal(const QString &sigName, const SigValueInfo &sig
             QString realChnName=sigNameList.at(0);
             sigNameList.removeFirst();
             QString realSigName=sigNameList.join("");
+            sigNameList=realSigName.split("-");
+            sigNameList.removeFirst();
+            realSigName=sigNameList.join("");
             std::tuple<bool,double,double,QString,double,char,double> sigTuple;
             if(type == CAN) sigTuple = getCanSignalInfo(realChnName,realSigName);
             else if(type == LIN) sigTuple = getLinSignalInfo(realChnName,realSigName);

@@ -416,19 +416,18 @@ int EthArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppIm
     }
     if(cppImplementationDataType->dataType!=nullptr)
     {
-        std::unordered_map<std::string,Type> ty;
-        ty.insert(std::make_pair("bool",bool_type));
-        ty.insert(std::make_pair("uint8_t",uint8_t_type));
-        ty.insert(std::make_pair("int8_t",int8_t_type));
-        ty.insert(std::make_pair("uint16_t",uint16_t_type));
-        ty.insert(std::make_pair("int16_t",int16_t_type));
-        ty.insert(std::make_pair("uint32_t",uint32_t_type));
-        ty.insert(std::make_pair("int32_t",int32_t_type));
-        ty.insert(std::make_pair("uint64_t",uint64_t_type));
-        ty.insert(std::make_pair("int64_t",int64_t_type));
-        ty.insert(std::make_pair("float",float_type));
-        ty.insert(std::make_pair("double",double_type));
-        ty.insert(std::make_pair("string",string_type));
+        std::unordered_map<std::string,DataType> ty;
+        ty.insert(std::make_pair("bool",type_bool));
+        ty.insert(std::make_pair("uint8_t",type_uint8_t));
+        ty.insert(std::make_pair("int8_t",type_int8_t));
+        ty.insert(std::make_pair("uint16_t",type_uint16_t));
+        ty.insert(std::make_pair("int16_t",type_int16_t));
+        ty.insert(std::make_pair("uint32_t",type_uint32_t));
+        ty.insert(std::make_pair("int32_t",type_int32_t));
+        ty.insert(std::make_pair("uint64_t",type_uint64_t));
+        ty.insert(std::make_pair("int64_t",type_int64_t));
+        ty.insert(std::make_pair("float",type_float));
+        ty.insert(std::make_pair("double",type_double));
        // ty.insert(std::make_pair("none_type",none_type));
         std::string type=cppImplementationDataType->dataType->shortName;
         auto it=ty.find(type);
@@ -437,7 +436,7 @@ int EthArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp,std::shared_ptr<CppIm
             cpp->type=it->second;
         }else
         {
-            cpp->type=none_type;
+            cpp->type=type_none;
         }
     }
     if(cppImplementationDataType->cppTemplateArgument!=nullptr )

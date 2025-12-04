@@ -4973,7 +4973,8 @@ int DeviceConfig::setSpecifyIpV4Address(const QString &vChnName, int index, cons
 
 int DeviceConfig::setSpecifyIPv6Address(const QString &vChnName, int index, const QString &ip)
 {
-    uByteArray ipv6Addr=unCompressIpv6(ip.toUtf8().data());
+    uByteArray ipv6Addr;
+    unCompressIpv6(ip.toUtf8().data(),ipv6Addr);
     // 将解析后的IPv6地址放入到uByteArray数组中
     uByteArray arr={0x09};
     arr.emplace_back(index);
@@ -4984,7 +4985,8 @@ int DeviceConfig::setSpecifyIPv6Address(const QString &vChnName, int index, cons
 
 int DeviceConfig::setEthChnLanIpv6(const QString &vChnName, int index, const QString &ip)
 {
-    uByteArray ipv6Addr=unCompressIpv6(ip.toUtf8().data());
+    uByteArray ipv6Addr;
+    unCompressIpv6(ip.toUtf8().data(),ipv6Addr);
     // 将解析后的IPv6地址放入到uByteArray数组中
     uByteArray arr={0x04};
     arr.emplace_back(index);
@@ -5024,7 +5026,8 @@ int DeviceConfig::setEcuVlanIdIpv6(const QString &vChnName, int index, c_uint16_
 int DeviceConfig::setTargetEcuIpv6(const QString &vChnName, int index, const QString &ip, c_int8_t mask)
 {
     // 定义一个数组来存储解析后的IPv6地址，每个元素为16位（2字节）
-    uByteArray ipv6Addr=unCompressIpv6(ip.toUtf8().data());
+    uByteArray ipv6Addr;
+    unCompressIpv6(ip.toUtf8().data(),ipv6Addr);
     // 将解析后的IPv6地址放入到uByteArray数组中
     uByteArray arr{0x06};
     arr.emplace_back(index);

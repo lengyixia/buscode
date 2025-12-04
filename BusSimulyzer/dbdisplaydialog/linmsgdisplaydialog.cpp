@@ -8,6 +8,8 @@
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
 
+#define IDENTIFIER_ROLE Qt::UserRole + 1
+
 LinMsgDisplayDialog::LinMsgDisplayDialog(QWidget *parent)
     : DbDisplayDialog(parent)
 {
@@ -38,7 +40,7 @@ StateMap LinMsgDisplayDialog::buildModels()
         if(state!=Loaded)
             continue;
 
-        QStandardItem *chnNameItem = new QStandardItem(chn.name);
+        QStandardItem *chnNameItem{createNodeItemAndSetParamit(chn.name)};
         m_model->appendRow(chnNameItem);
         if(chn.type==LIN)
         {
@@ -58,15 +60,16 @@ void LinMsgDisplayDialog::createLinMessagesItem(QStandardItem *chnNameItem)
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(chnNameItem->text());
         if(!AutosarArxmlHandle)
             return;
-        QStandardItem *messagesItem = new QStandardItem("Messages");
+        QStandardItem *messagesItem{createNodeItemAndSetParamit("Messages")};
         chnNameItem->appendRow(messagesItem);
         for(const auto &frameMp:AutosarArxmlHandle->getAllLinFrames())
         {
             auto frame=frameMp.second;
             if(!frame)
                 continue;
-            QStandardItem *msgItem = new QStandardItem(frame->name.data());
-            msgItem->setData(frame->identifier,Qt::UserRole);
+            QList<UserRolePair> userRoles;
+            userRoles.append({IDENTIFIER_ROLE, frame->identifier});
+            QStandardItem *msgItem{createNodeItemAndSetParamit(frame->name.data(), userRoles)};
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(frame->identifier)));
         }
@@ -78,8 +81,9 @@ void LinMsgDisplayDialog::createLinMessagesItem(QStandardItem *chnNameItem)
         chnNameItem->appendRow(messagesItem);
         for(auto &msg : network->frames())
         {
-            QStandardItem *msgItem = new QStandardItem(msg->name());
-            msgItem->setData(msg->id(),Qt::UserRole);
+            QList<UserRolePair> userRoles;
+            userRoles.append({IDENTIFIER_ROLE, msg->id()});
+            QStandardItem *msgItem{createNodeItemAndSetParamit(msg->name(), userRoles)};
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(msg->id())));
         }
@@ -94,32 +98,34 @@ void LinMsgDisplayDialog::createLinNodesItem(QStandardItem *chnNameItem)
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(chnNameItem->text());
         if(!AutosarArxmlHandle)
             return;
-        QStandardItem *nodesItem = new QStandardItem("Nodes");
+        QStandardItem *nodesItem{createNodeItemAndSetParamit("Nodes")};
         chnNameItem->appendRow(nodesItem);
         auto linEcus=AutosarArxmlHandle->getEcuLinMap();
         for(const auto &pair:linEcus)
         {
             auto ecuName=pair.first;
             auto ecu=pair.second;
-            QStandardItem *nodeItem = new QStandardItem(pair.first.data());
+            QStandardItem *nodeItem{createNodeItemAndSetParamit(pair.first.data())};
             nodesItem->appendRow(nodeItem);
-            QStandardItem *txMsgItem = new QStandardItem("Tx Messages");
+            QStandardItem *txMsgItem{createNodeItemAndSetParamit("Tx Messages")};
             nodeItem->appendRow(txMsgItem);
-            QStandardItem *rxMsgItem = new QStandardItem("Rx Messages");
+            QStandardItem *rxMsgItem{createNodeItemAndSetParamit("Rx Messages")};
             nodeItem->appendRow(rxMsgItem);
 
             for(const auto &txFrame:ecu->txFrames)
             {
-                QStandardItem *msgItem = new QStandardItem(txFrame->name.data());
-                msgItem->setData(txFrame->identifier,Qt::UserRole);
+                QList<UserRolePair> userRoles;
+                userRoles.append({IDENTIFIER_ROLE, txFrame->identifier});
+                QStandardItem *msgItem{createNodeItemAndSetParamit(txFrame->name.data(), userRoles)};
                 txMsgItem->appendRow(msgItem);
                 txMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(txFrame->identifier)));
             }
 
             for(const auto &rxFrame:ecu->rxFrames)
             {
-                QStandardItem *msgItem = new QStandardItem(rxFrame->name.data());
-                msgItem->setData(rxFrame->identifier,Qt::UserRole);
+                QList<UserRolePair> userRoles;
+                userRoles.append({IDENTIFIER_ROLE, rxFrame->identifier});
+                QStandardItem *msgItem{createNodeItemAndSetParamit(rxFrame->name.data(), userRoles)};
                 rxMsgItem->appendRow(msgItem);
                 rxMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(rxFrame->identifier)));
             }
@@ -128,22 +134,23 @@ void LinMsgDisplayDialog::createLinNodesItem(QStandardItem *chnNameItem)
     else
     {
         auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
-        QStandardItem *nodesItem = new QStandardItem("Nodes");
+        QStandardItem *nodesItem{createNodeItemAndSetParamit("Nodes")};
         chnNameItem->appendRow(nodesItem);
         for(auto &node : network->nodes())
         {
-            QStandardItem *nodeItem = new QStandardItem(node->name());
+            QStandardItem *nodeItem{createNodeItemAndSetParamit(node->name())};
             nodesItem->appendRow(nodeItem);
-            QStandardItem *txMsgItem = new QStandardItem("Tx Messages");
+            QStandardItem *txMsgItem{createNodeItemAndSetParamit("Tx Messages")};
             nodeItem->appendRow(txMsgItem);
-            QStandardItem *rxMsgItem = new QStandardItem("Rx Messages");
+            QStandardItem *rxMsgItem{createNodeItemAndSetParamit("Rx Messages")};
             nodeItem->appendRow(rxMsgItem);
 
             //tx
             for(auto &txMsg : network->getTxFramesForNode(node->name()))
             {
-                QStandardItem *msgItem = new QStandardItem(txMsg->name());
-                msgItem->setData(txMsg->id(),Qt::UserRole);
+                QList<UserRolePair> userRoles;
+                userRoles.append({IDENTIFIER_ROLE, txMsg->id()});
+                QStandardItem *msgItem{createNodeItemAndSetParamit(txMsg->name(), userRoles)};
                 txMsgItem->appendRow(msgItem);
                 txMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(txMsg->id())));
             }
@@ -151,8 +158,9 @@ void LinMsgDisplayDialog::createLinNodesItem(QStandardItem *chnNameItem)
             //rx
             for(auto &rxMsg : network->getTxFramesForNode(node->name()))
             {
-                QStandardItem *msgItem = new QStandardItem(rxMsg->name());
-                msgItem->setData(rxMsg->id(),Qt::UserRole);
+                QList<UserRolePair> userRoles;
+                userRoles.append({IDENTIFIER_ROLE, rxMsg->id()});
+                QStandardItem *msgItem{createNodeItemAndSetParamit(rxMsg->name(), userRoles)};
                 rxMsgItem->appendRow(msgItem);
                 rxMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(rxMsg->id())));
             }
@@ -175,7 +183,7 @@ std::tuple<bool,QString,QString,quint8> LinMsgDisplayDialog::getSelectResult()
     if (!sourceIndexC0.isValid()) return ret;
 
     QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
-    QVariant var = item->data(Qt::UserRole);
+    QVariant var = item->data(IDENTIFIER_ROLE);
     if (!var.isValid()) return ret;
 
     QString chnName;

@@ -183,6 +183,7 @@ void DbDisplayDialog::on_treeView_doubleClicked(const QModelIndex &index)
             clearFieldItemChilds(fieldItem);
             expandSomeIpFieldItem(fieldItem);
             updateItemVisable();
+            ui->treeView->expandAll();
             return;
         }
     }

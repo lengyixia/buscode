@@ -4436,19 +4436,19 @@ getReturnCodeStr(ret)%1.</source>
     </message>
     <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="249"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1119"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1121"/>
         <source>No Cursor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="250"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1124"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1126"/>
         <source>Measurement Cursor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="251"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1129"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1131"/>
         <source>Difference Cursor</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4519,7 +4519,7 @@ getReturnCodeStr(ret)%1.</source>
     </message>
     <message>
         <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="424"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1337"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1339"/>
         <source>Delete Signal</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4540,53 +4540,53 @@ getReturnCodeStr(ret)%1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1018"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1020"/>
         <source>Tip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1018"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1020"/>
         <source>There are added signals that have been ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1030"/>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1055"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1032"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1057"/>
         <source>Please confirm deletion</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1030"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1032"/>
         <source>This operation will delete all selected signals. Please operate with caution.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1055"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1057"/>
         <source>This operation will delete the selected signal. Please operate with caution.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1081"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1083"/>
         <source>Find failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1081"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1083"/>
         <source>There is no signal for %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1496"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1498"/>
         <source>Begin: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1497"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1499"/>
         <source>End: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1498"/>
+        <location filename="../monitorpage/graphicpage/graphicwidget.cpp" line="1500"/>
         <source>Div: </source>
         <translation type="unfinished"></translation>
     </message>
@@ -5444,11 +5444,6 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="157"/>
-        <source>Toggle Time Absolute/Relative</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="163"/>
         <source>Absolute</source>
         <translation type="unfinished"></translation>
@@ -5464,8 +5459,8 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="167"/>
-        <source>Toggle Time </source>
+        <location filename="../monitorpage/logviewwindow/logviewwidget.cpp" line="157"/>
+        <source>Absolute/Relative</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6693,48 +6688,48 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.ui" line="215"/>
+        <location filename="../panel/PanelWindow.ui" line="214"/>
         <source>Load</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.ui" line="218"/>
+        <location filename="../panel/PanelWindow.ui" line="217"/>
         <source>Load Panel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.ui" line="228"/>
-        <location filename="../panel/PanelWindow.ui" line="231"/>
+        <location filename="../panel/PanelWindow.ui" line="227"/>
+        <location filename="../panel/PanelWindow.ui" line="230"/>
         <source>Start</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.ui" line="243"/>
+        <location filename="../panel/PanelWindow.ui" line="242"/>
         <source>Hide</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.ui" line="246"/>
+        <location filename="../panel/PanelWindow.ui" line="245"/>
         <source>Hide Toolbox</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.ui" line="255"/>
+        <location filename="../panel/PanelWindow.ui" line="254"/>
         <source>Save</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.ui" line="258"/>
+        <location filename="../panel/PanelWindow.ui" line="257"/>
         <source>Save Panel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.ui" line="267"/>
+        <location filename="../panel/PanelWindow.ui" line="266"/>
         <source>Display</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.ui" line="270"/>
+        <location filename="../panel/PanelWindow.ui" line="269"/>
         <source>Show Messages</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6751,165 +6746,165 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="117"/>
+        <location filename="../panel/PanelWindow.cpp" line="116"/>
         <source>Toolbox</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="119"/>
+        <location filename="../panel/PanelWindow.cpp" line="118"/>
         <source>Combo Box</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="124"/>
+        <location filename="../panel/PanelWindow.cpp" line="122"/>
         <source>Signal Group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="129"/>
+        <location filename="../panel/PanelWindow.cpp" line="126"/>
         <source>Button</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="134"/>
+        <location filename="../panel/PanelWindow.cpp" line="130"/>
         <source>Spin Box</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="139"/>
+        <location filename="../panel/PanelWindow.cpp" line="134"/>
         <source>Check Box</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="144"/>
+        <location filename="../panel/PanelWindow.cpp" line="138"/>
         <source>Radio Button</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="149"/>
+        <location filename="../panel/PanelWindow.cpp" line="142"/>
         <source>Track Bar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="153"/>
+        <location filename="../panel/PanelWindow.cpp" line="146"/>
         <source>Vertical Track Bar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="159"/>
+        <location filename="../panel/PanelWindow.cpp" line="152"/>
         <source>Progress Bar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="164"/>
+        <location filename="../panel/PanelWindow.cpp" line="156"/>
         <source>LED</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="169"/>
+        <location filename="../panel/PanelWindow.cpp" line="160"/>
         <source>Picture</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="175"/>
+        <location filename="../panel/PanelWindow.cpp" line="165"/>
         <source>LCD</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="180"/>
+        <location filename="../panel/PanelWindow.cpp" line="169"/>
         <source>Analog Gauge</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="185"/>
+        <location filename="../panel/PanelWindow.cpp" line="173"/>
         <source>Text Display</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="201"/>
+        <location filename="../panel/PanelWindow.cpp" line="186"/>
         <source>Image Item</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="369"/>
-        <location filename="../panel/PanelWindow.cpp" line="470"/>
+        <location filename="../panel/PanelWindow.cpp" line="351"/>
+        <location filename="../panel/PanelWindow.cpp" line="452"/>
         <source>Information</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="369"/>
+        <location filename="../panel/PanelWindow.cpp" line="351"/>
         <source>The last one can&apos;t be deleted.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="373"/>
+        <location filename="../panel/PanelWindow.cpp" line="355"/>
         <source>Confirm</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="373"/>
+        <location filename="../panel/PanelWindow.cpp" line="355"/>
         <source>Are you sure delete %1?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="381"/>
+        <location filename="../panel/PanelWindow.cpp" line="363"/>
         <source>Rename</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="388"/>
+        <location filename="../panel/PanelWindow.cpp" line="370"/>
         <source>Add New Panel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="392"/>
-        <location filename="../panel/PanelWindow.cpp" line="395"/>
-        <location filename="../panel/PanelWindow.cpp" line="404"/>
+        <location filename="../panel/PanelWindow.cpp" line="374"/>
+        <location filename="../panel/PanelWindow.cpp" line="377"/>
+        <location filename="../panel/PanelWindow.cpp" line="386"/>
         <source>Panel %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="456"/>
+        <location filename="../panel/PanelWindow.cpp" line="438"/>
         <source>Rename Panel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="457"/>
+        <location filename="../panel/PanelWindow.cpp" line="439"/>
         <source>Please enter a new name of the Panel.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="470"/>
+        <location filename="../panel/PanelWindow.cpp" line="452"/>
         <source>There are already a same name exists.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="499"/>
+        <location filename="../panel/PanelWindow.cpp" line="481"/>
         <source>View %1 not exist.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="706"/>
+        <location filename="../panel/PanelWindow.cpp" line="688"/>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="190"/>
+        <location filename="../panel/PanelWindow.cpp" line="177"/>
         <source>Clock</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="195"/>
+        <location filename="../panel/PanelWindow.cpp" line="181"/>
         <source>Text Editor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="206"/>
+        <location filename="../panel/PanelWindow.cpp" line="190"/>
         <source>Thermometer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelWindow.cpp" line="211"/>
+        <location filename="../panel/PanelWindow.cpp" line="194"/>
         <source>Media Player</source>
         <translation type="unfinished"></translation>
     </message>
@@ -11121,11 +11116,6 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="112"/>
-        <source>Toggle Time Absolute/Relative</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../monitorpage/tracepage/tracepage.cpp" line="117"/>
         <source>Absolute</source>
         <translation type="unfinished"></translation>
@@ -11141,8 +11131,8 @@ Please check the media service plugins are installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../monitorpage/tracepage/tracepage.cpp" line="121"/>
-        <source>Toggle Time </source>
+        <location filename="../monitorpage/tracepage/tracepage.cpp" line="112"/>
+        <source>Absolute/Relative</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -11510,39 +11500,39 @@ p, li { white-space: pre-wrap; }
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="247"/>
+        <location filename="../script/pythonIDE.ui" line="248"/>
         <location filename="../script/pythonIDE.cpp" line="601"/>
         <source>System Variables</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="250"/>
+        <location filename="../script/pythonIDE.ui" line="251"/>
         <source>...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="283"/>
+        <location filename="../script/pythonIDE.ui" line="284"/>
         <source>Channel Select:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="380"/>
+        <location filename="../script/pythonIDE.ui" line="381"/>
         <source>Functions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="386"/>
-        <location filename="../script/pythonIDE.ui" line="412"/>
+        <location filename="../script/pythonIDE.ui" line="387"/>
+        <location filename="../script/pythonIDE.ui" line="413"/>
         <source>Filter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="406"/>
+        <location filename="../script/pythonIDE.ui" line="407"/>
         <source>Symbols</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="470"/>
+        <location filename="../script/pythonIDE.ui" line="471"/>
         <source>clear</source>
         <translation type="unfinished"></translation>
     </message>
@@ -11669,7 +11659,7 @@ p, li { white-space: pre-wrap; }
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../script/pythonIDE.ui" line="293"/>
+        <location filename="../script/pythonIDE.ui" line="294"/>
         <location filename="../script/pythonIDE.cpp" line="1104"/>
         <source>Open Demo</source>
         <translation type="unfinished"></translation>

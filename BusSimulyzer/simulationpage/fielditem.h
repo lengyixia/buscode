@@ -59,7 +59,7 @@ public:
     int getRawDataInString(FieldItem *item, FieldRawDataType &rawData);
     QVariant valueConvert();
     QString valueConvertString();
-    QString getTypeStr(Type type);
+    QString getTypeStr(DataType type);
     std::shared_ptr<InterfaceInformation> getInterfaceInformation() { return m_interface; }
 
 private:
