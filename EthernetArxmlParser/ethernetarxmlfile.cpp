@@ -616,7 +616,8 @@ int Cpp::modifyRawDataByName(FieldValue* rawData, std::vector<std::string> &path
     configCppByRawData(tmpCpp, tmpData);
     if(elementType == E_COMPLEX_TYPE) return -104;
     int ret = modifyCppByCategory(tmpCpp, categry, path, value);
-    if(ret) return ret;
+    if(ret)
+        return ret;
     vector<char> cppRawData;
     makeRawData(tmpCpp, cppRawData);
     if(cppRawData.size() != rawData->len) return -104;
