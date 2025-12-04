@@ -1073,7 +1073,8 @@ void RequiredServiceEventEntryInfo::dealMethodCallResp(MethodId id, const ByteAr
         auto iter=getterValueMap.find(id);
         if(iter!=getterValueMap.end())
         {
-            iter->second->fieldValue=value;
+            if(returnCode==E_OK)
+                iter->second->fieldValue=value;
             SomeIpMng->notifierMethodCallRespToUser(serviceId,id,filedvalue,returnCode,iter->second->fieldName.c_str());
         }
         else
@@ -1271,7 +1272,7 @@ POption RequiredServiceEventEntryInfo::getSuiltableRemoteOption(bool towrite) co
 {
     if(remoteServerOptionList.empty())//远端提供的服务Option为空
     {
-        cerr<<"The server supplyed option is empty,we wIll use UDP!"<<endl;
+        cerr<<"!!The server supplyed option is empty!"<<endl;
         return nullptr;
     }
     else

@@ -70,7 +70,6 @@ POption CommunicationEndPointBase::copyComOption() const
 
 CommunicationEndPointBase::~CommunicationEndPointBase()
 {
-//    cout<<"close socket!"<<endl;
     close();
     if(readingThread.joinable())
         readingThread.join();
@@ -79,6 +78,7 @@ CommunicationEndPointBase::~CommunicationEndPointBase()
 
 void DySomeIp::CommunicationEndPointBase::close()
 {
+    willCloseRxThread.store(true);
     unique_lock<mutex> lock(sockMutex);
     if(m_socket!=INVALID_SOCKET)
     {
@@ -216,11 +216,13 @@ void TcpEndPoint::analysisSomeIpDataMsgFromTcp(ByteArray &data)
 
         if(msgHead.messageType==RESPONSE) //是服务器的回复
         {
-            if(msgHead.returnCode!=E_OK)
-            {
-                cerr<<"Rx someip error:"<<(int)msgHead.returnCode<<endl;
-                continue;
-            }
+            /// @date: 2025.12.04 change by mahg
+            /// @brief:方法的回复出错也要处理
+            // if(msgHead.returnCode!=E_OK)
+            // {
+            //     cerr<<"Rx someip error:"<<(int)msgHead.returnCode<<endl;
+            //     continue;
+            // }
             //方法的回复
             SomeIpMng->ServerRespForMethodCall(msgHead,msgData);
         }
@@ -294,7 +296,6 @@ void TcpEndPoint::readingTcpData()
             }
         close();
         break;
-
     }
 }
 
@@ -408,11 +409,13 @@ void UdpEndPoint::analysisSomeIpDataMsgFromUdp(ByteArray &data, sockaddr_in *src
 
         if(msgHead.messageType==RESPONSE) //是服务器的回复
         {
-            if(msgHead.returnCode!=E_OK)
-            {
-                cerr<<"Rx someip error:"<<(int)msgHead.returnCode<<endl;
-                continue;
-            }
+            /// @date: 2025.12.04 change by mahg
+            /// @brief:方法的回复出错也要处理
+            // if(msgHead.returnCode!=E_OK)
+            // {
+            //     cerr<<"Rx someip error:"<<(int)msgHead.returnCode<<endl;
+            //     continue;
+            // }
             //方法的回复
             SomeIpMng->ServerRespForMethodCall(msgHead,msgData);
         }
@@ -460,6 +463,8 @@ void UdpEndPoint::readingUdpData()
 {
     while(true)
     {
+        if(willCloseRxThread.load())
+            break;
         ByteArray buffer(1024*16,'\0');
         int ret=0;
         sockaddr_in addr;
@@ -484,14 +489,7 @@ void UdpEndPoint::readingUdpData()
                 SomeIpMng->getSomeipRawDataRecvCb()(std::move(raw));
             }
             analysisSomeIpDataMsgFromUdp(buffer,&addr);
-            continue;
         }
-        else{
-            auto err=WSAGetLastError();
-            if(err==WSAEMSGSIZE)
-                continue;
-        }
-        break;
     }
 }
 
@@ -527,22 +525,23 @@ bool UdpEndPoint::buildUdpSocket()
 
 void UdpEndPoint::startRead()
 {
+    willCloseRxThread.store(false);
     readingThread=thread(&UdpEndPoint::readingUdpData,this);
 }
 
 bool UdpEndPoint::udpJionMulticast(const string &addr)
 {
     struct ip_mreq mreq;
-//    cout<<"sd addr:"<<addr<<endl;
     int ret;
     mreq.imr_multiaddr.s_addr = inet_addr(addr.c_str());
     mreq.imr_interface.s_addr = htonl(getIp4FromString(SomeIpMng->getInterfaceIp().c_str()));
     ret=setsockopt(m_socket,IPPROTO_IP,IP_ADD_MEMBERSHIP,(char*)&mreq,sizeof(mreq));
     if(ret<0)
     {
-        cerr<<"sd join multi error!"<<WSAGetLastError()<<endl;
+        cerr<<"sd jion multi "<<addr<<"error!"<<WSAGetLastError()<<endl;
         return false;
     }
+    cerr<<"sd jion multi "<<addr<<"success!"<<endl;
     return true;
 }
 
@@ -605,10 +604,18 @@ UdpEndPiontForSd::UdpEndPiontForSd(int port, bool &running):UdpEndPoint(port),so
     isForSd=true;
 }
 
+UdpEndPiontForSd::~UdpEndPiontForSd()
+{
+    for(auto& str:SdAddrs)
+        leaveMulticast(str);
+}
+
 bool UdpEndPiontForSd::jionMulticast(const string &addr)
 {
     if(std::find(SdAddrs.begin(),SdAddrs.end(),addr)!=SdAddrs.end()) //已经加入过组播组了
         return true;
+    for(auto& str:SdAddrs)
+        leaveMulticast(str);
     close();
     if(readingThread.joinable())
         readingThread.join();
@@ -634,21 +641,22 @@ bool UdpEndPiontForSd::jionMulticast(const string &addr)
 bool UdpEndPiontForSd::leaveMulticast(const string &addr)
 {
     struct ip_mreq mreq;
-//    cout<<"sd addr:"<<addr<<endl;
     int ret;
     mreq.imr_multiaddr.s_addr = inet_addr(addr.c_str());
     mreq.imr_interface.s_addr = htonl(getIp4FromString(SomeIpMng->getInterfaceIp().c_str()));
     ret=setsockopt(m_socket,IPPROTO_IP,IP_DROP_MEMBERSHIP,(char*)&mreq,sizeof(mreq));
     if(ret<0)
     {
-        cerr<<"sd join multi error!"<<WSAGetLastError()<<endl;
+        cerr<<"sd leave multi "<<addr<<"error!"<<WSAGetLastError()<<endl;
         return false;
     }
+    cerr<<"sd leave multi "<<addr<<"success!"<<endl;
     return true;
 }
 
 void UdpEndPiontForSd::analysisSomeIpDataMsgFromUdp(ByteArray &data, sockaddr_in *src)
 {
+    // coutVectorData(data,"rx sd data:");
     if(!someIpRunning)
         return;
     string addr(inet_ntoa(src->sin_addr));

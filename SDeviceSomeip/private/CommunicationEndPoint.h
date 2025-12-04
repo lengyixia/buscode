@@ -1,4 +1,4 @@
-#ifndef COMMUNICATIONENDPOINT_H
+﻿#ifndef COMMUNICATIONENDPOINT_H
 #define COMMUNICATIONENDPOINT_H
 
 #include <memory>
@@ -32,6 +32,7 @@ protected:
     POption m_op=nullptr;
     thread readingThread;
     mutex sockMutex;
+    std::atomic<bool> willCloseRxThread=false;
     //解析someip传输数据的报文
 };
 typedef std::shared_ptr<CommunicationEndPointBase> PComEndPiont;
@@ -68,6 +69,8 @@ protected:
     bool setSocketMultiOpt();
     int m_port;
     bool isForSd;
+
+
 private:
     bool buildMultiSocket(const string& serverAddr);
 };
@@ -77,6 +80,7 @@ typedef std::shared_ptr<UdpEndPoint> PUdpEndPoint;
 {
 public:
       UdpEndPiontForSd(int port,bool& running);
+      ~UdpEndPiontForSd();
       bool jionMulticast(const string & addr);
       bool leaveMulticast(const string & addr);
       const vector<string>& getSdAddrs()const{return SdAddrs;}
