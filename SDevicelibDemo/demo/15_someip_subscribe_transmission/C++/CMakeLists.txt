@@ -6,7 +6,7 @@ project(${PROJECT_NAME} LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(LIB_DIR "C:/Users/lai/Desktop/BusInsight_Pro/make-out/Qt5.14.2x64/release/bin")
+set(LIB_DIR "C:/Users/lai/Desktop/BusInsight_Pro/make-out/Qt5.14.2x64/debug/bin")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${LIB_DIR}")
 message(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
 

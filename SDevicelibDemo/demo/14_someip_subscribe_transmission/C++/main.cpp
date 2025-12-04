@@ -57,6 +57,7 @@ void splitStr(const string& input,vector<string> &splistResult,const char separa
  */
 int changeElementValue(HANDLE &client1Handle,const string &elementPath,FieldValue &fieldValue)
 {
+    cout<<"field element-->name:"<<elementPath<<" fieldValue.len:"<<fieldValue.len<<endl;
     ElementValue elementValue;
     auto ret{getElementValueFromRaw(client1Handle,elementPath.c_str(),&fieldValue,&elementValue)};//获取原来值
     if(ret!=SOMEIP_SUCCESS)
@@ -362,6 +363,15 @@ int readAndShowLastMethodCallInfo(const string &description,const ServiceId &ser
 }
 
 
+/**
+ * @brief loadFieldRawData：将数据库默认值加载到fieldValue里
+ * @param client1Handle：client句柄
+ * @param interfaceName：服务名称
+ * @param fieldName：field名称
+ * @param fieldValue：field值
+ * @param serviceInterfaceId：服务ID
+ * @return
+ */
 int loadFieldRawData(HANDLE &client1Handle,const char *interfaceName,const char *fieldName,FieldValue &fieldValue,const c_uint16_t &serviceInterfaceId)
 {
     vector<char> fieldValueRawDataBuffer(1024,0);//读取field默认值的缓冲区
