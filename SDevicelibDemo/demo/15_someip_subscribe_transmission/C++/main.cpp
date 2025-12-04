@@ -49,6 +49,22 @@ void splitStr(const string& input,vector<string> &splistResult,const char separa
 
 
 /**
+ * @brief printFieldValue：打印某个field值内容
+ * @param fieldName：field名称
+ * @param fieldValue：field值，被打印对象
+ */
+void printFieldValue(const string &fieldName,const FieldValue& fieldValue)
+{
+    cout<<"fieldName:"<<fieldName<<" Field Length:"<<(int)fieldValue.len<<" data:";
+    for(uint32_t i{0};i!=fieldValue.len;++i)
+    {
+        cout<<hex<<(int)(*(fieldValue.value+i))<<endl;
+    }
+    cout<<dec<<endl;
+}
+
+
+/**
  * @brief changeElementValue：修改某个field里某个属性的值，先获取原来的值再修改新值
  * @param client1Handle：代表某个client
  * @param elementPath：属性的路径，格式：servicename.fieldname.subelementname.subelementname...
@@ -67,7 +83,7 @@ int changeElementValue(HANDLE &client1Handle,const string &elementPath,FieldValu
     }
     cout<<"field element-->name:"<<elementPath<<" value:"<<elementValue.value()<<endl;
 
-    elementValue.setValue(1);//设置新值
+    elementValue.setValue(111);//设置新值
     ret=setElementValueToRaw(client1Handle,elementPath.c_str(),fieldValue.value,fieldValue.len,elementValue);//更新field值
     if(ret!=SOMEIP_SUCCESS)
     {
@@ -110,7 +126,9 @@ int changeFieldValue(HANDLE &client1Handle,const string &fieldPath,FieldValue &f
 
             auto elementPath{fieldPath+'.'+string{begin->name}};
             cout<<"TYPE_REFERENCE:"<<" elementPath:"<<elementPath<<endl;
+            printFieldValue("before changeElementValue=====================",fieldValue);
             changeElementValue(client1Handle,elementPath,fieldValue);
+            printFieldValue("after changeElementValue=======================",fieldValue);
             break;
         }
         case ARRAY:
@@ -317,22 +335,6 @@ int loadArxmlAndGetNames(HANDLE &client1Handle)
         cout<<"serviceInterfaceName:"<<serviceInterfaceName<<endl;
     }
     return SOMEIP_SUCCESS;
-}
-
-
-/**
- * @brief printFieldValue：打印某个field值内容
- * @param fieldName：field名称
- * @param fieldValue：field值，被打印对象
- */
-void printFieldValue(const string &fieldName,const FieldValue& fieldValue)
-{
-    cout<<"fieldName:"<<fieldName<<" Field Length:"<<(int)fieldValue.len<<" data:";
-    for(uint32_t i{0};i!=fieldValue.len;++i)
-    {
-        cout<<hex<<(int)(*(fieldValue.value+i))<<endl;
-    }
-    cout<<dec<<endl;
 }
 
 
