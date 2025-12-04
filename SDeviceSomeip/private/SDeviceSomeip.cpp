@@ -68,10 +68,11 @@ std::string lpwstr_to_utf8(LPWSTR wstr) {
 }
 
 #define USE_WCHAR_PATH
-
+#pragma message(BUILD_OUTPUT_NAME)
 std::string GetDynamicLibraryPath()
 {
-    HMODULE hModule = GetModuleHandleA(BUILD_OUTPUT_NAME);
+    string name(BUILD_OUTPUT_NAME);
+    HMODULE hModule = GetModuleHandleA(name.c_str());
     /// @date: 2025.08.20 change by mahg
     /// @brief:修改成wchar,然后统一使用utf-8字符
 #ifdef USE_WCHAR_PATH
@@ -1146,15 +1147,16 @@ int getElementInfoInFieldPath(HANDLE handle, const c_int8_t *namePath, CppValueT
         if(ret)
             return ret;
         auto cpp=fieldInfo->Cpp;
+        if(!cpp)
+            return GET_FIELD_CPPINFO_FAIL;
         strvec.erase(strvec.begin());//field
         for(auto& name:strvec)  //从cpp 开始一级级向下找
         {
             cpp=findNextLevelCppByName(cpp,name);
             if(!cpp)
-                break;
+                return GET_FIELD_CHILDREN_CPPINFO_FAIL;
         }
-        if(!cpp)
-            return PATH_IS_INVALID;
+
         auto size=cpp->subElements->size();
         *realNumber=size;
         if(size>infoNumber)
@@ -1162,7 +1164,11 @@ int getElementInfoInFieldPath(HANDLE handle, const c_int8_t *namePath, CppValueT
         int i=0;
         for(auto& emp:*cpp->subElements)
         {
-            strncpy(info[i].name,emp->shortName.c_str(),MAX_NAME_LEN);
+            if(emp->structEleName.empty())
+                strncpy(info[i].name,emp->shortName.c_str(),MAX_NAME_LEN);
+            else
+                strncpy(info[i].name,emp->structEleName.c_str(),MAX_NAME_LEN);
+
             info[i].categorgy=emp->categry;
             i++;
         }
@@ -1219,12 +1225,12 @@ int getPathCpp(HANDLE handle, const c_int8_t *namePath,std::shared_ptr<Cpp> &cpp
     strvec.erase(strvec.begin()); //field
     auto cpp=fieldInfo->Cpp;
     if(!cpp)
-        return PATH_IS_INVALID;
+        return GET_FIELD_CPPINFO_FAIL;
     for(auto& str:strvec)
     {
         cpp=findNextLevelCppByName(cpp,str);
         if(!cpp)
-            return PATH_IS_INVALID;
+            return GET_FIELD_CHILDREN_CPPINFO_FAIL;
 
     }
     cppRet=cpp;
@@ -1328,7 +1334,7 @@ int getElementPhysicalType(HANDLE handle, const c_int8_t *namePath, c_uint8_t *t
     if(ret)
         return ret;
     if(!cpp)
-        return PATH_IS_INVALID;
+        return GET_FIELD_CPPINFO_FAIL;
     *type=getCppPhyType(cpp);
     return SOMEIP_SUCCESS;
 }
@@ -1475,10 +1481,8 @@ int getElementValueFromRaw(HANDLE handle, const c_int8_t *namePath, const FieldV
         return ret;
     auto cpp=fieldInfo->Cpp;
     if(!cpp)
-        return PATH_IS_INVALID;
-    cpp->getElementValueByName(fieldValue,strvec,value);
-//    return cpp->getElementValueByName(fieldValue,strvec,value);
-    return 0;
+        return GET_FIELD_CPPINFO_FAIL;
+   return cpp->getElementValueByName(fieldValue,strvec,value);
 }
 
 int setElementValueToRaw(HANDLE handle, const c_int8_t *namePath, char *rawData, c_uint32_t rawDataSize, ElementValue elementValue)
@@ -1509,7 +1513,7 @@ int setElementValueToRaw(HANDLE handle, const c_int8_t *namePath, char *rawData,
         return ret;
     auto cpp=fieldInfo->Cpp;
     if(!cpp)
-        return PATH_IS_INVALID;
+        return GET_FIELD_CPPINFO_FAIL;
     FieldValue fv{rawData,rawDataSize};
     return cpp->modifyRawDataByName(&fv,strvec,elementValue);
 }
@@ -1550,9 +1554,9 @@ int modifyVectorCppByRawData(HANDLE handle, const c_int8_t *namePath, const Fiel
         return ret;
     auto cpp=fieldInfo->Cpp;
     if(cpp->categry != VECTOR)
-        return SOMEIP_SUCCESS;
+        return ELEMENT_IS_NOT_VECTOR;
     if(!cpp)
-        return PATH_IS_INVALID;
+        return GET_FIELD_CPPINFO_FAIL;
     return cpp->modifyVectorCppByRawData(fieldValue);
 }
 
@@ -1572,7 +1576,7 @@ int getServiceIdByName(HANDLE handle, const c_int8_t *interfaceName, ServiceId *
         READLOCKMAP;
         auto index=ArxmlHandleMap.find(us);
         if(index==ArxmlHandleMap.end())
-            return 4;
+            return INVALID_ARXML_HANDLE;
     }
     std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=us->getArxml()->getInterfaceInformation();
     auto it=InterfaceInformationMap->find(interfaceName);

@@ -162,11 +162,13 @@ int initSomeIp()
         cout<<"libSomeIpInit:"<<ret<<endl;
         return ret;
     }
-
-    string netWorkInterface{"192.168.99.100"};//指定本机用于SOME/IP通信的IP
+    //指定本机用于SOME/IP通信的以太网接口
+    string netWorkInterface{"192.168.99.99"};
     int udpPort{33400};//用于订阅后数据传输的UDP端口
-    int tcpServerPort{32400};//用于订阅后传输数据的TCP端口
-    int sdPort{30490};//用于发现的UDP端口
+    //作为server端时，对于需要tcp传输的服务，用于建立tcp服务器的端口
+    int tcpServerPort{32400};
+    //用于创建SOME/IP-SD的UDP端口
+    int sdPort{30490};
     ret=libStartSomeIp(netWorkInterface.c_str(),udpPort,tcpServerPort,sdPort);//启动SOME/IP功能
     if(ret!=SOMEIP_SUCCESS)
     {
@@ -215,7 +217,7 @@ void subscriptionStateChangedCallback(const SubscriptState* OffersState,
  * @param methodId：方法ID
  * @param value：field值
  * @param returnCode：调用方法时的返回码，比如0x03=被调用方返回没有该方法
- * @param fieldName：field名称
+ * @param fieldName：field名称，如果是方法调用的返回，为空字符串
  */
 void readFieldValueCallback(ServiceId serviceId,MethodId methodId,const FieldValue* value,char returnCode,const char* fieldName)
 {
@@ -490,6 +492,7 @@ int addRequiredService(HANDLE &client1Handle)
             loadFieldRawData(client1Handle,interfaceInfo.shortName,fieldPtr->shortName,fieldValue,interfaceInfo.serviceInterfaceId);
             if(nullptr!=fieldPtr->getting)//如果field有getter则调用getter方法
             {
+                /*
                 cout<<"nullptr!=fieldPtr->getting"<<endl;
                 bool needResp{true};//需要返回方法调用输出值
                 ret=callServiceMethod(interfaceInfo.serviceInterfaceId,fieldPtr->getting->methodId,&fieldValue,needResp);
@@ -501,7 +504,9 @@ int addRequiredService(HANDLE &client1Handle)
                 this_thread::sleep_for(chrono::seconds(3));//等待方法调用完成
                 printFieldValue("after callServiceMethod",fieldValue);
                 //读取方法调用结果
-                //readAndShowLastMethodCallInfo("getter",interfaceInfo.serviceInterfaceId,fieldPtr->getting->methodId);
+                readAndShowLastMethodCallInfo("getter",interfaceInfo.serviceInterfaceId,fieldPtr->getting->methodId);
+*/
+
             }
 
             //调用setter方法将修改后的field值发送给服务端

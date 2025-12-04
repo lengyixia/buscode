@@ -1,4 +1,4 @@
-#include "CommunicationEndPoint.h"
+﻿#include "CommunicationEndPoint.h"
 #include "someipsd.h"
 #include "iostream"
 #include "someipmanager.h"
@@ -488,12 +488,9 @@ void UdpEndPoint::readingUdpData()
         }
         else{
             auto err=WSAGetLastError();
-//            cout<<"recv udp data error:"<<err<<endl;
-            if(err==WSAEINTR||err==WSAEMSGSIZE)
+            if(err==WSAEMSGSIZE)
                 continue;
         }
-
-        close();
         break;
     }
 }
@@ -531,12 +528,10 @@ bool UdpEndPoint::buildUdpSocket()
 void UdpEndPoint::startRead()
 {
     readingThread=thread(&UdpEndPoint::readingUdpData,this);
-//    cout<<"creat udp success!"<<endl;
 }
 
 bool UdpEndPoint::udpJionMulticast(const string &addr)
 {
-
     struct ip_mreq mreq;
 //    cout<<"sd addr:"<<addr<<endl;
     int ret;
