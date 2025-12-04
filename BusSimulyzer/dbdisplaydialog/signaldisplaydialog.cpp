@@ -13,6 +13,30 @@
 
 Q_DECLARE_METATYPE(std::shared_ptr<Cpp>)
 
+#define IDENTIFIER_ROLE Qt::UserRole + 1 // 信号节点会存储id，用以与其他类型节点做区分
+#define RESTORE_FILE_NAME Qt::UserRole + 2 // 存储Arxml文件名称
+#define RESTORE_INTERFACE_NAME Qt::UserRole + 7 // 存储interface名称
+#define SIGNALDIALOG_PROPERTY_PATH Qt::UserRole + 8 // 存储元素路径
+#define SIGNALDIALOG_ITEMROLE Qt::UserRole + 5 // 存储SOMEIP相关节点类型，FIELD_ITEM、FILE_ITEM...
+#define RESTORE_CPPSTRUCT Qt::UserRole + 6 // 标识该节点通过枚举值存储cpp结构体
+#define DIFFERENCE_ITEMTYPE Qt::UserRole + 7 //区分该节点是CAN、LIN...节点还是SOMEIP信号节点
+
+enum SOMEIP_ITEMTYPE_ENUM
+{
+    FILE_ITEM=1, INTERFACE_ITEM, INSTANCE_ITEM, FIELD_ITEM, VECTORSIZE_ITEM
+};
+
+enum SIGNALPROTOCOL_ENUM
+{
+    SOMEIP_STRING=1, SOMEIP_TYPEREFERENCE
+};
+
+enum SYSTEMVARANDSOMEIP_ENUM
+{
+    STRING_TYPE=1, NUMBER_TYPE
+};
+
+
 SignalDisplayDialog::SignalDisplayDialog(QWidget *parent)
     : DbDisplayDialog(parent)
 {
@@ -69,7 +93,7 @@ StateMap SignalDisplayDialog::buildModels()
         if(state!=Loaded)
             continue;
 
-        QStandardItem *chnNameItem = new QStandardItem(chn.name);
+        QStandardItem *chnNameItem{createNodeItemAndSetParamit(chn.name)};
         m_model->appendRow(chnNameItem);
         if(chn.type==CAN)
         {
@@ -90,7 +114,7 @@ StateMap SignalDisplayDialog::buildModels()
     }
     if(hasEthChn)
     {
-        QStandardItem *chnNameItem = new QStandardItem("Eth");
+        QStandardItem *chnNameItem{createNodeItemAndSetParamit("Eth")};
         m_ethRootItem = chnNameItem;
         m_model->appendRow(chnNameItem);
         createSomeIpMessageItem(chnNameItem);
@@ -106,7 +130,7 @@ void SignalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnNameItem->text());
         if(!AutosarArxmlHandle)
             return;
-        QStandardItem *messagesItem=new QStandardItem("Messages");
+        QStandardItem *messagesItem{createNodeItemAndSetParamit("Messages")};
         chnNameItem->appendRow(messagesItem);
         auto canFrames=AutosarArxmlHandle->getAllCanFrames();
         for(const auto &canFrameMp:canFrames)
@@ -114,15 +138,16 @@ void SignalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)
             auto canFrame=canFrameMp.second;
             if(!canFrame)
                 continue;
-            QStandardItem *msgItem=new QStandardItem(canFrame->name.data());
+            QStandardItem *msgItem{createNodeItemAndSetParamit(canFrame->name.data())};
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(canFrame->identifier)));
             for(const auto &pdu:canFrame->containPdus)
             {
                 for(const auto &signal:pdu->containSignals)
                 {
-                    QStandardItem *signalItem=new QStandardItem(signal->name.data());
-                    signalItem->setData(canFrame->identifier,Qt::UserRole+1);
+                    QList<UserRolePair> userRoles;
+                    userRoles.append({IDENTIFIER_ROLE, canFrame->identifier});
+                    QStandardItem *signalItem{createNodeItemAndSetParamit(signal->name.data(), userRoles)};
                     msgItem->appendRow(signalItem);
                 }
             }
@@ -131,17 +156,18 @@ void SignalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)
     else
     {
         auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
-        QStandardItem *messagesItem = new QStandardItem("Messages");
+        QStandardItem *messagesItem{createNodeItemAndSetParamit("Messages")};
         chnNameItem->appendRow(messagesItem);
         for(const auto &message : network->messages)
         {
-            QStandardItem *msgItem = new QStandardItem(message->name);
+            QStandardItem *msgItem{createNodeItemAndSetParamit(message->name)};
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->id)));
             for(const auto &sig : message->m_signals)
             {
-                QStandardItem *signalItem = new QStandardItem(sig->name);
-                signalItem->setData(message->id, Qt::UserRole+1);
+                QList<UserRolePair> userRoles;
+                userRoles.append({IDENTIFIER_ROLE, message->id});
+                QStandardItem *signalItem{createNodeItemAndSetParamit(sig->name, userRoles)};
                 msgItem->appendRow(signalItem);
             }
         }
@@ -157,7 +183,7 @@ void SignalDisplayDialog::createCanSignalItem(QStandardItem *chnNameItem)
 
         if(!AutosarArxmlHandle)
             return;
-        QStandardItem *signalsItem=new QStandardItem("Signals");
+        QStandardItem *signalsItem{createNodeItemAndSetParamit("Signals")};
         chnNameItem->appendRow(signalsItem);
         auto linFrames=AutosarArxmlHandle->getAllLinFrames();
         for(const auto &linFrameMp:linFrames)
@@ -169,8 +195,9 @@ void SignalDisplayDialog::createCanSignalItem(QStandardItem *chnNameItem)
             {
                 for(const auto &signal:pdu->containSignals)
                 {
-                    QStandardItem *sigItem=new QStandardItem(signal->name.data());
-                    sigItem->setData(linFrame->identifier,Qt::UserRole+1);
+                    QList<UserRolePair> userRoles;
+                    userRoles.append({IDENTIFIER_ROLE, linFrame->identifier});
+                    QStandardItem *sigItem{createNodeItemAndSetParamit(signal->name.data(), userRoles)};
                     signalsItem->appendRow(sigItem);
                     signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(linFrame->identifier)));
                 }
@@ -180,14 +207,15 @@ void SignalDisplayDialog::createCanSignalItem(QStandardItem *chnNameItem)
     else
     {
         auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
-        QStandardItem *signalsItem = new QStandardItem("Signals");
+        QStandardItem *signalsItem{createNodeItemAndSetParamit("Signals")};
         chnNameItem->appendRow(signalsItem);
         for(const auto &message : network->messages)
         {
             for(const auto &sig : message->m_signals)
             {
-                QStandardItem *sigItem = new QStandardItem(sig->name);
-                sigItem->setData(message->id, Qt::UserRole+1);
+                QList<UserRolePair> userRoles;
+                userRoles.append({IDENTIFIER_ROLE, message->id});
+                QStandardItem *sigItem{createNodeItemAndSetParamit(sig->name, userRoles)};
                 signalsItem->appendRow(sigItem);
                 signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->id)));
             }
@@ -203,7 +231,7 @@ void SignalDisplayDialog::createLinMessageItem(QStandardItem *chnNameItem)
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(chnNameItem->text());
         if(!AutosarArxmlHandle)
             return;
-        QStandardItem *messagesItem = new QStandardItem("Messages");
+        QStandardItem *messagesItem{createNodeItemAndSetParamit("Messages")};
         chnNameItem->appendRow(messagesItem);
         auto linFrames=AutosarArxmlHandle->getAllLinFrames();
         for(const auto &linFrameMp:linFrames)
@@ -211,15 +239,16 @@ void SignalDisplayDialog::createLinMessageItem(QStandardItem *chnNameItem)
             auto linFrame=linFrameMp.second;
             if(!linFrame)
                 continue;
-            QStandardItem *msgItem=new QStandardItem(linFrame->name.data());
+            QStandardItem *msgItem{createNodeItemAndSetParamit(linFrame->name.data())};
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(linFrame->identifier)));
             for(const auto &pdu:linFrame->containPdus)
             {
                 for(const auto &signal:pdu->containSignals)
                 {
-                    QStandardItem *signalItem=new QStandardItem(signal->name.data());
-                    signalItem->setData(linFrame->identifier,Qt::UserRole+1);
+                    QList<UserRolePair> userRoles;
+                    userRoles.append({IDENTIFIER_ROLE, linFrame->identifier});
+                    QStandardItem *signalItem{createNodeItemAndSetParamit(signal->name.data(), userRoles)};
                     msgItem->appendRow(signalItem);
                 }
             }
@@ -228,17 +257,18 @@ void SignalDisplayDialog::createLinMessageItem(QStandardItem *chnNameItem)
     else
     {
         auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
-        QStandardItem *messagesItem = new QStandardItem("Messages");
+        QStandardItem *messagesItem{createNodeItemAndSetParamit("Messages")};
         chnNameItem->appendRow(messagesItem);
         for (const auto &message : network->frames())
         {
-            QStandardItem *msgItem = new QStandardItem(message->name());
+            QStandardItem *msgItem{createNodeItemAndSetParamit(message->name())};
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->id())));
             for(const auto &sig : message->mySignals())
             {
-                QStandardItem *signalItem = new QStandardItem(sig.signal->name());
-                signalItem->setData(message->id(), Qt::UserRole+1);
+                QList<UserRolePair> userRoles;
+                userRoles.append({IDENTIFIER_ROLE, message->id()});
+                QStandardItem *signalItem{createNodeItemAndSetParamit(sig.signal->name(), userRoles)};
                 msgItem->appendRow(signalItem);
             }
         }
@@ -253,7 +283,7 @@ void SignalDisplayDialog::createLinSignalItem(QStandardItem *chnNameItem)
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(chnNameItem->text());
         if(!AutosarArxmlHandle)
             return;
-        QStandardItem *signalsItem=new QStandardItem("Signals");
+        QStandardItem *signalsItem{createNodeItemAndSetParamit("Signals")};
         chnNameItem->appendRow(signalsItem);
         auto linFrames=AutosarArxmlHandle->getAllLinFrames();
         for(const auto &linFrameMp:linFrames)
@@ -265,8 +295,9 @@ void SignalDisplayDialog::createLinSignalItem(QStandardItem *chnNameItem)
             {
                 for(const auto &signal:pdu->containSignals)
                 {
-                    QStandardItem *sigItem=new QStandardItem(signal->name.data());
-                    sigItem->setData(linFrame->identifier,Qt::UserRole+1);
+                    QList<UserRolePair> userRoles;
+                    userRoles.append({IDENTIFIER_ROLE, linFrame->identifier});
+                    QStandardItem *sigItem{createNodeItemAndSetParamit(signal->name.data(), userRoles)};
                     signalsItem->appendRow(sigItem);
                     signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(linFrame->identifier)));
                 }
@@ -276,14 +307,15 @@ void SignalDisplayDialog::createLinSignalItem(QStandardItem *chnNameItem)
     else
     {
         auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
-        QStandardItem *signalsItem = new QStandardItem("Signals");
+        QStandardItem *signalsItem{createNodeItemAndSetParamit("Signals")};
         chnNameItem->appendRow(signalsItem);
         for(const auto &message : network->frames())
         {
             for(const auto &sig : message->mySignals())
             {
-                QStandardItem *sigItem = new QStandardItem(sig.signal->name());
-                sigItem->setData(message->id(), Qt::UserRole+1);
+                QList<UserRolePair> userRoles;
+                userRoles.append({IDENTIFIER_ROLE, message->id()});
+                QStandardItem *sigItem{createNodeItemAndSetParamit(sig.signal->name(), userRoles)};
                 signalsItem->appendRow(sigItem);
                 signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->id())));
             }
@@ -299,7 +331,7 @@ void SignalDisplayDialog::createFxrMessageItem(QStandardItem *chnNameItem)
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(chnNameItem->text());
         if(!AutosarArxmlHandle)
             return;
-        QStandardItem *messagesItem=new QStandardItem("Messages");
+        QStandardItem *messagesItem{createNodeItemAndSetParamit("Messages")};
         chnNameItem->appendRow(messagesItem);
         auto flexrayFrames=AutosarArxmlHandle->getAllFlexrayFrames();
         for(const auto &flexrayFrameMp:flexrayFrames)
@@ -307,15 +339,16 @@ void SignalDisplayDialog::createFxrMessageItem(QStandardItem *chnNameItem)
             auto flexrayFrame=flexrayFrameMp.second;
             if(!flexrayFrame)
                 continue;
-            QStandardItem *msgItem = new QStandardItem(flexrayFrame->name.data());
+            QStandardItem *msgItem{createNodeItemAndSetParamit(flexrayFrame->name.data())};
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(flexrayFrame->slotId)));
             for(const auto &pdu:flexrayFrame->containPdus)
             {
                 for(const auto &signal:pdu->containSignals)
                 {
-                    QStandardItem *signalItem=new QStandardItem(signal->name.data());
-                    signalItem->setData(QVariant::fromValue(FibexFrameKey(flexrayFrame->slotId,flexrayFrame->offset,flexrayFrame->repetation)),Qt::UserRole+1);
+                    QList<UserRolePair> userRoles;
+                    userRoles.append({IDENTIFIER_ROLE, QVariant::fromValue(FibexFrameKey(flexrayFrame->slotId,flexrayFrame->offset,flexrayFrame->repetation))});
+                    QStandardItem *signalItem{createNodeItemAndSetParamit(signal->name.data(), userRoles)};
                     msgItem->appendRow(signalItem);
                 }
             }
@@ -324,17 +357,18 @@ void SignalDisplayDialog::createFxrMessageItem(QStandardItem *chnNameItem)
     else
     {
         auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
-        QStandardItem *messagesItem = new QStandardItem("Messages");
+        QStandardItem *messagesItem{createNodeItemAndSetParamit("Messages")};
         chnNameItem->appendRow(messagesItem);
         for(const auto &message : network->m_frames)
         {
-            QStandardItem *msgItem = new QStandardItem(message->name());
+            QStandardItem *msgItem{createNodeItemAndSetParamit(message->name())};
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->m_slotId)));
             for(const auto &sig : message->m_signals)
             {
-                QStandardItem *signalItem = new QStandardItem(sig->name());
-                signalItem->setData(QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition)),Qt::UserRole+1);
+                QList<UserRolePair> userRoles;
+                userRoles.append({IDENTIFIER_ROLE, QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition))});
+                QStandardItem *signalItem{createNodeItemAndSetParamit(sig->name(), userRoles)};
                 msgItem->appendRow(signalItem);
             }
         }
@@ -350,7 +384,7 @@ void SignalDisplayDialog::createFxrSignalItem(QStandardItem *chnNameItem)
         if(!AutosarArxmlHandle)
             return;
         auto flexrayFrames=AutosarArxmlHandle->getAllFlexrayFrames();
-        QStandardItem *signalsItem=new QStandardItem("Signals");
+        QStandardItem *signalsItem{createNodeItemAndSetParamit("Signals")};
         chnNameItem->appendRow(signalsItem);
         for(const auto &flexrayFrameMp:flexrayFrames)
         {
@@ -361,8 +395,9 @@ void SignalDisplayDialog::createFxrSignalItem(QStandardItem *chnNameItem)
             {
                 for(const auto &signal:pdu->containSignals)
                 {
-                    QStandardItem *sigItem=new QStandardItem(signal->name.data());
-                    sigItem->setData(QVariant::fromValue(FibexFrameKey(flexrayFrame->slotId,flexrayFrame->offset,flexrayFrame->repetation)),Qt::UserRole+1);
+                    QList<UserRolePair> userRoles;
+                    userRoles.append({IDENTIFIER_ROLE, QVariant::fromValue(FibexFrameKey(flexrayFrame->slotId,flexrayFrame->offset,flexrayFrame->repetation))});
+                    QStandardItem *sigItem{createNodeItemAndSetParamit(signal->name.data(), userRoles)};
                     signalsItem->appendRow(sigItem);
                     signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(flexrayFrame->slotId)));
                 }
@@ -372,14 +407,15 @@ void SignalDisplayDialog::createFxrSignalItem(QStandardItem *chnNameItem)
     else
     {
         auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
-        QStandardItem *signalsItem = new QStandardItem("Signals");
+        QStandardItem *signalsItem{createNodeItemAndSetParamit("Signals")};
         chnNameItem->appendRow(signalsItem);
         for(const auto &message : network->m_frames)
         {
             for(const auto &sig : message->m_signals)
             {
-                QStandardItem *sigItem = new QStandardItem(sig->name());
-                sigItem->setData(QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition)),Qt::UserRole+1);
+                QList<UserRolePair> userRoles;
+                userRoles.append({IDENTIFIER_ROLE, QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition))});
+                QStandardItem *sigItem{createNodeItemAndSetParamit(sig->name(), userRoles)};
                 signalsItem->appendRow(sigItem);
                 signalsItem->setChild(sigItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->m_slotId)));
             }
@@ -393,9 +429,9 @@ void SignalDisplayDialog::createSomeIpMessageItem(QStandardItem *ethRootItem)
     auto arxmlFiles=arxmlInfo.getFileListLoaded();
     for(QString &fileName:arxmlFiles)
     {
-        QStandardItem *fileItem = new QStandardItem(fileName);
+        QStandardItem *fileItem{createNodeItemAndSetParamit(fileName)};
         fileItem->setToolTip(fileName);
-        fileItem->setData("File",SIGNALDIALOG_ITEMROLE);
+        fileItem->setData(FILE_ITEM,SIGNALDIALOG_ITEMROLE);
         ethRootItem->appendRow(fileItem);
         QStringList serviceList=arxmlInfo.getInterfaceInformationStrsByFName(fileName);
         for(QString &service:serviceList)
@@ -405,24 +441,24 @@ void SignalDisplayDialog::createSomeIpMessageItem(QStandardItem *ethRootItem)
             QStringList clientInstances=arxmlInfo.getRsvcStrByIName(fileName,service);
             for(auto &serverInstance:serverInstances)
             {
-                QStandardItem *serverItem=new QStandardItem(serverInstance);
-                serverItem->setToolTip(serverInstance);
-                serverItem->setData(fileName,RESTORE_FILE_NAME);
-                serverItem->setData(service,RESTORE_INTERFACE_NAME);
-                serverItem->setData(serverInstance,SIGNALDIALOG_PROPERTY_PATH);
-                serverItem->setData("Instance",SIGNALDIALOG_ITEMROLE);
+                QList<UserRolePair> userRoles;
+                userRoles.append({RESTORE_FILE_NAME, fileName});
+                userRoles.append({RESTORE_INTERFACE_NAME, service});
+                userRoles.append({SIGNALDIALOG_PROPERTY_PATH, serverInstance});
+                userRoles.append({SIGNALDIALOG_ITEMROLE, INSTANCE_ITEM});
+                QStandardItem *serverItem{createNodeItemAndSetParamit(serverInstance, userRoles, true)};
                 fileItem->appendRow(serverItem);
                 // 展开Instance节点
                 expandSomeIpInstanceItem(serverItem);
             }
             for(auto &clientInstance:clientInstances)
             {
-                QStandardItem *clientItem=new QStandardItem(clientInstance);
-                clientItem->setToolTip(clientInstance);
-                clientItem->setData(fileName,RESTORE_FILE_NAME);
-                clientItem->setData(service,RESTORE_INTERFACE_NAME);
-                clientItem->setData(clientInstance,SIGNALDIALOG_PROPERTY_PATH);
-                clientItem->setData("Instance",SIGNALDIALOG_ITEMROLE);
+                QList<UserRolePair> userRoles;
+                userRoles.append({RESTORE_FILE_NAME, fileName});
+                userRoles.append({RESTORE_INTERFACE_NAME, service});
+                userRoles.append({SIGNALDIALOG_PROPERTY_PATH, clientInstance});
+                userRoles.append({SIGNALDIALOG_ITEMROLE, INSTANCE_ITEM});
+                QStandardItem *clientItem{createNodeItemAndSetParamit(clientInstance, userRoles, true)};
                 fileItem->appendRow(clientItem);
                 // 展开Instance节点
                 expandSomeIpInstanceItem(clientItem);
@@ -439,10 +475,10 @@ void SignalDisplayDialog::expandSomeIpInstanceItem(QStandardItem *instanceItem)
     QStringList fieldList=arxmlInfo.getFieldInfoStrByIName(fileName,serviceName);
     for(auto &field:fieldList)
     {
-        QStandardItem *fieldItem=new QStandardItem(field);
-        fieldItem->setToolTip(field);
-        fieldItem->setData(fileName,RESTORE_FILE_NAME);
-        fieldItem->setData("Field",SIGNALDIALOG_ITEMROLE);
+        QList<UserRolePair> userRoles;
+        userRoles.append({RESTORE_FILE_NAME, fileName});
+        userRoles.append({SIGNALDIALOG_ITEMROLE, FIELD_ITEM});
+        QStandardItem *fieldItem{createNodeItemAndSetParamit(field, userRoles, true)};
         // Path格式：instance.field
         constructPathInfo(instanceItem,fieldItem,field);
         instanceItem->appendRow(fieldItem);
@@ -473,7 +509,6 @@ void SignalDisplayDialog::makeItemByCategory(std::shared_ptr<Cpp> cpp, QStandard
     case TYPE_REFERENCE:
     {
         configTypeReferenceItem(item, cpp);
-        item->setData(24, Qt::UserRole + 20);
         break;
     }
     case VECTOR:
@@ -507,30 +542,28 @@ void SignalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStandardItem
     QString tmpItemInfo=parentItem->data(SIGNALDIALOG_PROPERTY_PATH).toString();
     auto vectorMaxSize=cpp->vectorMaxSize;
     QStandardItem *vectorEle1_1 = nullptr;
+    QList<UserRolePair> userRoles;
     if(pItemType==PARENT_ISNULL||pItemType==PARENT_ISSTRUCT)
     {
-        vectorEle1_1=new QStandardItem(QString("%1{min=0,max=%2}").arg(cppName).arg(vectorMaxSize));
+        vectorEle1_1=createNodeItemAndSetParamit(QString("%1{min=0,max=%2}").arg(cppName).arg(vectorMaxSize), userRoles, true);
     }
     else if(pItemType==PARENT_ISARRAY||pItemType==PARENT_ISVECTOR)
     {
-        vectorEle1_1=new QStandardItem(QString("Item[%1]{min=0,max=%2}").arg(index).arg(vectorMaxSize));
+        vectorEle1_1=createNodeItemAndSetParamit(QString("Item[%1]{min=0,max=%2}").arg(index).arg(vectorMaxSize), userRoles, true);
         tmpItemInfo.append(QString(".%1").arg(cpp->shortName.data()));
     }
     if(!vectorEle1_1)
         return;
-    vectorEle1_1->setToolTip(vectorEle1_1->text());
     QString vectorInfo2St=getVector2StName(cpp);
-    auto vectorEle1_2=new QStandardItem(vectorInfo2St+QString("[%1]").arg(vectorMaxSize));
-    vectorEle1_2->setToolTip(vectorEle1_2->text());
+    auto vectorEle1_2=createNodeItemAndSetParamit(vectorInfo2St+QString("[%1]").arg(vectorMaxSize), userRoles, true);
     parentItem->appendRow({vectorEle1_1,vectorEle1_2});
 
-    auto vectorEle2_1=new QStandardItem("Items");
+    auto vectorEle2_1=createNodeItemAndSetParamit("Items");
     vectorEle2_1->setToolTip(vectorEle2_1->text());
     auto eleCppList=cpp->subElements;
-    auto vectorEle2_2=new QStandardItem(QString("0...%1").arg(eleCppList->size()));
-    vectorEle2_2->setData("VECTOR_SIZE",Qt::UserRole+10);
-    vectorEle2_2->setToolTip(vectorEle2_2->text());
-    vectorEle2_2->setData(tmpItemInfo,SIGNALDIALOG_PROPERTY_PATH);
+    userRoles.append({SIGNALDIALOG_ITEMROLE, VECTORSIZE_ITEM});
+    userRoles.append({SIGNALDIALOG_PROPERTY_PATH, tmpItemInfo});
+    auto vectorEle2_2=createNodeItemAndSetParamit(QString("0...%1").arg(eleCppList->size()), userRoles, true);
     vectorEle1_1->appendRow({vectorEle2_1,vectorEle2_2});
     int vectorIndex=0;
     for(auto &vectorEle:*eleCppList)
@@ -542,12 +575,13 @@ void SignalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStandardItem
         {
         case TYPE_REFERENCE:
         {
-            auto typeItem_1=new QStandardItem(QString("Item[%1]").arg(vectorIndex));
-            auto typeItem_2=new QStandardItem(vectorEle->shortName.data());
+            userRoles.clear();
+            userRoles.append({SIGNALDIALOG_PROPERTY_PATH, tmoItemInfoStr});
+            userRoles.append({SIGNALDIALOG_PROPERTY_PATH, tmoItemInfoStr});
+            auto typeItem_1=createNodeItemAndSetParamit(QString("Item[%1]").arg(vectorIndex), userRoles, true);
+            auto typeItem_2=createNodeItemAndSetParamit(vectorEle->shortName.data());
             configTypeReferenceItem(typeItem_1,vectorEle);
             configTypeReferenceItem(typeItem_2,vectorEle);
-            typeItem_1->setData(tmoItemInfoStr,SIGNALDIALOG_PROPERTY_PATH);
-            typeItem_1->setData(24,Qt::UserRole+20);
             vectorEle2_1->appendRow({typeItem_1,typeItem_2});
             vectorIndex++;
             break;
@@ -584,31 +618,28 @@ void SignalDisplayDialog::makeArrayItem(std::shared_ptr<Cpp> cpp, QStandardItem 
     QString tmpItemInfo=parentItem->data(SIGNALDIALOG_PROPERTY_PATH).toString();
     auto arraySize=cpp->arraySize;
     QStandardItem *arrayEle1_1=nullptr;
+    QList<UserRolePair> userRoles;
     if(pItemType==PARENT_ISNULL)
     {
-        arrayEle1_1=new QStandardItem(QString("Value{min=0,max=%1}").arg(arraySize));
+        arrayEle1_1=createNodeItemAndSetParamit(QString("Value{min=0,max=%1}").arg(arraySize), userRoles, true);
     }
     else if(pItemType==PARENT_ISARRAY||pItemType==PARENT_ISVECTOR)
     {
-        arrayEle1_1=new QStandardItem(QString("Item[%1]{min=0,max=%2}").arg(index).arg(arraySize));
+        arrayEle1_1=createNodeItemAndSetParamit(QString("Item[%1]{min=0,max=%2}").arg(index).arg(arraySize), userRoles, true);
         tmpItemInfo.append(QString(".%1").arg(cpp->shortName.data()));
     }
     else
     {
-        arrayEle1_1=new QStandardItem(QString("%1{min=0,max=%2}").arg(cppName).arg(arraySize));
+        arrayEle1_1=createNodeItemAndSetParamit(QString("%1{min=0,max=%2}").arg(cppName).arg(arraySize), userRoles, true);
         tmpItemInfo.append(QString(".%1").arg(cppName));
     }
-    arrayEle1_1->setToolTip(arrayEle1_1->text());
     auto eleCppList= cpp->subElements;
     if(eleCppList->size()==0) return;
     QString vectorInfo2St=getVector2StName(cpp);
-    auto arrayEle1_2=new QStandardItem(vectorInfo2St+QString("[%1]").arg(arraySize));
-    arrayEle1_2->setToolTip(arrayEle1_2->text());
+    auto arrayEle1_2=createNodeItemAndSetParamit(vectorInfo2St+QString("[%1]").arg(arraySize), userRoles, true);
     parentItem->appendRow({arrayEle1_1,arrayEle1_2});
-    auto arrayEle2_1=new QStandardItem("Items");
-    arrayEle2_1->setToolTip(arrayEle2_1->text());
-    auto arrayEle2_2=new QStandardItem(QString("0...%1").arg(arraySize));
-    arrayEle2_2->setToolTip(arrayEle2_2->text());
+    auto arrayEle2_1=createNodeItemAndSetParamit("Items", userRoles, true);
+    auto arrayEle2_2=createNodeItemAndSetParamit(QString("0...%1").arg(arraySize), userRoles, true);
     arrayEle1_1->appendRow({arrayEle2_1,arrayEle2_2});
 
     int arrayIndex=0;
@@ -621,12 +652,12 @@ void SignalDisplayDialog::makeArrayItem(std::shared_ptr<Cpp> cpp, QStandardItem 
         {
         case TYPE_REFERENCE:
         {
-            auto typeItem_1=new QStandardItem(QString("Item[%1]").arg(arrayIndex));
-            auto typeItem_2=new QStandardItem(arrayEle->shortName.data());
+            userRoles.clear();
+            userRoles.append({SIGNALDIALOG_PROPERTY_PATH, tmoItemInfoStr});
+            auto typeItem_1=createNodeItemAndSetParamit(QString("Item[%1]").arg(arrayIndex), userRoles, true);
+            auto typeItem_2=createNodeItemAndSetParamit(arrayEle->shortName.data());
             configTypeReferenceItem(typeItem_1,arrayEle);
             configTypeReferenceItem(typeItem_2,arrayEle);
-            typeItem_1->setData(tmoItemInfoStr,SIGNALDIALOG_PROPERTY_PATH);
-            typeItem_1->setData(24,Qt::UserRole+20);
             arrayEle2_1->appendRow({typeItem_1,typeItem_2});
             arrayIndex++;
             break;
@@ -662,20 +693,20 @@ void SignalDisplayDialog::makeStructureItem(std::shared_ptr<Cpp> cpp, QStandardI
 {
     QString tmpItemInfo=parentItem->data(SIGNALDIALOG_PROPERTY_PATH).toString();
     QStandardItem *structItem_1=nullptr;
+    QList<UserRolePair> userRoles;
+    userRoles.append({SIGNALDIALOG_PROPERTY_PATH, tmpItemInfo});
     if(pItemType==PARENT_ISNULL||pItemType==PARENT_ISSTRUCT)
     {
-        structItem_1=new QStandardItem(cppName);
+        structItem_1=createNodeItemAndSetParamit(cppName, userRoles, true);
     }
     else if(pItemType==PARENT_ISARRAY||pItemType==PARENT_ISVECTOR)
     {
-        structItem_1=new QStandardItem(QString("Item[%1]").arg(index));
+        structItem_1=createNodeItemAndSetParamit(QString("Item[%1]").arg(index), userRoles, true);
     }
-    structItem_1->setToolTip(structItem_1->text());
-    QStandardItem *structItem_2=new QStandardItem(cpp->shortName.data());
-    structItem_2->setToolTip(structItem_2->text());
+    userRoles.clear();
+    QStandardItem *structItem_2=createNodeItemAndSetParamit(cpp->shortName.data(), userRoles, true);
     parentItem->appendRow({structItem_1,structItem_2});
     auto subElements=cpp->subElements;
-    structItem_1->setData(tmpItemInfo,SIGNALDIALOG_PROPERTY_PATH);
 
     for(auto &subEle:*subElements)
     {
@@ -686,10 +717,10 @@ void SignalDisplayDialog::makeStructureItem(std::shared_ptr<Cpp> cpp, QStandardI
         {
         case TYPE_REFERENCE:
         {
-            auto typeItem_1=new QStandardItem(subEle->structEleName.data());
+            userRoles.clear();
+            userRoles.append({SIGNALDIALOG_PROPERTY_PATH, tmpItemInfoStr});
+            auto typeItem_1=createNodeItemAndSetParamit(subEle->structEleName.data(), userRoles, true);
             configTypeReferenceItem(typeItem_1,subEle);
-            typeItem_1->setData(tmpItemInfoStr,SIGNALDIALOG_PROPERTY_PATH);
-            typeItem_1->setData(24,Qt::UserRole+20);
             structItem_1->appendRow(typeItem_1);
             break;
         }
@@ -723,90 +754,15 @@ void SignalDisplayDialog::makeStructureItem(std::shared_ptr<Cpp> cpp, QStandardI
 void SignalDisplayDialog::configTypeReferenceItem(QStandardItem *item, std::shared_ptr<Cpp> cpp)
 {
     item->setToolTip(item->text());
-    auto compuMethod=cpp->computhed;
-    if(!compuMethod)
-        return;
-    auto methodType=compuMethod->category;
-    switch (methodType)
-    {
-    // 视为连续信号量
-    case Identical_Type:
-    case Linear_Type:
-    {
-        item->setData(signalType::signalContinuous,ITEM_TYPE); // 用作过滤
-        break;
-    }
-    case TextTable_Type:
-    {
-        item->setData(signalType::signalDiscrete,ITEM_TYPE); // 用作过滤
-        break;
-    }
-    default:
-    {
-        item->setData(signalType::noSiganl,ITEM_TYPE);
-        break;
-    }
-    }
-    item->setData(QVariant::fromValue(cpp),STORAGE_CPPSTRUCT);
-    item->setData("Number", Qt::UserRole + 21);
-    item->setData(111,Qt::UserRole+1);
+    item->setData(QVariant::fromValue(cpp),RESTORE_CPPSTRUCT);
+    item->setData(111,IDENTIFIER_ROLE);
+    item->setData('true', DIFFERENCE_ITEMTYPE);
 }
 
 void SignalDisplayDialog::constructPathInfo(QStandardItem *parentItem,QStandardItem *item,const QString &addString)
 {
     QString pathInfo=parentItem->data(SIGNALDIALOG_PROPERTY_PATH).toString();
     item->setData(pathInfo+"."+addString,SIGNALDIALOG_PROPERTY_PATH);
-}
-
-QString SignalDisplayDialog::getVector2StName(std::shared_ptr<Cpp> cpp)
-{
-    auto temCpp=cpp->elementTemplate;
-    auto temCppCategory=temCpp->categry;
-    switch (temCppCategory)
-    {
-    case TYPE_REFERENCE:
-    {
-        auto type = temCpp->type;
-        switch (type)
-        {
-        case type_bool:
-            return "bool";
-        case type_uint8_t:
-            return "uint8";
-        case type_int8_t:
-            return "int8";
-        case type_uint16_t:
-            return "uint16";
-        case type_int16_t:
-            return "int16";
-        case type_uint32_t:
-            return "uint32";
-        case type_int32_t:
-            return "int32";
-        case type_uint64_t:
-            return "uint64";
-        case type_int64_t:
-            return "int64";
-        case type_float:
-            return "float";
-        case type_double:
-            return "double";
-        default:
-            return "Unknow";
-        }
-        break;
-    }
-    case VECTOR:
-    case STRUCTURE:
-    case ARRAY:
-    case STRING:
-        return temCpp->shortName.data();
-    default:
-    {
-        break;
-    }
-    }
-    return "";
 }
 
 QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseResult()
@@ -837,14 +793,14 @@ QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseResult()
             vname = p->text();
             p = p->parent();
         }
-        if(!item->data(Qt::UserRole+21).isValid())
+        if(!item->data(DIFFERENCE_ITEMTYPE).isValid())
             sigInfo.m_sigName = sourceIndexC0.data().toString();
         else
         {
             sigInfo.m_sigName=item->data(SIGNALDIALOG_PROPERTY_PATH).toString();
-            sigInfo.m_cpp=item->data(STORAGE_CPPSTRUCT).value<std::shared_ptr<Cpp>>();
+            sigInfo.m_cpp=item->data(RESTORE_CPPSTRUCT).value<std::shared_ptr<Cpp>>();
             sigInfo.m_isField=true;
-            QStandardItem *fieldItem=getFieldItem(item);
+            QStandardItem *fieldItem=findFieldItem(item);
             if(fieldItem)
             {
                 sigInfo.m_fileName=fieldItem->data(RESTORE_FILE_NAME).toString();
@@ -872,7 +828,7 @@ QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseFSResult()
         if (!sourceIndexC0.isValid()) continue;
 
         QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
-        QVariant var = item->data(Qt::UserRole+1);
+        QVariant var = item->data(IDENTIFIER_ROLE);
         if (!var.isValid()) continue;
 
         QString vname;
@@ -883,7 +839,7 @@ QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseFSResult()
             vname = p->text();
             p = p->parent();
         }
-        if(!item->data(Qt::UserRole+21).isValid())
+        if(!item->data(DIFFERENCE_ITEMTYPE).isValid())
         {
             sigInfo.m_sigName = sourceIndexC0.data().toString();
             sigInfo.m_fileName=AppSingleton<DataBaseManager>::instance().getFrameNameByIdVarient(vname,var);
@@ -891,9 +847,9 @@ QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseFSResult()
         else
         {
             sigInfo.m_sigName=item->data(SIGNALDIALOG_PROPERTY_PATH).toString();
-            sigInfo.m_cpp=item->data(STORAGE_CPPSTRUCT).value<std::shared_ptr<Cpp>>();
+            sigInfo.m_cpp=item->data(RESTORE_CPPSTRUCT).value<std::shared_ptr<Cpp>>();
             sigInfo.m_isField=true;
-            QStandardItem *fieldItem=getFieldItem(item);
+            QStandardItem *fieldItem=findFieldItem(item);
             if(fieldItem)
             {
                 sigInfo.m_fileName=fieldItem->data(RESTORE_FILE_NAME).toString();
@@ -920,7 +876,7 @@ QList<std::tuple<QString, QString, quint32>> SignalDisplayDialog::getAllResult()
         if (!sourceIndexC0.isValid()) continue;
 
         QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
-        QVariant var = item->data(Qt::UserRole+1);
+        QVariant var = item->data(IDENTIFIER_ROLE);
         if (!var.isValid()) continue;
 
         QString vname;

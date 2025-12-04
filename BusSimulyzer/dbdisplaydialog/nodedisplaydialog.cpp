@@ -7,6 +7,7 @@
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
 
+#define IDENTIFIER_ROLE Qt::UserRole + 1
 NodeDisplayDialog::NodeDisplayDialog(QWidget *parent)
     : DbDisplayDialog(parent)
 {
@@ -39,7 +40,7 @@ StateMap NodeDisplayDialog::buildModels()
         if(state!=Loaded)
             continue;
 
-        QStandardItem *chnNameItem = new QStandardItem(chn.name);
+        QStandardItem *chnNameItem{createNodeItemAndSetParamit(chn.name)};
         m_model->appendRow(chnNameItem);
         if(chn.type==CAN) createCanNodeItem(chnNameItem);
         else if(chn.type==LIN) createLinNodeItem(chnNameItem);
@@ -58,24 +59,26 @@ void NodeDisplayDialog::createCanNodeItem(QStandardItem *chnNameItem)
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnNameItem->text());
         if(!AutosarArxmlHandle)
             return;
-        QStandardItem *nodesItem = new QStandardItem("Nodes");
+        QStandardItem *nodesItem{createNodeItemAndSetParamit("Nodes")};
         chnNameItem->appendRow(nodesItem);
         for(const auto &node:AutosarArxmlHandle->getEcuCanMap())
         {
-            QStandardItem *nodeItem = new QStandardItem(node.first.data());
-            nodeItem->setData(node.first.data(),Qt::UserRole+1);
+            QList<UserRolePair> userRoles;
+            userRoles.append({IDENTIFIER_ROLE, node.first.data()});
+            QStandardItem *nodeItem{createNodeItemAndSetParamit(node.first.data(), userRoles)};
             nodesItem->appendRow(nodeItem);
         }
     }
     else
     {
         auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
-        QStandardItem *nodesItem = new QStandardItem("Nodes");
+        QStandardItem *nodesItem{createNodeItemAndSetParamit("Nodes")};
         chnNameItem->appendRow(nodesItem);
         for(auto &node : network->nodes)
         {
-            QStandardItem *nodeItem = new QStandardItem(node.name);
-            nodeItem->setData(node.name,Qt::UserRole+1);
+            QList<UserRolePair> userRoles;
+            userRoles.append({IDENTIFIER_ROLE, node.name});
+            QStandardItem *nodeItem{createNodeItemAndSetParamit(node.name, userRoles)};
             nodesItem->appendRow(nodeItem);
         }
     }
@@ -89,24 +92,26 @@ void NodeDisplayDialog::createLinNodeItem(QStandardItem *chnNameItem)
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(chnNameItem->text());
         if(!AutosarArxmlHandle)
             return;
-        QStandardItem *nodesItem = new QStandardItem("Nodes");
+        QStandardItem *nodesItem{createNodeItemAndSetParamit("Nodes")};
         chnNameItem->appendRow(nodesItem);
         for(const auto &node:AutosarArxmlHandle->getEcuLinMap())
         {
-            QStandardItem *nodeItem = new QStandardItem(node.first.data());
-            nodeItem->setData(node.first.data(),Qt::UserRole+1);
+            QList<UserRolePair> userRoles;
+            userRoles.append({IDENTIFIER_ROLE, node.first.data()});
+            QStandardItem *nodeItem{createNodeItemAndSetParamit(node.first.data(), userRoles)};
             nodesItem->appendRow(nodeItem);
         }
     }
     else
     {
         auto network = AppSingleton<DataBaseManager>::instance().getLdfNetwork(chnNameItem->text());
-        QStandardItem *nodesItem = new QStandardItem("Nodes");
+        QStandardItem *nodesItem{createNodeItemAndSetParamit("Nodes")};
         chnNameItem->appendRow(nodesItem);
         for(auto &node : network->nodes())
         {
-            QStandardItem *nodeItem = new QStandardItem(node->name());
-            nodeItem->setData(node->name(),Qt::UserRole+1);
+            QList<UserRolePair> userRoles;
+            userRoles.append({IDENTIFIER_ROLE, node->name()});
+            QStandardItem *nodeItem{createNodeItemAndSetParamit(node->name(), userRoles)};
             nodesItem->appendRow(nodeItem);
         }
     }
@@ -118,12 +123,13 @@ void NodeDisplayDialog::createFxrNodeItem(QStandardItem *chnNameItem)
     if(isArxml)
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnNameItem->text());
-        QStandardItem *nodesItem = new QStandardItem("Nodes");
+        QStandardItem *nodesItem{createNodeItemAndSetParamit("Nodes")};
         chnNameItem->appendRow(nodesItem);
         for(const auto &node:AutosarArxmlHandle->getEcuFlexrayMap())
         {
-            QStandardItem *nodeItem = new QStandardItem(node.first.data());
-            nodeItem->setData(node.first.data(),Qt::UserRole+1);
+            QList<UserRolePair> userRoles;
+            userRoles.append({IDENTIFIER_ROLE, node.first.data()});
+            QStandardItem *nodeItem{createNodeItemAndSetParamit(node.first.data(), userRoles)};
             nodesItem->appendRow(nodeItem);
         }
     }
@@ -134,8 +140,9 @@ void NodeDisplayDialog::createFxrNodeItem(QStandardItem *chnNameItem)
         chnNameItem->appendRow(nodesItem);
         for(auto &node : network->m_channels.values().at(0)->m_ecus)
         {
-            QStandardItem *nodeItem = new QStandardItem(node->name());
-            nodeItem->setData(node->name(),Qt::UserRole+1);
+            QList<UserRolePair> userRoles;
+            userRoles.append({IDENTIFIER_ROLE, node->name()});
+            QStandardItem *nodeItem{createNodeItemAndSetParamit(node->name(), userRoles)};
             nodesItem->appendRow(nodeItem);
         }
     }
@@ -158,7 +165,7 @@ QList<QPair<QString,QString>> NodeDisplayDialog::getSelectResult()
         if (!sourceIndexC0.isValid()) continue;
 
         QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
-        QVariant var = item->data(Qt::UserRole+1);
+        QVariant var = item->data(IDENTIFIER_ROLE);
         if (!var.isValid()) continue;
 
         QString vChnName;

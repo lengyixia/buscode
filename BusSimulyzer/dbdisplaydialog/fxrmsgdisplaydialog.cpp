@@ -9,6 +9,8 @@
 #include <QStandardItemModel>
 #include <QSortFilterProxyModel>
 
+#define IDENTIFIER_ROLE Qt::UserRole + 1
+
 FxrMsgDisplayDialog::FxrMsgDisplayDialog(QWidget *parent)
     : DbDisplayDialog(parent)
 {
@@ -39,7 +41,7 @@ StateMap FxrMsgDisplayDialog::buildModels()
         if(state!=Loaded)
             continue;
 
-        QStandardItem *chnNameItem = new QStandardItem(chn.name);
+        QStandardItem *chnNameItem{createNodeItemAndSetParamit(chn.name)};
         m_model->appendRow(chnNameItem);
         if(chn.type==FLEXRAY)
         {
@@ -59,7 +61,7 @@ void FxrMsgDisplayDialog::createFxrMessagesItem(QStandardItem *chnNameItem)
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnNameItem->text());
         if(!AutosarArxmlHandle)
             return;
-        QStandardItem *messagesItem = new QStandardItem("Messages");
+        QStandardItem *messagesItem{createNodeItemAndSetParamit("Messages")};
         auto frames=AutosarArxmlHandle->getAllFlexrayFrames();
         if(frames.size()!=0)
         {
@@ -69,8 +71,9 @@ void FxrMsgDisplayDialog::createFxrMessagesItem(QStandardItem *chnNameItem)
                 auto frame=frameMp.second;
                 if(!frame)
                     continue;
-                QStandardItem *msgItem = new QStandardItem(frame->name.data());
-                msgItem->setData(QVariant::fromValue(FibexFrameKey(frame->slotId,frame->offset,frame->repetation)),Qt::UserRole);
+                QList<UserRolePair> userRoles;
+                userRoles.append({IDENTIFIER_ROLE, QVariant::fromValue(FibexFrameKey(frame->slotId,frame->offset,frame->repetation))});
+                QStandardItem *msgItem{createNodeItemAndSetParamit(frame->name.data(), userRoles)};
                 messagesItem->appendRow(msgItem);
                 messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(frame->slotId)));
                 messagesItem->setChild(msgItem->index().row(),3,new QStandardItem(Utils::Base::formatHexNum(frame->offset)));
@@ -82,12 +85,13 @@ void FxrMsgDisplayDialog::createFxrMessagesItem(QStandardItem *chnNameItem)
     {
         auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
         auto channel = network->m_channels.values().at(0);
-        QStandardItem *messagesItem = new QStandardItem("Messages");
+        QStandardItem *messagesItem{createNodeItemAndSetParamit("Messages")};
         chnNameItem->appendRow(messagesItem);
         for(auto &msg : channel->m_frames)
         {
-            QStandardItem *msgItem = new QStandardItem(msg->name());
-            msgItem->setData(QVariant::fromValue(FibexFrameKey(msg->m_slotId,msg->m_baseCycle,msg->m_cycleRepetition)),Qt::UserRole);
+            QList<UserRolePair> userRoles;
+            userRoles.append({IDENTIFIER_ROLE, QVariant::fromValue(FibexFrameKey(msg->m_slotId,msg->m_baseCycle,msg->m_cycleRepetition))});
+            QStandardItem *msgItem{createNodeItemAndSetParamit(msg->name(), userRoles)};
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(msg->m_slotId)));
             messagesItem->setChild(msgItem->index().row(),3,new QStandardItem(Utils::Base::formatHexNum(msg->m_baseCycle)));
@@ -104,23 +108,24 @@ void FxrMsgDisplayDialog::createFxrNodesItem(QStandardItem *chnNameItem)
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(chnNameItem->text());
         if(!AutosarArxmlHandle)
             return;
-        QStandardItem *nodesItem = new QStandardItem("Nodes");
+        QStandardItem *nodesItem{createNodeItemAndSetParamit("Nodes")};
         chnNameItem->appendRow(nodesItem);
         auto ecus=AutosarArxmlHandle->getEcuFlexrayMap();
         for(auto ecu:ecus)
         {
             auto ecuName=ecu.first;
             auto ecuInstance=ecu.second;
-            QStandardItem *nodeItem = new QStandardItem(ecuName.data());
+            QStandardItem *nodeItem{createNodeItemAndSetParamit(ecuName.data())};
             nodesItem->appendRow(nodeItem);
-            QStandardItem *txMsgItem = new QStandardItem("Tx Messages");
+            QStandardItem *txMsgItem{createNodeItemAndSetParamit("Tx Messages")};
             nodeItem->appendRow(txMsgItem);
-            QStandardItem *rxMsgItem = new QStandardItem("Rx Messages");
+            QStandardItem *rxMsgItem{createNodeItemAndSetParamit("Rx Messages")};
             nodeItem->appendRow(rxMsgItem);
             for(auto txMsg:ecuInstance->txFrames)
             {
-                QStandardItem *msgItem = new QStandardItem(txMsg->name.data());
-                msgItem->setData(QVariant::fromValue(FibexFrameKey(txMsg->slotId,txMsg->offset,txMsg->repetation)),Qt::UserRole);
+                QList<UserRolePair> userRoles;
+                userRoles.append({IDENTIFIER_ROLE, QVariant::fromValue(FibexFrameKey(txMsg->slotId,txMsg->offset,txMsg->repetation))});
+                QStandardItem *msgItem{createNodeItemAndSetParamit(txMsg->name.data(), userRoles)};
                 txMsgItem->appendRow(msgItem);
                 txMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(txMsg->slotId)));
                 txMsgItem->setChild(msgItem->index().row(),3,new QStandardItem(Utils::Base::formatHexNum(txMsg->offset)));
@@ -129,8 +134,9 @@ void FxrMsgDisplayDialog::createFxrNodesItem(QStandardItem *chnNameItem)
 
             for(auto rxMsg:ecuInstance->rxFrames)
             {
-                QStandardItem *msgItem = new QStandardItem(rxMsg->name.data());
-                msgItem->setData(QVariant::fromValue(FibexFrameKey(rxMsg->slotId,rxMsg->offset,rxMsg->repetation)),Qt::UserRole);
+                QList<UserRolePair> userRoles;
+                userRoles.append({IDENTIFIER_ROLE, QVariant::fromValue(FibexFrameKey(rxMsg->slotId,rxMsg->offset,rxMsg->repetation))});
+                QStandardItem *msgItem{createNodeItemAndSetParamit(rxMsg->name.data(), userRoles)};
                 rxMsgItem->appendRow(msgItem);
                 rxMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(rxMsg->slotId)));
                 rxMsgItem->setChild(msgItem->index().row(),3,new QStandardItem(Utils::Base::formatHexNum(rxMsg->offset)));
@@ -142,22 +148,23 @@ void FxrMsgDisplayDialog::createFxrNodesItem(QStandardItem *chnNameItem)
     {
         auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
         auto channel = network->m_channels.values().at(0);
-        QStandardItem *nodesItem = new QStandardItem("Nodes");
+        QStandardItem *nodesItem{createNodeItemAndSetParamit("Nodes")};
         chnNameItem->appendRow(nodesItem);
         for(auto &node : channel->m_ecus)
         {
-            QStandardItem *nodeItem = new QStandardItem(node->name());
+            QStandardItem *nodeItem{createNodeItemAndSetParamit(node->name())};
             nodesItem->appendRow(nodeItem);
-            QStandardItem *txMsgItem = new QStandardItem("Tx Messages");
+            QStandardItem *txMsgItem{createNodeItemAndSetParamit("Tx Messages")};
             nodeItem->appendRow(txMsgItem);
-            QStandardItem *rxMsgItem = new QStandardItem("Rx Messages");
+            QStandardItem *rxMsgItem{createNodeItemAndSetParamit("Rx Messages")};
             nodeItem->appendRow(rxMsgItem);
 
             //tx
             for(auto &txMsg : node->m_outputFrames)
             {
-                QStandardItem *msgItem = new QStandardItem(txMsg->name());
-                msgItem->setData(QVariant::fromValue(FibexFrameKey(txMsg->m_slotId, txMsg->m_baseCycle, txMsg->m_cycleRepetition)),Qt::UserRole);
+                QList<UserRolePair> userRoles;
+                userRoles.append({IDENTIFIER_ROLE, QVariant::fromValue(FibexFrameKey(txMsg->m_slotId, txMsg->m_baseCycle, txMsg->m_cycleRepetition))});
+                QStandardItem *msgItem{createNodeItemAndSetParamit(txMsg->name(), userRoles)};
                 txMsgItem->appendRow(msgItem);
                 txMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(txMsg->m_slotId)));
                 txMsgItem->setChild(msgItem->index().row(),3,new QStandardItem(Utils::Base::formatHexNum(txMsg->m_baseCycle)));
@@ -167,8 +174,9 @@ void FxrMsgDisplayDialog::createFxrNodesItem(QStandardItem *chnNameItem)
             //rx
             for(auto &rxMsg : node->m_inputFrames)
             {
-                QStandardItem *msgItem = new QStandardItem(rxMsg->name());
-                msgItem->setData(QVariant::fromValue(FibexFrameKey(rxMsg->m_slotId, rxMsg->m_baseCycle, rxMsg->m_cycleRepetition)),Qt::UserRole);
+                QList<UserRolePair> userRoles;
+                userRoles.append({IDENTIFIER_ROLE, QVariant::fromValue(FibexFrameKey(rxMsg->m_slotId, rxMsg->m_baseCycle, rxMsg->m_cycleRepetition))});
+                QStandardItem *msgItem{createNodeItemAndSetParamit(rxMsg->name(), userRoles)};
                 rxMsgItem->appendRow(msgItem);
                 rxMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(rxMsg->m_slotId)));
                 rxMsgItem->setChild(msgItem->index().row(),3,new QStandardItem(Utils::Base::formatHexNum(rxMsg->m_baseCycle)));
@@ -193,7 +201,7 @@ std::tuple<bool,QString,QString,FibexFrameKey> FxrMsgDisplayDialog::getSelectRes
     if (!sourceIndexC0.isValid()) return ret;
 
     QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
-    QVariant var = item->data(Qt::UserRole);
+    QVariant var = item->data(IDENTIFIER_ROLE);
     if (!var.isValid()) return ret;
 
     QString chnName;

@@ -189,6 +189,16 @@ void TrackBar::displayRealValue(double trueValue)
                 return;
             auto rawvalue=signal->convertPhysicalToRaw(trueValue);
             auto phyvalue=signal->convertRawToPhysical((long long)rawvalue);
+
+            PanelNeedPara para;
+            para.sigName=m_sig.m_sigName;
+            para.chnName=m_sig.m_vname;
+            para.msgId=m_sig.m_msgId;
+            para.phyValue=phyvalue;
+            qDebug()<<trueValue;
+            para.pPanelControl=this;
+            QVariant inValue=QVariant::fromValue(&para);
+            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
             ui->doubleSpinBox->blockSignals(true);
             ui->doubleSpinBox->setValue(phyvalue);
             ui->doubleSpinBox->blockSignals(false);
@@ -207,6 +217,16 @@ void TrackBar::displayRealValue(double trueValue)
                 return;
             auto rawvalue=signal->physicalToRawValue(trueValue);
             auto phyvalue=signal->rawToPhysicalValue((long long)rawvalue);
+
+            PanelNeedPara para;
+            para.sigName=m_sig.m_sigName;
+            para.chnName=m_sig.m_vname;
+            para.msgId=m_sig.m_msgId;
+            para.phyValue=phyvalue;
+            qDebug()<<trueValue;
+            para.pPanelControl=this;
+            QVariant inValue=QVariant::fromValue(&para);
+            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
             ui->doubleSpinBox->blockSignals(true);
             ui->doubleSpinBox->setValue(phyvalue);
             ui->doubleSpinBox->blockSignals(false);
@@ -216,7 +236,7 @@ void TrackBar::displayRealValue(double trueValue)
             ui->horizontalSlider1->blockSignals(false);
         }
     }
-    else
+    else if(m_sig.m_vname.contains("CAN"))
     {
         auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,m_sig.m_vname));
         if(isArxml)
@@ -229,6 +249,16 @@ void TrackBar::displayRealValue(double trueValue)
                 return;
             auto rawvalue=signal->convertPhysicalToRaw(trueValue);
             auto phyvalue=signal->convertRawToPhysical((long long)rawvalue);
+
+            PanelNeedPara para;
+            para.sigName=m_sig.m_sigName;
+            para.chnName=m_sig.m_vname;
+            para.msgId=m_sig.m_msgId;
+            para.phyValue=phyvalue;
+            qDebug()<<trueValue;
+            para.pPanelControl=this;
+            QVariant inValue=QVariant::fromValue(&para);
+            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
             ui->doubleSpinBox->blockSignals(true);
             ui->doubleSpinBox->setValue(phyvalue);
             ui->doubleSpinBox->blockSignals(false);
@@ -245,6 +275,16 @@ void TrackBar::displayRealValue(double trueValue)
             if(!sig) return;
             auto rawvalue = sig->physicalToRawValue(trueValue);
             auto phyvalue = sig->rawToPhysicalValue((long long)rawvalue); //去除末尾小数点进行转换
+
+            PanelNeedPara para;
+            para.sigName=m_sig.m_sigName;
+            para.chnName=m_sig.m_vname;
+            para.msgId=m_sig.m_msgId;
+            para.phyValue=phyvalue;
+            qDebug()<<trueValue;
+            para.pPanelControl=this;
+            QVariant inValue=QVariant::fromValue(&para);
+            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
             ui->doubleSpinBox->blockSignals(true);
             ui->doubleSpinBox->setValue(phyvalue);
             ui->doubleSpinBox->blockSignals(false);
@@ -426,6 +466,7 @@ void TrackBar::initForm()
 
 void TrackBar::on_horizontalSlider1_valueChanged(int value)
 {
+    qDebug() << "value" << value;
     double trueValue{0};
     if(!m_sig.m_sigName.isEmpty()||!m_sig.m_fieldName.isEmpty())
     {
@@ -446,14 +487,6 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
                 auto signal=AutosarArxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
                 if(!signal)
                     return;
-                PanelNeedPara para;
-                para.sigName=m_sig.m_sigName;
-                para.chnName=m_sig.m_vname;
-                para.msgId=m_sig.m_msgId;
-                para.phyValue=trueValue;
-                para.pPanelControl=this;
-                QVariant inValue=QVariant::fromValue(&para);
-                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
                 emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
             }
             else
@@ -464,14 +497,6 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
                 auto sig=network->findSignalByName(m_sig.m_sigName);
                 if(!sig)
                     return;
-                PanelNeedPara para;
-                para.sigName=m_sig.m_sigName;
-                para.chnName=m_sig.m_vname;
-                para.msgId=m_sig.m_msgId;
-                para.phyValue=trueValue;
-                para.pPanelControl=this;
-                QVariant inValue=QVariant::fromValue(&para);
-                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
                 emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
             }
         }
@@ -486,14 +511,6 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
                 auto signal=AutosarArxmlHandle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data());
                 if(!signal)
                     return;
-                PanelNeedPara para;
-                para.sigName=m_sig.m_sigName;
-                para.chnName=m_sig.m_vname;
-                para.msgId=m_sig.m_msgId;
-                para.phyValue=trueValue;
-                para.pPanelControl=this;
-                QVariant inValue=QVariant::fromValue(&para);
-                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
                 emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
             }
             else
@@ -504,14 +521,6 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
                 auto sig=network->findSignalByName(m_sig.m_sigName);
                 if(!sig)
                     return;
-                PanelNeedPara para;
-                para.sigName=m_sig.m_sigName;
-                para.chnName=m_sig.m_vname;
-                para.msgId=m_sig.m_msgId;
-                para.phyValue=trueValue;
-                para.pPanelControl=this;
-                QVariant inValue=QVariant::fromValue(&para);
-                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
                 emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
             }
         }
@@ -529,13 +538,6 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
         auto compumethod=m_sig.m_cpp->computhed;
         if(!compumethod)
             return;
-        PanelNeedPara para;
-        para.chnName=m_sig.m_vname;
-        para.sigName=m_sig.m_pathName;
-        para.phyValue=trueValue;
-        para.pPanelControl=this;
-        QVariant inValue=QVariant::fromValue(&para);
-        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
         SomeIPElement element(m_sig.m_cpp->type,trueValue);
         compumethod->convertPhysicalToRaw(element);
         ElementValue eleValue;
@@ -582,14 +584,6 @@ void TrackBar::on_doubleSpinBox_valueChanged(double trueValue)
                 auto signal=AutosarArxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
                 if(!signal)
                     return;
-                PanelNeedPara para;
-                para.sigName=m_sig.m_sigName;
-                para.chnName=m_sig.m_vname;
-                para.msgId=m_sig.m_msgId;
-                para.phyValue=trueValue;
-                para.pPanelControl=this;
-                QVariant inValue=QVariant::fromValue(&para);
-                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
                 emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
             }
             else
@@ -600,14 +594,6 @@ void TrackBar::on_doubleSpinBox_valueChanged(double trueValue)
                 auto sig=network->findSignalByName(m_sig.m_sigName);
                 if(!sig)
                     return;
-                PanelNeedPara para;
-                para.sigName=m_sig.m_sigName;
-                para.chnName=m_sig.m_vname;
-                para.msgId=m_sig.m_msgId;
-                para.phyValue=trueValue;
-                para.pPanelControl=this;
-                QVariant inValue=QVariant::fromValue(&para);
-                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
                 emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
             }
         }
@@ -622,14 +608,6 @@ void TrackBar::on_doubleSpinBox_valueChanged(double trueValue)
                 auto signal=AutosarArxmlHandle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data());
                 if(!signal)
                     return;
-                PanelNeedPara para;
-                para.sigName=m_sig.m_sigName;
-                para.chnName=m_sig.m_vname;
-                para.msgId=m_sig.m_msgId;
-                para.phyValue=trueValue;
-                para.pPanelControl=this;
-                QVariant inValue=QVariant::fromValue(&para);
-                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
                 emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
             }
             else
@@ -640,14 +618,6 @@ void TrackBar::on_doubleSpinBox_valueChanged(double trueValue)
                 auto sig=network->findSignalByName(m_sig.m_sigName);
                 if(!sig)
                     return;
-                PanelNeedPara para;
-                para.sigName=m_sig.m_sigName;
-                para.chnName=m_sig.m_vname;
-                para.msgId=m_sig.m_msgId;
-                para.phyValue=trueValue;
-                para.pPanelControl=this;
-                QVariant inValue=QVariant::fromValue(&para);
-                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
                 emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
             }
         }

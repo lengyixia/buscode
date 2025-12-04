@@ -8,6 +8,8 @@
 #include <sstream>
 #include <iomanip>
 #include <QStandardItem>
+#include "NodeType.h"
+class DbDisplayTreeItem;
 
 
 typedef std::pair<bool,signalInfo> SelectedResult;
@@ -58,10 +60,6 @@ public:
     void setAllChildrenVisibility(QStandardItem *item, bool visible,signalType type);
     void setItemVisibilityFlags(QStandardItem *item, bool visible);
     void setSysVarShowType(const SysVarType& showType);
-    // SOME/IP节点可见性相关函数
-    void updateSomeIpNodeDisplayStateValueType(signalType type);
-    void updateSomeIpNodeDisplayStateSignalType(const SysVarType& showType);
-    void setSomeipItemVisibility(QStandardItem *item, const QString &target);
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:计算数据库默认值的小数点位数
@@ -92,28 +90,20 @@ private:
     void createFrxMessageItem(QStandardItem *chnNameItem);
     void createSysVarItems(QStandardItem *sysVarRootItem);
 
+    //SOME/IP
     void createSomeIpMessageItem(QStandardItem *chnNameItem);
     void expandSomeIpInstanceItem(QStandardItem *instanceItem);
     void expandSomeIpFieldItem(QStandardItem *fieldItem) override;
-    void makeTypeReferenceItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem);
     void makeVectorItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem, ParentItemType pItemType, const QString &cppName = "", int index = 0);
     void makeArrayItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem, ParentItemType pItemType, const QString &cppName = "", int index = 0);
     void makeStructureItem(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem, ParentItemType pItemType, const QString &cppName = "", int index = 0);
     void makeItemByCategory(std::shared_ptr<Cpp> cpp, QStandardItem *parentItem);
-    void getVector2StName(std::shared_ptr<Cpp> cpp, QString &scName);
     void makeItemFieldInfo(QStandardItem *item, QStandardItem *parentItem, const QString &info);
     void setTypeReferenceItemType(QStandardItem *item, std::shared_ptr<Cpp> cpp);
     void updateItemVisable() override;
     void setItemFlagsRecursively(QStandardItem* rootItem, signalType type, bool enableItem);
-    void processProxyNodeRecursive(const QModelIndex &proxyIndex,signalType type,bool enableItem);
     QStandardItem* findItemByUserRoleData(QStandardItem *item, const QString &itemInfo);
-
-    void setTextNodeEnable();
-    void setRecursiveTextNodeEnable(QStandardItem *item);
-    void setNumberNodeEnable();
-    void setRecursiveNumberNodeEnable(QStandardItem *item);
-    void setAllNodenable();
-    void setRecursiveAllNodenable(QStandardItem *item);
+;
     /// @date: 2024.08.23 change by jyq
     /// @brief:选择信号及信号组
     SelectedResult getAllResult();
@@ -124,6 +114,7 @@ private:
     SysVarType m_fieldShowType{SysVarType::All};
     QStandardItem *m_sysVarRootItem{nullptr};
     QStandardItem *m_ethRootItem{nullptr};
+
 };
 
 #endif // PANELSIGANALDISPLAYDIALOG_H
