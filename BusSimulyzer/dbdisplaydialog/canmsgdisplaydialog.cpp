@@ -9,6 +9,8 @@
 #include <QSortFilterProxyModel>
 #include "autosarArxmlHandle.h"
 
+#define IDENTIFIER_ROLE Qt::UserRole + 1
+
 CanMsgDisplayDialog::CanMsgDisplayDialog(QWidget *parent)
     : DbDisplayDialog(parent)
 {
@@ -39,7 +41,7 @@ StateMap CanMsgDisplayDialog::buildModels()
         if(state!=Loaded)
             continue;
 
-        QStandardItem *chnNameItem = new QStandardItem(chn.name);
+        QStandardItem *chnNameItem{createNodeItemAndSetParamit(chn.name)};
         m_model->appendRow(chnNameItem);
         if(chn.type==CAN)
         {
@@ -55,14 +57,15 @@ StateMap CanMsgDisplayDialog::buildModels()
 void CanMsgDisplayDialog::createCanMessagesItem(QStandardItem *chnNameItem)
 {
     auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
-    QStandardItem *messagesItem = new QStandardItem("Messages");
+    QStandardItem *messagesItem{createNodeItemAndSetParamit("Messages")};
     if(network&&network->messages.size())
     {
         chnNameItem->appendRow(messagesItem);
         for(auto &msg : network->messages)
         {
-            QStandardItem *msgItem = new QStandardItem(msg->name);
-            msgItem->setData(msg->id,Qt::UserRole);
+            QList<UserRolePair> userRoles;
+            userRoles.append({IDENTIFIER_ROLE, msg->id});
+            QStandardItem *msgItem{createNodeItemAndSetParamit(msg->name, userRoles)};
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(msg->id)));
         }
@@ -76,8 +79,9 @@ void CanMsgDisplayDialog::createCanMessagesItem(QStandardItem *chnNameItem)
         chnNameItem->appendRow(messagesItem);
         for(auto it=frames.begin();it!=frames.end();it++)
         {
-            QStandardItem *msgItem = new QStandardItem(it->second->name.data());
-            msgItem->setData(it->second->identifier,Qt::UserRole);
+            QList<UserRolePair> userRoles;
+            userRoles.append({IDENTIFIER_ROLE, it->second->identifier});
+            QStandardItem *msgItem{createNodeItemAndSetParamit(it->second->name.data(), userRoles)};
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(it->second->identifier)));
         }
@@ -87,24 +91,25 @@ void CanMsgDisplayDialog::createCanMessagesItem(QStandardItem *chnNameItem)
 void CanMsgDisplayDialog::createCanNodesItem(QStandardItem *chnNameItem)
 {
     auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
-    QStandardItem *nodesItem = new QStandardItem("Nodes");
+    QStandardItem *nodesItem{createNodeItemAndSetParamit("Nodes")};
     chnNameItem->appendRow(nodesItem);
     if(network)
     {
         for(auto &node : network->nodes)
         {
-            QStandardItem *nodeItem = new QStandardItem(node.name);
+            QStandardItem *nodeItem{createNodeItemAndSetParamit(node.name)};
             nodesItem->appendRow(nodeItem);
-            QStandardItem *txMsgItem = new QStandardItem("Tx Messages");
+            QStandardItem *txMsgItem{createNodeItemAndSetParamit("Tx Messages")};
             nodeItem->appendRow(txMsgItem);
-            QStandardItem *rxMsgItem = new QStandardItem("Rx Messages");
+            QStandardItem *rxMsgItem{createNodeItemAndSetParamit("Rx Messages")};
             nodeItem->appendRow(rxMsgItem);
 
             //tx
             for(auto &txMsg : DBCHelper::getTxMessages4Node(node.name,network))
             {
-                QStandardItem *msgItem = new QStandardItem(txMsg->name);
-                msgItem->setData(txMsg->id,Qt::UserRole);
+                QList<UserRolePair> userRoles;
+                userRoles.append({IDENTIFIER_ROLE, txMsg->id});
+                QStandardItem *msgItem{createNodeItemAndSetParamit(txMsg->name, userRoles)};
                 txMsgItem->appendRow(msgItem);
                 txMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(txMsg->id)));
             }
@@ -112,8 +117,9 @@ void CanMsgDisplayDialog::createCanNodesItem(QStandardItem *chnNameItem)
             //rx
             for(auto &rxMsg : DBCHelper::getRxMessages4Node(node.name,network))
             {
-                QStandardItem *msgItem = new QStandardItem(rxMsg->name);
-                msgItem->setData(rxMsg->id,Qt::UserRole);
+                QList<UserRolePair> userRoles;
+                userRoles.append({IDENTIFIER_ROLE, rxMsg->id});
+                QStandardItem *msgItem{createNodeItemAndSetParamit(rxMsg->name, userRoles)};
                 rxMsgItem->appendRow(msgItem);
                 rxMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(rxMsg->id)));
             }
@@ -127,24 +133,26 @@ void CanMsgDisplayDialog::createCanNodesItem(QStandardItem *chnNameItem)
     {
         auto ecuName=ecu.first;
         auto ecuInstance=ecu.second;
-        QStandardItem *nodeItem = new QStandardItem(ecuName.data());
+        QStandardItem *nodeItem{createNodeItemAndSetParamit(ecuName.data())};
         nodesItem->appendRow(nodeItem);
-        QStandardItem *txMsgItem = new QStandardItem("Tx Messages");
+        QStandardItem *txMsgItem{createNodeItemAndSetParamit("Tx Messages")};
         nodeItem->appendRow(txMsgItem);
-        QStandardItem *rxMsgItem = new QStandardItem("Rx Messages");
+        QStandardItem *rxMsgItem{createNodeItemAndSetParamit("Rx Messages")};
         nodeItem->appendRow(rxMsgItem);
         for(auto txMsg:ecuInstance->txFrames)
         {
-            QStandardItem *msgItem = new QStandardItem(txMsg->name.data());
-            msgItem->setData(txMsg->identifier,Qt::UserRole);
+            QList<UserRolePair> userRoles;
+            userRoles.append({IDENTIFIER_ROLE, txMsg->identifier});
+            QStandardItem *msgItem{createNodeItemAndSetParamit(txMsg->name.data(), userRoles)};
             txMsgItem->appendRow(msgItem);
             txMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(txMsg->identifier)));
         }
 
         for(auto rxMsg:ecuInstance->rxFrames)
         {
-            QStandardItem *msgItem = new QStandardItem(rxMsg->name.data());
-            msgItem->setData(rxMsg->identifier,Qt::UserRole);
+            QList<UserRolePair> userRoles;
+            userRoles.append({IDENTIFIER_ROLE, rxMsg->identifier});
+            QStandardItem *msgItem{createNodeItemAndSetParamit(rxMsg->name.data(), userRoles)};
             rxMsgItem->appendRow(msgItem);
             rxMsgItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(rxMsg->identifier)));
         }
@@ -168,7 +176,7 @@ std::tuple<bool,QString,QString,quint32> CanMsgDisplayDialog::getSelectResult()
     if (!sourceIndexC0.isValid()) return ret;
 
     QStandardItem *item = m_model->itemFromIndex(sourceIndexC0);
-    QVariant var = item->data(Qt::UserRole);
+    QVariant var = item->data(IDENTIFIER_ROLE);
     if (!var.isValid()) return ret;
 
     QString chnName;

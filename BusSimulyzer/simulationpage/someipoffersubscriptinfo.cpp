@@ -17,6 +17,8 @@
 #include "etharxmlserviceinfo.h"
 #include "someiphelp.h"
 
+#define SIGNALDIALOG_ITEMROLE Qt::UserRole + 1
+
 SomeipOfferSubscriptInfo::SomeipOfferSubscriptInfo(QWidget *parent) :
     QDialog(parent),
     ui(new Ui::SomeipOfferSubscriptInfo)

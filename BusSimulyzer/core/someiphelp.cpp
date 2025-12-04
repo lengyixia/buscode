@@ -229,3 +229,33 @@ double getVariantValue(ValueVariant variant)
         return 0;
     }
 }
+
+QString getVector2StName(std::shared_ptr<Cpp> cpp)
+{
+    auto temCpp{cpp->elementTemplate};
+    auto temCppCategory{temCpp->categry};
+    QMap<DataType, QString> typeMap{{type_bool, "bool"}, {type_uint8_t, "uint8"}, {type_int8_t, "int8"},
+                                {type_uint16_t, "uint16"}, {type_int16_t, "int16"}, {type_uint32_t, "uint32"},
+                                {type_int32_t, "int32"}, {type_uint64_t, "uint64"}, {type_int64_t, "int64"},
+                                {type_float, "float"}, {type_double, "double"}};
+    switch (temCppCategory)
+    {
+    case TYPE_REFERENCE:
+    {
+        auto type{temCpp->type};
+        return typeMap.contains(type) ? typeMap[type] : "unknow";
+        break;
+    }
+    case VECTOR:
+    case STRUCTURE:
+    case ARRAY:
+    case STRING:
+    {
+        return temCpp->shortName.data();
+        break;
+    }
+    default:
+        break;
+    }
+    return "unknow";
+}

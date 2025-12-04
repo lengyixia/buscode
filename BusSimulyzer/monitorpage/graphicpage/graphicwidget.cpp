@@ -30,6 +30,8 @@
 //static const QString dCursorStr = QObject::tr("Difference Cursor");
 extern bool isChinese;
 
+#define RESTORE_FILE_NAME Qt::UserRole + 1
+
 static QColor getColor(int idx)
 {
     static QList<QColor> colorList = {

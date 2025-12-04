@@ -1,4 +1,4 @@
-#ifndef SDEVETHARXMLDEFINE_H
+﻿#ifndef SDEVETHARXMLDEFINE_H
 #define SDEVETHARXMLDEFINE_H
 
 #include <string>
@@ -17,9 +17,10 @@ typedef unsigned long long c_uint64_t;
 typedef float c_float32_t;
 typedef void* C_HANDLE;
 
+//计算linear类型值的参数
 struct Linear {
     double slope; //斜率
-    double intercept;
+    double intercept;//截距
 };
 enum IntervalType {
     CLOSED = 0, //闭区间
@@ -30,6 +31,7 @@ struct LimitValue {
     long long value;   //值
 };
 
+//RAW值到PHY值的转换方式
 enum Category
 {
     Linear_Type,    //y=ax+b
@@ -43,32 +45,16 @@ struct DataConstrs {
     double upperLimit;
 };
 
+//属性的数据类型：VECTOR，STRUCTURE，ARRAY对应ElementValueType中的E_COMPLEX_TYPE
 enum FieldCategory
 {
-    TYPE_REFERENCE,
-    VECTOR,
-    STRUCTURE,
-    VALUE,
-    ARRAY,
-    STRING,
+    TYPE_REFERENCE, //字面值
+    VECTOR,   //动态数组类型
+    STRUCTURE,//结构体
+    VALUE,    //单个值
+    ARRAY,    //固定大小的数组
+    STRING,   //字符串
     NONE //没有或者解析出错
-};
-
-enum Type
-{
-    none_type,//没有或者解析出错
-    bool_type,
-    uint8_t_type,
-    int8_t_type,
-    uint16_t_type,
-    int16_t_type,
-    uint32_t_type,
-    int32_t_type,
-    uint64_t_type,
-    int64_t_type,
-    float_type,
-    string_type,
-    double_type ,
 };
 
 //C风格
@@ -103,41 +89,22 @@ enum DataType
     type_float,
     type_double,
 };
-enum FieldType
-{
-    Type_TYPE_REFERENCE,
-    Type_VECTOR,
-    Type_STRUCTURE,
-    Type_VALUE,
-    Type_ARRAY,
-    Type_NONE //没有或者解析出错
-};
-struct LinearStruct {
-    double slope; //斜率
-    double intercept;
-};
-enum Interval{
-    CLOSED_Type = 0, //闭区间
-    OPENED_Type =1  //开区间
-};
-struct Limit {
-    Interval type;  //区间类型
-    long long value;   //值
-};
+
+
 struct CompuScaleTag {
-    Limit LowerLimit;
-    Limit UpperLimit;
+    LimitValue LowerLimit;
+    LimitValue UpperLimit;
     c_int8_t* text;
 
     //是否在给定的区间内
     bool isValueIn(long long v)
     {
         bool b1, b2;
-        if (LowerLimit.type == CLOSED_Type)
+        if (LowerLimit.type == CLOSED)
             b1 = v >= LowerLimit.value;
         else
             b1 = v >LowerLimit.value;
-        if (UpperLimit.type == CLOSED_Type)
+        if (UpperLimit.type == OPENED)
             b2= v <= UpperLimit.value;
         else
             b2 = v < UpperLimit.value;
@@ -156,19 +123,6 @@ struct TextTableType {
     }
 };
 
-enum CategoryType
-{
-    Type_Linear,    //y=ax+b
-    Type_TextTable, //映射为文本
-    Type_Identical, //raw和物理值完全相同
-    // Formula_Type,   //公式转化
-};
-
-//定义DataConstrs
-struct DataConstrsTag {
-    double lowerLimit;
-    double upperLimit;
-};
 
 struct CppTag;
 struct SubElementTag
@@ -191,7 +145,7 @@ struct CppTag
     c_uint16_t subElementNumber;
     struct Computhed *computhed;
     struct DataConstrs* dataConstrs;
-    Type type;
+    DataType type;
     int arraySize;
     int vectorMaxSize;
     int vectorSize=0;
@@ -265,8 +219,8 @@ struct EndpointInfo
 
 struct SD
 {
-    EndpointInfo endpoint;
-    c_int8_t * SDPort;
+    EndpointInfo endpoint;//发送SD的目标端点
+    c_int8_t * SDPort;    //SD的目标端口
 };
 
 //client实例
@@ -341,19 +295,19 @@ struct InterfaceInfo
     c_uint32_t interfaceMinorVersion;
     c_int8_t * shortName;
     //field
-    Field *field;
+    Field *field; //属性
     c_uint16_t fieldNumber;
     //method
-    Method* method;
+    Method* method;//方法
     c_uint16_t methodNumber;
     //事件组
-    EventGroupInfomation* eventGroup;
+    EventGroupInfomation* eventGroup;//事件组
     c_uint16_t eventGroupNumber;
 
-    RequiredServiceInstaceInformation *requiredServiceInstaceInfo;
+    RequiredServiceInstaceInformation *requiredServiceInstaceInfo;//顶复服务的实例
     c_uint16_t requiredServiceInstaceInfoNumber;
 
-    ProvidedServiceInstaceInformation *providedServiceInstaceInfo;
+    ProvidedServiceInstaceInformation *providedServiceInstaceInfo;//提供服务的实例
     c_uint16_t providedServiceInstaceInfoNumber;
 
     //传输相关设置

@@ -16,6 +16,9 @@ class DbDisplayDialog;
 //展示数据库信息的对话框的基类
 //子类需要重写buildModels函数，并添加获取选择结果的函数即可
 typedef QMap<Channel,DataBaseLoadState> StateMap;
+
+using UserRolePair = QPair<int, QVariant>;
+
 class DbDisplayDialog : public QDialog
 {
     Q_OBJECT
@@ -46,9 +49,10 @@ protected:
     virtual StateMap buildModels() = 0;
     QList<Channel> getProtocolChannels(ChannelFlag flag);//获取一个protocol的所有接口
     void resetChnList(const QList<Channel> &chnList);
-    QStandardItem* getFieldItem(QStandardItem* item);
-    QStandardItem* getFileItem(QStandardItem* item);
-    QStandardItem* getInstanceItem(QStandardItem* item);
+    QStandardItem *findFieldItem(QStandardItem *item);
+    QStandardItem *findFileItem(QStandardItem *item);
+    QStandardItem *findInstanceItem(QStandardItem *item);
+    QStandardItem *createNodeItemAndSetParamit(const QString &text, QList<UserRolePair> userRoles = QList<UserRolePair>(), bool setToolTips = false);
 
 protected:
     Ui::DbDisplayDialog *ui;

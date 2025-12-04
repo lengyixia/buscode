@@ -51,7 +51,6 @@ private:
     void makeStructureItem(std::shared_ptr<Cpp> cpp,QStandardItem *parentItem,PARENT_ITEM_TYPE pItemType,const QString &cppName="",int index=0);
     void configTypeReferenceItem(QStandardItem *item, std::shared_ptr<Cpp> cpp);
     void constructPathInfo(QStandardItem *parentItem,QStandardItem *item,const QString &addString);
-    QString getVector2StName(std::shared_ptr<Cpp> cpp);
     QList<std::pair<QString,SigInfo>> getBaseResult();
     QList<std::pair<QString,SigInfo>> getBaseFSResult();//返回值中包含帧名称
     QList<std::tuple<QString,QString,quint32>> getAllResult();

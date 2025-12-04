@@ -14,13 +14,6 @@ class QString;
 class BusDataFrameImpl;
 class Cpp;
 
-// 区分panel以及图标分析窗口加载信号所用对话框中item的角色
-#define SIGNALDIALOG_ITEMROLE Qt::UserRole+6
-#define RESTORE_FILE_NAME Qt::UserRole+3
-#define RESTORE_INTERFACE_NAME Qt::UserRole+4
-#define SIGNALDIALOG_PROPERTY_PATH Qt::UserRole+5
-#define ITEM_TYPE Qt::UserRole + 2
-#define STORAGE_CPPSTRUCT Qt::UserRole + 22
 
 enum PARENT_ITEM_TYPE
 {
@@ -40,6 +33,7 @@ QString uint32ToIpString(uint32_t ip);
 QString someIpReturnCodeConvertToStr(SomeIpReturnCode code);
 bool getSomeipPropertyDescription(const std::shared_ptr<Cpp> cppStruct, std::tuple<bool, long long, unsigned long long, QMap<int, QString> > &description);
 double getVariantValue(ValueVariant variant);
+QString getVector2StName(std::shared_ptr<Cpp> cpp);
 
 extern BusDataFrameImpl impl;
 struct SomeIpRawData

@@ -71,7 +71,6 @@ private:
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     virtual void updateAppearanceBySysVar() override;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
-    virtual void customInstallFilter(bool install) override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
     void setInputValue(const double phyValue) override;
 
