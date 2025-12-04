@@ -493,23 +493,24 @@ void DataWindow::customMenuRequested(QPoint pos)
 
 void DataWindow::onDataFrameReadyRead(const PDataFrames &dataframes)
 {
-    this->dataframes = dataframes;
+    for(const auto &dataframe: *dataframes)
+    {
+        m_dealingFrame.append(dataframe);
+    }
 }
 
 void DataWindow::processData()
 {
-    if(!dataframes)
-        return;
-    for(size_t i =0;i<dataframes->size();++i)
+    for(auto dealingFrame: m_dealingFrame)
     {
-        auto& mp=(*dataframes)[i]->getSigMap();
+        auto& mp{dealingFrame->getSigMap()};
         for(auto it = mp.begin();it!=mp.end();++it)
         {
-            appendOneSignal(QString("%1:%2-%3").arg((*dataframes)[i]->vChnName,(*dataframes)[i]->getFrameName(),it.key()),it.value());
+            appendOneSignal(QString("%1:%2-%3").arg(dealingFrame->vChnName,dealingFrame->getFrameName(),it.key()),it.value());
         }
     }
 
-    dataframes->clear();
+    m_dealingFrame.clear();
 }
 
 void DataWindow::appendOneSignal(const QString &sigName, const SigValueInfo &sigInfo)

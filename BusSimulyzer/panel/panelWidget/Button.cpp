@@ -169,7 +169,97 @@ void Button::customInstallFilter(bool install)
 
 void Button::decreaseModuleCount(const int &subtrahend)
 {
-    sm_widgetCount-=subtrahend;
+    sm_widgetCount -= subtrahend;
+}
+
+void Button::buttonStateChanged(bool state)
+{
+    double phyvalue{state ? (double)m_pressedValue: (double)m_releasedValue};
+    unsigned long long rawvalue{0};
+    if(!m_sig.m_sigName.isEmpty())
+    {
+        if(m_sig.m_vname.contains("CAN"))
+        {
+            auto isloadArxml{AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN, m_sig.m_vname))};
+            if (isloadArxml)
+            {
+                auto handle{AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_sig.m_vname)};
+                if (!handle) return;
+                auto signal{handle->getCanSignalByName(m_sig.m_sigName.toUtf8().data())};
+                if (!signal) return;
+                rawvalue = signal->convertPhysicalToRaw(phyvalue);
+            }
+            else
+            {
+                auto network{AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname)};
+                if (!network) return;
+                auto signal{network->findSignalByName(m_sig.m_sigName)};
+                if (!signal) return;
+                rawvalue = signal->physicalToRawValue(phyvalue);
+            }
+        }
+        else if(m_sig.m_vname.contains("FlexRay"))
+        {
+            auto isloadArxml{AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY, m_sig.m_vname))};
+            if (isloadArxml)
+            {
+                auto handle{AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(m_sig.m_vname)};
+                if (!handle) return;
+                auto signal{handle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data())};
+                if (!signal) return;
+                rawvalue = signal->convertPhysicalToRaw(phyvalue);
+            }
+            else
+            {
+                auto network{AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname)};
+                if (!network) return;
+                auto signal{network->findSignalByName(m_sig.m_sigName)};
+                if (!signal) return;
+                rawvalue = signal->physicalToRawValue(phyvalue);
+            }
+        }
+        else
+        {
+            qDebug()<<"Not correct protocol!";
+            return;
+        }
+        emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, QString::number(phyvalue));
+        PanelNeedPara para;
+        para.sigName = m_sig.m_sigName;
+        para.chnName = m_sig.m_vname;
+        para.msgId = m_sig.m_msgId;
+        para.rawvalue = rawvalue;
+        para.pPanelControl = this;
+        QVariant invalue=QVariant::fromValue(&para);
+        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,invalue);
+    }
+    if(!m_sig.m_fieldName.isEmpty())
+    {
+        if( !m_sig.m_cpp) return;
+        auto compumethod{m_sig.m_cpp->computhed};
+        if( !compumethod) return;
+        SomeIPElement element(m_sig.m_cpp->type, m_pressedValue);
+        compumethod->convertPhysicalToRaw(element);
+        ElementValue eleValue;
+        setElementValue(eleValue, m_sig.m_cpp, getVariantValue(element.getValue()));
+        emit sigValueChanged(m_sig.m_serviceId, m_sig.m_fileName, m_sig.m_pathName, m_sig.m_fieldName, eleValue, m_sig.m_instanceName);
+        PanelNeedPara para;
+        para.sigName = m_sig.m_pathName;
+        para.chnName = m_sig.m_vname;
+        para.msgId = m_sig.m_msgId;
+        para.rawvalue = getVariantValue(element.getValue());
+        para.pPanelControl = this;
+        QVariant invalue=QVariant::fromValue(&para);
+        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl, invalue);
+    }
+    else if(m_sysVar!=nullptr)
+    {
+        m_sysVar->setValue(m_pressedValue);
+    }
+    else
+    {
+        return;
+    }
 }
 
 bool Button::eventFilter(QObject *watched, QEvent *event)
@@ -195,248 +285,14 @@ bool Button::eventFilter(QObject *watched, QEvent *event)
 
 void Button::on_pushButton_pressed()
 {
-    if(!m_isRunningMode)
-        return;
-    if(!m_sig.m_sigName.isEmpty())
-    {
-        if(m_sig.m_vname.contains("CAN"))
-        {
-            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,m_sig.m_vname));
-            if(isArxml)
-            {
-                auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_sig.m_vname);
-                if(!AutosarArxmlHandle)
-                    return;
-                auto signal=AutosarArxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
-                if(!signal)
-                    return;
-                PanelNeedPara para;
-                para.sigName=m_sig.m_sigName;
-                para.chnName=m_sig.m_vname;
-                para.msgId=m_sig.m_msgId;
-                para.phyValue=m_pressedValue;
-                para.pPanelControl=this;
-                QVariant invalue=QVariant::fromValue(&para);
-                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,invalue);
-                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_pressedValue));
-            }
-            else
-            {
-                auto network=AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
-                if(!network)
-                    return;
-                auto sig = network->findSignalByName(m_sig.m_sigName);
-                if(!sig)
-                    return;
-                PanelNeedPara para;
-                para.sigName=m_sig.m_sigName;
-                para.chnName=m_sig.m_vname;
-                para.msgId=m_sig.m_msgId;
-                para.phyValue=m_pressedValue;
-                para.pPanelControl=this;
-                QVariant invalue=QVariant::fromValue(&para);
-                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,invalue);
-                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_pressedValue));
-            }
-        }
-        else if(m_sig.m_vname.contains("FlexRay"))
-        {
-            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,m_sig.m_vname));
-            if(isArxml)
-            {
-                auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(m_sig.m_vname);
-                if(!AutosarArxmlHandle)
-                    return;
-                auto signal=AutosarArxmlHandle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data());
-                if(!signal)
-                    return;
-                PanelNeedPara para;
-                para.sigName=m_sig.m_sigName;
-                para.chnName=m_sig.m_vname;
-                para.msgId=m_sig.m_msgId;
-                para.phyValue=m_pressedValue;
-                para.pPanelControl=this;
-                QVariant invalue=QVariant::fromValue(&para);
-                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,invalue);
-                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_pressedValue));
-            }
-            else
-            {
-                auto network=AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname);
-                if(!network)
-                    return;
-                auto sig=network->findSignalByName(m_sig.m_sigName);
-                if(!sig)
-                    return;
-                PanelNeedPara para;
-                para.sigName=m_sig.m_sigName;
-                para.chnName=m_sig.m_vname;
-                para.msgId=m_sig.m_msgId;
-                para.phyValue=m_pressedValue;
-                para.pPanelControl=this;
-                QVariant invalue=QVariant::fromValue(&para);
-                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,invalue);
-                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_pressedValue));
-            }
-        }
-        else
-        {
-            qDebug()<<"Not correct protocol!";
-            return;
-        }
-    }
-    if(!m_sig.m_fieldName.isEmpty())
-    {
-        if(!m_sig.m_cpp)
-            return;
-        auto compumethod=m_sig.m_cpp->computhed;
-        if(!compumethod)
-            return;
-        PanelNeedPara para;
-        para.sigName=m_sig.m_pathName;
-        para.chnName=m_sig.m_vname;
-        para.msgId=m_sig.m_msgId;
-        para.phyValue=m_pressedValue;
-        para.pPanelControl=this;
-        QVariant invalue=QVariant::fromValue(&para);
-        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,invalue);
-        SomeIPElement element(m_sig.m_cpp->type,m_pressedValue);
-        compumethod->convertPhysicalToRaw(element);
-        ElementValue eleValue;
-        setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
-        emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-    }
-    else if(m_sysVar!=nullptr)
-    {
-        if(!m_isRunningMode)
-        {
-            return;
-        }
-        m_sysVar->setValue(m_pressedValue);
-    }
+    if( !m_isRunningMode) return;
+    buttonStateChanged(true);
 }
 
 void Button::on_pushButton_released()
 {
-    if(!m_isRunningMode)
-        return;
-    if(!m_sig.m_sigName.isEmpty())
-    {
-        if(m_sig.m_vname.contains("CAN"))
-        {
-            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,m_sig.m_vname));
-            if(isArxml)
-            {
-                auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_sig.m_vname);
-                if(!AutosarArxmlHandle)
-                    return;
-                auto signal=AutosarArxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
-                if(!signal)
-                    return;
-                PanelNeedPara para;
-                para.sigName=m_sig.m_sigName;
-                para.chnName=m_sig.m_vname;
-                para.msgId=m_sig.m_msgId;
-                para.phyValue=m_releasedValue;
-                para.pPanelControl=this;
-                QVariant invalue=QVariant::fromValue(&para);
-                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,invalue);
-                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_releasedValue));
-            }
-            else
-            {
-                auto network=AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
-                if(!network)
-                    return;
-                auto sig = network->findSignalByName(m_sig.m_sigName);
-                if(!sig)
-                    return;
-                PanelNeedPara para;
-                para.sigName=m_sig.m_sigName;
-                para.chnName=m_sig.m_vname;
-                para.msgId=m_sig.m_msgId;
-                para.phyValue=m_releasedValue;
-                para.pPanelControl=this;
-                QVariant invalue=QVariant::fromValue(&para);
-                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,invalue);
-                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_releasedValue));
-            }
-        }
-        else if(m_sig.m_vname.contains("FlexRay"))
-        {
-            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,m_sig.m_vname));
-            if(isArxml)
-            {
-                auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(m_sig.m_vname);
-                if(!AutosarArxmlHandle)
-                    return;
-                auto signal=AutosarArxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
-                if(!signal)
-                    return;
-                PanelNeedPara para;
-                para.sigName=m_sig.m_sigName;
-                para.chnName=m_sig.m_vname;
-                para.msgId=m_sig.m_msgId;
-                para.phyValue=m_releasedValue;
-                para.pPanelControl=this;
-                QVariant invalue=QVariant::fromValue(&para);
-                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,invalue);
-                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_releasedValue));
-            }
-            else
-            {
-                auto network=AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname);
-                if(!network)
-                    return;
-                auto sig=network->findSignalByName(m_sig.m_sigName);
-                if(!sig)
-                    return;
-                PanelNeedPara para;
-                para.sigName=m_sig.m_sigName;
-                para.chnName=m_sig.m_vname;
-                para.msgId=m_sig.m_msgId;
-                para.phyValue=m_releasedValue;
-                para.pPanelControl=this;
-                QVariant invalue=QVariant::fromValue(&para);
-                emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,invalue);
-                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_releasedValue));
-            }
-        }
-        else
-        {
-            qDebug()<<"Not correct protocol!";
-            return;
-        }
-    }
-    if(!m_sig.m_fieldName.isEmpty())
-    {
-        if(!m_sig.m_cpp)
-            return;
-        auto compumethod=m_sig.m_cpp->computhed;
-        if(!compumethod)
-            return;
-        PanelNeedPara para;
-        para.sigName=m_sig.m_pathName;
-        para.chnName=m_sig.m_vname;
-        para.msgId=m_sig.m_msgId;
-        para.phyValue=m_releasedValue;
-        para.pPanelControl=this;
-        QVariant invalue=QVariant::fromValue(&para);
-        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,invalue);
-        SomeIPElement element(m_sig.m_cpp->type,m_releasedValue);
-        compumethod->convertPhysicalToRaw(element);
-        ElementValue eleValue;
-        setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
-        emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-    }
-    else if(m_sysVar!=nullptr)
-    {
-        if(!m_isRunningMode)
-        {
-            return;
-        }
-        m_sysVar->setValue(m_releasedValue);
-    }
+    if( !m_isRunningMode) return;
+    buttonStateChanged(false);
 }
 
 void Button::updateAppearanceBySignal(const signalInfo &signal)
@@ -464,7 +320,3 @@ void Button::updateAppearanceBySignal(const signalInfo &signal)
         emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
 }
 
-void Button::updateAppearanceBySysVar()
-{
-    //setText(m_sysVar->m_name);
-}

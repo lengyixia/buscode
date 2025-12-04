@@ -76,7 +76,6 @@ private:
 
     QTimer* time;
     QTimer refreshTimer;
-    PDataFrames dataframes;
 
     typedef QSharedPointer<QElapsedTimer> QSTime;
     typedef QPair<QSTime,QWidget*> Witem;
@@ -96,6 +95,7 @@ private:
 
     QVBoxLayout *mainlayout = nullptr;
     QMenu *menu = nullptr;
+    QList<std::shared_ptr<BusDataFrame>> m_dealingFrame;
 
     //add
 private:

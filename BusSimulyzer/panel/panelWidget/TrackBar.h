@@ -23,7 +23,6 @@ public:
     virtual void saveCfg(PAttriArray& attri) override;
     void saveCustomComponentPara(const QString &customComponentName) override;
     void loadCustomComponentPara(const QString &customComponentName) override;
-    void displayRealValue(double trueValue);
     virtual void copyControl(PanelWidgetBase* control) override;
     void setSomeipvalue(const double val);
 
@@ -36,7 +35,7 @@ private:
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     virtual void updateAppearanceBySysVar() override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
-    void setInputValue(const double phyValue) override;
+    void setInputValue(const unsigned long long rawvalue) override;
 
     int m_Orientation;
 

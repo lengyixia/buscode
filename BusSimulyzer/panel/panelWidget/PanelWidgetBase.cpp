@@ -24,6 +24,7 @@
 #include "someipmanager.h"
 #include "etharxmlserviceinfo.h"
 #include "someiphelp.h"
+#include "autosararxmlhandle.h"
 #include<QTime>
 
 bool PanelWidgetBase::m_isExport;
@@ -987,6 +988,69 @@ void PanelWidgetBase::setElementValue(ElementValue &value, std::shared_ptr<Cpp> 
     default:
         break;
     }
+}
+
+double PanelWidgetBase::calculatePhysicalValueFromRawvalue(const unsigned long long rawvalue)
+{
+    double phyvalue{(double)rawvalue};
+    if (!m_sig.m_sigName.isEmpty())
+    {
+        if(m_sig.m_vname.contains("CAN"))
+        {
+            auto isloadArxml{AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,m_sig.m_vname))};
+            if (isloadArxml)
+            {
+                auto handle{AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_sig.m_vname)};
+                if (!handle) return phyvalue;
+                auto signal{handle->getCanSignalByName(m_sig.m_sigName.toUtf8().data())};
+                if (!signal) return phyvalue;
+                phyvalue = signal->convertRawToPhysical(rawvalue);
+            }
+            else
+            {
+                auto network{AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname)};
+                if (!network) return phyvalue;
+                auto signal{network->findSignalByName(m_sig.m_sigName)};
+                if (!signal) return phyvalue;
+                phyvalue = signal->rawToPhysicalValue(rawvalue);
+            }
+        }
+        else if(m_sig.m_vname.contains("FlexRay"))
+        {
+            auto isloadArxml{AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,m_sig.m_vname))};
+            if (isloadArxml)
+            {
+                auto handle{AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(m_sig.m_vname)};
+                if (!handle) return phyvalue;
+                auto signal{handle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data())};
+                if (!signal) return phyvalue;
+                phyvalue = signal->convertPhysicalToRaw(rawvalue);
+            }
+            else
+            {
+                auto network{AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname)};
+                if (!network) return phyvalue;
+                auto signal{network->findSignalByName(m_sig.m_sigName)};
+                if (!signal) return phyvalue;
+                phyvalue = signal->physicalToRawValue(phyvalue);
+            }
+        }
+        else
+        {
+            qDebug()<<"Not correct protocol!";
+            return phyvalue;
+        }
+    }
+    if (!m_sig.m_fieldName.isEmpty())
+    {
+        if( !m_sig.m_cpp) return phyvalue;
+        auto compumethod{m_sig.m_cpp->computhed};
+        if( !compumethod) return phyvalue;
+        SomeIPElement element(m_sig.m_cpp->type, rawvalue);
+        compumethod->convertRawToPhysical(element);
+        phyvalue = getVariantValue(element.getValue());
+    }
+    return phyvalue;
 }
 
 void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)

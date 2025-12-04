@@ -174,129 +174,6 @@ void TrackBar::loadCustomComponentPara(const QString &customComponentName)
     PanelWidgetBase::loadCustomComponentPara(customComponentName);
 }
 
-void TrackBar::displayRealValue(double trueValue)
-{
-    if(m_sig.m_vname.contains("Flex"))
-    {
-        auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,m_sig.m_vname));
-        if(isArxml)
-        {
-            auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(m_sig.m_vname);
-            if(!AutosarArxmlHandle)
-                return;
-            auto signal=AutosarArxmlHandle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data());
-            if(!signal)
-                return;
-            auto rawvalue=signal->convertPhysicalToRaw(trueValue);
-            auto phyvalue=signal->convertRawToPhysical((long long)rawvalue);
-
-            PanelNeedPara para;
-            para.sigName=m_sig.m_sigName;
-            para.chnName=m_sig.m_vname;
-            para.msgId=m_sig.m_msgId;
-            para.phyValue=phyvalue;
-            qDebug()<<trueValue;
-            para.pPanelControl=this;
-            QVariant inValue=QVariant::fromValue(&para);
-            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-            ui->doubleSpinBox->blockSignals(true);
-            ui->doubleSpinBox->setValue(phyvalue);
-            ui->doubleSpinBox->blockSignals(false);
-
-            ui->horizontalSlider1->blockSignals(true);
-            ui->horizontalSlider1->setCurValue(phyvalue);
-            ui->horizontalSlider1->blockSignals(false);
-        }
-        else
-        {
-            auto network=AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname);
-            if(!network)
-                return;
-            auto signal=network->findSignalByName(m_sig.m_sigName);
-            if(!signal)
-                return;
-            auto rawvalue=signal->physicalToRawValue(trueValue);
-            auto phyvalue=signal->rawToPhysicalValue((long long)rawvalue);
-
-            PanelNeedPara para;
-            para.sigName=m_sig.m_sigName;
-            para.chnName=m_sig.m_vname;
-            para.msgId=m_sig.m_msgId;
-            para.phyValue=phyvalue;
-            qDebug()<<trueValue;
-            para.pPanelControl=this;
-            QVariant inValue=QVariant::fromValue(&para);
-            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-            ui->doubleSpinBox->blockSignals(true);
-            ui->doubleSpinBox->setValue(phyvalue);
-            ui->doubleSpinBox->blockSignals(false);
-
-            ui->horizontalSlider1->blockSignals(true);
-            ui->horizontalSlider1->setCurValue(phyvalue);
-            ui->horizontalSlider1->blockSignals(false);
-        }
-    }
-    else if(m_sig.m_vname.contains("CAN"))
-    {
-        auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,m_sig.m_vname));
-        if(isArxml)
-        {
-            auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_sig.m_vname);
-            if(!AutosarArxmlHandle)
-                return;
-            auto signal=AutosarArxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
-            if(!signal)
-                return;
-            auto rawvalue=signal->convertPhysicalToRaw(trueValue);
-            auto phyvalue=signal->convertRawToPhysical((long long)rawvalue);
-
-            PanelNeedPara para;
-            para.sigName=m_sig.m_sigName;
-            para.chnName=m_sig.m_vname;
-            para.msgId=m_sig.m_msgId;
-            para.phyValue=phyvalue;
-            qDebug()<<trueValue;
-            para.pPanelControl=this;
-            QVariant inValue=QVariant::fromValue(&para);
-            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-            ui->doubleSpinBox->blockSignals(true);
-            ui->doubleSpinBox->setValue(phyvalue);
-            ui->doubleSpinBox->blockSignals(false);
-
-            ui->horizontalSlider1->blockSignals(true);
-            ui->horizontalSlider1->setCurValue(phyvalue);
-            ui->horizontalSlider1->blockSignals(false);
-        }
-        else
-        {
-            auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
-            if(!network) return;
-            auto sig = network->findSignalByName(m_sig.m_sigName);
-            if(!sig) return;
-            auto rawvalue = sig->physicalToRawValue(trueValue);
-            auto phyvalue = sig->rawToPhysicalValue((long long)rawvalue); //去除末尾小数点进行转换
-
-            PanelNeedPara para;
-            para.sigName=m_sig.m_sigName;
-            para.chnName=m_sig.m_vname;
-            para.msgId=m_sig.m_msgId;
-            para.phyValue=phyvalue;
-            qDebug()<<trueValue;
-            para.pPanelControl=this;
-            QVariant inValue=QVariant::fromValue(&para);
-            emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-            ui->doubleSpinBox->blockSignals(true);
-            ui->doubleSpinBox->setValue(phyvalue);
-            ui->doubleSpinBox->blockSignals(false);
-
-            ui->horizontalSlider1->blockSignals(true);
-            ui->horizontalSlider1->setCurValue(phyvalue);
-            ui->horizontalSlider1->blockSignals(false);
-        }
-    }
-
-}
-
 void TrackBar::copyControl(PanelWidgetBase *control)
 {
     this->setOrientation(dynamic_cast<TrackBar*>(control)->getOrientation());
@@ -397,8 +274,9 @@ void TrackBar::decreaseModuleCount(const int &subtrahend)
     sm_widgetCount-=subtrahend;
 }
 
-void TrackBar::setInputValue(const double phyValue)
+void TrackBar::setInputValue(const unsigned long long rawvalue)
 {
+    double phyValue{calculatePhysicalValueFromRawvalue(rawvalue)};
     ui->doubleSpinBox->blockSignals(true);
     ui->doubleSpinBox->setValue(phyValue);
     ui->doubleSpinBox->blockSignals(false);
@@ -411,7 +289,7 @@ void TrackBar::setInputValue(const double phyValue)
         int value=((phyValue-minPhy)/(maxPhy-minPhy))*(maxSlider-minSlider);
         ui->horizontalSlider1->blockSignals(true);
         ui->horizontalSlider1->setValue(value);
-        ui->horizontalSlider1->setCurValue(value);
+        ui->horizontalSlider1->setCurValue(phyValue);
         ui->horizontalSlider1->blockSignals(false);
     }
     if(m_sysVar!=nullptr)
@@ -447,7 +325,7 @@ void TrackBar::setInputValue(const double phyValue)
         ui->horizontalSlider1->blockSignals(true);
         int value=((phyValue-minValue)/(maxValue-minValue))*(maxSlider-minSlider);
         ui->horizontalSlider1->setValue(value);
-        ui->horizontalSlider1->setCurValue(value);
+        ui->horizontalSlider1->setCurValue(phyValue);
         ui->horizontalSlider1->blockSignals(false);
     }
 }
@@ -466,62 +344,54 @@ void TrackBar::initForm()
 
 void TrackBar::on_horizontalSlider1_valueChanged(int value)
 {
-    qDebug() << "value" << value;
-    double trueValue{0};
+    double phyvalue{0};
     if(!m_sig.m_sigName.isEmpty()||!m_sig.m_fieldName.isEmpty())
     {
         if((ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum())*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)==0)
             return;
-        trueValue=(((double)value)/((double)ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum()))*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)+m_sig.m_minPhyValue;
+        phyvalue=(((double)value)/((double)ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum()))*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)+m_sig.m_minPhyValue;
     }
-    if(!m_sig.m_sigName.isEmpty())
+    unsigned long long rawvalue{0};
+    if (!m_sig.m_sigName.isEmpty())
     {
         if(m_sig.m_vname.contains("CAN"))
         {
-            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,m_sig.m_vname));
-            if(isArxml)
+            auto isloadArxml{AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,m_sig.m_vname))};
+            if (isloadArxml)
             {
-                auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_sig.m_vname);
-                if(!AutosarArxmlHandle)
-                    return;
-                auto signal=AutosarArxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
-                if(!signal)
-                    return;
-                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
+                auto handle{AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_sig.m_vname)};
+                if (!handle) return;
+                auto signal{handle->getCanSignalByName(m_sig.m_sigName.toUtf8().data())};
+                if (!signal) return;
+                rawvalue = signal->convertPhysicalToRaw(phyvalue);
             }
             else
             {
-                auto network=AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
-                if(!network)
-                    return;
-                auto sig=network->findSignalByName(m_sig.m_sigName);
-                if(!sig)
-                    return;
-                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
+                auto network{AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname)};
+                if (!network) return;
+                auto signal{network->findSignalByName(m_sig.m_sigName)};
+                if (!signal) return;
+                rawvalue = signal->physicalToRawValue(phyvalue);
             }
+
         }
-        else if(m_sig.m_vname.contains("FlexRay"))
-        {
-            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,m_sig.m_vname));
-            if(isArxml)
+        else if(m_sig.m_vname.contains("FlexRay")){
+            auto isloadArxml{AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,m_sig.m_vname))};
+            if (isloadArxml)
             {
-                auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(m_sig.m_vname.toUtf8().data());
-                if(!AutosarArxmlHandle)
-                    return;
-                auto signal=AutosarArxmlHandle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data());
-                if(!signal)
-                    return;
-                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
+                auto handle{AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(m_sig.m_vname)};
+                if (!handle) return;
+                auto signal{handle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data())};
+                if (!signal) return;
+                rawvalue = signal->convertPhysicalToRaw(phyvalue);
             }
             else
             {
-                auto network=AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname);
-                if(!network)
-                    return;
-                auto sig=network->findSignalByName(m_sig.m_sigName);
-                if(!sig)
-                    return;
-                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
+                auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname);
+                if( !network) return;
+                auto signal = network->findSignalByName(m_sig.m_sigName);
+                if( !signal) return;
+                rawvalue = signal->physicalToRawValue(phyvalue);
             }
         }
         else
@@ -529,96 +399,90 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
             qDebug()<<"Not correct protocol!";
             return;
         }
-        displayRealValue(trueValue);
+        emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue));
+        PanelNeedPara para;
+        para.rawvalue=rawvalue;
+        para.chnName=m_sig.m_vname;
+        para.sigName=m_sig.m_sigName;
+        para.msgId=m_sig.m_msgId;
+        para.pPanelControl=this;
+        QVariant inValue=QVariant::fromValue(&para);
+        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
     }
     else if(!m_sig.m_fieldName.isEmpty())
     {
-        if(!m_sig.m_cpp)
-            return;
-        auto compumethod=m_sig.m_cpp->computhed;
-        if(!compumethod)
-            return;
-        SomeIPElement element(m_sig.m_cpp->type,trueValue);
+        if( !m_sig.m_cpp) return;
+        auto compumethod = m_sig.m_cpp->computhed;
+        if( !compumethod) return;
+        SomeIPElement element(m_sig.m_cpp->type, phyvalue);
         compumethod->convertPhysicalToRaw(element);
         ElementValue eleValue;
-        setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
-        emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-        ui->horizontalSlider1->setCurValue(trueValue);
-        ui->doubleSpinBox->blockSignals(true);
-        ui->doubleSpinBox->setValue(trueValue);
-        ui->doubleSpinBox->blockSignals(false);
+        setElementValue(eleValue, m_sig.m_cpp, getVariantValue(element.getValue()));
+        emit sigValueChanged(m_sig.m_serviceId, m_sig.m_fileName, m_sig.m_pathName, m_sig.m_fieldName, eleValue, m_sig.m_instanceName);
+        PanelNeedPara para;
+        para.rawvalue=getVariantValue(element.getValue());
+        para.chnName=m_sig.m_vname;
+        para.sigName=m_sig.m_pathName;
+        para.pPanelControl=this;
+        QVariant inValue=QVariant::fromValue(&para);
+        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
     }
     else if(m_sysVar!=nullptr)
     {
-        if(!m_isRunningMode)
-        {
-            return;
-        }
-        ui->doubleSpinBox->blockSignals(true);
-        ui->doubleSpinBox->setValue(value);
-        ui->horizontalSlider1->setCurValue(value);
-        ui->doubleSpinBox->blockSignals(false);
         m_sysVar->setValue(value,this);
     }
+    ui->doubleSpinBox->blockSignals(true);
+    ui->doubleSpinBox->setValue(phyvalue);
+    ui->horizontalSlider1->setCurValue(phyvalue);
+    ui->doubleSpinBox->blockSignals(false);
 }
 
 void TrackBar::on_doubleSpinBox_valueChanged(double trueValue)
 {
     if((ui->doubleSpinBox->maximum()-ui->doubleSpinBox->minimum())==0)
         return;
-    ui->horizontalSlider1->blockSignals(true);
-    ui->horizontalSlider1->setCurValue(trueValue);
-    ui->horizontalSlider1->setValue(qRound(((trueValue-ui->doubleSpinBox->minimum()))/(ui->doubleSpinBox->maximum()-ui->doubleSpinBox->minimum())*100));
-    ui->horizontalSlider1->blockSignals(false);
-
-    if(!m_sig.m_sigName.isEmpty())
+    double phyvalue{trueValue};
+    unsigned long long rawvalue{0};
+    if (!m_sig.m_sigName.isEmpty())
     {
         if(m_sig.m_vname.contains("CAN"))
         {
-            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,m_sig.m_vname));
-            if(isArxml)
+            auto isloadArxml{AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,m_sig.m_vname))};
+            if (isloadArxml)
             {
-                auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_sig.m_vname);
-                if(!AutosarArxmlHandle)
-                    return;
-                auto signal=AutosarArxmlHandle->getCanSignalByName(m_sig.m_sigName.toUtf8().data());
-                if(!signal)
-                    return;
-                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
+                auto handle{AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(m_sig.m_vname)};
+                if (!handle) return;
+                auto signal{handle->getCanSignalByName(m_sig.m_sigName.toUtf8().data())};
+                if (!signal) return;
+                rawvalue = signal->convertPhysicalToRaw(phyvalue);
             }
             else
             {
-                auto network=AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
-                if(!network)
-                    return;
-                auto sig=network->findSignalByName(m_sig.m_sigName);
-                if(!sig)
-                    return;
-                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
+                auto network{AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname)};
+                if (!network) return;
+                auto signal{network->findSignalByName(m_sig.m_sigName)};
+                if (!signal) return;
+                rawvalue = signal->physicalToRawValue(phyvalue);
             }
+
         }
-        else if(m_sig.m_vname.contains("FlexRay"))
-        {
-            auto isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,m_sig.m_vname));
-            if(isArxml)
+        else if(m_sig.m_vname.contains("FlexRay")){
+            auto isloadArxml{AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,m_sig.m_vname))};
+            if (isloadArxml)
             {
-                auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(m_sig.m_vname);
-                if(!AutosarArxmlHandle)
-                    return;
-                auto signal=AutosarArxmlHandle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data());
-                if(!signal)
-                    return;
-                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
+                auto handle{AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(m_sig.m_vname)};
+                if (!handle) return;
+                auto signal{handle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data())};
+                if (!signal) return;
+                rawvalue = signal->convertPhysicalToRaw(phyvalue);
             }
             else
             {
-                auto network=AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname);
-                if(!network)
-                    return;
-                auto sig=network->findSignalByName(m_sig.m_sigName);
-                if(!sig)
-                    return;
-                emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(trueValue));
+                auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(m_sig.m_vname);
+                if( !network) return;
+                auto signal = network->findSignalByName(m_sig.m_sigName);
+                if( !signal) return;
+                rawvalue = signal->physicalToRawValue(phyvalue);
             }
         }
         else
@@ -626,34 +490,40 @@ void TrackBar::on_doubleSpinBox_valueChanged(double trueValue)
             qDebug()<<"Not correct protocol!";
             return;
         }
-        displayRealValue(trueValue);
-    }
-    else if(!m_sig.m_fieldName.isEmpty())
-    {
-        if(!m_sig.m_cpp)
-            return;
-        auto compumethod=m_sig.m_cpp->computhed;
-        if(!compumethod)
-            return;
+        emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue));
         PanelNeedPara para;
+        para.rawvalue=rawvalue;
         para.chnName=m_sig.m_vname;
-        para.sigName=m_sig.m_pathName;
-        para.phyValue=trueValue;
+        para.sigName=m_sig.m_sigName;
+        para.msgId=m_sig.m_msgId;
         para.pPanelControl=this;
         QVariant inValue=QVariant::fromValue(&para);
         emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
-        SomeIPElement element(m_sig.m_cpp->type,trueValue);
+    }
+    else if(!m_sig.m_fieldName.isEmpty())
+    {
+        if( !m_sig.m_cpp) return;
+        auto compumethod = m_sig.m_cpp->computhed;
+        if( !compumethod) return;
+        SomeIPElement element(m_sig.m_cpp->type, phyvalue);
         compumethod->convertPhysicalToRaw(element);
         ElementValue eleValue;
-        setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
-        emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
+        setElementValue(eleValue, m_sig.m_cpp, getVariantValue(element.getValue()));
+        emit sigValueChanged(m_sig.m_serviceId, m_sig.m_fileName, m_sig.m_pathName, m_sig.m_fieldName, eleValue, m_sig.m_instanceName);
+        PanelNeedPara para;
+        para.rawvalue=getVariantValue(element.getValue());
+        para.chnName=m_sig.m_vname;
+        para.sigName=m_sig.m_pathName;
+        para.pPanelControl=this;
+        QVariant inValue=QVariant::fromValue(&para);
+        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
     }
     else if(m_sysVar!=nullptr)
     {
-        if(!m_isRunningMode)
-        {
-            return;
-        }
         m_sysVar->setValue(trueValue,this);
     }
+    ui->horizontalSlider1->blockSignals(true);
+    ui->horizontalSlider1->setCurValue(trueValue);
+    ui->horizontalSlider1->setValue(qRound(((trueValue-ui->doubleSpinBox->minimum()))/(ui->doubleSpinBox->maximum()-ui->doubleSpinBox->minimum())*100));
+    ui->horizontalSlider1->blockSignals(false);
 }

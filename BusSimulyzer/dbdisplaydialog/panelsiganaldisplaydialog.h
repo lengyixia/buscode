@@ -69,24 +69,11 @@ protected:
     StateMap buildModels() override;
 
 private:
-    /// @date: 2024.08.23 change by jyq
-    /// @brief:初始化数据库的帧显示
-
-    //can...
-    void createCanMessageDispersedItem(QStandardItem *chnNameItem);
-    void createCanMessageSimulationItem(QStandardItem *chnNameItem);
+    // CAN相关节点创建
     void createCanMessageSigGroupItem(QStandardItem *chnNameItem);
-    void createCanSignalItem(QStandardItem *chnNameItem);
-
-    //把模拟，离散量信号汇总到一起
     void createCanMessageItem(QStandardItem *chnNameItem);
-
-    //flexray...
-    void createFxrMessageDispersedItem(QStandardItem *chnNameItem);
-    void createFxrMessageSimulationItem(QStandardItem *chnNameItem);
+    // Flexray相关节点创建
     void createFxrMessageSigGroupItem(QStandardItem *chnNameItem);
-    void createFxrSignalItem(QStandardItem *chnNameItem);
-
     void createFrxMessageItem(QStandardItem *chnNameItem);
     void createSysVarItems(QStandardItem *sysVarRootItem);
 
@@ -103,7 +90,6 @@ private:
     void updateItemVisable() override;
     void setItemFlagsRecursively(QStandardItem* rootItem, signalType type, bool enableItem);
     QStandardItem* findItemByUserRoleData(QStandardItem *item, const QString &itemInfo);
-;
     /// @date: 2024.08.23 change by jyq
     /// @brief:选择信号及信号组
     SelectedResult getAllResult();

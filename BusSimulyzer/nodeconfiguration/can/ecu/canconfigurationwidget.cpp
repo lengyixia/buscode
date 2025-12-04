@@ -47,14 +47,14 @@ CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<CanPerio
         auto nameIndex=m_sigmodel->index(row,0);
         if(!nameIndex.isValid())
             return;
-        auto valueIndex=m_sigmodel->index(row,2);
+        auto valueIndex=m_sigmodel->index(row,1);
         if(!valueIndex.isValid())
             return;
         PanelNeedPara para;
         para.chnName=chnIndex.data().toString();
         para.sigName=nameIndex.data().toString();
         para.msgId=idIndex.data().toString().toUInt(nullptr,16);
-        para.phyValue=valueIndex.data().toDouble();
+        para.rawvalue=valueIndex.data().toString().toULongLong();
         QVariant inValue=QVariant::fromValue(&para);
         emit bsCore.eventTrigger(BsCore::eventType::eFrame,inValue);
     });

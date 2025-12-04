@@ -71,11 +71,11 @@ private:
     QString m_releasedValuestr;
     QColor m_buttonBackgroundColor{Qt::white};
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
-    virtual void updateAppearanceBySysVar() override;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     virtual void customInstallFilter(bool install) override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
     QMap<int, QString> ButtonMap;
+    void buttonStateChanged(bool state); // true: pressed false: released
 
 protected:
     bool eventFilter(QObject* watched,QEvent* event) override;

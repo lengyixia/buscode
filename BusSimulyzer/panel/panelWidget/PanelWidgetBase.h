@@ -103,7 +103,7 @@ public slots:
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
     virtual void setvalue(const SigValueInfo &signal){Q_UNUSED(signal);}
-    virtual void setInputValue(const double phyValue){Q_UNUSED(phyValue);}
+    virtual void setInputValue(const unsigned long long rawvalue){Q_UNUSED(rawvalue);}
     virtual void setSomeipvalue(const double val){Q_UNUSED(val);};
     virtual void setSomeipTextValue(const QString &value){Q_UNUSED(value);}
     virtual void refreshBySysVar(){};
@@ -195,6 +195,8 @@ protected:
     PanelWidgetBase* p_BelongingGb = nullptr;
     QList<QFrame*> m_PanelList;
     QList<QPoint> m_PanelLoc;
+
+    double calculatePhysicalValueFromRawvalue(const unsigned long long rawvalue);
 
 signals:
     void sigRemoveItem(PanelWidgetBase* item); //删除组件时，删除其绑定的相应的信号
