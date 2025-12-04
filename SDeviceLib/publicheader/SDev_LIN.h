@@ -254,20 +254,20 @@ SDEVICE_EXPORT int  SDev_SetLinRecvCallBack(const c_int8_t *chnName,LinRecvCallB
 SDEVICE_EXPORT int  SDev_ClearLinRecvCallBack(const c_int8_t *chnName);
 
 /**
- * @brief wbLoadLdfFile：加载ldf数据库
+ * @brief SDev_LoadLinDbFile：加载ldf数据库
  * @param chnName：LIN通道名
  * @param ldfPath：ldf数据库文件路径
  * @return
  */
 SDEVICE_EXPORT int SDev_LoadLinDbFile(const char* chnName,const char* databasePath);
 /**
- * @brief wbUnloadLdfFile：清空加载解析好的数据库，解除与通道的绑定
+ * @brief SDev_UnloadLinDbFile：清空加载解析好的数据库，解除与通道的绑定
  * @param chnName：LIN通道名
  * @return
  */
 SDEVICE_EXPORT int SDev_UnloadLinDbFile(const char* chnName);
 /**
- * @brief wbGetLdfEcuList：获取数据库中所有ECU名称
+ * @brief SDev_GetLinEcuListInDb：获取数据库中所有ECU名称
  * @param chnName：通道名
  * @param ecuName：名称缓存，由用户分配好足够大的空间
  * @param length：缓存大小
@@ -277,14 +277,14 @@ SDEVICE_EXPORT int SDev_GetLinEcuListInDb(const char* chnName,
                                      char* ecuName,
                                      c_uint16_t length);
 /**
- * @brief wbSetLdfHandle：LIN通道与handle建立连接
+ * @brief SDev_SetLinDbHandle：LIN通道与handle建立连接
  * @param chnName：通道名
  * @param handle：与一个通道或者一个数据库相关的句柄
  * @return
  */
 SDEVICE_EXPORT int SDev_SetLinDbHandle(const char* chnName,PDatabase handle,int type);
 /**
- * @brief wbGetLdfHandle：获取某个通道相关的句柄
+ * @brief SDev_GetLinDbHandle：获取某个通道相关的句柄
  * @param chnName：通道名
  * @param handle：句柄
  * @return
@@ -292,7 +292,7 @@ SDEVICE_EXPORT int SDev_SetLinDbHandle(const char* chnName,PDatabase handle,int 
 SDEVICE_EXPORT int SDev_GetLinDbHandle(const char *chnName, PDatabase *handle,int* type);
 
 /**
- * @brief wbChangeLinSignalRawValue：修改某个信号的原始值
+ * @brief SDev_ChangeLinSignalRawValue：修改某个信号的原始值
  * @param chnName：通道名
  * @param frameName：消息名
  * @param signalName：信号名
@@ -317,7 +317,7 @@ SDEVICE_EXPORT int   SDev_ChangeLinSignalPhyValue(const char* chnName,
                                                const char *signalName,
                                                double phyNalue);
 /**
- * @brief wbLinMasterSendFrameId：master发送帧头
+ * @brief SDev_LinMasterSendFrameId：master发送帧头
  * @param chnName：通道名
  * @param frameName：帧名
  * @return
@@ -327,7 +327,7 @@ SDEVICE_EXPORT int  SDev_LinMasterSendFrameId(const char* chnName,
                                           );
 
 /**
- * @brief wbLinMasterSendFrame：master 发送一帧完整帧
+ * @brief SDev_LinMasterSendFrame：master 发送一帧完整帧
  * @param chnName：通道名
  * @param frameName：帧名
  * @param autoCheckSum：使用下位机自动计算校验值
@@ -340,7 +340,7 @@ SDEVICE_EXPORT int  SDev_LinMasterSendFrame(const char* chnName,
                                     c_uint8_t  userChecksum=0
                                           );
 /**
- * @brief wbLinSlaveSetFrame：给slave添加一帧消息
+ * @brief SDev_LinSlaveSetFrame：给slave添加一帧消息
  * @param chnName：通道名
  * @param frameName：帧名
  * @param autoCheckSum：使用下位机自动计算校验值
@@ -354,7 +354,7 @@ SDEVICE_EXPORT int  SDev_LinSlaveSetFrame(const char* chnName,
                                             );
 
 /**
- * @brief wbLinSlaveDelFrame：从slave中删除一帧已经配置好的消息
+ * @brief SDev_LinSlaveDelFrame：从slave中删除一帧已经配置好的消息
  * @param chnName：通道名
  * @param frameName：帧名
  * @return
@@ -364,7 +364,7 @@ SDEVICE_EXPORT int  SDev_LinSlaveDelFrame(const char* chnName,
                                         );
 
 /**
- * @brief wbGetLinSignalRawValue：获取某个信号的原始值
+ * @brief SDev_GetLinSignalRawValue：获取某个信号的原始值
  * @param chnName：通道名
  * @param frameName：帧名
  * @param signalName：信号名
@@ -389,7 +389,7 @@ SDEVICE_EXPORT int  SDev_GetLinSignalPhyValue(const char* chnName,
                                             double* phyValue);
 
 /**
- * @brief wbGetLinSignalPhyValueFromRaw:将某个信号的原始值转换为对应物理值
+ * @brief SDev_GetLinSignalPhyValueFromRaw:将某个信号的原始值转换为对应物理值
  * @param chnName：通道名
  * @param frameName：帧名
  * @param signalName：信号名
@@ -412,7 +412,7 @@ SDEVICE_EXPORT int  SDev_GetLinSignalRawValueFromRaw(const char* chnName,
                                                     c_uint64_t* rawValue);
 
 /**
- * @brief wbSetLinSignalPhyValueToFrameRaw：使用物理值更新某一个信号的原始值
+ * @brief SDev_SetLinSignalPhyValueToFrameRaw：使用物理值更新某一个信号的原始值
  * @param chnName：通道名
  * @param rawData：原始值
  * @param dataLen：原始值字节数
@@ -429,7 +429,7 @@ SDEVICE_EXPORT int  SDev_SetLinSignalPhyValueToFrameRaw(const char* chnName,
                                                       double phyValue);
 
 /**
- * @brief wbSetLinSignalRawValueToFrameRaw：更新某个信号原始值
+ * @brief SDev_SetLinSignalRawValueToFrameRaw：更新某个信号原始值
  * @param chnName：通道名
  * @param rawData：被修改原始值
  * @param dataLen：被修改原始值字节数
@@ -446,7 +446,7 @@ SDEVICE_EXPORT int  SDev_SetLinSignalRawValueToFrameRaw(const char* chnName,
                                                       c_uint64_t rawValue);
 
 /**
- * @brief wbGetAllLinFrameNames：获取所有LIN消息帧名
+ * @brief SDev_GetAllLinFrameNames：获取所有LIN消息帧名
  * @param chnName：通道名
  * @param msgsName：帧名缓冲
  * @param number：帧数
@@ -456,7 +456,7 @@ SDEVICE_EXPORT int SDev_GetAllLinFrameNames(const char* chnName,
                                            char msgsName[][120],
                                            int *number);
 /**
- * @brief wbGetAllLinFrameNamesInEcu：获取某个ECU相关所有消息名称
+ * @brief SDev_GetAllLinFrameNamesInEcu：获取某个ECU相关所有消息名称
  * @param chnName：通道名
  * @param ecuName：ECU名称
  * @param msgsName：消息名称缓冲
@@ -472,7 +472,7 @@ SDEVICE_EXPORT int SDev_GetAllLinFrameNamesInEcu(const char* chnName,
                                                 );
 
 /**
- * @brief wbGetAllLinSignalNames：读取所有信号名
+ * @brief SDev_GetAllLinSignalNames：读取所有信号名
  * @param chnName：通道名
  * @param signalNames：名称缓冲区
  * @param number：实际填充到缓冲区的名称个数
@@ -499,7 +499,7 @@ SDEVICE_EXPORT int SDev_GetLinSignalsInFrame(const char* chnName,
 
 //LIN schedule table
 /**
- * @brief wbCreateScheduleTable：创建LIN调度表
+ * @brief SDev_CreateScheduleTable：创建LIN调度表
  * @param chnName：通道名
  * @param scheduleTableName：调度表名称
  * @return 执行结果
@@ -507,7 +507,7 @@ SDEVICE_EXPORT int SDev_GetLinSignalsInFrame(const char* chnName,
 SDEVICE_EXPORT int SDev_CreateScheduleTable(const char* chnName,const char* scheduleTableName);
 
 /**
- * @brief wbDestroyScheduleTable：销毁LIN调度表
+ * @brief SDev_DestroyScheduleTable：销毁LIN调度表
  * @param chnName：通道名
  * @param scheduleTableName：调度表名称
  * @return 执行结果
@@ -515,7 +515,7 @@ SDEVICE_EXPORT int SDev_CreateScheduleTable(const char* chnName,const char* sche
 SDEVICE_EXPORT int SDev_DestroyScheduleTable(const char* chnName,const char* scheduleTableName);
 
 /**
- * @brief wbAddScheduleData：向调度表添加数据
+ * @brief SDev_AddScheduleData：向调度表添加数据
  * @param chnName：通道名
  * @param scheduleTableName：调度表名称
  * @param id：帧ID
@@ -539,7 +539,7 @@ SDEVICE_EXPORT int SDev_AddScheduleDataExt(const char* chnName,
                                        LinScheduleTableMsg* msg);
 
 /**
- * @brief wbAddScheduleLdfFrame：向调度表添加LDF数据库中的帧
+ * @brief SDev_AddScheduleLdfFrame：向调度表添加LDF数据库中的帧
  * @param chnName：通道名
  * @param scheduleTableName：调度表名称
  * @param frameName：帧名称
@@ -558,7 +558,7 @@ SDEVICE_EXPORT int SDev_AddScheduleLdfFrame(const char* chnName,
                                            c_uint32_t delayTime=30);
 
 /**
- * @brief wbRemoveScheduleData：使用帧ID从调度表移除数据
+ * @brief SDev_RemoveScheduleData：使用帧ID从调度表移除数据
  * @param chnName：通道名
  * @param scheduleTableName：调度表名称
  * @param id：帧ID
@@ -567,7 +567,7 @@ SDEVICE_EXPORT int SDev_AddScheduleLdfFrame(const char* chnName,
 SDEVICE_EXPORT int SDev_RemoveScheduleData(const char* chnName,const char* scheduleTableName,c_uint8_t id);
 
 /**
- * @brief wbRemoveScheduleLdfFrame：使用帧名从调度表移除帧
+ * @brief SDev_RemoveScheduleLdfFrame：使用帧名从调度表移除帧
  * @param chnName：通道名
  * @param scheduleTableName：调度表名称
  * @param frameName：帧名称
@@ -583,7 +583,7 @@ SDEVICE_EXPORT int SDev_SetScheduleEnabled(const char* chnName,
                                               bool enable);
 
 /**
- * @brief wbStartScheduleTable：启动调度表
+ * @brief SDev_StartScheduleTable：启动调度表
  * @param chnName：通道名
  * @param scheduleTableName：调度表名称
  * @return 执行结果
@@ -591,7 +591,7 @@ SDEVICE_EXPORT int SDev_SetScheduleEnabled(const char* chnName,
 SDEVICE_EXPORT int SDev_StartScheduleTable(const char* chnName);
 
 /**
- * @brief wbStopScheduleTable：停止调度表
+ * @brief SDev_StopScheduleTable：停止调度表
  * @param chnName：通道名
  * @return 执行结果
  */

@@ -71,7 +71,7 @@ SDEVICE_EXPORT int  SDev_EnableRecvByFrChn(const c_int8_t *chnName,
 
 
 /**
- * @brief wbSetInsideAssistNodeEnable：set the flexray inside node enable or not.
+ * @brief SDev_SetInsideAssistNodeEnable：set the flexray inside node enable or not.
  * @param chnName：channel name
  * @param enable：（enable=0）=disable assist node,（enable!=0）=enable assist node
  * @return
@@ -79,7 +79,7 @@ SDEVICE_EXPORT int  SDev_EnableRecvByFrChn(const c_int8_t *chnName,
 SDEVICE_EXPORT int  SDev_SetInsideAssistNodeEnable(const c_int8_t *chnName,
                                          c_int8_t enable);
 /**
- * @brief wbGetInsideAssistNodeEnable：get the flexray inside node enable or not.
+ * @brief SDev_GetInsideAssistNodeEnable：get the flexray inside node enable or not.
  * @param chnName：channel name
  * @param enable：（enable=0）=disable assist node,（enable!=0）=enable assist node
  * @return
@@ -444,7 +444,7 @@ SDEVICE_EXPORT int  SDev_GetFrSignalPhyValue(const char* chnName,
                                            const char *signalName,
                                            double* phyValue);
 /**
- * @brief wbGetFrSignalPhyValueFromRaw：将某个FlexRay信号的原始值转换为物理值
+ * @brief SDev_GetFrSignalPhyValueFromRaw：将某个FlexRay信号的原始值转换为物理值
  * @param chnName：通道名，比如fr1
  * @param frameName：帧名
  * @param signalName：信号名
@@ -466,7 +466,7 @@ SDEVICE_EXPORT int  SDev_GetFrSignalRawValueFromRaw(const char* chnName,
                                                    c_uint16_t rawDataLen,
                                                    c_uint64_t* rawValue);
 /**
- * @brief wbSetFrSignalPhyValueToFrameRaw：使用某一个信号的物理值填充用户的原始值
+ * @brief SDev_SetFrSignalPhyValueToFrameRaw：使用某一个信号的物理值填充用户的原始值
  * @param chnName：通道名
  * @param rawData：被修改原始值
  * @param dataLen：被修改原始值字节数
@@ -510,7 +510,7 @@ SDEVICE_EXPORT int SDev_GetAllFrFrameNames(const char* chnName,
                                           int *number);
 
 /**
- * @brief wbGetAllFrFrameNamesInEcu：Get the all msges in the fibex in one ECU called ecuName.
+ * @brief SDev_GetAllFrFrameNamesInEcu：Get the all msges in the fibex in one ECU called ecuName.
  * @param chnName：通道名
  * @param ecuName：ECU名称
  * @param msgsName：帧名缓冲区
