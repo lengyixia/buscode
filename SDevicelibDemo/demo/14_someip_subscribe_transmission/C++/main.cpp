@@ -49,6 +49,22 @@ void splitStr(const string& input,vector<string> &splistResult,const char separa
 
 
 /**
+ * @brief printFieldValue：打印某个field值内容
+ * @param fieldName：field名称
+ * @param fieldValue：field值，被打印对象
+ */
+void printFieldValue(const string &fieldName,const FieldValue& fieldValue)
+{
+    cout<<"fieldName:"<<fieldName<<" Field Length:"<<(int)fieldValue.len<<" data:";
+    for(uint32_t i{0};i!=fieldValue.len;++i)
+    {
+        cout<<hex<<(int)(*(fieldValue.value+i))<<endl;
+    }
+    cout<<dec<<endl;
+}
+
+
+/**
  * @brief changeElementValue：修改某个field里某个属性的值，先获取原来的值再修改新值
  * @param client1Handle：代表某个client
  * @param elementPath：属性的路径，格式：servicename.fieldname.subelementname.subelementname...
@@ -67,7 +83,7 @@ int changeElementValue(HANDLE &client1Handle,const string &elementPath,FieldValu
     }
     cout<<"field element-->name:"<<elementPath<<" value:"<<elementValue.value()<<endl;
 
-    elementValue.setValue(1);//设置新值
+    elementValue.setValue(111);//设置新值
     ret=setElementValueToRaw(client1Handle,elementPath.c_str(),fieldValue.value,fieldValue.len,elementValue);//更新field值
     if(ret!=SOMEIP_SUCCESS)
     {
@@ -110,7 +126,9 @@ int changeFieldValue(HANDLE &client1Handle,const string &fieldPath,FieldValue &f
 
             auto elementPath{fieldPath+'.'+string{begin->name}};
             cout<<"TYPE_REFERENCE:"<<" elementPath:"<<elementPath<<endl;
+            printFieldValue("before changeElementValue=====================",fieldValue);
             changeElementValue(client1Handle,elementPath,fieldValue);
+            printFieldValue("after changeElementValue=======================",fieldValue);
             break;
         }
         case ARRAY:
@@ -162,13 +180,11 @@ int initSomeIp()
         cout<<"libSomeIpInit:"<<ret<<endl;
         return ret;
     }
-    //指定本机用于SOME/IP通信的以太网接口
-    string netWorkInterface{"192.168.99.99"};
+
+    string netWorkInterface{"192.168.99.100"};//指定本机用于SOME/IP通信的IP
     int udpPort{33400};//用于订阅后数据传输的UDP端口
-    //作为server端时，对于需要tcp传输的服务，用于建立tcp服务器的端口
-    int tcpServerPort{32400};
-    //用于创建SOME/IP-SD的UDP端口
-    int sdPort{30490};
+    int tcpServerPort{32400};//用于订阅后传输数据的TCP端口
+    int sdPort{30490};//用于发现的UDP端口
     ret=libStartSomeIp(netWorkInterface.c_str(),udpPort,tcpServerPort,sdPort);//启动SOME/IP功能
     if(ret!=SOMEIP_SUCCESS)
     {
@@ -217,7 +233,7 @@ void subscriptionStateChangedCallback(const SubscriptState* OffersState,
  * @param methodId：方法ID
  * @param value：field值
  * @param returnCode：调用方法时的返回码，比如0x03=被调用方返回没有该方法
- * @param fieldName：field名称，如果是方法调用的返回，为空字符串
+ * @param fieldName：field名称
  */
 void readFieldValueCallback(ServiceId serviceId,MethodId methodId,const FieldValue* value,char returnCode,const char* fieldName)
 {
@@ -270,6 +286,7 @@ int loadArxmlAndGetNames(HANDLE &client1Handle)
     }
 
     string arxmlFilePath{string{dllPathBuffer.data()}+"\\..\\..\\..\\demodatabase\\demoSOMEIPARXML.arxml"};
+    //string arxmlFilePath{"C:\\Users\\lai\\Desktop\\BusInsight_Pro\\businsight4\\SDevicelibDemo\\demodatabase\\demoSOMEIPARXML.arxml"};
     ret=creatArxmlParser(&client1Handle,arxmlFilePath.c_str());//解析arxml
     if(ret!=SOMEIP_SUCCESS)
     {
@@ -318,22 +335,6 @@ int loadArxmlAndGetNames(HANDLE &client1Handle)
         cout<<"serviceInterfaceName:"<<serviceInterfaceName<<endl;
     }
     return SOMEIP_SUCCESS;
-}
-
-
-/**
- * @brief printFieldValue：打印某个field值内容
- * @param fieldName：field名称
- * @param fieldValue：field值，被打印对象
- */
-void printFieldValue(const string &fieldName,const FieldValue& fieldValue)
-{
-    cout<<"fieldName:"<<fieldName<<" Field Length:"<<(int)fieldValue.len<<" data:";
-    for(uint32_t i{0};i!=fieldValue.len;++i)
-    {
-        cout<<hex<<(int)(*(fieldValue.value+i))<<endl;
-    }
-    cout<<dec<<endl;
 }
 
 
@@ -484,7 +485,7 @@ int addRequiredService(HANDLE &client1Handle)
             cout<<interfaceName<<" contains neither provided service nor required service."<<endl;
         }
 
-        this_thread::sleep_for(chrono::seconds(20));//等待一段时间，在server端修改被订阅了的属性值可在回调函数里接收到新值
+        this_thread::sleep_for(chrono::seconds(1));//等待一段时间，在server端修改被订阅了的属性值可在回调函数里接收到新值
 
         for(c_uint16_t i{0};i!=interfaceInfo.fieldNumber;++i)
         {
@@ -492,7 +493,6 @@ int addRequiredService(HANDLE &client1Handle)
             loadFieldRawData(client1Handle,interfaceInfo.shortName,fieldPtr->shortName,fieldValue,interfaceInfo.serviceInterfaceId);
             if(nullptr!=fieldPtr->getting)//如果field有getter则调用getter方法
             {
-                /*
                 cout<<"nullptr!=fieldPtr->getting"<<endl;
                 bool needResp{true};//需要返回方法调用输出值
                 ret=callServiceMethod(interfaceInfo.serviceInterfaceId,fieldPtr->getting->methodId,&fieldValue,needResp);
@@ -504,9 +504,7 @@ int addRequiredService(HANDLE &client1Handle)
                 this_thread::sleep_for(chrono::seconds(3));//等待方法调用完成
                 printFieldValue("after callServiceMethod",fieldValue);
                 //读取方法调用结果
-                readAndShowLastMethodCallInfo("getter",interfaceInfo.serviceInterfaceId,fieldPtr->getting->methodId);
-*/
-
+                //readAndShowLastMethodCallInfo("getter",interfaceInfo.serviceInterfaceId,fieldPtr->getting->methodId);
             }
 
             //调用setter方法将修改后的field值发送给服务端
