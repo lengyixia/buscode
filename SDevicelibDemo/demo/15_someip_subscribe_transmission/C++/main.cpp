@@ -49,6 +49,22 @@ void splitStr(const string& input,vector<string> &splistResult,const char separa
 
 
 /**
+ * @brief printFieldValue：打印某个field值内容
+ * @param fieldName：field名称
+ * @param fieldValue：field值，被打印对象
+ */
+void printFieldValue(const string &fieldName,const FieldValue& fieldValue)
+{
+    cout<<"fieldName:"<<fieldName<<" Field Length:"<<(int)fieldValue.len<<" data:";
+    for(uint32_t i{0};i!=fieldValue.len;++i)
+    {
+        cout<<hex<<(int)(*(fieldValue.value+i))<<endl;
+    }
+    cout<<dec<<endl;
+}
+
+
+/**
  * @brief changeElementValue：修改某个field里某个属性的值，先获取原来的值再修改新值
  * @param client1Handle：代表某个client
  * @param elementPath：属性的路径，格式：servicename.fieldname.subelementname.subelementname...
@@ -57,6 +73,7 @@ void splitStr(const string& input,vector<string> &splistResult,const char separa
  */
 int changeElementValue(HANDLE &client1Handle,const string &elementPath,FieldValue &fieldValue)
 {
+    cout<<"field element-->name:"<<elementPath<<" fieldValue.len:"<<fieldValue.len<<endl;
     ElementValue elementValue;
     auto ret{getElementValueFromRaw(client1Handle,elementPath.c_str(),&fieldValue,&elementValue)};//获取原来值
     if(ret!=SOMEIP_SUCCESS)
@@ -66,7 +83,7 @@ int changeElementValue(HANDLE &client1Handle,const string &elementPath,FieldValu
     }
     cout<<"field element-->name:"<<elementPath<<" value:"<<elementValue.value()<<endl;
 
-    elementValue.setValue(1);//设置新值
+    elementValue.setValue(111);//设置新值
     ret=setElementValueToRaw(client1Handle,elementPath.c_str(),fieldValue.value,fieldValue.len,elementValue);//更新field值
     if(ret!=SOMEIP_SUCCESS)
     {
@@ -109,7 +126,9 @@ int changeFieldValue(HANDLE &client1Handle,const string &fieldPath,FieldValue &f
 
             auto elementPath{fieldPath+'.'+string{begin->name}};
             cout<<"TYPE_REFERENCE:"<<" elementPath:"<<elementPath<<endl;
+            printFieldValue("before changeElementValue=====================",fieldValue);
             changeElementValue(client1Handle,elementPath,fieldValue);
+            printFieldValue("after changeElementValue=======================",fieldValue);
             break;
         }
         case ARRAY:
@@ -218,11 +237,11 @@ void subscriptionStateChangedCallback(const SubscriptState* OffersState,
  */
 void readFieldValueCallback(ServiceId serviceId,MethodId methodId,const FieldValue* value,char returnCode,const char* fieldName)
 {
-    cout<<"serviceId:"<<(int)serviceId<<" methodId:"<<(int)methodId<<" fieldName:"<<string{fieldName}<<" value.len:"<<value->len<<endl;
+    cout<<"serviceId:"<<(int)serviceId<<" methodId:"<<(int)methodId<<" fieldName:"<<string{fieldName}<<"returnCode:"<<returnCode<<" value.len:"<<value->len<<endl;
     cout<<"value:"<<hex;
     for(uint32_t i{0};i!=value->len;++i )
     {
-        cout<<int(*(value->value+i));
+        cout<<int(*(value->value+i))<<endl;
     }
     cout<<dec<<endl;
 }
@@ -262,11 +281,12 @@ int loadArxmlAndGetNames(HANDLE &client1Handle)
     auto ret{getSomeipDllPath(dllPathBuffer.data(),dllPathBuffer.size())};
     if(ret!=SOMEIP_SUCCESS)
     {
-        cout<<"creatArxmlParser:"<<ret<<endl;
+        cout<<"getSomeipDllPath:"<<ret<<endl;
         return ret;
     }
 
-    string arxmlFilePath{string{dllPathBuffer.data()}+"\\..\\..\\..\\demodatabase\\demoSOMEIPARXML.arxml"};
+//    string arxmlFilePath{string{dllPathBuffer.data()}+"\\..\\..\\..\\demodatabase\\demoSOMEIPARXML.arxml"};
+    string arxmlFilePath{"C:\\Users\\lai\\Desktop\\BusInsight_Pro\\businsight4\\SDevicelibDemo\\demodatabase\\demoSOMEIPARXML.arxml"};
     ret=creatArxmlParser(&client1Handle,arxmlFilePath.c_str());//解析arxml
     if(ret!=SOMEIP_SUCCESS)
     {
@@ -319,23 +339,6 @@ int loadArxmlAndGetNames(HANDLE &client1Handle)
 
 
 /**
- * @brief printFieldValue：打印某个field值内容
- * @param fieldName：field名称
- * @param fieldValue：field值，被打印对象
- */
-void printFieldValue(const string &fieldName,const FieldValue& fieldValue)
-{
-    cout<<"Field Length:"<<(int)fieldValue.len<<endl;
-    cout<<fieldName<<":";
-    for(uint32_t i{0};i!=fieldValue.len;++i)
-    {
-        cout<<hex<<(int)(*(fieldValue.value+i));
-    }
-    cout<<dec<<endl;
-}
-
-
-/**
  * @brief readAndShowLastMethodCallInfo：读取打印上一个方法调用收到的调用结果field值
  * @param description：用户传入的用于描述field的字符串
  * @param serviceId：要读取的服务ID
@@ -358,6 +361,53 @@ int readAndShowLastMethodCallInfo(const string &description,const ServiceId &ser
     printFieldValue("methodReturn",methodReturn);
     printFieldValue("methodArgument",methodArgument);
     cout<<"returnCode:"<<(int)returnCode<<endl;
+
+    return SOMEIP_SUCCESS;
+}
+
+
+/**
+ * @brief loadFieldRawData：将数据库默认值加载到fieldValue里
+ * @param client1Handle：client句柄
+ * @param interfaceName：服务名称
+ * @param fieldName：field名称
+ * @param fieldValue：field值
+ * @param serviceInterfaceId：服务ID
+ * @return
+ */
+int loadFieldRawData(HANDLE &client1Handle,const char *interfaceName,const char *fieldName,FieldValue &fieldValue,const c_uint16_t &serviceInterfaceId)
+{
+    vector<char> fieldValueRawDataBuffer(1024,0);//读取field默认值的缓冲区
+    c_uint32_t realDataLen{0};//实际读取到的字节数
+    auto ret{makeDataArrayFromDb(client1Handle,interfaceName,fieldName,fieldValueRawDataBuffer.data(),fieldValueRawDataBuffer.size(),&realDataLen)};
+    if(ret!=SOMEIP_SUCCESS)
+    {
+        cout<<"makeDataArrayFromDb:"<<ret<<endl;
+        return ret;
+    }
+    fieldValueRawDataBuffer.resize(realDataLen);
+    fieldValue.value=fieldValueRawDataBuffer.data();//设置field值
+    fieldValue.len=fieldValueRawDataBuffer.size();
+
+    string namePath{string{interfaceName}+/*'.'+interfaceInstanceName+*/'.'+string{fieldName}};
+    changeFieldValue(client1Handle,namePath,fieldValue);//手动修改field值
+    printFieldValue("after makeDataArrayFromDb",fieldValue);
+
+    //修改后的值设置为默认值
+    ret=modifyFieldValueToNetWork(client1Handle,interfaceName,fieldName,&fieldValue);
+    if(ret!=SOMEIP_SUCCESS)
+    {
+        cout<<"modifyFieldValueToNetWork:"<<ret<<endl;
+        return ret;
+    }
+    this_thread::sleep_for(chrono::seconds(2));
+
+    ret=readServiceFieldValue(serviceInterfaceId,fieldName,&fieldValue);
+    if(ret!=SOMEIP_SUCCESS)
+    {
+        cout<<"readServiceFieldValue:"<<ret<<endl;
+        return ret;
+    }
 
     return SOMEIP_SUCCESS;
 }
@@ -435,11 +485,12 @@ int addRequiredService(HANDLE &client1Handle)
             cout<<interfaceName<<" contains neither provided service nor required service."<<endl;
         }
 
-        this_thread::sleep_for(chrono::seconds(20));//等待一段时间，在server端修改被订阅了的属性值可在回调函数里接收到新值
+        this_thread::sleep_for(chrono::seconds(1));//等待一段时间，在server端修改被订阅了的属性值可在回调函数里接收到新值
 
         for(c_uint16_t i{0};i!=interfaceInfo.fieldNumber;++i)
         {
             auto fieldPtr{interfaceInfo.field+i};//服务包含的field
+            loadFieldRawData(client1Handle,interfaceInfo.shortName,fieldPtr->shortName,fieldValue,interfaceInfo.serviceInterfaceId);
             if(nullptr!=fieldPtr->getting)//如果field有getter则调用getter方法
             {
                 cout<<"nullptr!=fieldPtr->getting"<<endl;
@@ -451,19 +502,17 @@ int addRequiredService(HANDLE &client1Handle)
                     return ret;
                 }
                 this_thread::sleep_for(chrono::seconds(3));//等待方法调用完成
+                printFieldValue("after callServiceMethod",fieldValue);
                 //读取方法调用结果
-                readAndShowLastMethodCallInfo("getter",interfaceInfo.serviceInterfaceId,fieldPtr->getting->methodId);
+                //readAndShowLastMethodCallInfo("getter",interfaceInfo.serviceInterfaceId,fieldPtr->getting->methodId);
             }
-
-            //修改field值
-            string namePath{string{interfaceInfo.shortName}+'.'+string{(interfaceInfo.field+i)->shortName}};
-            changeFieldValue(client1Handle,namePath,fieldValue);
 
             //调用setter方法将修改后的field值发送给服务端
             if(nullptr!=fieldPtr->setting)
             {
                 cout<<"nullptr!=fieldPtr->setting"<<endl;
                 bool needResp{true};//需要返回方法调用输出值
+                cout<<"fieldValue.len:"<<fieldValue.len<<endl;
                 ret=callServiceMethod(interfaceInfo.serviceInterfaceId,fieldPtr->setting->methodId,&fieldValue,needResp);//#返回unknow method/event
                 if(ret!=SOMEIP_SUCCESS)
                 {
@@ -559,10 +608,6 @@ int addOfferService(HANDLE &client1Handle)
             fieldValueRawDataBuffer.resize(realDataLen);
             fieldValue.value=fieldValueRawDataBuffer.data();//设置field值
             fieldValue.len=fieldValueRawDataBuffer.size();
-
-            string namePath{string{interfaceInfo.shortName}+/*'.'+interfaceInstanceName+*/'.'+string{(interfaceInfo.field+i)->shortName}};
-            changeFieldValue(client1Handle,namePath,fieldValue);//手动修改field值
-            printFieldValue(fieldName,fieldValue);
 
             //修改后的值设置为默认值
             ret=modifyFieldValueToNetWork(client1Handle,interfaceInfo.shortName,fieldName,&fieldValue);

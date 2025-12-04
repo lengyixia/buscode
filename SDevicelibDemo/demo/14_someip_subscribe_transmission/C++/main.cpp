@@ -168,9 +168,7 @@ int initSomeIp()
     int tcpServerPort{32400};
     //用于创建SOME/IP-SD的UDP端口
     int sdPort{30490};
-    cout<<"libStartSomeIp:aaaaaaaaaaaaaaaa"<<ret<<endl;
     ret=libStartSomeIp(netWorkInterface.c_str(),udpPort,tcpServerPort,sdPort);//启动SOME/IP功能
-    cout<<"libStartSomeIp:bbbbbbbbbbbbbbbb"<<ret<<endl;
     if(ret!=SOMEIP_SUCCESS)
     {
         cout<<"libStartSomeIp:"<<ret<<endl;
