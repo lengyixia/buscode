@@ -235,7 +235,7 @@ void Button::buttonStateChanged(bool state)
         if( !m_sig.m_cpp) return;
         auto compumethod{m_sig.m_cpp->computhed};
         if( !compumethod) return;
-        SomeIPElement element(m_sig.m_cpp->type, m_pressedValue);
+        SomeIPElement element(m_sig.m_cpp->type, phyvalue);
         compumethod->convertPhysicalToRaw(element);
         ElementValue eleValue;
         setElementValue(eleValue, m_sig.m_cpp, getVariantValue(element.getValue()));
@@ -251,7 +251,7 @@ void Button::buttonStateChanged(bool state)
     }
     else if(m_sysVar!=nullptr)
     {
-        m_sysVar->setValue(m_pressedValue);
+        m_sysVar->setValue(phyvalue);
     }
     else
     {

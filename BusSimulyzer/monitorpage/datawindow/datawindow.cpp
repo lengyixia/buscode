@@ -482,7 +482,7 @@ void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo
         signalRowMap.insert(realname,row);
         tableWidget->setRowHeight(row,ROW_HEIGHT);
         tableWidget->setItem(row,0,new QTableWidgetItem(vname));
-        tableWidget->setItem(row,1,new QTableWidgetItem(signame));
+        tableWidget->setItem(row,1,new QTableWidgetItem(siginfo.m_serviceName+"-"+signame));
         tableWidget->item(row,1)->setData(RESTORE_FILENAME,siginfo.m_fileName);
         tableWidget->item(row,1)->setData(RESTORE_CPPSTRUCT,QVariant::fromValue(siginfo.m_cpp));
         tableWidget->setItem(row,2,new QTableWidgetItem(""));

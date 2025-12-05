@@ -248,6 +248,7 @@ void ProjectLoadHelper::loadGraphicWindow(const QString &proPath)
                 if (tmplist.size() < 2)
                     continue;
                 QString servicename{tmplist[0]};
+                signalInfo.m_sigName = tmplist[1];
                 QString itempath{fieldPath[1]};
                 signalInfo.m_serviceName = servicename;
                 signalInfo.m_isField = true;
@@ -322,6 +323,7 @@ void ProjectLoadHelper::loadDataWindow(const QString &proPath)
                     continue;
                 QString servicename{tmplist[0]};
                 QString itempath{fieldPath[1]};
+                signalInfo.m_sigName = tmplist[1];
                 signalInfo.m_serviceName = servicename;
                 signalInfo.m_isField = true;
                 list = list.mid(2);
