@@ -124,7 +124,7 @@ extern "C" {
  *  Set a universal message read callback function that is equivalent to wbSetRecvCallBack wbSetHandleRecvCallBack
  * \param@in chnName/handle: the dest to operate
  * \param@in obj: a callback obj
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined in SDev_Types.h.
  * */
 SDEVICE_EXPORT int SDev_SetRecvCallBackObj(const c_int8_t *chnName, RECV_FUNCITON_OBJECT obj);
 SDEVICE_EXPORT int SDev_SetHandleRecvCallBackObj(C_HANDLE handle, RECV_FUNCITON_OBJECT obj);
@@ -134,7 +134,7 @@ SDEVICE_EXPORT int SDev_SetHandleRecvCallBackObj(C_HANDLE handle, RECV_FUNCITON_
  *  Set the bus load rate read callback function obj, which has the same effect as wbSetCanRecvBusLoadCallBack
  * \param@in chnName/handle: the dest to operate
  * \param@in obj: a callback obj
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined in SDev_Types.h.
  * */
 SDEVICE_EXPORT int SDev_SetRecvBusLoadCallBackObj(const c_int8_t *chnName, BUSLOAD_FUNCTION_OBJ obj);
 SDEVICE_EXPORT int SDev_SetHandleRecvBusLoadCallBackObj(C_HANDLE handle, BUSLOAD_FUNCTION_OBJ obj);
@@ -143,7 +143,7 @@ SDEVICE_EXPORT int SDev_SetHandleRecvBusLoadCallBackObj(C_HANDLE handle, BUSLOAD
  *  Set the callback function for reading CAN data, which is equivalent to wbSetCanRecvCallBack or wbSetCanHandleRecvCallBack
  * \param@in chnName/handle: the dest to operate
  * \param@in obj: a callback obj
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined in SDev_Types.h.
  * */
 SDEVICE_EXPORT int SDev_SetCanRecvCallBackObj(const c_int8_t *chnName, CAN_RECV_FUNCITON_OBJECT obj);
 
@@ -151,7 +151,7 @@ SDEVICE_EXPORT int SDev_SetCanRecvCallBackObj(const c_int8_t *chnName, CAN_RECV_
  *  Set CAN error frame statistics callback function
  * \param@in chnName/handle: the dest to operate
  * \param@in obj: a callback obj
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined in SDev_Types.h.
  * */
 SDEVICE_EXPORT int SDev_SetCanErrorCallBackObj(const c_int8_t *chnName, BUS_ERROR_FUNCTION_OBJ obj);
 
@@ -159,21 +159,21 @@ SDEVICE_EXPORT int SDev_SetCanErrorCallBackObj(const c_int8_t *chnName, BUS_ERRO
  *  Set the callback function for reading device raw data
  * \param@in devname: the dest device to operate
  * \param@in obj: a callback obj
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined in SDev_Types.h.
  * */
 SDEVICE_EXPORT int SDev_SetDevRawDataCallBackObj(const c_int8_t *devname,DevRawDataRecvCallBackObj cb);
 /*!
  *  Set the callback function for reading DOCAN data
  * \param@in devname: the dest device to operate
  * \param@in obj: a callback obj
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined in SDev_Types.h.
  * */
 SDEVICE_EXPORT int SDev_SetDoCanRecvDataCallBackObj(const c_int8_t *chnName, DIAGDATA_FUNCTION_OBJ obj);
 /*!
  *  Set the callback function for reading DOLIN data
  * \param@in chnName: the dest device to operate
  * \param@in obj: a callback obj
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined in SDev_Types.h.
  * */
 SDEVICE_EXPORT int SDev_SetDoLinRecvDataCallBackObj(const c_int8_t *chnName,DIAGDATA_FUNCTION_OBJ obj);
 
@@ -181,21 +181,21 @@ SDEVICE_EXPORT int SDev_SetDoLinRecvDataCallBackObj(const c_int8_t *chnName,DIAG
  *  Set the callback function for reading LIN data , which is equivalent to wbSetLinRecvCallBack or wbSetLinHandleRecvCallBack
  * \param@in chnName/handle: the dest to operate
  * \param@in obj: a callback obj
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined in SDev_Types.h.
  * */
 SDEVICE_EXPORT int SDev_SetLinRecvCallBackObj(const c_int8_t *chnName, LIN_RECV_FUNCITON_OBJECT obj);
 /*!
  *  Set the callback function for reading FR data , which is equivalent to wbSetCanRecvCallBack or wbSetCanHandleRecvCallBack
  * \param@in chnName/handle: the dest to operate
  * \param@in obj: a callback obj
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined in SDev_Types.h.
  * */
 SDEVICE_EXPORT int SDev_SetFrRecvCallBackObj(const c_int8_t *chnName, FR_RECV_FUNCITON_OBJECT obj);
 
 /*!
  *  Set the callback function for detection port change or device change
  * \param@in obj: a callback obj
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined in SDev_Types.h.
  * */
 SDEVICE_EXPORT int SDev_SetChnsChangeCallBackOBj(PortInfoCallbackObj obj);
 SDEVICE_EXPORT int SDev_SetDevChangeCallBackOBj(DevInfoCallBackObj obj);
@@ -203,7 +203,7 @@ SDEVICE_EXPORT int SDev_SetDevChangeCallBackOBj(DevInfoCallBackObj obj);
 /*!
  *  Set the callback function for detection connection state change
  * \param@in obj: a callback obj
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined in SDev_Types.h.
  * */
 SDEVICE_EXPORT int SDev_SetCommStateChangeCallBackObj(CommStateCallBackObj obj);
 
@@ -234,4 +234,4 @@ SDEVICE_EXPORT int SDev_SetEthVPortStatisticCallBackObj(const c_int8_t *portname
 } // extern "C"
 #endif
 
-#endif // WIZBUS_BASIC_C++_H
+#endif

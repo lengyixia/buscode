@@ -9,7 +9,7 @@
  *If you use the interfaces in this file to operate the LIN interface, the function will return an error.
  *If you only need to develop a programme of the CAN bus,
  *using the interfaces in this file can basically meet your development needs.
- *Of course, you can also use interfaces in wizbus_basic.h.
+ *Of course, you can also use interfaces in SDev_Common.h.
  */
 
 using namespace SDevice;
@@ -77,7 +77,7 @@ SDEVICE_EXPORT int    SDev_CloseCanChn(const c_int8_t *chnName);
 /*!
  *  Set the CAN baud rate for this channel
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \param@in baudrate：Baudrate, see CanBaudrate enumeration definition wizbus_types.h file.
+ * \param@in baudrate：Baudrate, see CanBaudrate enumeration definition SDev_types.h file.
  * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int    SDev_SetCanBaudrate(const c_int8_t *chnName,
@@ -490,11 +490,11 @@ SDEVICE_EXPORT int  SDev_GetCanSignalPhyValue(const char* chnName,
                                            const char *frameName,
                                            const char *signalName,
                                            double* phyValue);
-//获取物理值的字符串形式
+//获取物理值的字符串形式-暂未实现
 SDEVICE_EXPORT int  SDev_GetCanSignalPhyValueStr(const char* chnName,
                                             const char *frameName,
                                             const char *signalName,
-                                            double* phyValue);
+                                            char** phyValueStr);
 
 /*!
  * \brief SDev_GetCanSignalPhyValueFromRaw 将某个信号的原始值转换为物理值
@@ -744,8 +744,8 @@ SDEVICE_EXPORT int    SDev_GetDoCanCanfdState(const c_int8_t *chnName,
 /*!
  *  Set req ID and resp ID
  * \param@in chnName: chn's name to operate,which is a string end with '\0'
- * \param@in reqId：the ID in use when Wizbus send DOCAN data.
- * \param@in resId：the ID in use when Wizbus recieve DOCAN data.
+ * \param@in reqId：the ID in use when SDevcie send DOCAN data.
+ * \param@in resId：the ID in use when SDevice recieve DOCAN data.
  * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int    SDev_SetDoCanIds(const c_int8_t *chnName,
@@ -761,7 +761,7 @@ SDEVICE_EXPORT int    SDev_GetDoCanIds(const c_int8_t *chnName,
 /*!
  *  Set req ext ID
  * \param@in chnName: chn's name to operate,which is a string end with '\0'
- * \param@in reqExtId：the ext ID in use when Wizbus send DOCAN data.
+ * \param@in reqExtId：the ext ID in use when SDevice send DOCAN data.
  * \param@in enable：1:use,0:not use.
  * \return Function execution result，see ReturnCode defined.
  * */
@@ -795,7 +795,7 @@ SDEVICE_EXPORT int    SDev_GetDoCanReqPadding(const c_int8_t *chnName,
 /*!
  *  Set resp ext ID
  * \param@in chnName: chn's name to operate,which is a string end with '\0'
- * \param@in respExtId：the resp ext ID in use when Wizbus recieve DOCAN data.
+ * \param@in respExtId：the resp ext ID in use when SDevice recieve DOCAN data.
  * \param@in enable：1:use,0:not use.
  * \return Function execution result，see ReturnCode defined.
  * */

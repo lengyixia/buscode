@@ -20,7 +20,7 @@ public:
     int modifyRawDataByName(FieldValue* rawData, std::vector<std::string>& path, ElementValue value);
     int getElementValueByName(const FieldValue* fieldValue, std::vector<std::string>& namePath, ElementValue* value);
     int modifyVectorCppByRawData(const FieldValue* fieldValue);
-    std::string shortName;
+    std::string shortName; //
     FieldCategory categry;
     /// @date: 2025.04.25 change by mahg
     /// @brief:所有子元素存储在subElement，当为Array 或者vector时，有几个元素就有几个SubElement

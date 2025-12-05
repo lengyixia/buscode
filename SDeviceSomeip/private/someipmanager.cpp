@@ -581,7 +581,6 @@ void SomeIpManager::sendSdData(int mincycle, int maxCycle)
 
 void SomeIpManager::analysisSomeIpSdData(ByteArray &data, const string& addr,int port)
 {
-
     SomeIpMessageHead msgHead;
     ByteArray e2e,msgData;
 
@@ -1604,6 +1603,7 @@ void coutVectorData(const ByteArray &data, const string &head)
     std::stringstream ss;
     for(size_t i=0;i<data.size();i++)
         ss<<' '<<std::hex<<std::setfill('0')<<std::setw(2)<<(unsigned int)(unsigned char)data.at(i);
+    cout<<head<<ss.str()<<endl;
 }
 
 uint32_t makeEventKey(uint16_t serviceId, uint16_t eventGroupId)

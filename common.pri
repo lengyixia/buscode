@@ -68,21 +68,22 @@ TARGETEXTNAME =
 contains(TEMPLATE, app ) {
 win32{
 TARGETEXTNAME=exe
-
 }
 DESTDIR = $$fin_out_dir
 }else {
 win32{
 TARGETEXTNAME=dll
 }else{
-TARGETEXTNAME=.so
+TARGETEXTNAME=so
 }
 DESTDIR =  $$lib_out_dir
 }
 
 #mahg 添加：
 #在编译器在代码中获取生成物的名称：用于获取动态库自身的路径
-DEFINES += BUILD_OUTPUT_NAME=\\\"$$TARGET.$$TARGETEXTNAME\\\"
+DEFINES += BUILD_OUTPUT_NAME=\\\"$${TARGET}.$${TARGETEXTNAME}\\\"
+
+message(DEFS:$${DEFINES})
 
 APP_LIB_PATH           =  $$lib_out_dir
 APP_DRIVER_PATH        =  $$dirver_out_dir

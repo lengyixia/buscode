@@ -196,7 +196,7 @@ SDEVICE_EXPORT int SDev_GetEcuVlanId(const c_int8_t *chnName, c_int8_t index, c_
 SDEVICE_EXPORT int SDev_SetTesterIpv4(const c_int8_t *chnName, c_int8_t* ip);
 
 /**
- * @brief wbGetTesterIpv4 获取上位机电脑的IPv4地址
+ * @brief SDev_GetTesterIpv4 获取上位机电脑的IPv4地址
  * @param chnName 通道名称
  * @param ip 存储IPv4地址的缓存
  * @return int 操作结果状态码
@@ -204,7 +204,7 @@ SDEVICE_EXPORT int SDev_SetTesterIpv4(const c_int8_t *chnName, c_int8_t* ip);
 SDEVICE_EXPORT int SDev_GetTesterIpv4(const c_int8_t *chnName, c_int32_t* ip);
 
 /**
- * @brief wbSetTesterIpv6 设置上位机电脑的IPv6地址
+ * @brief SDev_SetTesterIpv6 设置上位机电脑的IPv6地址
  * @param chnName 通道名称
  * @param ip IPv6地址
  * @return int 操作结果状态码
@@ -212,7 +212,7 @@ SDEVICE_EXPORT int SDev_GetTesterIpv4(const c_int8_t *chnName, c_int32_t* ip);
 SDEVICE_EXPORT int SDev_SetTesterIpv6(const c_int8_t *chnName, c_int8_t* ip);
 
 /**
- * @brief wbGetTesterIpv6 获取上位机电脑的IPv6地址
+ * @brief SDev_GetTesterIpv6 获取上位机电脑的IPv6地址
  * @param chnName 通道名称
  * @param ip 存储IPv6地址的缓冲区
  * @param len 缓冲区长度
@@ -221,7 +221,7 @@ SDEVICE_EXPORT int SDev_SetTesterIpv6(const c_int8_t *chnName, c_int8_t* ip);
 SDEVICE_EXPORT int SDev_GetTesterIpv6(const c_int8_t *chnName, c_int8_t* ip, c_uint16_t len);
 
 /**
- * @brief wbSetSpecifyDeviceIpV4 设置指定设备的IPv4地址
+ * @brief SDev_SetSpecifyDeviceIpV4 设置指定设备的IPv4地址
  * @param chnName 通道名称
  * @param index 索引号
  * @param ip IPv4地址
@@ -230,7 +230,7 @@ SDEVICE_EXPORT int SDev_GetTesterIpv6(const c_int8_t *chnName, c_int8_t* ip, c_u
 SDEVICE_EXPORT int SDev_SetSpecifyDeviceIpV4(const c_int8_t *chnName, c_int8_t index, c_int8_t *ip);
 
 /**
- * @brief wbGetSpecifyDeviceIpV4 获取指定设备的IPv4地址
+ * @brief SDev_GetSpecifyDeviceIpV4 获取指定设备的IPv4地址
  * @param chnName 通道名称
  * @param index 索引号
  * @param ipStr 存储IPv4地址的结构体指针
@@ -239,7 +239,7 @@ SDEVICE_EXPORT int SDev_SetSpecifyDeviceIpV4(const c_int8_t *chnName, c_int8_t i
 SDEVICE_EXPORT int SDev_GetSpecifyDeviceIpV4(const c_int8_t *chnName, c_int8_t index, IpString *ipStr);
 
 /**
- * @brief wbSetSpecifyDeviceIpV6 设置指定设备的IPv6地址
+ * @brief SDev_SetSpecifyDeviceIpV6 设置指定设备的IPv6地址
  * @param chnName 通道名称
  * @param index 索引号
  * @param ip IPv6地址
@@ -248,7 +248,7 @@ SDEVICE_EXPORT int SDev_GetSpecifyDeviceIpV4(const c_int8_t *chnName, c_int8_t i
 SDEVICE_EXPORT int SDev_SetSpecifyDeviceIpV6(const c_int8_t *chnName, c_int8_t index, c_int8_t* ip);
 
 /**
- * @brief wbGetSpecifyDeviceIpV6 获取指定设备的IPv6地址
+ * @brief SDev_GetSpecifyDeviceIpV6 获取指定设备的IPv6地址
  * @param chnName 通道名称
  * @param index 索引号
  * @param ipStr 存储IPv6地址的结构体指针
@@ -257,7 +257,7 @@ SDEVICE_EXPORT int SDev_SetSpecifyDeviceIpV6(const c_int8_t *chnName, c_int8_t i
 SDEVICE_EXPORT int SDev_GetSpecifyDeviceIpV6(const c_int8_t *chnName, c_int8_t index, IpString *ipStr);
 
 /**
- * @brief wbSetRoutingIpv4 设置路由模式时的IPv4
+ * @brief SDev_SetRoutingIpv4 设置路由模式时的IPv4
  * @param chnName 通道名称
  * @param ip IPv4地址
  * @param mask 子网掩码
@@ -268,7 +268,7 @@ SDEVICE_EXPORT int SDev_SetRoutingIpv4(const c_int8_t *chnName, const c_int8_t* 
                                      const c_int8_t* mask, c_int16_t vlanid);
 
 /**
- * @brief wbGetRoutingIpv4 获取路由模式的IPv4
+ * @brief SDev_GetRoutingIpv4 获取路由模式的IPv4
  * @param chnName 通道名称
  * @param ip 存储IPv4地址的指针
  * @param mask 存储子网掩码的指针
@@ -279,7 +279,7 @@ SDEVICE_EXPORT int SDev_GetRoutingIpv4(const c_int8_t *chnName, c_int32_t* ip,
                                       c_int32_t* mask, c_int16_t* vlanid);
 
 /**
- * @brief wbSetRoutingIpv6 设置路由模式IPv6
+ * @brief SDev_SetRoutingIpv6 设置路由模式IPv6
  * @param chnName 通道名称
  * @param ip IPv6地址
  * @param maskLen 掩码长度
@@ -288,7 +288,7 @@ SDEVICE_EXPORT int SDev_GetRoutingIpv4(const c_int8_t *chnName, c_int32_t* ip,
 SDEVICE_EXPORT int SDev_SetRoutingIpv6(const c_int8_t *chnName, const c_int8_t* ip, c_int8_t maskLen);
 
 /**
- * @brief wbGetRoutingIpv6 获取路由模式IPv6
+ * @brief SDev_GetRoutingIpv6 获取路由模式IPv6
  * @param chnName 通道名称
  * @param ip 存储IPv6地址的缓冲区
  * @param len 缓冲区长度
@@ -299,7 +299,7 @@ SDEVICE_EXPORT int SDev_GetRoutingIpv6(const c_int8_t *chnName, c_int8_t* ip,
                                       const c_int16_t len, c_int8_t* maskLen);
 
 /**
- * @brief wbSetMirrorOption 设置镜像功能
+ * @brief SDev_SetMirrorOption 设置镜像功能
  * @param chnName 通道名称
  * @param txMirrorEnable 使能发送镜像
  * @param rxMirrorEnable 使能接收镜像
@@ -308,7 +308,7 @@ SDEVICE_EXPORT int SDev_GetRoutingIpv6(const c_int8_t *chnName, c_int8_t* ip,
 SDEVICE_EXPORT int SDev_SetMirrorOption(const c_int8_t *chnName, c_int8_t txMirrorEnable,c_int8_t rxMirrorEnable);
 
 /**
- * @brief wbGetMirrorOption 获取镜像设置
+ * @brief SDev_GetMirrorOption 获取镜像设置
  * @param chnName 通道名称
  * @param txMirrorEnable 存储使能发送镜像
  * @param rxMirrorEnable 存储使能接收镜像
@@ -317,7 +317,7 @@ SDEVICE_EXPORT int SDev_SetMirrorOption(const c_int8_t *chnName, c_int8_t txMirr
 SDEVICE_EXPORT int SDev_GetMirrorOption(const c_int8_t *chnName, c_int8_t* txMirrorEnable,c_int8_t* rxMirrorEnable);
 
 /**
- * @brief wbSetStaticARP 设置静态ARP
+ * @brief SDev_SetStaticARP 设置静态ARP
  * @param chnName 通道名称
  * @param sarp 静态ARP结构体数组
  * @param num sarp个数
@@ -326,7 +326,7 @@ SDEVICE_EXPORT int SDev_GetMirrorOption(const c_int8_t *chnName, c_int8_t* txMir
 SDEVICE_EXPORT int SDev_SetStaticARP(const c_int8_t *chnName, StaticARP *sarp, c_uint16_t num);
 
 /**
- * @brief wbGetStaticARP 获取静态ARP
+ * @brief SDev_GetStaticARP 获取静态ARP
  * @param chnName 通道名称
  * @param sarp 存储静态ARP表项的结构体数组
  * @param length 数组长度
@@ -336,7 +336,7 @@ SDEVICE_EXPORT int SDev_SetStaticARP(const c_int8_t *chnName, StaticARP *sarp, c
 SDEVICE_EXPORT int SDev_GetStaticARP(const c_int8_t *chnName, StaticARP* sarp, c_uint16_t length, c_uint16_t *realSize);
 
 /**
- * @brief wbSetEcuVlanIdIpv6 设置ECU的IPv6 VLAN
+ * @brief SDev_SetEcuVlanIdIpv6 设置ECU的IPv6 VLAN
  * @param chnName 通道名称
  * @param index 索引号
  * @param id VLAN
@@ -345,7 +345,7 @@ SDEVICE_EXPORT int SDev_GetStaticARP(const c_int8_t *chnName, StaticARP* sarp, c
 SDEVICE_EXPORT int SDev_SetEcuVlanIdIpv6(const c_int8_t *chnName, c_int8_t index, c_uint16_t id);
 
 /**
- * @brief wbGetEcuVlanIdIpv6 获取ECU的IPv6 VLAN
+ * @brief SDev_GetEcuVlanIdIpv6 获取ECU的IPv6 VLAN
  * @param chnName 通道名称
  * @param index 索引号
  * @param id 存储VLAN的指针
