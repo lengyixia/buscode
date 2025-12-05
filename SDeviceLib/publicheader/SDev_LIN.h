@@ -109,7 +109,7 @@ SDEVICE_EXPORT int  SDev_LinMasterSendHeadWithData(const c_int8_t *chnName,
                                                c_uint8_t autoCheckSum );
 
 /*!
- *  Set a slave data to wizbus in slave mode
+ *  Set a slave data to SDevice in slave mode
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in id: lin id ,id must be in [0x00,0x3f]
  * \param@in data：a pointer to a data arr that to be send
@@ -127,7 +127,7 @@ SDEVICE_EXPORT int  SDev_SetLinSlaveData(const c_int8_t *chnName,
                                              );
 
 /*!
- *  Enable/disavle a slave data in wizbus
+ *  Enable/disavle a slave data in SDevice
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in id: lin id ,if id  in [0x00,0x3f] enable/disable one msg,if id =0xff,enable/disable all msg
  * \param@in enable：1:eanble,0:disable
@@ -141,7 +141,7 @@ SDEVICE_EXPORT int  SDev_EnableLinSlaveData(const c_int8_t *chnName,
                                           );
 
 /*!
- *  clear slave data in wizbus
+ *  clear slave data in SDevice
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in id: lin id ,if id  in [0x00,0x3f] clear one msg,if id =0xff,clear all msg
  * \param@in saveFlag：indicator if isSDev_ClearLinSlaveData operating the static msg(saved able msg) or the dynamic msg.
@@ -156,7 +156,7 @@ SDEVICE_EXPORT int  SDev_ClearLinSlaveData(const c_int8_t *chnName,
  *  get all configured lin ids
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in/out ids:  a pionter of a c_uint8_t array for function put ids in it.
- * \param@in/out idNum: intput the size of the array and output real number of ids in wizbus.
+ * \param@in/out idNum: intput the size of the array and output real number of ids in SDevice.
  * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int  SDev_GetSlaveIds(const c_int8_t *chnName,
@@ -615,7 +615,7 @@ SDEVICE_EXPORT int SDev_GetDoLinEnableState(const c_int8_t *chnName,
                                            );
 
 /*!
- *  Set the wizbus lin mode in DOLIN.
+ *  Set the SDevice lin mode in DOLIN.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in enable ：1:slave mode,0:master mode(default).
  * \return Function execution result，see ReturnCode defined.

@@ -3,7 +3,7 @@
 #include "SDev_Types.h"
 
 /*
- *The package includes interfaces for setting common parameters of Wizbus devices.
+ *The package includes interfaces for setting common parameters of Simulation devices.
  *
  */
 
@@ -32,7 +32,7 @@ SDEVICE_EXPORT int    SDev_GetDevNames(c_int8_t *nameList, c_uint16_t len);
  * */
 SDEVICE_EXPORT int    SDev_GetChnsOfDev(const c_int8_t *devName, ChannelInfo* info, c_uint16_t*len);
 /*!
- * Obtain the firmware version of the wizbus
+ * Obtain the firmware version of the SDevcie
  * \param@in devname: the device's name to be operate
  * \param@in/out version: user input a pointer of a c_int8_t array and function will put the result \version in it.
  * \param@in len: the size of the array.

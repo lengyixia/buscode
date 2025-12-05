@@ -118,7 +118,7 @@ SDEVICE_EXPORT int  SDev_SendFrMsg(const c_int8_t *chnName,
                                         c_uint8_t datalen
                                              );
 /*!
- *  Set a time trigger msg to the wizbus.One wibsus support max 127 pieces msges.
+ *  Set a time trigger msg to the SDevice.One wibsus support max 127 pieces msges.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in option：bit0:start up frame indicator,bit1:sync frame indicator,bit2:Data/nullFrame,bit3:payload preamble indicator
  * \param@in slotid：frame slot id
@@ -138,7 +138,7 @@ SDEVICE_EXPORT int    SDev_SetFrTimeTriggerMsg(const c_int8_t *chnName,
                                                     c_uint8_t datalen
                                              );
 /*!
- *  Enable/disable a time trigger msg in the wizbus.
+ *  Enable/disable a time trigger msg in the SDevice.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in slotid：frame slot id
  * \param@in offset：frame offset
@@ -154,7 +154,7 @@ SDEVICE_EXPORT int    SDev_EnableFrTimeTriggerMsg(const c_int8_t *chnName,
                                                 );
 
 /*!
- *  Save a time trigger fr msg to the wizbus.One wibsus support max 2 pieces fr msges saved.
+ *  Save a time trigger fr msg to the SDevice.One wibsus support max 2 pieces fr msges saved.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in slotid：frame slot id
  * \param@in offset：frame offset
@@ -167,7 +167,7 @@ SDEVICE_EXPORT int    SDev_SaveFrTimeTriggerMsg(const c_int8_t *chnName,
                                               c_uint8_t repetition
                                               );
 /*!
- *  Delete a time trigger fr msg in the wizbus.
+ *  Delete a time trigger fr msg in the SDevice.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in slotid：frame slot id
  * \param@in offset：frame offset
@@ -180,7 +180,7 @@ SDEVICE_EXPORT int    SDev_DelFrTimeTriggerMsg(const c_int8_t *chnName,
                                              c_uint8_t repetition);
 
 /*!
- *  Delete all time trigger fr msg in the wizbus.
+ *  Delete all time trigger fr msg in the SDevice.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see ReturnCode defined.
  * */
@@ -309,7 +309,7 @@ SDEVICE_EXPORT int   SDev_ExportEcuParaToFile(const char* chnName,
 SDEVICE_EXPORT int   SDev_GetFrProtocolParaInDb(const char* chnName,const char* ecuName,Fr_ControllerParamit* para);
 
 /*!
- * import a ECU paramitor from a file to wizbus,the file must be wbExportEcuParaToFile maked.
+ * import a ECU paramitor from a file to SDevice,the file must be wbExportEcuParaToFile maked.
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
  * \param@in filePath:  file to be import
  * \return Function execution result，see ReturnCode defined.
@@ -318,7 +318,7 @@ SDEVICE_EXPORT int   SDev_ImportEcuParaFromFile(const char* chnName,
                                              const char* filePath);
 
 /*!
- * set FR controller paramitor to wizbus
+ * set FR controller paramitor to SDevice
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
  * \param@in ecuname: target paramitor name
  * \param@in toSlave: Is it configured to the slave? For 5282, there are 2 Felxrays inside,
@@ -332,7 +332,7 @@ SDEVICE_EXPORT int   SDev_SetFrProtocolPara( const char *chnName,
                                          );
 
 /*!
- * set FR controller paramitor to wizbus
+ * set FR controller paramitor to SDevice
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
  * \param@in para: bus parameter struct
  * \param@in ecuname: target paramitor name
@@ -384,7 +384,7 @@ SDEVICE_EXPORT int  SDev_SendFrFrameOnce(const char* chnName,
                                          c_uint8_t  option);
 
 /*!
- *  Set a time trigger msg to the wizbus.One wibsus support max 127 pieces msges.
+ *  Set a time trigger msg to the SDevice.One wibsus support max 127 pieces msges.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in frameName：frame name in the fibex.
  * \param@in option：是否为冷启动帧，正常设置为0
@@ -394,7 +394,7 @@ SDEVICE_EXPORT int  SDev_StartSendFrFrame(const char* chnName,
                                         const char *frameName,
                                         c_uint8_t  option);
 /*!
- *  stop a time trigger msg named 'frameName' in the wizbus.
+ *  stop a time trigger msg named 'frameName' in the SDevice.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in frameName：frame name in fibex
  * \return Function execution result，see ReturnCode defined.
@@ -403,7 +403,7 @@ SDEVICE_EXPORT int  SDev_StopSendFrFrame(const char* chnName,
                                        const char *frameName);
 
 /*!
- *  Save a time trigger fr msg to the wizbus.One wibsus support max 2 pieces fr msges saved.
+ *  Save a time trigger fr msg to the SDevice.One wibsus support max 2 pieces fr msges saved.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in frameName：frame name in fibex
  * \return Function execution result，see ReturnCode defined.
@@ -411,7 +411,7 @@ SDEVICE_EXPORT int  SDev_StopSendFrFrame(const char* chnName,
 SDEVICE_EXPORT int  SDev_SaveFrFrameToDevice(const char* chnName,
                                            const char *frameName);
 /*!
- *  Delete a time trigger fr msg in the wizbus.
+ *  Delete a time trigger fr msg in the SDevice.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in frameName：frame name in fibex
  * \return Function execution result，see ReturnCode defined.
@@ -572,4 +572,4 @@ SDEVICE_EXPORT int SDev_GetFrSignalInfo(const char* chnName,
 #ifdef __cplusplus
 }
 #endif
-#endif // WIZBUS_CAN_H
+#endif
