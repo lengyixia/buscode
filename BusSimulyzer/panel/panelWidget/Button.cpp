@@ -65,10 +65,7 @@ void Button::loadCfg(const PAttriArray &attri)
     PanelWidgetBase::loadCfg(attri);
     m_pressedValue=attri->getAttriValue("pressedValue").toInt();
     m_releasedValue=attri->getAttriValue("releasedValue").toInt();
-    if(!m_sig.m_sigName.isEmpty())
-    {
-        emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(m_releasedValue,10)) ;
-    }
+    buttonStateChanged(false);
     auto font=ui->pushButton->font();
     font.setPointSize(attri->getAttriValue("buttonFontPointSize").toInt());
     font.setBold(attri->getAttriValue("buttonFontBold").toBool());

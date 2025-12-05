@@ -496,7 +496,8 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
         AutosarArxmlHandle *arxmlHanlde=(AutosarArxmlHandle *)m_arxmlFileMap[chn].second;
         m_arxmlFileMap.remove(chn);
         m_arxmlFilePathMap.remove(chn.name);
-        delete arxmlHanlde;
+        if (arxmlHanlde)
+            delete arxmlHanlde;
         delete file;
     }
     else if(chn.type==LIN)
@@ -505,7 +506,8 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
         AutosarArxmlHandle *arxmlHanlde=(AutosarArxmlHandle *)m_arxmlFileMap[chn].second;
         m_arxmlFileMap.remove(chn);
         m_arxmlFilePathMap.remove(chn.name);
-        delete arxmlHanlde;
+        if (arxmlHanlde)
+            delete arxmlHanlde;
         delete file;
     }
     else if(chn.type==FLEXRAY)
@@ -516,7 +518,8 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
         AutosarArxmlHandle *arxmlHanlde=(AutosarArxmlHandle *)m_arxmlFileMap[chn].second;
         m_arxmlFileMap.remove(chn);
         m_arxmlFilePathMap.remove(chn.name);
-        delete arxmlHanlde;
+        if (arxmlHanlde)
+            delete arxmlHanlde;
         delete file;
     }
     else

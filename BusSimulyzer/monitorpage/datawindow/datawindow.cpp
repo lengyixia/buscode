@@ -17,6 +17,7 @@
 #include "someiphelp.h"
 #include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"
+#include "etharxmlserviceinfo.h"
 
 #define  ROW_HEIGHT 30
 
@@ -120,9 +121,9 @@ QList<QPair<QString, QString> > DataWindow::getChannelAndSignals()
     QList<QPair<QString,QString>> list;
     for(int i =0;i<tableWidget->rowCount();++i)
     {
-        const QString chnName = tableWidget->item(i,0)->text();
-        const QString sigName = tableWidget->item(i,1)->text();
-        const QString fileName=tableWidget->item(i,1)->data(RESTORE_FILENAME).toString();
+        const QString chnName{tableWidget->item(i,0)->text()};
+        const QString sigName{tableWidget->item(i,1)->text()}; // servicename-instancename.fieldname.item ...
+        const QString fileName{tableWidget->item(i,1)->data(RESTORE_FILENAME).toString()};
         list.append(qMakePair(chnName,sigName+":"+fileName));
     }
     return list;
@@ -134,15 +135,31 @@ void DataWindow::addNewSignals(const QList<std::pair<QString, SigInfo> > &sigLis
     for(int i =0;i<sigList.size();++i)
     {
         const QString& chnname = sigList[i].first;
-        const QString& signame = sigList[i].second.m_sigName;
-        const QString& fname = sigList[i].second.m_fileName;
-        const QString realname = QString("%1:%2").arg(chnname,fname+"-"+signame);
-        if(signalRowMap.contains(realname))
+        if (chnname == "Eth")
         {
-            hasRepeat = true;
-            continue;
+            const QString& signame = sigList[i].second.m_sigName;
+            const QString& servicename = sigList[i].second.m_serviceName;
+            const QString realname = QString("%1:%2").arg(chnname,servicename+"-"+signame);
+            if(signalRowMap.contains(realname))
+            {
+                hasRepeat = true;
+                continue;
+            }
+            addTableWidgetItem(chnname,sigList[i].second);
         }
-        addTableWidgetItem(chnname,sigList[i].second);
+        else
+        {
+            const QString& signame = sigList[i].second.m_sigName;
+            const QString& fname = sigList[i].second.m_fileName;
+            const QString realname = QString("%1:%2").arg(chnname,fname+"-"+signame);
+            if(signalRowMap.contains(realname))
+            {
+                hasRepeat = true;
+                continue;
+            }
+            addTableWidgetItem(chnname,sigList[i].second);
+        }
+
     }
     if(hasRepeat)
     {
@@ -170,15 +187,23 @@ void DataWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const
     for(int row=0;row<tableWidget->rowCount();row++)
     {
         auto chnItem=tableWidget->item(row,0);
+        if (chnItem->text() != "Eth")
+            continue;
         auto sigItem=tableWidget->item(row,1);
         QString chnName=chnItem->text();
         QString sigPath=sigItem->text();
         QString fileName=sigItem->data(RESTORE_FILENAME).toString();
-        QString realName=chnName+":"+sigPath;
+        QString realname{chnName + ":" + sigPath};
         if(fileName.isEmpty())
             continue;
-        if(sigPath.size()<2)
-            continue;
+        auto sigPathList{sigPath.split(".")}; // 示例: servicename-instancename.fieldname.item...
+        if (sigPathList.size() < 2) continue;
+        auto serviceInterface{AppSingleton<ArxmlServiceInfo>::instance().getServiceNameByServiceId(serviceId)};
+        auto serviceFieldPath{sigPathList[0]};
+        // 取出示例中的servicename
+        auto serviceName{serviceFieldPath.split("-").at(0)};
+        // 比对someip消息更改槽函数中serviceid对应的interface名称，与当前行存储的interface名称是否一致
+        if (serviceName != serviceInterface) continue;
         QString sigName=sigPath.split('.').at(1);
         if(sigName.contains('['))
         {
@@ -191,7 +216,7 @@ void DataWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const
             QWidget* cell=tableWidget->cellWidget(row,5);
             MLabel *label=qobject_cast<MLabel*>(cell);
 
-            QSTime tm=delayTimeMap.value(realName).first;
+            QSTime tm=delayTimeMap.value(realname).first;
             if(!tm.isNull())
             {
                 if(!tm.data()->isValid())
@@ -392,7 +417,8 @@ QWidget* DataWindow::createCoreWidget()
 void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo)
 {
     const QString signame=siginfo.m_sigName;
-    const QString realname = QString("%1:%2").arg(vname,siginfo.m_fileName+"-"+signame);
+
+    QString realname{vname == "Eth"? (QString("%1:%2").arg(vname,siginfo.m_serviceName+"-"+signame)): QString("%1:%2").arg(vname,siginfo.m_fileName+"-"+signame)};
     int row = tableWidget->rowCount();
 
     if(!siginfo.m_isField)

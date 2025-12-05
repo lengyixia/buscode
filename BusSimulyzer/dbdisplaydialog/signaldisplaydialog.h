@@ -13,6 +13,7 @@ struct SigInfo
     QString m_fileName; //存储文件名(arxml)或帧名
     std::shared_ptr<Cpp> m_cpp;
     bool m_isField=false;
+    QString m_serviceName;
 };
 
 //节点选择窗口，在需要选择一个数据库信号时会使用（如：在datawindow和graphicwindow中就需要添加信号）

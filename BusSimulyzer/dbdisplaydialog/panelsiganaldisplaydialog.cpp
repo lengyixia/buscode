@@ -172,8 +172,20 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
             auto valueList=signal->getSignalDescriptionValues();
             for(const auto &value:valueList)
             {
-                sigInfo.m_valueList.append(QString("[%1]%2").arg(value.first).arg(value.second.data()));
+                sigInfo.m_valueList.append(QString("[%1]%2").arg((double)value.first).arg(value.second.data()));
             }
+            std::sort(sigInfo.m_valueList.begin(), sigInfo.m_valueList.end(),
+                      [](const QString& a, const QString& b) {
+                          if (((!a.contains('['))&&(!a.contains(']'))) || ((!b.contains('['))&&(!b.contains(']'))))
+                              return false;
+                          int l1index{a.indexOf('[')};
+                          int r1index{a.indexOf(']')};
+                          int l2index{b.indexOf('[')};
+                          int r2index{b.indexOf(']')};
+                          int index1{a.mid(l1index + 1, r1index - l1index - 1).toInt()};
+                          int index2{b.mid(l2index + 1, r2index - l2index - 1).toInt()};
+                          return index1 < index2;
+                      });
             sigInfo.m_minPhyValue=signal->minimumPhyValue();
             sigInfo.m_maxPhyValue=signal->maximumPhyValue();
             defaultValue=signal->convertRawToPhysical(0);
@@ -225,10 +237,22 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
             sigInfo.m_vname=vname;
             sigInfo.m_sigName=signame;
             auto signalDescriptions=signal->getSignalDescriptionValues();
-            for(const auto &signalDescriptionMp:signalDescriptions)
+            for(const auto &value:signalDescriptions)
             {
-                sigInfo.m_valueList<<signalDescriptionMp.second.data();
+                sigInfo.m_valueList.append(QString("[%1]%2").arg((double)value.first).arg(value.second.data()));
             }
+            std::sort(sigInfo.m_valueList.begin(), sigInfo.m_valueList.end(),
+                      [](const QString& a, const QString& b) {
+                          if (((!a.contains('['))&&(!a.contains(']'))) || ((!b.contains('['))&&(!b.contains(']'))))
+                              return false;
+                          int l1index{a.indexOf('[')};
+                          int r1index{a.indexOf(']')};
+                          int l2index{b.indexOf('[')};
+                          int r2index{b.indexOf(']')};
+                          int index1{a.mid(l1index + 1, r1index - l1index - 1).toInt()};
+                          int index2{b.mid(l2index + 1, r2index - l2index - 1).toInt()};
+                          return index1 < index2;
+                      });
             sigInfo.m_minPhyValue=signal->minimumPhyValue();
             sigInfo.m_maxPhyValue=signal->maximumPhyValue();
             defaultValue=signal->convertRawToPhysical(0);

@@ -69,28 +69,7 @@ void CheckBox::setcheckedValue(const int &checkedValue)
     m_checkedValue=checkedValue;
     if(ui->checkBox->isChecked())
     {
-        if (!m_sig.m_sigName.isEmpty())
-        {
-            auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
-                   if(!network) return;
-                   auto sig = network->findSignalByName(m_sig.m_sigName);
-                   if(!sig) return;
-            auto phyvalue =sig->rawToPhysicalValue(m_checkedValue);
-            emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, QString::number(phyvalue));
-        }
-        if (!m_sig.m_fieldName.isEmpty())
-        {
-            if(!m_sig.m_cpp)
-                return;
-            auto compumethod=m_sig.m_cpp->computhed;
-            if(!compumethod)
-                return;
-            SomeIPElement element(m_sig.m_cpp->type,m_checkedValue);
-            compumethod->convertPhysicalToRaw(element);
-            ElementValue eleValue;
-            setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-        }
+        CheckBoxState(Qt::Checked);
     }
 }
 
@@ -99,28 +78,7 @@ void CheckBox::setuncheckedValue(const int &uncheckedValue)
     m_uncheckedValue=uncheckedValue;
     if(!ui->checkBox->isChecked())
     {
-        if (!m_sig.m_sigName.isEmpty())
-        {
-            auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
-                   if(!network) return;
-                   auto sig = network->findSignalByName(m_sig.m_sigName);
-                   if(!sig) return;
-            auto phyvalue =sig->rawToPhysicalValue(m_uncheckedValue);
-            emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, QString::number(phyvalue));
-        }
-        if (!m_sig.m_fieldName.isEmpty())
-        {
-            if(!m_sig.m_cpp)
-                return;
-            auto compumethod=m_sig.m_cpp->computhed;
-            if(!compumethod)
-                return;
-            SomeIPElement element(m_sig.m_cpp->type,m_uncheckedValue);
-            compumethod->convertPhysicalToRaw(element);
-            ElementValue eleValue;
-            setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-        }
+        CheckBoxState(Qt::Unchecked);
     }
 }
 
@@ -129,16 +87,7 @@ void CheckBox::loadCfg(const PAttriArray &attri)
     PanelWidgetBase::loadCfg(attri);
     m_checkedValue=attri->getAttriValue("checkedValue").toInt();
     m_uncheckedValue=attri->getAttriValue("uncheckedValue").toInt();
-    if (!m_sig.m_sigName.isEmpty())
-    {
-        auto valueStr = (ui->checkBox->isChecked()) ? m_checkedValue : m_uncheckedValue;
-        auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_sig.m_vname);
-               if(!network) return;
-               auto sig = network->findSignalByName(m_sig.m_sigName);
-               if(!sig) return;
-        auto phyvalue =  sig->rawToPhysicalValue(valueStr);
-        emit sigValueChanged(m_sig.m_msgId, m_sig.m_vname, m_sig.m_sigName, QString::number(phyvalue));
-    }
+    CheckBoxState(ui->checkBox->isChecked()? Qt::Checked: Qt::Unchecked);
 }
 
 void CheckBox::saveCfg(PAttriArray &attri)
@@ -147,8 +96,6 @@ void CheckBox::saveCfg(PAttriArray &attri)
     attri->setAttribute("checkedValue",m_checkedValue);
     attri->setAttribute("uncheckedValue",m_uncheckedValue);
 }
-
-
 
 CheckBox::~CheckBox()
 {

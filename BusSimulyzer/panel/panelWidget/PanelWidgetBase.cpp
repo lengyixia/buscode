@@ -1024,7 +1024,7 @@ double PanelWidgetBase::calculatePhysicalValueFromRawvalue(const unsigned long l
                 if (!handle) return phyvalue;
                 auto signal{handle->getFlexraySignalByName(m_sig.m_sigName.toUtf8().data())};
                 if (!signal) return phyvalue;
-                phyvalue = signal->convertPhysicalToRaw(rawvalue);
+                phyvalue = signal->convertRawToPhysical(rawvalue);
             }
             else
             {
@@ -1032,7 +1032,7 @@ double PanelWidgetBase::calculatePhysicalValueFromRawvalue(const unsigned long l
                 if (!network) return phyvalue;
                 auto signal{network->findSignalByName(m_sig.m_sigName)};
                 if (!signal) return phyvalue;
-                phyvalue = signal->physicalToRawValue(phyvalue);
+                phyvalue = signal->rawToPhysicalValue(phyvalue);
             }
         }
         else

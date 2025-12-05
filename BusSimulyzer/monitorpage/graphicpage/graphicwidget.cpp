@@ -21,6 +21,7 @@
 #include "someipmanager.h"
 #include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"
+#include "etharxmlserviceinfo.h"
 
 //static const QString deleteSignalStr = QObject::tr("Delete Signal");
 //static const QString changeValueStr = QObject::tr("Change Value");
@@ -455,9 +456,8 @@ QList<QPair<QString, QString> > GraphicWidget::getChannelAndSignals()
 
 bool GraphicWidget::addSignal(const QString &chnName, const SigInfo &sigInfo)
 {
-
-    if(m_axisRectMap.contains(chnName + ":"+sigInfo.m_fileName+"-" + sigInfo.m_sigName)) return false;
-
+    QString mapKey{chnName == "Eth"? (chnName + ":"+sigInfo.m_serviceName+"-" + sigInfo.m_sigName): (chnName + ":"+sigInfo.m_fileName+"-" + sigInfo.m_sigName)};
+    if(m_axisRectMap.contains(mapKey)) return false;
     const int row = m_tableWidget->rowCount();
     QColor color = getColor(row);
 
@@ -502,8 +502,8 @@ bool GraphicWidget::addSignal(const QString &chnName, const SigInfo &sigInfo)
             minStr=QString::number(lowerLimit);
             maxStr=QString::number(upperLimit);
         }
-        addTableRow(row,color,chnName,sigInfo.m_sigName,minStr,maxStr,sigInfo.m_fileName);
-        addAxisRect(row,color,chnName,sigInfo.m_sigName,textTable);
+        addTableRow(row,color,chnName,sigInfo.m_serviceName + "-" + sigInfo.m_sigName,minStr,maxStr,sigInfo.m_fileName);
+        addAxisRect(row,color,chnName,sigInfo.m_serviceName + "-" + sigInfo.m_sigName,textTable);
     }
     m_stackedWidget->setCurrentIndex(1);
     updateCursor();
@@ -1067,7 +1067,7 @@ void GraphicWidget::onFindActTriggered()
     auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseSignalInfo();
     if(sigInfoList.isEmpty()) return;
     const auto &[vName,sigInfo] = sigInfoList.last();
-    const QString rName = QString("%1:%2").arg(vName).arg(sigInfo.m_sigName);
+    const QString rName{vName == "Eth"? (QString("%1:%2-%3").arg(vName).arg(sigInfo.m_fileName).arg(sigInfo.m_sigName)): (QString("%1:%2-%3").arg(vName).arg(sigInfo.m_serviceName).arg(sigInfo.m_sigName))};
 
     for(int i =0;i<m_tableWidget->rowCount();++i)
     {
@@ -1407,14 +1407,20 @@ void GraphicWidget::onSomeipFrameReadyRead(ServiceId serviceId, MethodId method,
     {
         auto chnItem=m_tableWidget->item(row,2);
         auto sigItem=m_tableWidget->item(row,3);
-        QString chnName=chnItem->text();
-        QString sigPath=sigItem->text();
-        QString fileName=sigItem->data(RESTORE_FILE_NAME).toString();
-        if(fileName.isEmpty())
-            continue;
-        if(sigPath.size()<2)
-            continue;
-        QString sigName=sigPath.split('.').at(1);
+        QString chnName{chnItem->text()};
+        QString sigPath{sigItem->text()}; // 示例: servicename-serviceinterfacename.fieldname.item...
+        QString fileName{sigItem->data(RESTORE_FILE_NAME).toString()};
+        if (fileName.isEmpty()) continue;
+        auto sigPathList{sigPath.split(".")}; // 示例: servicename-instancename.fieldname.item...
+        if (sigPathList.size() < 2) continue;
+        auto serviceInterface{AppSingleton<ArxmlServiceInfo>::instance().getServiceNameByServiceId(serviceId)};
+        auto serviceFieldPath{sigPathList[0]};
+        // 取出示例中的servicename
+        auto serviceName{serviceFieldPath.split("-").at(0)};
+        // 比对someip消息更改槽函数中serviceid对应的interface名称，与当前行存储的interface名称是否一致
+        if (serviceName != serviceInterface) continue;
+        // 取出fieldname
+        QString sigName{sigPath.split('.').at(1)};
         if(sigName.contains('['))
         {
             auto index=sigName.indexOf('[');
@@ -1430,6 +1436,7 @@ void GraphicWidget::onSomeipFrameReadyRead(ServiceId serviceId, MethodId method,
                 double xValue=QDateTime::currentDateTime().toMSecsSinceEpoch()-AppSingleton<ProjectObject>::instance().getTimeStart()/1000;
                 double yValue=someipValue.value();
                 QString realName=chnName+":"+sigPath;
+                qDebug() << "realName" << realName;
                 QCPGraph *graph=m_graphMap.value(realName);
                 if(!graph) continue;
                 m_valueMap[realName]=yValue;

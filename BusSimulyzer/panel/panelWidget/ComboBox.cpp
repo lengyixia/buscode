@@ -257,7 +257,7 @@ void ComboBox::onComboBoxTextChanged()
             qDebug()<<"Not correct protocol!";
             return;
         }
-        emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,ui->comboBox->currentText());
+        emit sigValueChanged(m_sig.m_msgId,m_sig.m_vname,m_sig.m_sigName,QString::number(phyvalue));
         PanelNeedPara para;
         para.sigName = m_sig.m_sigName;
         para.chnName = m_sig.m_vname;
