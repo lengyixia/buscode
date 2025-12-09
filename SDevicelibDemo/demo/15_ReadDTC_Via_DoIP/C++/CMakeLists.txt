@@ -7,8 +7,9 @@ project(${PROJECT_NAME} LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(LIB_DIR "C:/Users/lai/Desktop/BusInsight_Pro/make-out/Qt5.14.2x64/debug/bin")
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${LIB_DIR}")
+#set(LIB_DIR "C:/Users/lai/Desktop/BusInsight_Pro/make-out/Qt5.14.2x64/debug/bin")
+set(LIB_DIR ${CMAKE_SOURCE_DIR}/../../../SDK/Dll/)
+#set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${LIB_DIR}")
 
 add_executable(${PROJECT_NAME}
   main.cpp
