@@ -1,4 +1,4 @@
-#include "SDeviceDoip.h"
+﻿#include "SDeviceDoip.h"
 #include "doip/prot_iso13400.h"
 #define SPDLOG_WCHAR_FILENAMES
 #include "log.h"
@@ -293,4 +293,14 @@ void parseDoIpReturnCodeToString(int ret, CodeString str)
         sprintf(str, "Unknown");
         return;
     }
+}
+
+int startDoIpAutoTesterPresent(Instance ins, int maxDelayTime)
+{
+    return 0;
+}
+
+int stopDoIpAutoTesterPresent(Instance ins)
+{
+    return 0;
 }
