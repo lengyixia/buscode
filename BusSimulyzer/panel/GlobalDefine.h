@@ -105,8 +105,6 @@ struct signalInfo
     QString m_fieldName;
     QString m_fileName;
     QString m_instanceName;
-    QString m_interfaceName;
-    QString m_pathName;
     QString m_itemInfo;
     std::uint16_t m_serviceInstanceId;
     std::uint16_t m_serviceId;

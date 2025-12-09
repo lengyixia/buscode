@@ -7,75 +7,53 @@
 #include <memory>
 #include <QVariant>
 #include "ethernetarxmlfile.h"
-#include "SomeipItemType.h"
 
+using namespace std;
+using CharVector = vector<char>;
+
+enum EthernetEcuSimulationItemType
+{
+    STRUCTURE_ROOT, TYPEREFERENCE_IN_STRUCTURE, STRUCTURE_IN_STRUCTURE, ARRAY_IN_STRUCTURE,
+    VECTOR_IN_STRUCTURE, STRING_IN_STRUCTURE, VECTOR_ROOT, VECTOR_ELE1, TYPEREFERENCE_IN_VECTOR,
+    STRUCTURE_IN_VECTOR, ARRAY_IN_VECTOR, VECTOR_IN_VECTOR, STRING_IN_VECTOR, ARRAY_ROOT, ARRAY_ELE1,
+    TYPEREFERENCE_IN_ARRAY, STRUCTURE_IN_ARRAY, ARRAY_IN_ARRAY, VECTOR_IN_ARRAY, STRING_IN_ARRAY, TYPEREFERENCE_ROOT,
+    STRING_ROOT, TREE_ROOT, INSTANCE_ROOT, FIELD_ROOT, METHOD_NAME, METHOD_ARGUMENT_IN, METHOD_ARGUMENT_OUT
+};
 
 class FieldItem: public QObject
 {
     Q_OBJECT
 public:
-    FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, FieldCategory categry, FieldItem *pItem = nullptr);
-    FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, FieldCategory categry, const std::shared_ptr<FieldInfo> &fieldInfo, FieldItem *pItem = nullptr);
-    FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, FieldItem *pItem = nullptr);;
-    FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, const std::shared_ptr<FieldInfo> &fieldInfo, FieldItem *pItem = nullptr);
-    FieldItem(SomeipItemType type, FieldItem *pItem = nullptr);
-    FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, const std::shared_ptr<FieldInfo> &fieldInfo, const FieldRawDataType &rawData, FieldItem *pItem = nullptr);
-    FieldItem(SomeipItemType type, const std::shared_ptr<Cpp> &cppPtr, const FieldRawDataType &rawData, FieldItem *pItem = nullptr);
-    /// @date: 2025.04.29 change by Wtf
-    /// @brief: 专门为panel中someip消息显示界面定义，在panelsomip消息显示页面下面要有field节点与instance节点
-    FieldItem(SomeipItemType type, std::shared_ptr<InterfaceInformation> interface, FieldItem *pItem = nullptr);
-    FieldItem(SomeipItemType type, std::shared_ptr<FieldInfo> fieldINfo, FieldItem *pItem = nullptr);
+    FieldItem(EthernetEcuSimulationItemType type, const QString storedContent1 = "", const QString storedContent2 = "", FieldItem *pItem = nullptr);
     ~FieldItem();
 
     void appendChild(FieldItem *child);
-    void insertChild(FieldItem *child,int row);
+    void insertChild(FieldItem *child, int row);
     void removeChilds();
-    void removeChilds(int position,int count);
+    void removeChilds(int position, int count);
     void popChildItem();
-    void resetChilds(int count);
-    std::shared_ptr<Cpp> getCppStructure() { return m_CppPtr; }
-    QVariant data(int column);
+    FieldItem *child(int row) const;
+    FieldItem *parentItem() const;
+    int childCount() const;
+    QVariant data(int column) const;
     void setData(int column,const QVariant &value);
-    FieldItem *child(int row) { return m_childItems.at(row); }
-    FieldItem *child(int row) const { return m_childItems.at(row); }
-    FieldItem *parentItem() { return p_ParentItem; }
-    int childCount() const { return m_childItems.size(); }
-    int row() { return m_row; }
-    SomeipItemType getItemType() { return m_ItemType; }
-    FieldCategory getCategory() { return m_Categry; }
-    std::shared_ptr<FieldInfo> getFieldInfo() { return m_fieldInfo; }
-    void setDataExt(const std::shared_ptr<Cpp> &cppPtr);
-    void setDataExt(const std::shared_ptr<Cpp> &cppPtr, const QVariant &value);
-    void setDataExt(const QVariant &value);
-    QVariant getDataExt(const std::shared_ptr<Cpp> &cppPtr);
-    FieldRawDataType getFieldRawData();
-    QList<FieldItem*> getChildItems() { return m_childItems; }
-    void setItemSize(int size);
-    void getRawData(FieldRawDataType &rawData);
-    int getRawDataInStructure(FieldItem *item, FieldRawDataType &rawData);
-    int getRawDataInTypeReference(FieldItem *item, FieldRawDataType &rawData);
-    int getRawDataInVector(FieldItem *item, FieldRawDataType &rawData);
-    int getRawDataInArray(FieldItem *item, FieldRawDataType &rawData);
-    int getRawDataInString(FieldItem *item, FieldRawDataType &rawData);
-    QVariant valueConvert();
-    QString valueConvertString();
-    QString getTypeStr(DataType type);
-    std::shared_ptr<InterfaceInformation> getInterfaceInformation() { return m_interface; }
+    int row();
+    QString getArxmlFilePath() const;
+
+    EthernetEcuSimulationItemType getItemType();
 
 private:
-    SomeipItemType m_ItemType;
-    std::shared_ptr<Cpp> m_CppPtr;
-    FieldCategory m_Categry;
-    std::shared_ptr<FieldInfo> m_fieldInfo;
-    std::shared_ptr<InterfaceInformation> m_interface;
-    FieldItem *p_ParentItem = nullptr;
-    QList<FieldItem*> m_childItems;
-    FieldRawDataType m_FieldRawData;
-    int m_row = 0;
-    int m_ItemSize = 0;
+    EthernetEcuSimulationItemType m_nodetype;
 
-signals:
-    void updateVectorItem();
+    QString m_content; // 存储节点名称对应每个树节点第一列要显示的内容，如结构体名称，数组元素名称
+    QString m_addtionalContent; // 存储节点名称对应每个树节点第二列额外要显示的内容
+    FieldItem *p_ParentItem{nullptr};
+    QList<FieldItem*> m_childItems;
+    QString m_itemPath; // 第一次构建的时候更新一次，以及Vector大小更改的时候更改一次
+    QString m_filePath; // 存储文件名称，TREE_ROOT会用到用于存储Arxml文件路径，如果子节点需要使用，就获取最顶层根节点再获得文件路径
+    ElementValueType m_datatype; // SOMEIP根节点使用到该type设置ElementValue
+    int m_row = 0;
+
 };
 
 #endif // FIELDITEM_H

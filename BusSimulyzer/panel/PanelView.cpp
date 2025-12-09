@@ -147,7 +147,7 @@ PanelView::PanelView(PanelWindow *pwindow,QWidget *parent):QWidget(parent),p_bel
                 {
                     if(panelPara->chnName=="Eth")
                     {
-                        if(panelPara->sigName==module->getSigInfo().m_pathName)
+                        if(panelPara->sigName==module->getSigInfo().m_itemInfo)
                             module->setInputValue(panelPara->rawvalue);
                     }
                     else
@@ -1064,7 +1064,7 @@ void PanelView::sendModuleValue(quint16 serviceId,const QString &fileName, const
             {
                 ElementValue elementValue;
                 QString fileName=sigInfo.m_fileName;
-                QString pathName=sigInfo.m_pathName;
+                QString pathName=sigInfo.m_itemInfo;
                 SomeIpManager::Instance()->getElementValueByRaw(fileName, pathName, bytes, &elementValue);
                 setSomeIpPanelValue(elementValue, sigInfo.m_cpp, item);
             }
@@ -2035,8 +2035,8 @@ void PanelView::initConnect(PanelWidgetBase *widget)
         }
         if(item->getItemType()==ItemType::RadioButton)
         {
-            if(!item->getSigInfo().m_pathName.isEmpty())
-                PanelWindow::destroySignalControlAssociation(item->getSigInfo().m_pathName,item);
+            if(!item->getSigInfo().m_itemInfo.isEmpty())
+                PanelWindow::destroySignalControlAssociation(item->getSigInfo().m_itemInfo,item);
             if(!item->getSigInfo().m_sigName.isEmpty())
                 PanelWindow::destroySignalControlAssociation(item->getSigInfo().m_sigName,item);
         }
@@ -2484,7 +2484,7 @@ void PanelView::onRecvFieldValue(ServiceId serviceId, MethodId method, const QSt
         {
             ElementValue elementValue;
             QString fileName=sigInfo.m_fileName;
-            QString pathName=sigInfo.m_pathName;
+            QString pathName=sigInfo.m_itemInfo;
             SomeIpManager::Instance()->getElementValueByRaw(fileName, pathName, bytes, &elementValue);
             setSomeIpPanelValue(elementValue, sigInfo.m_cpp, item);
         }

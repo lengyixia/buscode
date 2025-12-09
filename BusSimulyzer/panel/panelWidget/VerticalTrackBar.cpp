@@ -381,11 +381,11 @@ void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
         compumethod->convertPhysicalToRaw(element);
         ElementValue eleValue;
         setElementValue(eleValue, m_sig.m_cpp, getVariantValue(element.getValue()));
-        emit sigValueChanged(m_sig.m_serviceId, m_sig.m_fileName, m_sig.m_pathName, m_sig.m_fieldName, eleValue, m_sig.m_instanceName);
+        emit sigValueChanged(m_sig.m_serviceId, m_sig.m_fileName, m_sig.m_itemInfo, m_sig.m_fieldName, eleValue, m_sig.m_instanceName);
         PanelNeedPara para;
         para.rawvalue=getVariantValue(element.getValue());
         para.chnName=m_sig.m_vname;
-        para.sigName=m_sig.m_pathName;
+        para.sigName=m_sig.m_itemInfo;
         para.pPanelControl=this;
         QVariant inValue=QVariant::fromValue(&para);
         emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
@@ -472,11 +472,11 @@ void VerticalTrackBar::on_doubleSpinBox_valueChanged(double trueValue)
         compumethod->convertPhysicalToRaw(element);
         ElementValue eleValue;
         setElementValue(eleValue, m_sig.m_cpp, getVariantValue(element.getValue()));
-        emit sigValueChanged(m_sig.m_serviceId, m_sig.m_fileName, m_sig.m_pathName, m_sig.m_fieldName, eleValue, m_sig.m_instanceName);
+        emit sigValueChanged(m_sig.m_serviceId, m_sig.m_fileName, m_sig.m_itemInfo, m_sig.m_fieldName, eleValue, m_sig.m_instanceName);
         PanelNeedPara para;
         para.rawvalue=getVariantValue(element.getValue());
         para.chnName=m_sig.m_vname;
-        para.sigName=m_sig.m_pathName;
+        para.sigName=m_sig.m_itemInfo;
         para.pPanelControl=this;
         QVariant inValue=QVariant::fromValue(&para);
         emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);

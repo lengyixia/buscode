@@ -32,8 +32,8 @@ RadioButton::RadioButton(QWidget *parent) :
         QList<PanelWidgetBase *> panelList;
         if(!m_sig.m_sigName.isEmpty())
             panelList=PanelWindow::getSignalControlAssociation(m_sig.m_sigName);
-        if(!m_sig.m_pathName.isEmpty())
-            panelList=PanelWindow::getSignalControlAssociation(m_sig.m_pathName);
+        if(!m_sig.m_itemInfo.isEmpty())
+            panelList=PanelWindow::getSignalControlAssociation(m_sig.m_itemInfo);
         for(auto panel:panelList)
         {
             if(panel!=this)
@@ -132,10 +132,10 @@ RadioButton::RadioButton(QWidget *parent) :
             compumethod->convertPhysicalToRaw(element);
             ElementValue eleValue;
             setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
-            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
+            emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_itemInfo,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
             PanelNeedPara para;
             para.chnName = m_sig.m_vname;
-            para.sigName = m_sig.m_pathName;
+            para.sigName = m_sig.m_itemInfo;
             para.rawvalue = getVariantValue(element.getValue());
             para.pPanelControl = this;
             QVariant inValue = QVariant::fromValue(&para);
@@ -268,10 +268,10 @@ void RadioButton::updateAppearanceBySignal(const signalInfo &signal)
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
         PanelWindow::establishSignalControlAssociation(m_sig.m_sigName, this);
     }
-    if(!m_sig.m_pathName.isEmpty())
+    if(!m_sig.m_itemInfo.isEmpty())
     {
         emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
-        PanelWindow::establishSignalControlAssociation(m_sig.m_pathName, this);
+        PanelWindow::establishSignalControlAssociation(m_sig.m_itemInfo, this);
     }
 
 }

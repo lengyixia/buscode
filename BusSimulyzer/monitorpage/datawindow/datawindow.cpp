@@ -145,6 +145,7 @@ void DataWindow::addNewSignals(const QList<std::pair<QString, SigInfo> > &sigLis
                 hasRepeat = true;
                 continue;
             }
+
             addTableWidgetItem(chnname,sigList[i].second);
         }
         else

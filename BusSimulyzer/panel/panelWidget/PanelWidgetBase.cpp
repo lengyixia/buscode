@@ -484,17 +484,6 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
             {
                 fileName=QString("%1/%2").arg(QFileInfo(propath).path()).arg(QFileInfo(fileName).fileName());
             }
-            auto instanceRole=AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(fileName,instanceName);
-            if(instanceRole==InstanceType::PROVIDED_INSTANCE)
-            {
-                auto providedInstance=AppSingleton<ArxmlServiceInfo>::instance().getProvidedInstanceByPIName(fileName,instanceName);
-                SomeIpManager::Instance()->configInstance(winId(),fileName,providedInstance,InstanceRole::Client);
-            }
-            else
-            {
-                auto requiredInstance=AppSingleton<ArxmlServiceInfo>::instance().getRequiredInstanceByRIName(fileName,instanceName);
-                SomeIpManager::Instance()->configInstance(winId(),fileName,requiredInstance,InstanceRole::Server);
-            }
             auto interfacePtr=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName,instanceName);
             if(interfacePtr==nullptr) return;
             auto someIpData{attri->getAttriValue("someipData").toString()};
@@ -507,7 +496,6 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
                 auto leftIndex=fieldName.indexOf('[');
                 fieldName=fieldName.left(leftIndex);
             }
-            qDebug()<<"SomeIpManager::Instance()->setFielValue(interfacePtr->serviceInterfaceId,fieldName.toStdString().data(),&tmpValue)"<<SomeIpManager::Instance()->setFielValue(interfacePtr->serviceInterfaceId,fieldName.toStdString().data(),&tmpValue);
             SomeIpManager::Instance()->modifyVectorCppByRawData(fileName,itemInfo,QByteArray(tmpData.data(),tmpData.size()));
             auto item=AppSingleton<PanelSiganalDisplayDialog>::instance().getSomeipItem(itemInfo);
             if(item!= nullptr)
@@ -765,7 +753,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
             {
                 emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);//移除已经绑定的信号
             }
-            if(!m_sig.m_pathName.isEmpty())
+            if(!m_sig.m_itemInfo.isEmpty() && m_type == component::SendData)
             {
                 emit deleSigHasBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
             }
@@ -791,7 +779,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
                 m_sig.m_sigName.clear();
                 emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);//移除已经绑定的信号
             }
-            if(!m_sig.m_pathName.isEmpty())
+            if(!m_sig.m_itemInfo.isEmpty())
             {
                 emit deleSigHasBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
                 m_sig.m_fieldName.clear();
@@ -822,13 +810,19 @@ void PanelWidgetBase::openPanelSiganelSelect()
             resizeEditor(m_editor);
             m_editor->activateWindow();
         }
-        else if(!sig.m_pathName.isEmpty()) //选择了someip
+        else if(!sig.m_itemInfo.isEmpty()) //选择了someip
         {
+            // 选择完
+            auto roleInNetwork{SomeIpManager::Instance()->getInstanceRole(sig.m_fileName, sig.m_instanceName)};
+            if (roleInNetwork != Server)
+            {
+                QMessageBox::warning(this, tr("Warning"), tr("only Server instance can be binded!"));
+            }
             if(!m_sig.m_sigName.isEmpty() && m_type == component::SendData)
             {
                 emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);//移除已经绑定的信号
             }
-            if(!m_sig.m_pathName.isEmpty())
+            if(!m_sig.m_itemInfo.isEmpty())
             {
                 emit deleSigHasBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
             }
@@ -841,8 +835,8 @@ void PanelWidgetBase::openPanelSiganelSelect()
                 m_sysVar=nullptr;
             }
             m_sig=sig;
-            setText(m_sig.m_pathName);
-            setPanelToolTips(m_sig.m_pathName);
+            setText(m_sig.m_itemInfo);
+            setPanelToolTips(m_sig.m_itemInfo);
             updateAppearanceBySignal(m_sig);
             addPropToEditor(m_editor);
             resizeEditor(m_editor);
@@ -1754,7 +1748,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
             }
             else if(!m_sig.m_fieldName.isEmpty())
             {
-                editor->editStrByChoose("Symbol",tr("Symbol"), m_sig.m_pathName, true, false);
+                editor->editStrByChoose("Symbol",tr("Symbol"), m_sig.m_itemInfo, true, false);
             }
             else
             {

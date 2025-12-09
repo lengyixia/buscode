@@ -1307,7 +1307,17 @@ int Cpp::modifyCppInVector(std::shared_ptr<Cpp> cpp, std::vector<std::string>& p
     if(vectorNumIndexl == std::string::npos || vectorNumIndexr == std::string::npos)
         return -104;
     vectorIndex = std::stoi(vectorStr.substr(vectorNumIndexl + 1, vectorNumIndexr - vectorNumIndexl - 1));
-    if(vectorIndex > (cpp->subElements->size() - 1)) return -1; // index 越界
+    while ((vectorIndex + 1) != cpp->subElements->size())
+    {
+        if ((vectorIndex + 1) > cpp->subElements->size())
+        {
+            cpp->subElements->push_back(make_shared<Cpp>(cpp->elementTemplate));
+        }
+        else
+        {
+            cpp->subElements->pop_back();
+        }
+    }
     auto vectrorEleCpp = cpp->subElements->at(vectorIndex);
     auto vectorEleCategory = vectrorEleCpp->categry;
     return modifyCppByCategory(vectrorEleCpp, vectorEleCategory, pathList, value);
@@ -1324,7 +1334,7 @@ int Cpp::modifyCppInArray(std::shared_ptr<Cpp> cpp, std::vector<std::string>& pa
     if(arrayNumIndexl == std::string::npos || arrayNumIndexr == std::string::npos)
         return -1;
     arrayIndex = std::stoi(arrayStr.substr(arrayNumIndexl + 1, arrayNumIndexr - arrayNumIndexl - 1));
-    if(arrayIndex > (cpp->subElements->size() - 1)) return -104; // index 越界
+    if(arrayIndex + 1 > (cpp->subElements->size())) return -104; // index 越界
     auto arrayEleCpp = cpp->subElements->at(arrayIndex);
     auto arrayEleCategory = arrayEleCpp->categry;
     return modifyCppByCategory(arrayEleCpp, arrayEleCategory, pathList, value);

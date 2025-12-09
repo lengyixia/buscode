@@ -67,6 +67,7 @@ public:
     QStringList getFieldListByEventGroupId(quint16 sericeId,quint16 eventGroupId);
     QString getinstanceNameByinstanceId(quint16 serviceId,quint16 instanceId);
     QString getFileNameByInstanceName(const QString &instanceName);
+    void setServiceValueVectorSize(const QString &filename, const QString &itempath);
 
 signals:
     void arxmlFileUpdate();
