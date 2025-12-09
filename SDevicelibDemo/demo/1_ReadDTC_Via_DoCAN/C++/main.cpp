@@ -3,11 +3,6 @@
 #include <iostream>
 #include <string>
 #include <thread>
-// #include <chrono>
-// #include <thread>
-// #include <mutex>
-// #include <atomic>
-// #include <memory>
 
 /*
  * Demo实现的功能：展示使用SDeviceLib的API开发CAN诊断的流程。
