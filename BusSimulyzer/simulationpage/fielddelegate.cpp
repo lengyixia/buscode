@@ -1,6 +1,8 @@
 ﻿#include "fielddelegate.h"
 #include "fielditem.h"
 #include <QLineEdit>
+#include <QComboBox>
+#include <QSpinBox>
 
 
 FieldDelegate::FieldDelegate(QObject *parent)
@@ -16,10 +18,11 @@ FieldDelegate::~FieldDelegate()
 QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
     QWidget *delegateEdit{nullptr};
+
     FieldItem *objFieldItem{static_cast<FieldItem*>(index.internalPointer())};
     if (!objFieldItem)
         return delegateEdit;
-    auto itemtype{objFieldItem->getItemType()};
+
     auto cppStruct{objFieldItem->getinternalCppStruct()};
     if (!cppStruct)
         return delegateEdit;
@@ -27,10 +30,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
     if (!compumethod)
         return delegateEdit;
     auto compuCategory{compumethod->category};
-    if (compuCategory != TextTable_Type)
-    {
-
-    }
+    auto itemtype{objFieldItem->getItemType()};
     switch (itemtype) {
     case TYPEREFERENCE_ROOT:
     case TYPEREFERENCE_IN_ARRAY:
@@ -38,57 +38,264 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
     case TYPEREFERENCE_IN_STRUCTURE:
     {
         auto datatype{cppStruct->type};
-        switch (datatype) {
-        case type_bool:
-        case type_uint8_t:
-        case type_uint16_t:
-        case type_uint32_t:
-        case type_uint64_t:
+        if (compuCategory != TextTable_Type)
         {
-            QLineEdit *edit{new QLineEdit};
-            edit->setText(QString::number((c_uint64_t)cppStruct->currntValue));
-            delegateEdit = edit;
+            switch (datatype) {
+            case type_bool:
+            case type_uint8_t:
+            case type_uint16_t:
+            case type_uint32_t:
+            case type_uint64_t:
+            {
+                QLineEdit *edit{new QLineEdit};
+                edit->setText(QString::number((c_uint64_t)cppStruct->currntValue));
+                delegateEdit = edit;
+            }
+            case type_int8_t:
+            case type_int16_t:
+            case type_int32_t:
+            case type_int64_t:
+            {
+                QLineEdit *edit{new QLineEdit};
+                edit->setText(QString::number((c_int64_t)cppStruct->currntValue));
+                delegateEdit = edit;
+            }
+            case type_float:
+            {
+                QLineEdit *edit{new QLineEdit};
+                edit->setText(QString::number((float)cppStruct->currntValue));
+                delegateEdit = edit;
+            }
+            case type_double:
+            {
+                QLineEdit *edit{new QLineEdit};
+                edit->setText(QString::number((double)cppStruct->currntValue));
+                delegateEdit = edit;
+            }
+            default:
+                break;
+            }
         }
-        case type_int8_t:
-        case type_int16_t:
-        case type_int32_t:
-        case type_int64_t:
+        else
         {
-            QLineEdit *edit{new QLineEdit};
-            edit->setText(QString::number((c_int64_t)cppStruct->currntValue));
-            delegateEdit = edit;
+            QComboBox *combox{new QComboBox};
+            auto availvalues{compumethod->table->compuScales};
+            int index{0};
+            for (const auto &value: availvalues)
+            {
+                combox->addItem(compumethod->getTextableText(value.LowerLimit.value).data(), index++);
+            }
+            auto datatype{cppStruct->type};
+            switch (datatype) {
+            case type_none:
+                break;
+            default:
+            {
+                combox->setCurrentText(compumethod->getTextableText(cppStruct->currntValue).data());
+                delegateEdit = combox;
+                break;
+            }
+            }
         }
-        case type_float:
-        {
-            QLineEdit *edit{new QLineEdit};
-            edit->setText(QString::number((float)cppStruct->currntValue));
-            delegateEdit = edit;
-        }
-        case type_double:
-        {
-            QLineEdit *edit{new QLineEdit};
-            edit->setText(QString::number((double)cppStruct->currntValue));
-            delegateEdit = edit;
-        }
-        default:
-            break;
-        }
-
+        break;
     }
+    case VECTOR_ELE1:
+    {
+        int sizeinReal{objFieldItem->childCount()};
+        QSpinBox *spinbox{new QSpinBox(parent)};
+        auto maxsizeinArxml{cppStruct->vectorMaxSize};
+        spinbox->setRange(0, maxsizeinArxml);
+        spinbox->setValue(sizeinReal);
+        delegateEdit = spinbox;
+        break;
     }
+    case STRING_ROOT:
+    case STRING_IN_ARRAY:
+    case STRING_IN_VECTOR:
+    case STRING_IN_STRUCTURE:
+    {
+        QLineEdit *lineedit{new QLineEdit(parent)};
+        lineedit->setText(cppStruct->string.data());
+        delegateEdit = lineedit;
+        break;
+    }
+    default:
+        break;
+    }
+    return delegateEdit;
 }
 
 void FieldDelegate::setEditorData(QWidget *editor, const QModelIndex &index) const
 {
-
+    QVariant value{index.model()->data(index, Qt::EditRole)};
+    FieldItem *fieldItem{static_cast<FieldItem*>(index.internalPointer())};
+    if (!fieldItem) return;
+    auto cppStruct{fieldItem->getinternalCppStruct()};
+    auto compuCategory{cppStruct->computhed->category};
+    auto itemtype{fieldItem->getItemType()};
+    switch (itemtype) {
+    case TYPEREFERENCE_ROOT:
+    case TYPEREFERENCE_IN_ARRAY:
+    case TYPEREFERENCE_IN_VECTOR:
+    case TYPEREFERENCE_IN_STRUCTURE:
+    {
+        auto datatype{cppStruct->type};
+        if (compuCategory != TextTable_Type)
+        {
+            switch (datatype) {
+            case type_bool:
+            case type_uint8_t:
+            case type_uint16_t:
+            case type_uint32_t:
+            case type_uint64_t:
+            {
+                QLineEdit *edit{static_cast<QLineEdit *>(editor)};
+                edit->setText(QString::number(value.toULongLong()));
+            }
+            case type_int8_t:
+            case type_int16_t:
+            case type_int32_t:
+            case type_int64_t:
+            {
+                QLineEdit *edit{static_cast<QLineEdit *>(editor)};
+                edit->setText(QString::number(value.toLongLong()));
+            }
+            case type_float:
+            {
+                QLineEdit *edit{static_cast<QLineEdit *>(editor)};
+                edit->setText(QString::number(value.toFloat()));
+            }
+            case type_double:
+            {
+                QLineEdit *edit{static_cast<QLineEdit *>(editor)};
+                edit->setText(QString::number(value.toDouble()));
+            }
+            default:
+                break;
+            }
+        }
+        else
+        {
+            auto datatype{cppStruct->type};
+            switch (datatype) {
+            case type_none:
+                break;
+            default:
+            {
+                QComboBox *combox{static_cast<QComboBox *>(editor)};
+                combox->setCurrentText(value.toString());
+                break;
+            }
+            }
+        }
+        break;
+    }
+    case VECTOR_ELE1:
+    {
+        QSpinBox *spinbox{static_cast<QSpinBox *>(editor)};
+        spinbox->setValue(value.toUInt());
+        break;
+    }
+    case STRING_ROOT:
+    case STRING_IN_ARRAY:
+    case STRING_IN_VECTOR:
+    case STRING_IN_STRUCTURE:
+    {
+        QLineEdit *edit{static_cast<QLineEdit *>(editor)};
+        edit->setText(value.toString());
+        break;
+    }
+    default:
+        break;
+    }
 }
 
 void FieldDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const
 {
-
+    QVariant variant;
+    FieldItem *fieldItem{static_cast<FieldItem *>(index.internalPointer())};
+    if (!fieldItem) return;
+    auto cppStruct{fieldItem->getinternalCppStruct()};
+    auto compuCategory{cppStruct->computhed->category};
+    auto itemtype{fieldItem->getItemType()};
+    switch (itemtype) {
+    case TYPEREFERENCE_ROOT:
+    case TYPEREFERENCE_IN_ARRAY:
+    case TYPEREFERENCE_IN_VECTOR:
+    case TYPEREFERENCE_IN_STRUCTURE:
+    {
+        auto datatype{cppStruct->type};
+        if (compuCategory != TextTable_Type)
+        {
+            switch (datatype) {
+            case type_bool:
+            case type_uint8_t:
+            case type_uint16_t:
+            case type_uint32_t:
+            case type_uint64_t:
+            {
+                QLineEdit *edit{static_cast<QLineEdit *>(editor)};
+                variant = edit->text().toULongLong();
+            }
+            case type_int8_t:
+            case type_int16_t:
+            case type_int32_t:
+            case type_int64_t:
+            {
+                QLineEdit *edit{static_cast<QLineEdit *>(editor)};
+                variant = edit->text().toLongLong();
+            }
+            case type_float:
+            {
+                QLineEdit *edit{static_cast<QLineEdit *>(editor)};
+                variant = edit->text().toFloat();
+            }
+            case type_double:
+            {
+                QLineEdit *edit{static_cast<QLineEdit *>(editor)};
+                variant = edit->text().toDouble();
+            }
+            default:
+                break;
+            }
+        }
+        else
+        {
+            auto datatype{cppStruct->type};
+            switch (datatype) {
+            case type_none:
+                break;
+            default:
+            {
+                QComboBox *combox{static_cast<QComboBox *>(editor)};
+                variant = combox->itemData(combox->currentIndex());
+                break;
+            }
+            }
+        }
+        break;
+    }
+    case VECTOR_ELE1:
+    {
+        QSpinBox *spinbox{static_cast<QSpinBox *>(editor)};
+        variant = spinbox->value();
+        break;
+    }
+    case STRING_ROOT:
+    case STRING_IN_ARRAY:
+    case STRING_IN_VECTOR:
+    case STRING_IN_STRUCTURE:
+    {
+        QLineEdit *edit{static_cast<QLineEdit *>(editor)};
+        variant = edit->text();
+        break;
+    }
+    default:
+        break;
+    }
 }
 
 void FieldDelegate::updateEditorGeometry(QWidget *editor, const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
-
+    editor->setGeometry(option.rect);
 }
