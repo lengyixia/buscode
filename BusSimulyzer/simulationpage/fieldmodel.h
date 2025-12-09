@@ -29,9 +29,7 @@ public:
 private:
     QStringList m_headerList;
     FieldItem *p_RootItem = nullptr;
-
-signals:
-    void updateVectorData();
+    void constructChildrenNodes(FieldItem *parentItem);
 
 
 };

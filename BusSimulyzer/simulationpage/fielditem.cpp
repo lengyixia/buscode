@@ -2,8 +2,8 @@
 #include <QDebug>
 #include "someipmanager.h"
 
-FieldItem::FieldItem(EthernetEcuSimulationItemType type, const QString storedContent1, const QString storedContent2, FieldItem *pItem)
-    : m_nodetype(type), m_content(storedContent1), m_addtionalContent(storedContent2), p_ParentItem(pItem)
+FieldItem::FieldItem(EthernetEcuSimulationItemType type, const std::shared_ptr<Cpp> cppStruct, FieldItem *pItem)
+    : m_nodetype(type), m_cppStruct(cppStruct), p_ParentItem(pItem)
 {
 
 }
@@ -316,6 +316,11 @@ QString FieldItem::getArxmlFilePath() const
 EthernetEcuSimulationItemType FieldItem::getItemType()
 {
     return m_nodetype;
+}
+
+std::shared_ptr<Cpp> FieldItem::getinternalCppStruct()
+{
+    return m_cppStruct;
 }
 
 

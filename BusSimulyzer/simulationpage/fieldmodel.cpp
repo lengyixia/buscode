@@ -13,7 +13,7 @@ FieldModel::FieldModel(QObject *parent)
     : QAbstractItemModel(parent)
 {
     m_headerList << "Name" << "Value";
-    p_RootItem = new FieldItem(TREE_ROOT);
+    p_RootItem = new FieldItem(TREE_ROOT, nullptr);
 }
 
 QVariant FieldModel::headerData(int section, Qt::Orientation orientation, int role) const
@@ -58,7 +58,6 @@ bool FieldModel::setData(const QModelIndex &index, const QVariant &value, int ro
     {
         item->setData(index.column(), value);
         resetItemChilds(index, value.toUInt());
-        emit updateVectorData();
         return true;
     }
     if (index.column () != 1 || item->childCount () != 0)
@@ -139,43 +138,23 @@ void FieldModel::appendData(const QString &arxmlPath, const QString &fieldName)
     if (!fieldInfo) return;
     // 访问fieldInfo内部CPP结构体构建树节点，该函数用于未向SOMEIP网络中发送过数据的场景
     auto cppStruct{fieldInfo->Cpp};
-    auto cppCategory{cppStruct->categry};
-    FieldItem* newItem = nullptr;
-    switch (cppCategory) {
-    case TYPE_REFERENCE:
-    {
-        newItem = new FieldItem(TYPEREFERENCE_ROOT, cppStruct->shortName.data(), QString::number(cppStruct->currntValue));
-        p_RootItem->appendChild(newItem);
-        break;
-    }
-    case VECTOR:
-    {
-        newItem = new FieldItem(VECTOR_ROOT, cppStruct->shortName.data(), QString::number(cppStruct->currntValue));
-        p_RootItem->appendChild(newItem);
-        break;
-    }
-    case ARRAY:
-    {
-        newItem = new FieldItem(ARRAY_ROOT, cppStruct->shortName.data(), QString::number(cppStruct->currntValue));
-        p_RootItem->appendChild(newItem);
-        break;
-    }
-    case STRUCTURE:
-    {
-        newItem = new FieldItem(STRUCTURE_ROOT, cppStruct->shortName.data(), QString::number(cppStruct->currntValue));
-        p_RootItem->appendChild(newItem);
-        break;
-    }
-    case STRING:
-    {
-        newItem = new FieldItem(STRING_ROOT, cppStruct->shortName.data(), QString::number(cppStruct->currntValue));
-        p_RootItem->appendChild(newItem);
-        break;
-    }
-    default:
-        break;
-    }
+    if (!cppStruct) return;
 
+    QMap<FieldCategory, EthernetEcuSimulationItemType> categoryMaptoItemtype{
+        {TYPE_REFERENCE, TYPEREFERENCE_ROOT},
+        {VECTOR, VECTOR_ROOT},
+        {ARRAY, ARRAY_ROOT},
+        {STRUCTURE, STRUCTURE_ROOT},
+        {STRING, STRING_ROOT}
+    };
+    auto cppCategory{cppStruct->categry};
+    if (categoryMaptoItemtype.contains(cppCategory))
+    {
+        EthernetEcuSimulationItemType itemtype{categoryMaptoItemtype[cppCategory]};
+        FieldItem* newItem{new FieldItem(itemtype, cppStruct)};
+        p_RootItem->appendChild(newItem);
+        constructChildrenNodes(newItem);
+    }
 }
 
 void FieldModel::removeAllData()
@@ -191,28 +170,107 @@ void FieldModel::updateUi()
     endResetModel();
 }
 
-void FieldModel::constructChildrenNodes(QModelIndex &index)
+void FieldModel::constructChildrenNodes(FieldItem *parentItem)
 {
-    FieldItem *parentItem{(FieldItem*)index.internalPointer()};
-    FieldItem *newItem{nullptr};
-    FieldItem *newItem1{nullptr};
-    auto tmpCppStruct{make_shared<Cpp>()};
+    QList<FieldItem*> constructingNodes;
+    auto tmpCppStruct{parentItem->getinternalCppStruct()};
+    if (!tmpCppStruct) return;
     auto parentNodeType{parentItem->getItemType()};
     switch (parentNodeType) {
     case VECTOR_ROOT:
+    case VECTOR_IN_ARRAY:
+    case VECTOR_IN_VECTOR:
+    case VECTOR_IN_STRUCTURE:
     {
-        newItem = new FieldItem(VECTOR_ELE1);
+        FieldItem *newItem{new FieldItem(VECTOR_ELE1, tmpCppStruct)};
+        constructingNodes.append(newItem);
         parentItem->appendChild(newItem);
+        break;
     }
     case ARRAY_ROOT:
+    case ARRAY_IN_ARRAY:
+    case ARRAY_IN_VECTOR:
+    case ARRAY_IN_STRUCTURE:
     {
-        newItem = new FieldItem(ARRAY_ELE1);
+        FieldItem *newItem{new FieldItem(ARRAY_ELE1, tmpCppStruct)};
+        constructingNodes.append(newItem);
         parentItem->appendChild(newItem);
+        break;
     }
     case STRUCTURE_ROOT:
+    case STRUCTURE_IN_ARRAY:
+    case STRUCTURE_IN_VECTOR:
+    case STRUCTURE_IN_STRUCTURE:
     {
-
-
+        QMap<FieldCategory, EthernetEcuSimulationItemType> categoryMaptoItemtype{
+            {VECTOR, VECTOR_IN_STRUCTURE},
+            {ARRAY, ARRAY_IN_STRUCTURE},
+            {STRUCTURE, STRUCTURE_IN_STRUCTURE},
+            {TYPE_REFERENCE, TYPEREFERENCE_IN_STRUCTURE},
+            {STRING, STRING_IN_STRUCTURE}
+        };
+        auto childrens{tmpCppStruct->subElements};
+        for (const auto &elementCpp: *childrens)
+        {
+            auto category{elementCpp->categry};
+            if (categoryMaptoItemtype.contains(category))
+            {
+                auto itemtype{categoryMaptoItemtype[category]};
+                FieldItem *newItem{new FieldItem(itemtype, elementCpp)};
+                constructingNodes.append(newItem);
+            }
+        }
+        break;
     }
+    case VECTOR_ELE1:
+    {
+        QMap<FieldCategory, EthernetEcuSimulationItemType> categoryMaptoItemtype{
+            {VECTOR, VECTOR_IN_VECTOR},
+            {ARRAY, ARRAY_IN_VECTOR},
+            {STRUCTURE, STRUCTURE_IN_VECTOR},
+            {TYPE_REFERENCE, TYPEREFERENCE_IN_VECTOR},
+            {STRING, STRING_IN_VECTOR}
+        };
+        auto childrens{tmpCppStruct->subElements};
+        for (const auto &elementCpp: *childrens)
+        {
+            auto category{elementCpp->categry};
+            if (categoryMaptoItemtype.contains(category))
+            {
+                auto itemtype{categoryMaptoItemtype[category]};
+                FieldItem *newItem{new FieldItem(itemtype, elementCpp)};
+                constructingNodes.append(newItem);
+            }
+        }
+        break;
+    }
+    case ARRAY_ELE1:
+    {
+        QMap<FieldCategory, EthernetEcuSimulationItemType> categoryMaptoItemtype{
+            {VECTOR, VECTOR_IN_ARRAY},
+            {ARRAY, ARRAY_IN_ARRAY},
+            {STRUCTURE, STRUCTURE_IN_ARRAY},
+            {TYPE_REFERENCE, TYPEREFERENCE_IN_ARRAY},
+            {STRING, STRING_IN_ARRAY}
+        };
+        auto childrens{tmpCppStruct->subElements};
+        for (const auto &elementCpp: *childrens)
+        {
+            auto category{elementCpp->categry};
+            if (categoryMaptoItemtype.contains(category))
+            {
+                auto itemtype{categoryMaptoItemtype[category]};
+                FieldItem *newItem{new FieldItem(itemtype, elementCpp)};
+                constructingNodes.append(newItem);
+            }
+        }
+        break;
+    }
+    default:
+        break;
+    }
+    for (const auto &constructingNode : constructingNodes)
+    {
+        constructChildrenNodes(constructingNode);
     }
 }

@@ -19,10 +19,6 @@ public:
     void updateEditorGeometry(QWidget *editor, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
 
 private:
-    QWidget* makeEditorData(QWidget *parent, std::shared_ptr<Cpp> &cpp, FieldItem *item) const;
-    void setEditorDataExt(QWidget *editor, QVariant value, std::shared_ptr<Cpp> &cpp) const;
-    void setModelDataExt(QWidget *editor, std::shared_ptr<Cpp> &cpp, QVariant &variant) const;
-    void judgeDataRange(QWidget *editor, std::shared_ptr<Cpp> &cpp, QVariant &variant, const QString &text) const;
 };
 
 #endif // FIELDDELEGATE_H
