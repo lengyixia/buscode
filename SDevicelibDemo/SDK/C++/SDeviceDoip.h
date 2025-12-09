@@ -169,6 +169,8 @@ int SDEV_DOIP_EXPORT readLastResponseData(Instance ins,
  */
 int SDEV_DOIP_EXPORT sendKeepAliveResponse(Instance ins);
 
+int SDEV_DOIP_EXPORT  startDoIpAutoTesterPresent(Instance ins,int maxDelayTime);
+int SDEV_DOIP_EXPORT  stopDoIpAutoTesterPresent(Instance ins);
 //设定接收原始数据的回调函数
 int SDEV_DOIP_EXPORT setDoIpRawDataCallBack(DoIpRawDataCb cb);
 

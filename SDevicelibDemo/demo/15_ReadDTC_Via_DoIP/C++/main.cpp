@@ -9,22 +9,19 @@
 #include <atomic>
 
 /*
- * Demo实现的功能：展示使用SDeviceLib的API开发CAN诊断的流程。
- * 用户可基于此DEMO流程，开发自己的业务逻辑。
+ * Demo实现的功能：展示使用SDeviceLib和SDeviceDoip的API开发doip诊断的流程,用户可基于此DEMO流程，开发自己的业务逻辑
 具体实现：
-1.初始化库并启动驱动程序
-2.初始化设备：打开CAN通道，设定通信参数
-3.检查总线通信状态（如果用户通过其他途径确认总线正常，此步可忽略）
-4.设定诊断传输层ISO15765-2相关的参数
-5.请求进入扩展会话.请求密钥，计算key并发送，解锁扩展会话
-6.启动子线程：在诊断空闲时周期性发送保持会话命令（3E 00）
-7.读取一百次DTC数据(19服务)
-8.结束诊断，退出程序
+@.初始化两个库
+@.创建诊断实体，并设定doip层相关参数
+@.启动socket保持连接功能线程
+@.请求进入扩展会话
+@.获取种子，计算秘钥，解锁扩展会话
+@.启动保持会话功能
+@.读取一百次DTC数据(19服务)
 
 Demo运行条件：
-1.连接上鼎煜汽车Wizbus设备
-2.其中一个端口的名称为CAN1
-3.CAN1端口连接着被诊断ECU(如无实际ECU可使用鼎煜汽车模拟ECU代替)
+@.连接上鼎煜汽车仿真设备
+@.有一个网口与被诊断ECU连接（如无ECU也可以使用鼎煜汽车的模拟ECU代替)
 4.编译条件：C++11及以上版本
 */
 
@@ -135,7 +132,7 @@ void keepAlive(const Instance &doip1)
     while(!g_stopKeepAlive)
     {
         auto now{chrono::steady_clock::now()};
-        if((chrono::duration_cast<chrono::milliseconds>(now-lastTime).count()>2000))//两秒发送一次
+        if((chrono::duration_cast<chrono::milliseconds>(now-lastTime).count()>60*1000))//两秒发送一次
         {
             cout<<"keepAlive--------------------------------------"<<endl;
             lastTime=now;
@@ -391,8 +388,17 @@ void runDiagnosticWork(const Instance &doip1)
     if(enterExtendedDiagnosticSession(doip1))//进入扩展会话
     {
         cout<<"Enter extended diagnostics session success."<<endl;
+        int delayTime{3800};//3800毫秒发一次会话保持
+        auto ret{startDoIpAutoTesterPresent(doip1,delayTime)};//@.启动保持会话功能
+        cout<<"startDoIpAutoTesterPresent:"<<ret<<endl;
+        if(ret!=DOIP_SUCCESS)
+        {
+            return;
+        }
         //@.读取一百次DTC数据(19服务)
         startReadDtc(doip1);
+        ret=stopDoIpAutoTesterPresent(doip1);
+        cout<<"stopDoIpAutoTesterPresent:"<<ret<<endl;
     }
     else
     {
@@ -414,7 +420,7 @@ void initLibs()
 }
 
 
-//Demo实现的功能：展示使用SDeviceLib和SDeviceDoip的API开发doip诊断的流程,用户可基于此DEMO流程，开发自己的业务逻辑。
+//Demo实现的功能：展示使用SDeviceLib和SDeviceDoip的API开发doip诊断的流程,用户可基于此DEMO流程，开发自己的业务逻辑
 int main()
 {
     //@.初始化两个库
@@ -429,7 +435,7 @@ int main()
     //开始诊断
     if(ret==DOIP_SUCCESS)
     {
-        thread keepAliveThread(keepAlive,doip1);
+        thread keepAliveThread(keepAlive,doip1);//@.启动socket保持连接功能线程
         runDiagnosticWork(doip1);
         g_stopKeepAlive=true;
         if(keepAliveThread.joinable())
