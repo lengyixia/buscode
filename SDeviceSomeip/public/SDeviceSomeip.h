@@ -171,13 +171,10 @@ int SDEVSOMEIP_EXPORT setServiceValueVectorSize(HANDLE handle,
                                                  c_uint32_t  size
                                                  );
 
-int SDEVSOMEIP_EXPORT getServiceValueVectorSize(HANDLE handle,
-                                                const c_uint8_t* namePath,
-                                                c_uint32_t* size);
 
-int SDEVSOMEIP_EXPORT setSomeipItemValue(HANDLE handle,
-                                         const c_uint8_t *namePath,
-                                         const ElementValue& value);
+int SDEVSOMEIP_EXPORT setElementPhysicalValue(HANDLE handle,
+                                         const c_int8_t *namePath,
+                                         const ElementValue* value);
 
 //获取field中某一个属性的值类型，路径中如果有数组或者VECTOR,必须使用[n]标识第几个
 //namePath：filed路径，格式：instancename.fieldname.subelementname.subelementname...
