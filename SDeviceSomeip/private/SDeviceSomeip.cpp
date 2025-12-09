@@ -140,7 +140,7 @@ int  creatArxmlParser(HANDLE *h,const c_int8_t * filePath)
     return SOMEIP_SUCCESS;
 }
 
-static int makeDataArrayFromDb(HANDLE handle, const c_int8_t *serviceName, const c_int8_t *fieldName,ByteArray& raw)
+static int makeDataArrayFromDb(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *fieldName,ByteArray& raw)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
@@ -148,11 +148,10 @@ static int makeDataArrayFromDb(HANDLE handle, const c_int8_t *serviceName, const
     if(iter==ArxmlHandleMap.end())
         return INVALID_ARXML_HANDLE;
     std::shared_ptr<FieldInfo> fieldInfo=nullptr;
-    std::shared_ptr<InterfaceInformation> info;
-    int ret=us->getServiceInterfaceInformation(serviceName,info);
-    if(ret)
-        return ret;
-    ret=us->getFieldInfoByName(fieldName,fieldInfo);
+    std::shared_ptr<InterfaceInformation> info=us->getInterfaceInfoByInstanceName(instanceName);
+    if(!info)
+        return SERVICE_NAME_NOT_FOUND;
+    int ret=us->getFieldInfoByName(fieldName,fieldInfo);
     if(ret)
         return ret;
     auto cpp=fieldInfo->Cpp;
@@ -1081,13 +1080,12 @@ int getElementInfoInFieldPath(HANDLE handle, const c_int8_t *namePath, CppValueT
         return PATH_IS_INVALID;
     if(strvec.size()==1){ //路径只到service 层，返回 所有field信息
         std::vector<std::shared_ptr<FieldInfo>> interfaceFiled;
-        int ret=us->getServiceInterfaceFiled(strvec.at(0).c_str(),interfaceFiled);
+        int ret=us->getServiceInstanceFiled(strvec.at(0).c_str(),interfaceFiled);
         if(ret)
             return ret;
         *realNumber=interfaceFiled.size();
         if(interfaceFiled.size()>infoNumber)
         {
-
             return NEED_MORE_SPACE;
         }
         for(auto& vec:interfaceFiled)
@@ -1134,7 +1132,7 @@ int getElementInfoInFieldPath(HANDLE handle, const c_int8_t *namePath, CppValueT
     }
 }
 
-int getServiceInterfaceFieldNames(HANDLE handle, const c_int8_t *serviceName, char *name, c_uint32_t nameLen)
+int getServiceFieldNames(HANDLE handle, const c_int8_t *instanceName, char *name, c_uint32_t nameLen)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
@@ -1142,7 +1140,8 @@ int getServiceInterfaceFieldNames(HANDLE handle, const c_int8_t *serviceName, ch
     if(iter==ArxmlHandleMap.end())
         return INVALID_ARXML_HANDLE;
     std::vector<std::shared_ptr<FieldInfo>> interfaceFiled;
-    int ret=us->getServiceInterfaceFiled(serviceName,interfaceFiled);
+    auto ptr=us->getInterfaceInfoByInstanceName(instanceName);
+    int ret=us->getServiceInterfaceFiled(ptr->shortName,interfaceFiled);
     if(ret)
         return ret;
     string nameStr;
@@ -1175,7 +1174,7 @@ int getPathCpp(HANDLE handle, const c_int8_t *namePath,std::shared_ptr<Cpp> &cpp
     auto strvec=Stringsplit(pth,".");
     if(strvec.size()<2) //必须到field层
         return PATH_IS_INVALID;
-    strvec.erase(strvec.begin()); //service
+    strvec.erase(strvec.begin()); //serviceinstance
     std::shared_ptr<FieldInfo> fieldInfo;
     int ret=us->getFieldInfoByName(strvec.at(0).c_str(),fieldInfo);
     if(ret)
@@ -1304,9 +1303,6 @@ int getElementPhysicalValue(HANDLE handle, const c_int8_t *namePath, ElementValu
     int ret=getPathCpp(handle,namePath,cpp);
     if(ret)
         return ret;
-    if(!cpp)
-        return PATH_IS_INVALID;
-//    std::cout << cpp->shortName.data() << (int)getCppPhyType(cpp) << endl;
     value->elementType=(ElementValueType)getCppPhyType(cpp);
     switch (value->elementType) {
     case E_BOOL:
@@ -1363,7 +1359,7 @@ int getElementPhysicalValue(HANDLE handle, const c_int8_t *namePath, ElementValu
     return VALUE_TYPE_NOT_MATCH;
 }
 
-int modifyFieldValueToNetWork(HANDLE handle, const c_int8_t *serviceName, const c_int8_t *fieldName,const FieldValue* value)
+int modifyFieldValueToNetWork(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *fieldName, const FieldValue* value)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
@@ -1371,21 +1367,20 @@ int modifyFieldValueToNetWork(HANDLE handle, const c_int8_t *serviceName, const 
     if(iter==ArxmlHandleMap.end())
         return INVALID_ARXML_HANDLE;
     std::shared_ptr<FieldInfo> fieldInfo=nullptr;
-    std::shared_ptr<InterfaceInformation> info;
-    int ret=us->getServiceInterfaceInformation(serviceName,info);
-    if(ret)
-        return ret;
-    ret=us->getFieldInfoByName(fieldName,fieldInfo);
+    std::shared_ptr<InterfaceInformation> info=us->getInterfaceInfoByInstanceName(instanceName);
+    if(info)
+        return SERVICE_NAME_NOT_FOUND;
+    int ret=us->getFieldInfoByName(fieldName,fieldInfo);
     if(ret)
         return ret;
     return setServiceFieldValue(info->serviceInterfaceId,fieldName,value);
 }
 
 
-int makeDataArrayFromDb(HANDLE handle, const c_int8_t *serviceName, const c_int8_t *fieldName, char *buffer, c_uint32_t bufferSize, c_uint32_t *realSize)
+int makeDataArrayFromDb(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *fieldName, char *buffer, c_uint32_t bufferSize, c_uint32_t *realSize)
 {
     ByteArray rawData;
-    int ret=makeDataArrayFromDb(handle,serviceName,fieldName,rawData);
+    int ret=makeDataArrayFromDb(handle,instanceName,fieldName,rawData);
     if(ret)
         return ret;
     *realSize=rawData.size();
@@ -1393,7 +1388,6 @@ int makeDataArrayFromDb(HANDLE handle, const c_int8_t *serviceName, const c_int8
         return NEED_MORE_SPACE;
     memcpy(buffer,rawData.data(),rawData.size());
     return SOMEIP_SUCCESS;
-
 }
 
 int getElementValueFromRaw(HANDLE handle, const c_int8_t *namePath, const FieldValue *fieldValue, ElementValue *value)
@@ -1513,7 +1507,7 @@ int readLastMethodCallInfo(ServiceId serviceId, MethodId methodId, FieldValue *i
 
 
 
-int getServiceIdByName(HANDLE handle, const c_int8_t *interfaceName, ServiceId *id)
+int getServiceIdByName(HANDLE handle, const c_int8_t *instanceName, ServiceId *id)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     {
@@ -1522,14 +1516,12 @@ int getServiceIdByName(HANDLE handle, const c_int8_t *interfaceName, ServiceId *
         if(index==ArxmlHandleMap.end())
             return INVALID_ARXML_HANDLE;
     }
-    const auto& InterfaceInformationMap=us->getInterfaceInfoMap();
-    auto it=InterfaceInformationMap.find(interfaceName);
-    if(it!=InterfaceInformationMap.end()){
-      *id=it->second->serviceInterfaceId;
+    const auto&& face=us->getInterfaceInfoByInstanceName(instanceName);
+    if(face){
+      *id=face->serviceInterfaceId;
         return SOMEIP_SUCCESS;
     }
     return SERVICE_NAME_NOT_FOUND;
-
 }
 
 int setSomeIpRawDataCallback(EthRawDataCallback cb)

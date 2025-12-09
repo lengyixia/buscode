@@ -82,7 +82,7 @@ class ETHArxmlParser;
 class ETHERNET_ARXML_EXPORT EthArxmlFile
 {
 public:
-    EthArxmlFile(const char * filePath);
+    EthArxmlFile(const std::string& filePath);
     ~EthArxmlFile();
     int parse();
     //获取服务的所有名称
@@ -92,37 +92,39 @@ public:
     //获取所有server服务实例名称
     int getAllProvidedServiceInstaceNames(std::vector<std::string> &providedServiceInstanceNames);
     //通过服务名称获取服务的client实例
-    int getServiceRequiredInstance(const c_int8_t * interfaceName,std::vector<std::shared_ptr<RequiredServiceInstaceInfo>> &requiredServiceInstaces);
+    int getServiceRequiredInstance(const std::string& interfaceName,std::vector<std::shared_ptr<RequiredServiceInstaceInfo>> &requiredServiceInstaces);
     //通过服务名称获取服务的server实例
-    int getServiceProvidedInstance(const c_int8_t * interfaceName,std::vector<std::shared_ptr<ProvidedServiceInstaceInfo>> &providedServiceInstaces);
+    int getServiceProvidedInstance(const std::string& interfaceName,std::vector<std::shared_ptr<ProvidedServiceInstaceInfo>> &providedServiceInstaces);
     //通过服务名称获取传输设置信息
-    int getServiceInterfaceTransformationProset(const c_int8_t * interfaceName, std::shared_ptr<TransformationPropSet> &transformationPropSet);
+    int getServiceInterfaceTransformationProset(const std::string& interfaceName, std::shared_ptr<TransformationPropSet> &transformationPropSet);
     //通过服务名称获取EventGroup
-    int getServiceInterfaceEventGroup(const c_int8_t * interfaceName,std::vector< std::shared_ptr<EventGroup>> &eventGroup);
+    int getServiceInterfaceEventGroup(const std::string& interfaceName,std::vector< std::shared_ptr<EventGroup>> &eventGroup);
     //通过服务名称获取Field
-    int getServiceInterfaceFiled(const c_int8_t * interfaceName, std::vector<std::shared_ptr<FieldInfo>> &interfaceFiled);
+    int getServiceInterfaceFiled(const std::string& interfaceName, std::vector<std::shared_ptr<FieldInfo>> &interfaceFiled);
+    //通过服务实例名称获取field
+    int getServiceInstanceFiled(const std::string& instanceName, std::vector<std::shared_ptr<FieldInfo>> &interfaceFiled);
     //通过服务名称获取InterfaceMethod
-    int getServiceInterfaceMethod(const c_int8_t * interfaceName, std::vector<std::shared_ptr<MethodInfo>> &interfaceMethod);
+    int getServiceInterfaceMethod(const std::string& interfaceName, std::vector<std::shared_ptr<MethodInfo>> &interfaceMethod);
     //通过服务名称获取CppImplementationDataTypes
-    int getCppStruct(const c_int8_t * fieldName,std::shared_ptr<Cpp> &cpp);
+    int getCppStruct(const std::string& fieldName,std::shared_ptr<Cpp> &cpp);
     // 根据path获取cpp结构体：service name.fieldname.property
-    int getCppStructByPathName(const c_int8_t *pathName,std::shared_ptr<Cpp> &cpp);
+    int getCppStructByPathName(const std::string& pathName,std::shared_ptr<Cpp> &cpp);
     //通过服务名称获取服务的所有信息
-    int getServiceInterfaceInformation(const c_int8_t * interfaceName,std::shared_ptr<InterfaceInformation> &interfaceInfo);
+    int getServiceInterfaceInformation(const std::string& interfaceName,std::shared_ptr<InterfaceInformation> &interfaceInfo);
     //通过Field名称获取FieldInfo
-    int getFieldInfoByName(const c_int8_t * fieldName,std::shared_ptr<FieldInfo> &fieldInfo);
+    int getFieldInfoByName(const std::string& fieldName,std::shared_ptr<FieldInfo> &fieldInfo);
     //通过method名称获取MethodInfo
-    int getMethodInfoByName(const c_int8_t * methodName,std::shared_ptr<MethodInfo> &methodInfo);
+    int getMethodInfoByName(const std::string& methodName,std::shared_ptr<MethodInfo> &methodInfo);
     //通过ServiceInstance获取服务
-    int getServiceInterfacebyServiceIntanceName(const c_int8_t * instanceName,std::shared_ptr<InterfaceInformation> &interfaceInfo);
+    int getServiceInterfacebyServiceIntanceName(const std::string& instanceName,std::shared_ptr<InterfaceInformation> &interfaceInfo);
     //通过服务实例判断服务实例是provided还是required,参数isRequired为true就是Required类型，反之为Provided
-    int getServiceInstanceType(const c_int8_t * instanceName,bool &isRequired);
+    int getServiceInstanceType(const std::string& instanceName,bool &isRequired);
     //通过eventGroup名称查找eventGroup
-    int getEventGroupByName(const c_int8_t * eventGroupName,std::shared_ptr<EventGroup> &eventGroup);
+    int getEventGroupByName(const std::string& eventGroupName,std::shared_ptr<EventGroup> &eventGroup);
     //通过RequiredInstance名字获取RequiredInstance
-    int getRequiredInstanceByRequiredInstance(const c_int8_t * serviceInstanceName,std::shared_ptr<RequiredServiceInstaceInfo> &requiredServiceInstaces);
+    int getRequiredInstanceByRequiredInstance(const std::string& serviceInstanceName,std::shared_ptr<RequiredServiceInstaceInfo> &requiredServiceInstaces);
     //通过RequiredInstance名字获取RequiredInstance
-    int getProvidedInstanceByProvidedInstance(const c_int8_t * serviceInstanceName,std::shared_ptr<ProvidedServiceInstaceInfo> &providedServiceInstaces);
+    int getProvidedInstanceByProvidedInstance(const std::string& serviceInstanceName,std::shared_ptr<ProvidedServiceInstaceInfo> &providedServiceInstaces);
 
     std::shared_ptr<InterfaceInformation> getInterfaceInfoByInterfaceName(const std::string& name);
     std::shared_ptr<InterfaceInformation> getInterfaceInfoByInstanceName(const std::string& insname);
@@ -138,9 +140,9 @@ public:
     std::unordered_map<std::string/*cpp 名称*/,std::shared_ptr<CppTag>> cppTagMap;
     std::unordered_map<std::string/*method 名称*/, std::shared_ptr<std::vector<Argument>>> argumentMap;
     std::unordered_map<std::string/*event group名称*/, std::shared_ptr<std::vector<Notified>>> notifiedListMap;
-    std::unordered_map<std::string/*interfacename*/,std::shared_ptr<std::vector<ProvidedServiceInstaceInformation>>> serviceNameProvideInstance;
-    std::unordered_map<std::string/*interfacename*/,std::shared_ptr<std::vector<RequiredServiceInstaceInformation>>> serviceNameRequiredInstance;
-    std::unordered_map<std::string/*interfacename*/,std::shared_ptr<InterfaceInfo>> serviceInstanceInterfaceInfo;
+    std::unordered_map<std::string/*instance name*/,std::shared_ptr<std::vector<ProvidedServiceInstaceInformation>>> serviceNameProvideInstance;
+    std::unordered_map<std::string/*instance name*/,std::shared_ptr<std::vector<RequiredServiceInstaceInformation>>> serviceNameRequiredInstance;
+    std::unordered_map<std::string/*instance name*/,std::shared_ptr<InterfaceInfo>> serviceInstanceInterfaceInfo;
 private:
 
     ETHArxmlParser* p_ethArxmlParser=nullptr;

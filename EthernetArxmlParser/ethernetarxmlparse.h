@@ -55,7 +55,7 @@ private:
 public:
     ETHArxmlParser();
     //构造函数传入文件路径
-    ETHArxmlParser(const char* filePath);
+    ETHArxmlParser(const std::string& filePath);
     ~ETHArxmlParser();
     //解析文件，会调用所有的解析函数
     int parseFile();
@@ -118,7 +118,7 @@ public:
     int getAllServiceInterfaceNames(std::vector<string>& names);
     int getRequiredServiceIntanceNames(std::vector<string>& names);
     int getProvidedServiceIntanceNames(std::vector<string>& names);
-    int getCppStruct(const c_int8_t * fieldName,std::shared_ptr<Cpp> cpp);
+    int getCppStruct(const std::string& fieldName,std::shared_ptr<Cpp> cpp);
 
  protected:
     std::unordered_map<std::string,std::shared_ptr<ServiceInterfaceDeployment>> m_interfaceMptoDeployment;

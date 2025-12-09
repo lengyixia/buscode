@@ -41,7 +41,7 @@ int SDEVSOMEIP_EXPORT getServiceInterfaceInfoByInstanceName(HANDLE handle,const 
 int SDEVSOMEIP_EXPORT  rawToPhyString(HANDLE handle,long long raw,char * phyStr,c_uint8_t strlen,const char * cppName);
 
 //根据数据库中服务的名称获取服务的ID信息
-int SDEVSOMEIP_EXPORT  getServiceIdByName(HANDLE handle, const c_int8_t *interfaceName,ServiceId* id);
+int SDEVSOMEIP_EXPORT  getServiceIdByName(HANDLE handle, const c_int8_t *instanceName,ServiceId* id);
 
 //someip 通信相关接口
 //初始化，必须调用，clientId：用户发布或订阅服务时的身份标识
@@ -135,18 +135,18 @@ int SDEVSOMEIP_EXPORT addRequiredServiceFromDatabase(HANDLE handle,
                                                    const EndPoint* GateWayMappedipAddr=nullptr);
 
 //列出服务下面有哪些fields,名称之间用","间隔
-//serviceName：服务的名称
+//instanceName :服务实例的名称
 //name:用户定义的数组首地址，用于存储fields 名称
 //nameLen：数组大小
-int SDEVSOMEIP_EXPORT getServiceInterfaceFieldNames(HANDLE handle,
-                                                 const c_int8_t* serviceName,
+int SDEVSOMEIP_EXPORT getServiceFieldNames(HANDLE handle,
+                                                 const c_int8_t* instanceName,
                                                  char*  name,
                                                  c_uint32_t nameLen
                                                  );
 
 //列出当前的field路径下有哪些类型的元素和元素名称，只会查找到当前级的下一级
 //handle：数据库句柄
-//namePath：filed路径，格式：servicename.fieldname.subelementname.subelementname...
+//namePath：filed路径，格式：instancename.fieldname.subelementname.subelementname...
 //路径中有vector时，须用[n]标识第几个
 //info：用户定义的用于存储信息的数组
 //infoNumber：info的个数
@@ -157,7 +157,10 @@ int SDEVSOMEIP_EXPORT getElementInfoInFieldPath(HANDLE handle,
                                                  c_uint32_t infoNumber,
                                                  c_uint32_t *realNumber
                                                  );
+
 //当一个元素类型为VECTOR时，设置VECTOR的大小，多级路径之间用"."连接
+//namePath：filed路径，格式：instancename.fieldname.subelementname.subelementname...
+//路径中有vector时，须用[n]标识第几个
 //只有FieldCategory 为 VECTOR的 才可以设置，路径中如果有数组或者VECTOR,必须使用[n]标识第几个（要设定的除外）
 int SDEVSOMEIP_EXPORT setServiceValueVectorSize(HANDLE handle,
                                                  const c_int8_t* namePath,
@@ -165,6 +168,8 @@ int SDEVSOMEIP_EXPORT setServiceValueVectorSize(HANDLE handle,
                                                  );
 
 //获取field中某一个属性的值类型，路径中如果有数组或者VECTOR,必须使用[n]标识第几个
+//namePath：filed路径，格式：instancename.fieldname.subelementname.subelementname...
+//路径中有vector时，须用[n]标识第几个
 //type: 定义在ElementValueType中
 int SDEVSOMEIP_EXPORT getElementPhysicalType(HANDLE handle,
                                             const c_int8_t* namePath,//每一级间使用.连接
@@ -178,14 +183,14 @@ int SDEVSOMEIP_EXPORT getElementPhysicalValue(HANDLE handle,
                                                );
 //根据数据库中定义，生成数据，数据存放在buffer中，如果field下面有VECTOR类型的元素，必须事先设定VECTOR的大小，否则大小为0
 int SDEVSOMEIP_EXPORT makeDataArrayFromDb(HANDLE handle,
-                                           const c_int8_t* serviceName,
+                                           const c_int8_t* instanceName,
                                            const c_int8_t* fieldName,
                                            char* buffer,
                                            c_uint32_t bufferSize,
                                            c_uint32_t* realSize
                                            );
 //修改一个RAW中一个元素的值，
-//namePath：filed路径，格式：servicename.fieldname.subelementname.subelementname...
+//namePath：元素路径，格式：instancename.fieldname.subelementname.subelementname...
 //路径中有vector时，须用[n]标识第几个，n从0开始
 //当根据数据库解析的VECTOR中元素的个数<用户指定的个数时，返回错误。比如其中一级为VECTOR，rawData解析出
 //只有3个元素，下标只有0，1，2，但是用户指定[3],会返回超出范围错误
@@ -197,6 +202,7 @@ int SDEVSOMEIP_EXPORT setElementValueToRaw(HANDLE handle,
                                            );
 
 //从ElementValue中读取某一个属性的值，路径中如果有数组或者VECTOR,必须使用[n]标识第几个，只能读取叶子节点的值
+//namePath：元素路径，格式：instancename.fieldname.subelementname.subelementname...
 int SDEVSOMEIP_EXPORT getElementValueFromRaw(HANDLE handle,
                                               const c_int8_t* namePath,//每一级间使用.连接
                                               const FieldValue*  fieldValue,//必须为读取到的值
@@ -204,12 +210,13 @@ int SDEVSOMEIP_EXPORT getElementValueFromRaw(HANDLE handle,
                                               );
 //更新已经配置的服务的field的值，如果为offer，可能触发notifier，如果为required，可能触发setter
 int SDEVSOMEIP_EXPORT modifyFieldValueToNetWork(HANDLE handle,
-                                                 const c_int8_t* serviceName,
+                                                 const c_int8_t* instanceName,
                                                  const c_int8_t* fieldName,
                                                  const FieldValue* value
                                             );
 //修改数据库中预定义的field的元素的值
 //namePath：多级之间用.连接
+//namePath：元素路径，格式：instancename.fieldname.subelementname.subelementname...
 int SDEVSOMEIP_EXPORT modifyVectorCppByRawData(HANDLE handle,
                                                 const c_int8_t* namePath,
                                                 const FieldValue*  fieldValue

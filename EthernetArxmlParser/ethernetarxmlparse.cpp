@@ -89,9 +89,9 @@ std::unordered_map <std::string, std::shared_ptr<TransformationPropSet>>& ETHArx
 }
 
 
-ETHArxmlParser::ETHArxmlParser(const char* filePath )
+ETHArxmlParser::ETHArxmlParser(const string &filePath )
 {
-    xmlDoc* doc = xmlReadFile(filePath, nullptr, 0);
+    xmlDoc* doc = xmlReadFile(filePath.c_str(), nullptr, 0);
     if (doc == nullptr) {
         std::cerr << "Failed to parse XML file." << std::endl;
         xmlCleanupParser();
@@ -3340,7 +3340,7 @@ int ETHArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp, std::shared_ptr<CppI
     return 0;
 }
 
-int ETHArxmlParser::getCppStruct(const c_int8_t *fieldName, std::shared_ptr<Cpp> cpp)
+int ETHArxmlParser::getCppStruct(const string &fieldName, std::shared_ptr<Cpp> cpp)
 {
     auto& interfaceFieldMap=this->getInterfaceFieldMap();
 
