@@ -649,15 +649,11 @@ AdapterIps getAllComputerAdapterInterface()
 }
 
 
-int libStartSomeIp(const char* netWorkInterface,int udpPort,int tcpServerPort,int SdPort)
+int libStartSomeIp(int udpPort, int tcpServerPort)
 {
     if(!SomeIpMng)
         return LIB_NOT_INIT;
-    auto interfaceIps=getAllComputerAdapterInterface();
-    if(std::find(interfaceIps.begin(),interfaceIps.end(),string(netWorkInterface))==interfaceIps.end())
-        return NETWORK_INTERFACE_INVALID;
-    SomeIpMng->setSomeIpNetworkInterface(string(netWorkInterface));
-    int ret=SomeIpMng->startSomeIpNeededEndPoint(udpPort,tcpServerPort,SdPort);
+    int ret=SomeIpMng->startSomeIpNeededEndPoint(udpPort,tcpServerPort);
     if(ret)
         return ret;
     SomeIpMng->startTcpServer();
@@ -1606,14 +1602,6 @@ int getServicesNotified(ServiceNotify *offerServices, uint32_t *offerNumber, Ser
     return SomeIpMng->getNotifyService(offerServices,offerNumber,findServices,findNumber);
 }
 
-int libSomeIpInit(int clientId)
-{
-    if(SomeIpMng)
-        return SOMEIP_SUCCESS;
-    SomeIpMng.reset(new SomeIpManager(clientId));
-    return SOMEIP_SUCCESS;
-}
-
 int libSomeIpExit()
 {
     if(SomeIpMng)
@@ -1631,5 +1619,32 @@ int getSomeipDllPath(char *path, c_uint16_t bufferSize)
     if(apath.size()+1>=bufferSize)
         return NEED_MORE_SPACE;
     strcpy(path,apath.c_str());
+    return SOMEIP_SUCCESS;
+}
+
+int libSomeIpInit(int clientId, const char *netWorkInterface, int SdPort)
+{
+    auto interfaceIps=getAllComputerAdapterInterface();
+    if(std::find(interfaceIps.begin(),interfaceIps.end(),string(netWorkInterface))==interfaceIps.end())
+        return NETWORK_INTERFACE_INVALID;
+    if(SomeIpMng)
+        return SOMEIP_SUCCESS;
+    SomeIpMng.reset(new SomeIpManager(clientId,netWorkInterface,SdPort));
+    return SOMEIP_SUCCESS;
+}
+
+bool getSomeIpInitState()
+{
+    return SomeIpMng?true:false;
+}
+
+int changeSomeIpNetworkInterface(const char *netWorkInterface)
+{
+    if(!SomeIpMng)
+        return SOMEIP_LIB_NOT_INIT;
+    auto interfaceIps=getAllComputerAdapterInterface();
+    if(std::find(interfaceIps.begin(),interfaceIps.end(),string(netWorkInterface))==interfaceIps.end())
+        return NETWORK_INTERFACE_INVALID;
+    SomeIpMng->resetSomeIpNetworkInterface(netWorkInterface);
     return SOMEIP_SUCCESS;
 }

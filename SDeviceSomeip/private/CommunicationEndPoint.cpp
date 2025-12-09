@@ -599,7 +599,7 @@ bool UdpEndPoint::buildMultiSocket(const string &serverAddr)
 }
 
 
-UdpEndPiontForSd::UdpEndPiontForSd(int port, bool &running):UdpEndPoint(port),someIpRunning(running)
+UdpEndPiontForSd::UdpEndPiontForSd(int port):UdpEndPoint(port)
 {
     isForSd=true;
 }
@@ -634,6 +634,11 @@ bool UdpEndPiontForSd::jionMulticast(const string &addr)
             SdAddrs.emplace_back(addr);
             return true;
         }
+        else //加入失败也开始读任务
+        {
+          startRead();
+          return false;
+        }
     }
     return false;
 }
@@ -657,8 +662,6 @@ bool UdpEndPiontForSd::leaveMulticast(const string &addr)
 void UdpEndPiontForSd::analysisSomeIpDataMsgFromUdp(ByteArray &data, sockaddr_in *src)
 {
     // coutVectorData(data,"rx sd data:");
-    if(!someIpRunning)
-        return;
     string addr(inet_ntoa(src->sin_addr));
     int port(htons(src->sin_port));
     SomeIpMng->analysisSomeIpSdData(data,addr,port);

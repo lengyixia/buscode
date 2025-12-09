@@ -36,7 +36,9 @@ namespace DySomeIp{
 
 PSMng SomeIpMng=nullptr;
 
-SomeIpManager::SomeIpManager(int clientId):someIpSd(clientId){
+SomeIpManager::SomeIpManager(int clientId,const string& ipAddr,int SDPort):someIpSd(clientId),
+    someIpSdPort(SDPort),interFaceIp(ipAddr)
+{
     WSADATA ws;
     WSAStartup(MAKEWORD(2, 2), &ws);
     someIpSd.entryes.flags.flagbit.reserved=0;
@@ -44,6 +46,7 @@ SomeIpManager::SomeIpManager(int clientId):someIpSd(clientId){
     someIpSd.entryes.flags.flagbit.unicastFlag=1;
     someIpSd.entryes.flags.flagbit.rebootFlag=1;
 
+    udpForSd.reset(new UdpEndPiontForSd(someIpSdPort));
 
 }
 
@@ -57,7 +60,6 @@ SomeIpManager::~SomeIpManager()
     }
 
     WSACleanup();
-//    cout<<"Exit SomeIpManager success"<<endl;
 }
 
 union IpV4{
@@ -159,12 +161,10 @@ ByteArray unCompressIpv6(const char *ipstr)
 }
 
 
-int SomeIpManager::startSomeIpNeededEndPoint(int udpPort, int tcpServerPort, int SDPort)
+int SomeIpManager::startSomeIpNeededEndPoint(int udpPort, int tcpServerPort)
 {
    udpDataRravellerPort=udpPort;
    TcpServerPort=tcpServerPort;
-   someIpSdPort=SDPort;
-   udpForSd.reset(new UdpEndPiontForSd(someIpSdPort,someIpRunning));
    for(auto& addr:IpAddrToJion)
        if(!udpForSd->jionMulticast(addr))
            return UDP_JOIN_MULTICAST_FAIL;
@@ -173,7 +173,7 @@ int SomeIpManager::startSomeIpNeededEndPoint(int udpPort, int tcpServerPort, int
    return 0;
 }
 
-void SomeIpManager::setSomeIpNetworkInterface(const string &ipAddr)
+void SomeIpManager::resetSomeIpNetworkInterface(const string &ipAddr)
 {
     interFaceIp=ipAddr;
 }

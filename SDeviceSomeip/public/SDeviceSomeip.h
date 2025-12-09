@@ -45,15 +45,19 @@ int SDEVSOMEIP_EXPORT  getServiceIdByName(HANDLE handle, const c_int8_t *instanc
 
 //someip 通信相关接口
 //初始化，必须调用，clientId：用户发布或订阅服务时的身份标识
-int SDEVSOMEIP_EXPORT libSomeIpInit(int clientId);
+//netWorkInterface：使用的网卡接口的地址，在多网卡设备上必须指定，当查询不到所指定的接口时，返回错误
+//SdPort: SomeIP-SD的UDP socket所使用的端口
+int SDEVSOMEIP_EXPORT libSomeIpInit(int clientId,const char* netWorkInterface,int SdPort=30490);
 //结束someip功能，关闭内部创建的一些socket，在程序退出前调用
 int SDEVSOMEIP_EXPORT libSomeIpExit();
+//查看 init是否成功，true；成功
+bool SDEVSOMEIP_EXPORT getSomeIpInitState();
+//变更someip 所使用的网络接口
+int SDEVSOMEIP_EXPORT changeSomeIpNetworkInterface(const char* netWorkInterface);
 //开始Someip服务的发布订阅功能
-//netWorkInterface：使用的网卡接口的地址，在多网卡设备上必须指定，当查询不到所指定的接口时，返回错误
 //udpPort：当服务使用udp传输数据时，所使用的本地端口
 //tcpServerPort：当服务为Provider且为TCP传输时，所创建的本地TCP服务器所用的端口
-//SdPort: SomeIP-SD的UDP socket所使用的端口
-int SDEVSOMEIP_EXPORT libStartSomeIp(const char* netWorkInterface,int udpPort,int tcpServerPort,int SdPort=30490);
+int SDEVSOMEIP_EXPORT libStartSomeIp(int udpPort,int tcpServerPort);
 //停止someip 服务
 int SDEVSOMEIP_EXPORT libStopSomeIp();
 //设定someipSDK 内部日志级别。目前无日志功能，作为调试保留接口，一直返回0.
