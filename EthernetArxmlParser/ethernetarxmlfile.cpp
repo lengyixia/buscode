@@ -1296,7 +1296,7 @@ int Cpp::modifyCppInVector(std::shared_ptr<Cpp> cpp, std::vector<std::string>& p
     {
         if ((vectorIndex + 1) > cpp->subElements->size())
         {
-            cpp->subElements->push_back(make_shared<Cpp>(cpp->elementTemplate));
+            cpp->subElements->push_back(make_shared<Cpp>(*cpp->elementTemplate));
         }
         else
         {
