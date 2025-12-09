@@ -646,3 +646,26 @@ QString ArxmlServiceInfo::getFileNameByInstanceName(const QString &instanceName)
     return result;
 }
 
+void ArxmlServiceInfo::setServiceValueVectorSize(const QString &filename, const QString &itempath)
+{
+    if (!m_ArxmlMp.contains(filename))
+        return;
+    if (!itempath.contains('[') || !itempath.contains(']'))
+        return;
+    QString dealingvecpath; // 记录当前要设置数组的路径
+    QString dealingpath{itempath};
+    int startindex{0};
+    while (dealingpath.indexOf('[', startindex) != -1)
+    {
+        int lindex{dealingpath.indexOf('[', startindex)};
+        int rindex{dealingpath.indexOf(']', startindex)};
+        if (lindex == -1 || rindex == -1)
+            break;
+        QString numbersrt{itempath.mid(lindex + 1, rindex - lindex - 1)};
+        uint vecsize{numbersrt.toUInt()};
+        dealingvecpath = itempath.mid(0, lindex);
+        ::setServiceValueVectorSize(m_ArxmlMp[filename], dealingvecpath.toUtf8().data(), vecsize);
+        startindex = rindex + 1;
+    }
+}
+

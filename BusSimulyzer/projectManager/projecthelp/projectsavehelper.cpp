@@ -687,12 +687,12 @@ void ProjectSaveHelper::saveDataWindow(const QString &path, bool isExport)
                 {
                     arxmlPath = proPath+"/"+QFileInfo(arxmlPath).fileName();
                 }
-                restoreContent = sigPath + ":" + arxmlPath;
+                restoreContent = chnName + ":" + sigPath + ":" + arxmlPath;
             }
             else
             {
                 // sigpath: frame-signame
-                restoreContent = sigPath;
+                restoreContent = chnName + ":" + sigPath;
             }
             const QString rowName = QString("Row%1").arg(j);
             pageArray->setAttribute(rowName, restoreContent);

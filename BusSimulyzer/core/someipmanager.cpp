@@ -696,6 +696,21 @@ bool SomeIpManager::isInstanceExisting(const QString &fileName,const QString &in
     return m_serverList.contains(interface->serviceInterfaceId)||m_clientList.contains(interface->serviceInterfaceId);
 }
 
+void SomeIpManager::setServiceValueVectorSize(const QString fileName, const QString &namePath, int size)
+{
+
+}
+
+int SomeIpManager::getServiceValueArraySize(const QString &fileName, const QString &namePath)
+{
+
+}
+
+int SomeIpManager::setSomeipItemValue(const QString &filename, const QString &namePath, const ElementValue &value)
+{
+
+}
+
 void SomeIpManager::someIpInit()
 {
     auto set=SettingsManager::instance()->getSettings();

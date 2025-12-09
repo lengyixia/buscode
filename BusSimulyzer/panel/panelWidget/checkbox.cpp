@@ -279,10 +279,10 @@ void CheckBox::CheckBoxState(int state)
         compumethod->convertPhysicalToRaw(element);
         ElementValue eleValue;
         setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
-        emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_pathName,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
+        emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_itemInfo,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
         PanelNeedPara para;
         para.chnName = m_sig.m_vname;
-        para.sigName = m_sig.m_pathName;
+        para.sigName = m_sig.m_itemInfo;
         para.msgId = m_sig.m_msgId;
         para.rawvalue = getVariantValue(element.getValue());
         para.pPanelControl = this;

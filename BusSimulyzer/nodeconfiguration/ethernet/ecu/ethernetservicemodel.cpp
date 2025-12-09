@@ -78,41 +78,11 @@ QVariant EthernetServiceModel::data(const QModelIndex &index, int role) const
     return QVariant();
 }
 
-bool EthernetServiceModel::setData(const QModelIndex &index, const QVariant &value, int role)
-{
-    if (!index.isValid())
-        return false;
-    int row=index.row();
-    int col=index.column();
-    if(m_periodicMessages.size()<=row) return false;
-
-    EthernetPeriodicMessage *msgdata=m_periodicMessages[row];
-    EthernetServiceColumn ethMsgCol=EthernetServiceColumn(col);
-    if(ethMsgCol!=EthernetServiceColumn::WorkMode)
-        return false;
-    if(!p_ethernetWindow)
-        return false;
-    QString roleStr=value.toString();
-    QString fileName=msgdata->getFileName();
-    QString instanceName=msgdata->getInstanceName();
-    if(roleStr=="Client")
-    {
-        p_ethernetWindow->switchToClient(fileName,instanceName);
-    }
-    else
-    {
-        p_ethernetWindow->switchToServer(fileName,instanceName);
-    }
-    return true;
-}
-
 Qt::ItemFlags EthernetServiceModel::flags(const QModelIndex &index) const
 {
-    if (!index.isValid()) return QAbstractItemModel::flags(index);
-
+    if (!index.isValid())
+        return QAbstractItemModel::flags(index);
     Qt::ItemFlags flags = QAbstractItemModel::flags(index);
-    if(EthernetServiceColumn(index.column())==EthernetServiceColumn::WorkMode)
-        return flags|Qt::ItemIsEditable;
     return flags & (~Qt::ItemIsEditable);
 }
 
@@ -196,7 +166,7 @@ void EthernetServiceModel::fillHeaderModel(QStandardItemModel &headerModel)
     rootItem->appendColumn(l);
 
     l.clear();
-    cell = new QStandardItem(tr("Instance Role"));
+    cell = new QStandardItem(tr("Role In Network"));
     l.push_back(cell);
     rootItem->appendColumn(l);
     headerModel.setItem(0, 1, rootItem);

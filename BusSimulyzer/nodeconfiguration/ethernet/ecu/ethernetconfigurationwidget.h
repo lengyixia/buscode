@@ -25,8 +25,6 @@ public:
     ~EthernetConfigurationWidget();
     bool addMessage(const QString&, const QString &);
     void delMessage(const QString&, const QString &);
-    bool switchToServer(const QString &fileName,const QString &instanceName);
-    bool switchToClient(const QString &fileName,const QString &instanceName);
 
 private slots:
     void on_msgTableView_clicked(const QModelIndex &index);
@@ -34,7 +32,6 @@ private slots:
 private:
     void initMsgView();
     void initPtView();
-    void setSericeFromDb();
     bool configInstanceByArxml(const QString &fileName, const QString &instanceName);
     void removeInstanceByArxml(const QString &fileName, const QString &instanceName);
 
@@ -43,9 +40,6 @@ private:
     EthernetServiceDelegate *m_msgdelegate = nullptr;
     FieldModel *m_PtModel = nullptr;
     FieldDelegate *m_PtDelegate = nullptr;
-    bool m_active = true;
-    bool isEnable=false;
-    bool m_doubleClickEnabled = true;
     QList<EthernetPeriodicMessage*> &m_periodicMessages;
     Ui::EthernetConfigurationWidget *ui;
 

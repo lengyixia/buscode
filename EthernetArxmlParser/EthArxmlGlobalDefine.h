@@ -431,12 +431,10 @@ struct CppImplementationDataType
 {
     std::string shortName;
     std::string category;
-    std::shared_ptr<std::vector<std::shared_ptr< SwDataDefPropsConditional>>> swDataDefPropsConditional;
-    std::shared_ptr<std::vector<std::shared_ptr<CppImplementationDataTypeElement>>> cppImplementationDataTypeElement;
-    //CppImplementationDataType *dataType;
+    std::vector<std::shared_ptr< SwDataDefPropsConditional>> swDataDefPropsConditional;
+    std::vector<std::shared_ptr<CppImplementationDataTypeElement>> cppImplementationDataTypeElement;
     std::shared_ptr<CppImplementationDataType> dataType;
-    // std::vector<CppImplementationDataType*> *cppTemplateArgument;
-    std::shared_ptr<std::vector<std::shared_ptr<CppImplementationDataType>>>cppTemplateArgument;
+    std::vector<std::shared_ptr<CppImplementationDataType>>cppTemplateArgument;
     int32_t arraySize;
     int32_t vectorMaxSize;
     char string[255];
@@ -478,7 +476,7 @@ struct ArgumentDataPrototype
 struct InterfaceMethod
 {
     std::string shortName;
-    std::shared_ptr<std::vector<std::shared_ptr<ArgumentDataPrototype>>>argumentDataPrototype;
+    std::vector<std::shared_ptr<ArgumentDataPrototype>> argumentDataPrototype;
     std::string fireAndForget;
 };
 //服务的Field相关
@@ -510,8 +508,8 @@ struct Notifier
 struct ServiceInterface
 {
     std::string shortName;
-    std::shared_ptr<std::vector<std::shared_ptr<InterfaceField>>> interfaceField;
-    std::shared_ptr<std::vector<std::shared_ptr<InterfaceMethod>>> interfaceMethod;
+    std::vector<std::shared_ptr<InterfaceField>> interfaceField;
+    std::vector<std::shared_ptr<InterfaceMethod>> interfaceMethod;
 };
 //ServiceInterfaceDeployment接口，主要是对服务的补充信息
 struct FieldDeployment
@@ -535,20 +533,20 @@ struct EventGroup
 {
     std::string shortName;
     std::uint16_t eventGroupId;
-    std::shared_ptr<std::vector<std::shared_ptr<Notifier>>>notifier;
+    std::vector<std::shared_ptr<Notifier>>notifier;
 };
 //和ServiceInterface对应是对ServiceInterface信息的补充，
 struct ServiceInterfaceDeployment
 {
     std::string shortName;
-    std::shared_ptr<std::vector<std::shared_ptr<FieldDeployment>>> fieldDeployment;
-    std::shared_ptr<std::vector< std::shared_ptr<MethodDeployment>>> methodDeployment;
-    std::shared_ptr<std::vector<std::shared_ptr<EventGroup>>>  eventGroup;
+    std::vector<std::shared_ptr<FieldDeployment>> fieldDeployment;
+    std::vector< std::shared_ptr<MethodDeployment>> methodDeployment;
+    std::vector<std::shared_ptr<EventGroup>>  eventGroup;
     std::uint16_t serviceInterfaceId;
     std::uint16_t majorversion;
     std::uint32_t minorVersion;
-    std::shared_ptr<std::vector<std::string>> requiredInstanceNames;
-    std::shared_ptr<std::vector<std::string>> providedInstanceNames;
+    std::vector<std::string> requiredInstanceNames;
+    std::vector<std::string> providedInstanceNames;
 };
 
 //服务实例(client)
@@ -608,8 +606,8 @@ struct EthernetCommunicationConnector
 struct MachineDesign
 {
     std::string shortName;
-    std::shared_ptr<std::vector<std::shared_ptr<EthernetCommunicationConnector>>> ethernetCommunicationConnector;
-    std::shared_ptr<std::vector<std::shared_ptr<ServiceDiscocery>>> serviceDiscocery;
+    std::vector<std::shared_ptr<EthernetCommunicationConnector>> ethernetCommunicationConnector;
+    std::vector<std::shared_ptr<ServiceDiscocery>> serviceDiscocery;
 };
 //枚举是RequiredServiceInstace还是ProvidedServiceInstace
 enum ServiceInstaceType
@@ -681,9 +679,10 @@ struct MethodInfo
     std::string shortName;
     std::uint8_t methodId;
     std::string transportProtocol;
-    std::shared_ptr<std::vector<std::shared_ptr<ArgumentData>>>ArgumentData;
+    std::vector<std::shared_ptr<ArgumentData>>ArgumentData;
     std::string fireAndForget;
 };
+struct InterfaceInformation;
 //client实例
 struct RequiredServiceInstaceInfo
 {
@@ -699,8 +698,11 @@ struct RequiredServiceInstaceInfo
     std::shared_ptr<Endpoint> unicastEndpoint;
     //sd相关
     std::shared_ptr<ServiceDiscocery> sd;
+
+    std::shared_ptr<InterfaceInformation> interfaceInfo;
 };
 //service实例
+
 struct ProvidedServiceInstaceInfo
 {
     std::string shortName;
@@ -714,6 +716,7 @@ struct ProvidedServiceInstaceInfo
     std::shared_ptr<Endpoint> unicastEndpoint;
     //sd相关
     std::shared_ptr<ServiceDiscocery> sd;
+    std::shared_ptr<InterfaceInformation> interfaceInfo;
 };
 
 //服务信息
@@ -723,14 +726,14 @@ struct InterfaceInformation
 
     std::string shortName;
     //field
-    std::shared_ptr<std::vector<std::shared_ptr<FieldInfo>>> field;
+    std::vector<std::shared_ptr<FieldInfo>> field;
     //method
-    std::shared_ptr<std::vector<std::shared_ptr<MethodInfo>>> method;
+    std::vector<std::shared_ptr<MethodInfo>> method;
     //事件组
-    std::shared_ptr<std::vector< std::shared_ptr<EventGroup>>>eventGroup;
+    std::vector< std::shared_ptr<EventGroup>>eventGroup;
 
-    std::shared_ptr<std::vector<std::shared_ptr<RequiredServiceInstaceInfo>>> requiredServiceInstaceInfo;
-    std::shared_ptr<std::vector<std::shared_ptr<ProvidedServiceInstaceInfo>>> providedServiceInstaceInfo;
+    std::vector<std::shared_ptr<RequiredServiceInstaceInfo>> requiredServiceInstaceInfo;
+    std::vector<std::shared_ptr<ProvidedServiceInstaceInfo>> providedServiceInstaceInfo;
 
     //传输相关设置
     std::shared_ptr<TransformationPropSet> transformationPropSet;

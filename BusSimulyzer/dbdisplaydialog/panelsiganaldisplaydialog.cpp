@@ -294,24 +294,17 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
 void PanelSiganalDisplayDialog::fillSomeIpFieldInfo(signalInfo &sigInfo, QStandardItem *item)
 {
     auto &arxmlService{AppSingleton<ArxmlServiceInfo>::instance()};
-    double defaultvalue{0.0};
     auto fieldItem{findFieldItem(item)};
     if (!fieldItem)
         return;
     auto filename{fieldItem->data(RESTORE_FILENAME).toString()};
+    // iteminfoinstancename.fieldname.item ...
     auto iteminfo{item->data(RESTORE_ITEMPATH).toString()};
     sigInfo.m_itemInfo=iteminfo;
     sigInfo.m_instanceName=iteminfo.split('.').at(0);
     sigInfo.m_fieldName=fieldItem->text();
     sigInfo.m_fileName=filename;
-
-    QStringList pathList{iteminfo.split('.')};
-    pathList.pop_front();
-    auto interfaceStr{arxmlService.getInterfaceStrByInsName(sigInfo.m_fileName, sigInfo.m_instanceName)};
-    sigInfo.m_interfaceName=interfaceStr;
-    pathList.push_front(sigInfo.m_interfaceName);
-    sigInfo.m_pathName = pathList.join('.');
-    auto serviceinterface{AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(sigInfo.m_fileName, sigInfo.m_instanceName)};
+    auto serviceinterface{arxmlService.getInterfaceByInsName(sigInfo.m_fileName, sigInfo.m_instanceName)};
     if(!serviceinterface)
         return;
     sigInfo.m_serviceId = serviceinterface->serviceInterfaceId;
@@ -319,18 +312,17 @@ void PanelSiganalDisplayDialog::fillSomeIpFieldInfo(signalInfo &sigInfo, QStanda
     if(!cpp)
         return;
     sigInfo.m_cpp = cpp;
+     if(cpp->type == type_double)
+         sigInfo.decimalNumber = 6;
+     else if(cpp->type == type_float)
+         sigInfo.decimalNumber = 2;
+     else
+         sigInfo.decimalNumber=0;
     auto compumethod{cpp->computhed};
+    if (!compumethod)
+        return;
     auto methodCategory{compumethod->category};
-    if(cpp->type == type_double)
-    {
-        sigInfo.decimalNumber = 6;
-    }
-    else if(cpp->type == type_float)
-    {
-        sigInfo.decimalNumber = 2;
-    }
-    else
-        sigInfo.decimalNumber=0;
+
     if(methodCategory == TextTable_Type)
     {
         auto availValues = compumethod->table->compuScales;
@@ -371,7 +363,7 @@ void PanelSiganalDisplayDialog::fillSomeIpFieldInfo(signalInfo &sigInfo, QStanda
     if(sigInfo.m_valueList.empty())
     {
         sigInfo.type = signalType::signalContinuous;
-        QString tmp = QString::number(defaultvalue, 'f', 6);
+        QString tmp = QString::number(sigInfo.defaultValue, 'f', 6);
         sigInfo.m_valueList.append(tmp);
     }
     else
@@ -606,7 +598,6 @@ int PanelSiganalDisplayDialog::getDecimalPlaces(double factor) const
 StateMap PanelSiganalDisplayDialog::buildModels()
 {
     StateMap mp ;  //如果m_chnList中有一个加载数据库就为true
-    bool hasEth = false;
     m_sysVarRootItem=new QStandardItem(tr("System Variables"));
     m_model->appendRow(m_sysVarRootItem);
     createSysVarItems(m_sysVarRootItem);
@@ -617,7 +608,6 @@ StateMap PanelSiganalDisplayDialog::buildModels()
     {
         if(chn.type==ETHERNET)
         {
-            hasEth = true;
             mp[chn]=DataBaseLoadState::Loaded;
             continue;
         }
@@ -1462,11 +1452,6 @@ SelectedResult PanelSiganalDisplayDialog::getAllResult()
             sigInfo.m_fileName=fileName;
             QStringList pathList{itemInfo.split('.')};
             pathList.pop_front();
-            // interface名称
-            sigInfo.m_interfaceName=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceStrByInsName(sigInfo.m_fileName, sigInfo.m_instanceName);
-            pathList.push_front(sigInfo.m_interfaceName);
-            // SOMEIP元素路径
-            sigInfo.m_pathName=pathList.join('.');
             sigInfo.m_serviceId=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(sigInfo.m_fileName, sigInfo.m_instanceName)->serviceInterfaceId;
             return std::make_pair(true,sigInfo);
         }

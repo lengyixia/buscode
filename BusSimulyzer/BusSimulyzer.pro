@@ -246,7 +246,6 @@ HEADERS += \
     nodeconfiguration/can/ecu/cansigdelegate.h \
     nodeconfiguration/can/ecu/cansigmodel.h \
     nodeconfiguration/ethernet/ecu/ethernetconfigurationwidget.h \
-    nodeconfiguration/ethernet/ecu/ethernetservicedelegate.h \
     nodeconfiguration/ethernet/ecu/ethernetservicemodel.h \
     nodeconfiguration/flexray/ecu/fxrconfigurationwidget.h \
     nodeconfiguration/flexray/ecu/fxrmsgdelegate.h \
@@ -507,7 +506,6 @@ SOURCES += \
     nodeconfiguration/can/ecu/cansigdelegate.cpp \
     nodeconfiguration/can/ecu/cansigmodel.cpp \
     nodeconfiguration/ethernet/ecu/ethernetconfigurationwidget.cpp \
-    nodeconfiguration/ethernet/ecu/ethernetservicedelegate.cpp \
     nodeconfiguration/ethernet/ecu/ethernetservicemodel.cpp \
     nodeconfiguration/flexray/ecu/fxrconfigurationwidget.cpp \
     nodeconfiguration/flexray/ecu/fxrmsgdelegate.cpp \

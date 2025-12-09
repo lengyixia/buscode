@@ -72,7 +72,11 @@ public:
     int readLastMethodCallInfo(ServiceId serviceId, MethodId methodId, RawDataType &in, RawDataType &out, char &returnCode);
     bool isUsingSomeip();
     bool isInstanceExisting(const QString &fileName,const QString &instanceName);
-
+    void setServiceValueVectorSize(const QString fileName, const QString &namePath, int size);
+    int getServiceValueVectorSize(const QString fileName, const QString &namePath);
+    int getServiceValueVectorMaxSize(const QString &fileName, const QString &namePath);
+    int getServiceValueArraySize(const QString &fileName, const QString &namePath);
+    int setSomeipItemValue(const QString& filename, const QString &namePath, const ElementValue &value);
 signals:
     void sigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
     void sigUpDateFieldData(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);

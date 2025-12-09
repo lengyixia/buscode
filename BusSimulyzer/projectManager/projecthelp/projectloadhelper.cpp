@@ -248,6 +248,7 @@ void ProjectLoadHelper::loadGraphicWindow(const QString &proPath)
                 if (tmplist.size() < 2)
                     continue;
                 QString servicename{tmplist[0]};
+                signalInfo.m_sigName = tmplist[1];
                 QString itempath{fieldPath[1]};
                 signalInfo.m_serviceName = servicename;
                 signalInfo.m_isField = true;
@@ -257,6 +258,12 @@ void ProjectLoadHelper::loadGraphicWindow(const QString &proPath)
                 {
                     signalInfo.m_fileName=QString("%1/%2").arg(QFileInfo(proPath).path())
                                         .arg(QFileInfo(signalInfo.m_fileName).fileName());
+                }
+                if(signalInfo.m_sigName.contains('['))
+                {
+                    QStringList stringlist{signalInfo.m_sigName.split(".")};
+                    stringlist[0] = signalInfo.m_serviceName;
+                    AppSingleton<ArxmlServiceInfo>::instance().setServiceValueVectorSize(signalInfo.m_fileName, stringlist.join('.'));
                 }
                 std::shared_ptr<Cpp> cpp{AppSingleton<ArxmlServiceInfo>::instance().getCppStructByPath(signalInfo.m_fileName, signalInfo.m_sigName)};
                 if(!cpp)
@@ -322,6 +329,7 @@ void ProjectLoadHelper::loadDataWindow(const QString &proPath)
                     continue;
                 QString servicename{tmplist[0]};
                 QString itempath{fieldPath[1]};
+                signalInfo.m_sigName = tmplist[1];
                 signalInfo.m_serviceName = servicename;
                 signalInfo.m_isField = true;
                 list = list.mid(2);
@@ -330,6 +338,12 @@ void ProjectLoadHelper::loadDataWindow(const QString &proPath)
                 {
                     signalInfo.m_fileName=QString("%1/%2").arg(QFileInfo(proPath).path())
                                         .arg(QFileInfo(signalInfo.m_fileName).fileName());
+                }
+                if(signalInfo.m_sigName.contains('['))
+                {
+                    QStringList stringlist{signalInfo.m_sigName.split(".")};
+                    stringlist[0] = signalInfo.m_serviceName;
+                    AppSingleton<ArxmlServiceInfo>::instance().setServiceValueVectorSize(signalInfo.m_fileName, stringlist.join('.'));
                 }
                 std::shared_ptr<Cpp> cpp{AppSingleton<ArxmlServiceInfo>::instance().getCppStructByPath(signalInfo.m_fileName, signalInfo.m_sigName)};
                 if(!cpp)

@@ -9,7 +9,7 @@ class FieldModel : public QAbstractItemModel
 {
     Q_OBJECT
 public:
-    explicit FieldModel(QTreeView *view, QObject *parent = nullptr);
+    explicit FieldModel(QObject *parent = nullptr);
     QVariant headerData(int section, Qt::Orientation orientation,int role = Qt::DisplayRole) const override;
     QVariant data(const QModelIndex &index, int role) const override;
     bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole) override;
@@ -22,38 +22,14 @@ public:
     FieldItem *root() {return p_RootItem;}
     void resetItemChilds(const QModelIndex &index, int count);
     void setViewColumnWidth();
-    virtual void appendData(const std::shared_ptr<FieldInfo> &fieldInfo);
-    virtual void appendData(const std::shared_ptr<FieldInfo> &fieldInfo, FieldRawDataType rawData, bool &errorFlag);
+    virtual void appendData(const QString &arxmlPath, const QString &fieldName);
     virtual void removeAllData();
-    void expanded(const QModelIndex &index);
-    void expandedExt(const QModelIndex &index, FieldRawDataType &rawData, bool &errorFlag);
-    void expandAllItems();
-    void expandAllItemsExt(FieldRawDataType &rawData, bool &errorFlag);
-    void expandStructure(FieldItem *structItem);
-    int expandVectorExt(FieldItem *vectorItem, FieldRawDataType &rawData, bool &errorFlag);
-    void expandVector(FieldItem *vectorItem);
-    int expandStructureExt(FieldItem *structItem, FieldRawDataType &rawData, bool &errorFlag);
-    void expandArray(FieldItem *arrayItem);
-    int expandArrayExt(FieldItem *arrayItem, FieldRawDataType &rawData, bool &errorFlag);
-    FieldItem *getRootItem() { return p_RootItem; }
-    int getLenByType(DataType type);
-    bool setTypeReferenceData(std::shared_ptr<Cpp> cpp, FieldRawDataType &rawData, FieldRawDataType &retData);
-    bool setStringData(FieldRawDataType &rawData, FieldRawDataType &retData);
-    int getTypeSize(FieldRawDataType &rawData);
-
-    /// @date: 2025.04.29 change by Wtf
-    /// @brief: 专为Panel中SomeIp显示界面使用
-    void makePanelSomeIpMessgaeItem(const QString &fileName, const QString &InstanceName);
     void updateUi();
 
 private:
     QStringList m_headerList;
     FieldItem *p_RootItem = nullptr;
-    QTreeView *p_TreeView = nullptr;
-    QTreeView *m_view;
-
-signals:
-    void updateVectorData();
+    void constructChildrenNodes(FieldItem *parentItem);
 
 
 };
