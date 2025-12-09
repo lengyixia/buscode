@@ -1,5 +1,5 @@
-﻿#ifndef GLOBALDEFINE_H
-#define GLOBALDEFINE_H
+﻿#ifndef SDEVGLOBALDEFINE_H
+#define SDEVGLOBALDEFINE_H
 #include <stdint.h>
 #include <functional>
 #include <vector>

@@ -41,21 +41,21 @@ typedef void (*FrRecvCallBack)(
  *  The application layer parses each channel name
  * \param@in/out Chns: user input a pointer of a c_int8_t array and function will put the result \Chns here.
  * \param@in len: the size of the array.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int  SDev_GetFrChns(c_int8_t *portinfo, c_uint16_t len);
 /*!
  *  Open a FR chn
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in rxQueueSize：The port receives a buffer size of up to 20000 frames and a minimum of 1 frame
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int  SDev_OpenFrChn(const c_int8_t *chnName, c_uint16_t rxQueueSize);
 
 /*!
  *  Close an already opened chn
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int  SDev_CloseFrChn(const c_int8_t *chnName);
 
@@ -64,14 +64,14 @@ SDEVICE_EXPORT int  SDev_CloseFrChn(const c_int8_t *chnName);
  *  Set whether data can be received through chn's name
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in enable：value to be set,0: Do not receive, 1: Receive
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int  SDev_EnableRecvByFrChn(const c_int8_t *chnName,
                                        c_int8_t enable);
 
 
 /**
- * @brief wbSetInsideAssistNodeEnable：set the flexray inside node enable or not.
+ * @brief SDev_SetInsideAssistNodeEnable：set the flexray inside node enable or not.
  * @param chnName：channel name
  * @param enable：（enable=0）=disable assist node,（enable!=0）=enable assist node
  * @return
@@ -79,7 +79,7 @@ SDEVICE_EXPORT int  SDev_EnableRecvByFrChn(const c_int8_t *chnName,
 SDEVICE_EXPORT int  SDev_SetInsideAssistNodeEnable(const c_int8_t *chnName,
                                          c_int8_t enable);
 /**
- * @brief wbGetInsideAssistNodeEnable：get the flexray inside node enable or not.
+ * @brief SDev_GetInsideAssistNodeEnable：get the flexray inside node enable or not.
  * @param chnName：channel name
  * @param enable：（enable=0）=disable assist node,（enable!=0）=enable assist node
  * @return
@@ -92,7 +92,7 @@ SDEVICE_EXPORT int  SDev_GetInsideAssistNodeEnable(const c_int8_t *chnName,
  *  Set FR Controller State
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in state：state to be set,see the FR_CONTROLLER_STATE.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int  SDev_SetFrControllerState(const c_int8_t *chnName,
                                                    c_int8_t state);
@@ -107,7 +107,7 @@ SDEVICE_EXPORT int  SDev_SetFrControllerState(const c_int8_t *chnName,
  * \param@in data：a pointer to a data arr that to be send
  * \param@in dataLen：data arr's length
  * \param@in option：other options of this frame
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int  SDev_SendFrMsg(const c_int8_t *chnName,
                                         c_uint8_t  option,
@@ -118,7 +118,7 @@ SDEVICE_EXPORT int  SDev_SendFrMsg(const c_int8_t *chnName,
                                         c_uint8_t datalen
                                              );
 /*!
- *  Set a time trigger msg to the wizbus.One wibsus support max 127 pieces msges.
+ *  Set a time trigger msg to the SDevice.One wibsus support max 127 pieces msges.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in option：bit0:start up frame indicator,bit1:sync frame indicator,bit2:Data/nullFrame,bit3:payload preamble indicator
  * \param@in slotid：frame slot id
@@ -127,7 +127,7 @@ SDEVICE_EXPORT int  SDev_SendFrMsg(const c_int8_t *chnName,
  * \param@in data：a pointer to a data arr that to be send
  * \param@in dataLen：data arr's length
  * \param@in option：other options of this frame
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int    SDev_SetFrTimeTriggerMsg(const c_int8_t *chnName,
                                                     c_uint8_t  option,
@@ -138,13 +138,13 @@ SDEVICE_EXPORT int    SDev_SetFrTimeTriggerMsg(const c_int8_t *chnName,
                                                     c_uint8_t datalen
                                              );
 /*!
- *  Enable/disable a time trigger msg in the wizbus.
+ *  Enable/disable a time trigger msg in the SDevice.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in slotid：frame slot id
  * \param@in offset：frame offset
  * \param@in repetition：frame repetition
  * \param@in enable：1:enable,0:diable
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int    SDev_EnableFrTimeTriggerMsg(const c_int8_t *chnName,
                                                 c_uint16_t slotid,
@@ -154,12 +154,12 @@ SDEVICE_EXPORT int    SDev_EnableFrTimeTriggerMsg(const c_int8_t *chnName,
                                                 );
 
 /*!
- *  Save a time trigger fr msg to the wizbus.One wibsus support max 2 pieces fr msges saved.
+ *  Save a time trigger fr msg to the SDevice.One wibsus support max 2 pieces fr msges saved.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in slotid：frame slot id
  * \param@in offset：frame offset
  * \param@in repetition：frame repetition
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int    SDev_SaveFrTimeTriggerMsg(const c_int8_t *chnName,
                                               c_uint16_t slotid,
@@ -167,12 +167,12 @@ SDEVICE_EXPORT int    SDev_SaveFrTimeTriggerMsg(const c_int8_t *chnName,
                                               c_uint8_t repetition
                                               );
 /*!
- *  Delete a time trigger fr msg in the wizbus.
+ *  Delete a time trigger fr msg in the SDevice.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in slotid：frame slot id
  * \param@in offset：frame offset
  * \param@in repetition：frame repetition
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int    SDev_DelFrTimeTriggerMsg(const c_int8_t *chnName,
                                              c_uint16_t slotid,
@@ -180,16 +180,16 @@ SDEVICE_EXPORT int    SDev_DelFrTimeTriggerMsg(const c_int8_t *chnName,
                                              c_uint8_t repetition);
 
 /*!
- *  Delete all time trigger fr msg in the wizbus.
+ *  Delete all time trigger fr msg in the SDevice.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int    SDev_DelAllFrTimeTriggerMsg(const c_int8_t *chnName);
 
 /*!
  *  Clear the receive buffer data of a channel
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int    SDev_ClearFrRecvQueue(const c_int8_t *chnName);
 
@@ -207,7 +207,7 @@ SDEVICE_EXPORT int    SDev_ClearFrRecvQueue(const c_int8_t *chnName);
  * \param@in/out errCode：error code
  * \param@in/out msgName：user input a pointer of a uchar array(120 bytes) and function will put the msg name in it(if database has been load)
  * \param@in maxWaitTime：max read time(ms)
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int    SDev_RecvFrMsg(const c_int8_t *chnName,
                                        c_uint8_t* flag,
@@ -227,14 +227,14 @@ SDEVICE_EXPORT int    SDev_RecvFrMsg(const c_int8_t *chnName,
  *  After registering the function, using the wbRecvMsg function will not be able to read messages. Users can use it as needed
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in callback：A pointer of a callback.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int SDev_SetFrRecvCallBack(const c_int8_t *chnName,
                                                FrRecvCallBack);
 /*!
  *  Clear the receive callback function of a channel
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int SDev_ClearFrRecvCallBack(const c_int8_t *chnName);
 
@@ -244,7 +244,7 @@ SDEVICE_EXPORT int SDev_ClearFrRecvCallBack(const c_int8_t *chnName);
  *  Load a fibex database for a channel
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in fibexPath ：the fibex path to be loaded.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int   SDev_LoadFrDbFile(const char* chnName,const char* databasePath);
 /*!
@@ -254,13 +254,13 @@ SDEVICE_EXPORT int   SDev_LoadFrDbFile(const char* chnName,const char* databaseP
  * users should not delete the handle.
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
  * \param@in handle : a fibex handle .
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int   SDev_SetFrDbHandle(const char* chnName,PDatabase handle,int type=0);
 /*!
  *  Unload the loaded fibex database in a channel
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int   SDev_UnloadFrDbFile(const char* chnName);
 
@@ -270,7 +270,7 @@ SDEVICE_EXPORT int   SDev_UnloadFrDbFile(const char* chnName);
  * \param@in/out ecuname: user input a pointer of a c_int8_t array and function will put the result ecu names here,
  * seperated by ",",such as "CEM,VGM,ASDM".
  * \param length the array size
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 
 SDEVICE_EXPORT int   SDev_GetFrEcuListInDb(const char* chnName,
@@ -283,7 +283,7 @@ SDEVICE_EXPORT int   SDev_GetFrEcuListInDb(const char* chnName,
  * users should not delete the handle.
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
  * \param@in handle : a handle to store the fibex handle.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 
 SDEVICE_EXPORT int   SDev_GetFrDbHandle(const char* chnName,PDatabase* handle,int *type);
@@ -294,7 +294,7 @@ SDEVICE_EXPORT int   SDev_GetFrDbHandle(const char* chnName,PDatabase* handle,in
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
  * \param@in ecuname :ecu name
  * \param@in filePath: export dest file path
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int   SDev_ExportEcuParaToFile(const char* chnName,
                                            const char* ecuName,
@@ -304,27 +304,27 @@ SDEVICE_EXPORT int   SDev_ExportEcuParaToFile(const char* chnName,
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
  * \param@in ecuname :ecu name
  * \param@in para: a pionter of a Fr_ControllerParamit to store paramit.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int   SDev_GetFrProtocolParaInDb(const char* chnName,const char* ecuName,Fr_ControllerParamit* para);
 
 /*!
- * import a ECU paramitor from a file to wizbus,the file must be wbExportEcuParaToFile maked.
+ * import a ECU paramitor from a file to SDevice,the file must be wbExportEcuParaToFile maked.
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
  * \param@in filePath:  file to be import
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int   SDev_ImportEcuParaFromFile(const char* chnName,
                                              const char* filePath);
 
 /*!
- * set FR controller paramitor to wizbus
+ * set FR controller paramitor to SDevice
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
  * \param@in ecuname: target paramitor name
  * \param@in toSlave: Is it configured to the slave? For 5282, there are 2 Felxrays inside,
  * and the slave is only used as a cold start node and cannot communicate with the outside;
  * For 5252, there is only one internal flexray, which is set to false
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int   SDev_SetFrProtocolPara( const char *chnName,
                                             const char* ecuName,
@@ -332,14 +332,14 @@ SDEVICE_EXPORT int   SDev_SetFrProtocolPara( const char *chnName,
                                          );
 
 /*!
- * set FR controller paramitor to wizbus
+ * set FR controller paramitor to SDevice
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
  * \param@in para: bus parameter struct
  * \param@in ecuname: target paramitor name
  * \param@in toSlave: Is it configured to the slave? For 5282, there are 2 Felxrays inside,
  * and the slave is only used as a cold start node and cannot communicate with the outside;
  * For 5252, there is only one internal flexray, which is set to false
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int   SDev_SetFrProtocolParaExt(const char* chnName,
                                               const Fr_ControllerParamit* para,
@@ -352,7 +352,7 @@ SDEVICE_EXPORT int   SDev_SetFrProtocolParaExt(const char* chnName,
  * \param@in frame_name: frame name in the fibex
  * \param@in signal_name: signal name in the frame.
  * \param@in rawValue: the dest value to be set.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int   SDev_ChangeFrSignalRawValue(const char* chnName,
                                               const char *frameName,
@@ -365,7 +365,7 @@ SDEVICE_EXPORT int   SDev_ChangeFrSignalRawValue(const char* chnName,
  * \param@in frame_name: frame name in the fibex
  * \param@in signal_name: signal name in the frame.
  * \param@in phyNalue: the dest value to be set.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int   SDev_ChangeFrSignalPhyValue(const char* chnName,
                                               const char *frameName,
@@ -377,44 +377,44 @@ SDEVICE_EXPORT int   SDev_ChangeFrSignalPhyValue(const char* chnName,
  * \param portname the chn's name to operate,which is a string end with '\0'
  * \param frameName: frame in the fibex.
  * \param @in option：是否为冷启动帧，正常设置为0
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int  SDev_SendFrFrameOnce(const char* chnName,
                                         const char *frameName,
                                          c_uint8_t  option);
 
 /*!
- *  Set a time trigger msg to the wizbus.One wibsus support max 127 pieces msges.
+ *  Set a time trigger msg to the SDevice.One wibsus support max 127 pieces msges.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in frameName：frame name in the fibex.
  * \param@in option：是否为冷启动帧，正常设置为0
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int  SDev_StartSendFrFrame(const char* chnName,
                                         const char *frameName,
                                         c_uint8_t  option);
 /*!
- *  stop a time trigger msg named 'frameName' in the wizbus.
+ *  stop a time trigger msg named 'frameName' in the SDevice.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in frameName：frame name in fibex
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int  SDev_StopSendFrFrame(const char* chnName,
                                        const char *frameName);
 
 /*!
- *  Save a time trigger fr msg to the wizbus.One wibsus support max 2 pieces fr msges saved.
+ *  Save a time trigger fr msg to the SDevice.One wibsus support max 2 pieces fr msges saved.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in frameName：frame name in fibex
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int  SDev_SaveFrFrameToDevice(const char* chnName,
                                            const char *frameName);
 /*!
- *  Delete a time trigger fr msg in the wizbus.
+ *  Delete a time trigger fr msg in the SDevice.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in frameName：frame name in fibex
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int  SDev_DelFrFrameFromDevice(const char* chnName,
                                             const char *frameName);
@@ -425,7 +425,7 @@ SDEVICE_EXPORT int  SDev_DelFrFrameFromDevice(const char* chnName,
  * \param@in frame_name: frame name in the fibex
  * \param@in signal_name: signal name in the frame.
  * \param@in/out rawValue: a pionter to a c_uint64_t for putting raw value in it.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int  SDev_GetFrSignalRawValue(const char* chnName,
                                            const char *frameName,
@@ -437,14 +437,14 @@ SDEVICE_EXPORT int  SDev_GetFrSignalRawValue(const char* chnName,
  * \param@in frame_name: frame name in the fibex
  * \param@in signal_name: signal name in the frame.
  * \param@in/out rawValue: a pionter to a double for putting phy value in it.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int  SDev_GetFrSignalPhyValue(const char* chnName,
                                            const char *frameName,
                                            const char *signalName,
                                            double* phyValue);
 /**
- * @brief wbGetFrSignalPhyValueFromRaw：将某个FlexRay信号的原始值转换为物理值
+ * @brief SDev_GetFrSignalPhyValueFromRaw：将某个FlexRay信号的原始值转换为物理值
  * @param chnName：通道名，比如fr1
  * @param frameName：帧名
  * @param signalName：信号名
@@ -466,7 +466,7 @@ SDEVICE_EXPORT int  SDev_GetFrSignalRawValueFromRaw(const char* chnName,
                                                    c_uint16_t rawDataLen,
                                                    c_uint64_t* rawValue);
 /**
- * @brief wbSetFrSignalPhyValueToFrameRaw：使用某一个信号的物理值填充用户的原始值
+ * @brief SDev_SetFrSignalPhyValueToFrameRaw：使用某一个信号的物理值填充用户的原始值
  * @param chnName：通道名
  * @param rawData：被修改原始值
  * @param dataLen：被修改原始值字节数
@@ -503,14 +503,14 @@ SDEVICE_EXPORT int  SDev_SetFrSignalRawValueToFrameRaw(const char* chnName,
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
  * \param@in/out msgsName: a Two-dimensional array's pionter,funciton will put msges' names in it.
  * \param@in/out number: input the row number of the two-dimensional array,output the real msges's number.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int SDev_GetAllFrFrameNames(const char* chnName,
                                           char msgsName[][120],
                                           int *number);
 
 /**
- * @brief wbGetAllFrFrameNamesInEcu：Get the all msges in the fibex in one ECU called ecuName.
+ * @brief SDev_GetAllFrFrameNamesInEcu：Get the all msges in the fibex in one ECU called ecuName.
  * @param chnName：通道名
  * @param ecuName：ECU名称
  * @param msgsName：帧名缓冲区
@@ -529,7 +529,7 @@ SDEVICE_EXPORT int SDev_GetAllFrFrameNamesInEcu(const char* chnName,
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
  * \param@in/out signalNames: a Two-dimensional array's pionter,funciton will put msges' names in it.
  * \param@in/out number: input the row number of the two-dimensional array,output the real signals's number.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int SDev_GetAllFrSignalNames(const char* chnName,
                                            char signalNames[][120],
@@ -541,7 +541,7 @@ SDEVICE_EXPORT int SDev_GetAllFrSignalNames(const char* chnName,
  * \param@in frameName: the frame name to be check.
  * \param@in/out signalNames: a Two-dimensional array's pionter,funciton will put msges' names in it.
  * \param@in/out number: input the row number of the two-dimensional array,output the real signals's number.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int SDev_GetFrSignalsInFrame(const char* chnName,
                                            const char* frameName,
@@ -553,7 +553,7 @@ SDEVICE_EXPORT int SDev_GetFrSignalsInFrame(const char* chnName,
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
  * \param@in frameName: the frame name to be check.
  * \param@in/out msgInfo: a pionter of a FibexFrameInfo to  put paramitor in it.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int SDev_GetFrFrameInfo(const char* chnName,
                                       const char* frameName,
@@ -563,7 +563,7 @@ SDEVICE_EXPORT int SDev_GetFrFrameInfo(const char* chnName,
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
  * \param@in signalName: the signal name to be check.
  * \param@in/out signalInfo: a pionter of a FibexSignalInfo to  put paramitor in it.
- * \return Function execution result，see wizbus_error.h defined.
+ * \return Function execution result，see ReturnCode defined.
  * */
 SDEVICE_EXPORT int SDev_GetFrSignalInfo(const char* chnName,
                                        const char* signalName,
@@ -572,4 +572,4 @@ SDEVICE_EXPORT int SDev_GetFrSignalInfo(const char* chnName,
 #ifdef __cplusplus
 }
 #endif
-#endif // WIZBUS_CAN_H
+#endif

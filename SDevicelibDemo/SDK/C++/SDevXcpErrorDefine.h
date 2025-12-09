@@ -1,5 +1,5 @@
-﻿#ifndef ERRORDEFINE_H
-#define ERRORDEFINE_H
+﻿#ifndef SDEVERRORDEFINE_H
+#define SDEVERRORDEFINE_H
 
 #define XCP_SUCCESS 0
 #define XCP_OpenPortFail -1
@@ -23,7 +23,6 @@
 #define XCP_INVALID_HANDLE -19  //
 #define XCP_SINGLE_BUFFER_NOT_ENABLED -20  //
 #define XCP_READ_OVERTIME -21  //
-#define XCP_WIZBUS_NOT_SUPPORT -22  //
 #define XCP_BUS_NOT_SUPPORT -23  //
 #define XCP_UNLOCK_DAQ_FAIL -24  //
 #define XCP_UNLOCK_CAL_FAIL -24  //

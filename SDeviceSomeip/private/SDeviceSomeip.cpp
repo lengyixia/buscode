@@ -140,32 +140,22 @@ int  creatArxmlParser(HANDLE *h,const c_int8_t * filePath)
     return SOMEIP_SUCCESS;
 }
 
-int getAllServiceInterfaceNames(HANDLE handle,c_int8_t* msgsName, c_uint32_t length)
+static int makeDataArrayFromDb(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *fieldName,ByteArray& raw)
 {
-    int ret=0;
-    std::vector<std::string> serviceInterfaceNames;
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
-    auto index=ArxmlHandleMap.find(us);
-    if(index==ArxmlHandleMap.end())
+    auto iter=ArxmlHandleMap.find(us);
+    if(iter==ArxmlHandleMap.end())
         return INVALID_ARXML_HANDLE;
-    ret=us->getAllServiceInterfaceNames(serviceInterfaceNames);
-//    std::cout<<"n: "<<ret<<std::endl;
-    if(ret != 0)
-    {
+    std::shared_ptr<FieldInfo> fieldInfo=nullptr;
+    std::shared_ptr<InterfaceInformation> info=us->getInterfaceInfoByInstanceName(instanceName);
+    if(!info)
+        return SERVICE_NAME_NOT_FOUND;
+    int ret=us->getFieldInfoByName(fieldName,fieldInfo);
+    if(ret)
         return ret;
-    }
-    std::string str;
-    for(auto& s:serviceInterfaceNames)
-    {
-        if(!str.empty())
-            str.push_back(',');
-        str.append(s);
-    }
-    if(length<str.size()+1)
-        return NEED_MORE_SPACE;
-    strncpy(msgsName,str.c_str(),length);
-    return SOMEIP_SUCCESS;
+    auto cpp=fieldInfo->Cpp;
+    return cpp->makeRawData(cpp, raw);
 }
 
 int getAllRequiredServiceInstanceNames(HANDLE handle,c_int8_t* msgsName,c_uint32_t length)
@@ -221,63 +211,6 @@ int getAllProvidedServiceInstanceNames(HANDLE handle,c_int8_t* msgsName,c_uint32
     return res;
 }
 
-/*
-int makeCppTag(HANDLE handle,std::shared_ptr<CppTag> cppTag, std::shared_ptr<Cpp> cpp)
-{
-    auto us=static_cast<EthArxmlFile*>(handle);
-    {
-        READLOCKMAP;
-        auto index=RecvHandleMap.find(us);
-        if(index==RecvHandleMap.end())
-            return 4;
-    }
-    auto mp=us->getArxml()->getCppTagMap();
-    auto it=mp->find(cpp->shortName);
-    if(it != mp->end())
-    {
-        cppTag=it->second;
-    }
-    if(cppTag==nullptr)
-    {
-        cppTag =std::make_shared<CppTag>();
-    }
-    cppTag->shortName=const_cast<char*>(cpp->shortName.c_str());
-    cppTag->categry=cpp->categry;
-    cppTag->type=cpp->type;
-    cppTag->arraySize=cpp->arraySize;
-    // cppTag->computhed->category=cpp->computhed->category;
-    cppTag->dataConstrs=cpp->dataConstrs.get();
-    cppTag->arraySize=cpp->arraySize;
-    cppTag->vectorSize=cpp->vectorSize;
-    cppTag->currntValue=cpp->currntValue;
-
-    // int len=cpp->temArgument->size();
-
-    std::shared_ptr<CppTag []> pt =std::shared_ptr<CppTag[]>(new CppTag[len]);
-    for(int i=0;i<len;i++)
-    {
-        std::shared_ptr<CppTag> tag=std::make_shared<CppTag>();
-        makeCppTag(handle,tag,cpp->temArgument->at(i));
-        pt[i]=*tag.get();
-    }
-    cppTag->temArgument=pt.get();
-    cppTag->temArgumentNumber=len;
-    int len2=cpp->subElement->size();
-    std::shared_ptr<SubElementTag []> subElementTag =std::shared_ptr<SubElementTag [] >(new SubElementTag[len2]);
-    for(int i=0;i<cpp->subElement->size();i++)
-    {
-        subElementTag[i].shortName=const_cast<char*>(cpp->subElement->at(i)->shortName.c_str());
-        std::shared_ptr<CppTag> tag2=std::make_shared<CppTag>();
-        makeCppTag(handle,tag2,cpp->subElement->at(i)->subCpp);
-        subElementTag[i].subCpp=tag2.get();
-    }
-    cppTag->subElementNumber=len2;
-    cppTag->subElement=subElementTag.get();
-    mp->insert(std::make_pair(cppTag->shortName,cppTag));
-    return 0;
-}
-*/
-
 int EndpointToEndpointInfo(std::shared_ptr<Endpoint> endpoint,EndpointInfo &endpointinfo)
 {
     if(endpoint==nullptr)
@@ -325,77 +258,79 @@ int ServerConfigToServerTimerConfig(std::shared_ptr<ServerConfig> config,ServerT
 }
 
 //通过服务名称获取服务的client实例
-int getServiceRequiredInstance(HANDLE handle,const c_int8_t * interfaceName,RequiredServiceInstaceInformation requiredServiceInstaces[],c_uint16_t *number)
+static int getServiceRequiredInstance(HANDLE handle,const c_int8_t * interfaceName,RequiredServiceInstaceInformation requiredServiceInstaces[],c_uint16_t *number)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto index=ArxmlHandleMap.find(us);
     if(index==ArxmlHandleMap.end())
         return INVALID_ARXML_HANDLE;
-    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=us->getArxml()-> getInterfaceInformation();
-    auto it=InterfaceInformationMap->find(interfaceName);
-    int len=it->second->requiredServiceInstaceInfo->size();
+    const auto& InterfaceInformationMap=us->getInterfaceInfoMap();
+    auto it=InterfaceInformationMap.find(interfaceName);
+    int len=it->second->requiredServiceInstaceInfo.size();
     if(*number<len)
     {
         return NEED_MORE_SPACE;
     }
     *number=len;
-    if(it!=InterfaceInformationMap->end())
+    if(it!=InterfaceInformationMap.end())
     {
-        for(int i=0;i<it->second->requiredServiceInstaceInfo->size();i++)
+        for(size_t i=0;i<it->second->requiredServiceInstaceInfo.size();i++)
         {
             //shortName
-            requiredServiceInstaces[i].requiredMinorVersion=it->second->requiredServiceInstaceInfo->at(i)->requiredMinorVersion;
-            requiredServiceInstaces[i].requiredServiceInstanceId=it->second->requiredServiceInstaceInfo->at(i)->requiredServiceInstanceId;
-            requiredServiceInstaces[i].protocol=const_cast<char*>(it->second->requiredServiceInstaceInfo->at(i)->protocol.data());
-            requiredServiceInstaces[i].shortName=const_cast<char*>(it->second->requiredServiceInstaceInfo->at(i)->shortName.data());
-            requiredServiceInstaces[i].port=it->second->requiredServiceInstaceInfo->at(i)->port;
-            EndpointToEndpointInfo(it->second->requiredServiceInstaceInfo->at(i)->unicastEndpoint, requiredServiceInstaces[i].unicastEndpoint);
-            requiredServiceInstaces[i].sd.SDPort=const_cast<char*>(it->second->requiredServiceInstaceInfo->at(i)->sd->serviceDiscoveryPort.data());
-            EndpointToEndpointInfo(it->second->requiredServiceInstaceInfo->at(i)->sd->endpoint, requiredServiceInstaces[i].sd.endpoint);
+            requiredServiceInstaces[i].requiredMinorVersion=it->second->requiredServiceInstaceInfo.at(i)->requiredMinorVersion;
+            requiredServiceInstaces[i].requiredServiceInstanceId=it->second->requiredServiceInstaceInfo.at(i)->requiredServiceInstanceId;
+            requiredServiceInstaces[i].protocol=const_cast<char*>(it->second->requiredServiceInstaceInfo.at(i)->protocol.data());
+            requiredServiceInstaces[i].shortName=const_cast<char*>(it->second->requiredServiceInstaceInfo.at(i)->shortName.data());
+            requiredServiceInstaces[i].port=it->second->requiredServiceInstaceInfo.at(i)->port;
+            EndpointToEndpointInfo(it->second->requiredServiceInstaceInfo.at(i)->unicastEndpoint, requiredServiceInstaces[i].unicastEndpoint);
+            requiredServiceInstaces[i].sd.SDPort=const_cast<char*>(it->second->requiredServiceInstaceInfo.at(i)->sd->serviceDiscoveryPort.data());
+            EndpointToEndpointInfo(it->second->requiredServiceInstaceInfo.at(i)->sd->endpoint, requiredServiceInstaces[i].sd.endpoint);
             //requiredServiceInstaces[i].sd.SDPort=const_cast<char*>(it->second->requiredServiceInstaceInfo->at(i)->sd->serviceDiscoveryPort.c_str());
-            ClientConfigToClientTimerConfig(it->second->requiredServiceInstaceInfo->at(i)->config, requiredServiceInstaces[i].config);
+            ClientConfigToClientTimerConfig(it->second->requiredServiceInstaceInfo.at(i)->config, requiredServiceInstaces[i].config);
         }
     }
 
     return 0;
 }
 
+
 //通过服务名称获取服务的server实例
-int getServiceProvidedInstance(HANDLE handle,const c_int8_t * interfaceName,ProvidedServiceInstaceInformation providedServiceInstaces[],c_uint16_t *number)
+static int getServiceProvidedInstance(HANDLE handle,const c_int8_t * interfaceName,ProvidedServiceInstaceInformation providedServiceInstaces[],c_uint16_t *number)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto index=ArxmlHandleMap.find(us);
     if(index==ArxmlHandleMap.end())
         return INVALID_ARXML_HANDLE;
-    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=us->getArxml()->getInterfaceInformation();
-    auto it=InterfaceInformationMap->find(interfaceName);
-    int len=it->second->providedServiceInstaceInfo->size();
+    const auto& InterfaceInformationMap=us->getInterfaceInfoMap();
+    auto it=InterfaceInformationMap.find(interfaceName);
+    int len=it->second->providedServiceInstaceInfo.size();
     if(*number<len)
     {
         return NEED_MORE_SPACE;
     }
     *number=len;
-    if(it!=InterfaceInformationMap->end())
+    if(it!=InterfaceInformationMap.end())
     {
-        for(int i=0;i<it->second->providedServiceInstaceInfo->size();i++)
+        for(size_t i=0;i<it->second->providedServiceInstaceInfo.size();i++)
         {
-            providedServiceInstaces[i].protocol=const_cast<char*>(it->second->providedServiceInstaceInfo->at(i)->protocol.data());
-            providedServiceInstaces[i].shortName=const_cast<char*>(it->second->providedServiceInstaceInfo->at(i)->shortName.data());
-            providedServiceInstaces[i].port=it->second->providedServiceInstaceInfo->at(i)->port;
-            EndpointToEndpointInfo(it->second->providedServiceInstaceInfo->at(i)->unicastEndpoint, providedServiceInstaces[i].unicastEndpoint);
-            providedServiceInstaces[i].sd.SDPort=const_cast<char*>(it->second->providedServiceInstaceInfo->at(i)->sd->serviceDiscoveryPort.data());
-            EndpointToEndpointInfo(it->second->providedServiceInstaceInfo->at(i)->sd->endpoint, providedServiceInstaces[i].sd.endpoint);
-            ServerConfigToServerTimerConfig(it->second->providedServiceInstaceInfo->at(i)->config,providedServiceInstaces[i].config);
+            providedServiceInstaces[i].protocol=const_cast<char*>(it->second->providedServiceInstaceInfo.at(i)->protocol.data());
+            providedServiceInstaces[i].shortName=const_cast<char*>(it->second->providedServiceInstaceInfo.at(i)->shortName.data());
+            providedServiceInstaces[i].port=it->second->providedServiceInstaceInfo.at(i)->port;
+            EndpointToEndpointInfo(it->second->providedServiceInstaceInfo.at(i)->unicastEndpoint, providedServiceInstaces[i].unicastEndpoint);
+            providedServiceInstaces[i].sd.SDPort=const_cast<char*>(it->second->providedServiceInstaceInfo.at(i)->sd->serviceDiscoveryPort.data());
+            EndpointToEndpointInfo(it->second->providedServiceInstaceInfo.at(i)->sd->endpoint, providedServiceInstaces[i].sd.endpoint);
+            ServerConfigToServerTimerConfig(it->second->providedServiceInstaceInfo.at(i)->config,providedServiceInstaces[i].config);
         }
     }
 
     return 0;
 }
 
+
 //通过服务名称获取服务的所有信息
-int getServiceInterfaceInformation(HANDLE handle, const c_int8_t * interfaceName,InterfaceInfo *interfaceInfo)
+int getServiceInterfaceInfoByInstanceName(HANDLE handle, const c_int8_t * instanceName,InterfaceInfo *faceInfo)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     {
@@ -404,149 +339,169 @@ int getServiceInterfaceInformation(HANDLE handle, const c_int8_t * interfaceName
     if(index==ArxmlHandleMap.end())
         return INVALID_ARXML_HANDLE;
     }
-    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=us->getArxml()->getInterfaceInformation();
-    auto it=InterfaceInformationMap->find(interfaceName);
-    if(it!=InterfaceInformationMap->end())
-    {
 
-        interfaceInfo->shortName=const_cast<char*>(it->second->shortName.c_str());
-        interfaceInfo->serviceInterfaceId=it->second->serviceInterfaceId;
-        interfaceInfo->interfaceMajorversion=it->second->interfaceMajorversion;
-        interfaceInfo->interfaceMinorVersion=it->second->interfaceMinorVersion;
+    auto iter=us->serviceInstanceInterfaceInfo.find(instanceName);
+    if(iter!=us->serviceInstanceInterfaceInfo.end())
+    {
+        *faceInfo = *iter->second;
+        return SOMEIP_SUCCESS;
+    }
+
+    std::shared_ptr<InterfaceInfo> interfaceInfo(new InterfaceInfo);
+    const auto& InterfaceInfo=us->getInterfaceInfoByInstanceName(instanceName);
+    if(InterfaceInfo)
+    {
+        interfaceInfo->shortName=const_cast<char*>(InterfaceInfo->shortName.c_str());
+        interfaceInfo->serviceInterfaceId=InterfaceInfo->serviceInterfaceId;
+        interfaceInfo->interfaceMajorversion=InterfaceInfo->interfaceMajorversion;
+        interfaceInfo->interfaceMinorVersion=InterfaceInfo->interfaceMinorVersion;
         //interfaceInfo->
 
         //field
-        int len=it->second->field->size();
+        int len=InterfaceInfo->field.size();
         interfaceInfo->fieldNumber=len;
-        std::shared_ptr<Field []> pt =std::shared_ptr<Field[]>(new Field[len]);
+        std::shared_ptr<vector<Field>> pt;
+        pt->resize(len);
+
         for(int i=0;i<len;i++)
         {
-            if(it->second->field->at(i)->getting!=nullptr)
+            if(InterfaceInfo->field.at(i)->getting!=nullptr)
             {
                 std::shared_ptr<Get> get =std::make_shared<Get>();
-                get->methodId=it->second->field->at(i)->getting->methodId;
-                get->transportProtocol=const_cast<char*>(it->second->field->at(i)->getting->transportProtocol.c_str());
-                pt[i].getting=get.get();
-                us->getArxml()->getGetMap()->insert(std::make_pair(it->second->field->at(0)->shortName,get));
+                get->methodId=InterfaceInfo->field.at(i)->getting->methodId;
+                get->transportProtocol=const_cast<char*>(InterfaceInfo->field.at(i)->getting->transportProtocol.c_str());
+                (*pt)[i].getting=get.get();
+                us->getMap.insert(std::make_pair(InterfaceInfo->field.at(0)->shortName,get));
             }else
             {
-                pt[i].getting=nullptr;
+                (*pt)[i].getting=nullptr;
             }
-            if(it->second->field->at(i)->setting!=nullptr)
+            if(InterfaceInfo->field.at(i)->setting!=nullptr)
             {
                 std::shared_ptr<Set> set =std::make_shared<Set>();
-                set->methodId=it->second->field->at(i)->setting->methodId;
-                set->transportProtocol=const_cast<char*>(it->second->field->at(i)->setting->transportProtocol.c_str());
-                pt[i].setting=set.get();
-                us->getArxml()->getSetMap()->insert(std::make_pair(it->second->field->at(0)->shortName,set));
+                set->methodId=InterfaceInfo->field.at(i)->setting->methodId;
+                set->transportProtocol=const_cast<char*>(InterfaceInfo->field.at(i)->setting->transportProtocol.c_str());
+                (*pt)[i].setting=set.get();
+                us->setMap.insert(std::make_pair(InterfaceInfo->field.at(0)->shortName,set));
             }else
             {
-                pt[i].setting=nullptr;
+                (*pt)[i].setting=nullptr;
             }
 
-            if(it->second->field->at(i)->notifier!=nullptr)
+            if(InterfaceInfo->field.at(i)->notifier!=nullptr)
             {
                 std::shared_ptr<Notified> notifier =std::make_shared<Notified>();
-                notifier->eventId=it->second->field->at(i)->notifier->eventId;
-                notifier->transportProtocol=const_cast<char*>(it->second->field->at(i)->notifier->transportProtocol.c_str());
-                notifier->shortName=const_cast<char*>(it->second->field->at(i)->notifier->shortName.c_str());
-                pt[i].notifier=notifier.get();
-                us->getArxml()->getNotifiedMap()->insert(std::make_pair(it->second->field->at(0)->shortName,notifier));
+                notifier->eventId=InterfaceInfo->field.at(i)->notifier->eventId;
+                notifier->transportProtocol=const_cast<char*>(InterfaceInfo->field.at(i)->notifier->transportProtocol.c_str());
+                notifier->shortName=const_cast<char*>(InterfaceInfo->field.at(i)->notifier->shortName.c_str());
+                (*pt)[i].notifier=notifier.get();
+                us->notifiedMap.insert(std::make_pair(InterfaceInfo->field.at(0)->shortName,notifier));
             }else
             {
-                pt[i].notifier=nullptr;
+                (*pt)[i].notifier=nullptr;
             }
 
-            pt[i].shortName=const_cast<char*>(it->second->field->at(i)->shortName.c_str());
-            pt[i].hasGetSetNotifier=it->second->field->at(i)->hasGetSetNotifier;
-            pt[i].categry=it->second->field->at(i)->Cpp->categry;
+            (*pt)[i].shortName=const_cast<char*>(InterfaceInfo->field.at(i)->shortName.c_str());
+            (*pt)[i].hasGetSetNotifier=InterfaceInfo->field.at(i)->hasGetSetNotifier;
+            (*pt)[i].categry=InterfaceInfo->field.at(i)->Cpp->categry;
         }
 
-        us->getArxml()->GetFieldMap()->insert(std::make_pair(interfaceName,pt));
-        interfaceInfo->field=pt.get();
-        //std::cout<<"cpp:"<<interfaceInfo->field->cpp->shortName<<std::endl;
-        //  std::cout<<"CPP.category:"<<interfaceInfo->field->cpp->categry<<std::endl;
+        us->fieldMap.insert(std::make_pair(instanceName,pt));
+        interfaceInfo->field=pt.get()->data();
+        interfaceInfo->fieldNumber=pt->size();
         //method
-        int len2=it->second->method->size();
+        int len2=InterfaceInfo->method.size();
         interfaceInfo->methodNumber=len2;
         if(len2==0)
         {
             interfaceInfo->method=nullptr;
         }else
         {
-            std::shared_ptr<Method []> pt2 =std::shared_ptr<Method[]>(new Method[len2]);
+            std::shared_ptr<vector<Method>> pt2(new vector<Method>);
+            pt2->resize(len2);
             for(int i=0;i<len2;i++)
             {
-                pt2[i].shortName=const_cast<char*>(it->second->method->at(i)->shortName.c_str());
-                pt2[i].methodId=it->second->method->at(i)->methodId;
-                if(it->second->method->at(i)->fireAndForget!="")
+                (*pt2)[i].shortName=const_cast<char*>(InterfaceInfo->method.at(i)->shortName.c_str());
+                (*pt2)[i].methodId=InterfaceInfo->method.at(i)->methodId;
+                if(InterfaceInfo->method.at(i)->fireAndForget!="")
                 {
-                    pt2[i].fireAndForget=const_cast<char*>(it->second->method->at(i)->fireAndForget.c_str());
+                    (*pt2)[i].fireAndForget=const_cast<char*>(InterfaceInfo->method.at(i)->fireAndForget.c_str());
                 }else{
-                    pt2[i].fireAndForget="";
+                    (*pt2)[i].fireAndForget="";
                 }
 
-                pt2[i].transportProtocol=const_cast<char*>(it->second->method->at(i)->transportProtocol.c_str());
+                (*pt2)[i].transportProtocol=const_cast<char*>(InterfaceInfo->method.at(i)->transportProtocol.c_str());
                 //Argument
-                int len3=it->second->method->at(i)->ArgumentData->size();
-                std::shared_ptr<Argument []> pt3 =std::shared_ptr<Argument[]>(new Argument[len3]);
-
+                int len3=InterfaceInfo->method.at(i)->ArgumentData.size();
+                std::shared_ptr<vector<Argument>> pt3(new vector<Argument>());
+                pt3->resize(len3);
                 for(int j=0;j<len3;j++)
                 {
-                    pt3[j].categry=it->second->method->at(i)->ArgumentData->at(j)->cpp->categry;
-                    pt3[j].shortName=const_cast<char*>(it->second->method->at(i)->ArgumentData->at(j)->shortName.c_str());
-                    pt3[j].direction=const_cast<char*>(it->second->method->at(i)->ArgumentData->at(j)->direction.c_str());
+                    (*pt3)[j].categry=InterfaceInfo->method.at(i)->ArgumentData.at(j)->cpp->categry;
+                    (*pt3)[j].shortName=const_cast<char*>(InterfaceInfo->method.at(i)->ArgumentData.at(j)->shortName.c_str());
+                    (*pt3)[j].direction=const_cast<char*>(InterfaceInfo->method.at(i)->ArgumentData.at(j)->direction.c_str());
                 }
-                pt2[i].argumentData=pt3.get();
-                us->getArxml()->getArgumentMap()->insert(std::make_pair(pt2[i].shortName,pt3));
+                (*pt2)[i].argumentData=pt3.get()->data();
+                (*pt2)[i].argumentDataNumber=pt3->size();
+                us->argumentMap.insert(std::make_pair((*pt2)[i].shortName,pt3));
             }
-            interfaceInfo->method=pt2.get();
-            us->getArxml()->getMethodMap()->insert(std::make_pair(interfaceName,pt2));
+            interfaceInfo->method=pt2.get()->data();
+            interfaceInfo->methodNumber=pt2->size();
+            us->methodMap.insert(std::make_pair(instanceName,pt2));
         }
         //eventGroup
-        int len4=it->second->eventGroup->size();
+        int len4=InterfaceInfo->eventGroup.size();
         interfaceInfo->eventGroupNumber=len4;
-        std::shared_ptr<EventGroupInfomation []> pt4 =std::shared_ptr<EventGroupInfomation[]>(new EventGroupInfomation[len4]);
+        std::shared_ptr<vector<EventGroupInfomation>> pt4(new vector<EventGroupInfomation>());
+        pt4->resize(len4);
         for(int i=0;i<len4;i++)
         {
-            pt4[i].shortName=const_cast<char*>(it->second->eventGroup->at(i)->shortName.c_str());
-            pt4[i].eventGroupId=it->second->eventGroup->at(i)->eventGroupId;
+            (*pt4)[i].shortName=const_cast<char*>(InterfaceInfo->eventGroup.at(i)->shortName.c_str());
+            (*pt4)[i].eventGroupId=InterfaceInfo->eventGroup.at(i)->eventGroupId;
             //Argument
-            int len5=it->second->eventGroup->at(i)->notifier->size();
-            std::shared_ptr<Notified []> pt5 =std::shared_ptr<Notified[]>(new Notified[len5]);
+            int len5=InterfaceInfo->eventGroup.at(i)->notifier.size();
+            std::shared_ptr<vector<Notified>> pt5(new vector<Notified>());
+            pt5->resize(len5);
             for(int j=0;j<len5;j++)
             {
-                pt5[j].shortName=const_cast<char*>(it->second->eventGroup->at(i)->notifier->at(j)->shortName.c_str());
-                pt5[j].transportProtocol=const_cast<char*>(it->second->eventGroup->at(i)->notifier->at(j)->transportProtocol.c_str());
-                pt5[j].eventId=it->second->eventGroup->at(i)->notifier->at(j)->eventId;
+                (*pt5)[j].shortName=const_cast<char*>(InterfaceInfo->eventGroup.at(i)->notifier.at(j)->shortName.c_str());
+                (*pt5)[j].transportProtocol=const_cast<char*>(InterfaceInfo->eventGroup.at(i)->notifier.at(j)->transportProtocol.c_str());
+                (*pt5)[j].eventId=InterfaceInfo->eventGroup.at(i)->notifier.at(j)->eventId;
             }
-            pt4[i].notifier=pt5.get();
-            us->getArxml()->getNotifiedListMap()->insert(std::make_pair(pt4[i].shortName,pt5));
+            (*pt4)[i].notifier=pt5.get()->data();
+            (*pt4)[i].notifierNumber=pt5->size();
+            us->notifiedListMap.insert(std::make_pair((*pt4)[i].shortName,pt5));
         }
-        interfaceInfo->eventGroup=pt4.get();
-        us->getArxml()->getEventGroupMap()->insert(std::make_pair(interfaceName,pt4));
+        interfaceInfo->eventGroup=pt4.get()->data();
+        us->eventGroupMap.insert(std::make_pair(instanceName,pt4));
 
         // getServiceRequiredInstance
-        uint16_t len6=(uint16_t)it->second->requiredServiceInstaceInfo->size();
+        uint16_t len6=(uint16_t)InterfaceInfo->requiredServiceInstaceInfo.size();
         interfaceInfo->requiredServiceInstaceInfoNumber=len6;
         if(len6)
         {
-            std::shared_ptr<RequiredServiceInstaceInformation []> pt =std::shared_ptr<RequiredServiceInstaceInformation[]>(new RequiredServiceInstaceInformation[len6]);
-            getServiceRequiredInstance(handle,interfaceName,pt.get(),&len6);
-            interfaceInfo->requiredServiceInstaceInfo=pt.get();
-            us->getArxml()->GetRuiredServiceInstaceInformationMap()->insert(std::make_pair(interfaceName,pt));
+            std::shared_ptr<std::vector<RequiredServiceInstaceInformation>> pt(new std::vector<RequiredServiceInstaceInformation>());
+            pt->resize(len6);
+            getServiceRequiredInstance(handle,InterfaceInfo->shortName.c_str(),pt->data(),&len6);
+            interfaceInfo->requiredServiceInstaceInfo=pt->data();
+            us->serviceNameRequiredInstance.insert(std::make_pair(instanceName,pt));
         }
-        uint16_t len7=(uint16_t)it->second->providedServiceInstaceInfo->size();
+        uint16_t len7=(uint16_t)InterfaceInfo->providedServiceInstaceInfo.size();
         interfaceInfo->providedServiceInstaceInfoNumber=len7;
-        if(it->second->providedServiceInstaceInfo->size()>0)
+        if(InterfaceInfo->providedServiceInstaceInfo.size()>0)
         {
-            std::shared_ptr<ProvidedServiceInstaceInformation []> pt =std::shared_ptr<ProvidedServiceInstaceInformation[]>(new ProvidedServiceInstaceInformation[len7]);
-            getServiceProvidedInstance(handle,interfaceName,pt.get(),&len7);
-            interfaceInfo->providedServiceInstaceInfo=pt.get();
-            us->getArxml()->GetProvidedServiceInstaceInformation()->insert(std::make_pair(interfaceName,pt));
+            std::shared_ptr<std::vector<ProvidedServiceInstaceInformation>> pt(new std::vector<ProvidedServiceInstaceInformation>());
+            pt->resize(len7);
+            getServiceProvidedInstance(handle,InterfaceInfo->shortName.c_str(),pt->data(),&len7);
+            interfaceInfo->providedServiceInstaceInfo=pt->data();
+            us->serviceNameProvideInstance.insert(std::make_pair(instanceName,pt));
         }
+
+        us->serviceInstanceInterfaceInfo.insert(std::make_pair(instanceName,interfaceInfo));
+        *faceInfo=*interfaceInfo;
+        return SOMEIP_SUCCESS;
     }    
-    return 0;
+    return SERVICE_NAME_NOT_FOUND;
 }
 
 int  rawToPhyString(HANDLE handle, long long raw, char * phyStr, c_uint8_t strlen, const char * cppName)
@@ -835,22 +790,22 @@ bool isFieldHasNotifier(uint8_t state)
     return state & 0x01;
 }
 
-int addOfferServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *interfaceName, const EndPoint *GateWayMappedipAddr)
+int addOfferServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, const EndPoint *GateWayMappedipAddr)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto iter=ArxmlHandleMap.find(us);
     if(iter==ArxmlHandleMap.end())
         return INVALID_ARXML_HANDLE;
-    std::shared_ptr<InterfaceInformation> iface = us->getArxml()->getInterfaceInformationByName(string(interfaceName));
+    std::shared_ptr<InterfaceInformation> iface = us->getInterfaceInfoByInstanceName(string(instanceName));
     if(iface == nullptr)
         return SERVICE_NAME_NOT_FOUND;
     auto fields = iface->field;
-    int fieldSize = fields->size();
+    int fieldSize = fields.size();
     vector<ServiceField> serviceFields;
     serviceFields.resize(fieldSize);
     int inx = 0;
-    for(auto& fd : *fields)
+    for(auto& fd : fields)
     {
         auto status = fd->hasGetSetNotifier;
         if(isFieldHasGetting(status))
@@ -870,7 +825,7 @@ int addOfferServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, con
     }
     vector<MethodId> serviceMethods;
     auto & meths=iface->method;
-    for(auto& m:*meths)
+    for(auto& m:meths)
     {
         serviceMethods.emplace_back((MethodId)m->methodId);
     }
@@ -891,14 +846,14 @@ int addOfferServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, con
         offer.methodIdNumber=serviceMethods.size();
         auto eventGrp = iface->eventGroup;
         vector<EventGroupInfo> eventGroups;
-        eventGroups.resize(eventGrp->size());
+        eventGroups.resize(eventGrp.size());
         int index=0;
-        for(auto& egrp : *eventGrp)
+        for(auto& egrp : eventGrp)
         {
             eventGroups[index].eventGroupId=egrp->eventGroupId;
             vector<uint16_t> events;
             auto notifiers=egrp->notifier;
-            for(auto& event : *notifiers)
+            for(auto& event : notifiers)
             {
                 events.push_back(event->eventId);
             }
@@ -933,14 +888,14 @@ int addOfferServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, con
             offer.methodIdNumber=serviceMethods.size();
             auto eventGrp = iface->eventGroup;
             vector<EventGroupInfo> eventGroups;
-            eventGroups.resize(eventGrp->size());
+            eventGroups.resize(eventGrp.size());
             int index=0;
-            for(auto& egrp : *eventGrp)
+            for(auto& egrp : eventGrp)
             {
                 eventGroups[index].eventGroupId=egrp->eventGroupId;
                 vector<uint16_t> events;
                 auto notifiers=egrp->notifier;
-                for(auto& event : *notifiers)
+                for(auto& event : notifiers)
                 {
                     events.push_back(event->eventId);
                 }
@@ -963,23 +918,24 @@ int addOfferServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, con
     }
 }
 
-int addRequiredServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *interfaceName, EventGroupInfoForSuscript groupToSubcript, const EndPoint *GateWayMappedipAddr)
+int addRequiredServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, EventGroupInfoForSuscript groupToSubcript, const EndPoint *GateWayMappedipAddr)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto iter=ArxmlHandleMap.find(us);
     if(iter==ArxmlHandleMap.end())
         return INVALID_ARXML_HANDLE;
-    std::shared_ptr<InterfaceInformation> iface = us->getArxml()->getInterfaceInformationByName(string(interfaceName));
-//    std::cout << string(instanceName) << endl;
+    std::shared_ptr<InterfaceInformation> iface = us->getInterfaceInfoByInstanceName(string(instanceName));
     if(iface == nullptr)
         return SERVICE_NAME_NOT_FOUND;
     auto fields = iface->field;
-    int fieldSize = fields->size();
+    int fieldSize = fields.size();
     vector<ServiceField> serviceFields;
     serviceFields.resize(fieldSize);
+    vector<ByteArray> fieldValueArr;
+    fieldValueArr.resize(fieldSize);
     int inx = 0;
-    for(auto& fd : *fields)
+    for(auto& fd : fields)
     {
         auto status = fd->hasGetSetNotifier;
         if(isFieldHasGetting(status))
@@ -995,6 +951,7 @@ int addRequiredServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, 
             serviceFields[inx].fieldFunction.notify=fd->notifier->eventId;
         }
         serviceFields[inx].fieldName=fd->shortName.c_str();
+        //添加filed value
         inx++;
     }
     std::shared_ptr<ProvidedServiceInstaceInfo> providedServiceInstaces;
@@ -1013,7 +970,7 @@ int addRequiredServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, 
         vector<uint16_t> eventGrpVec;
         if(groupToSubcript.eventGroupNum == 0)
         {
-            for(auto &eventGrp : *eventGrps)
+            for(auto &eventGrp : eventGrps)
             {
                 eventGrpVec.push_back(eventGrp->eventGroupId);
             }
@@ -1041,7 +998,7 @@ int addRequiredServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, 
             vector<uint16_t> eventGrpVec;
             if(groupToSubcript.eventGroupNum == 0)
             {
-                for(auto &eventGrp : *eventGrps)
+                for(auto &eventGrp : eventGrps)
                 {
                     eventGrpVec.push_back(eventGrp->eventGroupId);
                 }
@@ -1100,7 +1057,7 @@ std::shared_ptr<Cpp> findNextLevelCppByName(std::shared_ptr<Cpp> cpp,const strin
     {
         for(auto& emp:*cpp->subElements)
         {
-            if(emp->structEleName==name)
+            if(emp->shortName==name)
                 return emp;
         }
     }
@@ -1123,13 +1080,12 @@ int getElementInfoInFieldPath(HANDLE handle, const c_int8_t *namePath, CppValueT
         return PATH_IS_INVALID;
     if(strvec.size()==1){ //路径只到service 层，返回 所有field信息
         std::vector<std::shared_ptr<FieldInfo>> interfaceFiled;
-        int ret=us->getServiceInterfaceFiled(strvec.at(0).c_str(),interfaceFiled);
+        int ret=us->getServiceInstanceFiled(strvec.at(0).c_str(),interfaceFiled);
         if(ret)
             return ret;
         *realNumber=interfaceFiled.size();
         if(interfaceFiled.size()>infoNumber)
         {
-
             return NEED_MORE_SPACE;
         }
         for(auto& vec:interfaceFiled)
@@ -1164,11 +1120,7 @@ int getElementInfoInFieldPath(HANDLE handle, const c_int8_t *namePath, CppValueT
         int i=0;
         for(auto& emp:*cpp->subElements)
         {
-            if(emp->structEleName.empty())
-                strncpy(info[i].name,emp->shortName.c_str(),MAX_NAME_LEN);
-            else
-                strncpy(info[i].name,emp->structEleName.c_str(),MAX_NAME_LEN);
-
+            strncpy(info[i].name,emp->shortName.c_str(),MAX_NAME_LEN);
             info[i].categorgy=emp->categry;
             i++;
         }
@@ -1176,7 +1128,7 @@ int getElementInfoInFieldPath(HANDLE handle, const c_int8_t *namePath, CppValueT
     }
 }
 
-int getServiceInterfaceFieldNames(HANDLE handle, const c_int8_t *serviceName, char *name, c_uint32_t nameLen)
+int getServiceFieldNames(HANDLE handle, const c_int8_t *instanceName, char *name, c_uint32_t nameLen)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
@@ -1184,7 +1136,8 @@ int getServiceInterfaceFieldNames(HANDLE handle, const c_int8_t *serviceName, ch
     if(iter==ArxmlHandleMap.end())
         return INVALID_ARXML_HANDLE;
     std::vector<std::shared_ptr<FieldInfo>> interfaceFiled;
-    int ret=us->getServiceInterfaceFiled(serviceName,interfaceFiled);
+    auto ptr=us->getInterfaceInfoByInstanceName(instanceName);
+    int ret=us->getServiceInterfaceFiled(ptr->shortName,interfaceFiled);
     if(ret)
         return ret;
     string nameStr;
@@ -1217,7 +1170,7 @@ int getPathCpp(HANDLE handle, const c_int8_t *namePath,std::shared_ptr<Cpp> &cpp
     auto strvec=Stringsplit(pth,".");
     if(strvec.size()<2) //必须到field层
         return PATH_IS_INVALID;
-    strvec.erase(strvec.begin()); //service
+    strvec.erase(strvec.begin()); //serviceinstance
     std::shared_ptr<FieldInfo> fieldInfo;
     int ret=us->getFieldInfoByName(strvec.at(0).c_str(),fieldInfo);
     if(ret)
@@ -1346,9 +1299,6 @@ int getElementPhysicalValue(HANDLE handle, const c_int8_t *namePath, ElementValu
     int ret=getPathCpp(handle,namePath,cpp);
     if(ret)
         return ret;
-    if(!cpp)
-        return PATH_IS_INVALID;
-//    std::cout << cpp->shortName.data() << (int)getCppPhyType(cpp) << endl;
     value->elementType=(ElementValueType)getCppPhyType(cpp);
     switch (value->elementType) {
     case E_BOOL:
@@ -1405,7 +1355,7 @@ int getElementPhysicalValue(HANDLE handle, const c_int8_t *namePath, ElementValu
     return VALUE_TYPE_NOT_MATCH;
 }
 
-int modifyFieldValueToNetWork(HANDLE handle, const c_int8_t *serviceName, const c_int8_t *fieldName,const FieldValue* value)
+int modifyFieldValueToNetWork(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *fieldName, const FieldValue* value)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
@@ -1413,35 +1363,20 @@ int modifyFieldValueToNetWork(HANDLE handle, const c_int8_t *serviceName, const 
     if(iter==ArxmlHandleMap.end())
         return INVALID_ARXML_HANDLE;
     std::shared_ptr<FieldInfo> fieldInfo=nullptr;
-    std::shared_ptr<InterfaceInformation> info;
-    int ret=us->getServiceInterfaceInformation(serviceName,info);
-    if(ret)
-        return ret;
-    ret=us->getFieldInfoByName(fieldName,fieldInfo);
+    std::shared_ptr<InterfaceInformation> info=us->getInterfaceInfoByInstanceName(instanceName);
+    if(info)
+        return SERVICE_NAME_NOT_FOUND;
+    int ret=us->getFieldInfoByName(fieldName,fieldInfo);
     if(ret)
         return ret;
     return setServiceFieldValue(info->serviceInterfaceId,fieldName,value);
 }
 
 
-int makeDataArrayFromDb(HANDLE handle, const c_int8_t *serviceName, const c_int8_t *fieldName, char *buffer, c_uint32_t bufferSize, c_uint32_t *realSize)
+int makeDataArrayFromDb(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *fieldName, char *buffer, c_uint32_t bufferSize, c_uint32_t *realSize)
 {
-    auto us=static_cast<EthArxmlFile*>(handle);
-    READLOCKMAP;
-    auto iter=ArxmlHandleMap.find(us);
-    if(iter==ArxmlHandleMap.end())
-        return INVALID_ARXML_HANDLE;
-    std::shared_ptr<FieldInfo> fieldInfo=nullptr;
-    std::shared_ptr<InterfaceInformation> info;
-    int ret=us->getServiceInterfaceInformation(serviceName,info);
-    if(ret)
-        return ret;
-    ret=us->getFieldInfoByName(fieldName,fieldInfo);
-    if(ret)
-        return ret;
-    auto cpp=fieldInfo->Cpp;
     ByteArray rawData;
-    ret=cpp->makeRawData(cpp, rawData);
+    int ret=makeDataArrayFromDb(handle,instanceName,fieldName,rawData);
     if(ret)
         return ret;
     *realSize=rawData.size();
@@ -1449,7 +1384,6 @@ int makeDataArrayFromDb(HANDLE handle, const c_int8_t *serviceName, const c_int8
         return NEED_MORE_SPACE;
     memcpy(buffer,rawData.data(),rawData.size());
     return SOMEIP_SUCCESS;
-
 }
 
 int getElementValueFromRaw(HANDLE handle, const c_int8_t *namePath, const FieldValue *fieldValue, ElementValue *value)
@@ -1569,7 +1503,7 @@ int readLastMethodCallInfo(ServiceId serviceId, MethodId methodId, FieldValue *i
 
 
 
-int getServiceIdByName(HANDLE handle, const c_int8_t *interfaceName, ServiceId *id)
+int getServiceIdByName(HANDLE handle, const c_int8_t *instanceName, ServiceId *id)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     {
@@ -1578,14 +1512,12 @@ int getServiceIdByName(HANDLE handle, const c_int8_t *interfaceName, ServiceId *
         if(index==ArxmlHandleMap.end())
             return INVALID_ARXML_HANDLE;
     }
-    std::shared_ptr<std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>> InterfaceInformationMap=us->getArxml()->getInterfaceInformation();
-    auto it=InterfaceInformationMap->find(interfaceName);
-    if(it!=InterfaceInformationMap->end()){
-      *id=it->second->serviceInterfaceId;
+    const auto&& face=us->getInterfaceInfoByInstanceName(instanceName);
+    if(face){
+      *id=face->serviceInterfaceId;
         return SOMEIP_SUCCESS;
     }
     return SERVICE_NAME_NOT_FOUND;
-
 }
 
 int setSomeIpRawDataCallback(EthRawDataCallback cb)

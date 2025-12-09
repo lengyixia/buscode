@@ -19,7 +19,7 @@ extern "C" {
 /*!
  * \brief 解析函数返回值含义，函数不可重入，后一次调用会修改前一次调用的结果
  * \param ret 函数的返回值
- * \return const char*：指向字符串，用户只使用，不得修改，不得delete，
+ * \return 无，
  */
 typedef char CodeString[128];
 SDEVICE_EXPORT void parseReturnCodeToString(int ret,CodeString str);
@@ -29,13 +29,13 @@ SDEVICE_EXPORT void parseErrorCodeToString(ErrorCode code,CodeString str);
  * \brief getDllPath get dll file path
  * \param path buffer
  * \param len buffer length
- * \return
+ * \return always return 0。
  */
 
 SDEVICE_EXPORT int    getDllPath(char* path,c_uint16_t len);
 /*!
  *  Initialize the library, which must be called before starting to use the library function, otherwise the program will report an error.
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_LibInit();
 /*!
@@ -43,14 +43,14 @@ SDEVICE_EXPORT int    SDev_LibInit();
  *  otherwise the program will report an error.
  * \param sdevManagerPath the SDeviceManager programe path,the SDK will open SDeviceManager if the sdevManagerPath is valid. The path must be utf-8 codec.
  * \param asWindService if true,start SDeviceManager as a windows service and did not show SDeviceManager window.
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_LibInitExt(const char* sdevManagerPath,bool asWinService);
 
 /*!
  *  Call this function before the end of the program running to clear the connection and end the background thread.
  * \param none.
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_LibExit();
 
@@ -60,7 +60,7 @@ SDEVICE_EXPORT int    SDev_LibExit();
  *  Query SDK communication port and connection status with SDeviceManager
  * \param@in/out port: user input a pointer of a c_uint16_t and function will put the result \port here.
  * \param@in/out state:  user input a pointer of a c_uint8_t and function will put the result \state here.1:connect,0:unconnect
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_GetPortCommWithSDevManager(c_uint16_t *port,
                                                  c_uint8_t* state);
@@ -68,21 +68,21 @@ SDEVICE_EXPORT int    SDev_GetPortCommWithSDevManager(c_uint16_t *port,
 /*!
  *  Set the callback function to be called when the connection status with the engine changes, and the user can set it as needed.
  * \param@in cb:  a pointer of a callback
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_SetCommWithSDevManagerStateCallBack(CommStateCallBack cb);
 
 /*!
  *  Clear the callback function called when the connection state of the engine changes.
  * \param none.
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_ClearCommWithSDevManagerStateCallBack();
 
 /*!
  *  Set the logging level of the SDK.
  * \param@in level: log level,range:0-7.
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_SetLogLevel(c_uint8_t level,const char* logDir="");
 
@@ -90,7 +90,7 @@ SDEVICE_EXPORT int    SDev_SetLogLevel(c_uint8_t level,const char* logDir="");
  *  Get the current version of the SDK and return a string.
  * \param@in/out version:  user input a pointer of a c_int8_t array and function will put the result \version here.
  * \param@in len: the size of the array.
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_GetLibVersion(c_int8_t *version, c_uint16_t len);
 
@@ -99,7 +99,7 @@ SDEVICE_EXPORT int    SDev_GetLibVersion(c_int8_t *version, c_uint16_t len);
  *  When there is an Error, this function can be used to view specific error information.
  * \param@in/out errorH: user input a pointer of a c_int8_t and function will put the result \errorH here. the high byte of error code.
  * \param@in/out errorL: user input a pointer of a c_int8_t and function will put the result \errorH here. the low byte of error code.
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_GetLastDeviceErrorCode(c_uint8_t *errorH, c_uint8_t* errorL);
 
@@ -109,12 +109,12 @@ SDEVICE_EXPORT int    SDev_GetLastDeviceErrorCode(c_uint8_t *errorH, c_uint8_t* 
  *  The application layer parses each port name
  * \param@in/out Chns: user input a pointer of a c_int8_t array and function will put the result \Chns here.
  * \param@in len: the size of the array.
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_GetAvaliableChns(c_int8_t *Chns, c_uint16_t len);
 
 /*!
- * \brief wbGetDeviceNameByChn Get the device name to which a certain channel belongs
+ * \brief SDev_GetDeviceNameByChn Get the device name to which a certain channel belongs
  * \param ChnName the channel name
  * \param DevName divice name buffer
  * \param devNameLen buffer length
@@ -125,14 +125,14 @@ SDEVICE_EXPORT int    SDev_GetDeviceNameByChn(const c_int8_t *ChnName, c_int8_t*
 /*!
  *  Set the callback function that actively notifies when the bus port changes, and users can set it according to their needs.
  * \param@in callback: @in a pointer of a callback
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_SetChnsChangeCallBack(PortInfoCallBack callback);
 
 /*!
  *  clear the callback that had been set.
  * \param none.
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_ClearChnsChangeCallBack();
 
@@ -141,7 +141,7 @@ SDEVICE_EXPORT int    SDev_ClearChnsChangeCallBack();
  *  Obtain the physical layer protocol of a port, which is located in PROTOCOL_TYPE Defined
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in/out protocol：user input a pointer of a c_int8_t and function will put the result \protocol here.
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_GetProtocolByChnName(const c_int8_t *chnName, c_uint8_t* protocol);
 
@@ -150,7 +150,7 @@ SDEVICE_EXPORT int    SDev_GetProtocolByChnName(const c_int8_t *chnName, c_uint8
  *  Open a chn
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in rxQueueSize：The port receives a buffer size of up to 20000 frames and a minimum of 1 frame
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 
 SDEVICE_EXPORT int    SDev_OpenChn(const c_int8_t *chnName,
@@ -168,7 +168,7 @@ SDEVICE_EXPORT bool    SDev_GetChnOpenState(const c_int8_t *chnName
  *  Set whether data can be received through chn's name
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in enable：value to be set,0: Do not receive, 1: Receive
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_EnableRecvByChn(const c_int8_t *chnName,
                                           c_int8_t enable );
@@ -176,7 +176,7 @@ SDEVICE_EXPORT int    SDev_EnableRecvByChn(const c_int8_t *chnName,
 /*!
  *  Close an already opened chn
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_CloseChn(const c_int8_t *chnName);
 
@@ -185,7 +185,7 @@ SDEVICE_EXPORT int    SDev_CloseChn(const c_int8_t *chnName);
  *  send a channel setting cmd and wait response
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in cmdLen：cmd len to be send
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_SendChnSetCmd(const c_int8_t *chnName,
                                         const c_uint8_t* cmd,
@@ -198,7 +198,7 @@ SDEVICE_EXPORT int    SDev_SendChnSetCmd(const c_int8_t *chnName,
  * \param@in resp len to be send
  * \param@in respLen len to be send
  * \param@in maxWaitTime len to be send
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_SendChnSetCmdWaitResponse(const c_int8_t *chnName,
                                                     const c_uint8_t* cmd,
@@ -216,7 +216,7 @@ SDEVICE_EXPORT int    SDev_SendChnSetCmdWaitResponse(const c_int8_t *chnName,
  * \param@in cycle：The repetition interval of periodic messages, in milliseconds
  * \param@in delay：The delay time of the first periodic message frame, in milliseconds
  * \param@in message：A pointer of a TxDataMessage that contains the periodic message details
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 
 SDEVICE_EXPORT int    SDev_SetCycleMsgInHw(const c_int8_t *chnName,
@@ -238,7 +238,7 @@ SDEVICE_EXPORT int    SDev_SetCycleMsgInHw(const c_int8_t *chnName,
  * \param dataLen data byte count
  * \param dataPtr data content
  * \param option message type(CAN LIN or FlexRay)
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_SetCycleMsgInHw_2(const c_int8_t *chnName,
                                             c_int16_t  index,
@@ -251,14 +251,14 @@ SDEVICE_EXPORT int    SDev_SetCycleMsgInHw_2(const c_int8_t *chnName,
                                             );
 
 /**
- * @brief wbSetCycleMsgE2EInHw ,this function only used for CAN message
+ * @brief SDev_SetCycleMsgE2EOptionInHw ,this function only used for CAN message
  * @param chnName:chnName：the chn's name to operate,which is a string end with '\0'
  * @param index :index of cycle message
  * @param enable : 0: disable,1:enable
  * @param crcValue  :the pointer of crc, which is a 512 byte array. the value can be nullptr when enable = 0
  * @return
  */
-[[deprecated("will delete in future!")]]
+[[deprecated("will be deleted in future!")]]
 SDEVICE_EXPORT int    SDev_SetCycleMsgE2EOptionInHw(const c_int8_t *chnName,
                                                    c_int16_t  index,
                                                    c_uint8_t  enable,
@@ -266,13 +266,13 @@ SDEVICE_EXPORT int    SDev_SetCycleMsgE2EOptionInHw(const c_int8_t *chnName,
                                                    );
 
 /**
- * @brief wbSetCycleMsgE2EInHw ,this function only used for CAN message
+ * @brief SDev_GetCycleMsgE2EOptionInHw ,this function only used for CAN message
  * @param chnName:chnName：the chn's name to operate,which is a string end with '\0'
  * @param index :index of cycle message
  * @param enable : e2e option buffer(0: disable,1:enable)
  * @return
  */
-[[deprecated("will delete in future!")]]
+[[deprecated("will be deleted in future!")]]
 SDEVICE_EXPORT int    SDev_GetCycleMsgE2EOptionInHw(const c_int8_t *chnName,
                                                    c_int16_t  index,
                                                    c_uint8_t*  enable
@@ -284,7 +284,7 @@ SDEVICE_EXPORT int    SDev_GetCycleMsgE2EOptionInHw(const c_int8_t *chnName,
  * \param@in index：Cycle message number, when index<0, enable/disable all, when 0<=index<16, enable/disable the configuration of this index,
  * other values are invalid
  * \param@in enable：value to be set,0: diable, 1: enable
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_EnableCycleMsgInHw(const c_int8_t *chnName,
                                              c_int16_t  index,
@@ -297,7 +297,7 @@ SDEVICE_EXPORT int    SDev_EnableCycleMsgInHw(const c_int8_t *chnName,
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in index：Cycle message number. When index<0, delete all periodic messages of the channel.
  * When 0-15, delete the corresponding index message. Other values return errors
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_DelCycleMsgInHw(const c_int8_t *chnName,
                                           c_int16_t  index);
@@ -312,7 +312,7 @@ SDEVICE_EXPORT int    SDev_DelCycleMsgInHw(const c_int8_t *chnName,
  * \param@in/out delay：user input a pointer of a c_uint16_t and function will put the result \delay here.
  * the value means the msg's delay in milliseconds
  * \param@in/out message：user input a pointer of a RxDataMessage and function will put msg's detail to it.
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_GetCycleMsgInHw(const c_int8_t *portname,
                                           c_int16_t  index,
@@ -332,7 +332,7 @@ SDEVICE_EXPORT int    SDev_GetCycleMsgInHw(const c_int8_t *portname,
  * \param dataLen data byte count
  * \param dataPtr data content
  * \param option message type(CAN LIN or FlexRay)
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_GetCycleMsgInHw_2(const c_int8_t *portname,
                                             c_int16_t  index,
@@ -350,7 +350,7 @@ SDEVICE_EXPORT int    SDev_GetCycleMsgInHw_2(const c_int8_t *portname,
  *  and the later settings will overwrite the earlier settings
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in filter：A pointer of a TxDataMessage that contains the filter's details
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_SetRecvFilter(const c_int8_t *chnName,
                                         const SDevMessageFilter *filter);
@@ -359,7 +359,7 @@ SDEVICE_EXPORT int    SDev_SetRecvFilter(const c_int8_t *chnName,
  *  and the later settings will overwrite the earlier settings
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in Expand the structure of wbMessage Filter, please refer to the description of wbMessage Filter for detailed functions
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_SetRecvFilterParamit(const c_int8_t *chnName,
                                                c_uint8_t direction,
@@ -374,28 +374,28 @@ SDEVICE_EXPORT int    SDev_SetRecvFilterParamit(const c_int8_t *chnName,
  *  Obtain filter information for a port that has already been configured
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in/out filter ：A pointer of a TxDataMessage whitch funciton will put the filter's details in it.
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_GetRecvFilter(const c_int8_t *chnName,SDevMessageFilter* filter);
 
 /*!
  *  Clear the filter function of a port
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_ClearRecvFilter(const c_int8_t *chnName); //清除过滤
 
 /*!
  *  Clear the receive buffer data of a port
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_GetMsgNumInRecvQueue(const c_int8_t *chnName,c_uint32_t* number);
 
 /*!
  *  Clear the receive buffer data of a port
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_ClearRecvQueue(const c_int8_t *chnName);
 
@@ -404,7 +404,7 @@ SDEVICE_EXPORT int    SDev_ClearRecvQueue(const c_int8_t *chnName);
  *  send a message
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in msg：A pointer of a TxDataMessage whitch contains the msg's details paramitor.
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_SendMsg(const c_int8_t *chnName, TxDataMessage* msg);
 
@@ -415,7 +415,7 @@ SDEVICE_EXPORT int    SDev_SendMsg(const c_int8_t *chnName, TxDataMessage* msg);
  * \param@in/out msgNum：When calling, the number of array elements is passed in,
  *  and when returning, the actual number of messages read is passed out
  * \param@in maxWaitTime：Maximum waiting time (in ms), infinite when 0
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 /// @date: 2025.05.29 change by mahg
 /// @brief:为保持接口参数一致，msgNum 类型由c_uint16_t 改为 c_uint32_t
@@ -424,7 +424,7 @@ SDEVICE_EXPORT int    SDev_RecvMsg(const c_int8_t *chnName,
                                   c_uint32_t *msgNum,
                                   c_uint32_t maxWaitTime
                                   );
-/// @date: 2025.06.09 change by mahg
+/// @date: 2025.06.09 add by mahg
 /// @brief:block to recv max *msgNum msg or overtime.
 SDEVICE_EXPORT int    SDev_RecvMsgBlocked(const c_int8_t *chnName,
                                          RxDataMessage* msg,
@@ -437,7 +437,7 @@ SDEVICE_EXPORT int    SDev_RecvMsgBlocked(const c_int8_t *chnName,
  *  After registering the function, using the wbRecvMsg function will not be able to read messages. Users can use it as needed
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in callback：A pointer of a callback.
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_SetMsgRecvCallBack(const c_int8_t *chnName,
                                              FUNCTIONCALLBACK callback);
@@ -445,7 +445,7 @@ SDEVICE_EXPORT int    SDev_SetMsgRecvCallBack(const c_int8_t *chnName,
 /*!
  *  Clear the receive callback function of a port
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_ClearMsgRecvCallBack(const c_int8_t *chnName);
 
@@ -455,7 +455,7 @@ SDEVICE_EXPORT int    SDev_ClearMsgRecvCallBack(const c_int8_t *chnName);
  *  and the handle defaults to receiving enabled messages
  * \param@in recvHandle：A pointer of a C_HANDLE whitch funciton will put the created handle in it.
  * \param@in rxQueueSize:The handle receives a buffer size of up to 20000 frames and a minimum of 1 frame
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_CreateRecvHandle(C_HANDLE* recvHandle,
                                            c_uint16_t rxQueueSize);
@@ -463,14 +463,14 @@ SDEVICE_EXPORT int    SDev_CreateRecvHandle(C_HANDLE* recvHandle,
 /*!
  *  Destroy a created handle
  * \param@in handle：a handle object
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_DestroyRecvHandle(const C_HANDLE handle);
 
 /*!
  *  Destroy all created handles
  * \param none
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_DestroyAllRecvHandle();
 
@@ -478,7 +478,7 @@ SDEVICE_EXPORT int    SDev_DestroyAllRecvHandle();
  *  Add/Remove Listening Ports to Handle
  * \param@in handle：a handle object
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_BindChnToHandle(const C_HANDLE handle,
                                           const c_int8_t *chnName);
@@ -491,7 +491,7 @@ SDEVICE_EXPORT int    SDev_UnbindChnFromHandle(const C_HANDLE handle,
  *  and the later settings will overwrite the earlier settings
  * \param@in handle：a handle object
  * \param@in filter：A pointer of a TxDataMessage that contains the filter's details
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_BindFilterToHandle(const C_HANDLE handle,
                                              BUSPROTOCOL p,
@@ -503,7 +503,7 @@ SDEVICE_EXPORT int    SDev_BindFilterToHandle(const C_HANDLE handle,
  *  and the later settings will overwrite the earlier settings
  * \param@in handle：a handle object
  * \param@in Expand the structure of wbMessage Filter, please refer to the description of wbMessage Filter for detailed functions
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDdev_SetFilterParaOfHandle(const C_HANDLE handle,
                                                 BUSPROTOCOL p,
@@ -518,20 +518,20 @@ SDEVICE_EXPORT int    SDdev_SetFilterParaOfHandle(const C_HANDLE handle,
 /*!
  *  Clear the filter function of a handle
  * \param@in handle：a handle object
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_UnbindFilterFromHandle(const C_HANDLE handle);
 
 /*!
  *  get current msg number in queue
  * \param@in handle：a handle object
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_GetMsgNumInRecvQueueByHandle(const C_HANDLE handle,c_uint32_t* num);
 /*!
  *  Clear the current data in the Handle buffer
  * \param@in handle：a handle object
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_ClearRecvQueueByHandle(const C_HANDLE handle);
 
@@ -539,7 +539,7 @@ SDEVICE_EXPORT int    SDev_ClearRecvQueueByHandle(const C_HANDLE handle);
  *  Register/clear receive callback function for handle
  * \param@in handle：a handle object
  * \param@in callback：A pointer of callback
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 SDEVICE_EXPORT int    SDev_SetRecvCallBackToHandle(const C_HANDLE handle,
                                                   FUNCTIONCALLBACK callback);
@@ -553,7 +553,7 @@ SDEVICE_EXPORT int    SDev_ClearRecvCallBackFromHandle(const C_HANDLE handle);
  * \param@in/out msgNum：When calling, the number of array elements is passed in,
  *  and when returning, the actual number of messages read is passed out
  * \param@in maxWaitTime：Maximum waiting time (in ms), infinite when 0
- * \return Function execution result，see FunctionReturnCode defined in SDev_Type.h.
+ * \return Function execution result，see ReturnCode defined in SDev_Type.h.
  * */
 /// @date: 2025.05.29 change by mahg
 /// @brief:为保持接口参数一致，msgNum 类型由c_uint16_t 改为 c_uint32_t
@@ -563,7 +563,7 @@ SDEVICE_EXPORT int    SDev_RecvMsgByHandle(const C_HANDLE handle,
                                        c_uint32_t maxWaitTime
                                        );
 /**
- * @brief wbRecvMsgBlockedByHandle：从句柄接收固定个数消息
+ * @brief SDev_RecvMsgBlockedByHandle：从句柄接收固定个数消息,此函数会block，直到接收到最大数目或超时
  * @param handle：句柄
  * @param msg：消息缓冲
  * @param msgNum：消息个数
@@ -586,7 +586,7 @@ typedef void* BLF_FILE_HANDLE;
 
 
 /*!
- * \brief wbCreatBlfLog creat blf file
+ * \brief SDev_CreatBlfLog creat blf file
  * \param filePath blf file path
  * \param fileHandle blf file handle for operating file
  * \return
@@ -596,7 +596,7 @@ SDEVICE_EXPORT int    SDev_CreatBlfLog(const c_int8_t *filePath,
                                       );
 
 /*!
- * \brief wbWriteBlfLog write frame to blf file
+ * \brief SDev_WriteBlfLog write frame to blf file
  * \param fileHandle blf file handle from wbCreatBlfLog
  * \param msg the recorded message frame
  * \param chnIndex channel index,for example:CAN1=1
@@ -605,10 +605,9 @@ SDEVICE_EXPORT int    SDev_CreatBlfLog(const c_int8_t *filePath,
 SDEVICE_EXPORT int    SDev_WriteBlfLog(BLF_FILE_HANDLE fileHandle,
                                       const RxDataMessage* msg,
                                       int chnIndex);
-//write blf logEs
 
 /*!
- * \brief wbWriteBlfLogEx write frame to blf file by frame id
+ * \brief SDev_WriteBlfLogEx write frame to blf file by frame id
  * \param fileHandle blf file handle from wbCreatBlfLog
  * \param id the recorded message frame
  * \param data frame data
@@ -632,7 +631,7 @@ SDEVICE_EXPORT int    SDev_WriteBlfLogEx(BLF_FILE_HANDLE fileHandle,
 
 
 /*!
- * \brief wbCloseBlfLog close blf log
+ * \brief SDev_CloseBlfLog close blf log
  * \param fileHandle blf file handle from wbCreatBlfLog
  * \return
  */
@@ -663,6 +662,19 @@ SDEVICE_EXPORT int encodeDataByRaw(c_uint8_t* dest,c_uint32_t startBit,c_uint8_t
 SDEVICE_EXPORT int encodeDataByPhy(c_uint8_t* dest,c_uint32_t startBit,c_uint8_t bitSize,c_uint8_t isBigEndian,double factor,double offset,double phy);
 
 //UDS calc key from seed
+/*! @date: 2025.12.02 add by mahg
+ * \brief calcUdsKeyFromSeed : 使用第三方dll，根据seed，计算uds解锁需要的key
+ * \param dllPath:计算key的dll的路径，dll必须和SDK架构相同
+ * \param seed：参与计算key的seed
+ * \param seedLen；参与计算key的seed的长度
+ * \param accType:激活类型
+ * \param variantData:参与计算key的其他的数据，为字符串形式
+ * \param calRet：dll运行结果
+ * \param keyBuffer：存储key的buffer缓冲
+ * \param keyBufferLen:buffer的大小
+ * \param keyLen ：实际key的长度
+ * \return ：函数执行结果
+ */
 SDEVICE_EXPORT int calcUdsKeyFromSeed(const char* dllPath,
                                         c_uint8_t* seed,
                                         c_uint16_t seedLen,
