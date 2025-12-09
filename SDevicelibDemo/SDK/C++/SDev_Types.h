@@ -485,6 +485,12 @@ enum EthDevWorkMode{
     Router =2
 };
 
+enum EthDevSpeed{
+    RAPID_100M = 0,
+    RAPID_1000M = 1,
+    // RAPID_10000M = 2,
+};
+
 
 //E2E相关
 enum E2EType{ //4字节

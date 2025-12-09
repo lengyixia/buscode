@@ -25,10 +25,6 @@ int SDEVSOMEIP_EXPORT creatArxmlParser(HANDLE *handle, const c_int8_t *filePath)
 int SDEVSOMEIP_EXPORT destroyArxmlParser(HANDLE handle);
 //关闭所有打开的arxml文件
 int SDEVSOMEIP_EXPORT destroyAllParser();
-//获取一个arxml中所有的服务接口名称，多个接口以","分隔
-//interfaceNames：用户预分配的空间，以存储名称
-//length：用户预分配的空间的大小(Byte)
-int SDEVSOMEIP_EXPORT getAllServiceInterfaceNames(HANDLE handle,c_int8_t* interfaceNames, c_uint32_t length);
 //获取该armxl中定义的所有订阅服务的实例,多个实例名称以","分隔
 //instanceNames：用户预分配的空间，以存储名称
 //length：用户预分配的空间的大小(Byte)
@@ -38,14 +34,9 @@ int SDEVSOMEIP_EXPORT getAllRequiredServiceInstanceNames(HANDLE handle,c_int8_t*
 //length：用户预分配的空间的大小(Byte)
 int SDEVSOMEIP_EXPORT getAllProvidedServiceInstanceNames(HANDLE handle,c_int8_t* instanceNames,c_uint32_t length);
 
-//通过服务名称获取一个服务的相信参数，结果存储在interfaceInfo中
-int SDEVSOMEIP_EXPORT getServiceInterfaceInformation(HANDLE handle,const c_int8_t * interfaceName,InterfaceInfo *interfaceInfo);
+//通过服务实例名称获取一个服务的相信参数，结果存储在interfaceInfo中
+int SDEVSOMEIP_EXPORT getServiceInterfaceInfoByInstanceName(HANDLE handle,const c_int8_t * instanceName,InterfaceInfo *interfaceInfo);
 
-//通过接口名称获取服务的client实例
-int SDEVSOMEIP_EXPORT getServiceRequiredInstance(HANDLE handle ,const c_int8_t * interfaceName,RequiredServiceInstaceInformation requiredServiceInstaces[],c_uint16_t *Number);
-
-//通过接口名称获取服务的server实例
-int SDEVSOMEIP_EXPORT getServiceProvidedInstance(HANDLE handle,const c_int8_t * interfaceName,ProvidedServiceInstaceInformation providedServiceInstaces[],c_uint16_t *Number);
 //根据数据库中的定义把RAW值转成PHY的STRING
 int SDEVSOMEIP_EXPORT  rawToPhyString(HANDLE handle,long long raw,char * phyStr,c_uint8_t strlen,const char * cppName);
 
@@ -128,7 +119,6 @@ int SDEVSOMEIP_EXPORT readLastMethodCallInfo(ServiceId serviceId,MethodId method
 */
 int SDEVSOMEIP_EXPORT addOfferServiceFromDatabase(HANDLE handle,
                                                    const c_int8_t* instanceName,
-                                                   const c_int8_t *interfaceName,
                                                    const EndPoint* GateWayMappedipAddr=nullptr);
 
 /*通过数据库添加需求服务
@@ -141,7 +131,6 @@ int SDEVSOMEIP_EXPORT addOfferServiceFromDatabase(HANDLE handle,
 */
 int SDEVSOMEIP_EXPORT addRequiredServiceFromDatabase(HANDLE handle,
                                                    const c_int8_t* instanceName,
-                                                   const c_int8_t *interfaceName,
                                                    EventGroupInfoForSuscript groupToSubcript,
                                                    const EndPoint* GateWayMappedipAddr=nullptr);
 
@@ -262,7 +251,6 @@ class SomeIpRawDataParsed;
 using PSomeIpRawDataParsed=std::unique_ptr<SomeIpRawDataParsed>;
 using SomeIpRawDataParsedVec=std::vector<PSomeIpRawDataParsed>;
 int SDEVSOMEIP_EXPORT parseSomeIpRawData(const c_int8_t* data,c_uint64_t datalen,SomeIpRawDataParsedVec& result);
-
 
 
 #ifdef __cplusplus

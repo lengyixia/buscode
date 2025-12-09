@@ -3,7 +3,7 @@
 #include "SDevEthArxmlDefine.h"
 #include "libEthArxml_global.h"
 #include "EthArxmlGlobalDefine.h"
-#include "etharxmlparser.h"
+#include <vector>
 
 //函数返回码
 // 0:正常
@@ -39,7 +39,7 @@ public:
     std::string string;
     std::string structEleName;
     // uint32_t stringSize;
-    double currntValue;//dataConstrs下限
+    double currntValue=0.0;//存储当前值
     int configCppByRawData(std::vector<char> &rawData);
     int configCppByCategory(FieldCategory category, std::vector<char> &rawData);
     int configCppInTypeReference(std::vector<char> &rawData);
@@ -77,13 +77,13 @@ private:
     static bool getLengthData(std::vector<char> &rawData, int &len);
 };
 
-class  EthArxmlParser;
+class ETHArxmlParser;
 
 class ETHERNET_ARXML_EXPORT EthArxmlFile
 {
 public:
     EthArxmlFile(const char * filePath);
-    EthArxmlParser* getArxml()const;
+    ~EthArxmlFile();
     int parse();
     //获取服务的所有名称
     int getAllServiceInterfaceNames(std::vector<std::string> &serviceInterfaceNames);
@@ -95,8 +95,6 @@ public:
     int getServiceRequiredInstance(const c_int8_t * interfaceName,std::vector<std::shared_ptr<RequiredServiceInstaceInfo>> &requiredServiceInstaces);
     //通过服务名称获取服务的server实例
     int getServiceProvidedInstance(const c_int8_t * interfaceName,std::vector<std::shared_ptr<ProvidedServiceInstaceInfo>> &providedServiceInstaces);
-    //通过服务名称获取服务的Endpoint信息
-    //int getServiceInterfaceEndpoint(const wb_int8_t * interfaceName,std::shared_ptr<Endpoint> &endpoint);
     //通过服务名称获取传输设置信息
     int getServiceInterfaceTransformationProset(const c_int8_t * interfaceName, std::shared_ptr<TransformationPropSet> &transformationPropSet);
     //通过服务名称获取EventGroup
@@ -126,12 +124,32 @@ public:
     //通过RequiredInstance名字获取RequiredInstance
     int getProvidedInstanceByProvidedInstance(const c_int8_t * serviceInstanceName,std::shared_ptr<ProvidedServiceInstaceInfo> &providedServiceInstaces);
 
+    std::shared_ptr<InterfaceInformation> getInterfaceInfoByInterfaceName(const std::string& name);
+    std::shared_ptr<InterfaceInformation> getInterfaceInfoByInstanceName(const std::string& insname);
+    const std::unordered_map<std::string,std::shared_ptr<InterfaceInformation>>& getInterfaceInfoMap()const;
+
+    //以下变量留给外部暂存一些信息用,用作C++ 向C的转化
+    std::unordered_map<std::string/*instance 名称*/,std::shared_ptr<std::vector<Field>>> fieldMap;
+    std::unordered_map<std::string/*fiedlname*/,std::shared_ptr<Get>> getMap;
+    std::unordered_map<std::string/*field name*/,std::shared_ptr<Set>> setMap;
+    std::unordered_map<std::string/*field name*/,std::shared_ptr<Notified>> notifiedMap;
+    std::unordered_map<std::string/*instance 名称*/,std::shared_ptr<std::vector<Method>>> methodMap;//EventGroupInfo
+    std::unordered_map<std::string/*instance 名称*/,std::shared_ptr<std::vector<EventGroupInfomation>>> eventGroupMap;
+    std::unordered_map<std::string/*cpp 名称*/,std::shared_ptr<CppTag>> cppTagMap;
+    std::unordered_map<std::string/*method 名称*/, std::shared_ptr<std::vector<Argument>>> argumentMap;
+    std::unordered_map<std::string/*event group名称*/, std::shared_ptr<std::vector<Notified>>> notifiedListMap;
+    std::unordered_map<std::string/*interfacename*/,std::shared_ptr<std::vector<ProvidedServiceInstaceInformation>>> serviceNameProvideInstance;
+    std::unordered_map<std::string/*interfacename*/,std::shared_ptr<std::vector<RequiredServiceInstaceInformation>>> serviceNameRequiredInstance;
+    std::unordered_map<std::string/*interfacename*/,std::shared_ptr<InterfaceInfo>> serviceInstanceInterfaceInfo;
 private:
-    std::unique_ptr<EthArxmlParser> p_ethArxmlParser=nullptr;
+
+    ETHArxmlParser* p_ethArxmlParser=nullptr;
+    int parseResult=-1;
+    std::unordered_map<std::string/*interface name*/,std::shared_ptr<InterfaceInformation>> interfaceInformationMap;
+    std::unordered_map<std::string/*instance name*/,std::shared_ptr<ProvidedServiceInstaceInfo>> providedServiceInstaceInfoMap;
+    std::unordered_map<std::string/*instance name*/,std::shared_ptr<RequiredServiceInstaceInfo>> requiredServiceInstaceInfoMap;
 };
 
 typedef std::shared_ptr<EthArxmlFile> PEthArxmlFile;
 
-//extern PArxmlFile arxmlFile;
-//}
 #endif // ETHERNETARXMLFILE_H
