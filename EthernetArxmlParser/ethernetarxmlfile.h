@@ -20,13 +20,13 @@ public:
     int modifyRawDataByName(FieldValue* rawData, std::vector<std::string>& path, ElementValue value);
     int getElementValueByName(const FieldValue* fieldValue, std::vector<std::string>& namePath, ElementValue* value);
     int modifyVectorCppByRawData(const FieldValue* fieldValue);
-    std::string shortName; //
+    std::string shortName; //元素名称，在数据库中为 shortname字段
+    std::string structEleTypeName; //数组中元素的类型名称，在数据库中为TYPE-REFERENCE-REF路径中引用的类型的名称
     FieldCategory categry;
     /// @date: 2025.04.25 change by mahg
     /// @brief:所有子元素存储在subElement，当为Array 或者vector时，有几个元素就有几个SubElement
     std::shared_ptr<std::vector<std::shared_ptr<Cpp>>> subElements;
     std::shared_ptr<Cpp> elementTemplate;//当为 vector类型时，存储元素的模板原型
-    // std::shared_ptr<std::vector<std::shared_ptr<SubElement>>> subElement; //存structure的 元素
     std::shared_ptr<CompuMethod>  computhed;
     std::shared_ptr<DataConstrs>  dataConstrs;
     DataType  type;
@@ -37,8 +37,6 @@ public:
     c_int32_t vectorSize=0; //无用
     //string类型
     std::string string;
-    std::string structEleName;
-    // uint32_t stringSize;
     double currntValue=0.0;//存储当前值
     int configCppByRawData(std::vector<char> &rawData);
     int configCppByCategory(FieldCategory category, std::vector<char> &rawData);

@@ -1057,7 +1057,7 @@ std::shared_ptr<Cpp> findNextLevelCppByName(std::shared_ptr<Cpp> cpp,const strin
     {
         for(auto& emp:*cpp->subElements)
         {
-            if(emp->structEleName==name)
+            if(emp->shortName==name)
                 return emp;
         }
     }
@@ -1120,11 +1120,7 @@ int getElementInfoInFieldPath(HANDLE handle, const c_int8_t *namePath, CppValueT
         int i=0;
         for(auto& emp:*cpp->subElements)
         {
-            if(emp->structEleName.empty())
-                strncpy(info[i].name,emp->shortName.c_str(),MAX_NAME_LEN);
-            else
-                strncpy(info[i].name,emp->structEleName.c_str(),MAX_NAME_LEN);
-
+            strncpy(info[i].name,emp->shortName.c_str(),MAX_NAME_LEN);
             info[i].categorgy=emp->categry;
             i++;
         }

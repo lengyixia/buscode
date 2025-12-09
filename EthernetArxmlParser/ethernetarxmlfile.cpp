@@ -38,7 +38,7 @@ std::shared_ptr<Cpp> findNextLevelCppByName(std::shared_ptr<Cpp> cpp,const strin
     {
         for(auto& emp:*cpp->subElements)
         {
-            if(emp->structEleName==name)
+            if(emp->shortName==name)
                 return emp;
         }
     }
@@ -467,7 +467,7 @@ Cpp::Cpp(const Cpp &other){
     vectorMaxSize=other.vectorMaxSize;
     string=other.string;
     currntValue=other.currntValue;
-    structEleName=other.structEleName;
+    structEleTypeName=other.structEleTypeName;
 }
 
 int Cpp::makeRawData(std::shared_ptr<Cpp> cpp, std::vector<char> &rawData)
@@ -1331,7 +1331,7 @@ int Cpp::modifyCppInStructure(std::shared_ptr<Cpp> cpp, std::vector<std::string>
     }
     for(auto &structEle : *structEles)
     {
-        if(structEle->structEleName == structEleName)
+        if(structEle->shortName == structEleName)
         {
             auto structEleCt = structEle->categry;
             return modifyCppByCategory(structEle, structEleCt, pathList, value);
@@ -1513,7 +1513,7 @@ int Cpp::getElementValueInStructure(std::shared_ptr<Cpp> cpp, std::vector<std::s
     }
     for(auto &structEle : *structEles)
     {
-        if(structEle->structEleName == structEleName)
+        if(structEle->shortName == structEleName)
         {
             auto structEleCt = structEle->categry;
             return getElementValueByCategory(structEle, structEleCt, pathList, value, cpp);

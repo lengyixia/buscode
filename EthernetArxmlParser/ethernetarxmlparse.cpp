@@ -3247,10 +3247,7 @@ int ETHArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp, std::shared_ptr<CppI
 {
     cpp->arraySize=cppImplementationDataType->arraySize;
     cpp->vectorMaxSize=cppImplementationDataType->vectorMaxSize;
-    /// @date: 2025.04.25 change by mahg
-    /// @brief:mahg修改
-    // cpp->shortName=cppImplementationDataType->shortName.c_str();
-    cpp->shortName=cppImplementationDataType->shortName;
+    cpp->structEleTypeName=cppImplementationDataType->shortName;
     //此处默认 <SW-DATA-DEF-PROPS>标签下面只有一个<SW-DATA-DEF-PROPS-VARIANTS>标签
 
     if(cppImplementationDataType->swDataDefPropsConditional.size()>0)
@@ -3315,7 +3312,7 @@ int ETHArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp, std::shared_ptr<CppI
         }
     }
 
-    for(int i=0;i<cppImplementationDataType->cppTemplateArgument.size();i++)
+    for(size_t i=0;i<cppImplementationDataType->cppTemplateArgument.size();i++)
     {
         std::shared_ptr<Cpp> cpp2= std::make_shared<Cpp>();
         makeCppStruct(cpp2,cppImplementationDataType->cppTemplateArgument.at(i));
@@ -3333,7 +3330,7 @@ int ETHArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp, std::shared_ptr<CppI
     {
         std::shared_ptr<Cpp> subcpp = std::make_shared<Cpp>();
         makeCppStruct(subcpp,cppImplementationDataType->cppImplementationDataTypeElement.at(i)->cppImplementationDataType);
-        subcpp->structEleName = cppImplementationDataType->cppImplementationDataTypeElement.at(i)->shortName;
+        subcpp->shortName = cppImplementationDataType->cppImplementationDataTypeElement.at(i)->shortName;
         cpp->subElements->push_back(subcpp);
     }
 
