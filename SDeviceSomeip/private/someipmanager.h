@@ -23,13 +23,15 @@ typedef tuple<SOCKET,vector<string>> SdSocketJionMulti;
 class SomeIpManager
 {
 public:
-    SomeIpManager(int clientId);
+    /// @date: 2025.12.09 change by mahg
+    /// @brief:在init时就启动SD
+    SomeIpManager(int clientId,const string& ipAddr,int SDPort);
     ~SomeIpManager();
-    int startSomeIpNeededEndPoint(int udpPort,int tcpServerPort,int SDPort=30490);
-    void setSomeIpNetworkInterface(const string& ipAddr);
+    int startSomeIpNeededEndPoint(int udpPort,int tcpServerPort);
     void setSdExternOptionData(const POption& optionData);
     void setSdExternOptionData(POption&& optionData);
     void clearSdExternOptionData();
+    void resetSomeIpNetworkInterface(const string &ipAddr);
     //设定SD UDP使用的源端口，如果不设定，和destPort一样的端口
     void setSomeIpSdSrcPort(int srcPort);
     int startSomeIp();
