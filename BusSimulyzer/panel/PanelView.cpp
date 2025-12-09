@@ -77,7 +77,7 @@ PanelView::PanelView(PanelWindow *pwindow,QWidget *parent):QWidget(parent),p_bel
                     auto &sigInfo=module->getSigInfo();
                     if(sigInfo.m_vname==panelPara->chnName&&sigInfo.m_sigName==panelPara->sigName&&sigInfo.m_msgId==panelPara->msgId)
                     {
-                        module->setInputValue(panelPara->phyValue);
+                        module->setInputValue(panelPara->rawvalue);
                     }
                 }
             }
@@ -148,7 +148,7 @@ PanelView::PanelView(PanelWindow *pwindow,QWidget *parent):QWidget(parent),p_bel
                     if(panelPara->chnName=="Eth")
                     {
                         if(panelPara->sigName==module->getSigInfo().m_pathName)
-                            module->setInputValue(panelPara->phyValue);
+                            module->setInputValue(panelPara->rawvalue);
                     }
                     else
                     {
@@ -156,7 +156,7 @@ PanelView::PanelView(PanelWindow *pwindow,QWidget *parent):QWidget(parent),p_bel
                                 &&panelPara->sigName==module->getSigInfo().m_sigName
                                 &&panelPara->msgId==module->getSigInfo().m_msgId)
                         {
-                            module->setInputValue(panelPara->phyValue);
+                            module->setInputValue(panelPara->rawvalue);
                         }
                     }
                 }

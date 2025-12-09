@@ -42,7 +42,7 @@ public:
     ~RadioButton();
     virtual void copyControl(PanelWidgetBase* control) override;
     virtual void customInstallFilter(bool install) override;
-    void setInputValue(const double phyValue) override;
+    void setInputValue(const unsigned long long rawvalue) override;
 
 private:
     Ui::RadioButton *ui;

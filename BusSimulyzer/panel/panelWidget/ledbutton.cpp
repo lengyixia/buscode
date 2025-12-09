@@ -170,11 +170,14 @@ int LEDButton::getBorderShape() const
 
 void LEDButton::setvalue(const SigValueInfo &sigvalue)
 {    
-    QString key = "[" + sigvalue.valueString + "]" + sigvalue.valueDescription;
-
     for(auto &p:itemColors)
     {
-        if(p.first==key)
+        if(!(p.first.contains('[') && p.first.contains(']')))
+            continue;
+        int lIndex{p.first.indexOf('[')};
+        int rIndex{p.first.indexOf(']')};
+        double phyvalue{p.first.mid(lIndex + 1, rIndex - lIndex - 1).toDouble()};
+        if (sigvalue.phyValue == phyvalue)
         {
             m_light->setBgColor(p.second);
             break;

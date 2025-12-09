@@ -28,7 +28,7 @@ private:
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     virtual void updateAppearanceBySysVar() override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
-    void setInputValue(const double phyValue) override;
+    void setInputValue(const unsigned long long rawvalue) override;
     QStringList maplist;
     QStringList number;
     QStringList str;

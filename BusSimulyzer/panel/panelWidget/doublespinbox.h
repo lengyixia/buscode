@@ -72,7 +72,7 @@ private:
     virtual void updateAppearanceBySysVar() override;
     void addPropToEditor( PanelPropertyEditorDialog *editor) override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
-    void setInputValue(const double phyValue) override;
+    void setInputValue(const unsigned long long rawvalue) override;
 
     double m_SingleStep = 0.5;
     double m_MaximumValue = 1.0;

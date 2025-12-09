@@ -19,7 +19,7 @@ Q_DECLARE_METATYPE(std::shared_ptr<Cpp>)
 #define SIGNALDIALOG_PROPERTY_PATH Qt::UserRole + 8 // 存储元素路径
 #define SIGNALDIALOG_ITEMROLE Qt::UserRole + 5 // 存储SOMEIP相关节点类型，FIELD_ITEM、FILE_ITEM...
 #define RESTORE_CPPSTRUCT Qt::UserRole + 6 // 标识该节点通过枚举值存储cpp结构体
-#define DIFFERENCE_ITEMTYPE Qt::UserRole + 7 //区分该节点是CAN、LIN...节点还是SOMEIP信号节点
+#define DIFFERENCE_ITEMTYPE Qt::UserRole + 3 //区分该节点是CAN、LIN...节点还是SOMEIP信号节点
 
 enum SOMEIP_ITEMTYPE_ENUM
 {
@@ -478,6 +478,7 @@ void SignalDisplayDialog::expandSomeIpInstanceItem(QStandardItem *instanceItem)
         QList<UserRolePair> userRoles;
         userRoles.append({RESTORE_FILE_NAME, fileName});
         userRoles.append({SIGNALDIALOG_ITEMROLE, FIELD_ITEM});
+        userRoles.append({RESTORE_INTERFACE_NAME, serviceName});
         QStandardItem *fieldItem{createNodeItemAndSetParamit(field, userRoles, true)};
         // Path格式：instance.field
         constructPathInfo(instanceItem,fieldItem,field);
@@ -794,7 +795,10 @@ QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseResult()
             p = p->parent();
         }
         if(!item->data(DIFFERENCE_ITEMTYPE).isValid())
+        {
             sigInfo.m_sigName = sourceIndexC0.data().toString();
+            sigInfo.m_fileName=AppSingleton<DataBaseManager>::instance().getFrameNameByIdVarient(vname,var);
+        }
         else
         {
             sigInfo.m_sigName=item->data(SIGNALDIALOG_PROPERTY_PATH).toString();
@@ -803,6 +807,7 @@ QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseResult()
             QStandardItem *fieldItem=findFieldItem(item);
             if(fieldItem)
             {
+                sigInfo.m_serviceName = fieldItem->data(RESTORE_INTERFACE_NAME).toString();
                 sigInfo.m_fileName=fieldItem->data(RESTORE_FILE_NAME).toString();
             }
         }
@@ -852,6 +857,7 @@ QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseFSResult()
             QStandardItem *fieldItem=findFieldItem(item);
             if(fieldItem)
             {
+                sigInfo.m_serviceName = fieldItem->data(RESTORE_INTERFACE_NAME).toString();
                 sigInfo.m_fileName=fieldItem->data(RESTORE_FILE_NAME).toString();
             }
         }

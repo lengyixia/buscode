@@ -52,14 +52,14 @@ FxrConfigurationWidget::FxrConfigurationWidget(const Channel &chn, QList<FxrPeri
         auto nameIndex=m_sigModel->index(cSigRow,0);
         if(!nameIndex.isValid())
             return;
-        auto valueIndex=m_sigModel->index(cSigRow,2);
+        auto valueIndex=m_sigModel->index(cSigRow,1);
         if(!valueIndex.isValid())
             return;
         PanelNeedPara para;
         para.chnName=chnIndex.data().toString();
         para.sigName=nameIndex.data().toString();
         para.msgId=idIndex.data().toString().toUInt(nullptr,16);
-        para.phyValue=valueIndex.data().toDouble();
+        para.rawvalue=valueIndex.data().toDouble();
         QVariant inValue=QVariant::fromValue(&para);
         auto &bscore=AppSingleton<BsCore>::instance();
         emit bscore.eventTrigger(BsCore::eventType::eFrame,inValue);

@@ -234,38 +234,47 @@ void ProjectLoadHelper::loadGraphicWindow(const QString &proPath)
         {
             const QString rowName = QString("Row%1").arg(j);
             if(!pageMap.contains(rowName)) break;
-            const QStringList list = pageMap[rowName].toString().split(":");
-            QString chnName=list[0];
-            SigInfo sigInfo;
-            if(chnName=="Eth")
+            QStringList list = pageMap[rowName].toString().split(":");
+            if (list.size() < 2)
+                continue;
+            SigInfo signalInfo;
+            QString chnName{list[0]};
+            if (chnName == "Eth")
             {
-                if(list.size()<3)
-                    return;
-                else if(list.size()==3)
+                if (list.size() < 3)
+                    continue;
+                QString fieldPath{list[1]};
+                QStringList tmplist{fieldPath.split("-")};
+                if (tmplist.size() < 2)
+                    continue;
+                QString servicename{tmplist[0]};
+                QString itempath{fieldPath[1]};
+                signalInfo.m_serviceName = servicename;
+                signalInfo.m_isField = true;
+                list = list.mid(2);
+                signalInfo.m_fileName = list.join(":");
+                if (!QFileInfo(signalInfo.m_fileName).isFile())
                 {
-                    sigInfo.m_sigName=list[1];
-                    sigInfo.m_isField=true;
-                    sigInfo.m_fileName=list[2];
+                    signalInfo.m_fileName=QString("%1/%2").arg(QFileInfo(proPath).path())
+                                        .arg(QFileInfo(signalInfo.m_fileName).fileName());
                 }
-                else
-                {
-                    sigInfo.m_sigName=list[1];
-                    sigInfo.m_isField=true;
-                    auto tmplist=list.mid(2);
-                    sigInfo.m_fileName=tmplist.join(":");
-                }
-                if(!QFileInfo(sigInfo.m_fileName).isFile())
-                {
-                    sigInfo.m_fileName=QString("%1/%2").arg(QFileInfo(proPath).path())
-                                        .arg(QFileInfo(sigInfo.m_fileName).fileName());
-                }
-                std::shared_ptr<Cpp> cpp=AppSingleton<ArxmlServiceInfo>::instance().getCppStructByPath(sigInfo.m_fileName,sigInfo.m_sigName);
+                std::shared_ptr<Cpp> cpp{AppSingleton<ArxmlServiceInfo>::instance().getCppStructByPath(signalInfo.m_fileName, signalInfo.m_sigName)};
                 if(!cpp)
                     continue;
-                sigInfo.m_cpp=cpp;
+                signalInfo.m_cpp=cpp;
             }
-            sigInfo.m_sigName=list[1];
-            g->addSignal(chnName,sigInfo);
+            else
+            {
+                signalInfo.m_isField = false;
+                QStringList tmpList{list[1].split("-")};
+                if (tmpList.size() < 2)
+                    continue;
+                QString framename{tmpList[0]};
+                QString signalname{tmpList[1]};
+                signalInfo.m_sigName = signalname;
+                signalInfo.m_fileName = framename;
+            }
+            g->addSignal(chnName, signalInfo);
         }
         const QString windowTitle = pageMap["Title"].toString();
         WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_graphicMenu,
@@ -296,38 +305,49 @@ void ProjectLoadHelper::loadDataWindow(const QString &proPath)
         {
             const QString rowName = QString("Row%1").arg(j);
             if(!pageMap.contains(rowName)) break;
-            const QStringList list = pageMap[rowName].toString().split(":");
-            SigInfo sigInfo;
-            sigInfo.m_sigName=list[1];
-            QString chnName=list[0];
-            if(chnName=="Eth")
+            // someip channelname: servicename-instancename.field.item : arxmlfile ...
+            // channelname: can、lin、flexray framename-signame
+            QStringList list = pageMap[rowName].toString().split(":");
+            if (list.size() < 2)
+                continue;
+            SigInfo signalInfo;
+            QString chnName{list[0]};
+            if (chnName == "Eth")
             {
-                if(list.size()<3)
-                    return;
-                else if(list.size()==3)
+                if (list.size() < 3)
+                    continue;
+                QString fieldPath{list[1]};
+                QStringList tmplist{fieldPath.split("-")};
+                if (tmplist.size() < 2)
+                    continue;
+                QString servicename{tmplist[0]};
+                QString itempath{fieldPath[1]};
+                signalInfo.m_serviceName = servicename;
+                signalInfo.m_isField = true;
+                list = list.mid(2);
+                signalInfo.m_fileName = list.join(":");
+                if (!QFileInfo(signalInfo.m_fileName).isFile())
                 {
-                    sigInfo.m_sigName=list[1];
-                    sigInfo.m_isField=true;
-                    sigInfo.m_fileName=list[2];
+                    signalInfo.m_fileName=QString("%1/%2").arg(QFileInfo(proPath).path())
+                                        .arg(QFileInfo(signalInfo.m_fileName).fileName());
                 }
-                else
-                {
-                    sigInfo.m_sigName=list[1];
-                    sigInfo.m_isField=true;
-                    auto tmplist=list.mid(2);
-                    sigInfo.m_fileName=tmplist.join(":");
-                }
-                if(!QFileInfo(sigInfo.m_fileName).isFile())
-                {
-                    sigInfo.m_fileName=QString("%1/%2").arg(QFileInfo(proPath).path())
-                                        .arg(QFileInfo(sigInfo.m_fileName).fileName());
-                }
-                std::shared_ptr<Cpp> cpp=AppSingleton<ArxmlServiceInfo>::instance().getCppStructByPath(sigInfo.m_fileName,sigInfo.m_sigName);
+                std::shared_ptr<Cpp> cpp{AppSingleton<ArxmlServiceInfo>::instance().getCppStructByPath(signalInfo.m_fileName, signalInfo.m_sigName)};
                 if(!cpp)
                     continue;
-                sigInfo.m_cpp=cpp;
+                signalInfo.m_cpp=cpp;
             }
-            vrList.push_back(std::make_pair(list[0],sigInfo));
+            else
+            {
+                signalInfo.m_isField = false;
+                QStringList tmpList{list[1].split("-")};
+                if (tmpList.size() < 2)
+                    continue;
+                QString framename{tmpList[0]};
+                QString signalname{tmpList[1]};
+                signalInfo.m_sigName = signalname;
+                signalInfo.m_fileName = framename;
+            }
+            vrList.push_back(std::make_pair(chnName, signalInfo));
         }
 
         const QString windowTitle = pageMap["Title"].toString();

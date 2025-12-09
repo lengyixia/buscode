@@ -616,20 +616,33 @@ void ProjectSaveHelper::saveGraphicWindow(const QString &path, bool isExport)
         saveWorkWindowGeometry(pageArray,m_graphicList[i]);
         for(int j =0;j<list.size();++j)
         {
-            QString sigName=list[j].second;
-            if(sigName.contains(":"))
+            auto chnName{list[j].first};
+            auto sigPath{list[j].second};
+            // sigPath对于CAN、LIN、FLXEXRAY信号形式frame-signame
+            // 对于SOMEIP形式servicename-itempath
+            QString restoreContent;
+            if (chnName.contains("Eth"))
             {
-                QStringList tmpPath=sigName.split(":");
+                // sigpath: arxmlfilePath
+                QStringList tmpPath{sigPath.split(":")};
+                if (tmpPath.size() < 2)
+                    continue;
+                QString sigPath{tmpPath[0]};
                 tmpPath.removeAt(0);
-                QString arxmlPath=tmpPath.join(":");
-                if(isExport)
+                QString arxmlPath{tmpPath.join(":")};
+                if (isExport)
                 {
-                    arxmlPath=proPath+"/"+QFileInfo(arxmlPath).fileName();
+                    arxmlPath = proPath+"/"+QFileInfo(arxmlPath).fileName();
                 }
-                sigName=sigName.split(":").at(0)+":"+arxmlPath;
+                restoreContent = chnName + ":" + sigPath + ":" + arxmlPath;
+            }
+            else
+            {
+                // sigpath: frame-signame
+                restoreContent = chnName + ":" + sigPath;
             }
             const QString rowName = QString("Row%1").arg(j);
-            pageArray->setAttribute(rowName,list[j].first+":"+sigName);
+            pageArray->setAttribute(rowName, restoreContent);
         }
         pageArray->setAttribute("DotStyle",m_graphicList[i]->getDotStyleButtonIcon());
         pageArray->setAttribute("LineStyle",m_graphicList[i]->getLineStyleButtonIcon());
@@ -656,20 +669,33 @@ void ProjectSaveHelper::saveDataWindow(const QString &path, bool isExport)
         saveWorkWindowGeometry(pageArray,m_dataList[i]);
         for(int j =0;j<list.size();++j)
         {
-            QString sigName=list[j].second;
-            if(sigName.contains(":"))
+            auto chnName{list[j].first};
+            auto sigPath{list[j].second};
+            // sigPath对于CAN、LIN、FLXEXRAY信号形式frame-signame
+            // 对于SOMEIP形式servicename-itempath
+            QString restoreContent;
+            if (chnName.contains("Eth"))
             {
-                QStringList tmpPath=sigName.split(":");
+                // sigpath: arxmlfilePath
+                QStringList tmpPath{sigPath.split(":")};
+                if (tmpPath.size() < 2)
+                    continue;
+                QString sigPath{tmpPath[0]};
                 tmpPath.removeAt(0);
-                QString arxmlPath=tmpPath.join(":");
-                if(isExport)
+                QString arxmlPath{tmpPath.join(":")};
+                if (isExport)
                 {
-                    arxmlPath=proPath+"/"+QFileInfo(arxmlPath).fileName();
+                    arxmlPath = proPath+"/"+QFileInfo(arxmlPath).fileName();
                 }
-                sigName=sigName.split(":").at(0)+":"+arxmlPath;
+                restoreContent = sigPath + ":" + arxmlPath;
+            }
+            else
+            {
+                // sigpath: frame-signame
+                restoreContent = sigPath;
             }
             const QString rowName = QString("Row%1").arg(j);
-            pageArray->setAttribute(rowName,list[j].first+":"+sigName);
+            pageArray->setAttribute(rowName, restoreContent);
         }
     }
 }
