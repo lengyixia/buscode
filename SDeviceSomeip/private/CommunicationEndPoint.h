@@ -56,7 +56,7 @@ class UdpEndPoint:public CommunicationEndPointBase
 {
 public:
     UdpEndPoint(int port);
-    UdpEndPoint(int port,int& result);
+    UdpEndPoint(const string& localip,int port,int& result);//用于创建sd
     UdpEndPoint(int port,const string& serverAddr);
     bool isTcp(){return false;}
     int writeUdpData(const ByteArray& data,const string& ip,int port);
@@ -64,7 +64,7 @@ public:
 protected:
     virtual void analysisSomeIpDataMsgFromUdp(ByteArray &data,sockaddr_in* src);
     void readingUdpData();
-    bool buildUdpSocket(bool canChangePort=true);
+    bool buildUdpSocket(const string& localIp,bool canChangePort=true);
     void startRead();
     bool udpJionMulticast(const string& addr);
     bool setSocketMultiOpt();
@@ -80,7 +80,7 @@ typedef std::shared_ptr<UdpEndPoint> PUdpEndPoint;
  class UdpEndPiontForSd:public UdpEndPoint
 {
 public:
-      UdpEndPiontForSd(int port,int& creatResult);
+      UdpEndPiontForSd(const string& localIp,int port,int& creatResult);
       ~UdpEndPiontForSd();
       bool jionMulticast(const string & addr);
       bool leaveMulticast(const string & addr);
