@@ -51,7 +51,8 @@ void exitDemo(const Instance &instance)
  * @param description：对打印内容的描述
  * @param data：被打印数据
  */
-void printHex(const string &description,const vector<char> &data)
+template<typename T>
+void printHex(const string &description,const vector<T> &data)
 {
     auto defaultStdCoutFill{std::cout.fill()};
     auto defaultStdCoutFlags{std::cout.flags()};
@@ -65,17 +66,6 @@ void printHex(const string &description,const vector<char> &data)
 
     cout.fill(defaultStdCoutFill);
     cout.flags(defaultStdCoutFlags);
-}
-
-
-/**
- * @brief printHex：上一函数的重载版本
- * @param description
- * @param data
- */
-void printHex(const string &description,const vector<uint8_t> &data)
-{
-    printHex(description,vector<char>{data.cbegin(),data.cend()});
 }
 
 
