@@ -106,8 +106,6 @@ DataWindow::DataWindow(QWidget *parent)
     qRegisterMetaType<std::shared_ptr<Cpp>>("std::shared_ptr<Cpp>");
     connect(&refreshTimer,&QTimer::timeout,this,&DataWindow::processData);
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&DataWindow::onDataFrameReadyRead);
-    connect(SomeIpManager::Instance(),&SomeIpManager::sigRecvFieldValue,this,&DataWindow::onSigRecvFieldValue);
-    connect(SomeIpManager::Instance(),&SomeIpManager::sigUpDateFieldData,this,&DataWindow::onSigRecvFieldValue);
     refreshTimer.start();
 }
 
@@ -226,9 +224,9 @@ void DataWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const
                     tm->restart();
             }
             ElementValue someipValue;
-            auto ret=SomeIpManager::Instance()->getElementValueByRaw(fileName,sigPath,bytes,&someipValue);
-            if(ret)
-                return;
+//            auto ret=SomeIpManager::Instance()->getElementValueByRaw(fileName,sigPath,bytes,&someipValue);
+//            if(ret)
+//                return;
             tableWidget->item(row,2)->setText(QString::number(someipValue.value()));
             auto cpp=sigItem->data(RESTORE_CPPSTRUCT).value<std::shared_ptr<Cpp>>();
             if(!cpp)

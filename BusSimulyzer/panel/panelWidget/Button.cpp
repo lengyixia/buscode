@@ -3,7 +3,6 @@
 #include "someipmanager.h"
 #include"SDevEthArxmlDefine.h"
 #include"someiphelp.h"
-#include "etharxmlparser.h"
 #include "autosarArxmlHandle.h"
 
 int Button::sm_widgetCount=-1;

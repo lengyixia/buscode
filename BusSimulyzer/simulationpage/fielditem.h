@@ -7,18 +7,11 @@
 #include <memory>
 #include <QVariant>
 #include "ethernetarxmlfile.h"
+#include "SomeipItemType.h"
 
 using namespace std;
 using CharVector = vector<char>;
 
-enum EthernetEcuSimulationItemType
-{
-    STRUCTURE_ROOT, TYPEREFERENCE_IN_STRUCTURE, STRUCTURE_IN_STRUCTURE, ARRAY_IN_STRUCTURE,
-    VECTOR_IN_STRUCTURE, STRING_IN_STRUCTURE, VECTOR_ROOT, VECTOR_ELE1, TYPEREFERENCE_IN_VECTOR,
-    STRUCTURE_IN_VECTOR, ARRAY_IN_VECTOR, VECTOR_IN_VECTOR, STRING_IN_VECTOR, ARRAY_ROOT, ARRAY_ELE1,
-    TYPEREFERENCE_IN_ARRAY, STRUCTURE_IN_ARRAY, ARRAY_IN_ARRAY, VECTOR_IN_ARRAY, STRING_IN_ARRAY, TYPEREFERENCE_ROOT,
-    STRING_ROOT, TREE_ROOT, INSTANCE_ROOT, FIELD_ROOT, METHOD_NAME, METHOD_ARGUMENT_IN, METHOD_ARGUMENT_OUT
-};
 
 class FieldItem: public QObject
 {
@@ -41,7 +34,7 @@ public:
     QString getArxmlFilePath() const;
 
     EthernetEcuSimulationItemType getItemType();
-    std::shared_ptr<Cpp> getinternalCppStruct();
+    std::shared_ptr<Cpp> getinternalCppStruct() const;
 
 private:
     EthernetEcuSimulationItemType m_nodetype;

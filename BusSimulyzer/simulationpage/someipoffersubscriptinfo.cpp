@@ -259,9 +259,9 @@ void SomeipOfferSubscriptInfo::addSelectInstance(const QString &winName, const Q
     auto someipSimList=AppSingleton<ProjectSaveHelper>::instance().getSomeipSimulationList();
     for(auto &someipSimulation:someipSimList)
     {
-        if(someipSimulation->windowTitle()==winName)
-        {
-            someipSimulation->addInstance(instanceName,role);
-        }
+//        if(someipSimulation->windowTitle()==winName)
+//        {
+//            someipSimulation->addInstance(instanceName,role);
+//        }
     }
 }

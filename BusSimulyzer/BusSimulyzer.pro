@@ -349,8 +349,6 @@ HEADERS += \
     simulationpage/busnode.h \
     simulationpage/customtreeview.h \
     simulationpage/dragabletreeview.h \
-    simulationpage/eventgroupitem.h \
-    simulationpage/eventgroupmodel.h \
     simulationpage/fielddelegate.h \
     simulationpage/fielditem.h \
     simulationpage/fieldmodel.h \
@@ -607,8 +605,6 @@ SOURCES += \
     simulationpage/busnode.cpp \
     simulationpage/customtreeview.cpp \
     simulationpage/dragabletreeview.cpp \
-    simulationpage/eventgroupitem.cpp \
-    simulationpage/eventgroupmodel.cpp \
     simulationpage/fielddelegate.cpp \
     simulationpage/fielditem.cpp \
     simulationpage/fieldmodel.cpp \

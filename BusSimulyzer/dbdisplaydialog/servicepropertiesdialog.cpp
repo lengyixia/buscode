@@ -5,7 +5,6 @@
 #include <QTimer>
 #include "etharxmlserviceinfo.h"
 #include "appsingleton.h"
-#include "etharxmlparser.h"
 
 ServicePropertiesDialog::ServicePropertiesDialog(const QString &fileNm, const QString &serviceName, QWidget *parent)
     : QDialog(parent),
@@ -51,7 +50,7 @@ void ServicePropertiesDialog::updateServicePropertiesDialogUI()
             p_Model->appendRow({item1, item2});
             QStandardItem *fieldItem = new QStandardItem("Field");
             p_Model->appendRow(fieldItem);
-            std::vector<std::shared_ptr<FieldInfo>> fields = *(interfaceInfo->field.get());
+            std::vector<std::shared_ptr<FieldInfo>> fields = interfaceInfo->field;
             for(auto field : fields)
             {
                 QStandardItem *fieldNameItem = new QStandardItem(field->shortName.data());
@@ -78,8 +77,8 @@ void ServicePropertiesDialog::updateServicePropertiesDialogUI()
             }
             QStandardItem *methodItem = new QStandardItem("Method");
             p_Model->appendRow(methodItem);
-            std::vector<std::shared_ptr<MethodInfo>>* methods = interfaceInfo->method.get();
-            for(auto method : *methods)
+            std::vector<std::shared_ptr<MethodInfo>> methods = interfaceInfo->method;
+            for(auto method : methods)
             {
                 QStandardItem *methodNameItem = new QStandardItem(method->shortName.data());
                 QStandardItem *methodIdItem = new QStandardItem(QString::number(method->methodId));
@@ -87,14 +86,14 @@ void ServicePropertiesDialog::updateServicePropertiesDialogUI()
             }
             item1 = new QStandardItem("EventGroup");
             p_Model->appendRow(item1);
-            std::vector<std::shared_ptr<EventGroup>>* eventGroups = interfaceInfo->eventGroup.get();
-            for(auto event : *eventGroups)
+            std::vector<std::shared_ptr<EventGroup>> eventGroups = interfaceInfo->eventGroup;
+            for(auto event : eventGroups)
             {
                 QStandardItem *eventGroupNameItem = new QStandardItem(event->shortName.data());
                 QStandardItem *eventGroupIdItem = new QStandardItem(QString::number(event->eventGroupId));
                 item1->appendRow({eventGroupNameItem, eventGroupIdItem});
-                std::vector<std::shared_ptr<Notifier>> *notifiers = event->notifier.get();
-                for(auto notifier : *notifiers)
+                std::vector<std::shared_ptr<Notifier>> notifiers = event->notifier;
+                for(auto notifier : notifiers)
                 {
                     QStandardItem *notifierNameItem = new QStandardItem(notifier->shortName.data());
                     QStandardItem *notifierIdItem = new QStandardItem(QString::number(notifier->eventId));

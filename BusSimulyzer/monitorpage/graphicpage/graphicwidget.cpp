@@ -435,7 +435,6 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     auto someipManager=SomeIpManager::Instance();
     connect(someipManager,&SomeIpManager::sigRecvFieldValue,this,&GraphicWidget::onSomeipFrameReadyRead);
     //由于服务端点击Apply不会触发recvfield回调函数，因此在someip仿真界面点击Apply会触发一个信号，通知信号变化
-    connect(someipManager,&SomeIpManager::sigUpDateFieldData,this,&GraphicWidget::onSomeipFrameReadyRead);
 }
 
 QList<QPair<QString, QString> > GraphicWidget::getChannelAndSignals()
@@ -1430,19 +1429,19 @@ void GraphicWidget::onSomeipFrameReadyRead(ServiceId serviceId, MethodId method,
         if(sigName==fieldName)
         {
             ElementValue someipValue;
-            auto ret=SomeIpManager::Instance()->getElementValueByRaw(fileName,sigPath,bytes,&someipValue);
-            if(!ret)
-            {
-                double xValue=QDateTime::currentDateTime().toMSecsSinceEpoch()-AppSingleton<ProjectObject>::instance().getTimeStart()/1000;
-                double yValue=someipValue.value();
-                QString realName=chnName+":"+sigPath;
-                qDebug() << "realName" << realName;
-                QCPGraph *graph=m_graphMap.value(realName);
-                if(!graph) continue;
-                m_valueMap[realName]=yValue;
-                displayLatestData(xValue);
-                graph->addData(xValue,yValue);
-            }
+//            auto ret=SomeIpManager::Instance()->getElementValueByRaw(fileName,sigPath,bytes,&someipValue);
+//            if(!ret)
+//            {
+//                double xValue=QDateTime::currentDateTime().toMSecsSinceEpoch()-AppSingleton<ProjectObject>::instance().getTimeStart()/1000;
+//                double yValue=someipValue.value();
+//                QString realName=chnName+":"+sigPath;
+//                qDebug() << "realName" << realName;
+//                QCPGraph *graph=m_graphMap.value(realName);
+//                if(!graph) continue;
+//                m_valueMap[realName]=yValue;
+//                displayLatestData(xValue);
+//                graph->addData(xValue,yValue);
+//            }
         }
     }
 }

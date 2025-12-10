@@ -5,14 +5,15 @@
 #include "SomeipItemType.h"
 #include <QVariant>
 
+
 class MethodItem
 {
 public:
-    MethodItem(SomeipItemType methodItemType, const std::shared_ptr<MethodInfo> &methodPtr, MethodItem *pItem = nullptr);
-    MethodItem(SomeipItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, const QString &argumenName, MethodItem *pItem = nullptr);
-    MethodItem(SomeipItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, MethodItem *pItem = nullptr);
-    MethodItem(SomeipItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, const FieldRawDataType &rawData, MethodItem *pItem = nullptr);
-    MethodItem(SomeipItemType methodItemType, MethodItem *pItem = nullptr);
+    MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<MethodInfo> &methodPtr, MethodItem *pItem = nullptr);
+    MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, const QString &argumenName, MethodItem *pItem = nullptr);
+    MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, MethodItem *pItem = nullptr);
+    MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, const FieldRawDataType &rawData, MethodItem *pItem = nullptr);
+    MethodItem(EthernetEcuSimulationItemType methodItemType, MethodItem *pItem = nullptr);
     ~MethodItem();
 
     void appendChild(MethodItem *child);
@@ -28,7 +29,7 @@ public:
     MethodItem *parentItem() const { return p_ParentItem; }
     int childCount() { return m_childItems.size(); }
     int row() { return m_row; }
-    SomeipItemType getItemType() { return m_methodItemType; }
+    EthernetEcuSimulationItemType getItemType() { return m_methodItemType; }
     FieldRawDataType getFieldRawData() const;
 
     QVariant getDataExt(const std::shared_ptr<Cpp> &cppPtr);
@@ -37,7 +38,7 @@ public:
     void popChildItem();
     void getRawData(FieldRawDataType &rawData);
 private:
-    SomeipItemType m_methodItemType;
+    EthernetEcuSimulationItemType m_methodItemType;
     std::shared_ptr<MethodInfo> m_MethodPtr;
     std::shared_ptr<ArgumentData> m_ArgumentPtr;
     std::shared_ptr<Cpp> m_CppPtr;

@@ -34,7 +34,7 @@ MethodModel::MethodModel(QTreeView *view, QObject *parent)
     , m_view(view)
 {
     m_headerList << "Name" << "Direction";
-    p_RootItem = new MethodItem(SomeipItemType::TREE_ROOT, nullptr);
+    p_RootItem = new MethodItem(EthernetEcuSimulationItemType::TREE_ROOT, nullptr);
 }
 
 QVariant MethodModel::headerData(int section, Qt::Orientation orientation, int role) const
@@ -182,27 +182,27 @@ void MethodModel::resetItemChilds(const QModelIndex &index, int count)
             {
             case TYPE_REFERENCE:
             {
-               MethodItem *newItem = new MethodItem(SomeipItemType::TYPEREFERENCE_IN_VECTOR, newVectorEle, item);
+               MethodItem *newItem = new MethodItem(EthernetEcuSimulationItemType::TYPEREFERENCE_IN_VECTOR, newVectorEle, item);
                item->appendChild(newItem);
                break;
             }
             case VECTOR:
             {
-                MethodItem *newItem = new MethodItem(SomeipItemType::VECTOR_IN_VECTOR, newVectorEle, item);
+                MethodItem *newItem = new MethodItem(EthernetEcuSimulationItemType::VECTOR_IN_VECTOR, newVectorEle, item);
                 item->appendChild(newItem);
                 expandMethodVectorItem(newItem);
                 break;
             }
             case STRUCTURE:
             {
-                MethodItem *newItem = new MethodItem(SomeipItemType::STRUCTURE_IN_VECTOR, newVectorEle, item);
+                MethodItem *newItem = new MethodItem(EthernetEcuSimulationItemType::STRUCTURE_IN_VECTOR, newVectorEle, item);
                 item->appendChild(newItem);
                 expandMethodStructureItem(newItem);
                 break;
             }
             case ARRAY:
             {
-                MethodItem *newItem = new MethodItem(SomeipItemType::ARRAY_IN_VECTOR, newVectorEle, item);
+                MethodItem *newItem = new MethodItem(EthernetEcuSimulationItemType::ARRAY_IN_VECTOR, newVectorEle, item);
                 item->appendChild(newItem);
                 expandMethodArrayItem(newItem);
                 break;
@@ -281,22 +281,22 @@ void MethodModel::setViewColumnWidth()
 
 void MethodModel::appendData(const std::shared_ptr<MethodInfo> &methodInfo)
 {
-    auto methodItem = new MethodItem(SomeipItemType::METHOD_NAME, methodInfo, p_RootItem);
+    auto methodItem = new MethodItem(EthernetEcuSimulationItemType::METHOD_NAME, methodInfo, p_RootItem);
     p_RootItem->appendChild(methodItem);
     auto argumentPtr = methodInfo->ArgumentData;
-    if(argumentPtr == nullptr) return;
-    for(auto &argument : *argumentPtr)
+
+    for(auto &argument : argumentPtr)
     {
         auto direction = argument->direction;
         MethodItem *argItem = nullptr;
         if(direction == "IN")
         {
-            argItem = new MethodItem(SomeipItemType::METHOD_ARGUMENT_IN, argument->cpp, argument->shortName.data(), methodItem);
+            argItem = new MethodItem(EthernetEcuSimulationItemType::METHOD_ARGUMENT_IN, argument->cpp, argument->shortName.data(), methodItem);
             m_argItemInList.push_back(argItem);
         }
         else if(direction == "OUT")
         {
-            argItem = new MethodItem(SomeipItemType::METHOD_ARGUMENT_OUT, argument->cpp, argument->shortName.data(), methodItem);
+            argItem = new MethodItem(EthernetEcuSimulationItemType::METHOD_ARGUMENT_OUT, argument->cpp, argument->shortName.data(), methodItem);
             m_argItemOutList.push_back(argItem);
         }
         methodItem->appendChild(argItem);
@@ -368,7 +368,7 @@ void MethodModel::expandMethodArgumentItem(MethodItem *argumentItem)
     }
     case TYPE_REFERENCE:
     {
-        MethodItem *argCppItem = new MethodItem(SomeipItemType::TYPEREFERENCE_ROOT, argumentCpp, argumentItem);
+        MethodItem *argCppItem = new MethodItem(EthernetEcuSimulationItemType::TYPEREFERENCE_ROOT, argumentCpp, argumentItem);
         argumentItem->appendChild(argCppItem);
         break;
     }
@@ -412,7 +412,7 @@ void MethodModel::expandMethodArgumentItemExt(MethodItem *argumentItem, FieldRaw
         FieldRawDataType tmpData;
         if(setTypeReferenceData(argumentCpp, rawData, tmpData))
         {
-            MethodItem *argCppItem = new MethodItem(SomeipItemType::TYPEREFERENCE_ROOT, argumentCpp, tmpData, argumentItem);
+            MethodItem *argCppItem = new MethodItem(EthernetEcuSimulationItemType::TYPEREFERENCE_ROOT, argumentCpp, tmpData, argumentItem);
             argumentItem->appendChild(argCppItem);
         }
 
@@ -438,7 +438,7 @@ void MethodModel::expandMethodVectorItem(MethodItem *methodItem)
     auto vectorCpp = methodItem->getCppPtr();
     if(vectorCpp == nullptr) return;
     auto vectorItems = vectorCpp->subElements;
-    MethodItem *itemEle1dx = new MethodItem(SomeipItemType::VECTOR_ELE1, vectorCpp, methodItem);
+    MethodItem *itemEle1dx = new MethodItem(EthernetEcuSimulationItemType::VECTOR_ELE1, vectorCpp, methodItem);
     methodItem->appendChild(itemEle1dx);
     for(auto &vectorItem : *vectorItems)
     {
@@ -447,34 +447,34 @@ void MethodModel::expandMethodVectorItem(MethodItem *methodItem)
         {
         case TYPE_REFERENCE:
         {
-            MethodItem *itemTpRf = new MethodItem(SomeipItemType::TYPEREFERENCE_IN_VECTOR, vectorItem, itemEle1dx);
+            MethodItem *itemTpRf = new MethodItem(EthernetEcuSimulationItemType::TYPEREFERENCE_IN_VECTOR, vectorItem, itemEle1dx);
             itemEle1dx->appendChild(itemTpRf);
             break;
         }
         case VECTOR:
         {
-            MethodItem *itemVec = new MethodItem(SomeipItemType::VECTOR_IN_VECTOR, vectorItem, itemEle1dx);
+            MethodItem *itemVec = new MethodItem(EthernetEcuSimulationItemType::VECTOR_IN_VECTOR, vectorItem, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
             expandMethodVectorItem(itemVec);
             break;
         }
         case STRUCTURE:
         {
-            MethodItem *itemVec = new MethodItem(SomeipItemType::STRUCTURE_IN_VECTOR, vectorItem, itemEle1dx);
+            MethodItem *itemVec = new MethodItem(EthernetEcuSimulationItemType::STRUCTURE_IN_VECTOR, vectorItem, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
             expandMethodStructureItem(itemVec);
             break;
         }
         case ARRAY:
         {
-            MethodItem *itemArray = new MethodItem(SomeipItemType::ARRAY_IN_VECTOR, vectorItem, itemEle1dx);
+            MethodItem *itemArray = new MethodItem(EthernetEcuSimulationItemType::ARRAY_IN_VECTOR, vectorItem, itemEle1dx);
             itemEle1dx->appendChild(itemArray);
             expandMethodArrayItem(itemArray);
             break;
         }
         case STRING:
         {
-            MethodItem *itemStr = new MethodItem(SomeipItemType::STRING_IN_VECTOR, vectorItem, itemEle1dx);
+            MethodItem *itemStr = new MethodItem(EthernetEcuSimulationItemType::STRING_IN_VECTOR, vectorItem, itemEle1dx);
             itemEle1dx->appendChild(itemStr);
             break;
         }
@@ -493,7 +493,7 @@ int MethodModel::expandMethodVectorItemExt(MethodItem *methodItem, FieldRawDataT
     auto vectorItems = vectorCpp->subElements;
     vectorItems->clear();
     auto vecTemplate = vectorCpp->elementTemplate;
-    MethodItem *itemEle1dx = new MethodItem(SomeipItemType::VECTOR_ELE1, vectorCpp, methodItem);
+    MethodItem *itemEle1dx = new MethodItem(EthernetEcuSimulationItemType::VECTOR_ELE1, vectorCpp, methodItem);
     methodItem->appendChild(itemEle1dx);
     int vectIndex = 0;
     for(int i = 0; i < vectorSize; i++)
@@ -515,14 +515,14 @@ int MethodModel::expandMethodVectorItemExt(MethodItem *methodItem, FieldRawDataT
             {
                 return -1;
             }
-            MethodItem *itemTpRf = new MethodItem(SomeipItemType::TYPEREFERENCE_IN_VECTOR, vecTemplate, retData, itemEle1dx);
+            MethodItem *itemTpRf = new MethodItem(EthernetEcuSimulationItemType::TYPEREFERENCE_IN_VECTOR, vecTemplate, retData, itemEle1dx);
             itemEle1dx->appendChild(itemTpRf);
             itemSize += getLenByType(vecTemplate->type);
             break;
         }
         case VECTOR:
         {
-            MethodItem *itemVec = new MethodItem(SomeipItemType::VECTOR_IN_VECTOR, vecTemplate, itemEle1dx);
+            MethodItem *itemVec = new MethodItem(EthernetEcuSimulationItemType::VECTOR_IN_VECTOR, vecTemplate, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
             itemSize += expandMethodVectorItemExt(itemVec, rawData);
             itemSize += 4;
@@ -530,7 +530,7 @@ int MethodModel::expandMethodVectorItemExt(MethodItem *methodItem, FieldRawDataT
         }
         case STRUCTURE:
         {
-            MethodItem *itemVec = new MethodItem(SomeipItemType::STRUCTURE_IN_VECTOR, vecTemplate, itemEle1dx);
+            MethodItem *itemVec = new MethodItem(EthernetEcuSimulationItemType::STRUCTURE_IN_VECTOR, vecTemplate, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
             itemSize += expandMethodStructureItemExt(itemVec,rawData);
             itemSize += 4;
@@ -538,7 +538,7 @@ int MethodModel::expandMethodVectorItemExt(MethodItem *methodItem, FieldRawDataT
         }
         case ARRAY:
         {
-            MethodItem *itemArray = new MethodItem(SomeipItemType::ARRAY_IN_VECTOR, vecTemplate, itemEle1dx);
+            MethodItem *itemArray = new MethodItem(EthernetEcuSimulationItemType::ARRAY_IN_VECTOR, vecTemplate, itemEle1dx);
             itemEle1dx->appendChild(itemArray);
             itemSize += expandMethodArrayItemExt(itemArray, rawData);
             itemSize += 4;
@@ -570,34 +570,34 @@ void MethodModel::expandMethodStructureItem(MethodItem *methodItem)
         {
         case TYPE_REFERENCE:
         {
-            MethodItem *item = new MethodItem(SomeipItemType::TYPEREFERENCE_IN_STRUCTURE, structureEle, methodItem);
+            MethodItem *item = new MethodItem(EthernetEcuSimulationItemType::TYPEREFERENCE_IN_STRUCTURE, structureEle, methodItem);
             methodItem->appendChild(item);
             break;
         }
         case VECTOR:
         {
-            MethodItem *item = new MethodItem(SomeipItemType::VECTOR_IN_STRUCTURE, structureEle, methodItem);
+            MethodItem *item = new MethodItem(EthernetEcuSimulationItemType::VECTOR_IN_STRUCTURE, structureEle, methodItem);
             methodItem->appendChild(item);
             expandMethodVectorItem(item);
             break;
         }
         case ARRAY:
         {
-            MethodItem *item = new MethodItem(SomeipItemType::ARRAY_IN_STRUCTURE, structureEle, methodItem);
+            MethodItem *item = new MethodItem(EthernetEcuSimulationItemType::ARRAY_IN_STRUCTURE, structureEle, methodItem);
             methodItem->appendChild(item);
             expandMethodArrayItem(item);
             break;
         }
         case STRUCTURE:
         {
-            MethodItem *item = new MethodItem(SomeipItemType::STRUCTURE_IN_STRUCTURE, structureEle, methodItem);
+            MethodItem *item = new MethodItem(EthernetEcuSimulationItemType::STRUCTURE_IN_STRUCTURE, structureEle, methodItem);
             methodItem->appendChild(item);
             expandMethodStructureItem(item);
             break;
         }
         case STRING:
         {
-            MethodItem *item = new MethodItem(SomeipItemType::STRING_IN_STRUCTURE, structureEle, methodItem);
+            MethodItem *item = new MethodItem(EthernetEcuSimulationItemType::STRING_IN_STRUCTURE, structureEle, methodItem);
             methodItem->appendChild(item);
             break;
         }
@@ -627,14 +627,14 @@ int MethodModel::expandMethodStructureItemExt(MethodItem *methodItem, FieldRawDa
             FieldRawDataType retData;
             bool flag = setTypeReferenceData(ele, rawData, retData);
             if(!flag) return -1;
-            MethodItem *item = new MethodItem(SomeipItemType::TYPEREFERENCE_IN_STRUCTURE, ele, retData, methodItem);
+            MethodItem *item = new MethodItem(EthernetEcuSimulationItemType::TYPEREFERENCE_IN_STRUCTURE, ele, retData, methodItem);
             methodItem->appendChild(item);
             itemSize += getLenByType(ele->type);
             break;
         }
         case VECTOR:
         {
-            MethodItem *item = new MethodItem(SomeipItemType::VECTOR_IN_STRUCTURE, ele, methodItem);
+            MethodItem *item = new MethodItem(EthernetEcuSimulationItemType::VECTOR_IN_STRUCTURE, ele, methodItem);
             methodItem->appendChild(item);
             itemSize += expandMethodVectorItemExt(item, rawData);
             itemSize += 4;
@@ -642,7 +642,7 @@ int MethodModel::expandMethodStructureItemExt(MethodItem *methodItem, FieldRawDa
         }
         case ARRAY:
         {
-            MethodItem *item = new MethodItem(SomeipItemType::ARRAY_IN_STRUCTURE, ele, methodItem);
+            MethodItem *item = new MethodItem(EthernetEcuSimulationItemType::ARRAY_IN_STRUCTURE, ele, methodItem);
             methodItem->appendChild(item);
             itemSize += expandMethodArrayItemExt(item, rawData);
             itemSize += 4;
@@ -650,7 +650,7 @@ int MethodModel::expandMethodStructureItemExt(MethodItem *methodItem, FieldRawDa
         }
         case STRUCTURE:
         {
-            MethodItem *item = new MethodItem(SomeipItemType::STRUCTURE_IN_STRUCTURE, ele, methodItem);
+            MethodItem *item = new MethodItem(EthernetEcuSimulationItemType::STRUCTURE_IN_STRUCTURE, ele, methodItem);
             methodItem->appendChild(item);
             itemSize += expandMethodStructureItemExt(item, rawData);
             itemSize += 4;
@@ -675,7 +675,7 @@ void MethodModel::expandMethodArrayItem(MethodItem *methodItem)
     auto arrayCpp = methodItem->getCppPtr();
     if(arrayCpp == nullptr) return;
     auto arrayItems = arrayCpp->subElements;
-    MethodItem *itemEle1dx = new MethodItem(SomeipItemType::ARRAY_ELE1, arrayCpp, methodItem);
+    MethodItem *itemEle1dx = new MethodItem(EthernetEcuSimulationItemType::ARRAY_ELE1, arrayCpp, methodItem);
     methodItem->appendChild(itemEle1dx);
     for(auto &arrayItem : *arrayItems)
     {
@@ -684,34 +684,34 @@ void MethodModel::expandMethodArrayItem(MethodItem *methodItem)
         {
         case TYPE_REFERENCE:
         {
-            MethodItem *itemTpRf = new MethodItem(SomeipItemType::TYPEREFERENCE_IN_ARRAY, arrayItem, itemEle1dx);
+            MethodItem *itemTpRf = new MethodItem(EthernetEcuSimulationItemType::TYPEREFERENCE_IN_ARRAY, arrayItem, itemEle1dx);
             itemEle1dx->appendChild(itemTpRf);
             break;
         }
         case VECTOR:
         {
-            MethodItem *itemVec = new MethodItem(SomeipItemType::VECTOR_IN_ARRAY, arrayItem, itemEle1dx);
+            MethodItem *itemVec = new MethodItem(EthernetEcuSimulationItemType::VECTOR_IN_ARRAY, arrayItem, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
             expandMethodVectorItem(itemVec);
             break;
         }
         case STRUCTURE:
         {
-            MethodItem *itemVec = new MethodItem(SomeipItemType::STRUCTURE_IN_ARRAY, arrayItem, itemEle1dx);
+            MethodItem *itemVec = new MethodItem(EthernetEcuSimulationItemType::STRUCTURE_IN_ARRAY, arrayItem, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
             expandMethodStructureItem(itemVec);
             break;
         }
         case ARRAY:
         {
-            MethodItem *itemArray = new MethodItem(SomeipItemType::ARRAY_IN_ARRAY, arrayItem, itemEle1dx);
+            MethodItem *itemArray = new MethodItem(EthernetEcuSimulationItemType::ARRAY_IN_ARRAY, arrayItem, itemEle1dx);
             itemEle1dx->appendChild(itemArray);
             expandMethodArrayItem(itemArray);
             break;
         }
         case STRING:
         {
-            MethodItem *itemStr = new MethodItem(SomeipItemType::STRING_IN_ARRAY, arrayItem, itemEle1dx);
+            MethodItem *itemStr = new MethodItem(EthernetEcuSimulationItemType::STRING_IN_ARRAY, arrayItem, itemEle1dx);
             itemEle1dx->appendChild(itemStr);
             break;
         }
@@ -728,7 +728,7 @@ int MethodModel::expandMethodArrayItemExt(MethodItem *methodItem, FieldRawDataTy
     auto cppArray = methodItem->getCppPtr();
     if(cppArray == nullptr) return -1;
     auto arrayItems = cppArray->subElements;
-    MethodItem *itemEle1dx = new MethodItem(SomeipItemType::ARRAY_ELE1, cppArray, methodItem);
+    MethodItem *itemEle1dx = new MethodItem(EthernetEcuSimulationItemType::ARRAY_ELE1, cppArray, methodItem);
     methodItem->appendChild(itemEle1dx);
     int itemSize = 0;
     for(auto &arrayItem : *arrayItems)
@@ -742,14 +742,14 @@ int MethodModel::expandMethodArrayItemExt(MethodItem *methodItem, FieldRawDataTy
             FieldRawDataType retData;
             bool flag = setTypeReferenceData(arrayItem, rawData, retData);
             if(!flag) return -1;
-            MethodItem *itemTpRf = new MethodItem(SomeipItemType::TYPEREFERENCE_IN_ARRAY, arrayItem, retData, itemEle1dx);
+            MethodItem *itemTpRf = new MethodItem(EthernetEcuSimulationItemType::TYPEREFERENCE_IN_ARRAY, arrayItem, retData, itemEle1dx);
             itemEle1dx->appendChild(itemTpRf);
             itemSize += getLenByType(arrayItem->type);
             break;
         }
         case VECTOR:
         {
-            MethodItem *itemVec = new MethodItem(SomeipItemType::VECTOR_IN_ARRAY, arrayItem, itemEle1dx);
+            MethodItem *itemVec = new MethodItem(EthernetEcuSimulationItemType::VECTOR_IN_ARRAY, arrayItem, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
             itemSize += expandMethodVectorItemExt(itemVec, rawData);
             itemSize += 4;
@@ -757,7 +757,7 @@ int MethodModel::expandMethodArrayItemExt(MethodItem *methodItem, FieldRawDataTy
         }
         case STRUCTURE:
         {
-            MethodItem *itemVec = new MethodItem(SomeipItemType::STRUCTURE_IN_ARRAY, arrayItem, itemEle1dx);
+            MethodItem *itemVec = new MethodItem(EthernetEcuSimulationItemType::STRUCTURE_IN_ARRAY, arrayItem, itemEle1dx);
             itemEle1dx->appendChild(itemVec);
             itemSize += expandMethodStructureItemExt(itemVec, rawData);
             itemSize += 4;
@@ -765,7 +765,7 @@ int MethodModel::expandMethodArrayItemExt(MethodItem *methodItem, FieldRawDataTy
         }
         case ARRAY:
         {
-            MethodItem *itemArray = new MethodItem(SomeipItemType::ARRAY_IN_ARRAY, arrayItem, itemEle1dx);
+            MethodItem *itemArray = new MethodItem(EthernetEcuSimulationItemType::ARRAY_IN_ARRAY, arrayItem, itemEle1dx);
             itemEle1dx->appendChild(itemArray);
             itemSize += expandMethodArrayItemExt(itemArray, rawData);
             itemSize += 4;
