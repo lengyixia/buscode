@@ -140,7 +140,7 @@
                 <item>
                  <layout class="QHBoxLayout" name="horizontalLayout_4">
                   <item>
-                   <widget class="QPushButton" name="pushButton_2">
+                   <widget class="QPushButton" name="pb_clearTrace">
                     <property name="text">
                      <string>Clear</string>
                     </property>
@@ -279,7 +279,7 @@
                        </spacer>
                       </item>
                       <item>
-                       <widget class="QPushButton" name="methodCall">
+                       <widget class="QPushButton" name="pb_methodCall">
                         <property name="sizePolicy">
                          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
                           <horstretch>0</horstretch>

@@ -25,7 +25,7 @@ class SomeIpManager
 public:
     /// @date: 2025.12.09 change by mahg
     /// @brief:在init时就启动SD
-    SomeIpManager(int clientId,const string& ipAddr,int SDPort);
+    SomeIpManager(int clientId,const string& ipAddr,int SDPort,int& ret);
     ~SomeIpManager();
     int startSomeIpNeededEndPoint(int udpPort,int tcpServerPort);
     void setSdExternOptionData(const POption& optionData);

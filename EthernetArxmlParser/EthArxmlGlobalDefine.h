@@ -677,7 +677,7 @@ struct ArgumentData
 struct MethodInfo
 {
     std::string shortName;
-    std::uint8_t methodId;
+    std::uint16_t methodId;
     std::string transportProtocol;
     std::vector<std::shared_ptr<ArgumentData>>ArgumentData;
     std::string fireAndForget;

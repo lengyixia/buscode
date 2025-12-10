@@ -12,7 +12,6 @@
 #include "ethernetmsgdisplaydialog.h"
 #include "etharxmlserviceinfo.h"
 #include "someipmanager.h"
-#include "ethernetservicedelegate.h"
 
 
 EthernetConfigurationWidget::EthernetConfigurationWidget(QList<EthernetPeriodicMessage*> &periodicMessages, QWidget *parent)
@@ -93,7 +92,7 @@ void EthernetConfigurationWidget::initMsgView()
 
 void EthernetConfigurationWidget::initPtView()
 {
-    m_PtModel = new FieldModel(ui->ptTreeView, this);
+//    m_PtModel = new FieldModel(ui->ptTreeView, this);
     ui->ptTreeView->setModel(m_PtModel);
     m_PtDelegate = new FieldDelegate(this);
     ui->ptTreeView->setItemDelegate(m_PtDelegate);
@@ -107,7 +106,6 @@ void EthernetConfigurationWidget::on_msgTableView_clicked(const QModelIndex &ind
     QString fileName = m_msgmodel->getFileName(index);
     if(fileName.isEmpty()) return;
     m_PtModel->removeAllData();
-    m_PtModel->makePanelSomeIpMessgaeItem(fileName, instanceNm);
     m_PtModel->updateUi();
     ui->ptTreeView->expandAll();
 }
@@ -151,10 +149,10 @@ void EthernetConfigurationWidget::removeInstanceByArxml(const QString &fileName,
     auto roleInNetwork {someipManager->getInstanceRole(fileName, instanceName)};
     if (roleInNetwork == Server)
     {
-        someipManager->rmOfferService(WindowId(), interface->serviceInterfaceId);
+        someipManager->removeOfferService(WindowId(), interface->serviceInterfaceId);
     }
     else if(roleInNetwork == Client)
     {
-        someipManager->rmRequiredService(WindowId(), interface->serviceInterfaceId);
+        someipManager->removeRequiredService(WindowId(), interface->serviceInterfaceId);
     }
 }

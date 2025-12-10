@@ -475,37 +475,37 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
         }
         else if(attri->getAttriMap().contains("bindItemInfo"))
         {
-            auto itemInfo{attri->getAttriValue("bindItemInfo").toString()};
-            auto fileName{attri->getAttriValue("fileName").toString()};
-            auto instanceName=itemInfo.split('.').at(0);
-            auto fieldName=itemInfo.split('.').at(1);
-            QString propath=attri->getAttriValue("ProPath").toString();
-            if(!QFileInfo(fileName).isFile())
-            {
-                fileName=QString("%1/%2").arg(QFileInfo(propath).path()).arg(QFileInfo(fileName).fileName());
-            }
-            auto interfacePtr=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName,instanceName);
-            if(interfacePtr==nullptr) return;
-            auto someIpData{attri->getAttriValue("someipData").toString()};
-            RawDataType tmpData=hexStringToVector(someIpData);
-            FieldValue tmpValue;
-            tmpValue.len=tmpData.size();
-            tmpValue.value=tmpData.data();
-            if(fieldName.contains('['))
-            {
-                auto leftIndex=fieldName.indexOf('[');
-                fieldName=fieldName.left(leftIndex);
-            }
-            SomeIpManager::Instance()->modifyVectorCppByRawData(fileName,itemInfo,QByteArray(tmpData.data(),tmpData.size()));
-            auto item=AppSingleton<PanelSiganalDisplayDialog>::instance().getSomeipItem(itemInfo);
-            if(item!= nullptr)
-            {
-                AppSingleton<PanelSiganalDisplayDialog>::instance().fillSomeIpFieldInfo(m_sig,item);
-                if(!m_sig.m_fieldName.isEmpty())
-                {
-                    updateAppearanceBySignal(m_sig);
-                }
-            }
+//            auto itemInfo{attri->getAttriValue("bindItemInfo").toString()};
+//            auto fileName{attri->getAttriValue("fileName").toString()};
+//            auto instanceName=itemInfo.split('.').at(0);
+//            auto fieldName=itemInfo.split('.').at(1);
+//            QString propath=attri->getAttriValue("ProPath").toString();
+//            if(!QFileInfo(fileName).isFile())
+//            {
+//                fileName=QString("%1/%2").arg(QFileInfo(propath).path()).arg(QFileInfo(fileName).fileName());
+//            }
+//            auto interfacePtr=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName,instanceName);
+//            if(interfacePtr==nullptr) return;
+//            auto someIpData{attri->getAttriValue("someipData").toString()};
+//            charvec tmpData=hexStringToVector(someIpData);
+//            FieldValue tmpValue;
+//            tmpValue.len=tmpData.size();
+//            tmpValue.value=tmpData.data();
+//            if(fieldName.contains('['))
+//            {
+//                auto leftIndex=fieldName.indexOf('[');
+//                fieldName=fieldName.left(leftIndex);
+//            }
+//            SomeIpManager::Instance()->modifyVectorCppByRawData(fileName,itemInfo,QByteArray(tmpData.data(),tmpData.size()));
+//            auto item=AppSingleton<PanelSiganalDisplayDialog>::instance().getSomeipItem(itemInfo);
+//            if(item!= nullptr)
+//            {
+//                AppSingleton<PanelSiganalDisplayDialog>::instance().fillSomeIpFieldInfo(m_sig,item);
+//                if(!m_sig.m_fieldName.isEmpty())
+//                {
+//                    updateAppearanceBySignal(m_sig);
+//                }
+//            }
         }
         else
         {
@@ -564,34 +564,34 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
     attri->setAttribute("comType",(int)m_type);
     if(!m_sig.m_fieldName.isEmpty())
     {
-        attri->setAttribute("bindItemInfo", m_sig.m_itemInfo);
-        if(m_isExport)
-        {
-            QString name=QFileInfo(m_sig.m_fileName).fileName();
-            attri->setAttribute("fileName",m_proPath+"/"+name);
-        }
-        else
-        {
-            attri->setAttribute("fileName", m_sig.m_fileName);
-        }
-        FieldValue tmpValue;
-        RawDataType tmpData;
-        auto ret = SomeIpManager::Instance()->readFieldValue(m_sig.m_serviceId, m_sig.m_fieldName.toStdString().data(), &tmpValue);
-        if(ret)
-        {
-            auto field = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(m_sig.m_fileName, m_sig.m_fieldName);
-            if(field != nullptr)
-            {
-                SomeIpManager::Instance()->makeRawData(tmpData, field->Cpp);
-            }
-        }
-        else
-        {
-            tmpData.resize(tmpValue.len);
-            memcpy(tmpData.data(), tmpValue.value, tmpData.size());
-        }
-        QString dataStr = vectorToHexString(tmpData);
-        attri->setAttribute("someipData", dataStr);
+//        attri->setAttribute("bindItemInfo", m_sig.m_itemInfo);
+//        if(m_isExport)
+//        {
+//            QString name=QFileInfo(m_sig.m_fileName).fileName();
+//            attri->setAttribute("fileName",m_proPath+"/"+name);
+//        }
+//        else
+//        {
+//            attri->setAttribute("fileName", m_sig.m_fileName);
+//        }
+//        FieldValue tmpValue;
+//        RawDataType tmpData;
+//        auto ret = SomeIpManager::Instance()->readFieldValue(m_sig.m_serviceId, m_sig.m_fieldName.toStdString().data(), &tmpValue);
+//        if(ret)
+//        {
+//            auto field = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(m_sig.m_fileName, m_sig.m_fieldName);
+//            if(field != nullptr)
+//            {
+//                SomeIpManager::Instance()->makeRawData(tmpData, field->Cpp);
+//            }
+//        }
+//        else
+//        {
+//            tmpData.resize(tmpValue.len);
+//            memcpy(tmpData.data(), tmpValue.value, tmpData.size());
+//        }
+//        QString dataStr = vectorToHexString(tmpData);
+//        attri->setAttribute("someipData", dataStr);
     }
     else if(!m_sig.m_sigName.isEmpty())
     {

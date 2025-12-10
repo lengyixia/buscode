@@ -652,7 +652,7 @@ AdapterIps getAllComputerAdapterInterface()
 int libStartSomeIp(int udpPort, int tcpServerPort)
 {
     if(!SomeIpMng)
-        return LIB_NOT_INIT;
+        return SOMEIP_LIB_NOT_INIT;
     int ret=SomeIpMng->startSomeIpNeededEndPoint(udpPort,tcpServerPort);
     if(ret)
         return ret;
@@ -664,7 +664,7 @@ int libStartSomeIp(int udpPort, int tcpServerPort)
 int libStopSomeIp()
 {
     if(!SomeIpMng)
-       return LIB_NOT_INIT;
+       return SOMEIP_LIB_NOT_INIT;
     SomeIpMng->stopSomeIp();
 
     return SOMEIP_SUCCESS;
@@ -1641,15 +1641,35 @@ int getSomeipDllPath(char *path, c_uint16_t bufferSize)
     return SOMEIP_SUCCESS;
 }
 
+int modifyFieldInfoByRawData(HANDLE handle, const c_int8_t *fieldName, char *rawData, c_uint32_t rawDataSize)
+{
+    auto arxmlfilehandle{static_cast<EthArxmlFile*>(handle)};
+    {
+        READLOCKMAP;
+        auto index{ArxmlHandleMap.find(arxmlfilehandle)};
+        if (index == ArxmlHandleMap.end())
+            return INVALID_ARXML_HANDLE;
+    }
+    std::shared_ptr<FieldInfo> fieldInfo{nullptr};
+    int ret{arxmlfilehandle->getFieldInfoByName(fieldName, fieldInfo)};
+    if(ret)
+        return ret;
+    std::vector<char> rawvector{std::vector<char>(rawData, rawData + rawDataSize)};
+    return fieldInfo->Cpp->configCppByRawData(rawvector);
+}
+
 int libSomeIpInit(int clientId, const char *netWorkInterface, int SdPort)
 {
+    if(SomeIpMng)
+        return SOMEIP_SUCCESS;
     auto interfaceIps=getAllComputerAdapterInterface();
     if(std::find(interfaceIps.begin(),interfaceIps.end(),string(netWorkInterface))==interfaceIps.end())
         return NETWORK_INTERFACE_INVALID;
-    if(SomeIpMng)
-        return SOMEIP_SUCCESS;
-    SomeIpMng.reset(new SomeIpManager(clientId,netWorkInterface,SdPort));
-    return SOMEIP_SUCCESS;
+    int result;
+    SomeIpMng.reset(new SomeIpManager(clientId,netWorkInterface,SdPort,result));
+    if(result)
+        SomeIpMng.reset();
+    return result;
 }
 
 bool getSomeIpInitState()
@@ -1728,4 +1748,21 @@ int setElementPhysicalValue(HANDLE handle, const c_int8_t *namePath, const Eleme
         break;
     }
     return VALUE_TYPE_NOT_MATCH;
+}
+
+int getLocalInterface(char *netWorkInterfaceBuffer, int buferLen)
+{
+    auto interfaceIps=getAllComputerAdapterInterface();
+    string ipstr;
+    for(auto& face:interfaceIps)
+    {
+        if(!ipstr.empty())
+            ipstr.append(",");
+        ipstr.append(face);
+    }
+
+    if(buferLen<ipstr.size()+1)
+        return NEED_MORE_SPACE;
+    strcpy(netWorkInterfaceBuffer,ipstr.c_str());
+    return SOMEIP_SUCCESS;
 }

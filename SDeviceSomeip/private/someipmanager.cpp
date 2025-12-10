@@ -36,8 +36,8 @@ namespace DySomeIp{
 
 PSMng SomeIpMng=nullptr;
 
-SomeIpManager::SomeIpManager(int clientId,const string& ipAddr,int SDPort):someIpSd(clientId),
-    someIpSdPort(SDPort),interFaceIp(ipAddr)
+SomeIpManager::SomeIpManager(int clientId, const string& ipAddr, int SDPort, int &ret):
+    someIpSdPort(SDPort),someIpSd(clientId),interFaceIp(ipAddr)
 {
     WSADATA ws;
     WSAStartup(MAKEWORD(2, 2), &ws);
@@ -46,8 +46,8 @@ SomeIpManager::SomeIpManager(int clientId,const string& ipAddr,int SDPort):someI
     someIpSd.entryes.flags.flagbit.unicastFlag=1;
     someIpSd.entryes.flags.flagbit.rebootFlag=1;
 
-    udpForSd.reset(new UdpEndPiontForSd(someIpSdPort));
-
+    //在初始化时就把SD的 UDP创建出来
+    udpForSd.reset(new UdpEndPiontForSd(interFaceIp,someIpSdPort,ret));
 }
 
 SomeIpManager::~SomeIpManager()

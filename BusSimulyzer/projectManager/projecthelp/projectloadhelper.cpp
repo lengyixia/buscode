@@ -881,7 +881,7 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow(const QString &proPath)
             }
             mpList.push_back(mp);
         }
-        csWindow->loadConfigInstance(mpList,proPath);
+//        csWindow->loadConfigInstance(mpList,proPath);
         WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_ecuMenu,
                                                                   csWindow,
                                                                   windowNm,
