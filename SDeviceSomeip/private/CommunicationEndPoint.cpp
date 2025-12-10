@@ -301,13 +301,14 @@ void TcpEndPoint::readingTcpData()
 
 UdpEndPoint::UdpEndPoint(int port):m_port(port),isForSd(false)
 {
-    if(buildUdpSocket())
+    auto loclIp=SomeIpMng->getInterfaceIp();
+    if(buildUdpSocket(loclIp))
         startRead();
 }
 
-UdpEndPoint::UdpEndPoint(int port, int &result):m_port(port),isForSd(false)
+UdpEndPoint::UdpEndPoint(const string &localip, int port, int &result):m_port(port),isForSd(false)
 {
-    if(buildUdpSocket())
+    if(buildUdpSocket(localip))
     {
         result=SOMEIP_SUCCESS;
         startRead();
@@ -504,17 +505,16 @@ void UdpEndPoint::readingUdpData()
     }
 }
 
-bool UdpEndPoint::buildUdpSocket(bool canChangePort)
+bool UdpEndPoint::buildUdpSocket(const string &localIp, bool canChangePort)
 {
     m_socket=socket(AF_INET,SOCK_DGRAM,0);
     struct sockaddr_in local_addr;
     memset(&local_addr,0,sizeof(local_addr));
     local_addr.sin_family = AF_INET;
-    auto interFaceIp=SomeIpMng->getInterfaceIp();
-    if(interFaceIp.empty())
+    if(localIp.empty())
         local_addr.sin_addr.s_addr = htonl(INADDR_ANY);
     else
-        local_addr.sin_addr.s_addr = inet_addr(interFaceIp.c_str());
+        local_addr.sin_addr.s_addr = inet_addr(localIp.c_str());
     local_addr.sin_port = htons(m_port);
     while(bind(m_socket,(sockaddr*)&local_addr,sizeof(sockaddr_in))<0)
     {
@@ -613,7 +613,7 @@ bool UdpEndPoint::buildMultiSocket(const string &serverAddr)
 }
 
 
-UdpEndPiontForSd::UdpEndPiontForSd(int port, int &creatResult):UdpEndPoint(port,creatResult)
+UdpEndPiontForSd::UdpEndPiontForSd(const string &localIp, int port, int &creatResult):UdpEndPoint(localIp,port,creatResult)
 {
     isForSd=true;
 }
@@ -633,9 +633,9 @@ bool UdpEndPiontForSd::jionMulticast(const string &addr)
     close();
     if(readingThread.joinable())
         readingThread.join();
-
+    auto ip=SomeIpMng->getInterfaceIp();
     unique_lock<mutex> lock(sockMutex);
-    if(buildUdpSocket())
+    if(buildUdpSocket(ip))
     {
         if(!setSocketMultiOpt())
             return false;

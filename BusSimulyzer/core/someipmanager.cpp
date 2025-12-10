@@ -39,7 +39,7 @@ void SomeIpManager::someIpInit()
 {
     auto set=SettingsManager::instance()->getSettings();
     set->beginGroup(SomeIpGroup);
-    libSomeIpInit(set->value("ClientId").toInt());
+    initResult=libSomeIpInit(set->value("ClientId").toInt(),set->value("InterfaceForSomeIp").toString().toLatin1().data(),set->value("UDPPortForSomeIpSd",30490).toInt());
     set->endGroup();
 }
 
@@ -56,7 +56,7 @@ bool SomeIpManager::WillStartSomeIP()
         settingManager=SettingsManager::instance()->getSettings();
     }
     settingManager->beginGroup(SomeIpGroup);
-    int result=libStartSomeIp(settingManager->value("InterfaceForSomeIp").toString().toLatin1().data(),
+    int result=libStartSomeIp(
                   settingManager->value("UdpPortForTransdata").toInt(),
                   settingManager->value("TcpServerPort").toInt());
     if(!result)

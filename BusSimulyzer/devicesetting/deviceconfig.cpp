@@ -39,6 +39,7 @@
 #include <iomanip>
 #include <QRegularExpression>
 #include <algorithm>
+#include <SDeviceSomeip.h>
 
 struct FrItemInfo {
     FrItemInfo()
@@ -4542,9 +4543,16 @@ void DeviceConfig::configureEthSettings()
 
 void DeviceConfig::querySomeipSetting()
 {
+    ui->ipInterfaceBox->clear();
+    QByteArray interface;
+    interface.resize(4096);
+    getLocalInterface(interface.data(),interface.size());
+    QStringList list=QString(interface).split(",");
+    ui->ipInterfaceBox->addItems(list);
     auto set=SettingsManager::instance()->getSettings();
     set->beginGroup(SomeIpGroup);
-    ui->someipinterface->setText(set->value("InterfaceForSomeIp","192.168.99.99").toString());
+    ui->ipInterfaceBox->setCurrentText(set->value("InterfaceForSomeIp","192.168.99.99").toString());
+    ui->someipsdport->setValue(set->value("UDPPortForSomeIpSd",30490).toInt());
     ui->someiptcpport->setValue(set->value("TcpServerPort",32400).toInt());
     ui->someipudpport->setValue(set->value("UdpPortForTransdata",31400).toInt());
     ui->someipclinetid->setValue(set->value("ClientId",10).toInt());
@@ -4556,7 +4564,8 @@ void DeviceConfig::configSomeipSetting()
 {
     auto set=SettingsManager::instance()->getSettings();
     set->beginGroup(SomeIpGroup);
-    set->setValue("InterfaceForSomeIp",ui->someipinterface->text());
+    set->setValue("InterfaceForSomeIp",ui->ipInterfaceBox->currentText());
+    set->setValue("UDPPortForSomeIpSd",ui->someipsdport->value());
     set->setValue("TcpServerPort",ui->someiptcpport->value());
     set->setValue("UdpPortForTransdata",ui->someipudpport->value());
     set->setValue("ClientId",ui->someipclinetid->value());
