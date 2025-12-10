@@ -55,7 +55,7 @@ int SDEVSOMEIP_EXPORT libSomeIpExit();
 //查看 init是否成功，true；成功
 bool SDEVSOMEIP_EXPORT getSomeIpInitState();
 //变更someip 所使用的网络接口
-int SDEVSOMEIP_EXPORT changeSomeIpNetworkInterface(const char* netWorkInterface);
+int SDEVSOMEIP_EXPORT changeSomeIpNetworkInterface(const char* netWorkInterface,int SdPort);
 //开始Someip服务的发布订阅功能
 //udpPort：当服务使用udp传输数据时，所使用的本地端口
 //tcpServerPort：当服务为Provider且为TCP传输时，所创建的本地TCP服务器所用的端口
@@ -101,7 +101,7 @@ int SDEVSOMEIP_EXPORT removeRequiredService(ServiceId serviceId);
 int SDEVSOMEIP_EXPORT getServiceRole(ServiceId serviceId,ServiceRole* role);
 //读取服务中的一个属性的最新的值
 int SDEVSOMEIP_EXPORT readServiceFieldValue(ServiceId serviceId,const char* fieldName,FieldValue* value);
-//设定一个服务的一个属性的值，如果所属的事件组被订阅，则会发出notifier通知
+//设定一个服务的一个属性的值，如果所属的事件组被订阅，则会发出notifier通知,如果服务为required，如果含有setter方法，则会发送setter数据，否则返回个错误（值会更新）
 int SDEVSOMEIP_EXPORT setServiceFieldValue(ServiceId serviceId,const char* fieldName,const FieldValue* value);
 typedef void (*ValueRespCallBack)(ServiceId serviceId,MethodId methodId,const FieldValue* value,char returnCode,const char* fieldName);
 //设定一个回调函数，用于Field的值变更或接收到method call的resp时，通知用户。在收到notifier消息或者方法调用，或方法调用的resp时，会触发。
@@ -149,6 +149,36 @@ int SDEVSOMEIP_EXPORT getServiceFieldNames(HANDLE handle,
                                                  char*  name,
                                                  c_uint32_t nameLen
                                                  );
+//列出服务下面有哪些methods,名称之间用","间隔
+//instanceName :服务实例的名称
+//name:用户定义的数组首地址，用于存储method 名称
+//nameLen：数组大小
+int SDEVSOMEIP_EXPORT getServiceMethodNames(HANDLE handle,
+                                           const c_int8_t* instanceName,
+                                           char*  name,
+                                           c_uint32_t nameLen
+                                           );
+//读取一个方法的输入参数的名称列表
+int SDEVSOMEIP_EXPORT getMethodInParamitNames(HANDLE handle,
+                                            const c_int8_t* methodName,
+                                            char*  name,
+                                            c_uint32_t nameLen
+                                            );
+//列出当前的方法的输入参数路径下有哪些类型的元素和元素名称，只会查找到当前级的下一级
+//handle：数据库句柄
+//namePath：filed路径，格式：instancename.methodname.para1name.subelementname...
+//路径中有vector时，须用[n]标识第几个
+//info：用户定义的用于存储信息的数组
+//infoNumber：info的个数
+//realNumber：实际查询到的个数
+int SDEVSOMEIP_EXPORT getElementInfoOfMethodInParamit(HANDLE handle,
+                                              const c_int8_t* methodParaPath,
+                                              CppValueTemplateInfo*  info,
+                                              c_uint32_t infoNumber,
+                                              c_uint32_t *realNumber
+                                              );
+
+
 
 //列出当前的field路径下有哪些类型的元素和元素名称，只会查找到当前级的下一级
 //handle：数据库句柄

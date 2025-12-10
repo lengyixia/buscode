@@ -812,12 +812,6 @@ void PanelWidgetBase::openPanelSiganelSelect()
         }
         else if(!sig.m_itemInfo.isEmpty()) //选择了someip
         {
-            // 选择完
-            auto roleInNetwork{SomeIpManager::Instance()->getInstanceRole(sig.m_fileName, sig.m_instanceName)};
-            if (roleInNetwork != Server)
-            {
-                QMessageBox::warning(this, tr("Warning"), tr("only Server instance can be binded!"));
-            }
             if(!m_sig.m_sigName.isEmpty() && m_type == component::SendData)
             {
                 emit deleSigHasBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);//移除已经绑定的信号
@@ -834,6 +828,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
                 }
                 m_sysVar=nullptr;
             }
+
             m_sig=sig;
             setText(m_sig.m_itemInfo);
             setPanelToolTips(m_sig.m_itemInfo);

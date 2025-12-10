@@ -101,8 +101,10 @@ public:
     int getServiceInterfaceFiled(const std::string& interfaceName, std::vector<std::shared_ptr<FieldInfo>> &interfaceFiled);
     //通过服务实例名称获取field
     int getServiceInstanceFiled(const std::string& instanceName, std::vector<std::shared_ptr<FieldInfo>> &interfaceFiled);
-    //通过服务名称获取InterfaceMethod
+    //通过服务获取InterfaceMethod
     int getServiceInterfaceMethod(const std::string& interfaceName, std::vector<std::shared_ptr<MethodInfo>> &interfaceMethod);
+    //通过服务实例名称获取method
+    int getServiceInstanceMethod(const std::string& instanceName, std::vector<std::shared_ptr<MethodInfo>> &interfaceMethod);
     //通过服务名称获取CppImplementationDataTypes
     int getCppStruct(const std::string& fieldName,std::shared_ptr<Cpp> &cpp);
     // 根据path获取cpp结构体：service name.fieldname.property

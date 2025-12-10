@@ -218,6 +218,15 @@ int EthArxmlFile::getServiceInterfaceMethod(const string &interfaceNames, std::v
     }
 }
 
+int EthArxmlFile::getServiceInstanceMethod(const std::string &instanceName, std::vector<std::shared_ptr<MethodInfo> > &interfaceMethod)
+{
+    auto face=getInterfaceInfoByInstanceName(instanceName);
+    if(!face)
+        return SERVICE_NAME_NOT_FOUND;
+    interfaceMethod.insert(interfaceMethod.end(),face->method.begin(),face->method.end());
+    return 0;
+}
+
 int EthArxmlFile::getCppStruct(const string &fieldName, std::shared_ptr<Cpp> &cpp)
 {
     cpp=std::make_shared<Cpp>();

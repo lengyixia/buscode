@@ -630,7 +630,9 @@ AdapterIps getAllComputerAdapterInterface()
             {
                 cout<<"Ip Address Number:"<<++IPnumPerNetCard<<endl;
                 cout<<"IP Address:"<<pIpAddrString->IpAddress.String<<endl;
-                adapters.insert(string(pIpAddrString->IpAddress.String));
+                string ip(pIpAddrString->IpAddress.String);
+                if(ip!="0.0.0.0")
+                    adapters.insert(ip);
                 cout<<"Mask Addr:"<<pIpAddrString->IpMask.String<<endl;
                 cout<<"GateWay:"<<pIpAdapterInfo->GatewayList.IpAddress.String<<endl;
                 pIpAddrString=pIpAddrString->Next;
@@ -875,8 +877,7 @@ int addOfferServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, con
             protocol= UseUdpOnly;
         if(providedServiceInstaces->protocol=="TCP")
             protocol = UseTcpOnly;
-        addOfferService(&offer, protocol, providedServiceInstaces->sd->endpoint->address.data(),atoi(providedServiceInstaces->sd->serviceDiscoveryPort.c_str()), GateWayMappedipAddr);
-        return SOMEIP_SUCCESS;
+        return addOfferService(&offer, protocol, providedServiceInstaces->sd->endpoint->address.data(),atoi(providedServiceInstaces->sd->serviceDiscoveryPort.c_str()), GateWayMappedipAddr);
     }
     else{
         std::shared_ptr<RequiredServiceInstaceInfo> requiredServiceInstaces;
@@ -916,8 +917,7 @@ int addOfferServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, con
                 protocol= UseUdpOnly;
             if(requiredServiceInstaces->protocol=="TCP")
                 protocol = UseTcpOnly;
-            addOfferService(&offer, protocol, requiredServiceInstaces->sd->endpoint->address.data(),atoi(requiredServiceInstaces->sd->serviceDiscoveryPort.c_str()),GateWayMappedipAddr);
-            return SOMEIP_SUCCESS;
+            return addOfferService(&offer, protocol, requiredServiceInstaces->sd->endpoint->address.data(),atoi(requiredServiceInstaces->sd->serviceDiscoveryPort.c_str()),GateWayMappedipAddr);
         }
         else
             return SERVICE_NAME_NOT_FOUND;
@@ -993,8 +993,7 @@ int addRequiredServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, 
             groupToSubcript.eventGroupNum = eventGrpVec.size();
         }
         rqsInfo.groupToSubscript=groupToSubcript;
-        addRequiredService(&rqsInfo, providedServiceInstaces->sd->endpoint->address.data(),atoi(providedServiceInstaces->sd->serviceDiscoveryPort.c_str()),GateWayMappedipAddr);
-        return SOMEIP_SUCCESS;
+        return addRequiredService(&rqsInfo, providedServiceInstaces->sd->endpoint->address.data(),atoi(providedServiceInstaces->sd->serviceDiscoveryPort.c_str()),GateWayMappedipAddr);
     }
     else
     {
@@ -1028,8 +1027,7 @@ int addRequiredServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, 
             else
                 rqsInfo.groupToSubscript.isReliable = 0;
 
-            addRequiredService(&rqsInfo, requiredServiceInstaces->sd->endpoint->address.data(),atoi(requiredServiceInstaces->sd->serviceDiscoveryPort.c_str()),GateWayMappedipAddr);
-            return SOMEIP_SUCCESS;
+            return addRequiredService(&rqsInfo, requiredServiceInstaces->sd->endpoint->address.data(),atoi(requiredServiceInstaces->sd->serviceDiscoveryPort.c_str()),GateWayMappedipAddr);
         }
         else
             return SERVICE_NAME_NOT_FOUND;
@@ -1677,7 +1675,7 @@ bool getSomeIpInitState()
     return SomeIpMng?true:false;
 }
 
-int changeSomeIpNetworkInterface(const char *netWorkInterface)
+int changeSomeIpNetworkInterface(const char *netWorkInterface, int SdPort)
 {
     if(!SomeIpMng)
         return SOMEIP_LIB_NOT_INIT;
@@ -1765,4 +1763,118 @@ int getLocalInterface(char *netWorkInterfaceBuffer, int buferLen)
         return NEED_MORE_SPACE;
     strcpy(netWorkInterfaceBuffer,ipstr.c_str());
     return SOMEIP_SUCCESS;
+}
+
+int getServiceMethodNames(HANDLE handle, const c_int8_t *instanceName, char *name, c_uint32_t nameLen)
+{
+    auto us=static_cast<EthArxmlFile*>(handle);
+    READLOCKMAP;
+    auto iter=ArxmlHandleMap.find(us);
+    if(iter==ArxmlHandleMap.end())
+        return INVALID_ARXML_HANDLE;
+    std::vector<std::shared_ptr<MethodInfo>> interfaceMethod;
+    auto ptr=us->getInterfaceInfoByInstanceName(instanceName);
+    int ret=us->getServiceInterfaceMethod(ptr->shortName,interfaceMethod);
+    if(ret)
+        return ret;
+    string nameStr;
+    for(auto& f:interfaceMethod)
+    {
+        if(!nameStr.empty())
+            nameStr.append(",");
+        nameStr.append(f->shortName);
+    }
+    if(nameStr.size()>=nameLen)
+        return NEED_MORE_SPACE;
+    strncpy(name,nameStr.c_str(),nameLen);
+    return SOMEIP_SUCCESS;
+}
+
+int getMethodInParamitNames(HANDLE handle, const c_int8_t *methodName, char *name, c_uint32_t nameLen)
+{
+    auto us=static_cast<EthArxmlFile*>(handle);
+    READLOCKMAP;
+    auto iter=ArxmlHandleMap.find(us);
+    if(iter==ArxmlHandleMap.end())
+        return INVALID_ARXML_HANDLE;
+    std::shared_ptr<MethodInfo> MethodInfo;
+    int ret=us->getMethodInfoByName(methodName,MethodInfo);
+    if(ret)
+        return ret;
+    string nameStr;
+    for(auto& f:MethodInfo->ArgumentData)
+    {
+        if(f->direction!="IN")
+            continue;
+        if(!nameStr.empty())
+            nameStr.append(",");
+        nameStr.append(f->shortName);
+    }
+    if(nameStr.size()>=nameLen)
+        return NEED_MORE_SPACE;
+    strncpy(name,nameStr.c_str(),nameLen);
+    return SOMEIP_SUCCESS;
+}
+
+
+
+int getElementInfoOfMethodInParamit(HANDLE handle, const c_int8_t *methodParaPath, CppValueTemplateInfo *info, c_uint32_t infoNumber, c_uint32_t *realNumber)
+{
+    auto us=static_cast<EthArxmlFile*>(handle);
+    READLOCKMAP;
+    auto iter=ArxmlHandleMap.find(us);
+    if(iter==ArxmlHandleMap.end())
+        return INVALID_ARXML_HANDLE;
+    string pth(methodParaPath);
+    auto strvec=Stringsplit(pth,".");
+    if(strvec.size()<2) //必须到method层
+        return PATH_IS_INVALID;
+    if(strvec.size()==2){ //路径只到service 层，返回 所有method信息
+        std::vector<std::shared_ptr<FieldInfo>> interfaceFiled;
+        int ret=us->getServiceInstanceFiled(strvec.at(0).c_str(),interfaceFiled);
+        if(ret)
+            return ret;
+        *realNumber=interfaceFiled.size();
+        if(interfaceFiled.size()>infoNumber)
+        {
+            return NEED_MORE_SPACE;
+        }
+        for(auto& vec:interfaceFiled)
+        {
+            strncpy(info->name,vec->shortName.c_str(),MAX_NAME_LEN);
+            info->categorgy=vec->Cpp->categry;
+        }
+        return SOMEIP_SUCCESS;
+    }
+    else //路径到field 层
+    {
+        strvec.erase(strvec.begin()); //service
+        std::shared_ptr<FieldInfo> fieldInfo;
+        int ret=us->getFieldInfoByName(strvec.at(0).c_str(),fieldInfo);
+        if(ret)
+            return ret;
+        auto cpp=fieldInfo->Cpp;
+        if(!cpp)
+            return GET_FIELD_CPPINFO_FAIL;
+        strvec.erase(strvec.begin());//field
+        for(auto& name:strvec)  //从cpp 开始一级级向下找
+        {
+            cpp=findNextLevelCppByName(cpp,name);
+            if(!cpp)
+                return GET_FIELD_CHILDREN_CPPINFO_FAIL;
+        }
+
+        auto size=cpp->subElements->size();
+        *realNumber=size;
+        if(size>infoNumber)
+            return NEED_MORE_SPACE;
+        int i=0;
+        for(auto& emp:*cpp->subElements)
+        {
+            strncpy(info[i].name,emp->shortName.c_str(),MAX_NAME_LEN);
+            info[i].categorgy=emp->categry;
+            i++;
+        }
+        return SOMEIP_SUCCESS;
+    }
 }

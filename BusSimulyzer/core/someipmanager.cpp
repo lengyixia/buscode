@@ -35,12 +35,13 @@ void SomeIpManager::serviceFieldValueMethodCallRespCallBack(ServiceId serviceId,
     }
 }
 
-void SomeIpManager::someIpInit()
+int SomeIpManager::someIpInit()
 {
     auto set=SettingsManager::instance()->getSettings();
     set->beginGroup(SomeIpGroup);
     initResult=libSomeIpInit(set->value("ClientId").toInt(),set->value("InterfaceForSomeIp").toString().toLatin1().data(),set->value("UDPPortForSomeIpSd",30490).toInt());
     set->endGroup();
+    return initResult;
 }
 
 bool SomeIpManager::WillStartSomeIP()
@@ -86,6 +87,11 @@ void SomeIpManager::WillStopSomeIP()
 {
     if(self)
         ::libStopSomeIp();
+}
+
+int SomeIpManager::changeSomeIpSDInterface(const QString &faceIp, int port)
+{
+    return 0;
 }
 
 int SomeIpManager::addOfferService(WindowId winid, const QString &filePath, const QString &instanceName, const EndPoint *GateWayMappedipAddr)
@@ -203,10 +209,6 @@ bool SomeIpManager::configInstanceToServer(WindowId Winid, const QString fileNam
         return false;
     vector<uint16_t> methodVec;
     auto methods{interfacePtr->method};
-//    for (auto &method: methods)
-//    {
-//        setServiceMethodCallRun(interfacePtr->serviceInterfaceId, method->methodId);
-//    }
     if(!ret)
     {
         if(!m_serverList.contains(interfacePtr->serviceInterfaceId))
