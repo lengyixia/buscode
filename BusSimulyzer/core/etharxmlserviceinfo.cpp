@@ -6,7 +6,6 @@
 #include "appsingleton.h"
 #include "arxmlfiledialog.h"
 #include "SDeviceSomeip.h"
-#include "etharxmlparser.h"
 #include "panelsiganaldisplaydialog.h"
 #include "databasepage.h"
 
@@ -148,7 +147,7 @@ QList<std::shared_ptr<ProvidedServiceInstaceInfo>> ArxmlServiceInfo::getPsvcByIN
     std::shared_ptr<InterfaceInformation> interfaceInfo;
     auto ret = m_ArxmlMp[fileNm]->getServiceInterfaceInformation(name.toLatin1().data(), interfaceInfo);
     if(ret != 0) return psvList;
-    std::vector<std::shared_ptr<ProvidedServiceInstaceInfo>> psvcVec = *interfaceInfo->providedServiceInstaceInfo;
+    std::vector<std::shared_ptr<ProvidedServiceInstaceInfo>> psvcVec = interfaceInfo->providedServiceInstaceInfo;
     for(auto& psv : psvcVec)
     {
         psvList.append(psv);
@@ -164,7 +163,7 @@ QList<QString> ArxmlServiceInfo::getPsvcStrByIName(const QString &fileNm, const 
     std::shared_ptr<InterfaceInformation> interfaceInfo;
     auto ret = m_ArxmlMp[fileNm]->getServiceInterfaceInformation(name.toLatin1().data(), interfaceInfo);
     if(ret != 0) return psvNmList;
-    std::vector<std::shared_ptr<ProvidedServiceInstaceInfo>> psvcVec = *interfaceInfo->providedServiceInstaceInfo;
+    std::vector<std::shared_ptr<ProvidedServiceInstaceInfo>> psvcVec = interfaceInfo->providedServiceInstaceInfo;
     for(auto& psv : psvcVec)
     {
         psvNmList.append(psv->shortName.data());
@@ -180,7 +179,7 @@ QList<std::shared_ptr<RequiredServiceInstaceInfo> > ArxmlServiceInfo::getRsvcByI
     std::shared_ptr<InterfaceInformation> interfaceInfo;
     auto ret = m_ArxmlMp[fileNm]->getServiceInterfaceInformation(name.toLatin1().data(), interfaceInfo);
     if(ret != 0) return rsvList;
-    std::vector<std::shared_ptr<RequiredServiceInstaceInfo>> rsvcVec = *interfaceInfo->requiredServiceInstaceInfo;
+    std::vector<std::shared_ptr<RequiredServiceInstaceInfo>> rsvcVec = interfaceInfo->requiredServiceInstaceInfo;
     for(auto& rsv : rsvcVec)
     {
         rsvList.append(rsv);
@@ -195,7 +194,7 @@ QList<QString> ArxmlServiceInfo::getRsvcStrByIName(const QString &fileNm, const 
     std::shared_ptr<InterfaceInformation> interfaceInfo;
     auto ret = m_ArxmlMp[fileNm]->getServiceInterfaceInformation(name.toLatin1().data(), interfaceInfo);
     if(ret != 0) return rsvNmList;
-    std::vector<std::shared_ptr<RequiredServiceInstaceInfo>> rsvcVec = *interfaceInfo->requiredServiceInstaceInfo;
+    std::vector<std::shared_ptr<RequiredServiceInstaceInfo>> rsvcVec = interfaceInfo->requiredServiceInstaceInfo;
     for(auto& rsv : rsvcVec)
     {
         rsvNmList.append(rsv->shortName.data());
@@ -477,7 +476,7 @@ QString ArxmlServiceInfo::getMethodNameByMethodId(quint16 serviceId, quint16 met
             if(service->serviceInterfaceId==serviceId)
             {
                 auto methods=service->method;
-                for(auto &method:*methods)
+                for(auto &method:methods)
                 {
                     if(method->methodId==methodId)
                     {
@@ -501,7 +500,7 @@ QString ArxmlServiceInfo::getFieldNameByNotifierId(quint16 serviceId, quint16 me
             if(service->serviceInterfaceId==serviceId)
             {
                 auto fields=service->field;
-                for(auto &field:*fields)
+                for(auto &field:fields)
                 {
                     auto status=field->hasGetSetNotifier;
                     if(isFieldHasNotifier(status)&&field->notifier->eventId==methodId)
@@ -526,7 +525,7 @@ QString ArxmlServiceInfo::getFieldNameByGettingSettingId(quint16 serviceId, quin
             if(service->serviceInterfaceId==serviceId)
             {
                 auto fields=service->field;
-                for(auto &field:*fields)
+                for(auto &field:fields)
                 {
                     auto status=field->hasGetSetNotifier;
                     if(isFieldHasSetting(status)&&field->setting->methodId==methodId)
@@ -567,17 +566,17 @@ QStringList ArxmlServiceInfo::getFieldListByEventGroupId(quint16 sericeId, quint
             if(service->serviceInterfaceId!=sericeId)
                 continue;
             auto eventGroups=service->eventGroup;
-            for(auto &eventGroup:*eventGroups)
+            for(auto &eventGroup:eventGroups)
             {
                 if(eventGroup->eventGroupId!=eventGroupId)
                     continue;
-                for(auto &notifier:*eventGroup->notifier)
+                for(auto &notifier:eventGroup->notifier)
                 {
                     eventIdList.push_back(notifier->eventId);
                 }
             }
             auto fields=service->field;
-            for(auto &field:*fields)
+            for(auto &field:fields)
             {
                 auto methodFlag=field->hasGetSetNotifier;
                 if(!AppSingleton<ArxmlServiceInfo>::instance().isFieldHasNotifier(methodFlag))

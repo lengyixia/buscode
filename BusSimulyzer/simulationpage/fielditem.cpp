@@ -62,8 +62,9 @@ int FieldItem::childCount() const
 
 QVariant FieldItem::data(int column) const
 {
-    auto someipManager{SomeIpManager::Instance()};
-    QString arxmlFilePath{getArxmlFilePath()};
+    auto cppStruct{getinternalCppStruct()};
+    if (!cppStruct)
+        return QVariant();
     switch (m_nodetype)
     {
     case STRUCTURE_ROOT:
@@ -71,18 +72,18 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return "Value";
         else if (1 == column)
-            return m_content;
+            return cppStruct->shortName.data();
         break;
     }
     case VECTOR_ROOT:
     {
         if (0 == column)
         {
-            int vectorSize{someipManager->getServiceValueVectorMaxSize(arxmlFilePath, m_itemPath)};
+            int vectorSize{cppStruct->vectorMaxSize};
             return "Values" + QString("{min=0, max=%1}").arg(vectorSize);
         }
         else if (1 == column)
-            return m_content;
+            return cppStruct->shortName.data();
         break;
     }
     case STRING_ROOT:
@@ -90,68 +91,68 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return "Value(string)";
         else if (1 == column)
-            return m_content;
+            return cppStruct->shortName.data();
         break;
     }
     case ARRAY_ROOT:
     {
         if (0 == column)
         {
-            int arraySize{someipManager->getServiceValueArraySize(arxmlFilePath, m_itemPath)};
+            int arraySize{cppStruct->arraySize};
             return "Values" + QString("{min=0,max=%1}").arg(arraySize);
         }
         else if (1 == column)
-            return m_content;
+            return cppStruct->shortName.data();
         break;
     }
     case TYPEREFERENCE_ROOT:
     {
         if (0 == column)
-            return "Value" + QString("(%1)").arg("as");
+            return "Value";
         else if (1 == column)
-            return m_addtionalContent;
+            return cppStruct->shortName.data();
         break;
     }
     case TYPEREFERENCE_IN_STRUCTURE:
     {
         if (0 == column)
-            return m_content + QString("(%1)").arg("type");
+            return cppStruct->shortName.data();
         else if (1 == column)
-            return m_addtionalContent;
+            return cppStruct->structEleTypeName.data();
         break;
     }
     case STRING_IN_STRUCTURE:
     case STRUCTURE_IN_STRUCTURE:
     {
         if (0 == column)
-            return m_content;
+            return cppStruct->shortName.data();
         else if (1 == column)
-            return m_addtionalContent;
+            return cppStruct->structEleTypeName.data();
         break;
     }
     case ARRAY_IN_STRUCTURE:
     {
         if (0 == column)
-            return m_content;
+            return cppStruct->shortName.data();
         else if (1 == column)
         {
-            int arraySize{someipManager->getServiceValueArraySize(arxmlFilePath, m_itemPath)};
-            return m_addtionalContent + QString("[%1]").arg(arraySize);
+            int arraySize{cppStruct->arraySize};
+            return cppStruct->structEleTypeName.data() + QString("[%1]").arg(arraySize);
         }
         break;
     }
     case VECTOR_IN_STRUCTURE:
     {
-        int vectorMaxSize{someipManager->getServiceValueVectorMaxSize(arxmlFilePath, m_itemPath)};
+        int vectorMaxSize{cppStruct->vectorMaxSize};
         if (0 == column)
-            return m_content + QString("{min=0,max=%1}").arg(vectorMaxSize);
+            return cppStruct->shortName.data() + QString("{min=0,max=%1}").arg(vectorMaxSize);
         else if (1 == column)
-            return m_addtionalContent + QString("[%1]").arg(vectorMaxSize);
+            return cppStruct->structEleTypeName.data() + QString("[%1]").arg(vectorMaxSize);
         break;
     }
     case VECTOR_ELE1:
     {
-        int vectorSize{someipManager->getServiceValueVectorSize(arxmlFilePath, m_itemPath)};
+        int vectorSize{cppStruct->vectorSize};
         if (0 == column)
             return "Items";
         else if (1 == column)
@@ -163,7 +164,7 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return QString("Item[%1]").arg(m_row);
         else if (1 == column)
-            return m_addtionalContent;
+            return cppStruct->shortName.data();
         break;
     }
     case STRING_IN_VECTOR:
@@ -171,7 +172,7 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return QString("Item[%1]").arg(m_row);
         else if (1 == column)
-            return m_addtionalContent;
+            return cppStruct->shortName.data();
         break;
     }
     case STRUCTURE_IN_VECTOR:
@@ -179,30 +180,30 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return QString("[%1]").arg(m_row);
         else if (1 == column)
-            return m_content;
+            return cppStruct->shortName.data();
         break;
     }
     case ARRAY_IN_VECTOR:
     {
-        int arraySize{someipManager->getServiceValueArraySize(arxmlFilePath, m_itemPath)};
+        int arraySize{cppStruct->arraySize};
         if (0 == column)
             return QString("Item[%1]").arg(m_row);
         else if (1 == column)
-            return m_content + QString("[%1]").arg(arraySize);
+            return cppStruct->shortName.data() + QString("[%1]").arg(arraySize);
         break;
     }
     case VECTOR_IN_VECTOR:
     {
-        int vectorMaxSize{someipManager->getServiceValueVectorMaxSize(arxmlFilePath, m_itemPath)};
+        int vectorMaxSize{cppStruct->vectorMaxSize};
         if (0 == column)
             return QString("Item[%1]{min=0,max=%1}").arg(m_row).arg(vectorMaxSize);
         else if (1 == column)
-            return m_content + QString("[%1]").arg(vectorMaxSize);
+            return cppStruct->shortName.data() + QString("[%1]").arg(vectorMaxSize);
         break;
     }
     case ARRAY_ELE1:
     {
-        int arraySize{someipManager->getServiceValueArraySize(arxmlFilePath, m_itemPath)};
+        int arraySize{cppStruct->arraySize};
         if (0 == column)
             return "Items";
         else if (1 == column)
@@ -214,7 +215,7 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return QString("Item[%1]").arg(m_row);
         else if (1 == column)
-            return m_addtionalContent;
+            return cppStruct->shortName.data();
         break;
     }
     case STRING_IN_ARRAY:
@@ -222,7 +223,7 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return QString("Item[%1]").arg(m_row);
         else if (1 == column)
-            return m_addtionalContent;
+            return cppStruct->shortName.data();
         break;
     }
     case STRUCTURE_IN_ARRAY:
@@ -230,37 +231,37 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return QString("Item[%1]").arg(m_row);
         else if (1 == column)
-            return m_content;
+            return cppStruct->shortName.data();
         break;
     }
     case ARRAY_IN_ARRAY:
     {
-        int arraySize{someipManager->getServiceValueArraySize(arxmlFilePath, m_itemPath)};
+        int arraySize{cppStruct->arraySize};
         if (0 == column)
             return QString("Item[%1]").arg(m_row);
         else if (1 == column)
-            return m_content + QString("[%1]").arg(arraySize);
+            return cppStruct->shortName.data() + QString("[%1]").arg(arraySize);
         break;
     }
     case VECTOR_IN_ARRAY:
     {
-        int vectorMaxSize{someipManager->getServiceValueVectorMaxSize(arxmlFilePath, m_itemPath)};
+        int vectorMaxSize{cppStruct->vectorMaxSize};
         if (0 == column)
             return QString("Item[%1]{min=0,max=%1}").arg(m_row).arg(vectorMaxSize);
         else if (1 == column)
-            return m_content + QString("[%1]").arg(vectorMaxSize);
+            return cppStruct->shortName.data() + QString("[%1]").arg(vectorMaxSize);
         break;
     }
     case INSTANCE_ROOT:
     {
         if (0 == column)
-            return m_content;
+            return cppStruct->shortName.data();
         break;
     }
     case FIELD_ROOT:
     {
         if (0 == column)
-            return m_content;
+            return cppStruct->shortName.data();
         break;
     }
     default:
@@ -318,7 +319,7 @@ EthernetEcuSimulationItemType FieldItem::getItemType()
     return m_nodetype;
 }
 
-std::shared_ptr<Cpp> FieldItem::getinternalCppStruct()
+std::shared_ptr<Cpp> FieldItem::getinternalCppStruct() const
 {
     return m_cppStruct;
 }

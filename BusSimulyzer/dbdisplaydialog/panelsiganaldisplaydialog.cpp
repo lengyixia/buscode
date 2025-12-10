@@ -1202,7 +1202,7 @@ void PanelSiganalDisplayDialog::makeStructureItem(std::shared_ptr<Cpp> cpp, QSta
     structItem_1->setData(tmpItemInfo, RESTORE_ITEMPATH);
     for(auto &subEle : *subElements)
     {
-        QString tmpItemInfoStr{tmpItemInfo + "." + subEle->structEleName.data()};
+        QString tmpItemInfoStr{tmpItemInfo + "." + subEle->shortName.data()};
         structItem_1->setData(tmpItemInfoStr, RESTORE_ITEMPATH);
         auto vecItemCategry{subEle->categry};
         switch (vecItemCategry)
@@ -1212,7 +1212,7 @@ void PanelSiganalDisplayDialog::makeStructureItem(std::shared_ptr<Cpp> cpp, QSta
             userRoles.clear();
             userRoles.append({RESTORE_ITEMPATH, tmpItemInfoStr});
             userRoles.append({SIGNAL_PROTOCOL, SOMEIP_TYPEREFERENCE});
-            auto typeItem_1{createNodeItemAndSetParamit(subEle->structEleName.data(), userRoles, true)};
+            auto typeItem_1{createNodeItemAndSetParamit(subEle->shortName.data(), userRoles, true)};
             setTypeReferenceItemType(typeItem_1, subEle);
             structItem_1->appendRow(typeItem_1);
             break;
@@ -1237,7 +1237,7 @@ void PanelSiganalDisplayDialog::makeStructureItem(std::shared_ptr<Cpp> cpp, QSta
             userRoles.clear();
             userRoles.append({SYSTEMVARANDSOMEIP_TYPE, STRING_TYPE});
             userRoles.append({SIGNAL_PROTOCOL, SOMEIP_STRING});
-            auto strItem{createNodeItemAndSetParamit(subEle->structEleName.data(), userRoles, true)};
+            auto strItem{createNodeItemAndSetParamit(subEle->shortName.data(), userRoles, true)};
             structItem_1->appendRow(strItem);
             break;
         }

@@ -711,7 +711,7 @@ void SignalDisplayDialog::makeStructureItem(std::shared_ptr<Cpp> cpp, QStandardI
 
     for(auto &subEle:*subElements)
     {
-        QString tmpItemInfoStr=tmpItemInfo+"."+subEle->structEleName.data();
+        QString tmpItemInfoStr=tmpItemInfo+"."+subEle->shortName.data();
         structItem_1->setData(tmpItemInfoStr,SIGNALDIALOG_PROPERTY_PATH);
         auto vecItemCategry=subEle->categry;
         switch (vecItemCategry)
@@ -720,7 +720,7 @@ void SignalDisplayDialog::makeStructureItem(std::shared_ptr<Cpp> cpp, QStandardI
         {
             userRoles.clear();
             userRoles.append({SIGNALDIALOG_PROPERTY_PATH, tmpItemInfoStr});
-            auto typeItem_1=createNodeItemAndSetParamit(subEle->structEleName.data(), userRoles, true);
+            auto typeItem_1=createNodeItemAndSetParamit(subEle->shortName.data(), userRoles, true);
             configTypeReferenceItem(typeItem_1,subEle);
             structItem_1->appendRow(typeItem_1);
             break;

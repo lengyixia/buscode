@@ -1641,6 +1641,23 @@ int getSomeipDllPath(char *path, c_uint16_t bufferSize)
     return SOMEIP_SUCCESS;
 }
 
+int modifyFieldInfoByRawData(HANDLE handle, const c_int8_t *fieldName, char *rawData, c_uint32_t rawDataSize)
+{
+    auto arxmlfilehandle{static_cast<EthArxmlFile*>(handle)};
+    {
+        READLOCKMAP;
+        auto index{ArxmlHandleMap.find(arxmlfilehandle)};
+        if (index == ArxmlHandleMap.end())
+            return INVALID_ARXML_HANDLE;
+    }
+    std::shared_ptr<FieldInfo> fieldInfo{nullptr};
+    int ret{arxmlfilehandle->getFieldInfoByName(fieldName, fieldInfo)};
+    if(ret)
+        return ret;
+    std::vector<char> rawvector{std::vector<char>(rawData, rawData + rawDataSize)};
+    return fieldInfo->Cpp->configCppByRawData(rawvector);
+}
+
 int libSomeIpInit(int clientId, const char *netWorkInterface, int SdPort)
 {
     if(SomeIpMng)

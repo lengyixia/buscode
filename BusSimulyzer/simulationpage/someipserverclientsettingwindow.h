@@ -40,39 +40,24 @@ public:
     ~SomeipServerClientSettingWindow();
 
 public:
-    void addCallProcess(const QString& name, Direction_ENUM direction, const QString &status, const RawByteArray &rawData);
-    // 项目保存使用
-    void getInstanceList(QList<QMap<QString, QVariant>> &result);
-    void loadConfigInstance(const QList<QMap<QString, QVariant>> &mp,const QString &proPath);
-    // role0:client 1:service
-    void addInstance(const QString &instanceName,int role);
-
-signals:
-    void updateVectorSize(const QString &fileName, const QString &fieldName);
 
 public slots:
-    void onUpdateVectorData();
-    void onUpdateVectorDataMethod();
-    void onSigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
-    void onSigRecvMethodValue(ServiceId serviceId, MethodId method, const QByteArray &bytes, char returnCode);
-    void onUpdateMethodOutValueItem(ServiceId serviceId, MethodId method, RawDataType inData, RawDataType outData);
-    void onsubscripteStateChange(const QList<SubscriptState> &offersState, const QList<SubscriptState> &requiredState);
-    void onInstanceRoleChange(const QString &instance,InstanceRole role);
+    void onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString& fieldName, const QByteArray& bytes); // field数据更改刷新树结构
 
 private slots:
     void on_serviceView_clicked(const QModelIndex &index);
-    void on_pb_Apply_clicked();
-    void on_pb_Get_clicked();
-    void on_pb_Set_clicked();
     void onAddInstance();
     void onClearAllInstance();
-    void onSettings();
-    void on_serviceView_customContextMenuRequested(const QPoint &pos);
-    void on_pushButton_2_clicked();
-    void on_methodCall_clicked();
+    void onSubscriptInfoSettings();
+    void on_pb_clearTrace_clicked();
+    void on_pb_methodCall_clicked();
+    void on_pb_Get_clicked();
+    void on_pb_Set_clicked();
+    void on_pb_Apply_clicked();
 
 private:
     Ui::SomeipServerClientSettingWindow *ui;
+    QList<QPair<QString/*filename*/, QString/*instancename*/>> m_loadedInstanceList;
     QList<QPair<QString, QString>> m_InstanceList;
     QSet<QString> m_instanceSet;
     QStandardItem *p_CurrentClickItem = nullptr;
@@ -86,29 +71,22 @@ private:
     void initToolBar();
     // 注册信号中的自定义类型，创建分割线
     void initWindow();
-    int getNodeLevel(const QModelIndex& index);
-    void showFiledInfo(const QString &fieldName);
-    void showMethodInfo(const QString &methodName);
-    void clearModelData(QStandardItemModel* model);
-    bool addInstanceItem(const QPair<QString, QString> instanceList);
+    void switchToFieldPage(const QString &fieldName);
+    void switchToMethodPage(const QString &methodName);
+    bool addInstanceItem(const QPair<QString, QString> selectResult);
     bool configInstance(QStandardItem *itemParent);
-    void removeInstance(const QString &fileNm, const QString &instanceNm);
-    void getTraceData(const RawByteArray &rawData, QString &showInfo);
-    bool buildItemsByRawData(RawDataType &rawData, std::shared_ptr<FieldInfo> fieldInfo);
-    InstanceRole convertTypeStrToEnum(const QString &typeName);
-    QStandardItem *getInstanceItemByServiceId(ServiceId serviceid);
-    QStandardItem* getFieldItemByFieldName(QStandardItem* instanceItem,const QString &fieldName);
-    SomeipTraceModel *p_TraceModel;
-    QStandardItemModel *p_ServiceModel;
-    QStandardItemModel *p_PropertiesModel;
-    FieldModel *p_FieldModel = nullptr;
-    MethodModel *p_MethodModel = nullptr;
-    FieldDelegate* p_fieldDelegate=nullptr;
-    MethodDelegate* p_methodDelegate=nullptr;
-    QMenu *p_instanceMenu = nullptr;
-    QMenu *p_fieldMenu = nullptr;
-    QMenu *p_methodMenu = nullptr;
-    SomeIpManager* someIpManger;
+    void removeInstance(const QString &arxmlfilePath, const QString &instanceName);
+    SomeipTraceModel *p_TraceModel{nullptr};
+    QStandardItemModel *p_ServiceModel{nullptr};
+    QStandardItemModel *p_PropertiesModel{nullptr};
+    FieldModel *p_FieldModel{nullptr};
+    MethodModel *p_MethodModel{nullptr};
+    FieldDelegate* p_fieldDelegate{nullptr};
+    MethodDelegate* p_methodDelegate{nullptr};
+    QMenu *p_instanceMenu{nullptr};
+    QMenu *p_fieldMenu{nullptr};
+    QMenu *p_methodMenu{nullptr};
+    SomeIpManager* someIpManger{nullptr};
     PythonHandlerControl* m_pythonHandler;
     QSet<QString> m_pythonLoadStsSet;
 };

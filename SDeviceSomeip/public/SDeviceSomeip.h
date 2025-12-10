@@ -232,6 +232,8 @@ int SDEVSOMEIP_EXPORT modifyVectorCppByRawData(HANDLE handle,
                                                 const c_int8_t* namePath,
                                                 const FieldValue*  fieldValue
                                                 );
+//修改数据库中预定义的field的元素的值根据接收到的rawdatra
+int SDEVSOMEIP_EXPORT modifyFieldInfoByRawData(HANDLE handle, const c_int8_t *fieldName, char* rawData, c_uint32_t rawDataSize);
 
 //设定Someip RAW数据接收或发送的回调函数
 int SDEVSOMEIP_EXPORT setSomeIpRawDataCallback(EthRawDataCallback cb);

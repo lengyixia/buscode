@@ -3,13 +3,13 @@
 #include "EthArxmlGlobalDefine.h"
 #include "someiphelp.h"
 
-MethodItem::MethodItem(SomeipItemType methodItemType, const std::shared_ptr<MethodInfo> &methodPtr, MethodItem *pItem)
+MethodItem::MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<MethodInfo> &methodPtr, MethodItem *pItem)
     : m_methodItemType(methodItemType)
     , m_MethodPtr(methodPtr)
     , p_ParentItem(pItem)
 {}
 
-MethodItem::MethodItem(SomeipItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, const QString &argumentName, MethodItem *pItem)
+MethodItem::MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, const QString &argumentName, MethodItem *pItem)
     : m_methodItemType(methodItemType)
     , m_CppPtr(cppPtr)
     , p_ParentItem(pItem)
@@ -21,7 +21,7 @@ MethodItem::MethodItem(SomeipItemType methodItemType, const std::shared_ptr<Cpp>
     }
 }
 
-MethodItem::MethodItem(SomeipItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, MethodItem *pItem)
+MethodItem::MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, MethodItem *pItem)
     : m_methodItemType(methodItemType)
     , m_CppPtr(cppPtr)
     , p_ParentItem(pItem)
@@ -29,7 +29,7 @@ MethodItem::MethodItem(SomeipItemType methodItemType, const std::shared_ptr<Cpp>
     setDataExt(cppPtr);
 }
 
-MethodItem::MethodItem(SomeipItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, const FieldRawDataType &rawData, MethodItem *pItem)
+MethodItem::MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, const FieldRawDataType &rawData, MethodItem *pItem)
     : m_methodItemType(methodItemType)
     , m_CppPtr(cppPtr)
     , p_ParentItem(pItem)
@@ -38,7 +38,7 @@ MethodItem::MethodItem(SomeipItemType methodItemType, const std::shared_ptr<Cpp>
     memcpy(m_MethodRawData.data(),rawData.data(),m_MethodRawData.size());
 }
 
-MethodItem::MethodItem(SomeipItemType methodItemType, MethodItem *pItem)
+MethodItem::MethodItem(EthernetEcuSimulationItemType methodItemType, MethodItem *pItem)
     : m_methodItemType(methodItemType)
     , p_ParentItem(pItem)
 {}
@@ -121,7 +121,7 @@ QVariant MethodItem::data(int column)
         switch (column)
         {
         case 0:
-            return m_CppPtr->structEleName.data()+QString(" ")+QString("(")+getTypeStr(m_CppPtr->type)+QString(")");
+            return m_CppPtr->structEleTypeName.data()+QString(" ")+QString("(")+getTypeStr(m_CppPtr->type)+QString(")");
         case 1:
             return valueConvert();
         default:
@@ -134,7 +134,7 @@ QVariant MethodItem::data(int column)
         switch (column)
         {
         case 0:
-            return m_CppPtr->structEleName.data();
+            return m_CppPtr->structEleTypeName.data();
         case 1:
             return valueConvertString();
         default:
@@ -147,7 +147,7 @@ QVariant MethodItem::data(int column)
         switch (column)
         {
         case 0:
-            return m_CppPtr->structEleName.data();
+            return m_CppPtr->structEleTypeName.data();
         case 1:
             return m_CppPtr->shortName.data();
         default:
@@ -160,7 +160,7 @@ QVariant MethodItem::data(int column)
         switch (column)
         {
         case 0:
-            return m_CppPtr->structEleName.data();
+            return m_CppPtr->structEleTypeName.data();
         case 1:
             return m_CppPtr->shortName.data()+QString("[%1]").arg(m_CppPtr->subElements->size());
         default:
@@ -173,7 +173,7 @@ QVariant MethodItem::data(int column)
         switch (column)
         {
         case 0:
-            return m_CppPtr->structEleName.data()+QString("{min=0,max=%1}").arg(m_CppPtr->vectorMaxSize);
+            return m_CppPtr->structEleTypeName.data()+QString("{min=0,max=%1}").arg(m_CppPtr->vectorMaxSize);
         case 1:
             return m_CppPtr->shortName.data()+QString("[%1]").arg(m_CppPtr->arraySize);
         default:

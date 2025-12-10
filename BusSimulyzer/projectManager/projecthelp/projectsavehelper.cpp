@@ -1052,7 +1052,7 @@ void ProjectSaveHelper::saveSomeIpSimulationWindow(const QString &path,bool isEx
         PAttriArray pageArray = module->creatAttribudeArray(pageName);
         saveWorkWindowGeometry(pageArray,someipWindow);
         QList<QMap<QString, QVariant>> result;
-        someipWindow->getInstanceList(result);
+//        someipWindow->getInstanceList(result);
         for(auto &instanceProperty : result)
         {
             auto instanceName{instanceProperty["instanceName"].toString()};

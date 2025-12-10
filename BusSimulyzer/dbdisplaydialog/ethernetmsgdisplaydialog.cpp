@@ -1,6 +1,5 @@
 ﻿#include "ethernetmsgdisplaydialog.h"
 #include "ui_dbdisplaydialog.h"
-#include "etharxmlparser.h"
 #include "utils.h"
 #include "DBCHelper.h"
 

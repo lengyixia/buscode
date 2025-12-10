@@ -57,7 +57,6 @@ bool FieldModel::setData(const QModelIndex &index, const QVariant &value, int ro
     if (itemtype == VECTOR_ELE1 && index.column() == 1)
     {
         item->setData(index.column(), value);
-        resetItemChilds(index, value.toUInt());
         return true;
     }
     if (index.column () != 1 || item->childCount () != 0)
