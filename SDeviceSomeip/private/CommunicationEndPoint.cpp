@@ -305,6 +305,17 @@ UdpEndPoint::UdpEndPoint(int port):m_port(port),isForSd(false)
         startRead();
 }
 
+UdpEndPoint::UdpEndPoint(int port, int &result):m_port(port),isForSd(false)
+{
+    if(buildUdpSocket())
+    {
+        result=SOMEIP_SUCCESS;
+        startRead();
+    }
+    else
+        result=BIND_SD_PORT_FAIL;
+}
+
 UdpEndPoint::UdpEndPoint(int port, const string &serverAddr):m_port(port),isForSd(false)
 {
     //创建用于多播的UDP
@@ -493,7 +504,7 @@ void UdpEndPoint::readingUdpData()
     }
 }
 
-bool UdpEndPoint::buildUdpSocket()
+bool UdpEndPoint::buildUdpSocket(bool canChangePort)
 {
     m_socket=socket(AF_INET,SOCK_DGRAM,0);
     struct sockaddr_in local_addr;
@@ -507,9 +518,12 @@ bool UdpEndPoint::buildUdpSocket()
     local_addr.sin_port = htons(m_port);
     while(bind(m_socket,(sockaddr*)&local_addr,sizeof(sockaddr_in))<0)
     {
-//        cout<<"bind udp error"<<WSAGetLastError()<<endl;
-        m_port++;
-        local_addr.sin_port = htons(m_port);
+        if(canChangePort)
+        {
+            m_port++;
+            local_addr.sin_port = htons(m_port);
+        }else
+            return false;
     }
     Ipv4EndPointOption* op(new Ipv4EndPointOption);
     m_op.reset(op);
@@ -599,7 +613,7 @@ bool UdpEndPoint::buildMultiSocket(const string &serverAddr)
 }
 
 
-UdpEndPiontForSd::UdpEndPiontForSd(int port):UdpEndPoint(port)
+UdpEndPiontForSd::UdpEndPiontForSd(int port, int &creatResult):UdpEndPoint(port,creatResult)
 {
     isForSd=true;
 }

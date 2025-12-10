@@ -36,7 +36,7 @@ namespace DySomeIp{
 
 PSMng SomeIpMng=nullptr;
 
-SomeIpManager::SomeIpManager(int clientId,const string& ipAddr,int SDPort):someIpSd(clientId),
+SomeIpManager::SomeIpManager(int clientId, const string& ipAddr, int SDPort, int &ret):someIpSd(clientId),
     someIpSdPort(SDPort),interFaceIp(ipAddr)
 {
     WSADATA ws;
@@ -46,7 +46,7 @@ SomeIpManager::SomeIpManager(int clientId,const string& ipAddr,int SDPort):someI
     someIpSd.entryes.flags.flagbit.unicastFlag=1;
     someIpSd.entryes.flags.flagbit.rebootFlag=1;
 
-    udpForSd.reset(new UdpEndPiontForSd(someIpSdPort));
+    udpForSd.reset(new UdpEndPiontForSd(someIpSdPort,ret));
 
 }
 

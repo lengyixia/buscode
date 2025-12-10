@@ -43,6 +43,8 @@ int SDEVSOMEIP_EXPORT  rawToPhyString(HANDLE handle,long long raw,char * phyStr,
 //根据数据库中服务的名称获取服务的ID信息
 int SDEVSOMEIP_EXPORT  getServiceIdByName(HANDLE handle, const c_int8_t *instanceName,ServiceId* id);
 
+//获取本机本地的ip地址接口
+int SDEVSOMEIP_EXPORT getLocalInterface(char* netWorkInterfaceBuffer,int buferLen);
 //someip 通信相关接口
 //初始化，必须调用，clientId：用户发布或订阅服务时的身份标识
 //netWorkInterface：使用的网卡接口的地址，在多网卡设备上必须指定，当查询不到所指定的接口时，返回错误
