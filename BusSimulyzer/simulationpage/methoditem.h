@@ -9,56 +9,38 @@
 class MethodItem
 {
 public:
-    MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<MethodInfo> &methodPtr, MethodItem *pItem = nullptr);
-    MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, const QString &argumenName, MethodItem *pItem = nullptr);
     MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, MethodItem *pItem = nullptr);
-    MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, const FieldRawDataType &rawData, MethodItem *pItem = nullptr);
-    MethodItem(EthernetEcuSimulationItemType methodItemType, MethodItem *pItem = nullptr);
-    ~MethodItem();
-
+    MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<MethodInfo> &methodPtr, MethodItem *pItem = nullptr);
+    MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<ArgumentData> &argumentPtr, MethodItem *pItem = nullptr);
     void appendChild(MethodItem *child);
-    void insertChild(MethodItem *child,int row);
+    void insertChild(MethodItem *child, int row);
     void removeChilds();
-    void removeChilds(int position,int count);
-    std::shared_ptr<MethodInfo> getMethodInfoPtr() { return m_MethodPtr; }
-    std::shared_ptr<ArgumentData> getArgumentDataPtr() { return m_ArgumentPtr; }
-    std::shared_ptr<Cpp> getCppPtr() { return m_CppPtr; }
-    QVariant data(int column);
-    void setData(int column,const QVariant &value);
-    MethodItem *child(int row) { return m_childItems.value(row); }
-    MethodItem *parentItem() const { return p_ParentItem; }
-    int childCount() { return m_childItems.size(); }
-    int row() { return m_row; }
-    EthernetEcuSimulationItemType getItemType() { return m_methodItemType; }
-    FieldRawDataType getFieldRawData() const;
-
-    QVariant getDataExt(const std::shared_ptr<Cpp> &cppPtr);
-    QList<MethodItem*> getChildItems() { return m_childItems; }
-
+    void removeChilds(int position, int cout);
     void popChildItem();
-    void getRawData(FieldRawDataType &rawData);
-private:
-    EthernetEcuSimulationItemType m_methodItemType;
-    std::shared_ptr<MethodInfo> m_MethodPtr;
-    std::shared_ptr<ArgumentData> m_ArgumentPtr;
-    std::shared_ptr<Cpp> m_CppPtr;
-    MethodItem *p_ParentItem = nullptr;
-    QList<MethodItem*> m_childItems;
-    QString m_argumentName;
-    int m_row = 0;
-    std::vector<char> m_MethodRawData;
+    MethodItem *child(int row) const;
+    MethodItem *parentItem() const;
+    int childCount() const;
 
-    QVariant valueConvert();
-    QString valueConvertString();
-    QString getTypeStr(DataType type);
-    void setDataExt(const std::shared_ptr<Cpp> &cppPtr);
-    void setDataExt(const std::shared_ptr<Cpp> &cppPtr, const QVariant &value);
-    void setDataExt(const QVariant &value);
-    int getRawDataInStructure(MethodItem *item, FieldRawDataType &rawData);
-    int getRawDataInTypeReference(MethodItem *item, FieldRawDataType &rawData);
-    int getRawDataInVector(MethodItem *item, FieldRawDataType &rawData);
-    int getRawDataInArray(MethodItem *item, FieldRawDataType &rawData);
-    int getRawDataInString(MethodItem *item, FieldRawDataType &rawData);
+    std::shared_ptr<Cpp> getinternalCppStruct();
+    std::shared_ptr<MethodInfo> getinternalMethodInfoPtr();
+    std::shared_ptr<ArgumentData> getinternalArgumentDataPtr();
+    QVariant getCppStructinternalvalue(std::shared_ptr<Cpp> cppStruct);
+    QVariant data(int column);
+    void setData(int column, const QVariant &value);
+    QString getArxmlFilePath() const;
+    void setRow(int row);
+    EthernetEcuSimulationItemType getItemtype();
+    int row();
+private:
+    EthernetEcuSimulationItemType m_itemtype{TREE_ROOT};
+    QList<MethodItem *> m_childItems;
+    int m_row{0};
+    std::shared_ptr<Cpp> m_cppStruct{nullptr};
+    QString m_itemPath;
+    ElementValueType m_datatype; // SOMEIP根节点使用到该type设置ElementValue
+    QString m_arxmlfilePath;
+    std::shared_ptr<MethodInfo> m_methodInfo{nullptr};
+    std::shared_ptr<ArgumentData> m_argumentData{nullptr};
 };
 
 #endif // METHODITEM_H
