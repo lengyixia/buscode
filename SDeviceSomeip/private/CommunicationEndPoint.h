@@ -79,16 +79,14 @@ typedef std::shared_ptr<UdpEndPoint> PUdpEndPoint;
  class UdpEndPiontForSd:public UdpEndPoint
 {
 public:
-      UdpEndPiontForSd(int port,bool& running);
+      UdpEndPiontForSd(int port);
       ~UdpEndPiontForSd();
       bool jionMulticast(const string & addr);
       bool leaveMulticast(const string & addr);
       const vector<string>& getSdAddrs()const{return SdAddrs;}
-      const bool& someIpRunning;
 private:
       void analysisSomeIpDataMsgFromUdp(ByteArray &data,sockaddr_in* src);
       vector<string> SdAddrs;
-
 };
 
 typedef std::shared_ptr<UdpEndPiontForSd> PUdpEndPiontForSd;

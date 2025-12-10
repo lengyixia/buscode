@@ -649,15 +649,11 @@ AdapterIps getAllComputerAdapterInterface()
 }
 
 
-int libStartSomeIp(const char* netWorkInterface,int udpPort,int tcpServerPort,int SdPort)
+int libStartSomeIp(int udpPort, int tcpServerPort)
 {
     if(!SomeIpMng)
         return LIB_NOT_INIT;
-    auto interfaceIps=getAllComputerAdapterInterface();
-    if(std::find(interfaceIps.begin(),interfaceIps.end(),string(netWorkInterface))==interfaceIps.end())
-        return NETWORK_INTERFACE_INVALID;
-    SomeIpMng->setSomeIpNetworkInterface(string(netWorkInterface));
-    int ret=SomeIpMng->startSomeIpNeededEndPoint(udpPort,tcpServerPort,SdPort);
+    int ret=SomeIpMng->startSomeIpNeededEndPoint(udpPort,tcpServerPort);
     if(ret)
         return ret;
     SomeIpMng->startTcpServer();
@@ -805,6 +801,8 @@ int addOfferServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, con
     vector<ServiceField> serviceFields;
     serviceFields.resize(fieldSize);
     int inx = 0;
+    vector<ByteArray> fieldValueVec;
+    fieldValueVec.reserve(64);
     for(auto& fd : fields)
     {
         auto status = fd->hasGetSetNotifier;
@@ -821,6 +819,14 @@ int addOfferServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, con
             serviceFields[inx].fieldFunction.notify=fd->notifier->eventId;
         }
         serviceFields[inx].fieldName=fd->shortName.c_str();
+
+
+        //添加fieldvalue
+        ByteArray value;
+        makeDataArrayFromDb(handle,instanceName,serviceFields[inx].fieldName,value);
+        fieldValueVec.emplace_back(value);
+        serviceFields[inx].fieldValue.value=fieldValueVec.back().data();
+        serviceFields[inx].fieldValue.len=fieldValueVec.back().size();
         inx++;
     }
     vector<MethodId> serviceMethods;
@@ -935,6 +941,8 @@ int addRequiredServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, 
     vector<ByteArray> fieldValueArr;
     fieldValueArr.resize(fieldSize);
     int inx = 0;
+    vector<ByteArray> fieldValueVec;
+    fieldValueVec.reserve(64);
     for(auto& fd : fields)
     {
         auto status = fd->hasGetSetNotifier;
@@ -952,6 +960,13 @@ int addRequiredServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, 
         }
         serviceFields[inx].fieldName=fd->shortName.c_str();
         //添加filed value
+
+        ByteArray value;
+        makeDataArrayFromDb(handle,instanceName,serviceFields[inx].fieldName,value);
+        fieldValueVec.emplace_back(value);
+        serviceFields[inx].fieldValue.value=fieldValueVec.back().data();
+        serviceFields[inx].fieldValue.len=fieldValueVec.back().size();
+
         inx++;
     }
     std::shared_ptr<ProvidedServiceInstaceInfo> providedServiceInstaces;
@@ -1606,14 +1621,6 @@ int getServicesNotified(ServiceNotify *offerServices, uint32_t *offerNumber, Ser
     return SomeIpMng->getNotifyService(offerServices,offerNumber,findServices,findNumber);
 }
 
-int libSomeIpInit(int clientId)
-{
-    if(SomeIpMng)
-        return SOMEIP_SUCCESS;
-    SomeIpMng.reset(new SomeIpManager(clientId));
-    return SOMEIP_SUCCESS;
-}
-
 int libSomeIpExit()
 {
     if(SomeIpMng)
@@ -1649,4 +1656,93 @@ int modifyFieldInfoByRawData(HANDLE handle, const c_int8_t *fieldName, char *raw
         return ret;
     std::vector<char> rawvector{std::vector<char>(rawData, rawData + rawDataSize)};
     return fieldInfo->Cpp->configCppByRawData(rawvector);
+}
+
+int libSomeIpInit(int clientId, const char *netWorkInterface, int SdPort)
+{
+    auto interfaceIps=getAllComputerAdapterInterface();
+    if(std::find(interfaceIps.begin(),interfaceIps.end(),string(netWorkInterface))==interfaceIps.end())
+        return NETWORK_INTERFACE_INVALID;
+    if(SomeIpMng)
+        return SOMEIP_SUCCESS;
+    SomeIpMng.reset(new SomeIpManager(clientId,netWorkInterface,SdPort));
+    return SOMEIP_SUCCESS;
+}
+
+bool getSomeIpInitState()
+{
+    return SomeIpMng?true:false;
+}
+
+int changeSomeIpNetworkInterface(const char *netWorkInterface)
+{
+    if(!SomeIpMng)
+        return SOMEIP_LIB_NOT_INIT;
+    auto interfaceIps=getAllComputerAdapterInterface();
+    if(std::find(interfaceIps.begin(),interfaceIps.end(),string(netWorkInterface))==interfaceIps.end())
+        return NETWORK_INTERFACE_INVALID;
+    SomeIpMng->resetSomeIpNetworkInterface(netWorkInterface);
+    return SOMEIP_SUCCESS;
+}
+
+
+int setElementPhysicalValue(HANDLE handle, const c_int8_t *namePath, const ElementValue *value)
+{
+    std::shared_ptr<Cpp> cpp;
+    int ret=getPathCpp(handle,namePath,cpp);
+    if(ret)
+        return ret;
+    switch (value->elementType) {
+    case E_BOOL:
+        cpp->currntValue=value->Data.boolData;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_UCHAR:
+        cpp->currntValue=value->Data.uchData;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_CHAR:
+        cpp->currntValue=value->Data.chData;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_UWORD:
+        cpp->currntValue=value->Data.ushData;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_WORD:
+        cpp->currntValue=value->Data.shData;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_UDWORD:
+        cpp->currntValue=value->Data.uinData;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_DWORD:
+        cpp->currntValue=value->Data.inData;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_ULONGLONG:
+        cpp->currntValue=value->Data.ullData;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_LONGLONG:
+        cpp->currntValue=value->Data.llData;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_FLOAT:
+        cpp->currntValue=value->Data.flData;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_DOUBLE:
+        cpp->currntValue=value->Data.dbData;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_STRING:
+        cpp->string=string(value->Data.stringData);
+        return SOMEIP_SUCCESS;
+        break;
+    default:
+        break;
+    }
+    return VALUE_TYPE_NOT_MATCH;
 }

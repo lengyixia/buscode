@@ -37,7 +37,7 @@ public:
     c_int32_t vectorSize=0; //无用
     //string类型
     std::string string;
-    double currntValue=0.0;//存储当前值
+    double currntValue=0.0;//存储当前物理值
     int configCppByRawData(std::vector<char> &rawData);
     int configCppByCategory(FieldCategory category, std::vector<char> &rawData);
     int configCppInTypeReference(std::vector<char> &rawData);
