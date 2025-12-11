@@ -410,6 +410,15 @@ int SomeIpManager::modifyFieldInfoByRawData(const QString &arxmlfilePath, const 
     return ::modifyFieldInfoByRawData(arxmlhanlde, fieldName.toStdString().data(), tmprawData.data(), tmprawData.size());
 }
 
+int SomeIpManager::getElementInfoInField(const QString &arxmlfilePath, const QString &instanceName, const QString &fieldName, QList<ArElementInfo> &elementInfo)
+{
+    auto &arxmlservice{AppSingleton<ArxmlServiceInfo>::instance()};
+    auto arxmlhanlde{arxmlservice.getArxmlFileByFName(arxmlfilePath)};
+    ArElementInfo tmpElementInfo[4096];
+    c_uint32_t realNumber{4096};
+    auto ret{::getElementInfoInField(arxmlhanlde, instanceName.toStdString().data(), fieldName.toStdString().data(), tmpElementInfo, 4096, &realNumber)};
+}
+
 void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method, const FieldValue* value,char returncode, const char *fieldName)
 {
     QByteArray bytes(value->value, value->len);

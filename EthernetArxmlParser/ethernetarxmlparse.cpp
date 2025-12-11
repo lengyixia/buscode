@@ -1753,7 +1753,13 @@ int ETHArxmlParser::stdCppImplementationDataTypeElementType(xmlNode* node, std::
     xmlNode* node3;
     std::string shortName;
     std::string category;
+    std::shared_ptr< CppImplementationDataType> type=std::make_shared<CppImplementationDataType>();
 
+    if (cpp == nullptr)
+    {
+        cpp = make_shared<CppImplementationDataType>();
+        cpp->dataType=type;
+    }
     this->xpathCtx->node = node;
     //SHORT-NAME
     xpathObj2 = xmlXPathEvalExpression((const xmlChar*)".//ns:SHORT-NAME", this->xpathCtx);
