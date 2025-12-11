@@ -2,17 +2,26 @@
 #include "someipmanager.h"
 
 
-MethodItem::MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, MethodItem *pItem)
+MethodItem::MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<Cpp> cppPtr, MethodItem *pItem)
+    : m_itemtype(methodItemType), m_cppStruct(cppPtr), p_parentItem(pItem)
 {
 
 }
 
-MethodItem::MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<MethodInfo> &methodPtr, MethodItem *pItem)
+MethodItem::MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<MethodInfo> methodPtr, MethodItem *pItem)
+    : m_itemtype(methodItemType), m_methodInfo(methodPtr), p_parentItem(pItem)
 {
 
 }
 
-MethodItem::MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<ArgumentData> &argumentPtr, MethodItem *pItem)
+MethodItem::MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<ArgumentData> argumentPtr, MethodItem *pItem)
+    : m_itemtype(methodItemType), m_argumentData(argumentPtr), p_parentItem(pItem)
+{
+
+}
+
+MethodItem::MethodItem(EthernetEcuSimulationItemType methodItemType, MethodItem *pItem)
+    : m_itemtype(methodItemType), p_parentItem(pItem)
 {
 
 }

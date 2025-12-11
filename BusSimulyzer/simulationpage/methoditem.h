@@ -9,9 +9,9 @@
 class MethodItem
 {
 public:
-    MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, MethodItem *pItem = nullptr);
-    MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<MethodInfo> &methodPtr, MethodItem *pItem = nullptr);
-    MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<ArgumentData> &argumentPtr, MethodItem *pItem = nullptr);
+    MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<Cpp> cppPtr, MethodItem *pItem = nullptr);
+    MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<MethodInfo> methodPtr, MethodItem *pItem = nullptr);
+    MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<ArgumentData> argumentPtr, MethodItem *pItem = nullptr);
     void appendChild(MethodItem *child);
     void insertChild(MethodItem *child, int row);
     void removeChilds();
@@ -41,6 +41,7 @@ private:
     QString m_arxmlfilePath;
     std::shared_ptr<MethodInfo> m_methodInfo{nullptr};
     std::shared_ptr<ArgumentData> m_argumentData{nullptr};
+    MethodItem *p_parentItem{nullptr};
 };
 
 #endif // METHODITEM_H

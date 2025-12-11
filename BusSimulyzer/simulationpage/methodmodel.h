@@ -9,7 +9,7 @@ class MethodModel : public QAbstractItemModel
 {
     Q_OBJECT
 public:
-    explicit MethodModel(QTreeView *view, QObject *parent = nullptr);
+    explicit MethodModel(QObject *parent = nullptr);
     QVariant headerData(int section, Qt::Orientation orientation,int role = Qt::DisplayRole) const override;
     QVariant data(const QModelIndex &index, int role) const override;
     QModelIndex index(int row, int column,const QModelIndex &parent = QModelIndex()) const override;
@@ -30,6 +30,9 @@ private:
     // 对于客户端远程调用
     QList<MethodItem *> m_outArgumentList;
     void constructChildrenNodes(MethodItem *parentItem);
+    QStringList m_headerList;
+    bool m_editEnable = true;
+
 signals:
     void updateVectorData();
 };
