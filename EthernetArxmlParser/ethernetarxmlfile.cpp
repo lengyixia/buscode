@@ -547,7 +547,8 @@ void Cpp::makeAllElementInfo(std::vector<ArElementInfo> &info, const std::string
     }
     else
     {
-        myPath=uppath+"."+shortName;
+        if(uppath.back()!=']')//上一级是VECTOR或ARRAY,数组中的元素不能有名字,就用[x]代表了元素的名字
+            myPath=uppath+"."+shortName;
     }
 
     switch (categry) {
@@ -598,6 +599,42 @@ void Cpp::makeAllElementInfo(std::vector<ArElementInfo> &info, const std::string
     default:
         break;
     }
+}
+
+Cpp *Cpp::getElementCppByPath(std::vector<std::string>& pathList)
+{
+    if(pathList.empty()) //路径用完了，返回当前我自己
+    {
+        return this;
+    }
+    auto firstring=pathList.front();
+    pathList.erase(pathList.begin());
+    auto firstiter=firstring.find("[");
+    if(firstiter!=string::npos) //ARRAY或者VECTOR
+    {
+        auto seciter=firstring.find("]");
+        if(seciter!=string::npos&&seciter>firstiter)
+        {
+            int num=atoi(firstring.substr(firstiter,seciter-firstiter).c_str()) ;
+            if(num>=subElements->size())
+            {
+                return nullptr;
+            }
+            return subElements->at(num)->getElementCppByPath(pathList);
+        }
+        return nullptr;
+    }
+    else //
+    {
+        for(auto& sub:*subElements)
+        {
+            if(sub->shortName==firstring)
+            {
+                return sub->getElementCppByPath(pathList);
+            }
+        }
+    }
+    return nullptr;
 }
 
 int Cpp::makeRawData(std::shared_ptr<Cpp> cpp, std::vector<char> &rawData)

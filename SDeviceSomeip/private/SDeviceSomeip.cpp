@@ -1131,37 +1131,7 @@ std::shared_ptr<Cpp> makeCppFromTemplate(std::shared_ptr<Cpp>& temp){
     return std::shared_ptr<Cpp>(new Cpp(*temp));
 }
 
-int getPathCpp(HANDLE handle, const c_int8_t *namePath,std::shared_ptr<Cpp> &cppRet)
-{
-    auto us=static_cast<EthArxmlFile*>(handle);
-    READLOCKMAP;
-    auto iter=ArxmlHandleMap.find(us);
-    if(iter==ArxmlHandleMap.end())
-        return INVALID_ARXML_HANDLE;
-    string pth(namePath);
-    auto strvec=Stringsplit(pth,".");
-    if(strvec.size()<2) //必须到field层
-        return PATH_IS_INVALID;
-    strvec.erase(strvec.begin()); //serviceinstance
-    std::shared_ptr<FieldInfo> fieldInfo;
-    int ret=us->getFieldInfoByName(strvec.at(0).c_str(),fieldInfo);
-    if(ret)
-        return ret;
-    strvec.erase(strvec.begin()); //field
-    auto cpp=fieldInfo->Cpp;
-    if(!cpp)
-        return GET_FIELD_CPPINFO_FAIL;
-    for(auto& str:strvec)
-    {
-        cpp=findNextLevelCppByName(cpp,str);
-        if(!cpp)
-            return GET_FIELD_CHILDREN_CPPINFO_FAIL;
-
-    }
-    cppRet=cpp;
-    return SOMEIP_SUCCESS;
-}
-int getMethodArgPathCpp(HANDLE handle, const c_int8_t *namePath,std::shared_ptr<Cpp> &cppRet)
+int getPathCpp(HANDLE handle, const c_int8_t *namePath,Cpp*& cpp)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
@@ -1171,6 +1141,32 @@ int getMethodArgPathCpp(HANDLE handle, const c_int8_t *namePath,std::shared_ptr<
     string pth(namePath);
     auto strvec=Stringsplit(pth,".");
     if(strvec.size()<3) //必须到field层
+        return PATH_IS_INVALID;
+    strvec.erase(strvec.begin()); //serviceinstance
+    std::shared_ptr<FieldInfo> fieldInfo;
+    int ret=us->getFieldInfoByName(strvec.at(0).c_str(),fieldInfo);
+    if(ret)
+        return ret;
+    strvec.erase(strvec.begin()); //field
+    auto fcpp=fieldInfo->Cpp;
+    if(!fcpp)
+        return GET_FIELD_CPPINFO_FAIL;
+    if(fcpp->shortName!=strvec.front())
+        return PATH_IS_INVALID;
+    strvec.erase(strvec.begin()); //field的第一层 cpp名字
+    cpp=fcpp->getElementCppByPath(strvec);
+    return cpp?SOMEIP_SUCCESS:PATH_IS_INVALID;
+}
+int getMethodArgPathCpp(HANDLE handle, const c_int8_t *namePath,Cpp*& cpp)
+{
+    auto us=static_cast<EthArxmlFile*>(handle);
+    READLOCKMAP;
+    auto iter=ArxmlHandleMap.find(us);
+    if(iter==ArxmlHandleMap.end())
+        return INVALID_ARXML_HANDLE;
+    string pth(namePath);
+    auto strvec=Stringsplit(pth,".");
+    if(strvec.size()<4) //必须到cpp层
         return PATH_IS_INVALID;
     strvec.erase(strvec.begin()); //serviceinstance
     std::shared_ptr<MethodInfo> methodInfo;
@@ -1185,26 +1181,20 @@ int getMethodArgPathCpp(HANDLE handle, const c_int8_t *namePath,std::shared_ptr<
     }
     if(!tarPara)
         return GET_METHOD_ARGPARA_FAIL;
-    auto cpp=tarPara->cpp;
-    if(!cpp)
+    auto mcpp=tarPara->cpp;
+    if(!mcpp)
         return GET_METHOD_ARGPARA_CPP_FAIL;
+    if(mcpp->shortName!=strvec.front())
+        return PATH_IS_INVALID;
+    strvec.erase(strvec.begin()); //ARG的第一层 cpp名字
+    cpp=mcpp->getElementCppByPath(strvec);
+    return cpp?SOMEIP_SUCCESS:PATH_IS_INVALID;
 
-    strvec.erase(strvec.begin(),strvec.begin()+2); //field
-
-    for(auto& str:strvec)
-    {
-        cpp=findNextLevelCppByName(cpp,str);
-        if(!cpp)
-            return GET_FIELD_CHILDREN_CPPINFO_FAIL;
-
-    }
-    cppRet=cpp;
-    return SOMEIP_SUCCESS;
 }
 
 int setServiceValueVectorSize(HANDLE handle, const c_int8_t *namePath, c_uint32_t size)
 {
-    std::shared_ptr<Cpp> cpp;
+    Cpp* cpp;
     int ret=getPathCpp(handle,namePath,cpp);
     if(ret)
         return ret;
@@ -1232,7 +1222,7 @@ int setServiceValueVectorSize(HANDLE handle, const c_int8_t *namePath, c_uint32_
     return SOMEIP_SUCCESS;
 }
 
-int getCppPhyType(std::shared_ptr<Cpp>& cpp){
+int getCppPhyType(Cpp* & cpp){
     switch (cpp->categry) {
     case VECTOR:
     case STRUCTURE:
@@ -1294,7 +1284,7 @@ int getCppPhyType(std::shared_ptr<Cpp>& cpp){
 
 int getElementPhysicalType(HANDLE handle, const c_int8_t *namePath, c_uint8_t *type)
 {
-    std::shared_ptr<Cpp> cpp;
+    Cpp* cpp;
     int ret=getPathCpp(handle,namePath,cpp);
     if(ret)
         return ret;
@@ -1307,7 +1297,7 @@ int getElementPhysicalType(HANDLE handle, const c_int8_t *namePath, c_uint8_t *t
 
 int getElementPhysicalValue(HANDLE handle, const c_int8_t *namePath, ElementValue *value)
 {
-    std::shared_ptr<Cpp> cpp;
+    Cpp* cpp;
     int ret=getPathCpp(handle,namePath,cpp);
     if(ret)
         return ret;
@@ -1685,7 +1675,7 @@ int changeSomeIpNetworkInterface(const char *netWorkInterface, int SdPort)
     return SOMEIP_SUCCESS;
 }
 
-int setCppValue(std::shared_ptr<Cpp>& cpp,const ElementValue *value)
+int setCppValue(Cpp*& cpp,const ElementValue *value)
 {
     switch (value->elementType) {
     case E_BOOL:
@@ -1744,7 +1734,7 @@ int setCppValue(std::shared_ptr<Cpp>& cpp,const ElementValue *value)
 
 int setElementPhysicalValue(HANDLE handle, const c_int8_t *namePath, const ElementValue *value)
 {
-    std::shared_ptr<Cpp> cpp;
+    Cpp* cpp;
     int ret=getPathCpp(handle,namePath,cpp);
     if(ret)
         return ret;
@@ -1826,7 +1816,7 @@ int getMethodParamitNames(HANDLE handle, const c_int8_t *methodName, char *name,
 
 int setMethodArgValueVectorSize(HANDLE handle, const c_int8_t *namePath, c_uint32_t size)
 {
-    std::shared_ptr<Cpp> cpp;
+    Cpp* cpp;
     int ret=getMethodArgPathCpp(handle,namePath,cpp);
     if(ret)
         return ret;
@@ -1856,7 +1846,7 @@ int setMethodArgValueVectorSize(HANDLE handle, const c_int8_t *namePath, c_uint3
 
 int setMethodArgPhysicalValue(HANDLE handle, const c_int8_t *namePath, const ElementValue *value)
 {
-    std::shared_ptr<Cpp> cpp;
+    Cpp* cpp;
     int ret=getMethodArgPathCpp(handle,namePath,cpp);
     if(ret)
         return ret;
@@ -1895,7 +1885,7 @@ int callServiceMethodInDb(HANDLE handle, const c_int8_t *instanceName, const c_i
 
 int getMethodArgPhysicalValue(HANDLE handle, const c_int8_t *namePath, ElementValue *value)
 {
-    std::shared_ptr<Cpp> cpp;
+    Cpp* cpp;
     int ret=getMethodArgPathCpp(handle,namePath,cpp);
     if(ret)
         return ret;
@@ -1957,12 +1947,10 @@ int getMethodArgPhysicalValue(HANDLE handle, const c_int8_t *namePath, ElementVa
 
 int getMethodArgPhysicalType(HANDLE handle, const c_int8_t *namePath, c_uint8_t *type)
 {
-    std::shared_ptr<Cpp> cpp;
+    Cpp* cpp;
     int ret=getMethodArgPathCpp(handle,namePath,cpp);
     if(ret)
         return ret;
-    if(!cpp)
-        return GET_FIELD_CPPINFO_FAIL;
     *type=getCppPhyType(cpp);
     return SOMEIP_SUCCESS;
 }
@@ -1970,7 +1958,7 @@ int getMethodArgPhysicalType(HANDLE handle, const c_int8_t *namePath, c_uint8_t 
 int getElementInfoInField(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *fieldName, ArElementInfo *info, c_uint32_t infoNumber, c_uint32_t* realInfoNumber)
 {
     string pth=string(instanceName)+"."+fieldName;
-    std::shared_ptr<Cpp> cpp;
+    Cpp* cpp;
     int ret=getPathCpp(handle,pth.c_str(),cpp);
     if(ret)
         return ret;
@@ -1995,7 +1983,7 @@ int getElementInfoInField(HANDLE handle, const c_int8_t *instanceName, const c_i
 int getElementInfoInMethodArg(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *methodname, const c_int8_t *argname, ArElementInfo *info, c_uint32_t infoNumber, c_uint32_t *realInfoNumber)
 {
     string pth=string(instanceName)+"."+methodname+"."+argname;
-    std::shared_ptr<Cpp> cpp;
+    Cpp* cpp;
     int ret=getMethodArgPathCpp(handle,pth.c_str(),cpp);
     if(ret)
         return ret;
@@ -2012,6 +2000,5 @@ int getElementInfoInMethodArg(HANDLE handle, const c_int8_t *instanceName, const
         strcpy(info[i].parentPath,vecInfo.at(i).parentPath);
 
     }
-
     return SOMEIP_SUCCESS;
 }
