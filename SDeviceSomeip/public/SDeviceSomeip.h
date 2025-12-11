@@ -108,6 +108,7 @@ typedef void (*ValueRespCallBack)(ServiceId serviceId,MethodId methodId,const Fi
 int SDEVSOMEIP_EXPORT setServiceFiledValueMethodCallRespCallBack(ValueRespCallBack cb);
 //作为client时，向服务器远程调用函数，也可以调method的 getter方法，此时paramit为空指针
 int SDEVSOMEIP_EXPORT callServiceMethod(ServiceId serviceId,MethodId methodId,const FieldValue* paramit,bool needResp);
+int SDEVSOMEIP_EXPORT callServiceMethodInDb(HANDLE handle,const c_int8_t* instanceName,const c_int8_t* methodName,const FieldValue* paramit,bool needResp);
 //作为offer时，用于在接收到client的远程调用计算远程调用的结果并回复client的远程调用,函数返回值：SomeIpReturnCode 类型
 //对于 out参数：用于传出回调函数计算的结果输出，需要用户自己申请内存，并把内存的地址和长度给out。
 //在用户写此函数的定义时，out 所指向的地址要在此函数执行完毕后依然存在（不能为回调函数内部的局部变量），可以为静态变量或全局变量
@@ -158,41 +159,68 @@ int SDEVSOMEIP_EXPORT getServiceMethodNames(HANDLE handle,
                                            char*  name,
                                            c_uint32_t nameLen
                                            );
-//读取一个方法的输入参数的名称列表
-int SDEVSOMEIP_EXPORT getMethodInParamitNames(HANDLE handle,
+//读取一个方法的参数的名称列表
+int SDEVSOMEIP_EXPORT getMethodParamitNames(HANDLE handle,
                                             const c_int8_t* methodName,
                                             char*  name,
-                                            c_uint32_t nameLen
+                                            c_uint32_t nameLen,
+                                            MethodArgDirection direct
                                             );
-//列出当前的方法的输入参数路径下有哪些类型的元素和元素名称，只会查找到当前级的下一级
-//handle：数据库句柄
-//namePath：filed路径，格式：instancename.methodname.para1name.subelementname...
+//当一个方法的参数中元素类型为VECTOR时，设置VECTOR的大小，多级路径之间用"."连接
+//namePath：元素路径，格式：instancename.methodname.argname.subelementname.subelementname...
 //路径中有vector时，须用[n]标识第几个
-//info：用户定义的用于存储信息的数组
-//infoNumber：info的个数
-//realNumber：实际查询到的个数
-int SDEVSOMEIP_EXPORT getElementInfoOfMethodInParamit(HANDLE handle,
-                                              const c_int8_t* methodParaPath,
-                                              CppValueTemplateInfo*  info,
-                                              c_uint32_t infoNumber,
-                                              c_uint32_t *realNumber
+//只有FieldCategory 为 VECTOR的 才可以设置，路径中如果有数组或者VECTOR,必须使用[n]标识第几个（要设定的除外）
+int SDEVSOMEIP_EXPORT setMethodArgValueVectorSize(HANDLE handle,
+                                                const c_int8_t* namePath,
+                                                c_uint32_t  size
+                                                );
+
+int SDEVSOMEIP_EXPORT setMethodArgPhysicalValue(HANDLE handle,
+                                              const c_int8_t *namePath,
+                                              const ElementValue* value);
+
+int SDEVSOMEIP_EXPORT makeMethodArgDataArrayFromDb(HANDLE handle,
+                                          const c_int8_t* instanceName,
+                                          const c_int8_t* methodName,
+                                          char* buffer,
+                                          c_uint32_t bufferSize,
+                                          c_uint32_t* realSize
+                                          );
+//读取方法的参数中一个元素的值
+int SDEVSOMEIP_EXPORT getMethodArgPhysicalType(HANDLE handle,
+                                             const c_int8_t* namePath,//每一级间使用.连接
+                                             c_uint8_t*  type
+                                             );
+int SDEVSOMEIP_EXPORT getMethodArgPhysicalValue(HANDLE handle,
+                                              const c_int8_t* namePath,//每一级间使用.连接
+                                              ElementValue*  value
                                               );
 
-
-
-//列出当前的field路径下有哪些类型的元素和元素名称，只会查找到当前级的下一级
+//列出当前的field路径下元素的完整信息
 //handle：数据库句柄
-//namePath：filed路径，格式：instancename.fieldname.subelementname.subelementname...
-//路径中有vector时，须用[n]标识第几个
 //info：用户定义的用于存储信息的数组
 //infoNumber：info的个数
 //realNumber：实际查询到的个数
-int SDEVSOMEIP_EXPORT getElementInfoInFieldPath(HANDLE handle,
-                                                 const c_int8_t* namePath,//一级级使用.连接
-                                                 CppValueTemplateInfo*  info,
-                                                 c_uint32_t infoNumber,
-                                                 c_uint32_t *realNumber
-                                                 );
+int SDEVSOMEIP_EXPORT getElementInfoInField(HANDLE handle,
+                                           const c_int8_t* instanceName,
+                                           const c_int8_t* fieldName,
+                                           ArElementInfo* info,
+                                           c_uint32_t infoNumber,
+                                           c_uint32_t *realInfoNumber
+                                           );
+//列出当前的ARGUMENT路径下元素的完整信息
+//handle：数据库句柄
+//info：用户定义的用于存储信息的数组
+//infoNumber：info的个数
+//realNumber：实际查询到的个数
+int SDEVSOMEIP_EXPORT getElementInfoInMethodArg(HANDLE handle,
+                                           const c_int8_t* instanceName,
+                                           const c_int8_t* methodname,
+                                           const c_int8_t* argname,
+                                           ArElementInfo* info,
+                                           c_uint32_t infoNumber,
+                                           c_uint32_t *realInfoNumber
+                                           );
 
 //当一个元素类型为VECTOR时，设置VECTOR的大小，多级路径之间用"."连接
 //namePath：filed路径，格式：instancename.fieldname.subelementname.subelementname...
@@ -202,7 +230,6 @@ int SDEVSOMEIP_EXPORT setServiceValueVectorSize(HANDLE handle,
                                                  const c_int8_t* namePath,
                                                  c_uint32_t  size
                                                  );
-
 
 int SDEVSOMEIP_EXPORT setElementPhysicalValue(HANDLE handle,
                                          const c_int8_t *namePath,
@@ -223,7 +250,7 @@ int SDEVSOMEIP_EXPORT getElementPhysicalValue(HANDLE handle,
                                                ElementValue*  value
                                                );
 //根据数据库中定义，生成数据，数据存放在buffer中，如果field下面有VECTOR类型的元素，必须事先设定VECTOR的大小，否则大小为0
-int SDEVSOMEIP_EXPORT makeDataArrayFromDb(HANDLE handle,
+int SDEVSOMEIP_EXPORT makeFieldValueDataArrayFromDb(HANDLE handle,
                                            const c_int8_t* instanceName,
                                            const c_int8_t* fieldName,
                                            char* buffer,

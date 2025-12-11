@@ -157,6 +157,26 @@ static int makeDataArrayFromDb(HANDLE handle, const c_int8_t *instanceName, cons
     auto cpp=fieldInfo->Cpp;
     return cpp->makeRawData(cpp, raw);
 }
+static int makeMethodInArgDataArrayFromDb(HANDLE handle, const c_int8_t *, const c_int8_t *method,ByteArray& raw)
+{
+    auto us=static_cast<EthArxmlFile*>(handle);
+    READLOCKMAP;
+    auto iter=ArxmlHandleMap.find(us);
+    if(iter==ArxmlHandleMap.end())
+        return INVALID_ARXML_HANDLE;
+    std::shared_ptr<MethodInfo> fieldInfo=nullptr;
+    us->getMethodInfoByName(method,fieldInfo);
+    if(!fieldInfo)
+        return METHOD_NAME_NOT_FOUND;
+    for(const auto& arg:fieldInfo->ArgumentData)
+    {
+        if(arg->direction!="IN")
+            continue;
+        if(arg->cpp)
+            arg->cpp->makeRawData(arg->cpp,raw);
+    }
+    return SOMEIP_SUCCESS;
+}
 
 int getAllRequiredServiceInstanceNames(HANDLE handle,c_int8_t* msgsName,c_uint32_t length)
 {
@@ -1080,67 +1100,6 @@ std::shared_ptr<Cpp> findNextLevelCppByName(std::shared_ptr<Cpp> cpp,const strin
     return nullptr;
 }
 
-int getElementInfoInFieldPath(HANDLE handle, const c_int8_t *namePath, CppValueTemplateInfo *info, c_uint32_t infoNumber, c_uint32_t *realNumber)
-{
-    auto us=static_cast<EthArxmlFile*>(handle);
-    READLOCKMAP;
-    auto iter=ArxmlHandleMap.find(us);
-    if(iter==ArxmlHandleMap.end())
-        return INVALID_ARXML_HANDLE;
-    string pth(namePath);
-    auto strvec=Stringsplit(pth,".");
-    if(strvec.empty())
-        return PATH_IS_INVALID;
-    if(strvec.size()==1){ //路径只到service 层，返回 所有field信息
-        std::vector<std::shared_ptr<FieldInfo>> interfaceFiled;
-        int ret=us->getServiceInstanceFiled(strvec.at(0).c_str(),interfaceFiled);
-        if(ret)
-            return ret;
-        *realNumber=interfaceFiled.size();
-        if(interfaceFiled.size()>infoNumber)
-        {
-            return NEED_MORE_SPACE;
-        }
-        for(auto& vec:interfaceFiled)
-        {
-            strncpy(info->name,vec->shortName.c_str(),MAX_NAME_LEN);
-            info->categorgy=vec->Cpp->categry;
-        }
-        return SOMEIP_SUCCESS;
-    }
-    else //路径到field 层
-    {
-        strvec.erase(strvec.begin()); //service
-        std::shared_ptr<FieldInfo> fieldInfo;
-        int ret=us->getFieldInfoByName(strvec.at(0).c_str(),fieldInfo);
-        if(ret)
-            return ret;
-        auto cpp=fieldInfo->Cpp;
-        if(!cpp)
-            return GET_FIELD_CPPINFO_FAIL;
-        strvec.erase(strvec.begin());//field
-        for(auto& name:strvec)  //从cpp 开始一级级向下找
-        {
-            cpp=findNextLevelCppByName(cpp,name);
-            if(!cpp)
-                return GET_FIELD_CHILDREN_CPPINFO_FAIL;
-        }
-
-        auto size=cpp->subElements->size();
-        *realNumber=size;
-        if(size>infoNumber)
-            return NEED_MORE_SPACE;
-        int i=0;
-        for(auto& emp:*cpp->subElements)
-        {
-            strncpy(info[i].name,emp->shortName.c_str(),MAX_NAME_LEN);
-            info[i].categorgy=emp->categry;
-            i++;
-        }
-        return SOMEIP_SUCCESS;
-    }
-}
-
 int getServiceFieldNames(HANDLE handle, const c_int8_t *instanceName, char *name, c_uint32_t nameLen)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
@@ -1192,6 +1151,46 @@ int getPathCpp(HANDLE handle, const c_int8_t *namePath,std::shared_ptr<Cpp> &cpp
     auto cpp=fieldInfo->Cpp;
     if(!cpp)
         return GET_FIELD_CPPINFO_FAIL;
+    for(auto& str:strvec)
+    {
+        cpp=findNextLevelCppByName(cpp,str);
+        if(!cpp)
+            return GET_FIELD_CHILDREN_CPPINFO_FAIL;
+
+    }
+    cppRet=cpp;
+    return SOMEIP_SUCCESS;
+}
+int getMethodArgPathCpp(HANDLE handle, const c_int8_t *namePath,std::shared_ptr<Cpp> &cppRet)
+{
+    auto us=static_cast<EthArxmlFile*>(handle);
+    READLOCKMAP;
+    auto iter=ArxmlHandleMap.find(us);
+    if(iter==ArxmlHandleMap.end())
+        return INVALID_ARXML_HANDLE;
+    string pth(namePath);
+    auto strvec=Stringsplit(pth,".");
+    if(strvec.size()<3) //必须到field层
+        return PATH_IS_INVALID;
+    strvec.erase(strvec.begin()); //serviceinstance
+    std::shared_ptr<MethodInfo> methodInfo;
+    int ret=us->getMethodInfoByName(strvec.at(0).c_str(),methodInfo);
+    if(ret)
+        return ret;
+    std::shared_ptr<ArgumentData> tarPara;
+    for(auto& pa:methodInfo->ArgumentData)
+    {
+        if(pa->shortName==strvec.at(1))
+            tarPara=pa;
+    }
+    if(!tarPara)
+        return GET_METHOD_ARGPARA_FAIL;
+    auto cpp=tarPara->cpp;
+    if(!cpp)
+        return GET_METHOD_ARGPARA_CPP_FAIL;
+
+    strvec.erase(strvec.begin(),strvec.begin()+2); //field
+
     for(auto& str:strvec)
     {
         cpp=findNextLevelCppByName(cpp,str);
@@ -1386,7 +1385,7 @@ int modifyFieldValueToNetWork(HANDLE handle, const c_int8_t *instanceName, const
 }
 
 
-int makeDataArrayFromDb(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *fieldName, char *buffer, c_uint32_t bufferSize, c_uint32_t *realSize)
+int makeFieldValueDataArrayFromDb(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *fieldName, char *buffer, c_uint32_t bufferSize, c_uint32_t *realSize)
 {
     ByteArray rawData;
     int ret=makeDataArrayFromDb(handle,instanceName,fieldName,rawData);
@@ -1686,13 +1685,8 @@ int changeSomeIpNetworkInterface(const char *netWorkInterface, int SdPort)
     return SOMEIP_SUCCESS;
 }
 
-
-int setElementPhysicalValue(HANDLE handle, const c_int8_t *namePath, const ElementValue *value)
+int setCppValue(std::shared_ptr<Cpp>& cpp,const ElementValue *value)
 {
-    std::shared_ptr<Cpp> cpp;
-    int ret=getPathCpp(handle,namePath,cpp);
-    if(ret)
-        return ret;
     switch (value->elementType) {
     case E_BOOL:
         cpp->currntValue=value->Data.boolData;
@@ -1748,6 +1742,15 @@ int setElementPhysicalValue(HANDLE handle, const c_int8_t *namePath, const Eleme
     return VALUE_TYPE_NOT_MATCH;
 }
 
+int setElementPhysicalValue(HANDLE handle, const c_int8_t *namePath, const ElementValue *value)
+{
+    std::shared_ptr<Cpp> cpp;
+    int ret=getPathCpp(handle,namePath,cpp);
+    if(ret)
+        return ret;
+    return setCppValue(cpp,value);
+}
+
 int getLocalInterface(char *netWorkInterfaceBuffer, int buferLen)
 {
     auto interfaceIps=getAllComputerAdapterInterface();
@@ -1790,7 +1793,7 @@ int getServiceMethodNames(HANDLE handle, const c_int8_t *instanceName, char *nam
     return SOMEIP_SUCCESS;
 }
 
-int getMethodInParamitNames(HANDLE handle, const c_int8_t *methodName, char *name, c_uint32_t nameLen)
+int getMethodParamitNames(HANDLE handle, const c_int8_t *methodName, char *name, c_uint32_t nameLen, MethodArgDirection direct)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
@@ -1801,10 +1804,14 @@ int getMethodInParamitNames(HANDLE handle, const c_int8_t *methodName, char *nam
     int ret=us->getMethodInfoByName(methodName,MethodInfo);
     if(ret)
         return ret;
+    string dircType="IN";
+    if(direct==MethodArgDirection::ARGOUT)
+        dircType="OUT";
+
     string nameStr;
     for(auto& f:MethodInfo->ArgumentData)
     {
-        if(f->direction!="IN")
+        if(f->direction!=dircType)
             continue;
         if(!nameStr.empty())
             nameStr.append(",");
@@ -1817,64 +1824,194 @@ int getMethodInParamitNames(HANDLE handle, const c_int8_t *methodName, char *nam
 }
 
 
+int setMethodArgValueVectorSize(HANDLE handle, const c_int8_t *namePath, c_uint32_t size)
+{
+    std::shared_ptr<Cpp> cpp;
+    int ret=getMethodArgPathCpp(handle,namePath,cpp);
+    if(ret)
+        return ret;
 
-int getElementInfoOfMethodInParamit(HANDLE handle, const c_int8_t *methodParaPath, CppValueTemplateInfo *info, c_uint32_t infoNumber, c_uint32_t *realNumber)
+    if(!cpp)
+        return PATH_IS_INVALID;
+    if(cpp->categry!=VECTOR)
+        return ELEMENT_IS_NOT_VECTOR;
+    if(size>cpp->vectorMaxSize)
+        return OVER_MAX_VECTOR_SIZE;
+    if(size==0)
+    {
+        if(!cpp->subElements->empty())
+        {
+            cpp->elementTemplate=std::move(cpp->subElements->at(0));
+            cpp->subElements->clear();
+        }
+        return SOMEIP_SUCCESS;
+    }
+    while(cpp->subElements->size()<size)
+    {
+        cpp->subElements->emplace_back(makeCppFromTemplate(cpp->elementTemplate));
+    }
+    cpp->subElements->resize(size);
+    return SOMEIP_SUCCESS;
+}
+
+int setMethodArgPhysicalValue(HANDLE handle, const c_int8_t *namePath, const ElementValue *value)
+{
+    std::shared_ptr<Cpp> cpp;
+    int ret=getMethodArgPathCpp(handle,namePath,cpp);
+    if(ret)
+        return ret;
+    return setCppValue(cpp,value);
+}
+
+int makeMethodArgDataArrayFromDb(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *methodName, char *buffer, c_uint32_t bufferSize, c_uint32_t *realSize)
+{
+    ByteArray rawData;
+    int ret=makeMethodInArgDataArrayFromDb(handle,instanceName,methodName,rawData);
+    if(ret)
+        return ret;
+    *realSize=rawData.size();
+    if(rawData.size()>bufferSize)
+        return NEED_MORE_SPACE;
+    memcpy(buffer,rawData.data(),rawData.size());
+    return SOMEIP_SUCCESS;
+}
+
+int callServiceMethodInDb(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *methodName, const FieldValue *paramit, bool needResp)
 {
     auto us=static_cast<EthArxmlFile*>(handle);
     READLOCKMAP;
     auto iter=ArxmlHandleMap.find(us);
     if(iter==ArxmlHandleMap.end())
         return INVALID_ARXML_HANDLE;
-    string pth(methodParaPath);
-    auto strvec=Stringsplit(pth,".");
-    if(strvec.size()<2) //必须到method层
-        return PATH_IS_INVALID;
-    if(strvec.size()==2){ //路径只到service 层，返回 所有method信息
-        std::vector<std::shared_ptr<FieldInfo>> interfaceFiled;
-        int ret=us->getServiceInstanceFiled(strvec.at(0).c_str(),interfaceFiled);
-        if(ret)
-            return ret;
-        *realNumber=interfaceFiled.size();
-        if(interfaceFiled.size()>infoNumber)
-        {
-            return NEED_MORE_SPACE;
-        }
-        for(auto& vec:interfaceFiled)
-        {
-            strncpy(info->name,vec->shortName.c_str(),MAX_NAME_LEN);
-            info->categorgy=vec->Cpp->categry;
-        }
-        return SOMEIP_SUCCESS;
-    }
-    else //路径到field 层
-    {
-        strvec.erase(strvec.begin()); //service
-        std::shared_ptr<FieldInfo> fieldInfo;
-        int ret=us->getFieldInfoByName(strvec.at(0).c_str(),fieldInfo);
-        if(ret)
-            return ret;
-        auto cpp=fieldInfo->Cpp;
-        if(!cpp)
-            return GET_FIELD_CPPINFO_FAIL;
-        strvec.erase(strvec.begin());//field
-        for(auto& name:strvec)  //从cpp 开始一级级向下找
-        {
-            cpp=findNextLevelCppByName(cpp,name);
-            if(!cpp)
-                return GET_FIELD_CHILDREN_CPPINFO_FAIL;
-        }
+    auto inter=us->getInterfaceInfoByInstanceName(instanceName);
+    if(!inter)
+        return   SERVICE_NAME_NOT_FOUND;
+    std::shared_ptr<MethodInfo> methodInfo;
+    us->getMethodInfoByName(methodName,methodInfo);
+    if(!methodInfo)
+        return  METHOD_NAME_NOT_FOUND;
+    return callServiceMethod(inter->serviceInterfaceId,methodInfo->methodId,paramit,needResp);
+}
 
-        auto size=cpp->subElements->size();
-        *realNumber=size;
-        if(size>infoNumber)
-            return NEED_MORE_SPACE;
-        int i=0;
-        for(auto& emp:*cpp->subElements)
-        {
-            strncpy(info[i].name,emp->shortName.c_str(),MAX_NAME_LEN);
-            info[i].categorgy=emp->categry;
-            i++;
-        }
+int getMethodArgPhysicalValue(HANDLE handle, const c_int8_t *namePath, ElementValue *value)
+{
+    std::shared_ptr<Cpp> cpp;
+    int ret=getMethodArgPathCpp(handle,namePath,cpp);
+    if(ret)
+        return ret;
+    value->elementType=(ElementValueType)getCppPhyType(cpp);
+    switch (value->elementType) {
+    case E_BOOL:
+        value->Data.boolData=cpp->currntValue;
         return SOMEIP_SUCCESS;
+        break;
+    case E_UCHAR:
+        value->Data.uchData=cpp->currntValue;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_CHAR:
+        value->Data.chData=cpp->currntValue;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_UWORD:
+        value->Data.ushData=cpp->currntValue;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_WORD:
+        value->Data.shData=cpp->currntValue;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_UDWORD:
+        value->Data.uinData=cpp->currntValue;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_DWORD:
+        value->Data.inData=cpp->currntValue;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_ULONGLONG:
+        value->Data.ullData=cpp->currntValue;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_LONGLONG:
+        value->Data.llData=cpp->currntValue;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_FLOAT:
+        value->Data.flData=cpp->currntValue;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_DOUBLE:
+        value->Data.dbData=cpp->currntValue;
+        return SOMEIP_SUCCESS;
+        break;
+    case E_STRING:
+        value->Data.stringData=cpp->string.c_str();
+        return SOMEIP_SUCCESS;
+        break;
+    default:
+        break;
     }
+    return VALUE_TYPE_NOT_MATCH;
+}
+
+int getMethodArgPhysicalType(HANDLE handle, const c_int8_t *namePath, c_uint8_t *type)
+{
+    std::shared_ptr<Cpp> cpp;
+    int ret=getMethodArgPathCpp(handle,namePath,cpp);
+    if(ret)
+        return ret;
+    if(!cpp)
+        return GET_FIELD_CPPINFO_FAIL;
+    *type=getCppPhyType(cpp);
+    return SOMEIP_SUCCESS;
+}
+
+int getElementInfoInField(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *fieldName, ArElementInfo *info, c_uint32_t infoNumber, c_uint32_t* realInfoNumber)
+{
+    string pth=string(instanceName)+"."+fieldName;
+    std::shared_ptr<Cpp> cpp;
+    int ret=getPathCpp(handle,pth.c_str(),cpp);
+    if(ret)
+        return ret;
+    vector<ArElementInfo> vecInfo;
+    cpp->makeAllElementInfo(vecInfo,"","");
+    *realInfoNumber=vecInfo.size();
+    if(vecInfo.size()>infoNumber)
+        return NEED_MORE_SPACE;
+    for(size_t i=0;i<*realInfoNumber;i++)
+    {
+        info[i].isLeafNode=vecInfo.at(i).isLeafNode;
+        info[i].valueType=vecInfo.at(i).valueType;
+        strcpy(info[i].fullPath,vecInfo.at(i).fullPath);
+        strcpy(info[i].parentPath,vecInfo.at(i).parentPath);
+
+    }
+
+    return SOMEIP_SUCCESS;
+
+}
+
+int getElementInfoInMethodArg(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *methodname, const c_int8_t *argname, ArElementInfo *info, c_uint32_t infoNumber, c_uint32_t *realInfoNumber)
+{
+    string pth=string(instanceName)+"."+methodname+"."+argname;
+    std::shared_ptr<Cpp> cpp;
+    int ret=getMethodArgPathCpp(handle,pth.c_str(),cpp);
+    if(ret)
+        return ret;
+    vector<ArElementInfo> vecInfo;
+    cpp->makeAllElementInfo(vecInfo,"","");
+    *realInfoNumber=vecInfo.size();
+    if(vecInfo.size()>infoNumber)
+        return NEED_MORE_SPACE;
+    for(size_t i=0;i<*realInfoNumber;i++)
+    {
+        info[i].isLeafNode=vecInfo.at(i).isLeafNode;
+        info[i].valueType=vecInfo.at(i).valueType;
+        strcpy(info[i].fullPath,vecInfo.at(i).fullPath);
+        strcpy(info[i].parentPath,vecInfo.at(i).parentPath);
+
+    }
+
+    return SOMEIP_SUCCESS;
 }

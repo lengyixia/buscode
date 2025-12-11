@@ -3248,7 +3248,7 @@ int ETHArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp, std::shared_ptr<CppI
 {
     cpp->arraySize=cppImplementationDataType->arraySize;
     cpp->vectorMaxSize=cppImplementationDataType->vectorMaxSize;
-    cpp->structEleTypeName=cppImplementationDataType->shortName;
+    cpp->shortName=cppImplementationDataType->shortName;
     //此处默认 <SW-DATA-DEF-PROPS>标签下面只有一个<SW-DATA-DEF-PROPS-VARIANTS>标签
 
     if(cppImplementationDataType->swDataDefPropsConditional.size()>0)

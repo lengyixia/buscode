@@ -392,7 +392,7 @@ void SomeIpManager::makeRawdatafromDatabase(const QString &arxmlfilePath, const 
     auto arxmlHanlde{arxmlServiceInfo.getArxmlFileByFName(arxmlfilePath)};
     rawdata.resize(4096);
     c_uint32_t realSize{4096};
-    auto ret{::makeDataArrayFromDb(arxmlHanlde, instanceName.toStdString().data(), fieldName.toStdString().data(), rawdata.data(), 4096, &realSize)};
+    auto ret{::makeFieldValueDataArrayFromDb(arxmlHanlde, instanceName.toStdString().data(), fieldName.toStdString().data(), rawdata.data(), 4096, &realSize)};
     if (ret)
         rawdata.clear();
 }

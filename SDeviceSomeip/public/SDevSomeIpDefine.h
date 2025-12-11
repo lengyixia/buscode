@@ -31,6 +31,10 @@ enum SomeIpError{
     FUNCTION_PARAMIT_ERROR =-108,
     GET_FIELD_CPPINFO_FAIL =-109,
     GET_FIELD_CHILDREN_CPPINFO_FAIL =-110,
+    GET_METHOD_ARGPARA_FAIL =-111,
+    GET_METHOD_ARGPARA_CPP_FAIL =-112,
+    GET_METHOD_ARGPARA_CPPINFO_FAIL =-113,
+    METHOD_NAME_NOT_FOUND =-114,
 
     CONNECT_TO_IENGINE_FAIL = -201,
 
@@ -72,6 +76,11 @@ enum ServiceRole{
     UNKNOWN = 0,
     OFFER = 1,
     CUSTOMER = 2
+};
+
+enum MethodArgDirection{
+    ARGIN = 0,
+    ARGOUT =1
 };
 
 enum SomeIpReturnCode{

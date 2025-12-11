@@ -16,6 +16,8 @@ class ETHERNET_ARXML_EXPORT Cpp
 public:
     Cpp();
     Cpp(const Cpp& other);
+    ElementValueType getValueType()const;
+    void makeAllElementInfo(std::vector<ArElementInfo>& info,const std::string& uppath/*上一级的路径*/,const std::string& parentPath);
     int makeRawData(std::shared_ptr<Cpp> cpp, std::vector<char> &rawData);
     int modifyRawDataByName(FieldValue* rawData, std::vector<std::string>& path, ElementValue value);
     int getElementValueByName(const FieldValue* fieldValue, std::vector<std::string>& namePath, ElementValue* value);
