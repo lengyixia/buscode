@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include<QObject>
 #include<QColor>
 #include"FibexKey.h"
@@ -102,6 +102,8 @@ struct signalInfo
     qint16 m_cycleRepetition;
     int decimalNumber;
     QString m_sysVarName;
+
+    //someip
     QString m_fieldName;
     QString m_fileName;
     QString m_instanceName;

@@ -1975,7 +1975,8 @@ int ETHArxmlParser::parseCppImplementationDataTypes(std::unordered_map<string, s
         node=nodes->nodeTab[i];
         if(node->type!=XML_ELEMENT_NODE)
             continue;
-        stdCppImplementationDataTypeElementType(node,nullptr,CppImplementationDataTypeMap);
+        std::shared_ptr<CppImplementationDataType> cpp2 = std::make_shared<CppImplementationDataType>();
+        stdCppImplementationDataTypeElementType(node,cpp2,CppImplementationDataTypeMap);
     }
     xmlXPathFreeObject(xpathObj);
     return 0;

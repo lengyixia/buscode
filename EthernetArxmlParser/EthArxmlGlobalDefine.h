@@ -680,7 +680,7 @@ struct MethodInfo
     std::uint16_t methodId;
     std::string transportProtocol;
     std::vector<std::shared_ptr<ArgumentData>>ArgumentData;
-    std::string fireAndForget;
+    std::string fireAndForget;//点火即忘，标识是否为异步调用
 };
 struct InterfaceInformation;
 //client实例

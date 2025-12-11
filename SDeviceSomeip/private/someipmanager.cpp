@@ -47,6 +47,7 @@ SomeIpManager::SomeIpManager(int clientId, const string& ipAddr, int SDPort, int
     someIpSd.entryes.flags.flagbit.rebootFlag=1;
 
     //在初始化时就把SD的 UDP创建出来
+    //在构造函数里还不能用全局变量SomeIpMng,所以这里直接传入地址 interFaceIp
     udpForSd.reset(new UdpEndPiontForSd(interFaceIp,someIpSdPort,ret));
 }
 
