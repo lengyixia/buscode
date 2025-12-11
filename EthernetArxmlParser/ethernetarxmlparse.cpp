@@ -260,6 +260,7 @@ int ETHArxmlParser::makeInterfaceInformation(std::unordered_map<string, std::sha
                 requiredServiceInstaceInfo->protocol=it->second->protocol;
                 requiredServiceInstaceInfo->port=it->second->port;
                 requiredServiceInstaceInfo->shortName=it->second->shortName;
+                requiredServiceInstaceInfo->interfaceInfo=interfaceInformation;
                 requiredServiceInstaceInfo->unicastEndpoint=serviceInstanceNameToEndpint(instanceShortName);
                 interfaceInformation->requiredServiceInstaceInfo.push_back(requiredServiceInstaceInfo);
                 reqMap.insert(std::make_pair(instanceShortName,requiredServiceInstaceInfo));
@@ -282,6 +283,7 @@ int ETHArxmlParser::makeInterfaceInformation(std::unordered_map<string, std::sha
                 providedServiceInstaceInfo->protocol=it->second->protocol;
                 providedServiceInstaceInfo->port=it->second->port;
                 providedServiceInstaceInfo->shortName=it->second->shortName;
+                providedServiceInstaceInfo->interfaceInfo=interfaceInformation;
                 providedServiceInstaceInfo->unicastEndpoint=serviceInstanceNameToEndpint(instanceShortName);
                 interfaceInformation->providedServiceInstaceInfo.push_back(providedServiceInstaceInfo);
                 proMap.insert(std::make_pair(instanceShortName,providedServiceInstaceInfo));

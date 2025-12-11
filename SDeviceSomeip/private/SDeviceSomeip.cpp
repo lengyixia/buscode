@@ -1973,11 +1973,9 @@ int getElementInfoInField(HANDLE handle, const c_int8_t *instanceName, const c_i
         info[i].valueType=vecInfo.at(i).valueType;
         strcpy(info[i].fullPath,vecInfo.at(i).fullPath);
         strcpy(info[i].parentPath,vecInfo.at(i).parentPath);
-
     }
 
     return SOMEIP_SUCCESS;
-
 }
 
 int getElementInfoInMethodArg(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *methodname, const c_int8_t *argname, ArElementInfo *info, c_uint32_t infoNumber, c_uint32_t *realInfoNumber)
