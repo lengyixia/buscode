@@ -55,6 +55,8 @@ private slots:
     void on_pb_Set_clicked();
     void on_pb_Apply_clicked();
 
+    void on_serviceView_customContextMenuRequested(const QPoint &pos);
+
 private:
     Ui::SomeipServerClientSettingWindow *ui;
     QList<QPair<QString/*filename*/, QString/*instancename*/>> m_loadedInstanceList;

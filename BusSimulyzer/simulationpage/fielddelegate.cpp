@@ -47,7 +47,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
             case type_uint32_t:
             case type_uint64_t:
             {
-                QLineEdit *edit{new QLineEdit};
+                QLineEdit *edit{new QLineEdit(parent)};
                 edit->setText(QString::number((c_uint64_t)cppStruct->currntValue));
                 delegateEdit = edit;
                 break;
@@ -57,21 +57,21 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
             case type_int32_t:
             case type_int64_t:
             {
-                QLineEdit *edit{new QLineEdit};
+                QLineEdit *edit{new QLineEdit(parent)};
                 edit->setText(QString::number((c_int64_t)cppStruct->currntValue));
                 delegateEdit = edit;
                 break;
             }
             case type_float:
             {
-                QLineEdit *edit{new QLineEdit};
+                QLineEdit *edit{new QLineEdit(parent)};
                 edit->setText(QString::number((float)cppStruct->currntValue));
                 delegateEdit = edit;
                 break;
             }
             case type_double:
             {
-                QLineEdit *edit{new QLineEdit};
+                QLineEdit *edit{new QLineEdit(parent)};
                 edit->setText(QString::number((double)cppStruct->currntValue));
                 delegateEdit = edit;
                 break;
@@ -155,6 +155,7 @@ void FieldDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
             {
                 QLineEdit *edit{static_cast<QLineEdit *>(editor)};
                 edit->setText(QString::number(value.toULongLong()));
+                break;
             }
             case type_int8_t:
             case type_int16_t:
@@ -163,16 +164,19 @@ void FieldDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
             {
                 QLineEdit *edit{static_cast<QLineEdit *>(editor)};
                 edit->setText(QString::number(value.toLongLong()));
+                break;
             }
             case type_float:
             {
                 QLineEdit *edit{static_cast<QLineEdit *>(editor)};
                 edit->setText(QString::number(value.toFloat()));
+                break;
             }
             case type_double:
             {
                 QLineEdit *edit{static_cast<QLineEdit *>(editor)};
                 edit->setText(QString::number(value.toDouble()));
+                break;
             }
             default:
                 break;
@@ -240,6 +244,7 @@ void FieldDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, con
             {
                 QLineEdit *edit{static_cast<QLineEdit *>(editor)};
                 variant = edit->text().toULongLong();
+                break;
             }
             case type_int8_t:
             case type_int16_t:
@@ -248,16 +253,19 @@ void FieldDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, con
             {
                 QLineEdit *edit{static_cast<QLineEdit *>(editor)};
                 variant = edit->text().toLongLong();
+                break;
             }
             case type_float:
             {
                 QLineEdit *edit{static_cast<QLineEdit *>(editor)};
                 variant = edit->text().toFloat();
+                break;
             }
             case type_double:
             {
                 QLineEdit *edit{static_cast<QLineEdit *>(editor)};
                 variant = edit->text().toDouble();
+                break;
             }
             default:
                 break;

@@ -279,6 +279,7 @@ void FieldItem::setData(int column, const QVariant &value)
     case STRING:
     {
         setCppStructData(value);
+        break;
     }
     default:
         break;

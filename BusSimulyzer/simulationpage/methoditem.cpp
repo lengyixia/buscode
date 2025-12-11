@@ -2,17 +2,26 @@
 #include "someipmanager.h"
 
 
-MethodItem::MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<Cpp> &cppPtr, MethodItem *pItem)
+MethodItem::MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<Cpp> cppPtr, MethodItem *pItem)
+    : m_itemtype(methodItemType), m_cppStruct(cppPtr), p_parentItem(pItem)
 {
 
 }
 
-MethodItem::MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<MethodInfo> &methodPtr, MethodItem *pItem)
+MethodItem::MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<MethodInfo> methodPtr, MethodItem *pItem)
+    : m_itemtype(methodItemType), m_methodInfo(methodPtr), p_parentItem(pItem)
 {
 
 }
 
-MethodItem::MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<ArgumentData> &argumentPtr, MethodItem *pItem)
+MethodItem::MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<ArgumentData> argumentPtr, MethodItem *pItem)
+    : m_itemtype(methodItemType), m_argumentData(argumentPtr), p_parentItem(pItem)
+{
+
+}
+
+MethodItem::MethodItem(EthernetEcuSimulationItemType methodItemType, MethodItem *pItem)
+    : m_itemtype(methodItemType), p_parentItem(pItem)
 {
 
 }
@@ -47,17 +56,22 @@ void MethodItem::removeChilds(int position, int count)
 
 void MethodItem::popChildItem()
 {
-
+    delete m_childItems.takeAt(m_childItems.size() - 1);
 }
 
 MethodItem *MethodItem::child(int row) const
 {
-
+    return m_childItems.value(row);
 }
 
 MethodItem *MethodItem::parentItem() const
 {
+    return p_parentItem;
+}
 
+int MethodItem::childCount() const
+{
+    return m_childItems.size();
 }
 
 std::shared_ptr<Cpp> MethodItem::getinternalCppStruct()
@@ -299,7 +313,7 @@ QVariant MethodItem::data(int column)
         if (0 == column)
             return "Method Name";
         else if (1 == column)
-            return "";
+            return m_methodInfo->shortName.data();
         break;
     }
     case METHOD_ARGUMENT_IN:
@@ -320,27 +334,19 @@ QVariant MethodItem::data(int column)
 
 void MethodItem::setData(int column, const QVariant &value)
 {
-    // 这里不判断列数了，在flag函数里强制约束只有列数为1才可以修改值
-    auto arxmlfilePath{getArxmlFilePath()};
-    auto someipManager{SomeIpManager::Instance()};
     if (1 != column)
         return;
-    if (m_itemtype == VECTOR_ELE1) // VECTOR_ELE1类型节点更改数组大小
+    if (!m_cppStruct) return;
+    auto cppCtegory{m_cppStruct->categry};
+    switch (cppCtegory) {
+    case TYPE_REFERENCE:
+    case STRING:
     {
-        uint vectorSize{value.toString().toUInt()};
-        someipManager->setServiceValueVectorSize(arxmlfilePath, m_itemPath, vectorSize);
+        setCppStructData(value);
+        break;
     }
-    else if (m_itemtype == STRING_ROOT || m_itemtype == STRING_IN_ARRAY
-             || m_itemtype == STRING_IN_VECTOR || m_itemtype == STRING_IN_STRUCTURE)// 其他类型节点设置elementvalue
-    {
-        ElementValue elementValue;
-        elementValue.setComplexValue(ElementValueType::E_STRING, value.toString().toStdString().data(), value.toString().size());
-    }
-    else
-    {
-        ElementValue elementValue;
-        elementValue.setValue(m_datatype, value.toString().toDouble());
-        someipManager->setSomeipItemValue(arxmlfilePath, m_itemPath, elementValue);
+    default:
+        break;
     }
 }
 
@@ -369,4 +375,43 @@ EthernetEcuSimulationItemType MethodItem::getItemtype()
 int MethodItem::row()
 {
     return m_row;
+}
+
+void MethodItem::setCppStructData(const QVariant &data)
+{
+    if (!m_cppStruct)
+        return;
+    auto category{m_cppStruct->categry};
+    if (category == STRING)
+    {
+        m_cppStruct->string = data.toString().toStdString();
+    }
+    else
+    {
+        auto datatype{m_cppStruct->type};
+        switch (datatype) {
+        case type_bool:
+        case type_uint8_t:
+        case type_uint16_t:
+        case type_uint32_t:
+        case type_uint64_t:
+            m_cppStruct->currntValue = data.toULongLong();
+            break;
+        case type_int8_t:
+        case type_int16_t:
+        case type_int32_t:
+        case type_int64_t:
+            m_cppStruct->currntValue = data.toLongLong();
+            break;
+        case type_float:
+            m_cppStruct->currntValue = data.toFloat();
+            break;
+        case type_double:
+            m_cppStruct->currntValue = data.toDouble();
+            break;
+        default:
+            break;
+        }
+    }
+
 }
