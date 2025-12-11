@@ -60,6 +60,7 @@ SomeIpManager::~SomeIpManager()
         m_EngConnect=nullptr;
     }
 
+    udpForSd.reset();
     WSACleanup();
 }
 
@@ -348,11 +349,9 @@ void SomeIpManager::stopSomeIp()
         condition.notify_all();
         if(sendSdThread.joinable())
             sendSdThread.join();
-//        cout<<"stop sd udp"<<endl;
     }
     //关闭socket
     stopTcpServer();
-    udpForSd.reset();
     if(tcpServerThread.joinable())
         tcpServerThread.join();
 
@@ -1396,6 +1395,8 @@ void SomeIpManager::dealSdEntried(const vector<PSomeIpSd> &list, const string& a
                      std::to_string(entry.second->majorVersion)+"_"+
                      std::to_string(entry.second->minVersion);
             requiredServiceNotify.insert(s);
+            if(!someIpRunning) //新的SDK在没开始时也可以接收通知
+                continue;
             //-------------------------
             auto& myService=someIpSd.entryes.offerService;
             if(myService.find(entry.first)!=myService.end())//提供此服务
@@ -1427,6 +1428,8 @@ void SomeIpManager::dealSdEntried(const vector<PSomeIpSd> &list, const string& a
                      std::to_string(entry.second->majorVersion)+"_"+
                      std::to_string(entry.second->minVersion);
             OfferServiceNotify.insert(s);
+            if(!someIpRunning) //新的SDK在没开始时也可以接收通知
+                continue;
             //---------------------
 
             auto& nedService=someIpSd.entryes.findService;
