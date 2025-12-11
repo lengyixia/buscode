@@ -83,6 +83,21 @@ EthArxmlFile::EthArxmlFile(const string &filePath)
 
 EthArxmlFile::~EthArxmlFile()
 {
+    for(auto& iterface:interfaceInformationMap){
+        iterface.second->eventGroup.clear();
+        iterface.second->field.clear();
+        iterface.second->method.clear();
+        iterface.second->requiredServiceInstaceInfo.clear();
+        iterface.second->providedServiceInstaceInfo.clear();
+        iterface.second->transformationPropSet.reset();
+    }
+
+    for(auto& iterface:providedServiceInstaceInfoMap){
+        iterface.second->interfaceInfo.reset();  //防止循环引用，导致释放不了
+    }
+    for(auto& iterface:requiredServiceInstaceInfoMap){
+        iterface.second->interfaceInfo.reset();  //防止循环引用，导致释放不了
+    }
     if(p_ethArxmlParser)
         delete p_ethArxmlParser;
 }
