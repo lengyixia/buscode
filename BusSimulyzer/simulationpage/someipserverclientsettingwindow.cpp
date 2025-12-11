@@ -174,6 +174,7 @@ bool SomeipServerClientSettingWindow::addInstanceItem(const QPair<QString, QStri
     {
         QStandardItem *fieldItem{new QStandardItem(fieldName)};
         fieldItem->setData(arxmlfilePath, FILE_NAME_ROLE);
+        fieldItem->setData(instanceName, INSTANCE_NAME_ROLE);
         fieldItem->setData(Field_ITEM, ITEM_FUNCTION_ROLE);
         fieldItem->setIcon(QIcon(":/resource/images/simulationpage/field_off.svg"));
         instanceItem->appendRow(fieldItem);
@@ -183,6 +184,7 @@ bool SomeipServerClientSettingWindow::addInstanceItem(const QPair<QString, QStri
     {
         QStandardItem *methodItem{new QStandardItem(methodName)};
         methodItem->setData(arxmlfilePath, FILE_NAME_ROLE);
+        methodItem->setData(instanceName, INSTANCE_NAME_ROLE);
         methodItem->setData(METHOD_ITEM, ITEM_FUNCTION_ROLE);
         methodItem->setIcon(QIcon(":/resource/images/simulationpage/function_.svg"));
         instanceItem->appendRow(methodItem);
@@ -306,6 +308,7 @@ void SomeipServerClientSettingWindow::switchToFieldPage(const QString &fieldName
 {
     if (!p_CurrentClickItem)
         return;
+    p_FieldModel->removeAllData();
     ui->propertiesView->setModel(p_FieldModel);
     ui->propertiesView->setItemDelegate(p_fieldDelegate);
     QString arxmlfilePath{p_CurrentClickItem->data(FILE_NAME_ROLE).toString()};

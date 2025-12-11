@@ -2,8 +2,16 @@
 #include <QDebug>
 #include "someipmanager.h"
 
+FieldItem *FieldItem::m_topLevelItem{nullptr};
+
 FieldItem::FieldItem(EthernetEcuSimulationItemType type, const std::shared_ptr<Cpp> cppStruct, FieldItem *pItem)
     : m_nodetype(type), m_cppStruct(cppStruct), p_ParentItem(pItem)
+{
+
+}
+
+FieldItem::FieldItem(EthernetEcuSimulationItemType type, const std::shared_ptr<Cpp> cppStruct, const QString &itempath, FieldItem *pItem)
+    : m_nodetype(type), m_cppStruct(cppStruct), p_ParentItem(pItem), m_toplevelPath(itempath)
 {
 
 }
@@ -91,7 +99,7 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return "Value(string)";
         else if (1 == column)
-            return cppStruct->shortName.data();
+            return getCppStructinternalvalue(m_cppStruct);
         break;
     }
     case ARRAY_ROOT:
@@ -110,7 +118,7 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return "Value";
         else if (1 == column)
-            return cppStruct->shortName.data();
+            return getCppStructinternalvalue(m_cppStruct);
         break;
     }
     case TYPEREFERENCE_IN_STRUCTURE:
@@ -118,7 +126,7 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return cppStruct->shortName.data();
         else if (1 == column)
-            return cppStruct->structEleTypeName.data();
+            return getCppStructinternalvalue(m_cppStruct);;
         break;
     }
     case STRING_IN_STRUCTURE:
@@ -126,8 +134,6 @@ QVariant FieldItem::data(int column) const
     {
         if (0 == column)
             return cppStruct->shortName.data();
-        else if (1 == column)
-            return cppStruct->structEleTypeName.data();
         break;
     }
     case ARRAY_IN_STRUCTURE:
@@ -164,7 +170,7 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return QString("Item[%1]").arg(m_row);
         else if (1 == column)
-            return cppStruct->shortName.data();
+            return getCppStructinternalvalue(m_cppStruct);;
         break;
     }
     case STRING_IN_VECTOR:
@@ -172,7 +178,7 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return QString("Item[%1]").arg(m_row);
         else if (1 == column)
-            return cppStruct->shortName.data();
+            return getCppStructinternalvalue(m_cppStruct);;
         break;
     }
     case STRUCTURE_IN_VECTOR:
@@ -215,7 +221,7 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return QString("Item[%1]").arg(m_row);
         else if (1 == column)
-            return cppStruct->shortName.data();
+            return getCppStructinternalvalue(m_cppStruct);;
         break;
     }
     case STRING_IN_ARRAY:
@@ -223,7 +229,7 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return QString("Item[%1]").arg(m_row);
         else if (1 == column)
-            return cppStruct->shortName.data();
+            return getCppStructinternalvalue(m_cppStruct);;
         break;
     }
     case STRUCTURE_IN_ARRAY:
@@ -314,6 +320,51 @@ QString FieldItem::getArxmlFilePath() const
     return "";
 }
 
+void FieldItem::constructArxmlPath()
+{
+    FieldItem *parentItem{this->parentItem()};
+    if (parentItem)
+    {
+        QString parentLevelPath{parentItem->getItemPath()};
+        QString currentLevelPath{getCurrentLevelPath()};
+        if (parentLevelPath.isEmpty())
+        {
+            setItemPath(currentLevelPath);
+        }
+        else
+        {
+            if (currentLevelPath.contains("["))
+            {
+                QString itemPath{parentLevelPath + currentLevelPath};
+                setItemPath(itemPath);
+            }
+            else
+            {
+                QString itemPath{parentLevelPath + "." + currentLevelPath};
+                setItemPath(itemPath);
+            }
+        }
+
+        if (!m_childItems.isEmpty())
+        {
+            for (auto childItem: m_childItems)
+            {
+                childItem->constructArxmlPath();
+            }
+        }
+    } 
+}
+
+QString FieldItem::getItemPath()
+{
+    return m_itemPath;
+}
+
+void FieldItem::setItemPath(const QString &itemPath)
+{
+    m_itemPath = itemPath;
+}
+
 EthernetEcuSimulationItemType FieldItem::getItemType()
 {
     return m_nodetype;
@@ -322,6 +373,74 @@ EthernetEcuSimulationItemType FieldItem::getItemType()
 std::shared_ptr<Cpp> FieldItem::getinternalCppStruct() const
 {
     return m_cppStruct;
+}
+
+QVariant FieldItem::getCppStructinternalvalue(std::shared_ptr<Cpp> cppStruct) const
+{
+    QVariant variant;
+    auto compuMethod{cppStruct->computhed};
+    if (!compuMethod) return QVariant();
+    auto compuCategory{compuMethod->category};
+    if (compuCategory != TextTable_Type)
+    {
+        auto datatype{cppStruct->type};
+        switch (datatype) {
+        case type_bool:
+        case type_uint8_t:
+        case type_uint16_t:
+        case type_uint32_t:
+        case type_uint64_t:
+            variant = uint64_t(cppStruct->currntValue);
+            break;
+        case type_int8_t:
+        case type_int16_t:
+        case type_int32_t:
+        case type_int64_t:
+            variant = int64_t(cppStruct->currntValue);
+            break;
+        case type_float:
+            variant = (float)(cppStruct->currntValue);
+            break;
+        case type_double:
+            variant = (double)(cppStruct->currntValue);
+            break;
+        default:
+            break;
+        }
+    }
+    else
+    {
+        auto datatype{cppStruct->type};
+        switch (datatype) {
+        case type_bool:
+        case type_uint8_t:
+        case type_uint16_t:
+        case type_uint32_t:
+        case type_uint64_t:
+            variant = compuMethod->getTextableText((uint64_t)cppStruct->currntValue).data();
+            break;
+        case type_int8_t:
+        case type_int16_t:
+        case type_int32_t:
+        case type_int64_t:
+            variant = compuMethod->getTextableText((int64_t)cppStruct->currntValue).data();
+            break;
+        case type_float:
+            variant = compuMethod->getTextableText((float)cppStruct->currntValue).data();
+            break;
+        case type_double:
+            variant = compuMethod->getTextableText((double)cppStruct->currntValue).data();
+            break;
+        default:
+            break;
+        }
+    }
+    return variant;
+}
+
+void FieldItem::setTopLevelItem(FieldItem *topLevelItem)
+{
+    m_topLevelItem = topLevelItem;
 }
 
 

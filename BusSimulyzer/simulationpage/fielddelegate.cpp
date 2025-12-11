@@ -5,7 +5,7 @@
 #include <QSpinBox>
 
 
-FieldDelegate::FieldDelegate(QObject *parent)
+FieldDelegate::FieldDelegate(QObject *parent): QItemDelegate(parent)
 {
 
 }
@@ -50,6 +50,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
                 QLineEdit *edit{new QLineEdit};
                 edit->setText(QString::number((c_uint64_t)cppStruct->currntValue));
                 delegateEdit = edit;
+                break;
             }
             case type_int8_t:
             case type_int16_t:
@@ -59,18 +60,21 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
                 QLineEdit *edit{new QLineEdit};
                 edit->setText(QString::number((c_int64_t)cppStruct->currntValue));
                 delegateEdit = edit;
+                break;
             }
             case type_float:
             {
                 QLineEdit *edit{new QLineEdit};
                 edit->setText(QString::number((float)cppStruct->currntValue));
                 delegateEdit = edit;
+                break;
             }
             case type_double:
             {
                 QLineEdit *edit{new QLineEdit};
                 edit->setText(QString::number((double)cppStruct->currntValue));
                 delegateEdit = edit;
+                break;
             }
             default:
                 break;
@@ -78,7 +82,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         else
         {
-            QComboBox *combox{new QComboBox};
+            QComboBox *combox{new QComboBox(parent)};
             auto availvalues{compumethod->table->compuScales};
             int index{0};
             for (const auto &value: availvalues)

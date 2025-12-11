@@ -18,6 +18,7 @@ class FieldItem: public QObject
     Q_OBJECT
 public:
     FieldItem(EthernetEcuSimulationItemType type, const std::shared_ptr<Cpp> cppStruct, FieldItem *pItem = nullptr);
+    FieldItem(EthernetEcuSimulationItemType type, const std::shared_ptr<Cpp> cppStruct, const QString &itempath, FieldItem *pItem = nullptr);
     ~FieldItem();
 
     void appendChild(FieldItem *child);
@@ -32,9 +33,15 @@ public:
     void setData(int column,const QVariant &value);
     int row();
     QString getArxmlFilePath() const;
+    void constructArxmlPath();
+    QString getCurrentLevelPath();
+    QString getItemPath();
+    void setItemPath(const QString &itemPath);
 
     EthernetEcuSimulationItemType getItemType();
     std::shared_ptr<Cpp> getinternalCppStruct() const;
+    QVariant getCppStructinternalvalue(std::shared_ptr<Cpp> cppStruct) const;
+    static void setTopLevelItem(FieldItem *topLevelItem);
 
 private:
     EthernetEcuSimulationItemType m_nodetype;
@@ -47,8 +54,9 @@ private:
     QString m_itemPath; // 第一次构建的时候更新一次，以及Vector大小更改的时候更改一次
     QString m_filePath; // 存储文件名称，TREE_ROOT会用到用于存储Arxml文件路径，如果子节点需要使用，就获取最顶层根节点再获得文件路径
     ElementValueType m_datatype; // SOMEIP根节点使用到该type设置ElementValue
-
+    QString m_toplevelPath; // 第一层节点存储instancename.fieldname
     int m_row = 0;
+    static FieldItem *m_topLevelItem;
 
 };
 

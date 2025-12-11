@@ -1753,7 +1753,13 @@ int ETHArxmlParser::stdCppImplementationDataTypeElementType(xmlNode* node, std::
     xmlNode* node3;
     std::string shortName;
     std::string category;
+    std::shared_ptr< CppImplementationDataType> type=std::make_shared<CppImplementationDataType>();
 
+    if (cpp == nullptr)
+    {
+        cpp = make_shared<CppImplementationDataType>();
+        cpp->dataType=type;
+    }
     this->xpathCtx->node = node;
     //SHORT-NAME
     xpathObj2 = xmlXPathEvalExpression((const xmlChar*)".//ns:SHORT-NAME", this->xpathCtx);
@@ -3247,7 +3253,7 @@ int ETHArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp, std::shared_ptr<CppI
 {
     cpp->arraySize=cppImplementationDataType->arraySize;
     cpp->vectorMaxSize=cppImplementationDataType->vectorMaxSize;
-    cpp->structEleTypeName=cppImplementationDataType->shortName;
+    cpp->shortName=cppImplementationDataType->shortName;
     //此处默认 <SW-DATA-DEF-PROPS>标签下面只有一个<SW-DATA-DEF-PROPS-VARIANTS>标签
 
     if(cppImplementationDataType->swDataDefPropsConditional.size()>0)
