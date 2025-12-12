@@ -384,7 +384,7 @@ struct CompuMethod {
             uint16_t value2=value;
             if(linear)
                 value2=(value-linear->intercept)/linear->slope;
-            return ByteArray(value2);
+            return ByteArray((char*)&value2,(char*)&value2+sizeof (value2));
             break;
         }
         case type_int16_t:
@@ -393,7 +393,7 @@ struct CompuMethod {
             int16_t value2=value;
             if(linear)
                 value2=(value-linear->intercept)/linear->slope;
-            return ByteArray(value2);
+            return ByteArray((char*)&value2,(char*)&value2+sizeof (value2));
         }
         case type_uint32_t:
         {
@@ -401,7 +401,7 @@ struct CompuMethod {
             uint32_t value2=value;
             if(linear)
                 value2=(value-linear->intercept)/linear->slope;
-            return ByteArray(value2);
+            return ByteArray((char*)&value2,(char*)&value2+sizeof (value2));
             break;
         }
         case type_int32_t:
@@ -410,7 +410,7 @@ struct CompuMethod {
             int32_t value2=value;
             if(linear)
                 value2=(value-linear->intercept)/linear->slope;
-            return ByteArray(value2);
+            return ByteArray((char*)&value2,(char*)&value2+sizeof (value2));
             break;
         }
         case type_uint64_t:
@@ -419,7 +419,7 @@ struct CompuMethod {
             uint64_t value2=value;
             if(linear)
                 value2=(value-linear->intercept)/linear->slope;
-            return ByteArray(value2);
+            return ByteArray((char*)&value2,(char*)&value2+sizeof (value2));
             break;
         }
         case type_int64_t:
@@ -428,7 +428,7 @@ struct CompuMethod {
             int64_t value2=value;
             if(linear)
                 value2=(value-linear->intercept)/linear->slope;
-            return ByteArray(value2);
+            return ByteArray((char*)&value2,(char*)&value2+sizeof (value2));
             break;
         }
         case type_float:
@@ -437,7 +437,7 @@ struct CompuMethod {
             float value2=value;
             if(linear)
                 value2=(value-linear->intercept)/linear->slope;
-            return ByteArray(value2);
+            return ByteArray((char*)&value2,(char*)&value2+sizeof (value2));
             break;
         }
         case type_double:
@@ -446,7 +446,7 @@ struct CompuMethod {
             double value2=value;
             if(linear)
                 value2=(value-linear->intercept)/linear->slope;
-            return ByteArray(value2);
+            return ByteArray((char*)&value2,(char*)&value2+sizeof (value2));
             break;
         }
         case type_string:

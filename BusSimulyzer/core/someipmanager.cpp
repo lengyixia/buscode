@@ -174,6 +174,7 @@ bool SomeIpManager::configInstanceArxmlDefault(WindowId Winid, const QString fil
         if (configInstanceToClient(Winid, fileName, instanceName))
         {
             m_instancePair.push_back({instanceName, fileName});
+            return true;
         }
     }
     else if(roleinArxml == REQUIRED_INSTANCE)
@@ -181,10 +182,10 @@ bool SomeIpManager::configInstanceArxmlDefault(WindowId Winid, const QString fil
         if (configInstanceToServer(Winid, fileName, instanceName))
         {
             m_instancePair.push_back({instanceName, fileName});
+            return true;
         }
     }
-    else
-        return false;
+    return false;
 }
 
 
