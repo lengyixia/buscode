@@ -52,18 +52,77 @@ SomeipServerClientSettingWindow::~SomeipServerClientSettingWindow()
     delete ui;
 }
 
+QList<RequiredInstanceInfoPair> SomeipServerClientSettingWindow::getRequiredInstanceParamit()
+{
+    auto &arxmlServiceInfo{AppSingleton<ArxmlServiceInfo>::instance()};
+    QList<RequiredInstanceInfoPair> result;
+    for (auto &instancePair: m_InstanceList)
+    {
+        auto arxmlfilePath{instancePair.first};
+        auto instanceName{instancePair.second};
+        auto roleinNetwork{someIpManger->getInstanceRole(arxmlfilePath, instanceName)};
+        auto interfacePtr{arxmlServiceInfo.getInterfaceByInsName(arxmlfilePath, instanceName)};
+        if (!interfacePtr) continue;
+        auto fieldNames{arxmlServiceInfo.getFieldInfoStrByIName(arxmlfilePath, interfacePtr->shortName.data())};
+        if (roleinNetwork == Client)
+        {
+            QList<EventId> eventids{someIpManger->getRequiredServiceSubscribedEventGroup(interfacePtr->serviceInterfaceId)};
+            result.push_back({QString("%1.%2").arg(instanceName).arg(arxmlfilePath), eventids});
+        }
+    }
+    return result;
+}
+
+QList<ServiceInstanceInfoPair> SomeipServerClientSettingWindow::getOfferInstancePythonParamit()
+{
+
+}
+
+QList<ServiceInstanceInfoPair> SomeipServerClientSettingWindow::getOfferInstanceDataParamit()
+{
+    auto &arxmlServiceInfo{AppSingleton<ArxmlServiceInfo>::instance()};
+    QList<ServiceInstanceInfoPair> result;
+    for (auto &instancePair: m_InstanceList)
+    {
+        auto arxmlfilePath{instancePair.first};
+        auto instanceName{instancePair.second};
+        auto roleinNetwork{someIpManger->getInstanceRole(arxmlfilePath, instanceName)};
+        auto interfacePtr{arxmlServiceInfo.getInterfaceByInsName(arxmlfilePath, instanceName)};
+        if (!interfacePtr) continue;
+        auto fieldNames{arxmlServiceInfo.getFieldInfoStrByIName(arxmlfilePath, interfacePtr->shortName.data())};
+        if (roleinNetwork == Server)
+        {
+            QList<QPair<QString, QByteArray>> dataArray; // 存储instance中所有field的rawdata
+            for (auto field: fieldNames)
+            {
+                FieldValue value;
+                if (!someIpManger->readServiceFieldValue(interfacePtr->serviceInterfaceId, field, &value))
+                {
+                    QByteArray bytearray{value.value, (int)value.len};
+                    dataArray.append({field, bytearray});
+                }
+            }
+            result.push_back({QString("%1.%2").arg(instanceName).arg(arxmlfilePath), dataArray});
+        }
+    }
+    return result;
+}
+
 void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName, const QByteArray &bytes)
 {
     if (!p_CurrentClickItem) return;
     auto currentFieldName{p_CurrentClickItem->text()};
+    if (!isdataChanged(serviceId, method, bytes))
+        return;
+    // 根据传过来的数据尝试构建cpp结构体，如果构建失败在Trace中显示
     // 如果传过来数据的Field与当前页面Field不同，则不对树结构进行刷新，在下一次切换到Field时会读取raw重新构建树结构
     if (currentFieldName != fieldName) return;
     QString arxmlfilePath{p_CurrentClickItem->data(FILE_NAME_ROLE).toString()};
     // 清空fieldmodel准备重新根据数据重建model
     p_FieldModel->removeAllData();
     // 根据rawdata更新fieldinfo对应的cpp
-    auto ret{someIpManger->modifyFieldInfoByRawData(arxmlfilePath, fieldName, bytes)};
-    qDebug() << "onSigRecvFieldValue" << ret;
+
+
     p_FieldModel->appendData(arxmlfilePath, fieldName);
 }
 
@@ -310,6 +369,25 @@ bool SomeipServerClientSettingWindow::configInstance(QStandardItem *item)
 void SomeipServerClientSettingWindow::removeInstance(const QString &arxmlfilePath, const QString &instanceName)
 {
     someIpManger->removeInstanceInNetwork(winId(), arxmlfilePath, instanceName);
+}
+
+bool SomeipServerClientSettingWindow::isdataChanged(ServiceId serviceid, MethodId methodid, const QByteArray &data)
+{
+    QString key{QString("%1.%2").arg(serviceid).arg(methodid)};
+    if (data.isEmpty())
+        return false;
+    if (m_dataMap.contains(key))
+    {
+        if (m_dataMap[key] != data)
+        {
+            m_dataMap[key] = data;
+            return true;
+        }
+        else
+            return false;
+    }
+    m_dataMap[key] = data;
+    return true;
 }
 
 QStandardItem *SomeipServerClientSettingWindow::getInstanceItemByServiceId(ServiceId serviceid)

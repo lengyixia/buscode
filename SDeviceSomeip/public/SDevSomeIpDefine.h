@@ -42,6 +42,7 @@ enum SomeIpError{
     MSGPATH_NOT_FOUND_IN_ARXML = 1,
     NULLPTR_IN_ARXML = 2,
     ARXML_PARSE_FAIL = 3,
+    PARSE_RAWDATA_ERROR = 4
 
 };
 

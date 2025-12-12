@@ -25,6 +25,10 @@ class FieldDelegate;
 class MethodDelegate;
 
 typedef std::vector<char> RawByteArray;
+using FieldDataPair = QPair<QString, QByteArray>;
+using ServiceInstanceInfoPair = QPair<QString/*instancename.arxmlfilePath*/, QList<FieldDataPair>/*存储实例中field对应报文，加载项目时如果是Offer或者Required有set方法，需要进行设置*/>;
+using ServiceInstancePythonInfoPait  = QPair<QString/*instancename.arxmlfilePath*/, QString/*python Path*/>;
+using RequiredInstanceInfoPair = QPair<QString/*instancename.arxmlfilePath*/, QList<uint16_t>/*存储订阅的事件组id*/>;
 
 
 namespace Ui {
@@ -38,6 +42,10 @@ class SomeipServerClientSettingWindow : public QMainWindow
 public:
     explicit SomeipServerClientSettingWindow(QWidget *parent = nullptr);
     ~SomeipServerClientSettingWindow();
+
+    QList<RequiredInstanceInfoPair> getRequiredInstanceParamit();
+    QList<ServiceInstanceInfoPair> getOfferInstanceDataParamit(); // 获取配置的服务，以及服务中field的数据
+    QList<ServiceInstanceInfoPair> getOfferInstancePythonParamit(); // 获取配置的服务，以及服务绑定的python脚本路劲
 
 public:
 
@@ -79,6 +87,7 @@ private:
     bool addInstanceItem(const QPair<QString, QString> selectResult);
     bool configInstance(QStandardItem *itemParent);
     void removeInstance(const QString &arxmlfilePath, const QString &instanceName);
+    bool isdataChanged(ServiceId serviceid, MethodId methodid, const QByteArray &data);
     QStandardItem *getInstanceItemByServiceId(ServiceId serviceid);
     SomeipTraceModel *p_TraceModel{nullptr};
     QStandardItemModel *p_ServiceModel{nullptr};
@@ -94,6 +103,7 @@ private:
     PythonHandlerControl* m_pythonHandler;
     QSet<QString> m_pythonLoadStsSet;
     QMap<ServiceId, QStandardItem*> m_instanceMap;
+    QMap<QString/*instanceid.fieldid*/, QByteArray> m_dataMap; // 将field数据缓冲在Map中只有当数据更改时才对界面进行刷新
 };
 
 #endif // SOMEIPSERVERCLIENTSETTINGWINDOW_H

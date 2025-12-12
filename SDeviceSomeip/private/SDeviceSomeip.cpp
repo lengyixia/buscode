@@ -1642,7 +1642,7 @@ int modifyFieldInfoByRawData(HANDLE handle, const c_int8_t *fieldName, char *raw
     if(ret)
         return ret;
     std::vector<char> rawvector{std::vector<char>(rawData, rawData + rawDataSize)};
-    return fieldInfo->Cpp->configCppByRawData(rawvector);
+    return rebuildCppStruct(rawvector, fieldInfo->Cpp);
 }
 
 int libSomeIpInit(int clientId, const char *netWorkInterface, int SdPort)
@@ -1997,6 +1997,79 @@ int getElementInfoInMethodArg(HANDLE handle, const c_int8_t *instanceName, const
         strcpy(info[i].fullPath,vecInfo.at(i).fullPath);
         strcpy(info[i].parentPath,vecInfo.at(i).parentPath);
 
+    }
+    return SOMEIP_SUCCESS;
+}
+
+int getSubelementSize(CharVector &rawData)
+{
+    if (rawData.size() < 4)
+        return 0;
+    CharVector tmpRawdata{rawData.begin(), rawData.begin() + 4};
+    // 转换字节序
+    std::reverse(tmpRawdata.begin(), tmpRawdata.end());
+    int elementsize{0};
+    memcpy(&elementsize, tmpRawdata.data(), tmpRawdata.size());
+    return elementsize;
+}
+
+int rebuildCppStruct(CharVector &rawData, std::shared_ptr<Cpp> cppStruct)
+{
+    auto category{cppStruct->categry};
+    switch (category) {
+    case STRING:
+        break;
+    case VECTOR:
+    {
+        int dataSize{getSubelementSize(rawData)};
+        if (rawData.size() < dataSize)
+            return PARSE_RAWDATA_ERROR; // 剩余长度不足以解析VECTOR类型
+        CharVector tmpRawdata{rawData.begin(), rawData.begin() + dataSize};
+        auto subElements{cppStruct->subElements};
+        int index{0};
+        auto templateVec{cppStruct->elementTemplate}; // vector元素构建模板
+        while (tmpRawdata.size())
+        {
+            if (subElements->size() == 0 || index > (subElements->size() - 1))
+            {
+                auto newVectorEle = std::shared_ptr<Cpp>(templateVec);
+                subElements->push_back(newVectorEle);
+            }
+            auto ret{rebuildCppStruct(tmpRawdata, subElements->at(index))};
+            if (ret != 0)
+                return PARSE_RAWDATA_ERROR;
+            index ++;
+        }
+        if(index < subElements->size())
+        {
+            subElements->resize(index);
+        }
+        break;
+    }
+    case STRUCTURE:
+    case ARRAY:
+    {
+        int dataSize{getSubelementSize(rawData)};
+        if (rawData.size() < dataSize)
+            return PARSE_RAWDATA_ERROR; // 剩余长度不足以解析ARRAY类型
+        CharVector tmpRawdata{rawData.begin(), rawData.begin() + dataSize};
+        auto subElements{cppStruct->subElements};
+        for (auto subElement: *subElements)
+        {
+            auto ret{rebuildCppStruct(tmpRawdata, subElement)};
+            if (ret != 0)
+                return PARSE_RAWDATA_ERROR;
+        }
+        if (tmpRawdata.size())
+            return PARSE_RAWDATA_ERROR;
+        break;
+    }
+    case TYPE_REFERENCE:
+    {
+        break;
+    }
+    default:
+        return PARSE_RAWDATA_ERROR;
     }
     return SOMEIP_SUCCESS;
 }

@@ -128,9 +128,10 @@ private:
     /// @brief:新pannel界面保存功能
     void savePanelWindow(const QString &path, bool isExport);
     void saveSysVar();
+    // SOME/IP
     /// @date: 2025.05.08 change by wtf
     /// @brief: someip仿真界面保存功能
-    void saveSomeIpSimulationWindow(const QString &path,bool isExport);
+    void saveSomeIpSimulationWindow(const QString &path);
 
 
     void saveWorkWindowGeometry(WizbusPorject::PAttriArray &array,QWidget *w);

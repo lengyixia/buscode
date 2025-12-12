@@ -822,14 +822,39 @@ void ProjectLoadHelper::loadWorkWindowGeometry(const QVariantMap &pageMap, WorkM
     }
 }
 
+
 void ProjectLoadHelper::loadSomeIpSimulationWindow(const QString &proPath)
 {
-    PModule module{ProjectManager::instance()->getModule(NoTypeModule,"someIpSimulationPage")};
-    if(!module)
-        return;
+    PModule module{ProjectManager::instance()->getModule(NoTypeModule, "SOMEIP_SIMULATIONPAGE")};
+    if (!module) return;
+    auto attriMap{module->getAttriMap()};
+    for (auto &attri: attriMap)
+    {
+        SomeipServerClientSettingWindow *csWindow{new SomeipServerClientSettingWindow};
+        QString windowTitle{attri.first};
+        // 解析窗口加载的Requied Intance
+        auto subAttri{attri.second->getChild("Required Instance")};
+        auto subAttriMap{subAttri->getAttriMap()};
+        for (auto it{subAttriMap.begin()}; it != subAttriMap.end(); it++)
+        {
+            auto instanceAndFile{it.key()};
+            auto eventGroups{it->value<QList<EventId>>()};
+        }
+        auto subAttri1{attri.second->getChild("Required Instance")};
+        auto subAttriMap1{subAttri->getAttriMap()};
+        for (auto it{subAttriMap1.begin()}; it != subAttriMap1.end(); it++)
+        {
+            auto instanceAndFile{it.key()};
+            auto fieldDatas{it->value<QList<EventId>>()};
+        }
+        for (auto subitem: subAttriMap.)
+        {
+            auto instanceAndFile{subitem}
+        }
+    }
     for(auto &item:module->getAttriMap())
     {
-        SomeipServerClientSettingWindow *csWindow = new SomeipServerClientSettingWindow;
+
         QString windowNm=item.first;
         auto children=item.second.get()->getChildren();
         QList<QMap<QString, QVariant>> mpList;
