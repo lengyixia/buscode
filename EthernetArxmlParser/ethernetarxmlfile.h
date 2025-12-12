@@ -41,8 +41,16 @@ public:
     c_int32_t vectorMaxSize;
     c_int32_t vectorSize=0; //无用
     //string类型
-    std::string string;
-    double currntValue=0.0;//存储当前物理值
+    ByteArray rawValue;
+    SomeIPElement getPhyValue(){return computhed->getPhyFromRaw(rawValue,type);}
+    ByteArray getRawValue()const{return rawValue;}
+    void setPhyValue(const SomeIPElement& phy){rawValue=computhed->getRawDataFromPhy(phy,type);}
+    template<typename T>
+    void setRawValue(const T& value){
+        rawValue=ByteArray((char*)&value,(char*)&value+sizeof(T));
+    }
+
+
     int configCppByRawData(std::vector<char> &rawData);
     int configCppByCategory(FieldCategory category, std::vector<char> &rawData);
     int configCppInTypeReference(std::vector<char> &rawData);
@@ -81,6 +89,10 @@ private:
     static bool getLengthData(std::vector<char> &rawData, int &len);
 };
 
+template<>
+inline void Cpp::setRawValue<ByteArray>(const ByteArray& raw){rawValue=raw;}
+template<>
+inline void Cpp::setRawValue<std::string>(const std::string& raw){rawValue=ByteArray(raw.begin(),raw.end());}
 class ETHArxmlParser;
 
 class ETHERNET_ARXML_EXPORT EthArxmlFile

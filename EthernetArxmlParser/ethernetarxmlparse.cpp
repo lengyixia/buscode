@@ -3266,7 +3266,9 @@ int ETHArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp, std::shared_ptr<CppI
         if(cpp->dataConstrs!=nullptr)
         {
             std::shared_ptr<DataConstrs>  dataConstrs=cpp->dataConstrs;
-            cpp->currntValue=dataConstrs->lowerLimit;
+            SomeIPElement val;
+            val.setValue(dataConstrs->lowerLimit);
+            cpp->setPhyValue(val);
         }
     }
     else

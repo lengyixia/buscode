@@ -4,7 +4,7 @@
 #include "SDevEthArxmlDefine.h"
 #include <variant>
 
-using ValueVariant = std::variant<bool,uint8_t,int8_t,uint16_t,int16_t,uint32_t,int32_t,uint64_t,int64_t,float,double,std::string>;
+using PhyValueVariant = std::variant<double,std::string>;
 
 struct CompuScale {
     LimitValue LowerLimit;
@@ -49,8 +49,39 @@ struct Formula {
 // rawvalue与phyvalue相互转换的结构体
 struct SomeIPElement
 {
-    DataType elementType=DataType::type_none;
+    PhyValueVariant value;
+    template<typename T>
+    void setValue(const T& t){
+        static_assert(std::is_same_v<T,double>||std::is_same_v<T,std::string>,
+                      "T must be arithmetic or string！");
+        value=t;
+    }
 
+    double getValueNum()const{
+        try{
+            return std::get<double>(value);
+        }
+        catch(const std::bad_variant_access& e)
+        {
+            return 0.0;
+        }
+    }
+    std::string getValueString()const{
+        try{
+            return std::get<std::string>(value);
+        }
+        catch(const std::bad_variant_access& e)
+        {
+            return "";
+        }
+    }
+
+    bool isValueString()const
+    {
+        return DataType(value.index());
+    }
+
+    /*
     SomeIPElement(DataType type,double value)
     {
         elementType=type;
@@ -126,22 +157,23 @@ struct SomeIPElement
             return;
         }
     }
+    */
 
-    union
-    {   bool boolValue;
-        uint8_t uint8Value;
-        int8_t int8Value;
-        uint16_t uint16Value;
-        int16_t int16Value;
-        uint32_t uint32Value;
-        int32_t int32Value;
-        uint64_t uint64Value;
-        int64_t int64Value;
-        float floatValue;
-        double doubleValue;
-        char textValue[64];
-    }elementValue;
-
+    // union
+    // {   bool boolValue;
+    //     uint8_t uint8Value;
+    //     int8_t int8Value;
+    //     uint16_t uint16Value;
+    //     int16_t int16Value;
+    //     uint32_t uint32Value;
+    //     int32_t int32Value;
+    //     uint64_t uint64Value;
+    //     int64_t int64Value;
+    //     float floatValue;
+    //     double doubleValue;
+    //     char textValue[64];
+    // }elementValue;
+/*
     void setvalue(const ValueVariant& value)
     {
         switch (elementType)
@@ -183,7 +215,10 @@ struct SomeIPElement
             return;
         }
     }
+*/
 
+
+/*
     ValueVariant getValue() const
     {
         switch (elementType)
@@ -214,6 +249,8 @@ struct SomeIPElement
             return 0;
         }
     }
+*/
+
 
 };
 
@@ -223,6 +260,7 @@ struct CompuMethod {
     std::shared_ptr<Linear> linear;
     std::shared_ptr<TextTable> table;
 
+    /*
     void convertRawToPhysical(SomeIPElement &data)
     {
         if(category!=Linear_Type)
@@ -310,7 +348,235 @@ struct CompuMethod {
             return;
         }
     }
+    */
 
+    ByteArray getRawDataFromPhy(const SomeIPElement &data,DataType type)
+    {
+        switch (type)
+        {
+        case type_bool:
+        {
+            bool value=data.getValueNum();
+            return ByteArray(value);
+            break;
+        }
+        case type_uint8_t:
+        {
+            double value=data.getValueNum();
+            uint8_t value2=value;
+            if(linear)
+                value2=(value-linear->intercept)/linear->slope;
+            return ByteArray(value2);
+            break;
+        }
+        case type_int8_t:
+        {
+            double value=data.getValueNum();
+            int8_t value2=value;
+            if(linear)
+                value2=(value-linear->intercept)/linear->slope;
+            return ByteArray(value2);
+            break;
+        }
+        case type_uint16_t:
+        {
+            double value=data.getValueNum();
+            uint16_t value2=value;
+            if(linear)
+                value2=(value-linear->intercept)/linear->slope;
+            return ByteArray(value2);
+            break;
+        }
+        case type_int16_t:
+        {
+            double value=data.getValueNum();
+            int16_t value2=value;
+            if(linear)
+                value2=(value-linear->intercept)/linear->slope;
+            return ByteArray(value2);
+        }
+        case type_uint32_t:
+        {
+            double value=data.getValueNum();
+            uint32_t value2=value;
+            if(linear)
+                value2=(value-linear->intercept)/linear->slope;
+            return ByteArray(value2);
+            break;
+        }
+        case type_int32_t:
+        {
+            double value=data.getValueNum();
+            int32_t value2=value;
+            if(linear)
+                value2=(value-linear->intercept)/linear->slope;
+            return ByteArray(value2);
+            break;
+        }
+        case type_uint64_t:
+        {
+            double value=data.getValueNum();
+            uint64_t value2=value;
+            if(linear)
+                value2=(value-linear->intercept)/linear->slope;
+            return ByteArray(value2);
+            break;
+        }
+        case type_int64_t:
+        {
+            double value=data.getValueNum();
+            int64_t value2=value;
+            if(linear)
+                value2=(value-linear->intercept)/linear->slope;
+            return ByteArray(value2);
+            break;
+        }
+        case type_float:
+        {
+            double value=data.getValueNum();
+            float value2=value;
+            if(linear)
+                value2=(value-linear->intercept)/linear->slope;
+            return ByteArray(value2);
+            break;
+        }
+        case type_double:
+        {
+            double value=data.getValueNum();
+            double value2=value;
+            if(linear)
+                value2=(value-linear->intercept)/linear->slope;
+            return ByteArray(value2);
+            break;
+        }
+        case type_string:
+        {
+            std::string value=data.getValueString();
+            return ByteArray(value.begin(),value.end());
+            break;
+        }
+        default:
+            return ByteArray();
+        }
+    }
+
+    SomeIPElement getPhyFromRaw(const ByteArray& raw,const DataType& type )
+    {
+        SomeIPElement phy;
+        if(raw.empty())
+            return phy;
+        switch (type)
+        {
+        case type_bool:
+        {
+            bool value=raw.at(0);
+            double dbv=value;
+            phy.setValue(dbv);
+            break;
+        }
+        case type_uint8_t:
+        {
+            uint8_t value=raw.at(0);
+            double dbv=value;
+            if(linear)
+            dbv=linear->slope*dbv+linear->intercept;
+            phy.setValue(dbv);
+            break;
+        }
+        case type_int8_t:
+        {
+            int8_t value=raw.at(0);
+            double dbv=value;
+            if(linear)
+                dbv=linear->slope*dbv+linear->intercept;
+            phy.setValue(dbv);
+            break;
+        }
+        case type_uint16_t:
+        {
+            uint16_t value=*(uint16_t*)raw.data();
+            double dbv=value;
+            if(linear)
+                dbv=linear->slope*dbv+linear->intercept;
+            phy.setValue(dbv);
+            break;
+        }
+        case type_int16_t:
+        {
+            int16_t value=*(int16_t*)raw.data();
+            double dbv=value;
+            if(linear)
+                dbv=linear->slope*dbv+linear->intercept;
+            phy.setValue(dbv);
+            break;
+        }
+        case type_uint32_t:
+        {
+            uint32_t value=*(uint32_t*)raw.data();
+            double dbv=value;
+            if(linear)
+                dbv=linear->slope*dbv+linear->intercept;
+            phy.setValue(dbv);
+            break;
+        }
+        case type_int32_t:
+        {
+            int32_t value=*(int32_t*)raw.data();
+            double dbv=value;
+            if(linear)
+                dbv=linear->slope*dbv+linear->intercept;
+            phy.setValue(dbv);
+            break;
+        }
+        case type_uint64_t:
+        {
+            uint64_t value=*(uint64_t*)raw.data();
+            double dbv=value;
+            if(linear)
+                dbv=linear->slope*dbv+linear->intercept;
+            phy.setValue(dbv);
+            break;
+        }
+        case type_int64_t:
+        {
+            int64_t value=*(int64_t*)raw.data();
+            double dbv=value;
+            if(linear)
+                dbv=linear->slope*dbv+linear->intercept;
+            phy.setValue(dbv);
+            break;
+
+        }
+        case type_float:
+        {
+            float value=*(float*)raw.data();
+            double dbv=value;
+            if(linear)
+                dbv=linear->slope*dbv+linear->intercept;
+            phy.setValue(dbv);
+            break;
+        }
+        case type_double:
+        {
+            double value=*(double*)raw.data();
+            double dbv=value;
+            if(linear)
+                dbv=linear->slope*dbv+linear->intercept;
+            phy.setValue(dbv);
+            break;
+        }
+        case type_string:
+        {
+            phy.setValue(std::string(raw.data()));
+            break;
+        }
+        default:
+            break;
+        }
+        return phy;
+    }
+
+    /*
     void convertPhysicalToRaw(SomeIPElement &data)
     {
         if(category!=Linear_Type)
@@ -398,6 +664,7 @@ struct CompuMethod {
             return;
         }
     }
+    */
 
     std::string getTextableText(long long raw)
     {
