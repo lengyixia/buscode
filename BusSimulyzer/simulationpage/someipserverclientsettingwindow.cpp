@@ -165,6 +165,7 @@ bool SomeipServerClientSettingWindow::addInstanceItem(const QPair<QString, QStri
 
     QStandardItem *instanceItem{new QStandardItem(instanceName)};
     instanceItem->setData(arxmlfilePath, FILE_NAME_ROLE);
+    instanceItem->setData(INSTANCE_ITEM, ITEM_FUNCTION_ROLE);
     auto &arxmlServiceInfo{AppSingleton<ArxmlServiceInfo>::instance()};
     auto interfaceName{arxmlServiceInfo.getInterfaceStrByInsName(arxmlfilePath, instanceName)};
     auto fieldNames{arxmlServiceInfo.getFieldInfoStrByIName(arxmlfilePath, interfaceName)};
@@ -174,6 +175,7 @@ bool SomeipServerClientSettingWindow::addInstanceItem(const QPair<QString, QStri
     {
         QStandardItem *fieldItem{new QStandardItem(fieldName)};
         fieldItem->setData(arxmlfilePath, FILE_NAME_ROLE);
+        fieldItem->setData(instanceName, INSTANCE_NAME_ROLE);
         fieldItem->setData(Field_ITEM, ITEM_FUNCTION_ROLE);
         fieldItem->setIcon(QIcon(":/resource/images/simulationpage/field_off.svg"));
         instanceItem->appendRow(fieldItem);
@@ -183,6 +185,7 @@ bool SomeipServerClientSettingWindow::addInstanceItem(const QPair<QString, QStri
     {
         QStandardItem *methodItem{new QStandardItem(methodName)};
         methodItem->setData(arxmlfilePath, FILE_NAME_ROLE);
+        methodItem->setData(instanceName, INSTANCE_NAME_ROLE);
         methodItem->setData(METHOD_ITEM, ITEM_FUNCTION_ROLE);
         methodItem->setIcon(QIcon(":/resource/images/simulationpage/function_.svg"));
         instanceItem->appendRow(methodItem);
@@ -306,6 +309,7 @@ void SomeipServerClientSettingWindow::switchToFieldPage(const QString &fieldName
 {
     if (!p_CurrentClickItem)
         return;
+    p_FieldModel->removeAllData();
     ui->propertiesView->setModel(p_FieldModel);
     ui->propertiesView->setItemDelegate(p_fieldDelegate);
     QString arxmlfilePath{p_CurrentClickItem->data(FILE_NAME_ROLE).toString()};
@@ -318,7 +322,13 @@ void SomeipServerClientSettingWindow::switchToFieldPage(const QString &fieldName
 
 void SomeipServerClientSettingWindow::switchToMethodPage(const QString &methodName)
 {
-
+    if (!p_CurrentClickItem)
+        return;
+    p_MethodModel->removeAllData();
+    ui->propertiesView->setModel(p_MethodModel);
+    ui->propertiesView->setItemDelegate(p_methodDelegate);
+    QString arxmlfilePath{p_CurrentClickItem->data(FILE_NAME_ROLE).toString()};
+    p_MethodModel->appendData(arxmlfilePath, methodName);
 }
 
 void SomeipServerClientSettingWindow::on_pb_clearTrace_clicked()
@@ -413,5 +423,102 @@ void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
     {
         QMessageBox::warning(this,tr("Waring"),tr("Failed to invoke the apply method."));
         return;
+    }
+}
+
+void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(const QPoint &pos)
+{
+    auto index{ui->serviceView->indexAt(pos)};
+    if (!index.isValid()) return;
+    auto item{p_ServiceModel->itemFromIndex(index)};
+    if (!item) return;
+    auto nodetype{item->data(ITEM_FUNCTION_ROLE).toUInt()};
+    if (nodetype == INSTANCE_ITEM)
+    {
+        QString instanceName{item->text()};
+        QString arxmlfilePath{item->data(FILE_NAME_ROLE).toString()};
+        QAction actRemove(tr("Remove instance"));
+        connect(&actRemove,&QAction::triggered,[=](){
+            int row{item->row()};
+            removeInstance(arxmlfilePath, instanceName);
+            auto instanceItem{item->parent()};
+            if (instanceItem)
+            {
+                instanceItem->removeRow(row);
+                if(p_CurrentClickItem == item)
+                    p_CurrentClickItem = nullptr;
+            }
+            ui->serviceView->update();
+        });
+        p_instanceMenu->addAction(&actRemove);
+
+        QAction actProperties(tr("Properties"));
+        connect(&actProperties,&QAction::triggered,[=](){
+            InstanceProperties instanceProperties(arxmlfilePath, instanceName);
+            instanceProperties.exec();
+        });
+        p_instanceMenu->addAction(&actProperties);
+
+        auto roleinNetwork{someIpManger->getInstanceRole(arxmlfilePath, instanceName)};
+
+        QAction actSetAsProvider(tr("Switch to Provider role"));
+        connect(&actSetAsProvider,&QAction::triggered,[=](){
+            int ret{someIpManger->switchInstanceToServer(winId(), arxmlfilePath, instanceName)};
+            if(!ret)
+            {
+                QMessageBox::warning(this,tr("Waring"),tr("Failed to switch instance role."));
+                return;
+            }
+            item->setIcon(QIcon(":/resource/someip/offerservice_off.svg"));
+        });
+
+        QAction actSetAsRequired(tr("Switch to Required role"));
+        connect(&actSetAsRequired,&QAction::triggered,[=](){
+            auto insType{AppSingleton<ArxmlServiceInfo>::instance().getInstanceType(arxmlfilePath, instanceName)};
+            auto service=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(arxmlfilePath, instanceName);
+            auto egrps=service->eventGroup;
+            QList<QString> egrpIdStr;
+            for(auto &event : egrps)
+            {
+                egrpIdStr.append(QString("%1(0x%2)").arg(event->shortName.data()).arg(event->eventGroupId));
+            }
+            RequiredInstanceEventGroupIdDialog dialog(egrpIdStr,this);
+            QString selEventGrpStr;
+            auto ret=dialog.getComboxStr(selEventGrpStr);
+            if(ret==-1)
+                return;
+
+            if(selEventGrpStr=="All EventGroup")
+                ret=someIpManger->switchInstanceTClient(winId(),arxmlfilePath,instanceName,EventGroupMode::AllGroup);
+            else
+            {
+                auto leftIndex=selEventGrpStr.indexOf("(");
+                int len=selEventGrpStr.size()-leftIndex-2;
+                selEventGrpStr=selEventGrpStr.mid(leftIndex+1,len);
+                ret=someIpManger->switchInstanceTClient(winId(),arxmlfilePath,instanceName,EventGroupMode::SingleGroup,selEventGrpStr.toUInt(nullptr, 16));
+            }
+            if(!ret)
+            {
+                QMessageBox::warning(this,tr("Waring"),tr("Failed to switch instance role."));
+                return;
+            }
+            item->setIcon(QIcon(":/resource/someip/customerservice_off.svg"));
+        });
+        if(roleinNetwork == Client)
+        {
+            p_instanceMenu->addAction(&actSetAsProvider);
+        }
+        else if(roleinNetwork == Server)
+        {
+            p_instanceMenu->addAction(&actSetAsRequired);
+        }
+        else
+        {
+            p_instanceMenu->addAction(&actSetAsProvider);
+            p_instanceMenu->addAction(&actSetAsRequired);
+        }
+        auto globalPoint{ui->serviceView->viewport()->mapToGlobal(pos)};
+        p_instanceMenu->move(globalPoint);
+        p_instanceMenu->exec();
     }
 }

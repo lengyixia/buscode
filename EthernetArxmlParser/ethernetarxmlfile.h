@@ -16,6 +16,11 @@ class ETHERNET_ARXML_EXPORT Cpp
 public:
     Cpp();
     Cpp(const Cpp& other);
+    ElementValueType getValueType()const;
+    //这两个函数是相反的过程
+    void makeAllElementInfo(std::vector<ArElementInfo>& info,const std::string& uppath/*上一级的路径*/,const std::string& parentPath);
+    Cpp* getElementCppByPath(std::vector<std::string> &pathList);
+    //-----------------
     int makeRawData(std::shared_ptr<Cpp> cpp, std::vector<char> &rawData);
     int modifyRawDataByName(FieldValue* rawData, std::vector<std::string>& path, ElementValue value);
     int getElementValueByName(const FieldValue* fieldValue, std::vector<std::string>& namePath, ElementValue* value);
@@ -45,6 +50,7 @@ public:
     int configCppInArray(std::vector<char> &rawData);
     int configCppInStructure(std::vector<char> &rawData);
     int configCppInString(std::vector<char> &rawData);
+
 private:
     static int makeRawDataInVector(std::vector<char> &rawData, std::shared_ptr<Cpp> cpp);
     static int makeRawDataInArray(std::vector<char> &rawData, std::shared_ptr<Cpp> cpp);
@@ -101,8 +107,10 @@ public:
     int getServiceInterfaceFiled(const std::string& interfaceName, std::vector<std::shared_ptr<FieldInfo>> &interfaceFiled);
     //通过服务实例名称获取field
     int getServiceInstanceFiled(const std::string& instanceName, std::vector<std::shared_ptr<FieldInfo>> &interfaceFiled);
-    //通过服务名称获取InterfaceMethod
+    //通过服务获取InterfaceMethod
     int getServiceInterfaceMethod(const std::string& interfaceName, std::vector<std::shared_ptr<MethodInfo>> &interfaceMethod);
+    //通过服务实例名称获取method
+    int getServiceInstanceMethod(const std::string& instanceName, std::vector<std::shared_ptr<MethodInfo>> &interfaceMethod);
     //通过服务名称获取CppImplementationDataTypes
     int getCppStruct(const std::string& fieldName,std::shared_ptr<Cpp> &cpp);
     // 根据path获取cpp结构体：service name.fieldname.property

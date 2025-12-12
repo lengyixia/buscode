@@ -83,6 +83,21 @@ EthArxmlFile::EthArxmlFile(const string &filePath)
 
 EthArxmlFile::~EthArxmlFile()
 {
+    for(auto& iterface:interfaceInformationMap){
+        iterface.second->eventGroup.clear();
+        iterface.second->field.clear();
+        iterface.second->method.clear();
+        iterface.second->requiredServiceInstaceInfo.clear();
+        iterface.second->providedServiceInstaceInfo.clear();
+        iterface.second->transformationPropSet.reset();
+    }
+
+    for(auto& iterface:providedServiceInstaceInfoMap){
+        iterface.second->interfaceInfo.reset();  //防止循环引用，导致释放不了
+    }
+    for(auto& iterface:requiredServiceInstaceInfoMap){
+        iterface.second->interfaceInfo.reset();  //防止循环引用，导致释放不了
+    }
     if(p_ethArxmlParser)
         delete p_ethArxmlParser;
 }
@@ -216,6 +231,15 @@ int EthArxmlFile::getServiceInterfaceMethod(const string &interfaceNames, std::v
     {
         return 1;
     }
+}
+
+int EthArxmlFile::getServiceInstanceMethod(const std::string &instanceName, std::vector<std::shared_ptr<MethodInfo> > &interfaceMethod)
+{
+    auto face=getInterfaceInfoByInstanceName(instanceName);
+    if(!face)
+        return SERVICE_NAME_NOT_FOUND;
+    interfaceMethod.insert(interfaceMethod.end(),face->method.begin(),face->method.end());
+    return 0;
 }
 
 int EthArxmlFile::getCppStruct(const string &fieldName, std::shared_ptr<Cpp> &cpp)
@@ -468,6 +492,164 @@ Cpp::Cpp(const Cpp &other){
     string=other.string;
     currntValue=other.currntValue;
     structEleTypeName=other.structEleTypeName;
+}
+
+ElementValueType Cpp::getValueType() const
+{
+    switch (categry) {
+    case VECTOR:
+    case STRUCTURE:
+    case ARRAY:
+        return E_COMPLEX_TYPE;
+        break;
+    case TYPE_REFERENCE:
+    case VALUE:
+    {
+        switch (type) {
+        case type_bool:
+            return E_BOOL;
+            break;
+        case type_uint8_t:
+            return E_UCHAR;
+            break;
+        case type_int8_t:
+            return E_CHAR;
+            break;
+        case type_uint16_t:
+            return E_USHORT;
+            break;
+        case type_int16_t:
+            return E_SHORT;
+            break;
+        case type_uint32_t:
+            return E_UINT;
+            break;
+        case type_int32_t:
+            return E_INT;
+            break;
+        case type_uint64_t:
+            return E_ULONGLONG;
+            break;
+        case type_int64_t:
+            return E_LONGLONG;
+            break;
+        case type_float:
+            return E_FLOAT;
+            break;
+        case type_double:
+            return E_DOUBLE;
+            break;
+        default:
+            return E_UNKOWN_TYPE;
+            break;
+        }
+    }
+    break;
+    case STRING:
+        return E_STRING;
+    default:
+        return E_UNKOWN_TYPE;
+        break;
+    }
+}
+
+void Cpp::makeAllElementInfo(std::vector<ArElementInfo> &info, const std::string &uppath, const std::string &parentPath)
+{
+    std::string myPath;
+    if(uppath.empty())
+    {
+        myPath=shortName;
+    }
+    else
+    {
+        if(uppath.back()!=']')//上一级是VECTOR或ARRAY,数组中的元素不能有名字,就用[x]代表了元素的名字
+            myPath=uppath+"."+shortName;
+    }
+
+    switch (categry) {
+    case TYPE_REFERENCE:
+    case VALUE:
+    case STRING:
+    {
+        auto& ref=info.emplace_back(ArElementInfo());
+        strncpy(ref.parentPath,parentPath.c_str(),sizeof(ArElementInfo::parentPath));
+        strncpy(ref.fullPath,myPath.c_str(),sizeof(ArElementInfo::fullPath));
+        ref.isLeafNode=true;
+        ref.valueType= getValueType();
+        break;
+    }
+    case VECTOR:
+    case ARRAY:
+    {
+        if(subElements->size()==0)
+        {
+            auto& ref=info.emplace_back(ArElementInfo());
+            strncpy(ref.parentPath,parentPath.c_str(),sizeof(ArElementInfo::parentPath));
+            strncpy(ref.fullPath,myPath.c_str(),sizeof(ArElementInfo::fullPath));
+            ref.isLeafNode=false;
+            ref.valueType= getValueType();
+        }
+        else
+        {
+            auto vecparentPath=parentPath+"."+shortName;
+            for(int i=0;i<subElements->size();i++)
+            {
+                std::string vecEleName= myPath+"["+std::to_string(i)+"]";
+                subElements->at(i)->makeAllElementInfo(info,vecEleName,vecparentPath);
+            }
+        }
+    }
+    break;
+    case STRUCTURE:
+    {
+        auto vecparentPath=parentPath+"."+shortName;
+        for(int i=0;i<subElements->size();i++)
+        {
+            std::string strEleName= myPath+"."+shortName;
+            subElements->at(i)->makeAllElementInfo(info,strEleName,vecparentPath);
+        }
+    }
+    break;
+
+    default:
+        break;
+    }
+}
+
+Cpp *Cpp::getElementCppByPath(std::vector<std::string>& pathList)
+{
+    if(pathList.empty()) //路径用完了，返回当前我自己
+    {
+        return this;
+    }
+    auto firstring=pathList.front();
+    pathList.erase(pathList.begin());
+    auto firstiter=firstring.find("[");
+    if(firstiter!=string::npos) //ARRAY或者VECTOR
+    {
+        auto seciter=firstring.find("]");
+        if(seciter!=string::npos&&seciter>firstiter)
+        {
+            int num=atoi(firstring.substr(firstiter,seciter-firstiter).c_str()) ;
+            if(num>=subElements->size())
+            {
+                return nullptr;
+            }
+            return subElements->at(num)->getElementCppByPath(pathList);
+        }
+        return nullptr;
+    }
+    else //
+    {
+        for(auto& sub:*subElements)
+        {
+            if(sub->shortName==firstring)
+            {
+                return sub->getElementCppByPath(pathList);
+            }
+        }
+    }
+    return nullptr;
 }
 
 int Cpp::makeRawData(std::shared_ptr<Cpp> cpp, std::vector<char> &rawData)

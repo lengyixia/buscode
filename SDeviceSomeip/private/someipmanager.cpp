@@ -47,6 +47,7 @@ SomeIpManager::SomeIpManager(int clientId, const string& ipAddr, int SDPort, int
     someIpSd.entryes.flags.flagbit.rebootFlag=1;
 
     //在初始化时就把SD的 UDP创建出来
+    //在构造函数里还不能用全局变量SomeIpMng,所以这里直接传入地址 interFaceIp
     udpForSd.reset(new UdpEndPiontForSd(interFaceIp,someIpSdPort,ret));
 }
 
@@ -59,6 +60,7 @@ SomeIpManager::~SomeIpManager()
         m_EngConnect=nullptr;
     }
 
+    udpForSd.reset();
     WSACleanup();
 }
 
@@ -347,11 +349,9 @@ void SomeIpManager::stopSomeIp()
         condition.notify_all();
         if(sendSdThread.joinable())
             sendSdThread.join();
-//        cout<<"stop sd udp"<<endl;
     }
     //关闭socket
     stopTcpServer();
-    udpForSd.reset();
     if(tcpServerThread.joinable())
         tcpServerThread.join();
 
@@ -1395,6 +1395,8 @@ void SomeIpManager::dealSdEntried(const vector<PSomeIpSd> &list, const string& a
                      std::to_string(entry.second->majorVersion)+"_"+
                      std::to_string(entry.second->minVersion);
             requiredServiceNotify.insert(s);
+            if(!someIpRunning) //新的SDK在没开始时也可以接收通知
+                continue;
             //-------------------------
             auto& myService=someIpSd.entryes.offerService;
             if(myService.find(entry.first)!=myService.end())//提供此服务
@@ -1426,6 +1428,8 @@ void SomeIpManager::dealSdEntried(const vector<PSomeIpSd> &list, const string& a
                      std::to_string(entry.second->majorVersion)+"_"+
                      std::to_string(entry.second->minVersion);
             OfferServiceNotify.insert(s);
+            if(!someIpRunning) //新的SDK在没开始时也可以接收通知
+                continue;
             //---------------------
 
             auto& nedService=someIpSd.entryes.findService;

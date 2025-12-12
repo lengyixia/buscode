@@ -42,9 +42,10 @@ public:
     }
 
     //在程序的最后调用
-    void someIpInit();
+    int someIpInit();
     bool WillStartSomeIP();
     static void WillStopSomeIP();
+    int changeSomeIpSDInterface(const QString& faceIp,int port);
     int getInitResult()const{return initResult;}
 
     int addOfferService(WindowId winid, const QString &filePath, const QString &instanceName, const EndPoint *GateWayMappedipAddr = nullptr);
@@ -71,6 +72,8 @@ public:
     void makeRawdatafromDatabase(const QString &arxmlfilePath, const QString &instanceName, const QString &fieldName, CharVector &rawdata);
     void callServiceMethod(ServiceId serviceid, MethodId methodid, const FieldValue *paramit, bool neewResp); // 该方法主要用于实现field的get逻辑
     int modifyFieldInfoByRawData(const QString &arxmlfilePath, const QString& fieldName, const QByteArray& rawdata);
+    int getElementInfoInField(const QString &arxmlfilePath, const QString &instanceName, const QString &fieldName,  QList<ArElementInfo> &elementInfo);
+
 signals:
     // 作为客户端服务端notifier时调用该函数，可在函数内部获取到fieldrawdata
     void sigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
@@ -88,7 +91,7 @@ signals:
 private:
     static SomeIpManager* self;
     static QMutex mutex;
-    int initResult=0;
+    int initResult=-1;
     // 用于记录已经加载的服务实例
     QList<uint16_t> m_serverList;
     QList<uint16_t> m_clientList;

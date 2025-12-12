@@ -260,6 +260,7 @@ int ETHArxmlParser::makeInterfaceInformation(std::unordered_map<string, std::sha
                 requiredServiceInstaceInfo->protocol=it->second->protocol;
                 requiredServiceInstaceInfo->port=it->second->port;
                 requiredServiceInstaceInfo->shortName=it->second->shortName;
+                requiredServiceInstaceInfo->interfaceInfo=interfaceInformation;
                 requiredServiceInstaceInfo->unicastEndpoint=serviceInstanceNameToEndpint(instanceShortName);
                 interfaceInformation->requiredServiceInstaceInfo.push_back(requiredServiceInstaceInfo);
                 reqMap.insert(std::make_pair(instanceShortName,requiredServiceInstaceInfo));
@@ -282,6 +283,7 @@ int ETHArxmlParser::makeInterfaceInformation(std::unordered_map<string, std::sha
                 providedServiceInstaceInfo->protocol=it->second->protocol;
                 providedServiceInstaceInfo->port=it->second->port;
                 providedServiceInstaceInfo->shortName=it->second->shortName;
+                providedServiceInstaceInfo->interfaceInfo=interfaceInformation;
                 providedServiceInstaceInfo->unicastEndpoint=serviceInstanceNameToEndpint(instanceShortName);
                 interfaceInformation->providedServiceInstaceInfo.push_back(providedServiceInstaceInfo);
                 proMap.insert(std::make_pair(instanceShortName,providedServiceInstaceInfo));
@@ -1753,7 +1755,13 @@ int ETHArxmlParser::stdCppImplementationDataTypeElementType(xmlNode* node, std::
     xmlNode* node3;
     std::string shortName;
     std::string category;
+    std::shared_ptr< CppImplementationDataType> type=std::make_shared<CppImplementationDataType>();
 
+    if (cpp == nullptr)
+    {
+        cpp = make_shared<CppImplementationDataType>();
+        cpp->dataType=type;
+    }
     this->xpathCtx->node = node;
     //SHORT-NAME
     xpathObj2 = xmlXPathEvalExpression((const xmlChar*)".//ns:SHORT-NAME", this->xpathCtx);
@@ -1969,7 +1977,8 @@ int ETHArxmlParser::parseCppImplementationDataTypes(std::unordered_map<string, s
         node=nodes->nodeTab[i];
         if(node->type!=XML_ELEMENT_NODE)
             continue;
-        stdCppImplementationDataTypeElementType(node,nullptr,CppImplementationDataTypeMap);
+        std::shared_ptr<CppImplementationDataType> cpp2 = std::make_shared<CppImplementationDataType>();
+        stdCppImplementationDataTypeElementType(node,cpp2,CppImplementationDataTypeMap);
     }
     xmlXPathFreeObject(xpathObj);
     return 0;
@@ -3247,7 +3256,7 @@ int ETHArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp, std::shared_ptr<CppI
 {
     cpp->arraySize=cppImplementationDataType->arraySize;
     cpp->vectorMaxSize=cppImplementationDataType->vectorMaxSize;
-    cpp->structEleTypeName=cppImplementationDataType->shortName;
+    cpp->shortName=cppImplementationDataType->shortName;
     //此处默认 <SW-DATA-DEF-PROPS>标签下面只有一个<SW-DATA-DEF-PROPS-VARIANTS>标签
 
     if(cppImplementationDataType->swDataDefPropsConditional.size()>0)

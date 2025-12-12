@@ -40,6 +40,7 @@
 #include <QRegularExpression>
 #include <algorithm>
 #include <SDeviceSomeip.h>
+#include <someipmanager.h>
 
 struct FrItemInfo {
     FrItemInfo()
@@ -4572,6 +4573,45 @@ void DeviceConfig::configSomeipSetting()
     set->setValue("EnableOptionMap",ui->somiepoptmap->isChecked());
     set->endGroup();
     set->sync();
+    if(SomeIpManager::Instance()->getInitResult()!=0)
+    {
+        int ret=SomeIpManager::Instance()->someIpInit();
+        if(ret){
+            QString str;
+            switch (ret) {
+            case NETWORK_INTERFACE_INVALID:
+                str="Interface Ip Addr Invalid!";
+                break;
+            case BIND_SD_PORT_FAIL:
+                str="Bind SomeIp-SD Port Fail!";
+                break;
+            default:
+                break;
+            QMessageBox::critical(this,"Init SomeIp Fail",str);
+            }
+        }
+    }
+    else
+    {
+      int ret= SomeIpManager::Instance()->changeSomeIpSDInterface(ui->ipInterfaceBox->currentText(),ui->someipsdport->value());
+      if(ret)
+      {
+          if(ret){
+              QString str;
+              switch (ret) {
+              case NETWORK_INTERFACE_INVALID:
+                  str="Interface Ip Addr Invalid!";
+                  break;
+              case BIND_SD_PORT_FAIL:
+                  str="Bind SomeIp-SD Port Fail!";
+                  break;
+              default:
+                  break;
+              QMessageBox::critical(this,"Init SomeIp Fail",str);
+              }
+          }
+      }
+    }
 }
 
 bool DeviceConfig::hasInterfaceConflict(QString &conflictInterface)

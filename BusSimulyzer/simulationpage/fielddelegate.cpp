@@ -5,7 +5,7 @@
 #include <QSpinBox>
 
 
-FieldDelegate::FieldDelegate(QObject *parent)
+FieldDelegate::FieldDelegate(QObject *parent): QItemDelegate(parent)
 {
 
 }
@@ -26,10 +26,6 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
     auto cppStruct{objFieldItem->getinternalCppStruct()};
     if (!cppStruct)
         return delegateEdit;
-    auto compumethod{cppStruct->computhed};
-    if (!compumethod)
-        return delegateEdit;
-    auto compuCategory{compumethod->category};
     auto itemtype{objFieldItem->getItemType()};
     switch (itemtype) {
     case TYPEREFERENCE_ROOT:
@@ -37,6 +33,10 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
     case TYPEREFERENCE_IN_VECTOR:
     case TYPEREFERENCE_IN_STRUCTURE:
     {
+        auto compumethod{cppStruct->computhed};
+        if (!compumethod)
+            return delegateEdit;
+        auto compuCategory{compumethod->category};
         auto datatype{cppStruct->type};
         if (compuCategory != TextTable_Type)
         {
@@ -47,30 +47,34 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
             case type_uint32_t:
             case type_uint64_t:
             {
-                QLineEdit *edit{new QLineEdit};
+                QLineEdit *edit{new QLineEdit(parent)};
                 edit->setText(QString::number((c_uint64_t)cppStruct->currntValue));
                 delegateEdit = edit;
+                break;
             }
             case type_int8_t:
             case type_int16_t:
             case type_int32_t:
             case type_int64_t:
             {
-                QLineEdit *edit{new QLineEdit};
+                QLineEdit *edit{new QLineEdit(parent)};
                 edit->setText(QString::number((c_int64_t)cppStruct->currntValue));
                 delegateEdit = edit;
+                break;
             }
             case type_float:
             {
-                QLineEdit *edit{new QLineEdit};
+                QLineEdit *edit{new QLineEdit(parent)};
                 edit->setText(QString::number((float)cppStruct->currntValue));
                 delegateEdit = edit;
+                break;
             }
             case type_double:
             {
-                QLineEdit *edit{new QLineEdit};
+                QLineEdit *edit{new QLineEdit(parent)};
                 edit->setText(QString::number((double)cppStruct->currntValue));
                 delegateEdit = edit;
+                break;
             }
             default:
                 break;
@@ -78,7 +82,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         }
         else
         {
-            QComboBox *combox{new QComboBox};
+            QComboBox *combox{new QComboBox(parent)};
             auto availvalues{compumethod->table->compuScales};
             int index{0};
             for (const auto &value: availvalues)
@@ -131,7 +135,6 @@ void FieldDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
     FieldItem *fieldItem{static_cast<FieldItem*>(index.internalPointer())};
     if (!fieldItem) return;
     auto cppStruct{fieldItem->getinternalCppStruct()};
-    auto compuCategory{cppStruct->computhed->category};
     auto itemtype{fieldItem->getItemType()};
     switch (itemtype) {
     case TYPEREFERENCE_ROOT:
@@ -139,6 +142,7 @@ void FieldDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
     case TYPEREFERENCE_IN_VECTOR:
     case TYPEREFERENCE_IN_STRUCTURE:
     {
+        auto compuCategory{cppStruct->computhed->category};
         auto datatype{cppStruct->type};
         if (compuCategory != TextTable_Type)
         {
@@ -151,6 +155,7 @@ void FieldDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
             {
                 QLineEdit *edit{static_cast<QLineEdit *>(editor)};
                 edit->setText(QString::number(value.toULongLong()));
+                break;
             }
             case type_int8_t:
             case type_int16_t:
@@ -159,16 +164,19 @@ void FieldDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
             {
                 QLineEdit *edit{static_cast<QLineEdit *>(editor)};
                 edit->setText(QString::number(value.toLongLong()));
+                break;
             }
             case type_float:
             {
                 QLineEdit *edit{static_cast<QLineEdit *>(editor)};
                 edit->setText(QString::number(value.toFloat()));
+                break;
             }
             case type_double:
             {
                 QLineEdit *edit{static_cast<QLineEdit *>(editor)};
                 edit->setText(QString::number(value.toDouble()));
+                break;
             }
             default:
                 break;
@@ -216,7 +224,6 @@ void FieldDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, con
     FieldItem *fieldItem{static_cast<FieldItem *>(index.internalPointer())};
     if (!fieldItem) return;
     auto cppStruct{fieldItem->getinternalCppStruct()};
-    auto compuCategory{cppStruct->computhed->category};
     auto itemtype{fieldItem->getItemType()};
     switch (itemtype) {
     case TYPEREFERENCE_ROOT:
@@ -224,6 +231,7 @@ void FieldDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, con
     case TYPEREFERENCE_IN_VECTOR:
     case TYPEREFERENCE_IN_STRUCTURE:
     {
+        auto compuCategory{cppStruct->computhed->category};
         auto datatype{cppStruct->type};
         if (compuCategory != TextTable_Type)
         {
@@ -236,6 +244,7 @@ void FieldDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, con
             {
                 QLineEdit *edit{static_cast<QLineEdit *>(editor)};
                 variant = edit->text().toULongLong();
+                break;
             }
             case type_int8_t:
             case type_int16_t:
@@ -244,16 +253,19 @@ void FieldDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, con
             {
                 QLineEdit *edit{static_cast<QLineEdit *>(editor)};
                 variant = edit->text().toLongLong();
+                break;
             }
             case type_float:
             {
                 QLineEdit *edit{static_cast<QLineEdit *>(editor)};
                 variant = edit->text().toFloat();
+                break;
             }
             case type_double:
             {
                 QLineEdit *edit{static_cast<QLineEdit *>(editor)};
                 variant = edit->text().toDouble();
+                break;
             }
             default:
                 break;
@@ -293,6 +305,7 @@ void FieldDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, con
     default:
         break;
     }
+    model->setData(index, variant);
 }
 
 void FieldDelegate::updateEditorGeometry(QWidget *editor, const QStyleOptionViewItem &option, const QModelIndex &index) const

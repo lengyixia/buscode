@@ -56,7 +56,20 @@ bool FieldModel::setData(const QModelIndex &index, const QVariant &value, int ro
     auto itemtype{item->getItemType()};
     if (itemtype == VECTOR_ELE1 && index.column() == 1)
     {
-        item->setData(index.column(), value);
+        auto cppStruct{item->getinternalCppStruct()};
+        auto vectorSize{value.toUInt()};
+        while (cppStruct->subElements->size() < vectorSize)
+        {
+            auto newCppStruct{std::make_shared<Cpp>(*cppStruct->elementTemplate)};
+            cppStruct->subElements->push_back(newCppStruct);
+        }
+        while (cppStruct->subElements->size() > vectorSize)
+        {
+            cppStruct->subElements->pop_back();
+        }
+        item->removeChilds();
+        constructChildrenNodes(item);
+        updateUi();
         return true;
     }
     if (index.column () != 1 || item->childCount () != 0)
@@ -150,7 +163,7 @@ void FieldModel::appendData(const QString &arxmlPath, const QString &fieldName)
     if (categoryMaptoItemtype.contains(cppCategory))
     {
         EthernetEcuSimulationItemType itemtype{categoryMaptoItemtype[cppCategory]};
-        FieldItem* newItem{new FieldItem(itemtype, cppStruct)};
+        FieldItem* newItem{new FieldItem(itemtype, cppStruct, p_RootItem)};
         p_RootItem->appendChild(newItem);
         constructChildrenNodes(newItem);
     }
@@ -181,7 +194,7 @@ void FieldModel::constructChildrenNodes(FieldItem *parentItem)
     case VECTOR_IN_VECTOR:
     case VECTOR_IN_STRUCTURE:
     {
-        FieldItem *newItem{new FieldItem(VECTOR_ELE1, tmpCppStruct)};
+        FieldItem *newItem{new FieldItem(VECTOR_ELE1, tmpCppStruct, parentItem)};
         constructingNodes.append(newItem);
         parentItem->appendChild(newItem);
         break;
@@ -191,7 +204,7 @@ void FieldModel::constructChildrenNodes(FieldItem *parentItem)
     case ARRAY_IN_VECTOR:
     case ARRAY_IN_STRUCTURE:
     {
-        FieldItem *newItem{new FieldItem(ARRAY_ELE1, tmpCppStruct)};
+        FieldItem *newItem{new FieldItem(ARRAY_ELE1, tmpCppStruct, parentItem)};
         constructingNodes.append(newItem);
         parentItem->appendChild(newItem);
         break;
@@ -215,7 +228,8 @@ void FieldModel::constructChildrenNodes(FieldItem *parentItem)
             if (categoryMaptoItemtype.contains(category))
             {
                 auto itemtype{categoryMaptoItemtype[category]};
-                FieldItem *newItem{new FieldItem(itemtype, elementCpp)};
+                FieldItem *newItem{new FieldItem(itemtype, elementCpp, parentItem)};
+                parentItem->appendChild(newItem);
                 constructingNodes.append(newItem);
             }
         }
@@ -237,7 +251,8 @@ void FieldModel::constructChildrenNodes(FieldItem *parentItem)
             if (categoryMaptoItemtype.contains(category))
             {
                 auto itemtype{categoryMaptoItemtype[category]};
-                FieldItem *newItem{new FieldItem(itemtype, elementCpp)};
+                FieldItem *newItem{new FieldItem(itemtype, elementCpp, parentItem)};
+                parentItem->appendChild(newItem);
                 constructingNodes.append(newItem);
             }
         }
@@ -259,7 +274,8 @@ void FieldModel::constructChildrenNodes(FieldItem *parentItem)
             if (categoryMaptoItemtype.contains(category))
             {
                 auto itemtype{categoryMaptoItemtype[category]};
-                FieldItem *newItem{new FieldItem(itemtype, elementCpp)};
+                FieldItem *newItem{new FieldItem(itemtype, elementCpp, parentItem)};
+                parentItem->appendChild(newItem);
                 constructingNodes.append(newItem);
             }
         }

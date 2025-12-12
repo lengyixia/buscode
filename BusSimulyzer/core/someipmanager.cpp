@@ -35,12 +35,14 @@ void SomeIpManager::serviceFieldValueMethodCallRespCallBack(ServiceId serviceId,
     }
 }
 
-void SomeIpManager::someIpInit()
+int SomeIpManager::someIpInit()
 {
     auto set=SettingsManager::instance()->getSettings();
     set->beginGroup(SomeIpGroup);
     initResult=libSomeIpInit(set->value("ClientId").toInt(),set->value("InterfaceForSomeIp").toString().toLatin1().data(),set->value("UDPPortForSomeIpSd",30490).toInt());
     set->endGroup();
+    qDebug() << "initResult" << initResult;
+    return initResult;
 }
 
 bool SomeIpManager::WillStartSomeIP()
@@ -86,6 +88,11 @@ void SomeIpManager::WillStopSomeIP()
 {
     if(self)
         ::libStopSomeIp();
+}
+
+int SomeIpManager::changeSomeIpSDInterface(const QString &faceIp, int port)
+{
+    return 0;
 }
 
 int SomeIpManager::addOfferService(WindowId winid, const QString &filePath, const QString &instanceName, const EndPoint *GateWayMappedipAddr)
@@ -203,10 +210,6 @@ bool SomeIpManager::configInstanceToServer(WindowId Winid, const QString fileNam
         return false;
     vector<uint16_t> methodVec;
     auto methods{interfacePtr->method};
-//    for (auto &method: methods)
-//    {
-//        setServiceMethodCallRun(interfacePtr->serviceInterfaceId, method->methodId);
-//    }
     if(!ret)
     {
         if(!m_serverList.contains(interfacePtr->serviceInterfaceId))
@@ -390,7 +393,7 @@ void SomeIpManager::makeRawdatafromDatabase(const QString &arxmlfilePath, const 
     auto arxmlHanlde{arxmlServiceInfo.getArxmlFileByFName(arxmlfilePath)};
     rawdata.resize(4096);
     c_uint32_t realSize{4096};
-    auto ret{::makeDataArrayFromDb(arxmlHanlde, instanceName.toStdString().data(), fieldName.toStdString().data(), rawdata.data(), 4096, &realSize)};
+    auto ret{::makeFieldValueDataArrayFromDb(arxmlHanlde, instanceName.toStdString().data(), fieldName.toStdString().data(), rawdata.data(), 4096, &realSize)};
     if (ret)
         rawdata.clear();
 }
@@ -406,6 +409,15 @@ int SomeIpManager::modifyFieldInfoByRawData(const QString &arxmlfilePath, const 
     auto arxmlhanlde{arxmlservice.getArxmlFileByFName(arxmlfilePath)};
     QByteArray tmprawData{rawdata};
     return ::modifyFieldInfoByRawData(arxmlhanlde, fieldName.toStdString().data(), tmprawData.data(), tmprawData.size());
+}
+
+int SomeIpManager::getElementInfoInField(const QString &arxmlfilePath, const QString &instanceName, const QString &fieldName, QList<ArElementInfo> &elementInfo)
+{
+    auto &arxmlservice{AppSingleton<ArxmlServiceInfo>::instance()};
+    auto arxmlhanlde{arxmlservice.getArxmlFileByFName(arxmlfilePath)};
+    ArElementInfo tmpElementInfo[4096];
+    c_uint32_t realNumber{4096};
+    auto ret{::getElementInfoInField(arxmlhanlde, instanceName.toStdString().data(), fieldName.toStdString().data(), tmpElementInfo, 4096, &realNumber)};
 }
 
 void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method, const FieldValue* value,char returncode, const char *fieldName)

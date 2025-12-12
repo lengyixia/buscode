@@ -91,7 +91,7 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return "Value(string)";
         else if (1 == column)
-            return cppStruct->shortName.data();
+            return getCppStructinternalvalue(m_cppStruct);
         break;
     }
     case ARRAY_ROOT:
@@ -110,7 +110,7 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return "Value";
         else if (1 == column)
-            return cppStruct->shortName.data();
+            return getCppStructinternalvalue(m_cppStruct);
         break;
     }
     case TYPEREFERENCE_IN_STRUCTURE:
@@ -118,7 +118,7 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return cppStruct->shortName.data();
         else if (1 == column)
-            return cppStruct->structEleTypeName.data();
+            return getCppStructinternalvalue(m_cppStruct);;
         break;
     }
     case STRING_IN_STRUCTURE:
@@ -126,8 +126,6 @@ QVariant FieldItem::data(int column) const
     {
         if (0 == column)
             return cppStruct->shortName.data();
-        else if (1 == column)
-            return cppStruct->structEleTypeName.data();
         break;
     }
     case ARRAY_IN_STRUCTURE:
@@ -164,7 +162,7 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return QString("Item[%1]").arg(m_row);
         else if (1 == column)
-            return cppStruct->shortName.data();
+            return getCppStructinternalvalue(m_cppStruct);;
         break;
     }
     case STRING_IN_VECTOR:
@@ -172,13 +170,13 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return QString("Item[%1]").arg(m_row);
         else if (1 == column)
-            return cppStruct->shortName.data();
+            return getCppStructinternalvalue(m_cppStruct);;
         break;
     }
     case STRUCTURE_IN_VECTOR:
     {
         if (0 == column)
-            return QString("[%1]").arg(m_row);
+            return QString("Item[%1]").arg(m_row);
         else if (1 == column)
             return cppStruct->shortName.data();
         break;
@@ -215,7 +213,7 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return QString("Item[%1]").arg(m_row);
         else if (1 == column)
-            return cppStruct->shortName.data();
+            return getCppStructinternalvalue(m_cppStruct);;
         break;
     }
     case STRING_IN_ARRAY:
@@ -223,7 +221,7 @@ QVariant FieldItem::data(int column) const
         if (0 == column)
             return QString("Item[%1]").arg(m_row);
         else if (1 == column)
-            return cppStruct->shortName.data();
+            return getCppStructinternalvalue(m_cppStruct);;
         break;
     }
     case STRUCTURE_IN_ARRAY:
@@ -272,46 +270,25 @@ QVariant FieldItem::data(int column) const
 
 void FieldItem::setData(int column, const QVariant &value)
 {
-    auto arxmlfilePath{getArxmlFilePath()};
-    auto someipManager{SomeIpManager::Instance()};
     if (1 != column)
         return;
-    m_addtionalContent = value.toString();
-    if (m_nodetype == VECTOR_ELE1) // VECTOR_ELE1类型节点更改数组大小
+    if (!m_cppStruct) return;
+    auto cppCtegory{m_cppStruct->categry};
+    switch (cppCtegory) {
+    case TYPE_REFERENCE:
+    case STRING:
     {
-        uint vectorSize{value.toString().toUInt()};
-        someipManager->setServiceValueVectorSize(arxmlfilePath, m_itemPath, vectorSize);
+        setCppStructData(value);
+        break;
     }
-    else if (m_nodetype == STRING_ROOT || m_nodetype == STRING_IN_ARRAY
-             || m_nodetype == STRING_IN_VECTOR || m_nodetype == STRING_IN_STRUCTURE)// 其他类型节点设置elementvalue
-    {
-        ElementValue elementValue;
-        elementValue.setComplexValue(ElementValueType::E_STRING, value.toString().toStdString().data(), value.toString().size());
+    default:
+        break;
     }
-    else
-    {
-        ElementValue elementValue;
-        elementValue.setValue(m_datatype, value.toString().toDouble());
-        someipManager->setSomeipItemValue(arxmlfilePath, m_itemPath, elementValue);
-    }
-
 }
 
 int FieldItem::row()
 {
     return m_row;
-}
-
-QString FieldItem::getArxmlFilePath() const
-{
-    const FieldItem *resultItem{this};
-    while (resultItem->parentItem())
-    {
-        resultItem = resultItem->parentItem();
-    }
-    if (resultItem)
-        return resultItem->m_filePath;
-    return "";
 }
 
 EthernetEcuSimulationItemType FieldItem::getItemType()
@@ -322,6 +299,108 @@ EthernetEcuSimulationItemType FieldItem::getItemType()
 std::shared_ptr<Cpp> FieldItem::getinternalCppStruct() const
 {
     return m_cppStruct;
+}
+
+QVariant FieldItem::getCppStructinternalvalue(std::shared_ptr<Cpp> cppStruct) const
+{
+    QVariant variant;
+    auto compuMethod{cppStruct->computhed};
+    if (!compuMethod) return QVariant();
+    auto compuCategory{compuMethod->category};
+    if (compuCategory != TextTable_Type)
+    {
+        auto datatype{cppStruct->type};
+        switch (datatype) {
+        case type_bool:
+        case type_uint8_t:
+        case type_uint16_t:
+        case type_uint32_t:
+        case type_uint64_t:
+            variant = uint64_t(cppStruct->currntValue);
+            break;
+        case type_int8_t:
+        case type_int16_t:
+        case type_int32_t:
+        case type_int64_t:
+            variant = int64_t(cppStruct->currntValue);
+            break;
+        case type_float:
+            variant = (float)(cppStruct->currntValue);
+            break;
+        case type_double:
+            variant = (double)(cppStruct->currntValue);
+            break;
+        default:
+            break;
+        }
+    }
+    else
+    {
+        auto datatype{cppStruct->type};
+        switch (datatype) {
+        case type_bool:
+        case type_uint8_t:
+        case type_uint16_t:
+        case type_uint32_t:
+        case type_uint64_t:
+            variant = compuMethod->getTextableText((uint64_t)cppStruct->currntValue).data();
+            break;
+        case type_int8_t:
+        case type_int16_t:
+        case type_int32_t:
+        case type_int64_t:
+            variant = compuMethod->getTextableText((int64_t)cppStruct->currntValue).data();
+            break;
+        case type_float:
+            variant = compuMethod->getTextableText((float)cppStruct->currntValue).data();
+            break;
+        case type_double:
+            variant = compuMethod->getTextableText((double)cppStruct->currntValue).data();
+            break;
+        default:
+            break;
+        }
+    }
+    return variant;
+}
+
+void FieldItem::setCppStructData(const QVariant &data)
+{
+    if (!m_cppStruct)
+        return;
+    auto category{m_cppStruct->categry};
+    if (category == STRING)
+    {
+        m_cppStruct->string = data.toString().toStdString();
+    }
+    else
+    {
+        auto datatype{m_cppStruct->type};
+        switch (datatype) {
+        case type_bool:
+        case type_uint8_t:
+        case type_uint16_t:
+        case type_uint32_t:
+        case type_uint64_t:
+            m_cppStruct->currntValue = data.toULongLong();
+            break;
+        case type_int8_t:
+        case type_int16_t:
+        case type_int32_t:
+        case type_int64_t:
+            m_cppStruct->currntValue = data.toLongLong();
+            break;
+        case type_float:
+            m_cppStruct->currntValue = data.toFloat();
+            break;
+        case type_double:
+            m_cppStruct->currntValue = data.toDouble();
+            break;
+        default:
+            break;
+        }
+    }
+
 }
 
 
