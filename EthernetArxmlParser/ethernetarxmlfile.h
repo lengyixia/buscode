@@ -45,6 +45,11 @@ public:
     SomeIPElement getPhyValue(){return computhed->getPhyFromRaw(rawValue,type);}
     ByteArray getRawValue()const{return rawValue;}
     void setPhyValue(const SomeIPElement& phy){rawValue=computhed->getRawDataFromPhy(phy,type);}
+    void setPhyValueNum(const double& phy){
+        SomeIPElement p;
+        p.setValue(phy);
+        rawValue=computhed->getRawDataFromPhy(p,type);
+    }
     template<typename T>
     void setRawValue(const T& value){
         rawValue=ByteArray((char*)&value,(char*)&value+sizeof(T));
@@ -93,6 +98,7 @@ template<>
 inline void Cpp::setRawValue<ByteArray>(const ByteArray& raw){rawValue=raw;}
 template<>
 inline void Cpp::setRawValue<std::string>(const std::string& raw){rawValue=ByteArray(raw.begin(),raw.end());}
+
 class ETHArxmlParser;
 
 class ETHERNET_ARXML_EXPORT EthArxmlFile
