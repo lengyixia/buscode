@@ -105,8 +105,10 @@ int SomeIpManager::addOfferService(WindowId winid, const QString &filePath, cons
     auto &vec{OfferedServiceInfo[interface->serviceInterfaceId]};
     if (vec.contains(winid)) // 该窗口已经配置过该instance
         return 0;
-    vec.append(winid); // 没有配置将窗口id加入到vector中
-    return ::addOfferServiceFromDatabase(arxmlhandle, instanceName.toStdString().data(), GateWayMappedipAddr);
+    auto ret{::addOfferServiceFromDatabase(arxmlhandle, instanceName.toStdString().data(), GateWayMappedipAddr)};
+    if (!ret)
+        vec.append(winid); // 没有配置将窗口id加入到vector中
+    return ret;
 }
 
 int SomeIpManager::removeOfferService(WindowId winid, ServiceId id)
@@ -127,8 +129,10 @@ int SomeIpManager::addRequiredService(WindowId winid, const QString &filePath, c
     auto& vec=RequiredServiceInfo[interface->serviceInterfaceId];
     if(vec.contains(winid))
         return 0;
-    vec.append(winid);
-    return ::addRequiredServiceFromDatabase(arxmlhandle, instanceName.toStdString().data(), groupToSubcript, GateWayMappedipAddr);
+    auto ret{::addRequiredServiceFromDatabase(arxmlhandle, instanceName.toStdString().data(), groupToSubcript, GateWayMappedipAddr)};
+    if (!ret)
+        vec.append(winid);
+    return ret;
 }
 
 int SomeIpManager::removeRequiredService(WindowId winid, ServiceId id)

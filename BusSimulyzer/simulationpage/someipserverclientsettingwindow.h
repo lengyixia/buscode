@@ -43,6 +43,7 @@ public:
 
 public slots:
     void onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString& fieldName, const QByteArray& bytes); // field数据更改刷新树结构
+    void onsubscripteStateChange(const QList<SubscriptState> &offersState, const QList<SubscriptState> &requiredState);
 
 private slots:
     void on_serviceView_clicked(const QModelIndex &index);
@@ -78,6 +79,7 @@ private:
     bool addInstanceItem(const QPair<QString, QString> selectResult);
     bool configInstance(QStandardItem *itemParent);
     void removeInstance(const QString &arxmlfilePath, const QString &instanceName);
+    QStandardItem *getInstanceItemByServiceId(ServiceId serviceid);
     SomeipTraceModel *p_TraceModel{nullptr};
     QStandardItemModel *p_ServiceModel{nullptr};
     QStandardItemModel *p_PropertiesModel{nullptr};
@@ -91,6 +93,7 @@ private:
     SomeIpManager* someIpManger{nullptr};
     PythonHandlerControl* m_pythonHandler;
     QSet<QString> m_pythonLoadStsSet;
+    QMap<ServiceId, QStandardItem*> m_instanceMap;
 };
 
 #endif // SOMEIPSERVERCLIENTSETTINGWINDOW_H

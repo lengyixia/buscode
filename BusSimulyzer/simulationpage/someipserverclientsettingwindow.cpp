@@ -67,6 +67,97 @@ void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, M
     p_FieldModel->appendData(arxmlfilePath, fieldName);
 }
 
+void SomeipServerClientSettingWindow::onsubscripteStateChange(const QList<SubscriptState> &offersState, const QList<SubscriptState> &requiredState)
+{
+    for(auto &state:offersState)
+    {
+        auto serviceId=state.serviceId;
+        auto isSubscript=state.state;
+        auto instanceItem=getInstanceItemByServiceId(serviceId);
+        if(!instanceItem)
+            continue;
+        if(isSubscript)
+        {
+            instanceItem->setIcon(QIcon(":/resource/someip/offerservice_on.svg"));
+            auto eventGrpIdCount=state.groupIdNumber;
+            auto eventGrpIds=state.groupId;
+            QStringList fieldList;
+            for(int index=0;index<eventGrpIdCount;index++)
+            {
+                auto egrpId=eventGrpIds[index];
+                fieldList.append(AppSingleton<ArxmlServiceInfo>::instance().getFieldListByEventGroupId(serviceId,egrpId));
+            }
+            auto fieldCount=instanceItem->rowCount();
+            for(int row=0;row<fieldCount;row++)
+            {
+                auto fieldItem=instanceItem->child(row);
+                if(fieldList.contains(fieldItem->text()))
+                    fieldItem->setIcon(QIcon(":/resource/someip/field_on.svg"));
+                else
+                {
+                    if(fieldItem->data(ITEM_FUNCTION_ROLE).toString()=="field")
+                        fieldItem->setIcon(QIcon(":/resource/someip/field_off.svg"));
+                }
+            }
+        }
+        else
+        {
+            instanceItem->setIcon(QIcon(":/resource/someip/offerservice_off.svg"));
+            auto fieldCount=instanceItem->rowCount();
+            for(int row=0;row<fieldCount;row++)
+            {
+                auto fieldItem=instanceItem->child(row);
+                if(fieldItem->data(ITEM_FUNCTION_ROLE).toString()=="field")
+                    fieldItem->setIcon(QIcon(":/resource/someip/field_off.svg"));
+            }
+        }
+    }
+    for(auto &state:requiredState)
+    {
+        auto serviceId=state.serviceId;
+        auto isSubscript=state.state;
+        auto instanceItem=getInstanceItemByServiceId(serviceId);
+        if(!instanceItem)
+            continue;
+        if(isSubscript)
+        {
+            instanceItem->setIcon(QIcon(":/resource/someip/customerservice_on.svg"));
+            auto eventGrpIdCount=state.groupIdNumber;
+            auto eventGrpIds=state.groupId;
+            QStringList fieldList;
+            for(int index=0;index<eventGrpIdCount;index++)
+            {
+                auto egrpId=eventGrpIds[index];
+                fieldList.append(AppSingleton<ArxmlServiceInfo>::instance().getFieldListByEventGroupId(serviceId,egrpId));
+            }
+            auto fieldCount=instanceItem->rowCount();
+            for(int row=0;row<fieldCount;row++)
+            {
+                auto fieldItem=instanceItem->child(row);
+                if(fieldList.contains(fieldItem->text()))
+                    fieldItem->setIcon(QIcon(":/resource/someip/field_on.svg"));
+                else
+                {
+                    if(fieldItem->data(ITEM_FUNCTION_ROLE).toString()=="field")
+                        fieldItem->setIcon(QIcon(":/resource/someip/field_off.svg"));
+                }
+            }
+        }
+        else
+        {
+            instanceItem->setIcon(QIcon(":/resource/someip/customerservice_off.svg"));
+            auto fieldCount=instanceItem->rowCount();
+            for(int row=0;row<fieldCount;row++)
+            {
+                auto fieldItem=instanceItem->child(row);
+                if(fieldItem->data(ITEM_FUNCTION_ROLE).toString()=="field")
+                    fieldItem->setIcon(QIcon(":/resource/someip/field_off.svg"));
+            }
+        }
+
+    }
+}
+
 void SomeipServerClientSettingWindow::on_serviceView_clicked(const QModelIndex &index)
 {
     QStandardItem *item{p_ServiceModel->itemFromIndex(index)};
@@ -162,11 +253,12 @@ bool SomeipServerClientSettingWindow::addInstanceItem(const QPair<QString, QStri
 {
     QString instanceName{selectResult.first};
     QString arxmlfilePath{selectResult.second};
-
     QStandardItem *instanceItem{new QStandardItem(instanceName)};
     instanceItem->setData(arxmlfilePath, FILE_NAME_ROLE);
     instanceItem->setData(INSTANCE_ITEM, ITEM_FUNCTION_ROLE);
     auto &arxmlServiceInfo{AppSingleton<ArxmlServiceInfo>::instance()};
+    auto interfacePtr{arxmlServiceInfo.getInterfaceByInsName(arxmlfilePath, instanceName)};
+    if (!interfacePtr) return false;
     auto interfaceName{arxmlServiceInfo.getInterfaceStrByInsName(arxmlfilePath, instanceName)};
     auto fieldNames{arxmlServiceInfo.getFieldInfoStrByIName(arxmlfilePath, interfaceName)};
     auto methodNames{arxmlServiceInfo.getMethodInfoStrByIName(arxmlfilePath, interfaceName)};
@@ -192,7 +284,15 @@ bool SomeipServerClientSettingWindow::addInstanceItem(const QPair<QString, QStri
     }
     bool flag{configInstance(instanceItem)};
     if(flag)
+    {
         p_TopInstanceItem->appendRow(instanceItem);
+        m_instanceMap.insert(interfacePtr->serviceInterfaceId, instanceItem);
+        auto roleinNetWork{someIpManger->getInstanceRole(arxmlfilePath, instanceName)};
+        if (roleinNetWork == Server)
+            instanceItem->setIcon(QIcon(":/resource/images/simulationpage/offerservice_off.svg"));
+        else
+            instanceItem->setIcon(QIcon(":/resource/images/simulationpage/customerservice_off.svg"));
+    }
     else
         delete instanceItem;
     return flag;
@@ -210,6 +310,13 @@ bool SomeipServerClientSettingWindow::configInstance(QStandardItem *item)
 void SomeipServerClientSettingWindow::removeInstance(const QString &arxmlfilePath, const QString &instanceName)
 {
     someIpManger->removeInstanceInNetwork(winId(), arxmlfilePath, instanceName);
+}
+
+QStandardItem *SomeipServerClientSettingWindow::getInstanceItemByServiceId(ServiceId serviceid)
+{
+    if (m_instanceMap.contains(serviceid))
+        return m_instanceMap[serviceid];
+    return nullptr;
 }
 
 void SomeipServerClientSettingWindow::initToolBar()
