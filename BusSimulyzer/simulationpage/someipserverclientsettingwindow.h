@@ -45,7 +45,7 @@ public:
 
     QList<RequiredInstanceInfoPair> getRequiredInstanceParamit();
     QList<ServiceInstanceInfoPair> getOfferInstanceDataParamit(); // 获取配置的服务，以及服务中field的数据
-    QList<ServiceInstanceInfoPair> getOfferInstancePythonParamit(); // 获取配置的服务，以及服务绑定的python脚本路劲
+    QList<ServiceInstancePythonInfoPait> getOfferInstancePythonParamit(); // 获取配置的服务，以及服务绑定的python脚本路劲
 
 public:
 

@@ -165,7 +165,7 @@ void ProjectSaveHelper::saveProject(const QString &path,bool isExport,const bool
     saveDiagnoseWindow();
     savePanelWindow(path,isExport);
     saveSysVar();
-    saveSomeIpSimulationWindow(path,isExport);
+    saveSomeIpSimulationWindow();
 
     ProjectManager *manager = ProjectManager::instance();
     manager->saveConfgiToFile(path);
@@ -1042,26 +1042,35 @@ void ProjectSaveHelper::saveSysVar()
     }
 }
 
-void ProjectSaveHelper::saveSomeIpSimulationWindow(const QString &path)
+void ProjectSaveHelper::saveSomeIpSimulationWindow()
 {
-    QString projectPath{QFileInfo(path).absolutePath()};
     PModule module{ProjectManager::instance()->creatModule("SOMEIP_SIMULATIONPAGE", NoTypeModule)};
-    for (auto &someipWindow : m_someipList)
+    for (auto &simlutionWindow: m_someipList) // 遍历SOMEIP仿真窗口，获取配置的Offer与Required信息
     {
-        const QString pageName{someipWindow->windowTitle()};
-        PAttriArray pageArray{module->creatAttribudeArray(pageName)};
-        saveWorkWindowGeometry(pageArray,someipWindow);
-        PAttriArray requiredArray{pageArray->addChild("Required Instance")};
-        auto rInstanceParamits{someipWindow->getRequiredInstanceParamit()};
-        for (auto rInstanceParamit: rInstanceParamits)
+        auto windowTitle{simlutionWindow->windowTitle()};
+        PAttriArray windowTitileArray{module->creatAttribudeArray(windowTitle)};
+        saveWorkWindowGeometry(windowTitileArray, simlutionWindow);
+        PAttriArray clientInfoArray{windowTitileArray->addChild("ClientInstance")};
+        auto clientInfoList{simlutionWindow->getRequiredInstanceParamit()};
+
+        for (auto clientInfo: clientInfoList)
         {
-            requiredArray->setAttribute(rInstanceParamit.first, QVariant::fromValue(rInstanceParamit.second));
+            clientInfoArray->setAttribute(clientInfo.first, QVariant::fromValue(clientInfo.second));
         }
-        PAttriArray offerArray{pageArray->addChild("Offer Instance")};
-        auto oInstanceParamits{someipWindow->getOfferInstanceParamit()};
-        for (auto rInstanceParamit: rInstanceParamits)
+
+        // 存储Offer相关信息（Offer数据信息，Offer绑定的Python脚本信息）
+        PAttriArray serverInfoArray{windowTitileArray->addChild("ServiceInstance")};
+        PAttriArray dataInfoArray{serverInfoArray->addChild("DataInfo")};
+        PAttriArray scriptArray{serverInfoArray->addChild("ScriptInfo")};
+        auto dataInfoList{simlutionWindow->getOfferInstanceDataParamit()};
+        auto scriptInfoList{simlutionWindow->getOfferInstancePythonParamit()};
+        for (auto dataInfo: dataInfoList)
         {
-            requiredArray->setAttribute(rInstanceParamit.first, QVariant::fromValue(rInstanceParamit.second));
+            dataInfoArray->setAttribute(dataInfo.first, QVariant::fromValue(dataInfo.second));
+        }
+        for (auto scriptInfo: scriptInfoList)
+        {
+            scriptArray->setAttribute(scriptInfo.first, QVariant::fromValue(scriptInfo.second));
         }
     }
 }

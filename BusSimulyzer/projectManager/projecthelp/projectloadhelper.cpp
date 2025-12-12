@@ -827,31 +827,45 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow(const QString &proPath)
 {
     PModule module{ProjectManager::instance()->getModule(NoTypeModule, "SOMEIP_SIMULATIONPAGE")};
     if (!module) return;
-    auto attriMap{module->getAttriMap()};
-    for (auto &attri: attriMap)
+    auto attriWindowTitleMap{module->getAttriMap()};
+    for (auto &windowInfo: attriWindowTitleMap)
     {
-        SomeipServerClientSettingWindow *csWindow{new SomeipServerClientSettingWindow};
-        QString windowTitle{attri.first};
-        // 解析窗口加载的Requied Intance
-        auto subAttri{attri.second->getChild("Required Instance")};
-        auto subAttriMap{subAttri->getAttriMap()};
-        for (auto it{subAttriMap.begin()}; it != subAttriMap.end(); it++)
+        auto windowTitle{windowInfo.first};
+        SomeipServerClientSettingWindow *simulationWindow{new SomeipServerClientSettingWindow};
+        // 获取client信息
+        auto clientInfo{windowInfo.second->getChild("ClientInstance")};
+        auto clientAttri{clientInfo->getAttriMap().toStdMap()};
+        QList<RequiredInstanceInfoPair> clientList;
+
+        for (auto instanceinfo: clientAttri)
         {
-            auto instanceAndFile{it.key()};
-            auto eventGroups{it->value<QList<EventId>>()};
+            auto instanceAndFile{instanceinfo.first};
+            QList<EventId> eventids{instanceinfo.second.value<QList<EventId>>()};
+            clientList.append({instanceAndFile, eventids});
         }
-        auto subAttri1{attri.second->getChild("Required Instance")};
-        auto subAttriMap1{subAttri->getAttriMap()};
-        for (auto it{subAttriMap1.begin()}; it != subAttriMap1.end(); it++)
+
+        // 获取Server信息
+        auto serverInfo{windowInfo.second->getChild("ServiceInstance")};
+
+        auto dataMap{serverInfo->getChild("DataInfo")->getAttriMap().toStdMap()};
+        auto scriptMap{serverInfo->getChild("ScriptInfo")->getAttriMap().toStdMap()};
+        QList<ServiceInstanceInfoPair> serviceDataList;
+        for (auto servicedataInfo: dataMap)
         {
-            auto instanceAndFile{it.key()};
-            auto fieldDatas{it->value<QList<EventId>>()};
+            auto instanceAndFile{servicedataInfo.first};
+            QList<FieldDataPair> fieldDataList{servicedataInfo.second.value<QList<FieldDataPair>>()};
+            serviceDataList.append({instanceAndFile, fieldDataList});
         }
-        for (auto subitem: subAttriMap.)
+        QList<ServiceInstancePythonInfoPait> serviceScriptList;
+        for (auto servicescriptInfo: scriptMap)
         {
-            auto instanceAndFile{subitem}
+            auto instanceAndFile{servicescriptInfo.first};
+            QString scriptPath{servicescriptInfo.second.toString()};
+            serviceScriptList.append({instanceAndFile, scriptPath});
         }
+
     }
+
     for(auto &item:module->getAttriMap())
     {
 
