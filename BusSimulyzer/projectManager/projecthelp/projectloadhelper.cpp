@@ -822,14 +822,53 @@ void ProjectLoadHelper::loadWorkWindowGeometry(const QVariantMap &pageMap, WorkM
     }
 }
 
+
 void ProjectLoadHelper::loadSomeIpSimulationWindow(const QString &proPath)
 {
-    PModule module{ProjectManager::instance()->getModule(NoTypeModule,"someIpSimulationPage")};
-    if(!module)
-        return;
+    PModule module{ProjectManager::instance()->getModule(NoTypeModule, "SOMEIP_SIMULATIONPAGE")};
+    if (!module) return;
+    auto attriWindowTitleMap{module->getAttriMap()};
+    for (auto &windowInfo: attriWindowTitleMap)
+    {
+        auto windowTitle{windowInfo.first};
+        SomeipServerClientSettingWindow *simulationWindow{new SomeipServerClientSettingWindow};
+        // 获取client信息
+        auto clientInfo{windowInfo.second->getChild("ClientInstance")};
+        auto clientAttri{clientInfo->getAttriMap().toStdMap()};
+        QList<RequiredInstanceInfoPair> clientList;
+
+        for (auto instanceinfo: clientAttri)
+        {
+            auto instanceAndFile{instanceinfo.first};
+            QList<EventId> eventids{instanceinfo.second.value<QList<EventId>>()};
+            clientList.append({instanceAndFile, eventids});
+        }
+
+        // 获取Server信息
+        auto serverInfo{windowInfo.second->getChild("ServiceInstance")};
+
+        auto dataMap{serverInfo->getChild("DataInfo")->getAttriMap().toStdMap()};
+        auto scriptMap{serverInfo->getChild("ScriptInfo")->getAttriMap().toStdMap()};
+        QList<ServiceInstanceInfoPair> serviceDataList;
+        for (auto servicedataInfo: dataMap)
+        {
+            auto instanceAndFile{servicedataInfo.first};
+            QList<FieldDataPair> fieldDataList{servicedataInfo.second.value<QList<FieldDataPair>>()};
+            serviceDataList.append({instanceAndFile, fieldDataList});
+        }
+        QList<ServiceInstancePythonInfoPait> serviceScriptList;
+        for (auto servicescriptInfo: scriptMap)
+        {
+            auto instanceAndFile{servicescriptInfo.first};
+            QString scriptPath{servicescriptInfo.second.toString()};
+            serviceScriptList.append({instanceAndFile, scriptPath});
+        }
+
+    }
+
     for(auto &item:module->getAttriMap())
     {
-        SomeipServerClientSettingWindow *csWindow = new SomeipServerClientSettingWindow;
+
         QString windowNm=item.first;
         auto children=item.second.get()->getChildren();
         QList<QMap<QString, QVariant>> mpList;

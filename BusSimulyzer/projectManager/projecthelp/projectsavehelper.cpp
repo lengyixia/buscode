@@ -165,7 +165,7 @@ void ProjectSaveHelper::saveProject(const QString &path,bool isExport,const bool
     saveDiagnoseWindow();
     savePanelWindow(path,isExport);
     saveSysVar();
-    saveSomeIpSimulationWindow(path,isExport);
+    saveSomeIpSimulationWindow();
 
     ProjectManager *manager = ProjectManager::instance();
     manager->saveConfgiToFile(path);
@@ -1042,74 +1042,37 @@ void ProjectSaveHelper::saveSysVar()
     }
 }
 
-void ProjectSaveHelper::saveSomeIpSimulationWindow(const QString &path,bool isExport)
+void ProjectSaveHelper::saveSomeIpSimulationWindow()
 {
-    QString projectPath=QFileInfo(path).absolutePath();
-    PModule module = ProjectManager::instance()->creatModule("someIpSimulationPage",NoTypeModule);
-    for(auto &someipWindow : m_someipList)
+    PModule module{ProjectManager::instance()->creatModule("SOMEIP_SIMULATIONPAGE", NoTypeModule)};
+    for (auto &simlutionWindow: m_someipList) // 遍历SOMEIP仿真窗口，获取配置的Offer与Required信息
     {
-        const QString pageName=someipWindow->windowTitle();
-        PAttriArray pageArray = module->creatAttribudeArray(pageName);
-        saveWorkWindowGeometry(pageArray,someipWindow);
-        QList<QMap<QString, QVariant>> result;
-//        someipWindow->getInstanceList(result);
-        for(auto &instanceProperty : result)
+        auto windowTitle{simlutionWindow->windowTitle()};
+        PAttriArray windowTitileArray{module->creatAttribudeArray(windowTitle)};
+        saveWorkWindowGeometry(windowTitileArray, simlutionWindow);
+        PAttriArray clientInfoArray{windowTitileArray->addChild("ClientInstance")};
+        auto clientInfoList{simlutionWindow->getRequiredInstanceParamit()};
+
+        for (auto clientInfo: clientInfoList)
         {
-            auto instanceName{instanceProperty["instanceName"].toString()};
-            auto instanceRole{instanceProperty["instanceRole"].toString()};
-            auto fileName{instanceProperty["fileName"].toString()};
-            auto pythonPath{instanceProperty["pythonFilePython"].toString()};
-            auto egrpIds{instanceProperty["egrpIds"].toStringList()};
-            auto child=pageArray->addChild(instanceName);
-            child->setAttribute("instanceRole", instanceRole);
-            child->setAttribute("instanceName", instanceName);
-            QString arxmlFm=QFileInfo(fileName).fileName();
-            if(isExport)
-            {
-                child->setAttribute("fileName", projectPath+"/"+arxmlFm);
-            }
-            else
-            {
-                child->setAttribute("fileName", fileName);
-            }
-            child->setAttribute("egrpIds", egrpIds.join(','));
-            QString pythonName=QFileInfo(pythonPath).fileName();
-            if(isExport)
-            {
-                child->setAttribute("pythonPath", projectPath+"/"+pythonName);
-            }
-            else
-            {
-                child->setAttribute("pythonPath", pythonPath);
-            }
-            auto fieldChild = child->addChild("FieldData");
-            auto fieldDatas = instanceProperty["FieldData"].value<QMap<QString, QString>>();
-            for(auto it = fieldDatas.begin(); it != fieldDatas.end(); it++)
-            {
-                auto fieldName = it.key();
-                auto fieldData = it.value();
-                fieldChild->setAttribute(fieldName, fieldData);
-            }
-            for(auto it = instanceProperty.begin(); it != instanceProperty.end(); it++)
-            {
-                if(it.key().contains("."))
-                {
-                    auto fieldName{it.key()};
-                    auto fieldData{it.value().toString()};
-                    child->setAttribute(fieldName, fieldData);
-                }
-            }
-            auto methodChild{child->addChild("MethodData")};
-            auto methodDatas = instanceProperty["MethodData"].value<QMap<quint16, QString>>();
-            for(auto it = methodDatas.begin(); it != methodDatas.end(); it++)
-            {
-                auto methodId = it.key();
-                auto methodData = it.value();
-                methodChild->setAttribute(QString("method-%1").arg(methodId), methodData);
-            }
+            clientInfoArray->setAttribute(clientInfo.first, QVariant::fromValue(clientInfo.second));
+        }
+
+        // 存储Offer相关信息（Offer数据信息，Offer绑定的Python脚本信息）
+        PAttriArray serverInfoArray{windowTitileArray->addChild("ServiceInstance")};
+        PAttriArray dataInfoArray{serverInfoArray->addChild("DataInfo")};
+        PAttriArray scriptArray{serverInfoArray->addChild("ScriptInfo")};
+        auto dataInfoList{simlutionWindow->getOfferInstanceDataParamit()};
+        auto scriptInfoList{simlutionWindow->getOfferInstancePythonParamit()};
+        for (auto dataInfo: dataInfoList)
+        {
+            dataInfoArray->setAttribute(dataInfo.first, QVariant::fromValue(dataInfo.second));
+        }
+        for (auto scriptInfo: scriptInfoList)
+        {
+            scriptArray->setAttribute(scriptInfo.first, QVariant::fromValue(scriptInfo.second));
         }
     }
-
 }
 
 void ProjectSaveHelper::saveWorkWindowGeometry(PAttriArray &array,QWidget *w)

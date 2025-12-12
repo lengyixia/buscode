@@ -7,6 +7,8 @@
 
 #define SIGNAME_LEN      120
 #define SHORTNAME_LEN    120;
+class Cpp;
+using CharVector = std::vector<char>;
 
 
 #ifdef __cplusplus
@@ -329,6 +331,7 @@ using PSomeIpRawDataParsed=std::unique_ptr<SomeIpRawDataParsed>;
 using SomeIpRawDataParsedVec=std::vector<PSomeIpRawDataParsed>;
 int SDEVSOMEIP_EXPORT parseSomeIpRawData(const c_int8_t* data,c_uint64_t datalen,SomeIpRawDataParsedVec& result);
 
+int rebuildCppStruct(CharVector &rawData, std::shared_ptr<Cpp> cppStruct);
 
 #ifdef __cplusplus
 } // extern "C"

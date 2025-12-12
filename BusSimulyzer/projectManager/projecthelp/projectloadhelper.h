@@ -38,6 +38,7 @@ private:
     void loadPanelWindow(const QString &proPath);
     void loadSysVar();
     void loadWorkWindowGeometry(const QVariantMap &pageMap,WorkMdiSubWindow *sub);
+    // SOME/IP
     void loadSomeIpSimulationWindow(const QString &proPath);
 
 private:
