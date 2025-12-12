@@ -48,7 +48,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
             case type_uint64_t:
             {
                 QLineEdit *edit{new QLineEdit(parent)};
-                edit->setText(QString::number((c_uint64_t)cppStruct->currntValue));
+                edit->setText(QString::number((c_uint64_t)cppStruct->getPhyValue().getValueNum()));
                 delegateEdit = edit;
                 break;
             }
@@ -58,21 +58,21 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
             case type_int64_t:
             {
                 QLineEdit *edit{new QLineEdit(parent)};
-                edit->setText(QString::number((c_int64_t)cppStruct->currntValue));
+                edit->setText(QString::number((c_int64_t)cppStruct->getPhyValue().getValueNum()));
                 delegateEdit = edit;
                 break;
             }
             case type_float:
             {
                 QLineEdit *edit{new QLineEdit(parent)};
-                edit->setText(QString::number((float)cppStruct->currntValue));
+                edit->setText(QString::number((float)cppStruct->getPhyValue().getValueNum()));
                 delegateEdit = edit;
                 break;
             }
             case type_double:
             {
                 QLineEdit *edit{new QLineEdit(parent)};
-                edit->setText(QString::number((double)cppStruct->currntValue));
+                edit->setText(QString::number((double)cppStruct->getPhyValue().getValueNum()));
                 delegateEdit = edit;
                 break;
             }
@@ -95,7 +95,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
                 break;
             default:
             {
-                combox->setCurrentText(compumethod->getTextableText(cppStruct->currntValue).data());
+                combox->setCurrentText(compumethod->getTextableText(cppStruct->getPhyValue().getValueNum()).data());
                 delegateEdit = combox;
                 break;
             }
@@ -119,7 +119,7 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
     case STRING_IN_STRUCTURE:
     {
         QLineEdit *lineedit{new QLineEdit(parent)};
-        lineedit->setText(cppStruct->string.data());
+        lineedit->setText(cppStruct->getPhyValue().getValueString().data());
         delegateEdit = lineedit;
         break;
     }

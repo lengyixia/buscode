@@ -15,7 +15,7 @@
 #include <QList>
 
 class PanelWidgetBase;
-
+using CharVector = std::vector<char>;
 struct PanelNeedPara
 {
     QString chnName;
@@ -25,6 +25,7 @@ struct PanelNeedPara
     PanelWidgetBase *pPanelControl;
     QVariant sysVar;
     unsigned long long rawvalue;
+    CharVector someipRawvalue;
 };
 Q_DECLARE_METATYPE(PanelNeedPara*)
 

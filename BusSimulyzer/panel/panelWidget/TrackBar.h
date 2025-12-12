@@ -24,7 +24,6 @@ public:
     void saveCustomComponentPara(const QString &customComponentName) override;
     void loadCustomComponentPara(const QString &customComponentName) override;
     virtual void copyControl(PanelWidgetBase* control) override;
-    void setSomeipvalue(const double val);
 
 private:
     Ui::TrackBar *ui;

@@ -224,11 +224,6 @@ void AnalogGauge::setvalue(const SigValueInfo &value)
     ui->widget->setUnit(value.unit);
 }
 
-void AnalogGauge::setSomeipvalue(const double val)
-{
-    ui->widget->setValue(val);
-}
-
 void AnalogGauge::copyControl(PanelWidgetBase *control)
 {
     this->m_sig = dynamic_cast<AnalogGauge*>(control)->getSigInfo();
@@ -279,6 +274,12 @@ void AnalogGauge::loadCustomComponentPara(const QString &customComponentName)
     setIndicatorColor(tmp);
     settings.endGroup();
     PanelWidgetBase::loadCustomComponentPara(customComponentName);
+}
+
+void AnalogGauge::refreshSomeIpData()
+{
+    ui->widget->setValue(m_sig.m_cpp->getPhyValue().getValueNum());
+    ui->widget->setUnit(m_sig.m_unit);
 }
 
 void AnalogGauge::customInstallFilter(bool install)

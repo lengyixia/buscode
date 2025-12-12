@@ -207,7 +207,6 @@ private:
     void initShortCut();
     void convertControlType(PanelWidgetBase* control, ItemType type);
     void setControlLayBottom(PanelWidgetBase* control);
-    void setSomeIpPanelValue(const ElementValue &eleValue, std::shared_ptr<Cpp> cpp, PanelWidgetBase *panelControl);
 
 
 signals:

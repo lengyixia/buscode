@@ -219,19 +219,6 @@ void DoubleSpinBox::copyControl(PanelWidgetBase *control)
     PanelWidgetBase::copyControl(control);
 }
 
-void DoubleSpinBox::setSomeipvalue(const double val)
-{
-    SomeIPElement element(m_sig.m_cpp->type,val);
-    auto compumethod{m_sig.m_cpp->computhed};
-    if (!compumethod) return;
-    compumethod->convertRawToPhysical(element);
-    double phyValue=getVariantValue(element.getValue());
-    ui->doubleSpinBox->blockSignals(true);
-    ui->doubleSpinBox->setValue(phyValue);
-    ui->doubleSpinBox->blockSignals(false);
-    m_currentValue = phyValue;
-}
-
 void DoubleSpinBox::setSingleStep(double SingleStep)
 {
     m_SingleStep = SingleStep;

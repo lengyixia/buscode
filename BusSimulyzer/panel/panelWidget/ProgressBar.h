@@ -34,6 +34,7 @@ public:
     virtual void copyControl(PanelWidgetBase* control) override;
     void saveCustomComponentPara(const QString &customComponentName) override;
     void loadCustomComponentPara(const QString &customComponentName) override;
+    void refreshSomeIpData() override;
 
 public slots:
     void setCurrentValue(const int &currentValue);
@@ -54,7 +55,6 @@ private:
     virtual void updateAppearanceBySignal(const signalInfo &signal) override;
     virtual void updateAppearanceBySysVar() override;
     void setvalue(const SigValueInfo& value) override;
-    void setSomeipvalue(const double val) override;
     virtual void refreshBySysVar() override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
 };

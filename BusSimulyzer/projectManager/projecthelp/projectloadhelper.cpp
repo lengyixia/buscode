@@ -863,70 +863,17 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow(const QString &proPath)
             QString scriptPath{servicescriptInfo.second.toString()};
             serviceScriptList.append({instanceAndFile, scriptPath});
         }
+        simulationWindow->configRequiredInstanceParamit(clientList);
+        simulationWindow->configOfferInstanceDataParamit(serviceDataList);
+        simulationWindow->configOfferInstancePythonParamit(serviceScriptList);
 
-    }
-
-    for(auto &item:module->getAttriMap())
-    {
-
-        QString windowNm=item.first;
-        auto children=item.second.get()->getChildren();
-        QList<QMap<QString, QVariant>> mpList;
-        for(auto &child:children)
-        {
-            QMap<QString, QVariant> mp;
-            auto instanceName{child.second->getName()};
-            auto& atti=child.second.get()->getAttriMap();
-            auto fileName{atti.value("fileName").toString()};
-            // 如果更换到别的电脑上绝对路径可能找不到
-            if(!AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded().contains(fileName))
-            {
-                QString filepath = QString("%1/%2").arg(QFileInfo(proPath).path())
-                        .arg(QFileInfo(fileName).fileName());
-                if(QFileInfo(filepath).isFile()) { fileName = filepath;}
-            }
-            auto role{atti.value("instanceRole").toString()};
-            auto egrps{atti.value("egrpIds").toString().split(',')};
-            auto pythonPath{atti.value("pythonPath").toString()};
-            mp.insert("instanceName", instanceName);
-            mp.insert("fileName", fileName);
-            mp.insert("instanceRole", role);
-            mp.insert("egrpIds", egrps);
-            mp.insert("pythonPath", pythonPath);
-            auto subChildren=child.second.get()->getChildren();
-            if(subChildren.size() == 2)
-            {
-                auto methodAtti = subChildren.at(1).second->getAttriMap();
-                QMap<quint16, QString> methodDataMap;
-                for(auto methodIt = methodAtti.begin(); methodIt != methodAtti.end(); methodIt++)
-                {
-                    auto methodIds = methodIt.key().split('-');
-                    if(methodIds.size() < 2) continue;
-                    quint16 methodId = methodIds.at(1).toUInt();
-                    auto methodData = methodIt.value().toString();
-                    methodDataMap.insert(methodId, methodData);
-                }
-                mp.insert("MethodData", QVariant::fromValue(methodDataMap));
-                auto fieldAtti = subChildren.at(0).second->getAttriMap();
-                QMap<QString, QString> fieldDataMap;
-                for(auto fieldIt = fieldAtti.begin(); fieldIt != fieldAtti.end(); fieldIt++)
-                {
-
-                    auto fieldName = fieldIt.key();
-                    auto fieldData = fieldIt.value().toString();
-                    fieldDataMap.insert(fieldName, fieldData);
-                }
-                mp.insert("FieldData", QVariant::fromValue(fieldDataMap));
-            }
-            mpList.push_back(mp);
-        }
 //        csWindow->loadConfigInstance(mpList,proPath);
         WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_ecuMenu,
-                                                                  csWindow,
-                                                                  windowNm,
+                                                                  simulationWindow,
+                                                                  windowTitle,
                                                                   m_mainWindow.m_ecuNum);
-        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(csWindow);
-        auto amp=item.second->getAttriMap();
+        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(simulationWindow);
+        auto amp=windowInfo.second->getAttriMap();
         loadWorkWindowGeometry(amp,workSub);
         emit AppSingleton<ArxmlServiceInfo>::instance().arxmlFileUpdate();
     }

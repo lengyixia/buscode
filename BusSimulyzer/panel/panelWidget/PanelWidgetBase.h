@@ -103,9 +103,8 @@ public slots:
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
     virtual void setvalue(const SigValueInfo &signal){Q_UNUSED(signal);}
+    virtual void refreshSomeIpData();
     virtual void setInputValue(const unsigned long long rawvalue){Q_UNUSED(rawvalue);}
-    virtual void setSomeipvalue(const double val){Q_UNUSED(val);};
-    virtual void setSomeipTextValue(const QString &value){Q_UNUSED(value);}
     virtual void refreshBySysVar(){};
     virtual void setRunningMode(bool mode);
     virtual void setUserMode(bool mode);
@@ -190,6 +189,8 @@ protected:
     bool event(QEvent *e) override;
     void getAllOverlappingControls(QList<PanelWidgetBase*>& overlappingControls);
     void setElementValue(ElementValue &value, std::shared_ptr<Cpp> cpp, double val);
+    // SOMEIP
+    void sendSomeIpValue(double phyvalue);
     QWidget* p_CenterWidget = nullptr;
     PanelView* p_BelongPanelView = nullptr;
     PanelWidgetBase* p_BelongingGb = nullptr;

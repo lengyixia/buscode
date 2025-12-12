@@ -46,6 +46,9 @@ public:
     QList<RequiredInstanceInfoPair> getRequiredInstanceParamit();
     QList<ServiceInstanceInfoPair> getOfferInstanceDataParamit(); // 获取配置的服务，以及服务中field的数据
     QList<ServiceInstancePythonInfoPait> getOfferInstancePythonParamit(); // 获取配置的服务，以及服务绑定的python脚本路劲
+    void configRequiredInstanceParamit(const QList<RequiredInstanceInfoPair> &instanceInfo);
+    void configOfferInstanceDataParamit(const QList<ServiceInstanceInfoPair> &instanceInfo);
+    void configOfferInstancePythonParamit(const QList<ServiceInstancePythonInfoPait> &instanceInfo);
 
 public:
 
@@ -89,6 +92,7 @@ private:
     void removeInstance(const QString &arxmlfilePath, const QString &instanceName);
     bool isdataChanged(ServiceId serviceid, MethodId methodid, const QByteArray &data);
     QStandardItem *getInstanceItemByServiceId(ServiceId serviceid);
+    void bindPythonScript(const QString &arxmlfilePath, const QString &instanceName, const QString &pythonPath);
     SomeipTraceModel *p_TraceModel{nullptr};
     QStandardItemModel *p_ServiceModel{nullptr};
     QStandardItemModel *p_PropertiesModel{nullptr};

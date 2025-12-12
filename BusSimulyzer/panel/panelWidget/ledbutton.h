@@ -167,7 +167,6 @@ public:
     }
     int getBorderShape() const;
     void setvalue(const SigValueInfo&sigvalue) override;
-    void setSomeipvalue(const double val) override;
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
     void saveCustomComponentPara(const QString &customComponentName) override;
@@ -180,6 +179,7 @@ public:
     void setItemColors(QString Colors);
     QString getItemColors();
     virtual void copyControl(PanelWidgetBase* control) override;
+    void refreshSomeIpData() override;
 
 public slots:
     void setLightShape(int Style);

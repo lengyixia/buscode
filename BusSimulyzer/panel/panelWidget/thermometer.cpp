@@ -84,9 +84,10 @@ int Thermometer::getmaxValue() const
     return ui->widget->getMaxValue();
 }
 
-void Thermometer::setSomeipvalue(const double val)
+void Thermometer::refreshSomeIpData()
 {
-    ui->widget->setValue(val);
+    double phyvalue{m_sig.m_cpp->getPhyValue().getValueNum()};
+    ui->widget->setValue(phyvalue);
 }
 
 void Thermometer::initForm()

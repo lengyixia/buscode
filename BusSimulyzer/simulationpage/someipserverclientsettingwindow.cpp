@@ -149,6 +149,21 @@ void SomeipServerClientSettingWindow::configOfferInstanceDataParamit(const QList
     }
 }
 
+void SomeipServerClientSettingWindow::configOfferInstancePythonParamit(const QList<ServiceInstancePythonInfoPait> &instanceInfo)
+{
+    for (auto &scriptInfo: instanceInfo)
+    {
+        auto instanceAndFile{scriptInfo.first};
+        auto scriptPath{scriptInfo.second};
+        auto tmpList{instanceAndFile.split(".")};
+        if (tmpList.size() < 2) continue;
+        auto instanceName{tmpList[0]};
+        tmpList.pop_front();
+        auto arxmlfilePath{tmpList.join(".")};
+        bindPythonScript(arxmlfilePath, instanceName, scriptPath);
+    }
+}
+
 QList<ServiceInstanceInfoPair> SomeipServerClientSettingWindow::getOfferInstanceDataParamit()
 {
     auto &arxmlServiceInfo{AppSingleton<ArxmlServiceInfo>::instance()};
@@ -468,6 +483,19 @@ QStandardItem *SomeipServerClientSettingWindow::getInstanceItemByServiceId(Servi
     return nullptr;
 }
 
+void SomeipServerClientSettingWindow::bindPythonScript(const QString &arxmlfilePath, const QString &instanceName, const QString &pythonPath)
+{
+    auto interfacePtr{AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(arxmlfilePath, instanceName)};
+    if (!interfacePtr) return;
+    auto serviceId{interfacePtr->serviceInterfaceId};
+    QList<QPair<QString, quint16>> funcPairList;
+    for(auto &method: interfacePtr->method)
+    {
+        funcPairList.append({method->shortName.data(), method->methodId});
+    }
+    m_pythonHandler->configPythonHandler(serviceId, QFileInfo(pythonPath).absolutePath(), QFileInfo(pythonPath).baseName(), funcPairList);
+}
+
 void SomeipServerClientSettingWindow::initToolBar()
 {
     const int iconSize=qApp->style()->pixelMetric(QStyle::PM_SmallIconSize);
@@ -771,12 +799,7 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
         }
         connect (&actLoadPythonFile, &QAction::triggered, [=](){
             QString pyFileName{QFileDialog::getOpenFileName(this, tr("select python file"), QDir::currentPath(), "*.py")};
-            QList<QPair<QString, quint16>> funcPairList;
-            for(auto &method: interfacePtr->method)
-            {
-                funcPairList.append({method->shortName.data(), method->methodId});
-            }
-            m_pythonHandler->configPythonHandler(serviceId, QFileInfo(pyFileName).absolutePath(), QFileInfo(pyFileName).baseName(), funcPairList);
+            bindPythonScript(arxmlfilePath, instanceName, pyFileName);
         });
 
         if(roleinNetwork == Client)

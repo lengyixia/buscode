@@ -104,19 +104,19 @@ QVariant MethodItem::getCppStructinternalvalue(std::shared_ptr<Cpp> cppStruct)
         case type_uint16_t:
         case type_uint32_t:
         case type_uint64_t:
-            variant = uint64_t(cppStruct->currntValue);
+            variant = uint64_t(cppStruct->getPhyValue().getValueNum());
             break;
         case type_int8_t:
         case type_int16_t:
         case type_int32_t:
         case type_int64_t:
-            variant = int64_t(cppStruct->currntValue);
+            variant = int64_t(cppStruct->getPhyValue().getValueNum());
             break;
         case type_float:
-            variant = (float)(cppStruct->currntValue);
+            variant = (float)(cppStruct->getPhyValue().getValueNum());
             break;
         case type_double:
-            variant = (double)(cppStruct->currntValue);
+            variant = (double)(cppStruct->getPhyValue().getValueNum());
             break;
         default:
             break;
@@ -131,19 +131,19 @@ QVariant MethodItem::getCppStructinternalvalue(std::shared_ptr<Cpp> cppStruct)
         case type_uint16_t:
         case type_uint32_t:
         case type_uint64_t:
-            variant = compuMethod->getTextableText((uint64_t)cppStruct->currntValue).data();
+            variant = compuMethod->getTextableText((uint64_t)cppStruct->getPhyValue().getValueNum()).data();
             break;
         case type_int8_t:
         case type_int16_t:
         case type_int32_t:
         case type_int64_t:
-            variant = compuMethod->getTextableText((int64_t)cppStruct->currntValue).data();
+            variant = compuMethod->getTextableText((int64_t)cppStruct->getPhyValue().getValueNum()).data();
             break;
         case type_float:
-            variant = compuMethod->getTextableText((float)cppStruct->currntValue).data();
+            variant = compuMethod->getTextableText((float)cppStruct->getPhyValue().getValueNum()).data();
             break;
         case type_double:
-            variant = compuMethod->getTextableText((double)cppStruct->currntValue).data();
+            variant = compuMethod->getTextableText((double)cppStruct->getPhyValue().getValueNum()).data();
             break;
         default:
             break;
@@ -384,7 +384,9 @@ void MethodItem::setCppStructData(const QVariant &data)
     auto category{m_cppStruct->categry};
     if (category == STRING)
     {
-        m_cppStruct->string = data.toString().toStdString();
+        SomeIPElement element;
+        element.setValue(data.toString().toStdString());
+        m_cppStruct->setPhyValue(element);
     }
     else
     {
@@ -395,19 +397,19 @@ void MethodItem::setCppStructData(const QVariant &data)
         case type_uint16_t:
         case type_uint32_t:
         case type_uint64_t:
-            m_cppStruct->currntValue = data.toULongLong();
+            m_cppStruct->setPhyValueNum(data.toULongLong());
             break;
         case type_int8_t:
         case type_int16_t:
         case type_int32_t:
         case type_int64_t:
-            m_cppStruct->currntValue = data.toLongLong();
+            m_cppStruct->setPhyValueNum(data.toLongLong());
             break;
         case type_float:
-            m_cppStruct->currntValue = data.toFloat();
+            m_cppStruct->setPhyValueNum(data.toFloat());
             break;
         case type_double:
-            m_cppStruct->currntValue = data.toDouble();
+            m_cppStruct->setPhyValueNum(data.toDouble());
             break;
         default:
             break;
