@@ -489,7 +489,7 @@ Cpp::Cpp(const Cpp &other){
     type=other.type;
     arraySize=other.arraySize;
     vectorMaxSize=other.vectorMaxSize;
-    rawValue=other.rawValue;
+    rawValue.resize(getLenByDataType(type));
     structEleTypeName=other.structEleTypeName;
 }
 
@@ -678,6 +678,8 @@ int Cpp::makeRawData(std::shared_ptr<Cpp> cpp, std::vector<char> &rawData)
     }
     case TYPE_REFERENCE:
     {
+        if(cpp->rawValue.empty())
+            cpp->rawValue.resize(getLenByDataType(cpp->type));
         rawData=cpp->rawValue;
         swapEndian(rawData);
         break;
@@ -1012,6 +1014,8 @@ int Cpp::makeRawDataInStructure(vector<char> &rawData, std::shared_ptr<Cpp> cpp)
 
 int Cpp::makeRawDataInTypeReference(vector<char> &rawData, std::shared_ptr<Cpp> cpp)
 {
+    if(cpp->rawValue.empty())
+        cpp->rawValue.resize(getLenByDataType(cpp->type));
     vector<char> tmpData=changeEndian(cpp->rawValue);
 
     rawData.insert(rawData.end(), tmpData.begin(), tmpData.end());

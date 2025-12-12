@@ -12,6 +12,8 @@
 #include "SDevEthArxmlDefine.h"
 #include "EthArxmlGlobalDefine.h"
 
+int getLenByDataType(DataType tp);
+
 using namespace std;
 class  ETHArxmlParser
 {

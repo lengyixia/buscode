@@ -3338,6 +3338,7 @@ int ETHArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp, std::shared_ptr<CppI
         cpp->computhed=nullptr;
         cpp->rawValue.resize(getLenByDataType(cpp->type));
     }
+
     if(cppImplementationDataType!=nullptr)
     {
         std::unordered_map<std::string,FieldCategory> ca;
