@@ -44,6 +44,9 @@ public:
     ByteArray rawValue;
     SomeIPElement getPhyValue(){return computhed->getPhyFromRaw(rawValue,type);}
     ByteArray getRawValue()const{return rawValue;}
+
+    //以字符串形式返回raw值
+    std::string getRawValueNum()const;
     void setPhyValue(const SomeIPElement& phy){rawValue=computhed->getRawDataFromPhy(phy,type);}
     void setPhyValueNum(const double& phy){
         SomeIPElement p;

@@ -62,7 +62,7 @@ public slots:
     void sendModuleValue(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue);  //发送组件修改的信号值
     /// @date: 2025.04.30 change by wtf
     /// @brief: 接收组件someip信号值，并进行相应值修改
-    void sendModuleValue(quint16 serviceId,const QString &fileName, const QString &pathName,const QString &fieldName,const ElementValue &eleValue, const QString &instanceName);  //发送组件修改的信号值
+    void sendModuleValue(quint16 serviceId,const QString &fileName, const QString &pathName,const QString &fieldName, const QString &instanceName);  //发送组件修改的信号值
     /// @date: 2024.08.22 change by jyq
     /// @brief:储存总线接收到的信号,将其存储到m_cacheMap中，以便周期性从m_cacheMap中查找新的信号值进行对组件进行下发
     void onDataFrameReadyRead(const PDataFrames &dataframes);

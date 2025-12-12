@@ -103,7 +103,7 @@ public slots:
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
     virtual void setvalue(const SigValueInfo &signal){Q_UNUSED(signal);}
-    virtual void refreshSomeIpData();
+    virtual void refreshSomeIpData(){};
     virtual void setInputValue(const unsigned long long rawvalue){Q_UNUSED(rawvalue);}
     virtual void refreshBySysVar(){};
     virtual void setRunningMode(bool mode);
@@ -202,7 +202,7 @@ protected:
 signals:
     void sigRemoveItem(PanelWidgetBase* item); //删除组件时，删除其绑定的相应的信号
     void sigValueChanged(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue); //发送组件修改值发出的信号
-    void sigValueChanged(quint16 serviceId, const QString &fileName, const QString &pathName, const QString &fieldName, const ElementValue &eleValue, const QString &instanceName);
+    void sigValueChanged(quint16 serviceId, const QString &fileName, const QString &pathName, const QString &fieldName, const QString &instanceName);
     void signalBand(const QString &chnName,const QString &idstr,const QString &signame,PanelWidgetBase* item); //组件绑定信号
     void sigSendBand(const QString &chnName,quint32 id,const QString &signalName); //解除绑定信号
     void sigSendBand(const QString &fileName,const QString &interfaceName,const QString &instanceName); //解除绑定信号

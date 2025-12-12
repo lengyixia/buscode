@@ -1025,7 +1025,7 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
 
 }
 
-void PanelView::sendModuleValue(quint16 serviceId,const QString &fileName, const QString &pathName, const QString &fieldName, const ElementValue &eleValue, const QString &instanceName)
+void PanelView::sendModuleValue(quint16 serviceId,const QString &fileName, const QString &pathName, const QString &fieldName, const QString &instanceName)
 {
     if(!AppSingleton<ProjectObject>::instance().isRunning())
         return;

@@ -731,6 +731,51 @@ int Cpp::modifyVectorCppByRawData(const FieldValue *fieldValue)
     return configCppByCategory(ct, valueData);
 }
 
+string Cpp::getRawValueNum() const
+{
+    if(rawValue.empty())
+        return "";
+    switch (type) {
+    case type_bool:
+    case type_uint8_t:
+        return std::to_string((int)rawValue.at(0));
+        break;
+    case type_uint16_t:
+        return std::to_string(*(uint16_t*)rawValue.data());
+        break;
+    case type_uint32_t:
+        return std::to_string(*(uint32_t*)rawValue.data());
+        break;
+    case type_uint64_t:
+        return std::to_string(*(uint64_t*)rawValue.data());
+        break;
+    case type_int8_t:
+        return std::to_string((int)rawValue.at(0));
+        break;
+    case type_int16_t:
+        return std::to_string(*(int16_t*)rawValue.data());
+        break;
+    case type_int32_t:
+        return std::to_string(*(int32_t*)rawValue.data());
+        break;
+    case type_int64_t:
+        return std::to_string(*(uint64_t*)rawValue.data());
+        break;
+    case type_float:
+        return std::to_string(*(float*)rawValue.data());
+        break;
+    case type_double:
+        return std::to_string(*(double*)rawValue.data());
+        break;
+    case type_string:
+        return string(rawValue.data());
+        break;
+    default:
+        return "";
+        break;
+    }
+}
+
 int Cpp::configCppByRawData(vector<char> &rawData)
 {
     auto category = this->categry;
