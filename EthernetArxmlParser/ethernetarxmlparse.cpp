@@ -3252,6 +3252,40 @@ std::string ETHArxmlParser:: getFileXmlns(xmlNodePtr root)
     return xlms;
 }
 
+int getLenByDataType(DataType tp)
+{
+    switch (tp) {
+    case type_none:
+        return 0;
+        break;
+    case type_bool:
+    case type_uint8_t:
+    case type_int8_t:
+        return 1;
+        break;
+    case type_uint16_t:
+    case type_int16_t:
+        return 2;
+        break;
+    case type_uint32_t:
+    case type_int32_t:
+    case type_float:
+        return 4;
+        break;
+    case type_int64_t:
+    case type_uint64_t:
+    case type_double:
+        return 8;
+        break;
+    case type_string:
+        return 1;
+        break;
+    default:
+        break;
+    }
+    return 1;
+}
+
 int ETHArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp, std::shared_ptr<CppImplementationDataType> cppImplementationDataType)
 {
     cpp->arraySize=cppImplementationDataType->arraySize;
@@ -3270,11 +3304,14 @@ int ETHArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp, std::shared_ptr<CppI
             val.setValue(dataConstrs->lowerLimit);
             cpp->setPhyValue(val);
         }
+        else
+            cpp->rawValue.resize(getLenByDataType(cpp->type));
     }
     else
     {
         cpp->dataConstrs=nullptr;
         cpp->computhed=nullptr;
+        cpp->rawValue.resize(getLenByDataType(cpp->type));
     }
     if(cppImplementationDataType!=nullptr)
     {
