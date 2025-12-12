@@ -25,6 +25,14 @@ SomeIpManager::SomeIpManager(QObject *parent)
 void SomeIpManager::serviceFieldValueMethodCallRespCallBack(ServiceId serviceId, MethodId methodId, const FieldValue *value, char returncode, const char *fieldName)
 {
     QByteArray bytes(value->value, value->len);
+    QString fdname(fieldName);
+    if(!fdname.isEmpty())
+    {
+        auto&& path=ServiceIdOfFileName.value(serviceId);
+        if(!path.isEmpty())
+            modifyFieldInfoByRawData(path,fieldName,bytes);
+    }
+
     if (!QString::fromStdString(fieldName).isEmpty())
     {
         emit sigRecvFieldValue(serviceId, methodId, QString(fieldName), bytes);
@@ -102,6 +110,7 @@ int SomeIpManager::addOfferService(WindowId winid, const QString &filePath, cons
     auto interface{arxmlServiceInfo.getInterfaceByInsName(filePath, instanceName)};
     if (!interface)
         return 1;
+    ServiceIdOfFileName.insert(interface->serviceInterfaceId,filePath);
     auto &vec{OfferedServiceInfo[interface->serviceInterfaceId]};
     if (vec.contains(winid)) // 该窗口已经配置过该instance
         return 0;
@@ -126,6 +135,7 @@ int SomeIpManager::addRequiredService(WindowId winid, const QString &filePath, c
     auto &arxmlServiceInfo{AppSingleton<ArxmlServiceInfo>::instance()};
     auto arxmlhandle{arxmlServiceInfo.getArxmlFileByFName(filePath.toStdString().data())};
     auto interface{arxmlServiceInfo.getInterfaceByInsName(filePath, instanceName)};
+    ServiceIdOfFileName.insert(interface->serviceInterfaceId,filePath);
     auto& vec=RequiredServiceInfo[interface->serviceInterfaceId];
     if(vec.contains(winid))
         return 0;

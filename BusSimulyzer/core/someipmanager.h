@@ -96,6 +96,7 @@ private:
     QMap<ServiceId,QList<WindowId>> OfferedServiceInfo;
     QMap<ServiceId,QList<WindowId>> RequiredServiceInfo;
     QList<QPair<QString, QString>> m_instancePair;
+    QMap<ServiceId,QString> ServiceIdOfFileName;
 
     // required端时服务端发送notifier或者服务器返回远程调用结果该函数被调用
     void serviceFieldValueMethodCallRespCallBack(ServiceId serviceId, MethodId methodId, const FieldValue* value, char returncode, const char *fieldName);
