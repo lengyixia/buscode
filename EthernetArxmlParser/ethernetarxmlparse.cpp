@@ -3292,6 +3292,31 @@ int ETHArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp, std::shared_ptr<CppI
     cpp->vectorMaxSize=cppImplementationDataType->vectorMaxSize;
     cpp->shortName=cppImplementationDataType->shortName;
     //此处默认 <SW-DATA-DEF-PROPS>标签下面只有一个<SW-DATA-DEF-PROPS-VARIANTS>标签
+    if(cppImplementationDataType->dataType!=nullptr)
+    {
+        std::unordered_map<std::string,DataType> ty;
+        ty.insert(std::make_pair("bool",type_bool));
+        ty.insert(std::make_pair("uint8_t",type_uint8_t));
+        ty.insert(std::make_pair("int8_t",type_int8_t));
+        ty.insert(std::make_pair("uint16_t",type_uint16_t));
+        ty.insert(std::make_pair("int16_t",type_int16_t));
+        ty.insert(std::make_pair("uint32_t",type_uint32_t));
+        ty.insert(std::make_pair("int32_t",type_int32_t));
+        ty.insert(std::make_pair("uint64_t",type_uint64_t));
+        ty.insert(std::make_pair("int64_t",type_int64_t));
+        ty.insert(std::make_pair("float",type_float));
+        ty.insert(std::make_pair("double",type_double));
+        // ty.insert(std::make_pair("none_type",none_type));
+        std::string type=cppImplementationDataType->dataType->shortName;
+        auto it=ty.find(type);
+        if(it!=ty.end())
+        {
+            cpp->type=it->second;
+        }else
+        {
+            cpp->type=type_none;
+        }
+    }
 
     if(cppImplementationDataType->swDataDefPropsConditional.size()>0)
     {
@@ -3334,31 +3359,7 @@ int ETHArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp, std::shared_ptr<CppI
             cpp->categry=NONE;
         }
     }
-    if(cppImplementationDataType->dataType!=nullptr)
-    {
-        std::unordered_map<std::string,DataType> ty;
-        ty.insert(std::make_pair("bool",type_bool));
-        ty.insert(std::make_pair("uint8_t",type_uint8_t));
-        ty.insert(std::make_pair("int8_t",type_int8_t));
-        ty.insert(std::make_pair("uint16_t",type_uint16_t));
-        ty.insert(std::make_pair("int16_t",type_int16_t));
-        ty.insert(std::make_pair("uint32_t",type_uint32_t));
-        ty.insert(std::make_pair("int32_t",type_int32_t));
-        ty.insert(std::make_pair("uint64_t",type_uint64_t));
-        ty.insert(std::make_pair("int64_t",type_int64_t));
-        ty.insert(std::make_pair("float",type_float));
-        ty.insert(std::make_pair("double",type_double));
-        // ty.insert(std::make_pair("none_type",none_type));
-        std::string type=cppImplementationDataType->dataType->shortName;
-        auto it=ty.find(type);
-        if(it!=ty.end())
-        {
-            cpp->type=it->second;
-        }else
-        {
-            cpp->type=type_none;
-        }
-    }
+
 
     for(size_t i=0;i<cppImplementationDataType->cppTemplateArgument.size();i++)
     {
