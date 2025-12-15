@@ -40,7 +40,7 @@ private:
     void readConfig();
 
     const QString m_company = "Dingyu";
-    const QString m_appName = "BusSimulyzer";
+    const QString m_appName = "DeBusExplorer";
 };
 
 #endif // APPCONFIG_H

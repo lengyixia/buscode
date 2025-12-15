@@ -1,4 +1,4 @@
-#ifndef PYCONTAINER_H
+﻿#ifndef PYCONTAINER_H
 #define PYCONTAINER_H
 
 #include "PythonQt.h"
@@ -8,6 +8,10 @@
 class BsCore;
 class PythonQtScriptingConsole;
 
+/**
+ * @brief The PyContainer class：这个类实现了对PythonQt库的封装，PythonQt库的使用说明见
+ * https://mevislab.github.io/pythonqt/Developer.html
+ */
 class PyContainer : public QObject
 {
     Q_OBJECT

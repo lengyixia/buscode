@@ -6,7 +6,7 @@
 /// @brief:
 namespace Constants {
 
-const QString CONFIG_FILENAME         = "BusSimulyzer.ini";
+const QString CONFIG_FILENAME         = "DeBusExplorer.ini";
 const QString APP_CONFIG_PATH         = "/AppData/Local/DyProject/";
 const char CONFIG_LICENSEFILENAME[]   = "license.lic";
 const char CONFIG_FILESUBDIR[]        = "log";

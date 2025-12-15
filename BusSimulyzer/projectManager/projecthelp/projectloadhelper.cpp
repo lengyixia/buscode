@@ -67,7 +67,7 @@ void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
     AppSingleton<ProjectObject>::instance().setProjectPath(path);
     ProjectManager::instance()->clearAllModule();
     QString projectName = filePathToProjectName(path);
-    m_mainWindow.setWindowTitle(QString("BusSimulyzer: %1").arg(projectName));
+    m_mainWindow.setWindowTitle(QString("DeBusExplorer: %1").arg(projectName));
     AppSingleton<ProjectObject>::instance().addHistoryPath(path);
     m_mainWindow.setRecentProjectAction();
 }

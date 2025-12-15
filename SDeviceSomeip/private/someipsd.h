@@ -158,6 +158,7 @@ public:
     const vector<POption>& getOptions(){return m_optionList;}
     bool addOption(const POption& opt);
 
+    void getFieldNotifierValue(MethodId e/*event ID*/, ByteArray& ret, SomeIpReturnCode &rcode);
     void clientCallMethodWithNoParamit(MethodId e/*event ID*/, ByteArray& ret, SomeIpReturnCode &rcode);
     void clientCallMethodWithParamit(MethodId e,ByteArray& inParamit,ByteArray& ret,SomeIpReturnCode &rcode);
 

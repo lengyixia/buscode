@@ -55,6 +55,8 @@ public:
     }
     template<typename T>
     void setRawValue(const T& value){
+        static_assert(std::is_arithmetic_v<T>,
+                      "模板参数仅支持算术类型（int/float/char/bool 等）");
         rawValue=ByteArray((char*)&value,(char*)&value+sizeof(T));
     }
 
