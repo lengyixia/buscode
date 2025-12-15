@@ -308,7 +308,7 @@ UdpEndPoint::UdpEndPoint(int port):m_port(port),isForSd(false)
 
 UdpEndPoint::UdpEndPoint(const string &localip, int port, int &result):m_port(port),isForSd(false)
 {
-    if(buildUdpSocket(localip))
+    if(buildUdpSocket(localip,false))
     {
         result=SOMEIP_SUCCESS;
         startRead();
@@ -387,7 +387,7 @@ int UdpEndPoint::writeUdpData(const ByteArray &data, sockaddr_in *addr)
 
 void UdpEndPoint::analysisSomeIpDataMsgFromUdp(ByteArray &data, sockaddr_in *src)
 {
-    coutVectorData(data,"udp recieve msg data:");
+    // coutVectorData(data,"udp recieve msg data:");
     SomeIpMessageHead msgHead;
     ByteArray e2e,msgData;
     static SomeIpTpData_V4 someIpTpDataBuffer;
@@ -516,10 +516,13 @@ bool UdpEndPoint::buildUdpSocket(const string &localIp, bool canChangePort)
     else
         local_addr.sin_addr.s_addr = inet_addr(localIp.c_str());
     local_addr.sin_port = htons(m_port);
+    int changeNum=0;
     while(bind(m_socket,(sockaddr*)&local_addr,sizeof(sockaddr_in))<0)
     {
         if(canChangePort)
         {
+            if(changeNum>10)
+                return false;
             m_port++;
             local_addr.sin_port = htons(m_port);
         }else
