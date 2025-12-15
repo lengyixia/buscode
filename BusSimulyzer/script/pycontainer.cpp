@@ -21,7 +21,7 @@ PyContainer::PyContainer(QObject *parent)
     , m_console(nullptr)
 {
     {
-        m_wrapperModule = PythonQt::self()->createModuleFromFile("BusSimulyzerPyLib", "BusSimulyzerPyLib.py"); //加载"BusSimulyzerPyLib.py"的python模块
+        m_wrapperModule = PythonQt::self()->createModuleFromFile("PyLib", "PyFileLibs/PyLib.py"); //加载"PyLib.py"的python模块
         m_context = PythonQt::self()->getMainModule(); //获取主python模块
         QString runPath = QDir::homePath() + "/AppData/Local/DyProject/python/";
         QString code = "import sys\nif \'" + runPath + "\' not in sys.path:\n    sys.path.append(\'" + runPath +"\')";
@@ -56,15 +56,6 @@ QVariant PyContainer::evalScript(const QString &script, int start)
 
     return result;
 }
-
-//void PyContainer::testRunPythonFile(const QString &filePath)
-//{
-//    qInfo()<<"1";
-//    PythonQtObjectPtr testModule = PythonQt::self()->createModuleFromFile("sapyTestModule", filePath);
-//    qInfo()<<"2";
-////    testModule.evalFile(filePath);
-//    qInfo()<<"3";
-//}
 
 //调用由callable参数指定的Python函数或方法，传递参数args和关键字参数kwargs
 QVariant PyContainer::call(const QString &callable, const QVariantList &args, const QVariantMap &kwargs)

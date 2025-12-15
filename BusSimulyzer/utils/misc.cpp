@@ -112,7 +112,7 @@ int copyPyDependentFilesToDir(const QString &pyFileName, const QString &destDir)
 
         QString uppestDependent = dependentObj.split(".").at(0);
 
-        if (uppestDependent == "BusSimulyzerPyLib") {
+        if (uppestDependent == "PyLib") {
             continue;
         }
 
@@ -186,7 +186,7 @@ int convertSapyDependentFilesToLogPath(const QString &sapyFileName, const QStrin
 
         QString uppestDependent = dependentObj.split(".").at(0);
 
-        if (uppestDependent == "BusSimulyzerPyLib") {
+        if (uppestDependent == "PyLib") {
             continue;
         }
 

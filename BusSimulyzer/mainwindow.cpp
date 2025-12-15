@@ -791,7 +791,7 @@ void MainWindow::openRecentProject(QAction *action)
     if(!m_projectLoadHelper->loadProject(path))
     {
         AppMessageBox::information(this,tr("Load Failed"),tr("Load project file fail!"
-                                                             " Please make sure the file is saved by BusSimulyzer!"));
+                                                             " Please make sure the file is saved by DeBusExplorer!"));
         return;
     }
 
@@ -1347,7 +1347,7 @@ void MainWindow::on_newProject_clicked()
 
     mappingpage->autoBind();
     //----------------------------------
-    setWindowTitle("BusSimulyzer: New Project");
+    setWindowTitle("DeBusExplorer: New Project");
 
     /// @date: 2024.03.26 change by jyq
     /// @brief:save一个项目以后，再new project
@@ -1634,7 +1634,7 @@ bool MainWindow::saveAsProject(const bool &isSaveAs)
         {
             proName = proName.left(proName.size()-4);
         }
-        this->setWindowTitle("BusSimulyzer: "+proName);
+        this->setWindowTitle("DeBusExplorer: "+proName);
     }
     return true;
 }
@@ -1645,7 +1645,7 @@ void MainWindow::openPorject(const QString &projectFileFullName)
     if(!m_projectLoadHelper->loadProject(projectFileFullName))
     {
         AppMessageBox::information(this,tr("Load Failed"),tr("Load project file fail!"
-                                                             " Please make sure the file is saved by BusSimulyzer!"));
+                                                             " Please make sure the file is saved by DeBusExplorer!"));
         return;
     }
 

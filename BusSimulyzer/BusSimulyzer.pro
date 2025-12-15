@@ -766,12 +766,6 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 RESOURCES += \
     resource.qrc
 
-
-DISTFILES += \
-    resource/BusSimulyzerPy/BusSimulyzerPyLib.py \
-    resource/BusSimulyzerPy/BusSimulyzerjedi.py \
-    script/src/src.pri
-
 TRANSLATIONS += \
     resource/busCN.ts \
     resource/busEN.ts
@@ -779,7 +773,7 @@ TRANSLATIONS += \
 RC_FILE = app.rc
 
 # 使用xcopy命令复制所有.py文件
-TargetPy = $$PWD/resource/BusSimulyzerPy
+TargetPy = $$PWD/resource/PyFiles
 TargetPy = $$replace(TargetPy, /, \\)  # 将正斜杠转换为反斜杠
 fin_out_dir = $$lib_out_dir
 fin_out_dir = $$replace(fin_out_dir, /, \\)
