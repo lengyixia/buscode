@@ -319,11 +319,14 @@ QVariant MethodItem::data(int column)
     case METHOD_ARGUMENT_IN:
     {
         if (0 == column)
-            return "";
+            return QString(m_argumentData->shortName.data()) + " (IN)";
+        break;
     }
     case METHOD_ARGUMENT_OUT:
     {
-        return "";
+        if (0 == column)
+            return QString(m_argumentData->shortName.data()) + " (OUT)";
+        break;
     }
 
     default:

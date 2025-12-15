@@ -186,7 +186,7 @@ struct CompuMethod {
         case type_bool:
         {
             bool value=data.getValueNum();
-            return ByteArray(value);
+            return ByteArray((char*)&value,(char*)&value+sizeof (value));
             break;
         }
         case type_uint8_t:
@@ -195,7 +195,7 @@ struct CompuMethod {
             uint8_t value2=value;
             if(linear)
                 value2=(value-linear->intercept)/linear->slope;
-            return ByteArray(value2);
+            return ByteArray((char*)&value2,(char*)&value2+sizeof (value2));
             break;
         }
         case type_int8_t:
@@ -204,7 +204,7 @@ struct CompuMethod {
             int8_t value2=value;
             if(linear)
                 value2=(value-linear->intercept)/linear->slope;
-            return ByteArray(value2);
+            return ByteArray((char*)&value2,(char*)&value2+sizeof (value2));
             break;
         }
         case type_uint16_t:
