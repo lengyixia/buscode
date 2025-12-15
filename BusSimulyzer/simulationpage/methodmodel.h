@@ -11,6 +11,7 @@ class MethodModel : public QAbstractItemModel
 public:
     explicit MethodModel(QObject *parent = nullptr);
     QVariant headerData(int section, Qt::Orientation orientation,int role = Qt::DisplayRole) const override;
+    bool setData(const QModelIndex &index, const QVariant &value, int role) override;
     QVariant data(const QModelIndex &index, int role) const override;
     QModelIndex index(int row, int column,const QModelIndex &parent = QModelIndex()) const override;
     QModelIndex parent(const QModelIndex &index) const override;

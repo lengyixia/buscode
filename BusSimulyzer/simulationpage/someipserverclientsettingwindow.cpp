@@ -303,6 +303,22 @@ void SomeipServerClientSettingWindow::onsubscripteStateChange(const QList<Subscr
     }
 }
 
+void SomeipServerClientSettingWindow::onSigRecvMethodValue(ServiceId serviceId, MethodId method, const QByteArray &bytes, char returnCode)
+{
+    Q_UNUSED(serviceId);
+    if (!p_CurrentClickItem) return;
+    auto &arxmlService{AppSingleton<ArxmlServiceInfo>::instance()};
+    auto methodName{p_CurrentClickItem->text()};
+    auto arxmlfilePath{p_CurrentClickItem->data(FILE_NAME_ROLE).toString()};
+    auto methodPtr{arxmlService.getMethodInfoByName(arxmlfilePath, methodName)};
+    if (!isdataChanged(serviceId, method, bytes))
+        return;
+    if (methodPtr->methodId != method) return;
+    p_MethodModel->removeAllData();
+    p_MethodModel->appendData(arxmlfilePath, methodName);
+
+}
+
 void SomeipServerClientSettingWindow::on_serviceView_clicked(const QModelIndex &index)
 {
     QStandardItem *item{p_ServiceModel->itemFromIndex(index)};
@@ -338,6 +354,7 @@ void SomeipServerClientSettingWindow::on_serviceView_clicked(const QModelIndex &
     }
     else if(itemrole == METHOD_ITEM)
     {
+        p_CurrentClickItem = item;
         QString arxmlfilePath{item->data(FILE_NAME_ROLE).toString()};
         QString instanceName{item->data(INSTANCE_NAME_ROLE).toString()};
         auto methodName{item->text()};
@@ -560,6 +577,7 @@ void SomeipServerClientSettingWindow::initWindow()
     // 绑定信号与槽
     connect(someIpManger, &SomeIpManager::sigRecvFieldValue, this, &SomeipServerClientSettingWindow::onSigRecvFieldValue);
     connect(someIpManger,&SomeIpManager::sigsubscripteStateChange,this,&SomeipServerClientSettingWindow::onsubscripteStateChange);
+    connect(someIpManger, &SomeIpManager::sigRecvMethodValue, this, &SomeipServerClientSettingWindow::onSigRecvMethodValue);
     auto &pythonHandler{AppSingleton<PythonHandlerControl>::instance()};
     m_pythonHandler = &pythonHandler;
 
