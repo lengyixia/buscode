@@ -641,7 +641,30 @@ void SomeipServerClientSettingWindow::on_pb_clearTrace_clicked()
 
 void SomeipServerClientSettingWindow::on_pb_methodCall_clicked()
 {
-
+    if (!p_CurrentClickItem) return;
+    auto instanceName{p_CurrentClickItem->data(INSTANCE_NAME_ROLE).toString()};
+    auto arxmlfilePath{p_CurrentClickItem->data(FILE_NAME_ROLE).toString()};
+    auto methodName{p_CurrentClickItem->text()};
+    CharVector rawdata; // 要发送的报文
+    someIpManger->makeMethodArgDataArrayFromDb(arxmlfilePath, instanceName, methodName, rawdata);
+    if (!rawdata.size()) // rawdata size为0表明构建rawdata失败，需要检查构建报文逻辑，或更改节点内容时是否对cpp结构体进行了对应更改
+    {
+        QMessageBox::warning(this,tr("Waring"),tr("Failed to construct the rawdata."));
+        return;
+    }
+    auto methodInfo{AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoByName(arxmlfilePath, methodName)};
+    if (!methodInfo)
+        return;
+    auto interfaceptr{AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(arxmlfilePath, instanceName)}; // 此步主要目的是获取serviceid，后续如果有更方便获取serviceid方式，可以替换该逻辑
+    if (!interfaceptr)
+    {
+        QMessageBox::warning(this,tr("Waring"),tr("Failed to retrieve the Service."));
+        return;
+    }
+    FieldValue value;
+    value.value = rawdata.data();
+    value.len = rawdata.size();
+    someIpManger->callServiceMethod(interfaceptr->serviceInterfaceId, methodInfo->methodId, &value, true);
 }
 
 void SomeipServerClientSettingWindow::on_pb_Get_clicked()
@@ -816,8 +839,18 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
             actLoadPythonFile.setChecked(true);
         }
         connect (&actLoadPythonFile, &QAction::triggered, [=](){
-            QString pyFileName{QFileDialog::getOpenFileName(this, tr("select python file"), QDir::currentPath(), "*.py")};
-            bindPythonScript(arxmlfilePath, instanceName, pyFileName);
+            QString pyFileName{QFileDialog::getOpenFileName(this,tr("select python file"),QDir::currentPath(),"*.py")};
+            auto instanceName=item->text();
+            auto fileName=item->data(FILE_NAME_ROLE).toString();
+            auto service=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
+            if(service==nullptr) return;
+            auto serviceId=service->serviceInterfaceId;
+            QList<QPair<QString,quint16>> funcPairList;
+            for(auto &method:service->method)
+            {
+                funcPairList.append({method->shortName.data(),method->methodId});
+            }
+            m_pythonHandler->configPythonHandler(serviceId,QFileInfo(pyFileName).absolutePath(),QFileInfo(pyFileName).baseName(),funcPairList);
         });
 
         if(roleinNetwork == Client)

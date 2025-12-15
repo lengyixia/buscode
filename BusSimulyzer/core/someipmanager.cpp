@@ -417,7 +417,21 @@ void SomeIpManager::makeRawdatafromDatabase(const QString &arxmlfilePath, const 
     auto ret{::makeFieldValueDataArrayFromDb(arxmlHanlde, instanceName.toStdString().data(), fieldName.toStdString().data(), rawdata.data(), 4096, &realSize)};
     if (ret)
         rawdata.clear();
-    rawdata.resize(realSize);
+    else
+        rawdata.resize(realSize);
+}
+
+void SomeIpManager::makeMethodArgDataArrayFromDb(const QString &arxmlfilePath, const QString &instanceName, const QString &methodName, CharVector &rawdata)
+{
+    auto &arxmlServiceInfo{AppSingleton<ArxmlServiceInfo>::instance()};
+    auto arxmlHanlde{arxmlServiceInfo.getArxmlFileByFName(arxmlfilePath)};
+    rawdata.resize(4096);
+    c_uint32_t realSize{4096};
+    auto ret{::makeMethodArgDataArrayFromDb(arxmlHanlde, instanceName.toStdString().data(), methodName.toStdString().data(), rawdata.data(), 4096, &realSize)};
+    if (ret)
+        rawdata.clear();
+    else
+        rawdata.resize(realSize);
 }
 
 void SomeIpManager::callServiceMethod(ServiceId serviceid, MethodId methodid, const FieldValue *paramit, bool neewResp)
