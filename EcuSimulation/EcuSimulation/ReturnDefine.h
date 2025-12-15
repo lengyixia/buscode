@@ -1,5 +1,5 @@
-#pragma once
-
+﻿#pragma once
+//函数返回类型定义
 typedef enum EcuReturn {
     ECU_FAILED=-1,
     ECU_SUCCECUS                = 0,    // 操作成功

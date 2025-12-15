@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "EcuSimulation.h"
 #include <string>
 #include <thread>
@@ -9,12 +9,14 @@
 #include <ws2tcpip.h>
 #pragma comment(lib, "ws2_32.lib")
 
+/**
+ * @brief The TcpSocket class：封装了WINDOWS TCP通信接口的类
+ */
 class TcpSocket
 {
 public:
     TcpSocket();
     ~TcpSocket();
-
     bool bindToLocal(const std::string& ip, const uint16_t &port);
     bool connectToServer(const std::string& host, unsigned short port);
     void disconnect();

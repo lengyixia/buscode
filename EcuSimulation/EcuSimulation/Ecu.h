@@ -1,13 +1,15 @@
-#pragma once
+﻿#pragma once
 #include "ReturnDefine.h"
 #include "EcuSimulation.h"
 #include "TcpSocket.h"
 #include "UdpSocket.h"
 #include <map>
 
+/**
+ * @brief The Ecu class：模拟ECU的类
+ */
 class Ecu
 {
-
 public:
     explicit Ecu();
     ~Ecu();
