@@ -1560,14 +1560,15 @@ void MainWindow::on_checkVersionBt_clicked()
 
 void MainWindow::on_sapyide_clicked()
 {
-
     if (msapyIDE == nullptr)
     {
         msapyIDE = new pythonIDE(this,cannums,linnums,frnums);
         ProjectObject &proObj = AppSingleton<ProjectObject>::instance();
+        //通道数改变时更新IDE界面
         connect(&proObj,&ProjectObject::canNumChange,msapyIDE,&pythonIDE::updateCAN);
         connect(&proObj,&ProjectObject::linNumChange,msapyIDE,&pythonIDE::updateLIN);
         connect(&proObj,&ProjectObject::fxrNumChange,msapyIDE,&pythonIDE::updateFr);
+        //BsCore信息打印到IDE Console上
         connect(&AppSingleton<BsCore>::instance(),&BsCore::sigShowInfoOnConsole,msapyIDE,&pythonIDE::showInfoOnConsole);
         connect(&AppSingleton<BsCore>::instance(),&BsCore::sigShowWarningOnConsole,msapyIDE,&pythonIDE::showWarningOnConsole);
         connect(&AppSingleton<BsCore>::instance(),&BsCore::sigShowErrorOnConsole,msapyIDE,&pythonIDE::showErrorOnConsole);

@@ -59,11 +59,11 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
         qInfo()<<"Copy PyLib.py file fail!";
     }
     qDebug()<<QCoreApplication::applicationDirPath()+"/PyFileLibs/PyLib.py"<<QDir::homePath() + Constants::APP_CONFIG_PATH+"python/PyLib.py";
-    auto &&sysVarFileFullName{QDir::homePath() + Constants::APP_CONFIG_PATH+"python/SysVar.py"};
+    auto &&sysVarFileFullName{QDir::homePath() + Constants::APP_CONFIG_PATH+"python/SysVar.py"};//检测用于存放系统变量名称的.py文件是否存在
     QFileInfo sysVarFileInfo{sysVarFileFullName};
     if(!QFileInfo::exists(sysVarFileFullName))
     {
-        QFile sysVarFile{sysVarFileFullName};
+        QFile sysVarFile{sysVarFileFullName};//如不存在则创建SysVar.py
         if(!sysVarFile.open(QIODevice::WriteOnly))
         {
             sawarn<<"Open "+sysVarFileFullName+"failed.";
