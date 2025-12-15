@@ -59,12 +59,13 @@ BsCore::BsCore(QObject *parent)
     connect(this, &BsCore::eventTrigger, this, &BsCore::eventOperation);
     connect(this, &BsCore::eventTriggerByModule, this, &BsCore::eventOperationByModule);
     m_container = new PyContainer();
-    m_container->addBsCore(this);
+    m_container->addBsCore(this);//将bscore对象通过PythonQt暴露给Python
+
     qRegisterMetaType<BsMessage>("BsMessage");
     qRegisterMetaType<BsMessage*>("BsMessage*");
-
     qRegisterMetaType<QList<BsMessage>>("QList<BsMessage>");
     initFucMap();
+    //接收到消息时都发送给BsCore用于触发脚本
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&BsCore::recvRawMsg);
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&BsCore::logRawMsg);
     createDoipInstance(&m_doipCurInstance);

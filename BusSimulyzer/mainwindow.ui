@@ -75,6 +75,7 @@
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -114,6 +115,7 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -153,6 +155,7 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -192,6 +195,7 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -231,6 +235,7 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -270,6 +275,7 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -309,6 +315,7 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -348,6 +355,7 @@ border: none;
           <font>
            <family>Microsoft YaHei UI</family>
            <pointsize>11</pointsize>
+           <weight>50</weight>
            <bold>false</bold>
           </font>
          </property>
@@ -441,7 +449,7 @@ border: none;
        <number>0</number>
       </property>
       <property name="currentIndex">
-       <number>4</number>
+       <number>7</number>
       </property>
       <widget class="QWidget" name="projectPage">
        <layout class="QHBoxLayout" name="horizontalLayout_9">
@@ -469,6 +477,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -520,6 +529,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -571,6 +581,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -626,6 +637,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -674,6 +686,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -729,6 +742,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -794,6 +808,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -849,6 +864,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -926,6 +942,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -981,6 +998,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1036,6 +1054,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1091,6 +1110,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1146,6 +1166,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1211,6 +1232,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1266,6 +1288,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1321,6 +1344,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1376,6 +1400,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1431,6 +1456,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1496,6 +1522,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1551,6 +1578,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1606,6 +1634,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1661,6 +1690,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1735,6 +1765,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1791,6 +1822,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1847,6 +1879,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1903,6 +1936,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1978,6 +2012,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2052,6 +2087,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2107,6 +2143,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2162,6 +2199,7 @@ border: none;
            <font>
             <family>Microsoft YaHei UI</family>
             <pointsize>9</pointsize>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2601,6 +2639,7 @@ border: none;
                  <property name="font">
                   <font>
                    <pointsize>10</pointsize>
+                   <weight>75</weight>
                    <bold>true</bold>
                   </font>
                  </property>
