@@ -13,7 +13,7 @@ HelpDialog::HelpDialog(QWidget *parent) :
 {
     ui->setupUi(this);
     initUi();
-    QFile file{":/resource/BusSimulyzerPy/help.html"};
+    QFile file{":/resource/PyFiles/help.html"};
     if(!file.open(QIODevice::ReadOnly))
     {
         sabug<<"open failed.";
@@ -47,7 +47,7 @@ void HelpDialog::initUi()
     setWindowFlags(windowFlags()& ~Qt::WindowContextHelpButtonHint|Qt::WindowMinMaxButtonsHint);
 
     // 加载JSON文件
-    QFile file(":/resource/BusSimulyzerPy/help.json");
+    QFile file(":/resource/PyFiles/help.json");
     if (file.exists()) {
         qDebug() << "资源文件存在";
     } else {

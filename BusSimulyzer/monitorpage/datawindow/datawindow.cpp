@@ -223,24 +223,15 @@ void DataWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const
                 else
                     tm->restart();
             }
-            ElementValue someipValue;
-//            auto ret=SomeIpManager::Instance()->getElementValueByRaw(fileName,sigPath,bytes,&someipValue);
-//            if(ret)
-//                return;
-            tableWidget->item(row,2)->setText(QString::number(someipValue.value()));
             auto cpp=sigItem->data(RESTORE_CPPSTRUCT).value<std::shared_ptr<Cpp>>();
             if(!cpp)
                 return;
-            SomeIPElement element(cpp->type,someipValue.value());
-            auto compumethod=cpp->computhed;
-            if(!compumethod)
-                return;
-            compumethod->convertRawToPhysical(element);
-            double phyvalue=getVariantValue(element.getValue());
-            tableWidget->item(row,4)->setText(QString::number(phyvalue));
+            auto phyvalue=cpp->getPhyValue().getValueNum();
+            tableWidget->item(row,2)->setText(QString::number(cpp->getPhyValue().getValueNum()));
+            tableWidget->item(row,4)->setText(QString::fromStdString(cpp->getRawValueNum()));
             if(label)
             {
-                label->setState(phyvalue==1?true:false);
+                label->setState((int)phyvalue==1?true:false);
             }
             else
             {

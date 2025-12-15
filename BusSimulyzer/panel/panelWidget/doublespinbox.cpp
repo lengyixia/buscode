@@ -175,21 +175,7 @@ void DoubleSpinBox::displayRealValue(double trueValue)
     }
     else if(!m_sig.m_fieldName.isEmpty())
     {
-        if( !m_sig.m_cpp) return;
-        auto compumethod = m_sig.m_cpp->computhed;
-        if( !compumethod) return;
-        SomeIPElement element(m_sig.m_cpp->type, trueValue);
-        compumethod->convertPhysicalToRaw(element);
-        ElementValue eleValue;
-        setElementValue(eleValue, m_sig.m_cpp, getVariantValue(element.getValue()));
-        emit sigValueChanged(m_sig.m_serviceId, m_sig.m_fileName, m_sig.m_itemInfo, m_sig.m_fieldName, eleValue, m_sig.m_instanceName);
-        PanelNeedPara para;
-        para.rawvalue=getVariantValue(element.getValue());
-        para.chnName=m_sig.m_vname;
-        para.sigName=m_sig.m_itemInfo;
-        para.pPanelControl=this;
-        QVariant inValue=QVariant::fromValue(&para);
-        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+        sendSomeIpValue(phyvalue);
     }
     else if(nullptr!=m_sysVar)
     {
@@ -217,19 +203,6 @@ void DoubleSpinBox::copyControl(PanelWidgetBase *control)
     this->setTextFont(dynamic_cast<DoubleSpinBox*>(control)->getTextFont());
     this->setBackgroundColor(dynamic_cast<DoubleSpinBox*>(control)->getBackgroundColor());
     PanelWidgetBase::copyControl(control);
-}
-
-void DoubleSpinBox::setSomeipvalue(const double val)
-{
-    SomeIPElement element(m_sig.m_cpp->type,val);
-    auto compumethod{m_sig.m_cpp->computhed};
-    if (!compumethod) return;
-    compumethod->convertRawToPhysical(element);
-    double phyValue=getVariantValue(element.getValue());
-    ui->doubleSpinBox->blockSignals(true);
-    ui->doubleSpinBox->setValue(phyValue);
-    ui->doubleSpinBox->blockSignals(false);
-    m_currentValue = phyValue;
 }
 
 void DoubleSpinBox::setSingleStep(double SingleStep)

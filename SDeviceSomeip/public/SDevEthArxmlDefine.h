@@ -88,6 +88,8 @@ enum DataType
     type_int64_t,
     type_float,
     type_double,
+    type_string,
+
 };
 
 

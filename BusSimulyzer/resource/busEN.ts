@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.1" language="en_US">
 <context>
@@ -5661,7 +5661,7 @@ Error code:%1</source>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="26"/>
-        <source>BusSimulyzer: New Project</source>
+        <source>DeBusExplorer: New Project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5851,7 +5851,7 @@ Error code:%1</source>
     <message>
         <location filename="../mainwindow.cpp" line="793"/>
         <location filename="../mainwindow.cpp" line="1647"/>
-        <source>Load project file fail! Please make sure the file is saved by BusSimulyzer!</source>
+        <source>Load project file fail! Please make sure the file is saved by DeBusExplorer!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

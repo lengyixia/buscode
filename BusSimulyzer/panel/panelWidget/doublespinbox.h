@@ -54,7 +54,6 @@ public:
 
     void displayRealValue(double trueValue);
     virtual void copyControl(PanelWidgetBase* control) override;
-    void setSomeipvalue(const double val) override;
 
 public slots:
     void setSingleStep(double SingleStep);

@@ -979,6 +979,22 @@ void PanelWidgetBase::setElementValue(ElementValue &value, std::shared_ptr<Cpp> 
     }
 }
 
+void PanelWidgetBase::sendSomeIpValue(double phyvalue)
+{
+    if (!m_sig.m_cpp)
+        return;
+    m_sig.m_cpp->setPhyValueNum(phyvalue);
+    PanelNeedPara para;
+    para.sigName = m_sig.m_itemInfo;
+    para.chnName = m_sig.m_vname;
+    para.msgId = m_sig.m_msgId;
+    para.someipRawvalue = m_sig.m_cpp->getRawValue();
+    para.pPanelControl = this;
+    QVariant invalue=QVariant::fromValue(&para);
+    emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl, invalue);
+    emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_itemInfo,m_sig.m_fieldName, m_sig.m_instanceName);
+}
+
 double PanelWidgetBase::calculatePhysicalValueFromRawvalue(const unsigned long long rawvalue)
 {
     double phyvalue{(double)rawvalue};
@@ -1029,15 +1045,6 @@ double PanelWidgetBase::calculatePhysicalValueFromRawvalue(const unsigned long l
             qDebug()<<"Not correct protocol!";
             return phyvalue;
         }
-    }
-    if (!m_sig.m_fieldName.isEmpty())
-    {
-        if( !m_sig.m_cpp) return phyvalue;
-        auto compumethod{m_sig.m_cpp->computhed};
-        if( !compumethod) return phyvalue;
-        SomeIPElement element(m_sig.m_cpp->type, rawvalue);
-        compumethod->convertRawToPhysical(element);
-        phyvalue = getVariantValue(element.getValue());
     }
     return phyvalue;
 }

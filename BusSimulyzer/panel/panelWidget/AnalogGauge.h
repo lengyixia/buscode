@@ -23,7 +23,6 @@ public:
     void loadCfg(const PAttriArray &attri) override;
     void saveCfg(PAttriArray& attri) override;
     void setvalue(const SigValueInfo& value) override;
-    void setSomeipvalue(const double val) override;
     //voisetRunningModede(bool mode) override {Q_UNUSED(mode)};
     virtual void copyControl(PanelWidgetBase* control) override;
     int getLowerRange(){return m_LowerRange;}
@@ -31,6 +30,7 @@ public:
     int getScaleAngle(){return m_scaleAngle;}
     void saveCustomComponentPara(const QString &customComponentName) override;
     void loadCustomComponentPara(const QString &customComponentName) override;
+    void refreshSomeIpData() override;
 
 public slots:
     void setLowerRange(const int lowerRange);

@@ -3252,49 +3252,46 @@ std::string ETHArxmlParser:: getFileXmlns(xmlNodePtr root)
     return xlms;
 }
 
+int getLenByDataType(DataType tp)
+{
+    switch (tp) {
+    case type_none:
+        return 0;
+        break;
+    case type_bool:
+    case type_uint8_t:
+    case type_int8_t:
+        return 1;
+        break;
+    case type_uint16_t:
+    case type_int16_t:
+        return 2;
+        break;
+    case type_uint32_t:
+    case type_int32_t:
+    case type_float:
+        return 4;
+        break;
+    case type_int64_t:
+    case type_uint64_t:
+    case type_double:
+        return 8;
+        break;
+    case type_string:
+        return 1;
+        break;
+    default:
+        break;
+    }
+    return 1;
+}
+
 int ETHArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp, std::shared_ptr<CppImplementationDataType> cppImplementationDataType)
 {
     cpp->arraySize=cppImplementationDataType->arraySize;
     cpp->vectorMaxSize=cppImplementationDataType->vectorMaxSize;
     cpp->shortName=cppImplementationDataType->shortName;
     //此处默认 <SW-DATA-DEF-PROPS>标签下面只有一个<SW-DATA-DEF-PROPS-VARIANTS>标签
-
-    if(cppImplementationDataType->swDataDefPropsConditional.size()>0)
-    {
-        cpp->dataConstrs=cppImplementationDataType->swDataDefPropsConditional.at(0)->dataConstrs;
-        cpp->computhed=cppImplementationDataType->swDataDefPropsConditional.at(0)->compuMethod;
-        if(cpp->dataConstrs!=nullptr)
-        {
-            std::shared_ptr<DataConstrs>  dataConstrs=cpp->dataConstrs;
-            cpp->currntValue=dataConstrs->lowerLimit;
-        }
-    }
-    else
-    {
-        cpp->dataConstrs=nullptr;
-        cpp->computhed=nullptr;
-    }
-    if(cppImplementationDataType!=nullptr)
-    {
-        std::unordered_map<std::string,FieldCategory> ca;
-        ca.insert(std::make_pair("TYPE_REFERENCE",TYPE_REFERENCE));
-        ca.insert(std::make_pair("VECTOR",VECTOR));
-        ca.insert(std::make_pair("STRUCTURE",STRUCTURE));
-        ca.insert(std::make_pair("VALUE",VALUE));
-        ca.insert(std::make_pair("ARRAY",ARRAY));
-        ca.insert(std::make_pair("STRING",STRING));
-        ca.insert(std::make_pair("NONE",NONE));
-        std::string cate=cppImplementationDataType->category;
-        auto it=ca.find(cate);
-        if(it!=ca.end())
-        {
-            cpp->categry=it->second;
-        }
-        else
-        {
-            cpp->categry=NONE;
-        }
-    }
     if(cppImplementationDataType->dataType!=nullptr)
     {
         std::unordered_map<std::string,DataType> ty;
@@ -3320,6 +3317,50 @@ int ETHArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp, std::shared_ptr<CppI
             cpp->type=type_none;
         }
     }
+
+    if(cppImplementationDataType->swDataDefPropsConditional.size()>0)
+    {
+        cpp->dataConstrs=cppImplementationDataType->swDataDefPropsConditional.at(0)->dataConstrs;
+        cpp->computhed=cppImplementationDataType->swDataDefPropsConditional.at(0)->compuMethod;
+        if(cpp->dataConstrs!=nullptr)
+        {
+            std::shared_ptr<DataConstrs>  dataConstrs=cpp->dataConstrs;
+            SomeIPElement val;
+            val.setValue(dataConstrs->lowerLimit);
+            cpp->setPhyValue(val);
+        }
+        else
+            cpp->rawValue.resize(getLenByDataType(cpp->type));
+    }
+    else
+    {
+        cpp->dataConstrs=nullptr;
+        cpp->computhed=nullptr;
+        cpp->rawValue.resize(getLenByDataType(cpp->type));
+    }
+
+    if(cppImplementationDataType!=nullptr)
+    {
+        std::unordered_map<std::string,FieldCategory> ca;
+        ca.insert(std::make_pair("TYPE_REFERENCE",TYPE_REFERENCE));
+        ca.insert(std::make_pair("VECTOR",VECTOR));
+        ca.insert(std::make_pair("STRUCTURE",STRUCTURE));
+        ca.insert(std::make_pair("VALUE",VALUE));
+        ca.insert(std::make_pair("ARRAY",ARRAY));
+        ca.insert(std::make_pair("STRING",STRING));
+        ca.insert(std::make_pair("NONE",NONE));
+        std::string cate=cppImplementationDataType->category;
+        auto it=ca.find(cate);
+        if(it!=ca.end())
+        {
+            cpp->categry=it->second;
+        }
+        else
+        {
+            cpp->categry=NONE;
+        }
+    }
+
 
     for(size_t i=0;i<cppImplementationDataType->cppTemplateArgument.size();i++)
     {

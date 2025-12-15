@@ -240,6 +240,17 @@ void ProgressBar::loadCustomComponentPara(const QString &customComponentName)
     PanelWidgetBase::loadCustomComponentPara(customComponentName);
 }
 
+void ProgressBar::refreshSomeIpData()
+{
+    double phyvalue{m_sig.m_cpp->getPhyValue().getValueNum()};
+    uint barvalue=double(phyvalue-m_sig.m_minPhyValue)/double(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)*100;
+    ui->progressBar->setValue(barvalue);
+    if(m_decimalPlace!=0)
+    {
+        ui->progressBar->setFormat(QString("%1").arg(QString::number(phyvalue,'f',m_decimalPlace)));
+    }
+}
+
 void ProgressBar::setCurrentValue(const int &currentValue)
 {
     uint barvalue=double(currentValue-m_sig.m_minPhyValue)/double(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)*100;
@@ -290,16 +301,6 @@ void ProgressBar::setvalue(const SigValueInfo &value)
     if(m_decimalPlace!=0)
     {
      ui->progressBar->setFormat(QString("%1").arg(QString::number(value.phyValue,'f',m_decimalPlace))+value.unit);
-    }
-}
-
-void ProgressBar::setSomeipvalue(const double val)
-{
-    uint barvalue=double(val-m_sig.m_minPhyValue)/double(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)*100;
-    ui->progressBar->setValue(barvalue);
-    if(m_decimalPlace!=0)
-    {
-     ui->progressBar->setFormat(QString("%1").arg(QString::number(val,'f',m_decimalPlace)));
     }
 }
 

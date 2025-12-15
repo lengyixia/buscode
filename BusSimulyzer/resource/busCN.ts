@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.1" language="zh_CN">
 <context>
@@ -7765,7 +7765,7 @@ Console</source>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="26"/>
-        <source>BusSimulyzer: New Project</source>
+        <source>DeBusExplorer: New Project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8272,8 +8272,8 @@ Variables</source>
     <message>
         <location filename="../mainwindow.cpp" line="793"/>
         <location filename="../mainwindow.cpp" line="1647"/>
-        <source>Load project file fail! Please make sure the file is saved by BusSimulyzer!</source>
-        <translation>加载项目文件失败！请确保文件由BusSimulyzer保存！</translation>
+        <source>Load project file fail! Please make sure the file is saved by DeBusExplorer!</source>
+        <translation>加载项目文件失败！请确保文件由DeBusExplorer保存！</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="838"/>

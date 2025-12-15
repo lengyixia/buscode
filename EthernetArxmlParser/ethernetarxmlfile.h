@@ -41,8 +41,26 @@ public:
     c_int32_t vectorMaxSize;
     c_int32_t vectorSize=0; //无用
     //string类型
-    std::string string;
-    double currntValue=0.0;//存储当前物理值
+    ByteArray rawValue;
+    SomeIPElement getPhyValue(){return computhed->getPhyFromRaw(rawValue,type);}
+    ByteArray getRawValue()const{return rawValue;}
+
+    //以字符串形式返回raw值
+    std::string getRawValueNum()const;
+    void setPhyValue(const SomeIPElement& phy){rawValue=computhed->getRawDataFromPhy(phy,type);}
+    void setPhyValueNum(const double& phy){
+        SomeIPElement p;
+        p.setValue(phy);
+        rawValue=computhed->getRawDataFromPhy(p,type);
+    }
+    template<typename T>
+    void setRawValue(const T& value){
+        static_assert(std::is_arithmetic_v<T>,
+                      "模板参数仅支持算术类型（int/float/char/bool 等）");
+        rawValue=ByteArray((char*)&value,(char*)&value+sizeof(T));
+    }
+
+
     int configCppByRawData(std::vector<char> &rawData);
     int configCppByCategory(FieldCategory category, std::vector<char> &rawData);
     int configCppInTypeReference(std::vector<char> &rawData);
@@ -80,6 +98,11 @@ private:
     static void insertLengthData(std::vector<char> &rawData, int len);
     static bool getLengthData(std::vector<char> &rawData, int &len);
 };
+
+template<>
+inline void Cpp::setRawValue<ByteArray>(const ByteArray& raw){rawValue=raw;}
+template<>
+inline void Cpp::setRawValue<std::string>(const std::string& raw){rawValue=ByteArray(raw.begin(),raw.end());}
 
 class ETHArxmlParser;
 

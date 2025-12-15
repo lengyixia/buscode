@@ -67,7 +67,7 @@ void ProjectLoadHelper::makeModuleFromConfig(const QString& path)
     AppSingleton<ProjectObject>::instance().setProjectPath(path);
     ProjectManager::instance()->clearAllModule();
     QString projectName = filePathToProjectName(path);
-    m_mainWindow.setWindowTitle(QString("BusSimulyzer: %1").arg(projectName));
+    m_mainWindow.setWindowTitle(QString("DeBusExplorer: %1").arg(projectName));
     AppSingleton<ProjectObject>::instance().addHistoryPath(path);
     m_mainWindow.setRecentProjectAction();
 }
@@ -822,72 +822,58 @@ void ProjectLoadHelper::loadWorkWindowGeometry(const QVariantMap &pageMap, WorkM
     }
 }
 
+
 void ProjectLoadHelper::loadSomeIpSimulationWindow(const QString &proPath)
 {
-    PModule module{ProjectManager::instance()->getModule(NoTypeModule,"someIpSimulationPage")};
-    if(!module)
-        return;
-    for(auto &item:module->getAttriMap())
+    PModule module{ProjectManager::instance()->getModule(NoTypeModule, "SOMEIP_SIMULATIONPAGE")};
+    if (!module) return;
+    auto attriWindowTitleMap{module->getAttriMap()};
+    for (auto &windowInfo: attriWindowTitleMap)
     {
-        SomeipServerClientSettingWindow *csWindow = new SomeipServerClientSettingWindow;
-        QString windowNm=item.first;
-        auto children=item.second.get()->getChildren();
-        QList<QMap<QString, QVariant>> mpList;
-        for(auto &child:children)
-        {
-            QMap<QString, QVariant> mp;
-            auto instanceName{child.second->getName()};
-            auto& atti=child.second.get()->getAttriMap();
-            auto fileName{atti.value("fileName").toString()};
-            // 如果更换到别的电脑上绝对路径可能找不到
-            if(!AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded().contains(fileName))
-            {
-                QString filepath = QString("%1/%2").arg(QFileInfo(proPath).path())
-                        .arg(QFileInfo(fileName).fileName());
-                if(QFileInfo(filepath).isFile()) { fileName = filepath;}
-            }
-            auto role{atti.value("instanceRole").toString()};
-            auto egrps{atti.value("egrpIds").toString().split(',')};
-            auto pythonPath{atti.value("pythonPath").toString()};
-            mp.insert("instanceName", instanceName);
-            mp.insert("fileName", fileName);
-            mp.insert("instanceRole", role);
-            mp.insert("egrpIds", egrps);
-            mp.insert("pythonPath", pythonPath);
-            auto subChildren=child.second.get()->getChildren();
-            if(subChildren.size() == 2)
-            {
-                auto methodAtti = subChildren.at(1).second->getAttriMap();
-                QMap<quint16, QString> methodDataMap;
-                for(auto methodIt = methodAtti.begin(); methodIt != methodAtti.end(); methodIt++)
-                {
-                    auto methodIds = methodIt.key().split('-');
-                    if(methodIds.size() < 2) continue;
-                    quint16 methodId = methodIds.at(1).toUInt();
-                    auto methodData = methodIt.value().toString();
-                    methodDataMap.insert(methodId, methodData);
-                }
-                mp.insert("MethodData", QVariant::fromValue(methodDataMap));
-                auto fieldAtti = subChildren.at(0).second->getAttriMap();
-                QMap<QString, QString> fieldDataMap;
-                for(auto fieldIt = fieldAtti.begin(); fieldIt != fieldAtti.end(); fieldIt++)
-                {
+        auto windowTitle{windowInfo.first};
+        SomeipServerClientSettingWindow *simulationWindow{new SomeipServerClientSettingWindow};
+        // 获取client信息
+        auto clientInfo{windowInfo.second->getChild("ClientInstance")};
+        auto clientAttri{clientInfo->getAttriMap().toStdMap()};
+        QList<RequiredInstanceInfoPair> clientList;
 
-                    auto fieldName = fieldIt.key();
-                    auto fieldData = fieldIt.value().toString();
-                    fieldDataMap.insert(fieldName, fieldData);
-                }
-                mp.insert("FieldData", QVariant::fromValue(fieldDataMap));
-            }
-            mpList.push_back(mp);
+        for (auto instanceinfo: clientAttri)
+        {
+            auto instanceAndFile{instanceinfo.first};
+            QList<EventId> eventids{instanceinfo.second.value<QList<EventId>>()};
+            clientList.append({instanceAndFile, eventids});
         }
+
+        // 获取Server信息
+        auto serverInfo{windowInfo.second->getChild("ServiceInstance")};
+
+        auto dataMap{serverInfo->getChild("DataInfo")->getAttriMap().toStdMap()};
+        auto scriptMap{serverInfo->getChild("ScriptInfo")->getAttriMap().toStdMap()};
+        QList<ServiceInstanceInfoPair> serviceDataList;
+        for (auto servicedataInfo: dataMap)
+        {
+            auto instanceAndFile{servicedataInfo.first};
+            QList<FieldDataPair> fieldDataList{servicedataInfo.second.value<QList<FieldDataPair>>()};
+            serviceDataList.append({instanceAndFile, fieldDataList});
+        }
+        QList<ServiceInstancePythonInfoPait> serviceScriptList;
+        for (auto servicescriptInfo: scriptMap)
+        {
+            auto instanceAndFile{servicescriptInfo.first};
+            QString scriptPath{servicescriptInfo.second.toString()};
+            serviceScriptList.append({instanceAndFile, scriptPath});
+        }
+        simulationWindow->configRequiredInstanceParamit(clientList);
+        simulationWindow->configOfferInstanceDataParamit(serviceDataList);
+        simulationWindow->configOfferInstancePythonParamit(serviceScriptList);
+
 //        csWindow->loadConfigInstance(mpList,proPath);
         WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_ecuMenu,
-                                                                  csWindow,
-                                                                  windowNm,
+                                                                  simulationWindow,
+                                                                  windowTitle,
                                                                   m_mainWindow.m_ecuNum);
-        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(csWindow);
-        auto amp=item.second->getAttriMap();
+        AppSingleton<ProjectSaveHelper>::instance().keepWorkWidget(simulationWindow);
+        auto amp=windowInfo.second->getAttriMap();
         loadWorkWindowGeometry(amp,workSub);
         emit AppSingleton<ArxmlServiceInfo>::instance().arxmlFileUpdate();
     }

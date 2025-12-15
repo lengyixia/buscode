@@ -42,6 +42,7 @@ enum SomeIpError{
     MSGPATH_NOT_FOUND_IN_ARXML = 1,
     NULLPTR_IN_ARXML = 2,
     ARXML_PARSE_FAIL = 3,
+    PARSE_RAWDATA_ERROR = 4
 
 };
 
@@ -147,23 +148,25 @@ struct EndPoint{
 //定义一个属性/事件值的类型
 enum ElementValueType:int{
     E_UNKOWN_TYPE=0,
-    E_BOOL=1,
-    E_UCHAR=2,
-    E_CHAR=3,
-    E_UWORD=4,
+    E_BOOL,
+    E_UCHAR,
+    E_CHAR,
+    E_UWORD,
     E_USHORT=E_UWORD,
-    E_WORD=5,
+    E_WORD,
     E_SHORT=E_WORD,
-    E_UDWORD=6,
+    E_UDWORD,
     E_UINT=E_UDWORD,
-    E_DWORD=7,
+    E_DWORD,
     E_INT=E_DWORD,
-    E_ULONGLONG = 8,
-    E_LONGLONG=9,
-    E_FLOAT=10,
-    E_DOUBLE=11,
-    E_STRING=12, //string类型
-    E_COMPLEX_TYPE=13, //复合类型类型，使用连续字节数组存储
+    E_ULONGLONG,
+    E_LONGLONG,
+    E_FLOAT,
+    E_DOUBLE,
+    E_STRING, //string类型
+    E_COMPLEX_TYPE, //复合类型类型，使用连续字节数组存储
+
+
 };
 
 struct ElementValue{

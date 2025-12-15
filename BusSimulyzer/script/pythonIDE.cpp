@@ -54,11 +54,11 @@ pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
         dir.mkpath(rootPath);
     }
 
-    bool ok = QFile::copy(QCoreApplication::applicationDirPath()+"/BusSimulyzerPyLib.py", QDir::homePath() + Constants::APP_CONFIG_PATH+"python/BusSimulyzerPyLib.py");
+    bool ok = QFile::copy(QCoreApplication::applicationDirPath()+"/PyFileLibs/PyLib.py", QDir::homePath() + Constants::APP_CONFIG_PATH+"python/PyLib.py");
     if (!ok) {
-        qInfo()<<"Copy BusSimulyzerPyLib.py file fail!";
+        qInfo()<<"Copy PyLib.py file fail!";
     }
-    qDebug()<<QCoreApplication::applicationDirPath()+"/BusSimulyzerPyLib.py"<<QDir::homePath() + Constants::APP_CONFIG_PATH+"python/BusSimulyzerPyLib.py";
+    qDebug()<<QCoreApplication::applicationDirPath()+"/PyFileLibs/PyLib.py"<<QDir::homePath() + Constants::APP_CONFIG_PATH+"python/PyLib.py";
     auto &&sysVarFileFullName{QDir::homePath() + Constants::APP_CONFIG_PATH+"python/SysVar.py"};
     QFileInfo sysVarFileInfo{sysVarFileFullName};
     if(!QFileInfo::exists(sysVarFileFullName))
@@ -179,10 +179,10 @@ QsciScintilla *pythonIDE::creatOneCodeEdit()
     codeEdit->setFoldMarginColors(Qt::gray, Qt::lightGray);
     codeEdit->SendScintilla(QsciScintilla::SCI_SETTABWIDTH, 4);
     //codeEdit->setAutoCompletionUseSingle(QsciScintilla::AcusNever);
-    codeEdit->append("#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom BusSimulyzerPyLib import *\n");
+    codeEdit->append("#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom PyLib import *\n");
     //代码提示
     QsciAPIs *pythonApis = new QsciAPIs(textLexer);
-    pythonApis->load(":/resource/BusSimulyzerPy/Python-3.8.api");
+    pythonApis->load(":/resource/PyFiles/Python-3.8.api");
     pythonApis->prepare();
     updateApisDatabase(pythonApis);
 
@@ -261,7 +261,7 @@ void pythonIDE::setText(QString filePath)
         }
     }
     //设置文件标题
-    if (codeEdit->text() == "#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom BusSimulyzerPyLib import *\n")
+    if (codeEdit->text() == "#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom PyLib import *\n")
     {
         ui->twCodeWindow->setTabText(ui->twCodeWindow->currentIndex(), fileName);
     } else {
@@ -300,7 +300,7 @@ void pythonIDE::closeOneTabWidget(int index)
         codeEdit->clear();
         codeEdit->setFilePath("");
         ui->twCodeWindow->setTabText(0, "new0.sapy");
-        codeEdit->append("#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom BusSimulyzerPyLib import *\n");
+        codeEdit->append("#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom PyLib import *\n");
     }
     else
     {
@@ -651,7 +651,7 @@ void pythonIDE::initUi()
     ui->treeViewSymbols->expandAll();
 
     // 加载JSON文件
-    QFile file(":/resource/BusSimulyzerPy/help.json");
+    QFile file(":/resource/PyFiles/help.json");
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
     {
         qDebug() << "Failed to open JSON file.";
@@ -974,7 +974,7 @@ int pythonIDE::saveFile(int tabIndex)
 
     if(filePath == "")
     {
-        if(codeEdit->text()!="#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom BusSimulyzerPyLib import *\n")
+        if(codeEdit->text()!="#coding = utf-8\nimport sys\nif 'SysVar' in sys.modules:\n    del sys.modules['SysVar']\nfrom SysVar import *\nfrom PyLib import *\n")
         {
             QString title = "Save File";
             QString content = "Will you save the current file?";

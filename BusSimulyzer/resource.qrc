@@ -2,11 +2,6 @@
     <qresource prefix="/">
         <file>resource/busCN.qm</file>
         <file>resource/busEN.qm</file>
-        <file>resource/BusSimulyzerPy/BusSimulyzerjedi.py</file>
-        <file>resource/BusSimulyzerPy/BusSimulyzerPyLib.py</file>
-        <file>resource/BusSimulyzerPy/help.html</file>
-        <file>resource/BusSimulyzerPy/help.json</file>
-        <file>resource/BusSimulyzerPy/Python-3.8.api</file>
         <file>resource/images/allused/addFromDb_.svg</file>
         <file>resource/images/allused/cross.png</file>
         <file>resource/images/allused/start.png</file>
@@ -166,5 +161,10 @@
         <file>resource/images/monitorpage/no_cursor.png</file>
         <file>resource/images/monitorpage/hengxian.svg</file>
         <file>resource/images/simulationpage/disableDesignerMode.svg</file>
+        <file>resource/PyFiles/help.html</file>
+        <file>resource/PyFiles/help.json</file>
+        <file>resource/PyFiles/Jedi.py</file>
+        <file>resource/PyFiles/PyLib.py</file>
+        <file>resource/PyFiles/Python-3.8.api</file>
     </qresource>
 </RCC>

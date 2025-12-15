@@ -357,8 +357,8 @@ void PanelSiganalDisplayDialog::fillSomeIpFieldInfo(signalInfo &sigInfo, QStanda
     }
     sigInfo.m_minPhyValue = cpp->dataConstrs->lowerLimit;
     sigInfo.m_maxPhyValue = cpp->dataConstrs->upperLimit;
-    sigInfo.defaultValue = cpp->currntValue;
-    sigInfo.defaultText = cpp->string.data();
+    sigInfo.defaultValue = cpp->getPhyValue().getValueNum();
+    sigInfo.defaultText = cpp->getPhyValue().getValueString().c_str();
     sigInfo.m_vname = "Eth";
     if(sigInfo.m_valueList.empty())
     {

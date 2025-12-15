@@ -47,23 +47,6 @@ void CheckBox::setTextFont(const QFont &font)
     PanelWidgetBase::setTextFont(font);
 }
 
-void CheckBox::setSomeipvalue(const double val)
-{
-    SomeIPElement element(m_sig.m_cpp->type,val);
-    auto compumethod=m_sig.m_cpp->computhed;
-    compumethod->convertRawToPhysical(element);
-    double phyValue=getVariantValue(element.getValue());
-    Qt::CheckState state;
-    if(m_uncheckedValue==phyValue)
-        state=Qt::Unchecked;
-    else if(m_checkedValue==phyValue)
-        state=Qt::Checked;
-    else return;
-    ui->checkBox->blockSignals(true);
-    ui->checkBox->setCheckState(state);
-    ui->checkBox->blockSignals(false);
-}
-
 void CheckBox::setcheckedValue(const int &checkedValue)
 {
     m_checkedValue=checkedValue;
@@ -272,22 +255,7 @@ void CheckBox::CheckBoxState(int state)
     }
     if (!m_sig.m_fieldName.isEmpty())
     {
-        if( !m_sig.m_cpp) return;
-        auto compumethod{m_sig.m_cpp->computhed};
-        if( !compumethod) return;
-        SomeIPElement element(m_sig.m_cpp->type, phyvalue);
-        compumethod->convertPhysicalToRaw(element);
-        ElementValue eleValue;
-        setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
-        emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_itemInfo,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-        PanelNeedPara para;
-        para.chnName = m_sig.m_vname;
-        para.sigName = m_sig.m_itemInfo;
-        para.msgId = m_sig.m_msgId;
-        para.rawvalue = getVariantValue(element.getValue());
-        para.pPanelControl = this;
-        QVariant inValue=QVariant::fromValue(&para);
-        AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+        sendSomeIpValue(phyvalue);
     }
     else if(nullptr!=m_sysVar)
     {

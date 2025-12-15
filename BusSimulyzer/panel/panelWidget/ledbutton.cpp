@@ -185,19 +185,6 @@ void LEDButton::setvalue(const SigValueInfo &sigvalue)
     }
 }
 
-void LEDButton::setSomeipvalue(const double val)
-{
-    QString key = QString("[%1]").arg(val);
-    for(auto &p:itemColors)
-    {
-        if(p.first.contains(key))
-        {
-            m_light->setBgColor(p.second);
-            break;
-        }
-    }
-}
-
 void LEDButton::loadCfg(const PAttriArray &attri)
 {
     PanelWidgetBase::loadCfg(attri);
@@ -338,6 +325,20 @@ void LEDButton::copyControl(PanelWidgetBase *control)
 
     this->setItemColors(dynamic_cast<LEDButton*>(control)->getItemColors());
     PanelWidgetBase::copyControl(control);
+}
+
+void LEDButton::refreshSomeIpData()
+{
+    double phyvalue{m_sig.m_cpp->getPhyValue().getValueNum()};
+    QString key = QString("[%1]").arg(phyvalue);
+    for(auto &p:itemColors)
+    {
+        if(p.first.contains(key))
+        {
+            m_light->setBgColor(p.second);
+            break;
+        }
+    }
 }
 
 void LEDButton::setLightShape(int Style)

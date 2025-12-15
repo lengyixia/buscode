@@ -30,6 +30,7 @@ public:
         numbershow(place);
     }
     virtual void copyControl(PanelWidgetBase* control) override;
+    void refreshSomeIpData() override;
 
 private:
     Ui::Lcd *ui;
@@ -42,7 +43,6 @@ private:
     QString m_un;
     double m_pi;
     void setvalue(const SigValueInfo& value) override;
-    void setSomeipvalue(const double val) override;
     virtual void decreaseModuleCount(const int &subtrahend) override;
 private slots:
     void numbershow(const int &place);

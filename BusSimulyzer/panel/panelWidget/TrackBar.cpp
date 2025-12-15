@@ -193,26 +193,6 @@ void TrackBar::copyControl(PanelWidgetBase *control)
     PanelWidgetBase::copyControl(control);
 }
 
-void TrackBar::setSomeipvalue(const double val)
-{
-    SomeIPElement element(m_sig.m_cpp->type,val);
-    auto compumethod=m_sig.m_cpp->computhed;
-    compumethod->convertRawToPhysical(element);
-    double phyValue=getVariantValue(element.getValue());
-    ui->doubleSpinBox->blockSignals(true);
-    ui->doubleSpinBox->setValue(phyValue);
-    ui->doubleSpinBox->blockSignals(false);
-    double maxSlider=ui->horizontalSlider1->maximum();
-    double minSlider=ui->horizontalSlider1->minimum();
-    double maxPhy=m_sig.m_maxPhyValue;
-    double minPhy=m_sig.m_minPhyValue;
-    int value=((phyValue-minPhy)/(maxPhy-minPhy))*(maxSlider-minSlider);
-    ui->horizontalSlider1->blockSignals(true);
-    ui->horizontalSlider1->setValue(value);
-    ui->horizontalSlider1->setCurValue(value);
-    ui->horizontalSlider1->blockSignals(false);
-}
-
 void TrackBar::updateAppearanceBySignal(const signalInfo &signal)
 {
     Q_UNUSED(signal);
@@ -411,21 +391,7 @@ void TrackBar::on_horizontalSlider1_valueChanged(int value)
     }
     else if(!m_sig.m_fieldName.isEmpty())
     {
-        if( !m_sig.m_cpp) return;
-        auto compumethod = m_sig.m_cpp->computhed;
-        if( !compumethod) return;
-        SomeIPElement element(m_sig.m_cpp->type, phyvalue);
-        compumethod->convertPhysicalToRaw(element);
-        ElementValue eleValue;
-        setElementValue(eleValue, m_sig.m_cpp, getVariantValue(element.getValue()));
-        emit sigValueChanged(m_sig.m_serviceId, m_sig.m_fileName, m_sig.m_itemInfo, m_sig.m_fieldName, eleValue, m_sig.m_instanceName);
-        PanelNeedPara para;
-        para.rawvalue=getVariantValue(element.getValue());
-        para.chnName=m_sig.m_vname;
-        para.sigName=m_sig.m_itemInfo;
-        para.pPanelControl=this;
-        QVariant inValue=QVariant::fromValue(&para);
-        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+        sendSomeIpValue(phyvalue);
     }
     else if(m_sysVar!=nullptr)
     {
@@ -502,21 +468,7 @@ void TrackBar::on_doubleSpinBox_valueChanged(double trueValue)
     }
     else if(!m_sig.m_fieldName.isEmpty())
     {
-        if( !m_sig.m_cpp) return;
-        auto compumethod = m_sig.m_cpp->computhed;
-        if( !compumethod) return;
-        SomeIPElement element(m_sig.m_cpp->type, phyvalue);
-        compumethod->convertPhysicalToRaw(element);
-        ElementValue eleValue;
-        setElementValue(eleValue, m_sig.m_cpp, getVariantValue(element.getValue()));
-        emit sigValueChanged(m_sig.m_serviceId, m_sig.m_fileName, m_sig.m_itemInfo, m_sig.m_fieldName, eleValue, m_sig.m_instanceName);
-        PanelNeedPara para;
-        para.rawvalue=getVariantValue(element.getValue());
-        para.chnName=m_sig.m_vname;
-        para.sigName=m_sig.m_itemInfo;
-        para.pPanelControl=this;
-        QVariant inValue=QVariant::fromValue(&para);
-        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+        sendSomeIpValue(phyvalue);
     }
     else if(m_sysVar!=nullptr)
     {

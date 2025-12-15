@@ -124,6 +124,19 @@ void DisplayValue::loadCustomComponentPara(const QString &customComponentName)
     PanelWidgetBase::loadCustomComponentPara(customComponentName);
 }
 
+void DisplayValue::refreshSomeIpData()
+{
+    double phyvalue{m_sig.m_cpp->getPhyValue().getValueNum()};
+    if(m_sig.type==signalType::signalDiscrete&&m_signalValueListMap!=nullptr)
+    {
+        ui->label->setText(m_signalValueListMap->value((qRound(phyvalue))));
+    }
+    else
+    {
+        ui->label->setText(QString::number(phyvalue,'f',m_sig.decimalNumber));
+    }
+}
+
 void DisplayValue::copyControl(PanelWidgetBase *control)
 {
     this->setUnitFont(dynamic_cast<DisplayValue*>(control)->getUnitFont());
@@ -259,24 +272,6 @@ void DisplayValue::setvalue(const SigValueInfo &value)
         ui->label->setText(QString::number(value.phyValue,'f',m_sig.decimalNumber));
     }
     //setLabelText(value.phyValue);
-}
-
-void DisplayValue::setSomeipvalue(const double val)
-{
-    if(m_sig.type==signalType::signalDiscrete&&m_signalValueListMap!=nullptr)
-    {
-        ui->label->setText(m_signalValueListMap->value((qRound(val))));
-    }
-    else
-    {
-        ui->label->setText(QString::number(val,'f',m_sig.decimalNumber));
-    }
-
-}
-
-void DisplayValue::setSomeipTextValue(const QString &value)
-{
-    ui->label->setText(value);
 }
 
 void DisplayValue::decreaseModuleCount(const int &subtrahend)

@@ -69,24 +69,6 @@ void ComboBox::copyControl(PanelWidgetBase *control)
     PanelWidgetBase::copyControl(control);
 }
 
-void ComboBox::setSomeipvalue(const double val)
-{
-    SomeIPElement element(m_sig.m_cpp->type,val);
-    auto compumethod=m_sig.m_cpp->computhed;
-    compumethod->convertRawToPhysical(element);
-    double phyValue=getVariantValue(element.getValue());
-    for(auto gearIt=gearMap.begin();gearIt!=gearMap.end();gearIt++)
-    {
-        auto rawDesc=gearIt.key();
-        if(phyValue==gearIt.value().toDouble())
-        {
-            ui->comboBox->blockSignals(true);
-            ui->comboBox->setCurrentText(rawDesc);
-            ui->comboBox->blockSignals(false);
-        }
-    }
-}
-
 void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
@@ -270,21 +252,7 @@ void ComboBox::onComboBoxTextChanged()
     }
     if(!m_sig.m_fieldName.isEmpty())
     {
-        if (!m_sig.m_cpp) return;
-        auto compumethod{m_sig.m_cpp->computhed};
-        if (!compumethod) return;
-        SomeIPElement element(m_sig.m_cpp->type,phyvalue);
-        compumethod->convertPhysicalToRaw(element);
-        ElementValue eleValue;
-        setElementValue(eleValue,m_sig.m_cpp,getVariantValue(element.getValue()));
-        emit sigValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_itemInfo,m_sig.m_fieldName,eleValue,m_sig.m_instanceName);
-        PanelNeedPara para;
-        para.chnName = m_sig.m_vname;
-        para.sigName = m_sig.m_itemInfo;
-        para.rawvalue = getVariantValue(element.getValue());
-        para.pPanelControl = this;
-        QVariant inValue = QVariant::fromValue(&para);
-        emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl,inValue);
+        sendSomeIpValue(phyvalue);
     }
     else if(nullptr!=m_sysVar)
     {

@@ -23,7 +23,7 @@
    </size>
   </property>
   <property name="windowTitle">
-   <string>BusSimulyzer: New Project</string>
+   <string>DeBusExplorer: New Project</string>
   </property>
   <property name="styleSheet">
    <string notr="true"/>

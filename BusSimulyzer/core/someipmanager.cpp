@@ -25,6 +25,14 @@ SomeIpManager::SomeIpManager(QObject *parent)
 void SomeIpManager::serviceFieldValueMethodCallRespCallBack(ServiceId serviceId, MethodId methodId, const FieldValue *value, char returncode, const char *fieldName)
 {
     QByteArray bytes(value->value, value->len);
+    QString fdname(fieldName);
+    if(!fdname.isEmpty())
+    {
+        auto&& path=ServiceIdOfFileName.value(serviceId);
+        if(!path.isEmpty())
+            modifyFieldInfoByRawData(path,fieldName,bytes);
+    }
+
     if (!QString::fromStdString(fieldName).isEmpty())
     {
         emit sigRecvFieldValue(serviceId, methodId, QString(fieldName), bytes);
@@ -102,11 +110,14 @@ int SomeIpManager::addOfferService(WindowId winid, const QString &filePath, cons
     auto interface{arxmlServiceInfo.getInterfaceByInsName(filePath, instanceName)};
     if (!interface)
         return 1;
+    ServiceIdOfFileName.insert(interface->serviceInterfaceId,filePath);
     auto &vec{OfferedServiceInfo[interface->serviceInterfaceId]};
     if (vec.contains(winid)) // 该窗口已经配置过该instance
         return 0;
-    vec.append(winid); // 没有配置将窗口id加入到vector中
-    return ::addOfferServiceFromDatabase(arxmlhandle, instanceName.toStdString().data(), GateWayMappedipAddr);
+    auto ret{::addOfferServiceFromDatabase(arxmlhandle, instanceName.toStdString().data(), GateWayMappedipAddr)};
+    if (!ret)
+        vec.append(winid); // 没有配置将窗口id加入到vector中
+    return ret;
 }
 
 int SomeIpManager::removeOfferService(WindowId winid, ServiceId id)
@@ -124,11 +135,14 @@ int SomeIpManager::addRequiredService(WindowId winid, const QString &filePath, c
     auto &arxmlServiceInfo{AppSingleton<ArxmlServiceInfo>::instance()};
     auto arxmlhandle{arxmlServiceInfo.getArxmlFileByFName(filePath.toStdString().data())};
     auto interface{arxmlServiceInfo.getInterfaceByInsName(filePath, instanceName)};
+    ServiceIdOfFileName.insert(interface->serviceInterfaceId,filePath);
     auto& vec=RequiredServiceInfo[interface->serviceInterfaceId];
     if(vec.contains(winid))
         return 0;
-    vec.append(winid);
-    return ::addRequiredServiceFromDatabase(arxmlhandle, instanceName.toStdString().data(), groupToSubcript, GateWayMappedipAddr);
+    auto ret{::addRequiredServiceFromDatabase(arxmlhandle, instanceName.toStdString().data(), groupToSubcript, GateWayMappedipAddr)};
+    if (!ret)
+        vec.append(winid);
+    return ret;
 }
 
 int SomeIpManager::removeRequiredService(WindowId winid, ServiceId id)
@@ -156,11 +170,22 @@ bool SomeIpManager::configInstanceArxmlDefault(WindowId Winid, const QString fil
     auto &arxmlServiceInfo{AppSingleton<ArxmlServiceInfo>::instance()};
     auto roleinArxml{arxmlServiceInfo.getInstanceType(fileName, instanceName)};
     if (roleinArxml == PROVIDED_INSTANCE)
-        return configInstanceToClient(Winid, fileName, instanceName);
+    {
+        if (configInstanceToClient(Winid, fileName, instanceName))
+        {
+            m_instancePair.push_back({instanceName, fileName});
+            return true;
+        }
+    }
     else if(roleinArxml == REQUIRED_INSTANCE)
-        return configInstanceToServer(Winid, fileName, instanceName);
-    else
-        return false;
+    {
+        if (configInstanceToServer(Winid, fileName, instanceName))
+        {
+            m_instancePair.push_back({instanceName, fileName});
+            return true;
+        }
+    }
+    return false;
 }
 
 
@@ -358,9 +383,15 @@ void SomeIpManager::removeInstanceInNetwork(WindowId winid, const QString &fileN
     auto interfacePtr{AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName)};
     auto roleinNetwork{getInstanceRole(fileName, instanceName)};
     if (roleinNetwork == InstanceRole::Server)
+    {
+        m_instancePair.removeAll({instanceName, fileName});
         removeOfferService(winid, interfacePtr->serviceInterfaceId);
+    }
     else if(roleinNetwork == InstanceRole::Client)
+    {
+        m_instancePair.removeAll({instanceName, fileName});
         removeRequiredService(winid, interfacePtr->serviceInterfaceId);
+    }
     else return;
 }
 
@@ -377,16 +408,6 @@ bool SomeIpManager::isInstanceExisting(const QString &fileName,const QString &in
     return m_serverList.contains(interface->serviceInterfaceId)||m_clientList.contains(interface->serviceInterfaceId);
 }
 
-void SomeIpManager::setServiceValueVectorSize(const QString fileName, const QString &namePath, int size)
-{
-
-}
-
-int SomeIpManager::setSomeipItemValue(const QString &filename, const QString &namePath, const ElementValue &value)
-{
-
-}
-
 void SomeIpManager::makeRawdatafromDatabase(const QString &arxmlfilePath, const QString &instanceName, const QString &fieldName, CharVector &rawdata)
 {
     auto &arxmlServiceInfo{AppSingleton<ArxmlServiceInfo>::instance()};
@@ -396,6 +417,7 @@ void SomeIpManager::makeRawdatafromDatabase(const QString &arxmlfilePath, const 
     auto ret{::makeFieldValueDataArrayFromDb(arxmlHanlde, instanceName.toStdString().data(), fieldName.toStdString().data(), rawdata.data(), 4096, &realSize)};
     if (ret)
         rawdata.clear();
+    rawdata.resize(realSize);
 }
 
 void SomeIpManager::callServiceMethod(ServiceId serviceid, MethodId methodid, const FieldValue *paramit, bool neewResp)
@@ -409,15 +431,6 @@ int SomeIpManager::modifyFieldInfoByRawData(const QString &arxmlfilePath, const 
     auto arxmlhanlde{arxmlservice.getArxmlFileByFName(arxmlfilePath)};
     QByteArray tmprawData{rawdata};
     return ::modifyFieldInfoByRawData(arxmlhanlde, fieldName.toStdString().data(), tmprawData.data(), tmprawData.size());
-}
-
-int SomeIpManager::getElementInfoInField(const QString &arxmlfilePath, const QString &instanceName, const QString &fieldName, QList<ArElementInfo> &elementInfo)
-{
-    auto &arxmlservice{AppSingleton<ArxmlServiceInfo>::instance()};
-    auto arxmlhanlde{arxmlservice.getArxmlFileByFName(arxmlfilePath)};
-    ArElementInfo tmpElementInfo[4096];
-    c_uint32_t realNumber{4096};
-    auto ret{::getElementInfoInField(arxmlhanlde, instanceName.toStdString().data(), fieldName.toStdString().data(), tmpElementInfo, 4096, &realNumber)};
 }
 
 void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method, const FieldValue* value,char returncode, const char *fieldName)
@@ -492,5 +505,19 @@ void SomeIpManager::SubscripteStateCallback(const SubscriptState *offersState, i
         requirestateList.push_back(requiresState[i]);
     }
     emit sigsubscripteStateChange(offerstateList,requirestateList);
+}
+
+QList<EventId> SomeIpManager::getRequiredServiceSubscribedEventGroup(ServiceId serviceid)
+{
+    QList<EventId> result;
+    std::vector<EventId> eventIds;
+    int ret{getEventGroupsSubscripted(serviceid, eventIds)};
+    if (ret)
+        return result;
+    for (auto eventid: eventIds)
+    {
+        result.push_back(eventid);
+    }
+    return result;
 }
 

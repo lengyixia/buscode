@@ -56,7 +56,7 @@ AboutDialog::AboutDialog(QWidget *parent)
     connect(buttonBox , &QDialogButtonBox::rejected, this, &QDialog::reject);
 
     QLabel *logoLabel = new QLabel;
-    logoLabel->setPixmap(QPixmap(QString::fromUtf8(":images/app_96x96.png")));
+    logoLabel->setPixmap(QPixmap(QString::fromUtf8(":/images/DrvLogoPng96x96.png")));
     layout->addWidget(logoLabel , 0, 0, 1, 1);
     layout->addWidget(copyRightLabel, 0, 1, 4, 4);
     layout->addWidget(buttonBox, 4, 0, 1, 5);

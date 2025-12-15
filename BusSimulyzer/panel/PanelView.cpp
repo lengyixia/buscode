@@ -1025,59 +1025,17 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
 
 }
 
-void PanelView::sendModuleValue(quint16 serviceId,const QString &fileName, const QString &pathName, const QString &fieldName, const ElementValue &eleValue, const QString &instanceName)
+void PanelView::sendModuleValue(quint16 serviceId,const QString &fileName, const QString &pathName, const QString &fieldName, const QString &instanceName)
 {
-//    if(!AppSingleton<ProjectObject>::instance().isRunning())
-//        return;
-//    auto someIpManager = SomeIpManager::Instance();
-//    auto field = AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(fileName, fieldName);
-//    if(field == nullptr) return;
-//    FieldValue value;
-//    auto ret = someIpManager->readFieldValue(serviceId, fieldName.toStdString().data(), &value);
-//    RawDataType rawData;
-//    if(ret)
-//    {
-//        auto cpp = field->Cpp;
-//        someIpManager->makeRawData(rawData, cpp);
-//    }
-//    else
-//    {
-//        rawData.resize(value.len);
-//        memcpy(rawData.data(), value.value, rawData.size());
-//    }
-//    if(rawData.size() == 0) return;
-//    someIpManager->setElementValueInRaw(fileName, pathName, rawData, eleValue);
-//    value.value = rawData.data();
-//    value.len = rawData.size();
-//    QByteArray bytes(rawData.data(),rawData.size());
-//    ret=someIpManager->setFielValue(serviceId, fieldName.toStdString().data(), &value);
-//    if(someIpManager->getInstanceRole(fileName,instanceName)==InstanceRole::Server)
-//    {
-//        // 遍历 m_moduleList
-//        for (PanelWidgetBase* item : m_moduleList)
-//        {
-//            //对mdiaplayer组件的特殊处理
-//            if(item->getItemType()==ItemType::MediaPlayer)
-//                continue;
-//            const signalInfo &sigInfo = item->getSigInfo();
-//            if(sigInfo.m_fieldName==fieldName&&sigInfo.m_serviceId==serviceId)
-//            {
-//                ElementValue elementValue;
-//                QString fileName=sigInfo.m_fileName;
-//                QString pathName=sigInfo.m_itemInfo;
-//                SomeIpManager::Instance()->getElementValueByRaw(fileName, pathName, bytes, &elementValue);
-//                setSomeIpPanelValue(elementValue, sigInfo.m_cpp, item);
-//            }
-//        }
-//    }
-//    if(!ret)
-//    {
-//        static QByteArray dataBytes;
-//        dataBytes.clear();
-//        dataBytes.resize(rawData.size());
-//        memcpy(dataBytes.data(),rawData.data(),dataBytes.size());
-//        emit someIpManager->sigUpDateFieldData(0,0,fieldName,dataBytes);
-//    }
+    if(!AppSingleton<ProjectObject>::instance().isRunning())
+        return;
+    auto someIpManager{SomeIpManager::Instance()};
+    CharVector rawdata;
+    someIpManager->makeRawdatafromDatabase(fileName, instanceName, fieldName, rawdata);
+    FieldValue value;
+    value.value = rawdata.data();
+    value.len = rawdata.size();
+    someIpManager->setServiceFieldValue(serviceId, fieldName.toStdString().data(), &value);
 }
 
 void PanelView::onDataFrameReadyRead(const PDataFrames &dataframes)
@@ -2409,26 +2367,6 @@ void PanelView::setControlLayBottom(PanelWidgetBase *control)
     control->lower();
 }
 
-void PanelView::setSomeIpPanelValue(const ElementValue &eleValue, std::shared_ptr<Cpp> cpp, PanelWidgetBase *panelControl)
-{
-    auto categoty = cpp->categry;
-    if(categoty == STRING)
-    {
-        QString strData = eleValue.Data.stringData;
-        panelControl->setSomeipTextValue(strData);
-    }
-    else if(categoty == TYPE_REFERENCE)
-    {
-        double val = eleValue.value();
-        auto compuMethod = cpp->computhed;
-        if(!compuMethod)
-            return;
-        SomeIPElement element(cpp->type,val);
-        compuMethod->convertRawToPhysical(element);
-        panelControl->setSomeipvalue(getVariantValue(element.getValue()));
-    }
-}
-
 void PanelView::addNewControlGroupBox()
 {
     ControlGroupBox* gb = new ControlGroupBox(this);
@@ -2479,14 +2417,11 @@ void PanelView::onRecvFieldValue(ServiceId serviceId, MethodId method, const QSt
     // 遍历 m_moduleList
     for (PanelWidgetBase* item : m_moduleList)
     {
-        const signalInfo &sigInfo=item->getSigInfo();
-        if(sigInfo.m_fieldName==fieldName&&sigInfo.m_serviceId==serviceId)
+        const signalInfo &sigInfo{item->getSigInfo()};
+        if (sigInfo.m_fieldName == fieldName && sigInfo.m_serviceId == serviceId)
         {
-            ElementValue elementValue;
-            QString fileName=sigInfo.m_fileName;
-            QString pathName=sigInfo.m_itemInfo;
-//            SomeIpManager::Instance()->getElementValueByRaw(fileName, pathName, bytes, &elementValue);
-            setSomeIpPanelValue(elementValue, sigInfo.m_cpp, item);
+            if (item->getComType() == component::Display)
+                item->refreshSomeIpData();
         }
     }
 }

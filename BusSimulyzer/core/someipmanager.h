@@ -15,7 +15,6 @@
 typedef std::vector<char> CharVector;
 class EthRawData;
 class SomeIpRawData;
-
 enum InstanceRole
 {
     UnKnown,Server, Client
@@ -67,12 +66,10 @@ public:
     void removeInstanceInNetwork(WindowId winid,const QString &fileName,const QString &instanceName);
     bool isUsingSomeip();
     bool isInstanceExisting(const QString &fileName,const QString &instanceName);
-    void setServiceValueVectorSize(const QString fileName, const QString &namePath, int size);
-    int setSomeipItemValue(const QString& filename, const QString &namePath, const ElementValue &value);
     void makeRawdatafromDatabase(const QString &arxmlfilePath, const QString &instanceName, const QString &fieldName, CharVector &rawdata);
     void callServiceMethod(ServiceId serviceid, MethodId methodid, const FieldValue *paramit, bool neewResp); // 该方法主要用于实现field的get逻辑
     int modifyFieldInfoByRawData(const QString &arxmlfilePath, const QString& fieldName, const QByteArray& rawdata);
-    int getElementInfoInField(const QString &arxmlfilePath, const QString &instanceName, const QString &fieldName,  QList<ArElementInfo> &elementInfo);
+    QList<EventId> getRequiredServiceSubscribedEventGroup(ServiceId serviceid);
 
 signals:
     // 作为客户端服务端notifier时调用该函数，可在函数内部获取到fieldrawdata
@@ -98,6 +95,8 @@ private:
     explicit SomeIpManager(QObject *parent = nullptr);
     QMap<ServiceId,QList<WindowId>> OfferedServiceInfo;
     QMap<ServiceId,QList<WindowId>> RequiredServiceInfo;
+    QList<QPair<QString, QString>> m_instancePair;
+    QMap<ServiceId,QString> ServiceIdOfFileName;
 
     // required端时服务端发送notifier或者服务器返回远程调用结果该函数被调用
     void serviceFieldValueMethodCallRespCallBack(ServiceId serviceId, MethodId methodId, const FieldValue* value, char returncode, const char *fieldName);
@@ -107,6 +106,7 @@ private:
     void ethernetRawDataCallBack(const PEthRawData&& ethRawData);
     void ethernetRawDataCallBackFromSDK(const PEthRawDataFromSomeIp&& ethRawData);
     void SubscripteStateCallback(const SubscriptState* offersState,int offersStateNumber,const SubscriptState* requiresState,int requiresNumber);
+
 };
 
 #endif // SOMEIPMANAGER_H

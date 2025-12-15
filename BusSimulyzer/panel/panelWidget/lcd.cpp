@@ -81,6 +81,12 @@ void Lcd::copyControl(PanelWidgetBase *control)
     PanelWidgetBase::copyControl(control);
 }
 
+void Lcd::refreshSomeIpData()
+{
+    m_pi = m_sig.m_cpp->getPhyValue().getValueNum();
+    numbershow(m_decimalPlace);
+}
+
 
 void Lcd::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
@@ -93,12 +99,6 @@ void Lcd::addPropToEditor(PanelPropertyEditorDialog *editor)
 void Lcd::setvalue(const SigValueInfo &value)
 {
     m_pi=value.phyValue;
-    numbershow(m_decimalPlace);
-}
-
-void Lcd::setSomeipvalue(const double val)
-{
-    m_pi=val;
     numbershow(m_decimalPlace);
 }
 

@@ -1304,51 +1304,51 @@ int getElementPhysicalValue(HANDLE handle, const c_int8_t *namePath, ElementValu
     value->elementType=(ElementValueType)getCppPhyType(cpp);
     switch (value->elementType) {
     case E_BOOL:
-        value->Data.boolData=cpp->currntValue;
+        value->Data.boolData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_UCHAR:
-        value->Data.uchData=cpp->currntValue;
+        value->Data.uchData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_CHAR:
-        value->Data.chData=cpp->currntValue;
+        value->Data.chData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_UWORD:
-        value->Data.ushData=cpp->currntValue;
+        value->Data.ushData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_WORD:
-        value->Data.shData=cpp->currntValue;
+        value->Data.shData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_UDWORD:
-        value->Data.uinData=cpp->currntValue;
+        value->Data.uinData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_DWORD:
-        value->Data.inData=cpp->currntValue;
+        value->Data.inData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_ULONGLONG:
-        value->Data.ullData=cpp->currntValue;
+        value->Data.ullData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_LONGLONG:
-        value->Data.llData=cpp->currntValue;
+        value->Data.llData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_FLOAT:
-        value->Data.flData=cpp->currntValue;
+        value->Data.flData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_DOUBLE:
-        value->Data.dbData=cpp->currntValue;
+        value->Data.dbData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_STRING:
-        value->Data.stringData=cpp->string.c_str();
+        value->Data.stringData=cpp->rawValue.data();
         return SOMEIP_SUCCESS;
         break;
     default:
@@ -1642,7 +1642,7 @@ int modifyFieldInfoByRawData(HANDLE handle, const c_int8_t *fieldName, char *raw
     if(ret)
         return ret;
     std::vector<char> rawvector{std::vector<char>(rawData, rawData + rawDataSize)};
-    return fieldInfo->Cpp->configCppByRawData(rawvector);
+    return rebuildCppStruct(rawvector, fieldInfo->Cpp);
 }
 
 int libSomeIpInit(int clientId, const char *netWorkInterface, int SdPort)
@@ -1679,51 +1679,54 @@ int setCppValue(Cpp*& cpp,const ElementValue *value)
 {
     switch (value->elementType) {
     case E_BOOL:
-        cpp->currntValue=value->Data.boolData;
+        cpp->setPhyValueNum(value->Data.boolData);
         return SOMEIP_SUCCESS;
         break;
     case E_UCHAR:
-        cpp->currntValue=value->Data.uchData;
+        cpp->setPhyValueNum(value->Data.uchData);
         return SOMEIP_SUCCESS;
         break;
     case E_CHAR:
-        cpp->currntValue=value->Data.chData;
+        cpp->setPhyValueNum(value->Data.chData);
         return SOMEIP_SUCCESS;
         break;
     case E_UWORD:
-        cpp->currntValue=value->Data.ushData;
+        cpp->setPhyValueNum(value->Data.ushData);
         return SOMEIP_SUCCESS;
         break;
     case E_WORD:
-        cpp->currntValue=value->Data.shData;
+        cpp->setPhyValueNum(value->Data.shData);
         return SOMEIP_SUCCESS;
         break;
     case E_UDWORD:
-        cpp->currntValue=value->Data.uinData;
+        cpp->setPhyValueNum(value->Data.uinData);
         return SOMEIP_SUCCESS;
         break;
     case E_DWORD:
-        cpp->currntValue=value->Data.inData;
+        cpp->setPhyValueNum(value->Data.inData);
         return SOMEIP_SUCCESS;
         break;
     case E_ULONGLONG:
-        cpp->currntValue=value->Data.ullData;
+        cpp->setPhyValueNum(value->Data.ullData);
         return SOMEIP_SUCCESS;
         break;
     case E_LONGLONG:
-        cpp->currntValue=value->Data.llData;
+        cpp->setPhyValueNum(value->Data.llData);
         return SOMEIP_SUCCESS;
         break;
     case E_FLOAT:
-        cpp->currntValue=value->Data.flData;
+        cpp->setPhyValueNum(value->Data.flData);
         return SOMEIP_SUCCESS;
         break;
     case E_DOUBLE:
-        cpp->currntValue=value->Data.dbData;
+        cpp->setPhyValueNum(value->Data.dbData);
         return SOMEIP_SUCCESS;
         break;
     case E_STRING:
-        cpp->string=string(value->Data.stringData);
+    {
+        string dt(value->Data.stringData);
+        cpp->rawValue=ByteArray(dt.begin(),dt.end());
+    }
         return SOMEIP_SUCCESS;
         break;
     default:
@@ -1892,51 +1895,51 @@ int getMethodArgPhysicalValue(HANDLE handle, const c_int8_t *namePath, ElementVa
     value->elementType=(ElementValueType)getCppPhyType(cpp);
     switch (value->elementType) {
     case E_BOOL:
-        value->Data.boolData=cpp->currntValue;
+        value->Data.boolData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_UCHAR:
-        value->Data.uchData=cpp->currntValue;
+        value->Data.uchData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_CHAR:
-        value->Data.chData=cpp->currntValue;
+        value->Data.chData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_UWORD:
-        value->Data.ushData=cpp->currntValue;
+        value->Data.ushData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_WORD:
-        value->Data.shData=cpp->currntValue;
+        value->Data.shData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_UDWORD:
-        value->Data.uinData=cpp->currntValue;
+        value->Data.uinData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_DWORD:
-        value->Data.inData=cpp->currntValue;
+        value->Data.inData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_ULONGLONG:
-        value->Data.ullData=cpp->currntValue;
+        value->Data.ullData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_LONGLONG:
-        value->Data.llData=cpp->currntValue;
+        value->Data.llData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_FLOAT:
-        value->Data.flData=cpp->currntValue;
+        value->Data.flData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_DOUBLE:
-        value->Data.dbData=cpp->currntValue;
+        value->Data.dbData=cpp->getPhyValue().getValueNum();
         return SOMEIP_SUCCESS;
         break;
     case E_STRING:
-        value->Data.stringData=cpp->string.c_str();
+        value->Data.stringData=cpp->rawValue.data();
         return SOMEIP_SUCCESS;
         break;
     default:
@@ -1997,6 +2000,79 @@ int getElementInfoInMethodArg(HANDLE handle, const c_int8_t *instanceName, const
         strcpy(info[i].fullPath,vecInfo.at(i).fullPath);
         strcpy(info[i].parentPath,vecInfo.at(i).parentPath);
 
+    }
+    return SOMEIP_SUCCESS;
+}
+
+int getSubelementSize(CharVector &rawData)
+{
+    if (rawData.size() < 4)
+        return 0;
+    CharVector tmpRawdata{rawData.begin(), rawData.begin() + 4};
+    // 转换字节序
+    std::reverse(tmpRawdata.begin(), tmpRawdata.end());
+    int elementsize{0};
+    memcpy(&elementsize, tmpRawdata.data(), tmpRawdata.size());
+    return elementsize;
+}
+
+int rebuildCppStruct(CharVector &rawData, std::shared_ptr<Cpp> cppStruct)
+{
+    auto category{cppStruct->categry};
+    switch (category) {
+    case STRING:
+        break;
+    case VECTOR:
+    {
+        int dataSize{getSubelementSize(rawData)};
+        if (rawData.size() < dataSize)
+            return PARSE_RAWDATA_ERROR; // 剩余长度不足以解析VECTOR类型
+        CharVector tmpRawdata{rawData.begin(), rawData.begin() + dataSize};
+        auto subElements{cppStruct->subElements};
+        int index{0};
+        auto templateVec{cppStruct->elementTemplate}; // vector元素构建模板
+        while (tmpRawdata.size())
+        {
+            if (subElements->size() == 0 || index > (subElements->size() - 1))
+            {
+                auto newVectorEle = std::shared_ptr<Cpp>(templateVec);
+                subElements->push_back(newVectorEle);
+            }
+            auto ret{rebuildCppStruct(tmpRawdata, subElements->at(index))};
+            if (ret != 0)
+                return PARSE_RAWDATA_ERROR;
+            index ++;
+        }
+        if(index < subElements->size())
+        {
+            subElements->resize(index);
+        }
+        break;
+    }
+    case STRUCTURE:
+    case ARRAY:
+    {
+        int dataSize{getSubelementSize(rawData)};
+        if (rawData.size() < dataSize)
+            return PARSE_RAWDATA_ERROR; // 剩余长度不足以解析ARRAY类型
+        CharVector tmpRawdata{rawData.begin(), rawData.begin() + dataSize};
+        auto subElements{cppStruct->subElements};
+        for (auto subElement: *subElements)
+        {
+            auto ret{rebuildCppStruct(tmpRawdata, subElement)};
+            if (ret != 0)
+                return PARSE_RAWDATA_ERROR;
+        }
+        if (tmpRawdata.size())
+            return PARSE_RAWDATA_ERROR;
+        break;
+    }
+    case TYPE_REFERENCE:
+    {
+        break;
+    }
+    default:
+        return PARSE_RAWDATA_ERROR;
     }
     return SOMEIP_SUCCESS;
 }
