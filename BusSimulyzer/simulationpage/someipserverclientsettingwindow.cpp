@@ -223,7 +223,7 @@ void SomeipServerClientSettingWindow::onsubscripteStateChange(const QList<Subscr
             continue;
         if(isSubscript)
         {
-            instanceItem->setIcon(QIcon(":/resource/someip/offerservice_on.svg"));
+            instanceItem->setIcon(QIcon(":/resource/images/simulationpage/offerservice_on.svg"));
             auto eventGrpIdCount=state.groupIdNumber;
             auto eventGrpIds=state.groupId;
             QStringList fieldList;
@@ -237,23 +237,23 @@ void SomeipServerClientSettingWindow::onsubscripteStateChange(const QList<Subscr
             {
                 auto fieldItem=instanceItem->child(row);
                 if(fieldList.contains(fieldItem->text()))
-                    fieldItem->setIcon(QIcon(":/resource/someip/field_on.svg"));
+                    fieldItem->setIcon(QIcon(":/resource/images/simulationpage/field_on.svg"));
                 else
                 {
-                    if(fieldItem->data(ITEM_FUNCTION_ROLE).toString()=="field")
-                        fieldItem->setIcon(QIcon(":/resource/someip/field_off.svg"));
+                    if(fieldItem->data(ITEM_FUNCTION_ROLE).toUInt()==Field_ITEM)
+                        fieldItem->setIcon(QIcon(":/resource/images/simulationpage/field_off.svg"));
                 }
             }
         }
         else
         {
-            instanceItem->setIcon(QIcon(":/resource/someip/offerservice_off.svg"));
+            instanceItem->setIcon(QIcon(":/resource/images/simulationpage/offerservice_off.svg"));
             auto fieldCount=instanceItem->rowCount();
             for(int row=0;row<fieldCount;row++)
             {
                 auto fieldItem=instanceItem->child(row);
-                if(fieldItem->data(ITEM_FUNCTION_ROLE).toString()=="field")
-                    fieldItem->setIcon(QIcon(":/resource/someip/field_off.svg"));
+                if(fieldItem->data(ITEM_FUNCTION_ROLE).toUInt()==Field_ITEM)
+                    fieldItem->setIcon(QIcon(":/resource/images/simulationpage/field_off.svg"));
             }
         }
     }
@@ -266,7 +266,7 @@ void SomeipServerClientSettingWindow::onsubscripteStateChange(const QList<Subscr
             continue;
         if(isSubscript)
         {
-            instanceItem->setIcon(QIcon(":/resource/someip/customerservice_on.svg"));
+            instanceItem->setIcon(QIcon(":/resource/images/simulationpage/customerservice_on.svg"));
             auto eventGrpIdCount=state.groupIdNumber;
             auto eventGrpIds=state.groupId;
             QStringList fieldList;
@@ -280,23 +280,23 @@ void SomeipServerClientSettingWindow::onsubscripteStateChange(const QList<Subscr
             {
                 auto fieldItem=instanceItem->child(row);
                 if(fieldList.contains(fieldItem->text()))
-                    fieldItem->setIcon(QIcon(":/resource/someip/field_on.svg"));
+                    fieldItem->setIcon(QIcon(":/resource/images/simulationpage/field_on.svg"));
                 else
                 {
-                    if(fieldItem->data(ITEM_FUNCTION_ROLE).toString()=="field")
-                        fieldItem->setIcon(QIcon(":/resource/someip/field_off.svg"));
+                    if(fieldItem->data(ITEM_FUNCTION_ROLE).toUInt()==Field_ITEM)
+                        fieldItem->setIcon(QIcon(":/resource/images/simulationpage/field_off.svg"));
                 }
             }
         }
         else
         {
-            instanceItem->setIcon(QIcon(":/resource/someip/customerservice_off.svg"));
+            instanceItem->setIcon(QIcon(":/resource/images/simulationpage/customerservice_off.svg"));
             auto fieldCount=instanceItem->rowCount();
             for(int row=0;row<fieldCount;row++)
             {
                 auto fieldItem=instanceItem->child(row);
-                if(fieldItem->data(ITEM_FUNCTION_ROLE).toString()=="field")
-                    fieldItem->setIcon(QIcon(":/resource/someip/field_off.svg"));
+                if(fieldItem->data(ITEM_FUNCTION_ROLE).toUInt()==Field_ITEM)
+                    fieldItem->setIcon(QIcon(":/resource/images/simulationpage/field_off.svg"));
             }
         }
 
@@ -559,6 +559,7 @@ void SomeipServerClientSettingWindow::initWindow()
     someIpManger = SomeIpManager::Instance();
     // 绑定信号与槽
     connect(someIpManger, &SomeIpManager::sigRecvFieldValue, this, &SomeipServerClientSettingWindow::onSigRecvFieldValue);
+    connect(someIpManger,&SomeIpManager::sigsubscripteStateChange,this,&SomeipServerClientSettingWindow::onsubscripteStateChange);
     auto &pythonHandler{AppSingleton<PythonHandlerControl>::instance()};
     m_pythonHandler = &pythonHandler;
 
@@ -753,7 +754,7 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
                 QMessageBox::warning(this,tr("Waring"),tr("Failed to switch instance role."));
                 return;
             }
-            item->setIcon(QIcon(":/resource/someip/offerservice_off.svg"));
+            item->setIcon(QIcon(":/resource/images/simulationpage/offerservice_off.svg"));
         });
 
         QAction actSetAsRequired(tr("Switch to Required role"));
@@ -785,14 +786,13 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
                 QMessageBox::warning(this,tr("Waring"),tr("Failed to switch instance role."));
                 return;
             }
-            item->setIcon(QIcon(":/resource/someip/customerservice_off.svg"));
+            item->setIcon(QIcon(":/resource/images/simulationpage/customerservice_off.svg"));
         });
 
         QAction actLoadPythonFile(tr("Binding Python Scripts"));
         actLoadPythonFile.setCheckable(true);
         auto interfacePtr{AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(arxmlfilePath, instanceName)};
         if (!interfacePtr) return;
-        auto serviceId{interfacePtr->serviceInterfaceId};
         if (m_pythonHandler->getInstancePythonLoadStatus(interfacePtr->serviceInterfaceId))
         {
             actLoadPythonFile.setChecked(true);

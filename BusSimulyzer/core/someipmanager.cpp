@@ -417,6 +417,7 @@ void SomeIpManager::makeRawdatafromDatabase(const QString &arxmlfilePath, const 
     auto ret{::makeFieldValueDataArrayFromDb(arxmlHanlde, instanceName.toStdString().data(), fieldName.toStdString().data(), rawdata.data(), 4096, &realSize)};
     if (ret)
         rawdata.clear();
+    rawdata.resize(realSize);
 }
 
 void SomeIpManager::callServiceMethod(ServiceId serviceid, MethodId methodid, const FieldValue *paramit, bool neewResp)
