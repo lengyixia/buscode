@@ -49,7 +49,7 @@ int SomeIpManager::someIpInit()
     set->beginGroup(SomeIpGroup);
     initResult=libSomeIpInit(set->value("ClientId").toInt(),set->value("InterfaceForSomeIp").toString().toLatin1().data(),set->value("UDPPortForSomeIpSd",30490).toInt());
     set->endGroup();
-    qDebug() << "initResult" << initResult;
+    qDebug() << "" << initResult;
     return initResult;
 }
 

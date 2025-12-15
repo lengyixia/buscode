@@ -210,6 +210,7 @@ void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, M
 
 
     p_FieldModel->appendData(arxmlfilePath, fieldName);
+    ui->propertiesView->expandAll();
 }
 
 void SomeipServerClientSettingWindow::onsubscripteStateChange(const QList<SubscriptState> &offersState, const QList<SubscriptState> &requiredState)
@@ -316,6 +317,7 @@ void SomeipServerClientSettingWindow::onSigRecvMethodValue(ServiceId serviceId, 
     if (methodPtr->methodId != method) return;
     p_MethodModel->removeAllData();
     p_MethodModel->appendData(arxmlfilePath, methodName);
+    ui->propertiesView->expandAll();
 
 }
 
@@ -334,6 +336,7 @@ void SomeipServerClientSettingWindow::onupdataMethodOutValueItem(ServiceId servi
     someIpManger->rebuildMethodInArgument(arxmlfilePath, instanceName, methodName, byteArrayIn);
     p_MethodModel->removeAllData();
     p_MethodModel->appendData(arxmlfilePath, methodName);
+    ui->propertiesView->expandAll();
 }
 
 void SomeipServerClientSettingWindow::on_serviceView_clicked(const QModelIndex &index)
@@ -659,6 +662,7 @@ void SomeipServerClientSettingWindow::switchToMethodPage(const QString &methodNa
     ui->propertiesView->setModel(p_MethodModel);
     ui->propertiesView->setItemDelegate(p_methodDelegate);
     p_MethodModel->appendData(arxmlfilePath, methodName);
+    ui->propertiesView->expandAll();
 }
 
 void SomeipServerClientSettingWindow::on_pb_clearTrace_clicked()

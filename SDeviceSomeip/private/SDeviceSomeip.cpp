@@ -2083,12 +2083,14 @@ int rebuildCppStruct(CharVector &rawData, std::shared_ptr<Cpp> cppStruct)
         case type_int8_t:
         case type_uint8_t:
         {
+            if (rawData.size() < 1) return PARSE_RAWDATA_ERROR;
             cppStruct->rawValue = CharVector(rawData.data(), rawData.data() + 1);
             rawData.erase(rawData.begin(), rawData.begin() + 1);
         }
         case type_int16_t:
         case type_uint16_t:
         {
+            if (rawData.size() < 2) return PARSE_RAWDATA_ERROR;
             cppStruct->rawValue = CharVector(rawData.data(), rawData.data() + 2);
             rawData.erase(rawData.begin(), rawData.begin() + 2);
         }
@@ -2096,6 +2098,7 @@ int rebuildCppStruct(CharVector &rawData, std::shared_ptr<Cpp> cppStruct)
         case type_uint32_t:
         case type_float:
         {
+            if (rawData.size() < 4) return PARSE_RAWDATA_ERROR;
             cppStruct->rawValue = CharVector(rawData.data(), rawData.data() + 4);
             rawData.erase(rawData.begin(), rawData.begin() + 4);
         }
@@ -2103,6 +2106,7 @@ int rebuildCppStruct(CharVector &rawData, std::shared_ptr<Cpp> cppStruct)
         case type_uint64_t:
         case type_double:
         {
+            if (rawData.size() < 8) return PARSE_RAWDATA_ERROR;
             cppStruct->rawValue = CharVector(rawData.data(), rawData.data() + 8);
             rawData.erase(rawData.begin(), rawData.begin() + 8);
         }

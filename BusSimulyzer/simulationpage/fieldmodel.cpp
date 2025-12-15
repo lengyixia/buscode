@@ -167,6 +167,7 @@ void FieldModel::appendData(const QString &arxmlPath, const QString &fieldName)
         p_RootItem->appendChild(newItem);
         constructChildrenNodes(newItem);
     }
+
 }
 
 void FieldModel::removeAllData()

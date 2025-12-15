@@ -308,7 +308,7 @@ UdpEndPoint::UdpEndPoint(int port):m_port(port),isForSd(false)
 
 UdpEndPoint::UdpEndPoint(const string &localip, int port, int &result):m_port(port),isForSd(false)
 {
-    if(buildUdpSocket(localip))
+    if(buildUdpSocket(localip,false))
     {
         result=SOMEIP_SUCCESS;
         startRead();
