@@ -283,7 +283,7 @@ void MainWindow::initializeTrayIcon()
     m_trayIconMenu->addAction(ui->actionQuit);
 
     m_trayIcon = new QSystemTrayIcon(this);
-    QIcon icon(":images/app_24x24.png");
+    QIcon icon(":/images/DrvLogoPng48x48.png");
     m_trayIcon->setIcon(icon);
     m_trayIcon->setToolTip(tr("SDeviceManager"));
     m_trayIcon->setContextMenu(m_trayIconMenu);
