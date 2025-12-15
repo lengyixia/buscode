@@ -319,6 +319,23 @@ void SomeipServerClientSettingWindow::onSigRecvMethodValue(ServiceId serviceId, 
 
 }
 
+void SomeipServerClientSettingWindow::onupdataMethodOutValueItem(ServiceId serviceId, MethodId methodId, CharVector inData, CharVector outData)
+{
+    if (!p_CurrentClickItem) return;
+    auto &arxmlService{AppSingleton<ArxmlServiceInfo>::instance()};
+    auto methodName{p_CurrentClickItem->text()};
+    auto arxmlfilePath{p_CurrentClickItem->data(FILE_NAME_ROLE).toString()};
+    auto methodPtr{arxmlService.getMethodInfoByName(arxmlfilePath, methodName)};
+    if (methodPtr->methodId != methodId) return;
+    auto instanceName{p_CurrentClickItem->data(INSTANCE_NAME_ROLE).toString()};
+    QByteArray byteArrayIn{inData.data(), (int)inData.size()};
+    QByteArray byteArrayOut{outData.data(), (int)outData.size()};
+    someIpManger->rebuildMethodOutArgument(arxmlfilePath, instanceName, methodName, byteArrayOut);
+    someIpManger->rebuildMethodInArgument(arxmlfilePath, instanceName, methodName, byteArrayIn);
+    p_MethodModel->removeAllData();
+    p_MethodModel->appendData(arxmlfilePath, methodName);
+}
+
 void SomeipServerClientSettingWindow::on_serviceView_clicked(const QModelIndex &index)
 {
     QStandardItem *item{p_ServiceModel->itemFromIndex(index)};
@@ -627,10 +644,20 @@ void SomeipServerClientSettingWindow::switchToMethodPage(const QString &methodNa
 {
     if (!p_CurrentClickItem)
         return;
+    auto arxmlfilePath{p_CurrentClickItem->data(FILE_NAME_ROLE).toString()};
+    auto instanceName{p_CurrentClickItem->data(INSTANCE_NAME_ROLE).toString()};
+    auto roleinNetwork{someIpManger->getInstanceRole(arxmlfilePath, instanceName)};
+    if (roleinNetwork == Client)
+    {
+        p_MethodModel->setEditEnable(false); // Client可以更改内容
+    }
+    else
+    {
+        p_MethodModel->setEditEnable(true); // Client可以更改内容
+    }
     p_MethodModel->removeAllData();
     ui->propertiesView->setModel(p_MethodModel);
     ui->propertiesView->setItemDelegate(p_methodDelegate);
-    QString arxmlfilePath{p_CurrentClickItem->data(FILE_NAME_ROLE).toString()};
     p_MethodModel->appendData(arxmlfilePath, methodName);
 }
 
@@ -796,6 +823,12 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
                 return;
             }
             item->setIcon(QIcon(":/resource/images/simulationpage/offerservice_off.svg"));
+            if (!p_CurrentClickItem) return;
+            auto roleinTree{p_CurrentClickItem->data(ITEM_FUNCTION_ROLE)};
+            if (roleinTree == METHOD_ITEM)
+                switchToMethodPage(p_CurrentClickItem->text());
+            else if(roleinTree == Field_ITEM)
+                switchToFieldPage(p_CurrentClickItem->text());
         });
 
         QAction actSetAsRequired(tr("Switch to Required role"));
@@ -828,6 +861,12 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
                 return;
             }
             item->setIcon(QIcon(":/resource/images/simulationpage/customerservice_off.svg"));
+            if (!p_CurrentClickItem) return;
+            auto roleinTree{p_CurrentClickItem->data(ITEM_FUNCTION_ROLE)};
+            if (roleinTree == METHOD_ITEM)
+                switchToMethodPage(p_CurrentClickItem->text());
+            else if(roleinTree == Field_ITEM)
+                switchToFieldPage(p_CurrentClickItem->text());
         });
 
         QAction actLoadPythonFile(tr("Binding Python Scripts"));

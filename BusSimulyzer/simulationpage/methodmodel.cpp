@@ -214,6 +214,11 @@ void MethodModel::constructArgumentItem(MethodItem *argumentItem)
     }
 }
 
+void MethodModel::setEditEnable(bool flag)
+{
+    m_editEnable = true;
+}
+
 void MethodModel::constructChildrenNodes(MethodItem *parentItem)
 {
     QList<MethodItem*> constructingNodes;

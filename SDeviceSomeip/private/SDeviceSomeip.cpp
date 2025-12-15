@@ -2009,6 +2009,7 @@ int getSubelementSize(CharVector &rawData)
     if (rawData.size() < 4)
         return 0;
     CharVector tmpRawdata{rawData.begin(), rawData.begin() + 4};
+    rawData = CharVector{rawData.data(), rawData.data() + 4};
     // 转换字节序
     std::reverse(tmpRawdata.begin(), tmpRawdata.end());
     int elementsize{0};
@@ -2021,6 +2022,13 @@ int rebuildCppStruct(CharVector &rawData, std::shared_ptr<Cpp> cppStruct)
     auto category{cppStruct->categry};
     switch (category) {
     case STRING:
+    {
+        int dataSize{getSubelementSize(rawData)};
+        if (rawData.size() < dataSize)
+            return PARSE_RAWDATA_ERROR;
+        cppStruct->rawValue = CharVector(rawData.begin(), rawData.begin() + dataSize);
+        rawData.erase(rawData.begin(), rawData.begin() + dataSize);
+    }
         break;
     case VECTOR:
     {
@@ -2028,6 +2036,7 @@ int rebuildCppStruct(CharVector &rawData, std::shared_ptr<Cpp> cppStruct)
         if (rawData.size() < dataSize)
             return PARSE_RAWDATA_ERROR; // 剩余长度不足以解析VECTOR类型
         CharVector tmpRawdata{rawData.begin(), rawData.begin() + dataSize};
+        rawData.erase(rawData.begin(), rawData.begin() + dataSize);
         auto subElements{cppStruct->subElements};
         int index{0};
         auto templateVec{cppStruct->elementTemplate}; // vector元素构建模板
@@ -2056,6 +2065,7 @@ int rebuildCppStruct(CharVector &rawData, std::shared_ptr<Cpp> cppStruct)
         if (rawData.size() < dataSize)
             return PARSE_RAWDATA_ERROR; // 剩余长度不足以解析ARRAY类型
         CharVector tmpRawdata{rawData.begin(), rawData.begin() + dataSize};
+        rawData.erase(rawData.begin(), rawData.begin() + dataSize);
         auto subElements{cppStruct->subElements};
         for (auto subElement: *subElements)
         {
@@ -2063,16 +2073,94 @@ int rebuildCppStruct(CharVector &rawData, std::shared_ptr<Cpp> cppStruct)
             if (ret != 0)
                 return PARSE_RAWDATA_ERROR;
         }
-        if (tmpRawdata.size())
-            return PARSE_RAWDATA_ERROR;
         break;
     }
     case TYPE_REFERENCE:
     {
+        auto dataType{cppStruct->type};
+        switch (dataType) {
+        case type_bool:
+        case type_int8_t:
+        case type_uint8_t:
+        {
+            cppStruct->rawValue = CharVector(rawData.data(), rawData.data() + 1);
+            rawData.erase(rawData.begin(), rawData.begin() + 1);
+        }
+        case type_int16_t:
+        case type_uint16_t:
+        {
+            cppStruct->rawValue = CharVector(rawData.data(), rawData.data() + 2);
+            rawData.erase(rawData.begin(), rawData.begin() + 2);
+        }
+        case type_int32_t:
+        case type_uint32_t:
+        case type_float:
+        {
+            cppStruct->rawValue = CharVector(rawData.data(), rawData.data() + 4);
+            rawData.erase(rawData.begin(), rawData.begin() + 4);
+        }
+        case type_int64_t:
+        case type_uint64_t:
+        case type_double:
+        {
+            cppStruct->rawValue = CharVector(rawData.data(), rawData.data() + 8);
+            rawData.erase(rawData.begin(), rawData.begin() + 8);
+        }
+        default:
+            break;
+        }
         break;
     }
     default:
         return PARSE_RAWDATA_ERROR;
     }
+    return SOMEIP_SUCCESS;
+}
+
+int rebuildMethodOutArgument(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *methodName, char *rawData, c_uint32_t rawDataSize)
+{
+    auto us=static_cast<EthArxmlFile*>(handle);
+    READLOCKMAP;
+    auto iter=ArxmlHandleMap.find(us);
+    if(iter==ArxmlHandleMap.end())
+        return INVALID_ARXML_HANDLE;
+    std::shared_ptr<MethodInfo> methodInfo{nullptr};
+    us->getMethodInfoByName(methodName,methodInfo);
+    if(!methodInfo)
+        return METHOD_NAME_NOT_FOUND;
+    CharVector rawVecData{rawData, rawData + rawDataSize};
+    for (const auto &argument: methodInfo->ArgumentData)
+    {
+        if (argument->direction != "IN")
+        {
+            rebuildCppStruct(rawVecData, argument->cpp);
+        }
+    }
+    if (rawVecData.size())
+        return PARSE_RAWDATA_ERROR;
+    return SOMEIP_SUCCESS;
+}
+
+int rebuildMethodInArgument(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *methodName, char *rawData, c_uint32_t rawDataSize)
+{
+    auto us=static_cast<EthArxmlFile*>(handle);
+    READLOCKMAP;
+    auto iter=ArxmlHandleMap.find(us);
+    if(iter==ArxmlHandleMap.end())
+        return INVALID_ARXML_HANDLE;
+    std::shared_ptr<MethodInfo> methodInfo{nullptr};
+    us->getMethodInfoByName(methodName,methodInfo);
+    if(!methodInfo)
+        return METHOD_NAME_NOT_FOUND;
+    CharVector rawVecData{rawData, rawData + rawDataSize};
+    for (const auto &argument: methodInfo->ArgumentData)
+    {
+        if (argument->direction != "OUT")
+        {
+            rebuildCppStruct(rawVecData, argument->cpp);
+        }
+    }
+    if (rawVecData.size())
+        return PARSE_RAWDATA_ERROR;
     return SOMEIP_SUCCESS;
 }

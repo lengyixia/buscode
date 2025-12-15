@@ -461,11 +461,7 @@ void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method
 void SomeIpManager::MethodRun(ServiceId serviceId, MethodId methodId, const FieldValue* in, FieldValue *out)
 {
     CharVector rawData;
-    if(in != nullptr)
-    {
-        rawData.resize(in->len);
-        memcpy(rawData.data(), in->value, in->len);
-    }
+    if (!in) return;
     static QString hexString;
     hexString = vectorToHexString(rawData);
     QVariant inVariant;
@@ -533,5 +529,21 @@ QList<EventId> SomeIpManager::getRequiredServiceSubscribedEventGroup(ServiceId s
         result.push_back(eventid);
     }
     return result;
+}
+
+int SomeIpManager::rebuildMethodOutArgument(const QString &arxmlfilePath, const QString &instanceName, const QString &methodName, const QByteArray &rawdata)
+{
+    auto &arxmlservice{AppSingleton<ArxmlServiceInfo>::instance()};
+    auto arxmlhanlde{arxmlservice.getArxmlFileByFName(arxmlfilePath)};
+    QByteArray tmprawData{rawdata};
+    return ::rebuildMethodOutArgument(arxmlhanlde, instanceName.toStdString().data(), methodName.toStdString().data(), (char*)tmprawData.data(), tmprawData.size());
+}
+
+int SomeIpManager::rebuildMethodInArgument(const QString &arxmlfilePath, const QString &instanceName, const QString &methodName, const QByteArray &rawdata)
+{
+    auto &arxmlservice{AppSingleton<ArxmlServiceInfo>::instance()};
+    auto arxmlhanlde{arxmlservice.getArxmlFileByFName(arxmlfilePath)};
+    QByteArray tmprawData{rawdata};
+    return ::rebuildMethodInArgument(arxmlhanlde, instanceName.toStdString().data(), methodName.toStdString().data(), (char*)tmprawData.data(), tmprawData.size());
 }
 
