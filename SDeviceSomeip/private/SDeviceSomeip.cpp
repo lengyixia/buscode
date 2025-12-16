@@ -2009,7 +2009,7 @@ int getSubelementSize(CharVector &rawData)
     if (rawData.size() < 4)
         return 0;
     CharVector tmpRawdata{rawData.begin(), rawData.begin() + 4};
-    rawData = CharVector{rawData.data(), rawData.data() + 4};
+    rawData.erase(rawData.begin(), rawData.begin() + 4);
     // 转换字节序
     std::reverse(tmpRawdata.begin(), tmpRawdata.end());
     int elementsize{0};
@@ -2086,6 +2086,7 @@ int rebuildCppStruct(CharVector &rawData, std::shared_ptr<Cpp> cppStruct)
             if (rawData.size() < 1) return PARSE_RAWDATA_ERROR;
             cppStruct->rawValue = CharVector(rawData.data(), rawData.data() + 1);
             rawData.erase(rawData.begin(), rawData.begin() + 1);
+            break;
         }
         case type_int16_t:
         case type_uint16_t:
@@ -2093,6 +2094,8 @@ int rebuildCppStruct(CharVector &rawData, std::shared_ptr<Cpp> cppStruct)
             if (rawData.size() < 2) return PARSE_RAWDATA_ERROR;
             cppStruct->rawValue = CharVector(rawData.data(), rawData.data() + 2);
             rawData.erase(rawData.begin(), rawData.begin() + 2);
+            std::reverse(cppStruct->rawValue.begin(), cppStruct->rawValue.end());
+            break;
         }
         case type_int32_t:
         case type_uint32_t:
@@ -2101,6 +2104,8 @@ int rebuildCppStruct(CharVector &rawData, std::shared_ptr<Cpp> cppStruct)
             if (rawData.size() < 4) return PARSE_RAWDATA_ERROR;
             cppStruct->rawValue = CharVector(rawData.data(), rawData.data() + 4);
             rawData.erase(rawData.begin(), rawData.begin() + 4);
+            std::reverse(cppStruct->rawValue.begin(), cppStruct->rawValue.end());
+            break;
         }
         case type_int64_t:
         case type_uint64_t:
@@ -2109,6 +2114,8 @@ int rebuildCppStruct(CharVector &rawData, std::shared_ptr<Cpp> cppStruct)
             if (rawData.size() < 8) return PARSE_RAWDATA_ERROR;
             cppStruct->rawValue = CharVector(rawData.data(), rawData.data() + 8);
             rawData.erase(rawData.begin(), rawData.begin() + 8);
+            std::reverse(cppStruct->rawValue.begin(), cppStruct->rawValue.end());
+            break;
         }
         default:
             break;

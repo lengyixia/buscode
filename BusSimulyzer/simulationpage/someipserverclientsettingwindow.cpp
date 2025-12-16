@@ -491,6 +491,10 @@ bool SomeipServerClientSettingWindow::configInstance(QStandardItem *item)
 
 void SomeipServerClientSettingWindow::removeInstance(const QString &arxmlfilePath, const QString &instanceName)
 {
+    m_InstanceList.removeAll({arxmlfilePath, instanceName});
+    auto interfacePtr{AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(arxmlfilePath, instanceName)};
+    if (!interfacePtr) return;
+    m_instanceMap.remove(interfacePtr->serviceInterfaceId);
     someIpManger->removeInstanceInNetwork(winId(), arxmlfilePath, instanceName);
 }
 
@@ -498,7 +502,10 @@ bool SomeipServerClientSettingWindow::isdataChanged(ServiceId serviceid, MethodI
 {
     QString key{QString("%1.%2").arg(serviceid).arg(methodid)};
     if (data.isEmpty())
-        return false;
+    {
+        m_dataMap[key] = data;
+        return true;
+    }
     if (m_dataMap.contains(key))
     {
         if (m_dataMap[key] != data)
@@ -509,7 +516,6 @@ bool SomeipServerClientSettingWindow::isdataChanged(ServiceId serviceid, MethodI
         else
             return false;
     }
-    m_dataMap[key] = data;
     return true;
 }
 
