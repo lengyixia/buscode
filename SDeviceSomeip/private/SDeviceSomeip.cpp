@@ -844,11 +844,10 @@ int addOfferServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, con
 
 
         //添加fieldvalue
-        ByteArray value;
+        auto& value=fieldValueVec.emplace_back(ByteArray());
         makeDataArrayFromDb(handle,instanceName,serviceFields[inx].fieldName,value);
-        fieldValueVec.emplace_back(value);
-        serviceFields[inx].fieldValue.value=fieldValueVec.back().data();
-        serviceFields[inx].fieldValue.len=fieldValueVec.back().size();
+        serviceFields[inx].fieldValue.value=value.data();
+        serviceFields[inx].fieldValue.len=value.size();
         inx++;
     }
     vector<MethodId> serviceMethods;
@@ -876,11 +875,12 @@ int addOfferServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, con
         vector<EventGroupInfo> eventGroups;
         eventGroups.resize(eventGrp.size());
         int index=0;
+        vector<vector<uint16_t>> eventGroupevents;
         for(auto& egrp : eventGrp)
         {
-            eventGroups[index].eventGroupId=egrp->eventGroupId;
-            vector<uint16_t> events;
+            eventGroups[index].eventGroupId=egrp->eventGroupId;            
             auto notifiers=egrp->notifier;
+            auto &events=eventGroupevents.emplace_back(vector<uint16_t>());
             for(auto& event : notifiers)
             {
                 events.push_back(event->eventId);
@@ -917,11 +917,12 @@ int addOfferServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, con
             vector<EventGroupInfo> eventGroups;
             eventGroups.resize(eventGrp.size());
             int index=0;
+            vector<vector<uint16_t>> eventGroupevents;
             for(auto& egrp : eventGrp)
             {
                 eventGroups[index].eventGroupId=egrp->eventGroupId;
-                vector<uint16_t> events;
                 auto notifiers=egrp->notifier;
+                auto& events=eventGroupevents.emplace_back(vector<uint16_t>());
                 for(auto& event : notifiers)
                 {
                     events.push_back(event->eventId);
@@ -981,11 +982,10 @@ int addRequiredServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, 
         serviceFields[inx].fieldName=fd->shortName.c_str();
         //添加filed value
 
-        ByteArray value;
+        ByteArray& value=fieldValueVec.emplace_back(ByteArray());
         makeDataArrayFromDb(handle,instanceName,serviceFields[inx].fieldName,value);
-        fieldValueVec.emplace_back(value);
-        serviceFields[inx].fieldValue.value=fieldValueVec.back().data();
-        serviceFields[inx].fieldValue.len=fieldValueVec.back().size();
+        serviceFields[inx].fieldValue.value=value.data();
+        serviceFields[inx].fieldValue.len=value.size();
 
         inx++;
     }
