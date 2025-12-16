@@ -15,14 +15,12 @@
 DoIPClient::DoIPClient()
 {
     tcpRecvBuffer.resize(4096);
-    ReadDataThread=std::thread(&DoIPClient::recvData,this);
+    startRecvTcpData();
 }
 
 DoIPClient::~DoIPClient()
 {
-    recvEnable=false;
-    if(ReadDataThread.joinable())
-        ReadDataThread.join();
+    stopRecvTcpData();
     closeConnection();
 }
 
@@ -278,6 +276,18 @@ int DoIPClient::sendKeepCheckResponse()
     buildDoipAliveResponse(data);
     int ret=writeTcpData(data);
     return ret;
+}
+
+void DoIPClient::setClientTcpSocket(int socket)
+{
+    if(m_tcpSocket)
+    {
+        stopRecvTcpData();
+        closesocket(m_tcpSocket); //关闭已有的sockt
+    }
+    m_tcpSocket=socket;
+    isTcpConnect=true;
+    startRecvTcpData();
 }
 
 
@@ -538,6 +548,18 @@ bool DoIPClient::connectToDevice(SOCKADDR* serverAddr, size_t addrSize, bool blo
         isTcpConnect=true;
         return true;
     }
+}
+
+void DoIPClient::startRecvTcpData()
+{
+    ReadDataThread=std::thread(&DoIPClient::recvData,this);
+}
+
+void DoIPClient::stopRecvTcpData()
+{
+    recvEnable=false;
+    if(ReadDataThread.joinable())
+        ReadDataThread.join();
 }
 
 UINT16 DoIPClient::getTargetAddress() const

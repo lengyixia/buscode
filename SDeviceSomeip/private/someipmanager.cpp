@@ -311,7 +311,6 @@ int SomeIpManager::addRequestServiceInfo(const RequiredServiceInfo &required, co
     unique_lock<shared_mutex> lock(sdMutex);
     someIpSd.entryes.findService[required.serviceId]=RequiredServiceEntry(info);
     return SOMEIP_SUCCESS;
-
 }
 
 void SomeIpManager::removeRequestService(const ServiceId &e)
@@ -1484,12 +1483,12 @@ void SomeIpManager::dealSdEntried(const vector<PSomeIpSd> &list, const string& a
         }
 
         ByteArray sdResp;
-        vector<EventValuePair> evalus;
         for(auto& etry:sd->entryes.subscriptEvent) //对方发订阅/取消订阅/订阅回复数据
         {
             //对方发的订阅请求          
             if(etry->type==SUBSCRIBE_EVENTGROUP)
             {
+                vector<EventValuePair> evalus;
                 if(etry->ttlTime.ttlRaw.ttl>0) //订阅
                 {
                     auto& myEntrys=someIpSd.entryes;

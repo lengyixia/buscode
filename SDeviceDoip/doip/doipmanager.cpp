@@ -1,4 +1,4 @@
-#include "doipmanager.h"
+﻿#include "doipmanager.h"
 
 PDoipMng doipManager=nullptr;
 DoipManager::DoipManager()
@@ -40,6 +40,12 @@ DoipManager::~DoipManager()
         ReadUdpDataThread.join();
     destructUDPSocket();
     DoipInstanceMap.clear();
+    stopTCPServer();
+    for(auto &sock:tcpClientSocketMap)
+    {
+        closesocket(sock.second);
+    }
+    tcpClientSocketMap.clear();
     WSACleanup();
 }
 
@@ -171,6 +177,95 @@ int DoipManager::setTartgetECUForDgn(Instance ins, const char *VIN)
 void DoipManager::setRawDataCallBackObj(DoIpRawDataCbObj obj)
 {
     rawDataCallBackObj=obj;
+}
+
+int DoipManager::creatTCPServer(int port)
+{
+    if(tcpServerSocket!=INVALID_SOCKET)
+        return TCP_SERVER_ALREADY_EXSIST;
+    tcpServerSocket=socket(AF_INET,SOCK_STREAM,0);//确定用什么协议，用tcp ip 小于0代表失败
+    if(tcpServerSocket==INVALID_SOCKET)
+    {
+        return BUILD_TCP_SERVER_SOCKET_FAIL;
+    }
+
+    sockaddr_in saddr; //存取ip地址，port
+    saddr.sin_family=AF_INET; //tcp/ip协议
+    saddr.sin_port=htons(port); // 统一转化为大端存储（网络默认）
+    saddr.sin_addr.s_addr=htonl(0);//一个机器可能有多个ip,这里默认任意ip都可以接受
+
+    // socket 和 端口ip等信息绑定
+    if(bind(tcpServerSocket,(sockaddr*)&saddr,sizeof(saddr))!=0)
+    {
+        return BIND_TCP_SERVER_PORT_FAIL;
+    }
+
+    //开始监听
+    int ret =listen(tcpServerSocket,10);
+    if(ret<0)
+        cout<<" Tcp Server listen fail!"<<endl;
+
+    // int client_sock=accept(sock,0,0); //0代表不想知道对方的连接信息
+    // // 会返回一个新的socket，与这个用户单独进行通信的，每一个连接都会生成一个socket
+    // cout<<"client sock"<<client_sock<<endl;
+
+    // 获取 连接客户端的ip和端口号
+    auto func=[this](){
+        while(true)
+        {
+            sockaddr_storage  caddr;//使用sockaddr_storage 可以存储Ipv4
+            socklen_t len=sizeof(caddr);
+            int client_sock=accept(tcpServerSocket,(sockaddr*)&caddr,&len);
+            if(client_sock==-1)
+            {
+                break;
+            }
+            auto ipAddr=getIpStr(&caddr);
+            std::unique_lock<mutex> lock(TcpClientMapMutex);
+            tcpClientSocketMap[ipAddr]=client_sock;
+        }
+    };
+    tcpServerThread=thread(func);
+    return DOIP_SUCCESS;
+}
+
+void DoipManager::stopTCPServer()
+{
+    if(tcpServerSocket)
+    {
+        closesocket(tcpServerSocket);
+        tcpServerSocket=INVALID_SOCKET;
+        if(tcpServerThread.joinable())
+            tcpServerThread.join();
+    }
+}
+
+int DoipManager::setTcpClientToDoipIns(Instance ins, const char *addr, uint32_t maxWaitTime)
+{
+    auto client=getClient(ins);
+    if(!client)
+        return InstanceInvalid;
+    std::chrono::steady_clock::time_point startTime=std::chrono::steady_clock::now();
+    do{
+        std::unique_lock<mutex> lock(TcpClientMapMutex);
+        auto iter=tcpClientSocketMap.find(addr);
+        if(iter==tcpClientSocketMap.end())
+        {
+            auto period=std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-startTime).count();
+            if(period>maxWaitTime)
+                return NO_TCP_CLIENT_FOUND;
+            else
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+        else
+        {
+            auto socket=iter->second;
+            tcpClientSocketMap.erase(iter);
+            client->setClientTcpSocket(socket);
+            return DOIP_SUCCESS;
+        }
+
+    }while(1);
 }
 
 void DoipManager::buildUdpSocket()
@@ -463,3 +558,32 @@ void DoipManager::parseRecvUdpData(const ByteArray &data)
         break;
     }
 }
+
+string DoipManager::getIpStr(const sockaddr_storage *addr)
+{
+    ByteArray ip_str;
+    ip_str.resize(INET_ADDRSTRLEN);
+    switch (addr->ss_family) {
+    case AF_INET: {
+        // 转换为 IPv4 地址结构
+        struct sockaddr_in* ipv4 = (struct sockaddr_in*)addr;
+        // 将二进制地址转换为字符串（如 "192.168.1.1"）
+        inet_ntop(AF_INET, &(ipv4->sin_addr), ip_str.data(), INET_ADDRSTRLEN);
+        break;
+    }
+    case AF_INET6: {
+        // 转换为 IPv6 地址结构
+        struct sockaddr_in6* ipv6 = (struct sockaddr_in6*)addr;
+        // 将二进制地址转换为字符串（如 "2001:db8::1"）
+        inet_ntop(AF_INET6, &(ipv6->sin6_addr), ip_str.data(), INET_ADDRSTRLEN);
+        break;
+    }
+    default:
+        // 不支持的地址类型
+        snprintf(ip_str.data(), INET_ADDRSTRLEN, "unknown family: %d", addr->ss_family);
+        return NULL;
+    }
+
+    return string(ip_str.data());
+}
+

@@ -103,7 +103,8 @@ public:
     void setRoatingActiveType(UINT8 tp);
     void setDisableRoatingActive(bool disable);
     int sendKeepCheckResponse();
-
+    //设置客户端的socket，用于ECU主动发起TCP连接的情形
+    void setClientTcpSocket(int socket);
     const ByteArray& readResponseData()const { return responseData.data;}
 
 private: //funcitons
@@ -155,8 +156,8 @@ private:
     mutex diagnoseMutex;
     mutex writeMutex;
 
-
-
+    void startRecvTcpData();
+    void stopRecvTcpData();
 };
 
 typedef std::shared_ptr<DoIPClient> PCliet;
