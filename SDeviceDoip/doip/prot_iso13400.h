@@ -101,6 +101,7 @@ public:
     void sendVehicleIdentificationRequest();
     void setMaxWaitTime(uint32_t ms);
     void setRoatingActiveType(UINT8 tp);
+    void setDisableRoatingActive(bool disable);
     int sendKeepCheckResponse();
 
     const ByteArray& readResponseData()const { return responseData.data;}
@@ -124,6 +125,7 @@ private:
     SOCKET m_tcpSocket = INVALID_SOCKET;
     std::thread ReadDataThread;
     UINT8 roatingActiveType=0;
+    bool disableRoatingActive=false;
     bool isTcpConnect=false;
     bool isDiagnosticReady=false; //当建立tcp连接并进行路由激活后为真
     bool recvEnable=true;

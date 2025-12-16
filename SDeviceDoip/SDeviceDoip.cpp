@@ -304,3 +304,12 @@ int stopDoIpAutoTesterPresent(Instance ins)
 {
     return 0;
 }
+
+int setDisableRoatingActive(Instance ins, bool disable)
+{
+    auto client=doipManager->getClient(ins);
+    if(!client)
+        return InstanceInvalid;
+    client->setDisableRoatingActive(disable);
+    return DOIP_SUCCESS;
+}

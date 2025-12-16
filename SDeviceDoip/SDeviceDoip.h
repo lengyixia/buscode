@@ -82,6 +82,9 @@ int SDEV_DOIP_EXPORT setUserSrcIp(Instance ins,bool enable,const char* ip,int po
  */
 int SDEV_DOIP_EXPORT setRoatingActiveType(Instance ins,UINT8 type=0);
 
+//设置禁用路由激活（跳过路由激活步骤）
+int SDEV_DOIP_EXPORT setDisableRoatingActive(Instance ins,bool disable);
+
 /**
  * @brief setECUForDiagnostic：设置要诊断的ECU VIN码
  * @param ins：实例指针

@@ -267,6 +267,11 @@ void DoIPClient::setRoatingActiveType(UINT8 tp)
     roatingActiveType=tp;
 }
 
+void DoIPClient::setDisableRoatingActive(bool disable)
+{
+    disableRoatingActive=disable;
+}
+
 int DoIPClient::sendKeepCheckResponse()
 {
     ByteArray data;
@@ -587,13 +592,17 @@ int DoIPClient::sendDoipdataWaitResp(const ByteArray &req, int &ackType, int &ac
 
 int DoIPClient::RoutingActivationRequest()
 {
+    if(disableRoatingActive) //禁用路由激活功能
+    {
+        isDiagnosticReady=true;
+        return DOIP_SUCCESS;
+    }
     ByteArray data;
     buildRoutingActivationRequest(data);
     unique_lock<mutex> lock(diagnoseMutex);
     bool ret=writeTcpData(data);
     if(ret==DOIP_SUCCESS)
     {
-
         waitResponseCv.wait_for(lock,maxWaitTimeMs);
         return isDiagnosticReady?DOIP_SUCCESS:RoutingActiveFail;
     }
