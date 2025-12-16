@@ -259,7 +259,7 @@ ByteArray ServieEntryData::makeSubcpriptRequestAck(SubscriptServiceEntry& entry,
                         {
                             ByteArray arr;
                             SomeIpReturnCode rcode;
-                            offer->clientCallMethodWithNoParamit(e,arr,rcode);
+                            offer->getFieldNotifierValue(e,arr,rcode);
                             evalues.emplace_back(e,arr);
                         }
                     }
@@ -716,6 +716,21 @@ bool ProvideServiceEntryInfo::addOption(const POption &opt)
         return false;
     m_optionList.emplace_back(opt);
     return true;
+}
+
+void ProvideServiceEntryInfo::getFieldNotifierValue(MethodId e, ByteArray &ret, SomeIpReturnCode &rcode)
+{
+    for(auto &v:notifierValueMap)
+    {
+        if(v.second->notifierId==e)
+        {
+            ret=v.second->fieldValue;
+            rcode=E_OK;
+            return;
+        }
+    }
+    rcode=E_UNKNOWN_METHOD;
+    return;
 }
 
 void ProvideServiceEntryInfo::clientCallMethodWithNoParamit(MethodId e, ByteArray &ret, SomeIpReturnCode& rcode)
