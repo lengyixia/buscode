@@ -58,8 +58,8 @@ QList<RequiredInstanceInfoPair> SomeipServerClientSettingWindow::getRequiredInst
     QList<RequiredInstanceInfoPair> result;
     for (auto &instancePair: m_InstanceList)
     {
-        auto arxmlfilePath{instancePair.first};
-        auto instanceName{instancePair.second};
+        auto arxmlfilePath{instancePair.second};
+        auto instanceName{instancePair.first};
         auto roleinNetwork{someIpManger->getInstanceRole(arxmlfilePath, instanceName)};
         auto interfacePtr{arxmlServiceInfo.getInterfaceByInsName(arxmlfilePath, instanceName)};
         if (!interfacePtr) continue;
@@ -79,8 +79,8 @@ QList<ServiceInstancePythonInfoPait> SomeipServerClientSettingWindow::getOfferIn
     QList<ServiceInstancePythonInfoPait> result;
     for (auto &instancePair: m_InstanceList)
     {
-        auto arxmlfilePath{instancePair.first};
-        auto instanceName{instancePair.second};
+        auto arxmlfilePath{instancePair.second};
+        auto instanceName{instancePair.first};
 
         auto roleinNetwork{someIpManger->getInstanceRole(arxmlfilePath, instanceName)};
         auto interfacePtr{arxmlServiceInfo.getInterfaceByInsName(arxmlfilePath, instanceName)};
@@ -170,8 +170,8 @@ QList<ServiceInstanceInfoPair> SomeipServerClientSettingWindow::getOfferInstance
     QList<ServiceInstanceInfoPair> result;
     for (auto &instancePair: m_InstanceList)
     {
-        auto arxmlfilePath{instancePair.first};
-        auto instanceName{instancePair.second};
+        auto arxmlfilePath{instancePair.second};
+        auto instanceName{instancePair.first};
         auto roleinNetwork{someIpManger->getInstanceRole(arxmlfilePath, instanceName)};
         auto interfacePtr{arxmlServiceInfo.getInterfaceByInsName(arxmlfilePath, instanceName)};
         if (!interfacePtr) continue;
@@ -401,7 +401,6 @@ void SomeipServerClientSettingWindow::onAddInstance()
             errorInstanceList.append(selectResult.first);
             continue;
         }
-        m_InstanceList.append(selectResult);
     }
 }
 
@@ -474,6 +473,7 @@ bool SomeipServerClientSettingWindow::addInstanceItem(const QPair<QString, QStri
             instanceItem->setIcon(QIcon(":/resource/images/simulationpage/offerservice_off.svg"));
         else
             instanceItem->setIcon(QIcon(":/resource/images/simulationpage/customerservice_off.svg"));
+        m_InstanceList.append(selectResult);
     }
     else
         delete instanceItem;
@@ -491,7 +491,7 @@ bool SomeipServerClientSettingWindow::configInstance(QStandardItem *item)
 
 void SomeipServerClientSettingWindow::removeInstance(const QString &arxmlfilePath, const QString &instanceName)
 {
-    m_InstanceList.removeAll({arxmlfilePath, instanceName});
+    m_InstanceList.removeAll({instanceName, arxmlfilePath});
     auto interfacePtr{AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(arxmlfilePath, instanceName)};
     if (!interfacePtr) return;
     m_instanceMap.remove(interfacePtr->serviceInterfaceId);
