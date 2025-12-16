@@ -214,8 +214,9 @@ QVariant MethodItem::data(int column)
     }
     case ARRAY_ROOT:
     {
+        int arraySize{(int)m_cppStruct->subElements->size()};
         if (0 == column)
-            return "Values" + QString("{min=0,max=%1}").arg(m_cppStruct->arraySize);
+            return "Values" + QString("{min=0,max=%1}").arg(arraySize);
         else if (1 == column)
             return m_cppStruct->shortName.data();
         break;
@@ -255,10 +256,11 @@ QVariant MethodItem::data(int column)
     }
     case VECTOR_IN_STRUCTURE:
     {
+        int vectorSize{(int)m_cppStruct->subElements->size()};
         if (0 == column)
             return m_cppStruct->shortName.data()+QString("{min=0,max=%1}").arg(m_cppStruct->vectorMaxSize);
         else if (1 == column)
-            return m_cppStruct->structEleTypeName.data()+QString("[%1]").arg(m_cppStruct->vectorSize);
+            return m_cppStruct->structEleTypeName.data()+QString("[%1]").arg(vectorSize);
         break;
     }
     case STRUCTURE_ROOT:
@@ -305,7 +307,7 @@ QVariant MethodItem::data(int column)
         if (0 == column)
             return "Items";
         else if (1 == column)
-            return QString("0...%1").arg(m_cppStruct->arraySize);
+            return QString("0...%1").arg(m_cppStruct->subElements->size());
         break;
     }
     case METHOD_NAME:

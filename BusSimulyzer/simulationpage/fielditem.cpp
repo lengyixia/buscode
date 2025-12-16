@@ -79,7 +79,7 @@ QVariant FieldItem::data(int column) const
     {
         if (0 == column)
         {
-            int vectorSize{cppStruct->vectorMaxSize};
+            int vectorSize{(int)cppStruct->subElements->size()};
             return "Values" + QString("{min=0, max=%1}").arg(vectorSize);
         }
         else if (1 == column)
@@ -98,7 +98,7 @@ QVariant FieldItem::data(int column) const
     {
         if (0 == column)
         {
-            int arraySize{cppStruct->arraySize};
+            int arraySize{(int)cppStruct->subElements->size()};
             return "Values" + QString("{min=0,max=%1}").arg(arraySize);
         }
         else if (1 == column)
@@ -134,7 +134,7 @@ QVariant FieldItem::data(int column) const
             return cppStruct->shortName.data();
         else if (1 == column)
         {
-            int arraySize{cppStruct->arraySize};
+            int arraySize{(int)cppStruct->subElements->size()};
             return cppStruct->structEleTypeName.data() + QString("[%1]").arg(arraySize);
         }
         break;
@@ -150,7 +150,7 @@ QVariant FieldItem::data(int column) const
     }
     case VECTOR_ELE1:
     {
-        int vectorSize{cppStruct->vectorSize};
+        int vectorSize{(int)cppStruct->subElements->size()};
         if (0 == column)
             return "Items";
         else if (1 == column)
@@ -183,7 +183,7 @@ QVariant FieldItem::data(int column) const
     }
     case ARRAY_IN_VECTOR:
     {
-        int arraySize{cppStruct->arraySize};
+        int arraySize{(int)cppStruct->subElements->size()};
         if (0 == column)
             return QString("Item[%1]").arg(m_row);
         else if (1 == column)
@@ -201,7 +201,7 @@ QVariant FieldItem::data(int column) const
     }
     case ARRAY_ELE1:
     {
-        int arraySize{cppStruct->arraySize};
+        int arraySize{(int)cppStruct->subElements->size()};
         if (0 == column)
             return "Items";
         else if (1 == column)
@@ -234,7 +234,7 @@ QVariant FieldItem::data(int column) const
     }
     case ARRAY_IN_ARRAY:
     {
-        int arraySize{cppStruct->arraySize};
+        int arraySize{(int)cppStruct->subElements->size()};
         if (0 == column)
             return QString("Item[%1]").arg(m_row);
         else if (1 == column)

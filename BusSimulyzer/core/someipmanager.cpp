@@ -49,7 +49,7 @@ int SomeIpManager::someIpInit()
     set->beginGroup(SomeIpGroup);
     initResult=libSomeIpInit(set->value("ClientId").toInt(),set->value("InterfaceForSomeIp").toString().toLatin1().data(),set->value("UDPPortForSomeIpSd",30490).toInt());
     set->endGroup();
-    qDebug() << "initResult" << initResult;
+    qDebug() << "" << initResult;
     return initResult;
 }
 
@@ -417,7 +417,21 @@ void SomeIpManager::makeRawdatafromDatabase(const QString &arxmlfilePath, const 
     auto ret{::makeFieldValueDataArrayFromDb(arxmlHanlde, instanceName.toStdString().data(), fieldName.toStdString().data(), rawdata.data(), 4096, &realSize)};
     if (ret)
         rawdata.clear();
-    rawdata.resize(realSize);
+    else
+        rawdata.resize(realSize);
+}
+
+void SomeIpManager::makeMethodArgDataArrayFromDb(const QString &arxmlfilePath, const QString &instanceName, const QString &methodName, CharVector &rawdata)
+{
+    auto &arxmlServiceInfo{AppSingleton<ArxmlServiceInfo>::instance()};
+    auto arxmlHanlde{arxmlServiceInfo.getArxmlFileByFName(arxmlfilePath)};
+    rawdata.resize(4096);
+    c_uint32_t realSize{4096};
+    auto ret{::makeMethodArgDataArrayFromDb(arxmlHanlde, instanceName.toStdString().data(), methodName.toStdString().data(), rawdata.data(), 4096, &realSize)};
+    if (ret)
+        rawdata.clear();
+    else
+        rawdata.resize(realSize);
 }
 
 void SomeIpManager::callServiceMethod(ServiceId serviceid, MethodId methodid, const FieldValue *paramit, bool neewResp)
@@ -447,11 +461,7 @@ void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method
 void SomeIpManager::MethodRun(ServiceId serviceId, MethodId methodId, const FieldValue* in, FieldValue *out)
 {
     CharVector rawData;
-    if(in != nullptr)
-    {
-        rawData.resize(in->len);
-        memcpy(rawData.data(), in->value, in->len);
-    }
+    if (!in) return;
     static QString hexString;
     hexString = vectorToHexString(rawData);
     QVariant inVariant;
@@ -519,5 +529,21 @@ QList<EventId> SomeIpManager::getRequiredServiceSubscribedEventGroup(ServiceId s
         result.push_back(eventid);
     }
     return result;
+}
+
+int SomeIpManager::rebuildMethodOutArgument(const QString &arxmlfilePath, const QString &instanceName, const QString &methodName, const QByteArray &rawdata)
+{
+    auto &arxmlservice{AppSingleton<ArxmlServiceInfo>::instance()};
+    auto arxmlhanlde{arxmlservice.getArxmlFileByFName(arxmlfilePath)};
+    QByteArray tmprawData{rawdata};
+    return ::rebuildMethodOutArgument(arxmlhanlde, instanceName.toStdString().data(), methodName.toStdString().data(), (char*)tmprawData.data(), tmprawData.size());
+}
+
+int SomeIpManager::rebuildMethodInArgument(const QString &arxmlfilePath, const QString &instanceName, const QString &methodName, const QByteArray &rawdata)
+{
+    auto &arxmlservice{AppSingleton<ArxmlServiceInfo>::instance()};
+    auto arxmlhanlde{arxmlservice.getArxmlFileByFName(arxmlfilePath)};
+    QByteArray tmprawData{rawdata};
+    return ::rebuildMethodInArgument(arxmlhanlde, instanceName.toStdString().data(), methodName.toStdString().data(), (char*)tmprawData.data(), tmprawData.size());
 }
 

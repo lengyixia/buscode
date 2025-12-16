@@ -22,6 +22,7 @@ public:
     virtual void appendData(const QString &arxmlPath, const QString &methodName);
     virtual void removeAllData();
     void constructArgumentItem(MethodItem *argumentItem);
+    void setEditEnable(bool flag);
 
 
 
