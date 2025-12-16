@@ -25,6 +25,9 @@ void SDEV_DOIP_EXPORT doIpSetLogLevel(int level);
  */
 void SDEV_DOIP_EXPORT dopIpExit();
 
+//创建一个TCPserver，用于少数场景ECU主动向诊断设备发起连接的场景
+int SDEV_DOIP_EXPORT startTcpSever(int port);
+void SDEV_DOIP_EXPORT stopTcpSever();
 /**
  * @brief createDoipInstance：创建一个doip实例
  * @param ins：指向实例的指针
@@ -33,6 +36,10 @@ void SDEV_DOIP_EXPORT dopIpExit();
 void SDEV_DOIP_EXPORT createDoipInstance(Instance* ins,bool reserved=false);
 
 
+//当我方建立TCP,server，ECU主动连接我方时，把连接的信息设定给DoIp实例
+int SDEV_DOIP_EXPORT setTcpClientConnectionToInstance(Instance ins,
+                                                   const char* addr,
+                                                   uint32_t maxWaitTime);
 /**
  * @brief destroyDoipInstance：销毁某个创建好的实例，释放内存
  * @param ins：指向被销毁实例的指针
@@ -45,6 +52,7 @@ void SDEV_DOIP_EXPORT destroyDoipInstance(Instance ins);
  * @param ms：响应超时时间，单位毫秒
  * @return
  */
+
 int SDEV_DOIP_EXPORT setMaxRespTime(Instance ins,int ms);
 
 /**

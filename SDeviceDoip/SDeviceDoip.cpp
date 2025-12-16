@@ -313,3 +313,18 @@ int setDisableRoatingActive(Instance ins, bool disable)
     client->setDisableRoatingActive(disable);
     return DOIP_SUCCESS;
 }
+
+int startTcpSever(int port=13400)
+{
+    return doipManager->creatTCPServer(port);
+}
+
+void stopTcpSever()
+{
+    doipManager->stopTCPServer();
+}
+
+int setTcpClientConnectionToInstance(Instance ins, const char *addr, uint32_t maxWaitTime)
+{
+    return doipManager->setTcpClientToDoipIns(ins,addr,maxWaitTime);
+}
