@@ -9,7 +9,7 @@ class FieldModel : public QAbstractItemModel
 {
     Q_OBJECT
 public:
-    explicit FieldModel(QObject *parent = nullptr);
+    explicit FieldModel(QTreeView *treeview, QObject *parent = nullptr);
     QVariant headerData(int section, Qt::Orientation orientation,int role = Qt::DisplayRole) const override;
     QVariant data(const QModelIndex &index, int role) const override;
     bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole) override;
@@ -29,6 +29,7 @@ public:
 private:
     QStringList m_headerList;
     FieldItem *p_RootItem = nullptr;
+    QTreeView *p_belongTreeview{nullptr};
     void constructChildrenNodes(FieldItem *parentItem);
 
 

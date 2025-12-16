@@ -92,7 +92,8 @@ private:
     bool addInstanceItem(const QPair<QString, QString> selectResult);
     bool configInstance(QStandardItem *itemParent);
     void removeInstance(const QString &arxmlfilePath, const QString &instanceName);
-    bool isdataChanged(ServiceId serviceid, MethodId methodid, const QByteArray &data);
+    bool isFieldDataChanged(ServiceId serviceid, MethodId methodid, const QByteArray &data);
+    bool isMethodDataChanged(ServiceId serviceid, MethodId methodid, const QByteArray &data);
     QStandardItem *getInstanceItemByServiceId(ServiceId serviceid);
     void bindPythonScript(const QString &arxmlfilePath, const QString &instanceName, const QString &pythonPath);
     SomeipTraceModel *p_TraceModel{nullptr};
@@ -109,7 +110,8 @@ private:
     PythonHandlerControl* m_pythonHandler;
     QSet<QString> m_pythonLoadStsSet;
     QMap<ServiceId, QStandardItem*> m_instanceMap;
-    QMap<QString/*instanceid.fieldid*/, QByteArray> m_dataMap; // 将field数据缓冲在Map中只有当数据更改时才对界面进行刷新
+    QMap<QString/*instanceid.fieldid*/, QByteArray> m_fielddataMap; // 将field数据缓冲在Map中只有当数据更改时才对界面进行刷新
+    QMap<QString/*instanceid.fieldid*/, QByteArray> m_methoddataMap;
 };
 
 #endif // SOMEIPSERVERCLIENTSETTINGWINDOW_H

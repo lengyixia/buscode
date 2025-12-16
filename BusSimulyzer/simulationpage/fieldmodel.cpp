@@ -9,8 +9,8 @@
 
 #include <QDebug>
 
-FieldModel::FieldModel(QObject *parent)
-    : QAbstractItemModel(parent)
+FieldModel::FieldModel(QTreeView *treeview,QObject *parent)
+    : QAbstractItemModel(parent), p_belongTreeview(treeview)
 {
     m_headerList << "Name" << "Value";
     p_RootItem = new FieldItem(TREE_ROOT, nullptr);
@@ -58,6 +58,8 @@ bool FieldModel::setData(const QModelIndex &index, const QVariant &value, int ro
     {
         auto cppStruct{item->getinternalCppStruct()};
         auto vectorSize{value.toUInt()};
+        if (vectorSize > cppStruct->vectorMaxSize)
+            return false;
         while (cppStruct->subElements->size() < vectorSize)
         {
             auto newCppStruct{std::make_shared<Cpp>(*cppStruct->elementTemplate)};
@@ -70,6 +72,7 @@ bool FieldModel::setData(const QModelIndex &index, const QVariant &value, int ro
         item->removeChilds();
         constructChildrenNodes(item);
         updateUi();
+        if (p_belongTreeview) p_belongTreeview->expandAll();
         return true;
     }
     if (index.column () != 1 || item->childCount () != 0)

@@ -25,13 +25,6 @@ SomeIpManager::SomeIpManager(QObject *parent)
 void SomeIpManager::serviceFieldValueMethodCallRespCallBack(ServiceId serviceId, MethodId methodId, const FieldValue *value, char returncode, const char *fieldName)
 {
     QByteArray bytes(value->value, value->len);
-    QString fdname(fieldName);
-    if(!fdname.isEmpty())
-    {
-        auto&& path=ServiceIdOfFileName.value(serviceId);
-        if(!path.isEmpty())
-            modifyFieldInfoByRawData(path,fieldName,bytes);
-    }
 
     if (!QString::fromStdString(fieldName).isEmpty())
     {
@@ -117,6 +110,11 @@ int SomeIpManager::addOfferService(WindowId winid, const QString &filePath, cons
     auto ret{::addOfferServiceFromDatabase(arxmlhandle, instanceName.toStdString().data(), GateWayMappedipAddr)};
     if (!ret)
         vec.append(winid); // 没有配置将窗口id加入到vector中
+    auto methodIdList{interface->method};
+    for (auto method: methodIdList)
+    {
+        setServiceMethodCallRun(interface->serviceInterfaceId, method->methodId);
+    }
     return ret;
 }
 
@@ -460,7 +458,7 @@ void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method
 
 void SomeIpManager::MethodRun(ServiceId serviceId, MethodId methodId, const FieldValue* in, FieldValue *out)
 {
-    CharVector rawData;
+    CharVector rawData(in->value, in->value + in->len);
     if (!in) return;
     static QString hexString;
     hexString = vectorToHexString(rawData);
@@ -515,6 +513,12 @@ void SomeIpManager::SubscripteStateCallback(const SubscriptState *offersState, i
         requirestateList.push_back(requiresState[i]);
     }
     emit sigsubscripteStateChange(offerstateList,requirestateList);
+}
+
+void SomeIpManager::setServiceMethodCallRun(ServiceId serviceId, MethodId methodId)
+{
+    auto func = std::bind(&SomeIpManager::MethodRun, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4);
+    ::setServiceMethodCallRunObj(serviceId, methodId, MethodCallRunObj(func));
 }
 
 QList<EventId> SomeIpManager::getRequiredServiceSubscribedEventGroup(ServiceId serviceid)

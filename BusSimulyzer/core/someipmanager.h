@@ -109,7 +109,7 @@ private:
     void ethernetRawDataCallBack(const PEthRawData&& ethRawData);
     void ethernetRawDataCallBackFromSDK(const PEthRawDataFromSomeIp&& ethRawData);
     void SubscripteStateCallback(const SubscriptState* offersState,int offersStateNumber,const SubscriptState* requiresState,int requiresNumber);
-
+    void setServiceMethodCallRun(ServiceId serviceId, MethodId methodId);
 };
 
 #endif // SOMEIPMANAGER_H

@@ -198,12 +198,17 @@ void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, M
 {
     if (!p_CurrentClickItem) return;
     auto currentFieldName{p_CurrentClickItem->text()};
-    if (!isdataChanged(serviceId, method, bytes))
+    QString arxmlfilePath{p_CurrentClickItem->data(FILE_NAME_ROLE).toString()};
+    QString instanceName{p_CurrentClickItem->data(INSTANCE_NAME_ROLE).toString()};
+    CharVector rawdatainArxml;
+    if (!isFieldDataChanged(serviceId, method, bytes))
         return;
     // 根据传过来的数据尝试构建cpp结构体，如果构建失败在Trace中显示
     // 如果传过来数据的Field与当前页面Field不同，则不对树结构进行刷新，在下一次切换到Field时会读取raw重新构建树结构
+
+    someIpManger->modifyFieldInfoByRawData(arxmlfilePath,fieldName,bytes);
     if (currentFieldName != fieldName) return;
-    QString arxmlfilePath{p_CurrentClickItem->data(FILE_NAME_ROLE).toString()};
+
     // 清空fieldmodel准备重新根据数据重建model
     p_FieldModel->removeAllData();
     // 根据rawdata更新fieldinfo对应的cpp
@@ -309,11 +314,13 @@ void SomeipServerClientSettingWindow::onSigRecvMethodValue(ServiceId serviceId, 
     Q_UNUSED(serviceId);
     if (!p_CurrentClickItem) return;
     auto &arxmlService{AppSingleton<ArxmlServiceInfo>::instance()};
+    auto instanceName{p_CurrentClickItem->data(INSTANCE_NAME_ROLE).toString()};
     auto methodName{p_CurrentClickItem->text()};
     auto arxmlfilePath{p_CurrentClickItem->data(FILE_NAME_ROLE).toString()};
     auto methodPtr{arxmlService.getMethodInfoByName(arxmlfilePath, methodName)};
-    if (!isdataChanged(serviceId, method, bytes))
+    if (!isMethodDataChanged(serviceId, method, bytes))
         return;
+    someIpManger->rebuildMethodOutArgument(arxmlfilePath, instanceName, methodName, bytes);
     if (methodPtr->methodId != method) return;
     p_MethodModel->removeAllData();
     p_MethodModel->appendData(arxmlfilePath, methodName);
@@ -498,23 +505,52 @@ void SomeipServerClientSettingWindow::removeInstance(const QString &arxmlfilePat
     someIpManger->removeInstanceInNetwork(winId(), arxmlfilePath, instanceName);
 }
 
-bool SomeipServerClientSettingWindow::isdataChanged(ServiceId serviceid, MethodId methodid, const QByteArray &data)
+bool SomeipServerClientSettingWindow::isFieldDataChanged(ServiceId serviceid, MethodId methodid, const QByteArray &data)
 {
     QString key{QString("%1.%2").arg(serviceid).arg(methodid)};
     if (data.isEmpty())
     {
-        m_dataMap[key] = data;
-        return true;
+        return false;
     }
-    if (m_dataMap.contains(key))
+    if (m_fielddataMap.contains(key))
     {
-        if (m_dataMap[key] != data)
+        if (m_fielddataMap[key] != data)
         {
-            m_dataMap[key] = data;
+            m_fielddataMap[key] = data;
             return true;
         }
         else
             return false;
+    }
+    else
+    {
+        m_fielddataMap[key] = data;
+        return true;
+    }
+    return true;
+}
+
+bool SomeipServerClientSettingWindow::isMethodDataChanged(ServiceId serviceid, MethodId methodid, const QByteArray &data)
+{
+    QString key{QString("%1.%2").arg(serviceid).arg(methodid)};
+    if (data.isEmpty())
+    {
+        return false;
+    }
+    if (m_methoddataMap.contains(key))
+    {
+        if (m_methoddataMap[key] != data)
+        {
+            m_methoddataMap[key] = data;
+            return true;
+        }
+        else
+            return false;
+    }
+    else
+    {
+        m_methoddataMap[key] = data;
+        return true;
     }
     return true;
 }
@@ -604,6 +640,7 @@ void SomeipServerClientSettingWindow::initWindow()
     connect(someIpManger, &SomeIpManager::sigRecvFieldValue, this, &SomeipServerClientSettingWindow::onSigRecvFieldValue);
     connect(someIpManger,&SomeIpManager::sigsubscripteStateChange,this,&SomeipServerClientSettingWindow::onsubscripteStateChange);
     connect(someIpManger, &SomeIpManager::sigRecvMethodValue, this, &SomeipServerClientSettingWindow::onSigRecvMethodValue);
+    connect(someIpManger, &SomeIpManager::updataMethodOutValueItem, this, &SomeipServerClientSettingWindow::onupdataMethodOutValueItem);
     auto &pythonHandler{AppSingleton<PythonHandlerControl>::instance()};
     m_pythonHandler = &pythonHandler;
 
@@ -658,11 +695,11 @@ void SomeipServerClientSettingWindow::switchToMethodPage(const QString &methodNa
     auto roleinNetwork{someIpManger->getInstanceRole(arxmlfilePath, instanceName)};
     if (roleinNetwork == Client)
     {
-        p_MethodModel->setEditEnable(false); // Client可以更改内容
+        p_MethodModel->setEditEnable(true); // Client可以更改内容
     }
     else
     {
-        p_MethodModel->setEditEnable(true); // Client可以更改内容
+        p_MethodModel->setEditEnable(false); // Client可以更改内容
     }
     p_MethodModel->removeAllData();
     ui->propertiesView->setModel(p_MethodModel);
@@ -684,11 +721,6 @@ void SomeipServerClientSettingWindow::on_pb_methodCall_clicked()
     auto methodName{p_CurrentClickItem->text()};
     CharVector rawdata; // 要发送的报文
     someIpManger->makeMethodArgDataArrayFromDb(arxmlfilePath, instanceName, methodName, rawdata);
-    if (!rawdata.size()) // rawdata size为0表明构建rawdata失败，需要检查构建报文逻辑，或更改节点内容时是否对cpp结构体进行了对应更改
-    {
-        QMessageBox::warning(this,tr("Waring"),tr("Failed to construct the rawdata."));
-        return;
-    }
     auto methodInfo{AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoByName(arxmlfilePath, methodName)};
     if (!methodInfo)
         return;
@@ -722,6 +754,10 @@ void SomeipServerClientSettingWindow::on_pb_Get_clicked()
     {
         QMessageBox::warning(this,tr("Waring"),tr("Failed to retrieve the Service."));
         return;
+    }
+    if (arxmlServiceInfo.isFieldHasNotifier(fieldInfo->hasGetSetNotifier))
+    {
+        m_fielddataMap.remove(QString("%1.%2").arg(interfaceptr->serviceInterfaceId).arg(fieldInfo->notifier->eventId));
     }
     // 调用get方法，服务端会返回field的rawdata通过回调函数
     someIpManger->callServiceMethod(interfaceptr->serviceInterfaceId, fieldInfo->getting->methodId, nullptr, true);
