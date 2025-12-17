@@ -9,6 +9,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_executable(${PROJECT_NAME}
   main.cpp
 )
+
 set(LIB_DIR ${CMAKE_SOURCE_DIR}/../../../SDK/Dll/)
 set(INCLUDE_DIR ${CMAKE_SOURCE_DIR}/../../../SDK/C++/)
 

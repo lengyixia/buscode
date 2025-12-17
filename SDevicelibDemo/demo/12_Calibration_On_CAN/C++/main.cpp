@@ -5,7 +5,7 @@
 #include <atomic>
 #include <sstream>
 #include <list>
-//#define DAQ_MODE
+#define DAQ_MODE
 
 /*
  * Demo功能：

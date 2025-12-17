@@ -17,6 +17,8 @@ enum class A2lOperateResult:qint32
     OpenFileFailed,
     HasMultiEcu
 };
+
+
 /*---------------------characteristic related---------------------*/
 enum class CharacteristicType{
     Linear,
@@ -24,11 +26,13 @@ enum class CharacteristicType{
     Map
 };
 
+
 struct RecordLayout
 {
     QString m_name;
     QString m_dataType; //数据类型 float，int等
 };
+
 
 enum class ConversionType
 {
@@ -41,6 +45,7 @@ enum class ConversionType
     TabVerb
 };
 
+
 struct Coeffs
 {
     QString m_a;
@@ -51,11 +56,13 @@ struct Coeffs
     QString m_f;
 };
 
+
 struct CoeffsLinear
 {
     QString m_a;
     QString m_b;
 };
+
 
 struct CompuMethod
 {
@@ -73,6 +80,8 @@ struct CompuMethod
     QString m_refUnit;
     QString m_statusStringRef;
 };
+
+
 struct AxisDescr
 {
     void information() const;
@@ -93,6 +102,7 @@ struct AxisDescr
     QString m_fixAxisParDistDistance;
     QString m_fixAxisParDistNumberapo;
 };
+
 
 struct Characteristic
 {
@@ -118,6 +128,8 @@ struct Characteristic
     QList<QList<QPair<QString,QString>>> m_axis;//map size=2,curve size=1,value size=0
     QList<AxisDescr> m_axisDescrList;
 };
+
+
 /*---------------------measurement related---------------------*/
 enum class MeasurementDataType{
     UBYTE,
@@ -128,6 +140,7 @@ enum class MeasurementDataType{
     SLONG,
     FLOAT32_IEEE,
 };
+
 
 struct Measurement
 {
@@ -149,6 +162,7 @@ struct Measurement
     QMap<QString,QString> *m_optParameters{nullptr};
 };
 
+
 /*---------------------protocol layer related---------------------*/
 struct CommunicationMode
 {
@@ -160,6 +174,7 @@ struct CommunicationMode
     QString m_minSt;
     //const CommunicationMode& operator=(const CommunicationMode& rHand);
 };
+
 
 struct ProtocolLayer
 {
@@ -186,6 +201,7 @@ struct ProtocolLayer
     //const ProtocolLayer& operator=(const ProtocolLayer& rHand);
 };
 
+
 /*---------------------daq related---------------------*/
 struct Stim
 {
@@ -196,6 +212,7 @@ struct Stim
     QString m_bitStimSupported;//bitwise stimulation
 };
 
+
 struct TimeStampSupported
 {
     void information();
@@ -205,6 +222,7 @@ struct TimeStampSupported
     QString m_timeResolution;
     QString m_timestampFixed;//TIMESTAMP_FIXED
 };
+
 
 struct OdtEntry
 {
@@ -217,6 +235,7 @@ struct OdtEntry
     QString m_bitOffset;//BIT_OFFSET
 };
 
+
 struct Odt
 {
     void information();
@@ -224,6 +243,7 @@ struct Odt
     QString m_odtNumber;
     QList<OdtEntry> m_odtEntryList;
 };
+
 
 struct DaqList
 {
@@ -237,6 +257,7 @@ struct DaqList
     QString m_eventFixed;
     QList<Odt> m_preDefinedList;
 };
+
 
 struct Event
 {
@@ -252,6 +273,7 @@ struct Event
     QString m_priority;
 };
 
+
 struct DaqOptional
 {
     void information();
@@ -264,6 +286,8 @@ struct DaqOptional
     QList<DaqList> m_daqList;
     QList<Event> m_eventList;
 } ;
+
+
 struct Daq
 {
     void information();
@@ -280,6 +304,8 @@ struct Daq
     QString m_overloadIndicationType;
     DaqOptional m_optional;
 };
+
+
 /*---------------------daq event related---------------------*/
 struct DaqEvent
 {
@@ -288,6 +314,8 @@ struct DaqEvent
     QList<QString> m_availableEventList;
     QList<QString> m_defaultEventList;
 };
+
+
 /*---------------------pag related---------------------*/
 struct Pag
 {
@@ -296,6 +324,8 @@ struct Pag
     QString m_maxSegment;
     QString m_freezeSupported;
 };
+
+
 /*---------------------pgm related---------------------*/
 struct Sector
 {
@@ -322,6 +352,8 @@ struct Pgm
     CommunicationMode m_communicationMode;
     QString m_interleaved;//QUEUE_SIZE_PGM
 };
+
+
 /*---------------------segment related---------------------*/
 struct CheckSum
 {
@@ -331,6 +363,7 @@ struct CheckSum
     QString m_maxBlockSize;//maximum block size  for checksum calculation
     QString m_externalFunction;//Name of the Checksum function including file extension without path
 };
+
 
 struct Page//PAGES for this SEGMENT multiple possible
 {
@@ -343,6 +376,7 @@ struct Page//PAGES for this SEGMENT multiple possible
     QString m_initSegment;//references segment that initialises this page
 };
 
+
 struct AddressMapping
 {
     void information();
@@ -351,6 +385,7 @@ struct AddressMapping
     QString m_destinationAddress;
     QString m_length;
 };
+
 
 struct Segment
 {
@@ -367,6 +402,8 @@ struct Segment
     QList<AddressMapping> m_addressMappingList;
     QString m_pgmVerify;//verification value for pgm
 };
+
+
 /*---------------------common parameter related---------------------*/
 struct CommonParameters
 {
@@ -378,6 +415,8 @@ struct CommonParameters
     Pgm m_pgm;
     DaqEvent m_daqEvent;
 };
+
+
 /*---------------------can parameter related---------------------*/
 struct DaqListCanId
 {
@@ -388,11 +427,13 @@ struct DaqListCanId
     QString m_fixed;//this DAQ_LIST always on this CAN_ID
 };
 
+
 struct EventCanIdList
 {
     QString m_eventNumber;
     QList<QString> m_eventCanIdList;
 };
+
 
 struct CanParameters
 {
@@ -424,6 +465,7 @@ struct CanParameters
     QString m_canFdTransceiverDelayCompensatoin;
 };
 
+
 struct XcpOnCan
 {
     void clear();
@@ -433,7 +475,6 @@ struct XcpOnCan
 
 
 /*---------------------get group info---------------------*/
-
 struct Group
 {
     QString m_groupName;
@@ -443,6 +484,8 @@ struct Group
     QStringList m_subGroupNameList;
     //QList<Group*> m_subGroupList;
 };
+
+
 /*---------------------data structure difinition end---------------------*/
 class A2LFILE;
 class Q_DECL_EXPORT A2lLib : public QObject
@@ -453,16 +496,35 @@ public:
     A2lLib(QObject *parent = nullptr);
     ~A2lLib();
 
-    //dll interface
     /**
     * @brief parse parse the give a2l file
     * @param a2lFullName include path and file name
     * @return operate status
     */
     A2lOperateResult  parseA2l(const QString &fullA2lName);
+
+
+    /**
+     * @brief getCurrentA2lPath：获取解析好的a2l文件路径
+     * @return ：文件路径
+     */
     QString getCurrentA2lPath()const{return m_fileFullName;}
+
+
+    /**
+     * @brief setCurrentEcu：当a2l中有多个ecu时调用这个接口指定使用的ecu
+     * @param ecuName：ecu名称
+     * @return 解析结果
+     */
     A2lOperateResult  setCurrentEcu(const QString &ecuName);
+
+
+    /**
+     * @brief getEcuNameList：获取a2l中包含的ecu名称
+     * @return ：名称列表
+     */
     QList<QString> getEcuNameList();
+
 
     /**
      * @brief getAllModuleName get a2l all module name
@@ -470,123 +532,204 @@ public:
      * @return operate status
      */
     A2lOperateResult getAllCharacteristicName(QStringList &nameList);
+
+
+    /**
+     * @brief getAllMeasurementName：获取解析到的所有测量量名称
+     * @param nameList：测量量名称列表
+     * @return ：函数执行结果
+     */
     A2lOperateResult getAllMeasurementName(QStringList &nameList);
+
+
     /**
      * @brief getCharactNode get characteristic or measurement node all infomation
      * @param nodeName measurement or characteristic name
      * @param nodePtr measurement or characteristic pointer,return value will be asigened to it
-     * @return
+     * @return：函数执行结果
      */
     A2lOperateResult getCharactInfo(const QString &nodeName,Characteristic* charactInfo);
+
+
+    /**
+     * @brief getMeasureInfo：获取某个测量量相关信息
+     * @param nodeName：测量量名称
+     * @param measureInfo：输出的测量量信息
+     * @return ：函数执行结果
+     */
     A2lOperateResult getMeasureInfo(const QString &nodeName,Measurement* measureInfo);
+
 
     /**
      * @brief getEventInfo get all event infomation
      * @return when no event,there be an empty list
      */
     const QList<Event>& getEventInfo();
+
+
     /**
      * @brief getCanPara get can setting related para
-     * @return
+     * @return：CAN 总线参数相关的结构体
      */
     const CanParameters& getCanPara();
+
+
     /**
      * @brief getProtocolLayer time cto dto and command related para
-     * @return
+     * @return：XCP协议相关的参数
      */
     const ProtocolLayer& getProtocolLayer();
+
+
     /**
-     * @brief isCmdValid
+     * @brief isCmdValid：检验某个命令该ecu是否支持
      * @param cmdValue    hex type
      * @return if ecu support the cmd,return true
      */
     bool isCmdValid(const quint8 &cmdValue);
+
+
     /**
-     * @brief getDaqPara
-     * @return
+     * @brief getDaqPara：获取daq相关的信息
+     * @return：daq信息
      */
     const Daq& getDaqPara();
+
+
     /**
-     * @brief getDaqList
+     * @brief getDaqList：获取daq列表
      * @return
      */
     const QList<DaqList>& getDaqList();
+
+
     /**
-     * @brief getStimPara
+     * @brief getStimPara：获取stim相关信息
      * @return
      */
     const Stim& getStimPara();
+
+
     /**
-     * @brief getTimeStampPara
+     * @brief getTimeStampPara：获取时间戳格式说明
      * @return
      */
     const TimeStampSupported& getTimeStampPara();
+
+
     /**
-     * @brief getDaqOtherPara
+     * @brief getDaqOtherPara：获取daq相关的其他参数
      * @return
      */
     const DaqOptional& getDaqOtherPara();
+
+
     /**
-     * @brief getSegment
+     * @brief getSegment：获取段消息
      * @return
      */
     const Segment& getSegment();
+
+
     /**
-     * @brief getAddressMapping
+     * @brief getAddressMapping：获取地址映射关系数据
      * @return
      */
     const QList<AddressMapping>& getAddressMapping();
+
+
     /**
-     * @brief getPages
+     * @brief getPages：获取页参数
      * @return
      */
     const QList<Page>& getPages();
+
+
     /**
      * @brief getChecksumInfo
      * @return
      */
     const CheckSum& getChecksumInfo();
+
+
     /**
-     * @brief getPgmInfo
+     * @brief getPgmInfo：获取刷程相关参数
      * @return
      */
     const Pgm& getPgmInfo();
+
+
     /**
      * @brief getSectors
      * @return
      */
     const QList<Sector>& getSectors();
+
+
     /**
-     * @brief getPageInfo
+     * @brief getPageInfo：获取某个页参数
      * @return
      */
     const Pag& getPageInfo();
+
+
     /**
-     * @brief getGroupList
+     * @brief getGroupList：获取测量量额标定量的所有分组
      * @return
      */
     const QList<Group>&  getGroupList();
 
-    A2lOperateResult getDataSegmentList(QList<QPair<QString,QList<Page>>> &dataSegmentList) const;//dataSegment number,pagelist
-    int getA2lVersion(QString &version);
-    int getEcuVersion(QMap<QString,QString> &versionAndProjectNo);
-    int getA2lCreateDateTime(QString &dateTime);
-    int getCompuMethod(const QString compuMethodName,CompuMethod &compuMethod);
 
+    /**
+     * @brief getDataSegmentList：获取某个段对应的所有页映射
+     * @param dataSegmentList
+     * @return
+     */
+    A2lOperateResult getDataSegmentList(QList<QPair<QString,QList<Page>>> &dataSegmentList) const;//dataSegment number,pagelist
+
+
+    /**
+     * @brief getA2lVersion：获取ASAP2版本
+     * @param version
+     * @return
+     */
+    int getA2lVersion(QString &version);
+
+
+    /**
+     * @brief getEcuVersion：获取ecu中软件的版本信息
+     * @param versionAndProjectNo：软件工程号和对应的版本号
+     * @return
+     */
+    int getEcuVersion(QMap<QString,QString> &versionAndProjectNo);
+
+
+    /**
+     * @brief getA2lCreateDateTime：获取a2l创建日期
+     * @param dateTime
+     * @return
+     */
+    int getA2lCreateDateTime(QString &dateTime);
+
+
+    /**
+     * @brief getCompuMethod：获取转换公式
+     * @param compuMethodName：公式名称
+     * @param compuMethod：公式
+     * @return
+     */
+    int getCompuMethod(const QString compuMethodName,CompuMethod &compuMethod);
 
 private:
     void readSubset();
 
     A2lOperateResult parseCurrentEcu( QString &ecuContent);
     void clearOldData();
-    QString m_fileFullName;
-    A2LFILE *mp_a2lFile{nullptr};
+    QString m_fileFullName;//a2l文件路径和名称
+    A2LFILE *mp_a2lFile{nullptr};//根节点
     QMap<QString,QString> m_ecuMap;
-    QStringList m_a2lContent;
-    QMap<QString,QPair<quint64,quint64>> m_moduleNameMap;
-    QList<Group> m_groupInfoList;
-    //A2lTreeModel *mp_a2lTreeModel{nullptr};
-
-protected:
+    QStringList m_a2lContent;//a2l内容，一个string 代表a2l文件里的一行
+    QMap<QString,QPair<quint64,quint64>> m_moduleNameMap;//一个ecu对应的行数，比如100行到1000行属于ecu1的内容，其余属于ecu2的内容
+    QList<Group> m_groupInfoList;//标定量和测量量分组信息
 };
 

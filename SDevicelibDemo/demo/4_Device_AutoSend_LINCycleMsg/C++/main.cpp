@@ -88,7 +88,7 @@ bool setCycleMsg(const c_int8_t *channel)
     c_uint8_t data[] = {0x1,0x13,0x11,0x01,0xe2,0xf3};
     c_uint16_t dataLeng =sizeof(data);
     OPTION op;
-    op.LinOption.needAddChecksum = 0;//不使用自定义checksum值
+    op.LinOption.needAddChecksum = 1;//不使用自定义checksum值
     message.m_Id = ID;
     message.dataLen = dataLeng;
     message.data = data;

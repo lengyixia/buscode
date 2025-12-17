@@ -7,6 +7,8 @@
 
 #define SIGNAME_LEN      120
 #define SHORTNAME_LEN    120;
+class Cpp;
+using CharVector = std::vector<char>;
 
 
 #ifdef __cplusplus
@@ -25,10 +27,6 @@ int SDEVSOMEIP_EXPORT creatArxmlParser(HANDLE *handle, const c_int8_t *filePath)
 int SDEVSOMEIP_EXPORT destroyArxmlParser(HANDLE handle);
 //关闭所有打开的arxml文件
 int SDEVSOMEIP_EXPORT destroyAllParser();
-//获取一个arxml中所有的服务接口名称，多个接口以","分隔
-//interfaceNames：用户预分配的空间，以存储名称
-//length：用户预分配的空间的大小(Byte)
-int SDEVSOMEIP_EXPORT getAllServiceInterfaceNames(HANDLE handle,c_int8_t* interfaceNames, c_uint32_t length);
 //获取该armxl中定义的所有订阅服务的实例,多个实例名称以","分隔
 //instanceNames：用户预分配的空间，以存储名称
 //length：用户预分配的空间的大小(Byte)
@@ -38,31 +36,32 @@ int SDEVSOMEIP_EXPORT getAllRequiredServiceInstanceNames(HANDLE handle,c_int8_t*
 //length：用户预分配的空间的大小(Byte)
 int SDEVSOMEIP_EXPORT getAllProvidedServiceInstanceNames(HANDLE handle,c_int8_t* instanceNames,c_uint32_t length);
 
-//通过服务名称获取一个服务的相信参数，结果存储在interfaceInfo中
-int SDEVSOMEIP_EXPORT getServiceInterfaceInformation(HANDLE handle,const c_int8_t * interfaceName,InterfaceInfo *interfaceInfo);
+//通过服务实例名称获取一个服务的相信参数，结果存储在interfaceInfo中
+int SDEVSOMEIP_EXPORT getServiceInterfaceInfoByInstanceName(HANDLE handle,const c_int8_t * instanceName,InterfaceInfo *interfaceInfo);
 
-//通过接口名称获取服务的client实例
-int SDEVSOMEIP_EXPORT getServiceRequiredInstance(HANDLE handle ,const c_int8_t * interfaceName,RequiredServiceInstaceInformation requiredServiceInstaces[],c_uint16_t *Number);
-
-//通过接口名称获取服务的server实例
-int SDEVSOMEIP_EXPORT getServiceProvidedInstance(HANDLE handle,const c_int8_t * interfaceName,ProvidedServiceInstaceInformation providedServiceInstaces[],c_uint16_t *Number);
 //根据数据库中的定义把RAW值转成PHY的STRING
 int SDEVSOMEIP_EXPORT  rawToPhyString(HANDLE handle,long long raw,char * phyStr,c_uint8_t strlen,const char * cppName);
 
 //根据数据库中服务的名称获取服务的ID信息
-int SDEVSOMEIP_EXPORT  getServiceIdByName(HANDLE handle, const c_int8_t *interfaceName,ServiceId* id);
+int SDEVSOMEIP_EXPORT  getServiceIdByName(HANDLE handle, const c_int8_t *instanceName,ServiceId* id);
 
+//获取本机本地的ip地址接口
+int SDEVSOMEIP_EXPORT getLocalInterface(char* netWorkInterfaceBuffer,int buferLen);
 //someip 通信相关接口
 //初始化，必须调用，clientId：用户发布或订阅服务时的身份标识
-int SDEVSOMEIP_EXPORT libSomeIpInit(int clientId);
+//netWorkInterface：使用的网卡接口的地址，在多网卡设备上必须指定，当查询不到所指定的接口时，返回错误
+//SdPort: SomeIP-SD的UDP socket所使用的端口
+int SDEVSOMEIP_EXPORT libSomeIpInit(int clientId,const char* netWorkInterface,int SdPort=30490);
 //结束someip功能，关闭内部创建的一些socket，在程序退出前调用
 int SDEVSOMEIP_EXPORT libSomeIpExit();
+//查看 init是否成功，true；成功
+bool SDEVSOMEIP_EXPORT getSomeIpInitState();
+//变更someip 所使用的网络接口
+int SDEVSOMEIP_EXPORT changeSomeIpNetworkInterface(const char* netWorkInterface,int SdPort);
 //开始Someip服务的发布订阅功能
-//netWorkInterface：使用的网卡接口的地址，在多网卡设备上必须指定，当查询不到所指定的接口时，返回错误
 //udpPort：当服务使用udp传输数据时，所使用的本地端口
 //tcpServerPort：当服务为Provider且为TCP传输时，所创建的本地TCP服务器所用的端口
-//SdPort: SomeIP-SD的UDP socket所使用的端口
-int SDEVSOMEIP_EXPORT libStartSomeIp(const char* netWorkInterface,int udpPort,int tcpServerPort,int SdPort=30490);
+int SDEVSOMEIP_EXPORT libStartSomeIp(int udpPort,int tcpServerPort);
 //停止someip 服务
 int SDEVSOMEIP_EXPORT libStopSomeIp();
 //设定someipSDK 内部日志级别。目前无日志功能，作为调试保留接口，一直返回0.
@@ -104,13 +103,14 @@ int SDEVSOMEIP_EXPORT removeRequiredService(ServiceId serviceId);
 int SDEVSOMEIP_EXPORT getServiceRole(ServiceId serviceId,ServiceRole* role);
 //读取服务中的一个属性的最新的值
 int SDEVSOMEIP_EXPORT readServiceFieldValue(ServiceId serviceId,const char* fieldName,FieldValue* value);
-//设定一个服务的一个属性的值，如果所属的事件组被订阅，则会发出notifier通知
+//设定一个服务的一个属性的值，如果所属的事件组被订阅，则会发出notifier通知,如果服务为required，如果含有setter方法，则会发送setter数据，否则返回个错误（值会更新）
 int SDEVSOMEIP_EXPORT setServiceFieldValue(ServiceId serviceId,const char* fieldName,const FieldValue* value);
 typedef void (*ValueRespCallBack)(ServiceId serviceId,MethodId methodId,const FieldValue* value,char returnCode,const char* fieldName);
 //设定一个回调函数，用于Field的值变更或接收到method call的resp时，通知用户。在收到notifier消息或者方法调用，或方法调用的resp时，会触发。
 int SDEVSOMEIP_EXPORT setServiceFiledValueMethodCallRespCallBack(ValueRespCallBack cb);
 //作为client时，向服务器远程调用函数，也可以调method的 getter方法，此时paramit为空指针
 int SDEVSOMEIP_EXPORT callServiceMethod(ServiceId serviceId,MethodId methodId,const FieldValue* paramit,bool needResp);
+int SDEVSOMEIP_EXPORT callServiceMethodInDb(HANDLE handle,const c_int8_t* instanceName,const c_int8_t* methodName,const FieldValue* paramit,bool needResp);
 //作为offer时，用于在接收到client的远程调用计算远程调用的结果并回复client的远程调用,函数返回值：SomeIpReturnCode 类型
 //对于 out参数：用于传出回调函数计算的结果输出，需要用户自己申请内存，并把内存的地址和长度给out。
 //在用户写此函数的定义时，out 所指向的地址要在此函数执行完毕后依然存在（不能为回调函数内部的局部变量），可以为静态变量或全局变量
@@ -128,7 +128,6 @@ int SDEVSOMEIP_EXPORT readLastMethodCallInfo(ServiceId serviceId,MethodId method
 */
 int SDEVSOMEIP_EXPORT addOfferServiceFromDatabase(HANDLE handle,
                                                    const c_int8_t* instanceName,
-                                                   const c_int8_t *interfaceName,
                                                    const EndPoint* GateWayMappedipAddr=nullptr);
 
 /*通过数据库添加需求服务
@@ -141,41 +140,108 @@ int SDEVSOMEIP_EXPORT addOfferServiceFromDatabase(HANDLE handle,
 */
 int SDEVSOMEIP_EXPORT addRequiredServiceFromDatabase(HANDLE handle,
                                                    const c_int8_t* instanceName,
-                                                   const c_int8_t *interfaceName,
                                                    EventGroupInfoForSuscript groupToSubcript,
                                                    const EndPoint* GateWayMappedipAddr=nullptr);
 
 //列出服务下面有哪些fields,名称之间用","间隔
-//serviceName：服务的名称
+//instanceName :服务实例的名称
 //name:用户定义的数组首地址，用于存储fields 名称
 //nameLen：数组大小
-int SDEVSOMEIP_EXPORT getServiceInterfaceFieldNames(HANDLE handle,
-                                                 const c_int8_t* serviceName,
+int SDEVSOMEIP_EXPORT getServiceFieldNames(HANDLE handle,
+                                                 const c_int8_t* instanceName,
                                                  char*  name,
                                                  c_uint32_t nameLen
                                                  );
-
-//列出当前的field路径下有哪些类型的元素和元素名称，只会查找到当前级的下一级
-//handle：数据库句柄
-//namePath：filed路径，格式：servicename.fieldname.subelementname.subelementname...
+//列出服务下面有哪些methods,名称之间用","间隔
+//instanceName :服务实例的名称
+//name:用户定义的数组首地址，用于存储method 名称
+//nameLen：数组大小
+int SDEVSOMEIP_EXPORT getServiceMethodNames(HANDLE handle,
+                                           const c_int8_t* instanceName,
+                                           char*  name,
+                                           c_uint32_t nameLen
+                                           );
+//读取一个方法的参数的名称列表
+int SDEVSOMEIP_EXPORT getMethodParamitNames(HANDLE handle,
+                                            const c_int8_t* methodName,
+                                            char*  name,
+                                            c_uint32_t nameLen,
+                                            MethodArgDirection direct
+                                            );
+//当一个方法的参数中元素类型为VECTOR时，设置VECTOR的大小，多级路径之间用"."连接
+//namePath：元素路径，格式：instancename.methodname.argname.subelementname.subelementname...
 //路径中有vector时，须用[n]标识第几个
+//只有FieldCategory 为 VECTOR的 才可以设置，路径中如果有数组或者VECTOR,必须使用[n]标识第几个（要设定的除外）
+int SDEVSOMEIP_EXPORT setMethodArgValueVectorSize(HANDLE handle,
+                                                const c_int8_t* namePath,
+                                                c_uint32_t  size
+                                                );
+
+int SDEVSOMEIP_EXPORT setMethodArgPhysicalValue(HANDLE handle,
+                                              const c_int8_t *namePath,
+                                              const ElementValue* value);
+
+int SDEVSOMEIP_EXPORT makeMethodArgDataArrayFromDb(HANDLE handle,
+                                          const c_int8_t* instanceName,
+                                          const c_int8_t* methodName,
+                                          char* buffer,
+                                          c_uint32_t bufferSize,
+                                          c_uint32_t* realSize
+                                          );
+int SDEVSOMEIP_EXPORT rebuildMethodInArgument(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *methodName, char* rawData, c_uint32_t rawDataSize);
+int SDEVSOMEIP_EXPORT rebuildMethodOutArgument(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *methodName, char* rawData, c_uint32_t rawDataSize);
+//读取方法的参数中一个元素的值
+int SDEVSOMEIP_EXPORT getMethodArgPhysicalType(HANDLE handle,
+                                             const c_int8_t* namePath,//每一级间使用.连接
+                                             c_uint8_t*  type
+                                             );
+int SDEVSOMEIP_EXPORT getMethodArgPhysicalValue(HANDLE handle,
+                                              const c_int8_t* namePath,//每一级间使用.连接
+                                              ElementValue*  value
+                                              );
+
+//列出当前的field路径下元素的完整信息
+//handle：数据库句柄
 //info：用户定义的用于存储信息的数组
 //infoNumber：info的个数
 //realNumber：实际查询到的个数
-int SDEVSOMEIP_EXPORT getElementInfoInFieldPath(HANDLE handle,
-                                                 const c_int8_t* namePath,//一级级使用.连接
-                                                 CppValueTemplateInfo*  info,
-                                                 c_uint32_t infoNumber,
-                                                 c_uint32_t *realNumber
-                                                 );
+int SDEVSOMEIP_EXPORT getElementInfoInField(HANDLE handle,
+                                           const c_int8_t* instanceName,
+                                           const c_int8_t* fieldName,
+                                           ArElementInfo* info,
+                                           c_uint32_t infoNumber,
+                                           c_uint32_t *realInfoNumber
+                                           );
+//列出当前的ARGUMENT路径下元素的完整信息
+//handle：数据库句柄
+//info：用户定义的用于存储信息的数组
+//infoNumber：info的个数
+//realNumber：实际查询到的个数
+int SDEVSOMEIP_EXPORT getElementInfoInMethodArg(HANDLE handle,
+                                           const c_int8_t* instanceName,
+                                           const c_int8_t* methodname,
+                                           const c_int8_t* argname,
+                                           ArElementInfo* info,
+                                           c_uint32_t infoNumber,
+                                           c_uint32_t *realInfoNumber
+                                           );
+
 //当一个元素类型为VECTOR时，设置VECTOR的大小，多级路径之间用"."连接
+//namePath：filed路径，格式：instancename.fieldname.subelementname.subelementname...
+//路径中有vector时，须用[n]标识第几个
 //只有FieldCategory 为 VECTOR的 才可以设置，路径中如果有数组或者VECTOR,必须使用[n]标识第几个（要设定的除外）
 int SDEVSOMEIP_EXPORT setServiceValueVectorSize(HANDLE handle,
                                                  const c_int8_t* namePath,
                                                  c_uint32_t  size
                                                  );
 
+int SDEVSOMEIP_EXPORT setElementPhysicalValue(HANDLE handle,
+                                         const c_int8_t *namePath,
+                                         const ElementValue* value);
+
 //获取field中某一个属性的值类型，路径中如果有数组或者VECTOR,必须使用[n]标识第几个
+//namePath：filed路径，格式：instancename.fieldname.subelementname.subelementname...
+//路径中有vector时，须用[n]标识第几个
 //type: 定义在ElementValueType中
 int SDEVSOMEIP_EXPORT getElementPhysicalType(HANDLE handle,
                                             const c_int8_t* namePath,//每一级间使用.连接
@@ -188,15 +254,15 @@ int SDEVSOMEIP_EXPORT getElementPhysicalValue(HANDLE handle,
                                                ElementValue*  value
                                                );
 //根据数据库中定义，生成数据，数据存放在buffer中，如果field下面有VECTOR类型的元素，必须事先设定VECTOR的大小，否则大小为0
-int SDEVSOMEIP_EXPORT makeDataArrayFromDb(HANDLE handle,
-                                           const c_int8_t* serviceName,
+int SDEVSOMEIP_EXPORT makeFieldValueDataArrayFromDb(HANDLE handle,
+                                           const c_int8_t* instanceName,
                                            const c_int8_t* fieldName,
                                            char* buffer,
                                            c_uint32_t bufferSize,
                                            c_uint32_t* realSize
                                            );
 //修改一个RAW中一个元素的值，
-//namePath：filed路径，格式：servicename.fieldname.subelementname.subelementname...
+//namePath：元素路径，格式：instancename.fieldname.subelementname.subelementname...
 //路径中有vector时，须用[n]标识第几个，n从0开始
 //当根据数据库解析的VECTOR中元素的个数<用户指定的个数时，返回错误。比如其中一级为VECTOR，rawData解析出
 //只有3个元素，下标只有0，1，2，但是用户指定[3],会返回超出范围错误
@@ -208,6 +274,7 @@ int SDEVSOMEIP_EXPORT setElementValueToRaw(HANDLE handle,
                                            );
 
 //从ElementValue中读取某一个属性的值，路径中如果有数组或者VECTOR,必须使用[n]标识第几个，只能读取叶子节点的值
+//namePath：元素路径，格式：instancename.fieldname.subelementname.subelementname...
 int SDEVSOMEIP_EXPORT getElementValueFromRaw(HANDLE handle,
                                               const c_int8_t* namePath,//每一级间使用.连接
                                               const FieldValue*  fieldValue,//必须为读取到的值
@@ -215,16 +282,19 @@ int SDEVSOMEIP_EXPORT getElementValueFromRaw(HANDLE handle,
                                               );
 //更新已经配置的服务的field的值，如果为offer，可能触发notifier，如果为required，可能触发setter
 int SDEVSOMEIP_EXPORT modifyFieldValueToNetWork(HANDLE handle,
-                                                 const c_int8_t* serviceName,
+                                                 const c_int8_t* instanceName,
                                                  const c_int8_t* fieldName,
                                                  const FieldValue* value
                                             );
 //修改数据库中预定义的field的元素的值
 //namePath：多级之间用.连接
+//namePath：元素路径，格式：instancename.fieldname.subelementname.subelementname...
 int SDEVSOMEIP_EXPORT modifyVectorCppByRawData(HANDLE handle,
                                                 const c_int8_t* namePath,
                                                 const FieldValue*  fieldValue
                                                 );
+//修改数据库中预定义的field的元素的值根据接收到的rawdatra
+int SDEVSOMEIP_EXPORT modifyFieldInfoByRawData(HANDLE handle, const c_int8_t *fieldName, char* rawData, c_uint32_t rawDataSize);
 
 //设定Someip RAW数据接收或发送的回调函数
 int SDEVSOMEIP_EXPORT setSomeIpRawDataCallback(EthRawDataCallback cb);
@@ -263,7 +333,7 @@ using PSomeIpRawDataParsed=std::unique_ptr<SomeIpRawDataParsed>;
 using SomeIpRawDataParsedVec=std::vector<PSomeIpRawDataParsed>;
 int SDEVSOMEIP_EXPORT parseSomeIpRawData(const c_int8_t* data,c_uint64_t datalen,SomeIpRawDataParsedVec& result);
 
-
+int rebuildCppStruct(CharVector &rawData, std::shared_ptr<Cpp> cppStruct);
 
 #ifdef __cplusplus
 } // extern "C"

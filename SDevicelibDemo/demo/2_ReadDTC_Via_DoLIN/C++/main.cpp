@@ -347,7 +347,7 @@ void startReadDtc(const string &channelName)
     vector<c_uint8_t> readDtcCmd{0x19,0x03,0x08};//诊断数据,读取DTC
     while (cycleCount>0)
     {
-        cout<<"read dtc,left times:"<<cycleCount<<endl;
+        cout<<"read dtc,left times:"<<dec<<cycleCount<<endl;
         auto ret{sendDoLinData(channelName,readDtcCmd)};
         if(ret.empty())
         {
@@ -434,7 +434,7 @@ int main()
     }
 
     //2.初始化设备：打开LIN通道，设定通信参数。
-    string lin1{"LIN13"};
+    string lin1{"LIN1"};
     ret=openAndConfigureLinChannel(lin1);
     if(ret)
     {
