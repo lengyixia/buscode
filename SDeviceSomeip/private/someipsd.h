@@ -157,8 +157,9 @@ public:
 
     const vector<POption>& getOptions(){return m_optionList;}
     bool addOption(const POption& opt);
-
+    //用于对方订阅时，init_flag为1时发送一次数据
     void getFieldNotifierValue(MethodId e/*event ID*/, ByteArray& ret, SomeIpReturnCode &rcode);
+
     void clientCallMethodWithNoParamit(MethodId e/*event ID*/, ByteArray& ret, SomeIpReturnCode &rcode);
     void clientCallMethodWithParamit(MethodId e,ByteArray& inParamit,ByteArray& ret,SomeIpReturnCode &rcode);
 
@@ -175,7 +176,7 @@ private:
     void dealOptionData(vector<POption>& optionUsedList)override;
     //存储 getter、setter,notifier,事件对应的值，getter 和 notifier和setter可能指向同一个值
     //因为此处3个map值在添加服务时就添加了，所以不需要加锁
-    map<string/*事件名称*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> notifierValueMap; //事件/属性值列表
+    map<string/*field名称*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> notifierValueMap; //事件/属性值列表
     map<EventId/*事件*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> getterValueMap; //事件/属性值列表
     map<EventId/*事件*/,PFieldParamitServer/*对应的属性值，可能多个事件对应一个值*/> setterValueMap; //事件/属性值列表
 
@@ -186,7 +187,6 @@ private:
     map<MethodId,ServerMethodCallForClient> MethodCallRunParamitMap;
 
     map<EventGroupId,uint64_t> subscriptedTimePiontMap;//事件组被订阅的最后时间点，用来判断是否被订阅
-
 
     friend class SomeIpSd;
     friend class ServieEntryData;

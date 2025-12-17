@@ -67,9 +67,12 @@ public:
     bool isUsingSomeip();
     bool isInstanceExisting(const QString &fileName,const QString &instanceName);
     void makeRawdatafromDatabase(const QString &arxmlfilePath, const QString &instanceName, const QString &fieldName, CharVector &rawdata);
+    void makeMethodArgDataArrayFromDb(const QString &arxmlfilePath, const QString &instanceName, const QString &methodName, CharVector &rawdata);
     void callServiceMethod(ServiceId serviceid, MethodId methodid, const FieldValue *paramit, bool neewResp); // 该方法主要用于实现field的get逻辑
     int modifyFieldInfoByRawData(const QString &arxmlfilePath, const QString& fieldName, const QByteArray& rawdata);
     QList<EventId> getRequiredServiceSubscribedEventGroup(ServiceId serviceid);
+    int rebuildMethodOutArgument(const QString &arxmlfilePath, const QString &instanceName, const QString &methodName, const QByteArray &rawdata);
+    int rebuildMethodInArgument(const QString &arxmlfilePath, const QString &instanceName, const QString &methodName, const QByteArray &rawdata);
 
 signals:
     // 作为客户端服务端notifier时调用该函数，可在函数内部获取到fieldrawdata

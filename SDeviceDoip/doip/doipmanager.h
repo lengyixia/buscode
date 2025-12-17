@@ -1,11 +1,10 @@
-#ifndef DOIPMANAGER_H
+﻿#ifndef DOIPMANAGER_H
 #define DOIPMANAGER_H
 #include <map>
 #include "SdevDoip_global.h"
 #include "prot_iso13400.h"
 #include <mutex>
 #include <map>
-
 
 class DoipManager
 {
@@ -29,6 +28,9 @@ public:
 
     void setRawDataCallBackObj(DoIpRawDataCbObj obj);
     DoIpRawDataCbObj getRawDataCbObj()const{return rawDataCallBackObj;}
+    int creatTCPServer(int port);
+    void stopTCPServer();
+    int setTcpClientToDoipIns(Instance ins, const char *addr, uint32_t maxWaitTime);
 private:
     std::map<Instance,PCliet> DoipInstanceMap;
     void buildUdpSocket();
@@ -44,8 +46,10 @@ private:
 
     SOCKET m_udpSocket_ipv4 = INVALID_SOCKET;
     SOCKET m_udpSocket_ipv6 = INVALID_SOCKET;
+    SOCKET tcpServerSocket = INVALID_SOCKET;
     void parseRecvUdpData(const ByteArray& data);
     thread ReadUdpDataThread;
+    thread tcpServerThread;
 
     bool recvEnable=true;
     char remoteIp[INET_ADDRSTRLEN];
@@ -53,8 +57,11 @@ private:
 
     std::mutex socketMutex;
     std::map<uint64_t /*Thread id or window id*/,VehicleInfoCallbakObj> callbackMap;
-
     DoIpRawDataCbObj rawDataCallBackObj=nullptr;
+
+    std::mutex TcpClientMapMutex;
+    std::map<std::string/*ip*/,int/*socket*/> tcpClientSocketMap;
+    string getIpStr(const sockaddr_storage *sockip);
 };
 
 typedef std::shared_ptr<DoipManager> PDoipMng;

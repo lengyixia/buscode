@@ -15,14 +15,12 @@
 DoIPClient::DoIPClient()
 {
     tcpRecvBuffer.resize(4096);
-    ReadDataThread=std::thread(&DoIPClient::recvData,this);
+    startRecvTcpData();
 }
 
 DoIPClient::~DoIPClient()
 {
-    recvEnable=false;
-    if(ReadDataThread.joinable())
-        ReadDataThread.join();
+    stopRecvTcpData();
     closeConnection();
 }
 
@@ -267,12 +265,29 @@ void DoIPClient::setRoatingActiveType(UINT8 tp)
     roatingActiveType=tp;
 }
 
+void DoIPClient::setDisableRoatingActive(bool disable)
+{
+    disableRoatingActive=disable;
+}
+
 int DoIPClient::sendKeepCheckResponse()
 {
     ByteArray data;
     buildDoipAliveResponse(data);
     int ret=writeTcpData(data);
     return ret;
+}
+
+void DoIPClient::setClientTcpSocket(int socket)
+{
+    if(m_tcpSocket)
+    {
+        stopRecvTcpData();
+        closesocket(m_tcpSocket); //关闭已有的sockt
+    }
+    m_tcpSocket=socket;
+    isTcpConnect=true;
+    startRecvTcpData();
 }
 
 
@@ -535,6 +550,18 @@ bool DoIPClient::connectToDevice(SOCKADDR* serverAddr, size_t addrSize, bool blo
     }
 }
 
+void DoIPClient::startRecvTcpData()
+{
+    ReadDataThread=std::thread(&DoIPClient::recvData,this);
+}
+
+void DoIPClient::stopRecvTcpData()
+{
+    recvEnable=false;
+    if(ReadDataThread.joinable())
+        ReadDataThread.join();
+}
+
 UINT16 DoIPClient::getTargetAddress() const
 {
     return m_targetAddress;
@@ -587,13 +614,17 @@ int DoIPClient::sendDoipdataWaitResp(const ByteArray &req, int &ackType, int &ac
 
 int DoIPClient::RoutingActivationRequest()
 {
+    if(disableRoatingActive) //禁用路由激活功能
+    {
+        isDiagnosticReady=true;
+        return DOIP_SUCCESS;
+    }
     ByteArray data;
     buildRoutingActivationRequest(data);
     unique_lock<mutex> lock(diagnoseMutex);
     bool ret=writeTcpData(data);
     if(ret==DOIP_SUCCESS)
     {
-
         waitResponseCv.wait_for(lock,maxWaitTimeMs);
         return isDiagnosticReady?DOIP_SUCCESS:RoutingActiveFail;
     }

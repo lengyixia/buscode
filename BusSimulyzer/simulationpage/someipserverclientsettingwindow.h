@@ -56,6 +56,8 @@ public slots:
     void onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString& fieldName, const QByteArray& bytes); // field数据更改刷新树结构
     void onsubscripteStateChange(const QList<SubscriptState> &offersState, const QList<SubscriptState> &requiredState);
     void onSigRecvMethodValue(ServiceId serviceId, MethodId method, const QByteArray &bytes, char returnCode);
+    void onupdataMethodOutValueItem(ServiceId serviceId, MethodId methodId, CharVector inData, CharVector outData);
+
 private slots:
     void on_serviceView_clicked(const QModelIndex &index);
     void onAddInstance();

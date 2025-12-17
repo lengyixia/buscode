@@ -678,6 +678,7 @@ int Cpp::makeRawData(std::shared_ptr<Cpp> cpp, std::vector<char> &rawData)
     }
     case TYPE_REFERENCE:
     {
+        ret = 0;
         if(cpp->rawValue.empty())
             cpp->rawValue.resize(getLenByDataType(cpp->type));
         rawData=cpp->rawValue;

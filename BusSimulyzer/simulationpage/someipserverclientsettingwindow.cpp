@@ -210,6 +210,7 @@ void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, M
 
 
     p_FieldModel->appendData(arxmlfilePath, fieldName);
+    ui->propertiesView->expandAll();
 }
 
 void SomeipServerClientSettingWindow::onsubscripteStateChange(const QList<SubscriptState> &offersState, const QList<SubscriptState> &requiredState)
@@ -316,7 +317,26 @@ void SomeipServerClientSettingWindow::onSigRecvMethodValue(ServiceId serviceId, 
     if (methodPtr->methodId != method) return;
     p_MethodModel->removeAllData();
     p_MethodModel->appendData(arxmlfilePath, methodName);
+    ui->propertiesView->expandAll();
 
+}
+
+void SomeipServerClientSettingWindow::onupdataMethodOutValueItem(ServiceId serviceId, MethodId methodId, CharVector inData, CharVector outData)
+{
+    if (!p_CurrentClickItem) return;
+    auto &arxmlService{AppSingleton<ArxmlServiceInfo>::instance()};
+    auto methodName{p_CurrentClickItem->text()};
+    auto arxmlfilePath{p_CurrentClickItem->data(FILE_NAME_ROLE).toString()};
+    auto methodPtr{arxmlService.getMethodInfoByName(arxmlfilePath, methodName)};
+    if (methodPtr->methodId != methodId) return;
+    auto instanceName{p_CurrentClickItem->data(INSTANCE_NAME_ROLE).toString()};
+    QByteArray byteArrayIn{inData.data(), (int)inData.size()};
+    QByteArray byteArrayOut{outData.data(), (int)outData.size()};
+    someIpManger->rebuildMethodOutArgument(arxmlfilePath, instanceName, methodName, byteArrayOut);
+    someIpManger->rebuildMethodInArgument(arxmlfilePath, instanceName, methodName, byteArrayIn);
+    p_MethodModel->removeAllData();
+    p_MethodModel->appendData(arxmlfilePath, methodName);
+    ui->propertiesView->expandAll();
 }
 
 void SomeipServerClientSettingWindow::on_serviceView_clicked(const QModelIndex &index)
@@ -471,6 +491,10 @@ bool SomeipServerClientSettingWindow::configInstance(QStandardItem *item)
 
 void SomeipServerClientSettingWindow::removeInstance(const QString &arxmlfilePath, const QString &instanceName)
 {
+    m_InstanceList.removeAll({arxmlfilePath, instanceName});
+    auto interfacePtr{AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(arxmlfilePath, instanceName)};
+    if (!interfacePtr) return;
+    m_instanceMap.remove(interfacePtr->serviceInterfaceId);
     someIpManger->removeInstanceInNetwork(winId(), arxmlfilePath, instanceName);
 }
 
@@ -478,7 +502,10 @@ bool SomeipServerClientSettingWindow::isdataChanged(ServiceId serviceid, MethodI
 {
     QString key{QString("%1.%2").arg(serviceid).arg(methodid)};
     if (data.isEmpty())
-        return false;
+    {
+        m_dataMap[key] = data;
+        return true;
+    }
     if (m_dataMap.contains(key))
     {
         if (m_dataMap[key] != data)
@@ -489,7 +516,6 @@ bool SomeipServerClientSettingWindow::isdataChanged(ServiceId serviceid, MethodI
         else
             return false;
     }
-    m_dataMap[key] = data;
     return true;
 }
 
@@ -627,11 +653,22 @@ void SomeipServerClientSettingWindow::switchToMethodPage(const QString &methodNa
 {
     if (!p_CurrentClickItem)
         return;
+    auto arxmlfilePath{p_CurrentClickItem->data(FILE_NAME_ROLE).toString()};
+    auto instanceName{p_CurrentClickItem->data(INSTANCE_NAME_ROLE).toString()};
+    auto roleinNetwork{someIpManger->getInstanceRole(arxmlfilePath, instanceName)};
+    if (roleinNetwork == Client)
+    {
+        p_MethodModel->setEditEnable(false); // Client可以更改内容
+    }
+    else
+    {
+        p_MethodModel->setEditEnable(true); // Client可以更改内容
+    }
     p_MethodModel->removeAllData();
     ui->propertiesView->setModel(p_MethodModel);
     ui->propertiesView->setItemDelegate(p_methodDelegate);
-    QString arxmlfilePath{p_CurrentClickItem->data(FILE_NAME_ROLE).toString()};
     p_MethodModel->appendData(arxmlfilePath, methodName);
+    ui->propertiesView->expandAll();
 }
 
 void SomeipServerClientSettingWindow::on_pb_clearTrace_clicked()
@@ -641,7 +678,30 @@ void SomeipServerClientSettingWindow::on_pb_clearTrace_clicked()
 
 void SomeipServerClientSettingWindow::on_pb_methodCall_clicked()
 {
-
+    if (!p_CurrentClickItem) return;
+    auto instanceName{p_CurrentClickItem->data(INSTANCE_NAME_ROLE).toString()};
+    auto arxmlfilePath{p_CurrentClickItem->data(FILE_NAME_ROLE).toString()};
+    auto methodName{p_CurrentClickItem->text()};
+    CharVector rawdata; // 要发送的报文
+    someIpManger->makeMethodArgDataArrayFromDb(arxmlfilePath, instanceName, methodName, rawdata);
+    if (!rawdata.size()) // rawdata size为0表明构建rawdata失败，需要检查构建报文逻辑，或更改节点内容时是否对cpp结构体进行了对应更改
+    {
+        QMessageBox::warning(this,tr("Waring"),tr("Failed to construct the rawdata."));
+        return;
+    }
+    auto methodInfo{AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoByName(arxmlfilePath, methodName)};
+    if (!methodInfo)
+        return;
+    auto interfaceptr{AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(arxmlfilePath, instanceName)}; // 此步主要目的是获取serviceid，后续如果有更方便获取serviceid方式，可以替换该逻辑
+    if (!interfaceptr)
+    {
+        QMessageBox::warning(this,tr("Waring"),tr("Failed to retrieve the Service."));
+        return;
+    }
+    FieldValue value;
+    value.value = rawdata.data();
+    value.len = rawdata.size();
+    someIpManger->callServiceMethod(interfaceptr->serviceInterfaceId, methodInfo->methodId, &value, true);
 }
 
 void SomeipServerClientSettingWindow::on_pb_Get_clicked()
@@ -773,6 +833,12 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
                 return;
             }
             item->setIcon(QIcon(":/resource/images/simulationpage/offerservice_off.svg"));
+            if (!p_CurrentClickItem) return;
+            auto roleinTree{p_CurrentClickItem->data(ITEM_FUNCTION_ROLE)};
+            if (roleinTree == METHOD_ITEM)
+                switchToMethodPage(p_CurrentClickItem->text());
+            else if(roleinTree == Field_ITEM)
+                switchToFieldPage(p_CurrentClickItem->text());
         });
 
         QAction actSetAsRequired(tr("Switch to Required role"));
@@ -805,6 +871,12 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
                 return;
             }
             item->setIcon(QIcon(":/resource/images/simulationpage/customerservice_off.svg"));
+            if (!p_CurrentClickItem) return;
+            auto roleinTree{p_CurrentClickItem->data(ITEM_FUNCTION_ROLE)};
+            if (roleinTree == METHOD_ITEM)
+                switchToMethodPage(p_CurrentClickItem->text());
+            else if(roleinTree == Field_ITEM)
+                switchToFieldPage(p_CurrentClickItem->text());
         });
 
         QAction actLoadPythonFile(tr("Binding Python Scripts"));
@@ -816,8 +888,18 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
             actLoadPythonFile.setChecked(true);
         }
         connect (&actLoadPythonFile, &QAction::triggered, [=](){
-            QString pyFileName{QFileDialog::getOpenFileName(this, tr("select python file"), QDir::currentPath(), "*.py")};
-            bindPythonScript(arxmlfilePath, instanceName, pyFileName);
+            QString pyFileName{QFileDialog::getOpenFileName(this,tr("select python file"),QDir::currentPath(),"*.py")};
+            auto instanceName=item->text();
+            auto fileName=item->data(FILE_NAME_ROLE).toString();
+            auto service=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName, instanceName);
+            if(service==nullptr) return;
+            auto serviceId=service->serviceInterfaceId;
+            QList<QPair<QString,quint16>> funcPairList;
+            for(auto &method:service->method)
+            {
+                funcPairList.append({method->shortName.data(),method->methodId});
+            }
+            m_pythonHandler->configPythonHandler(serviceId,QFileInfo(pyFileName).absolutePath(),QFileInfo(pyFileName).baseName(),funcPairList);
         });
 
         if(roleinNetwork == Client)

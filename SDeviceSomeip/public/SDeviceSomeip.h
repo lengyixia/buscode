@@ -188,6 +188,8 @@ int SDEVSOMEIP_EXPORT makeMethodArgDataArrayFromDb(HANDLE handle,
                                           c_uint32_t bufferSize,
                                           c_uint32_t* realSize
                                           );
+int SDEVSOMEIP_EXPORT rebuildMethodInArgument(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *methodName, char* rawData, c_uint32_t rawDataSize);
+int SDEVSOMEIP_EXPORT rebuildMethodOutArgument(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *methodName, char* rawData, c_uint32_t rawDataSize);
 //读取方法的参数中一个元素的值
 int SDEVSOMEIP_EXPORT getMethodArgPhysicalType(HANDLE handle,
                                              const c_int8_t* namePath,//每一级间使用.连接
