@@ -784,42 +784,6 @@ public slots:
     QVariantList sdevGetCanSamplePointList(const QString &chnName, const quint64 &rate, const quint8 &isDataField);
 
     /**
-     * @brief sdevSendCanDataMsg：发送CAN数据帧
-     * @param chnName：通道名称
-     * @param id：帧ID
-     * @param data：数据
-     * @param option：发送选项(bit7=CANFD，bit6=BRS)
-     * @return ：返回值：0=成功，其他=失败
-     */
-    int sdevSendCanDataMsg(const QString &chnName, const quint32 &id, QByteArray data, const quint8 &option);
-
-    /**
-     * @brief sdevSendCanRemoteMsg：发送CAN远程帧
-     * @param chnName：通道名称
-     * @param id：帧ID
-     * @param dlc：数据长度
-     * @param useCanfd：是否使用CANFD
-     * @return ：返回值：0=成功，其他=失败
-     */
-    int sdevSendCanRemoteMsg(const QString &chnName, const quint32 &id, const quint8 &dlc, const quint8 &useCanfd);
-
-    /**
-     * @brief sdevRecvCanMsg：接收CAN消息
-     * @param chnName：通道名称
-     * @param maxWaitTime：最大等待时间(毫秒)
-     * @return ：[0]返回值：0=成功，其他=失败；[1]：标志位；[2]：帧ID；[3]：数据；[4]：数据长度；[5]：时间戳；[6]：错误码
-     */
-    QVariantList sdevRecvCanMsg(const QString &chnName, const quint32 &maxWaitTime);
-
-    /**
-     * @brief sdevRecvCanMsgExt：接收CAN消息(扩展)
-     * @param chnName：通道名称
-     * @param maxWaitTime：最大等待时间(毫秒)
-     * @return ：[0]返回值：0=成功，其他=失败；[1]：标志位；[2]：帧ID；[3]：数据；[4]：数据长度；[5]：时间戳；[6]：错误码；[7]：消息名称
-     */
-    QVariantList sdevRecvCanMsgExt(const QString &chnName, const quint32 &maxWaitTime);
-
-    /**
      * @brief sdevClearCanRecvQueue：清除接收缓冲区
      * @param chnName：通道名称
      * @return ：返回值：0=成功，其他=失败
@@ -898,15 +862,6 @@ public slots:
      * @return ：返回值：0=成功，其他=失败
      */
     int sdevChangeCanSignalPhyValue(const QString &chnName, const QString &frameName, const QString &signalName, const double &phyValue);
-
-    /**
-     * @brief sdevSendCanFrame：使用DBC发送CAN帧
-     * @param chnName：通道名称
-     * @param frameName：帧名称
-     * @param option：发送选项(bit7=CANFD，bit6=BRS)
-     * @return ：返回值：0=成功，其他=失败
-     */
-    int sdevSendCanFrame(const QString &chnName, const QString &frameName, const quint8 &option);
 
     /**
      * @brief sdevGetCanSignalRawValue：获取信号原始值
@@ -1018,19 +973,6 @@ public slots:
     QVariantList sdevMakeDataFromDb(const QString &chnName, const QString &frameName);
 
     /**
-     * @brief sdevSendCanDataHasE2E：发送带E2E校验的CAN数据(用户自定义)
-     * @param chnName：通道名称
-     * @param frameName：帧名称
-     * @param canId：帧ID
-     * @param option：发送选项(bit7=CANFD，bit6=BRS)
-     * @param data：数据
-     * @param rollingCounter：滚动计数器
-     * @param f：E2E计算回调函数
-     * @return ：返回值：0=成功，其他=失败
-     */
-    int sdevSendCanDataHasE2E(const QString &chnName, const QString &frameName, const quint32 &canId, const quint8 &option, const QByteArray &data, const int &rollingCounter, updateE2eCallbackFunc f);
-
-    /**
      * @brief sdevAddCalcE2eOption：添加E2E计算选项
      * @param chnName：通道名称
      * @param frameName：帧名称
@@ -1038,28 +980,6 @@ public slots:
      * @return ：返回值：0=成功，其他=失败
      */
     int sdevAddCalcE2eOption(const QString &chnName, const QString &frameName, const CanE2EOption* option);
-
-    /**
-     * @brief sdevSendCanFrameHasE2eExt：发送带E2E校验的CAN帧(SDK内置)
-     * @param chnName：通道名称
-     * @param frameName：帧名称
-     * @param option：发送选项(bit7=CANFD，bit6=BRS)
-     * @param rollingCounter：滚动计数器
-     * @return ：返回值：0=成功，其他=失败
-     */
-    int sdevSendCanFrameHasE2eExt(const QString &chnName, const QString &frameName, const quint8 &option, const int &rollingCounter);
-
-    /**
-     * @brief sdevSendCanDataHasE2eExt：发送带E2E校验的CAN数据(SDK内置)
-     * @param chnName：通道名称
-     * @param frameName：帧名称
-     * @param canId：帧ID
-     * @param option：发送选项(bit7=CANFD，bit6=BRS)
-     * @param data：数据
-     * @param rollingCounter：滚动计数器
-     * @return ：返回值：0=成功，其他=失败
-     */
-    int sdevSendCanDataHasE2eExt(const QString &chnName, const QString &frameName, const quint32 &canId, const quint8 &option, const QByteArray &data, const int &rollingCounter);
 
     /**
      * @brief sdevEnableDoCanByChn：使能DoCan功能
@@ -1295,6 +1215,91 @@ public slots:
      */
     int sdevStopDoCanAutoTesterPresent(const QString &chnName);
 
+    /**
+     * @brief sdevSendCanRemoteMsg：发送CAN远程帧
+     * @param chnName：通道名称
+     * @param id：帧ID
+     * @param dlc：数据长度
+     * @param useCanfd：是否使用CANFD
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSendCanRemoteMsg(const QString &chnName, const quint32 &id, const quint8 &dlc, const quint8 &useCanfd);
+
+    //-----------------------------------------------------------------------------------------------------------------------------
+    /**
+     * @brief sdevRecvCanMsg：接收CAN消息
+     * @param chnName：通道名称
+     * @param maxWaitTime：最大等待时间(毫秒)
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：标志位；[2]：帧ID；[3]：数据；[4]：数据长度；[5]：时间戳；[6]：错误码
+     */
+    QVariantList sdevRecvCanMsg(const QString &chnName, const quint32 &maxWaitTime);
+
+    /**
+     * @brief sdevRecvCanMsgExt：接收CAN消息(扩展)
+     * @param chnName：通道名称
+     * @param maxWaitTime：最大等待时间(毫秒)
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：标志位；[2]：帧ID；[3]：数据；[4]：数据长度；[5]：时间戳；[6]：错误码；[7]：消息名称
+     */
+    QVariantList sdevRecvCanMsgExt(const QString &chnName, const quint32 &maxWaitTime);
+
+    /**
+     * @brief sdevSendCanFrame：使用DBC发送CAN帧
+     * @param chnName：通道名称
+     * @param frameName：帧名称
+     * @param option：发送选项(bit7=CANFD，bit6=BRS)
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSendCanFrame(const QString &chnName, const QString &frameName, const quint8 &option);
+
+    /**
+     * @brief sdevSendCanDataHasE2E：发送带E2E校验的CAN数据(用户自定义)
+     * @param chnName：通道名称
+     * @param frameName：帧名称
+     * @param canId：帧ID
+     * @param option：发送选项(bit7=CANFD，bit6=BRS)
+     * @param data：数据
+     * @param rollingCounter：滚动计数器
+     * @param f：E2E计算回调函数
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSendCanDataHasE2E(const QString &chnName,
+                              const QString &frameName,
+                              const quint32 &canId,
+                              const quint8 &option,
+                              const QByteArray &data,
+                              const int &rollingCounter,
+                              updateE2eCallbackFunc f);
+
+    /**
+     * @brief sdevSendCanFrameHasE2eExt：发送带E2E校验的CAN帧(SDK内置)
+     * @param chnName：通道名称
+     * @param frameName：帧名称
+     * @param option：发送选项(bit7=CANFD，bit6=BRS)
+     * @param rollingCounter：滚动计数器
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSendCanFrameHasE2e(const QString &chnName,
+                                  const QString &frameName,
+                                  const quint8 &option,
+                                  const int &rollingCounter,
+                                  updateE2eCallbackFunc callback);
+
+    /**
+     * @brief sdevSendCanDataHasE2eExt：发送带E2E校验的CAN数据(SDK内置)
+     * @param chnName：通道名称
+     * @param frameName：帧名称
+     * @param canId：帧ID
+     * @param option：发送选项(bit7=CANFD，bit6=BRS)
+     * @param data：数据
+     * @param rollingCounter：滚动计数器
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSendCanDataHasE2eExt(const QString &chnName,
+                                 const QString &frameName,
+                                 const quint32 &canId,
+                                 const quint8 &option,
+                                 const QByteArray &data,
+                                 const int &rollingCounter);
 signals:
     void frameReceived(QVariant);
     void rawSend(const QByteArray &ba);

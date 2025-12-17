@@ -16,6 +16,7 @@
 #include "appmessagebox.h"
 #include "GlobalDefine.h"
 #include "krecursivefilterproxymodel.h"
+#include "devicelinkmanager.h"
 #include <QMessageBox>
 #include <QFileDialog>
 #include <QTextCodec>
@@ -818,6 +819,16 @@ void pythonIDE::updateChannelList()
     for( int i = 0;i<FRNums;i++)
     {
         ui->chanelList->addItem(QString("FlexRay-%1").arg(i+1));
+    }
+    for(int i{0};i!=ui->chanelList->count();++i)
+    {
+        auto &&chnName{ui->chanelList->itemText(i)};
+        auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};
+        auto ret{SDev_EnableRecvByChn(realChannel.data(),true)};
+        if(ReturnCode::SUCCESS!=ret)
+        {
+            sawarn<<"SDev_EnableRecvByChn:"<<ret<<"chnName:"<<chnName;
+        }
     }
 }
 

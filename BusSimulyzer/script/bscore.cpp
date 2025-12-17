@@ -1744,27 +1744,25 @@ QVariantList BsCore::sdevGetCanSamplePointList(const QString &chnName,const quin
     return QVariantList{ret,pointList,static_cast<quint16>(sampleListLen)};
 }
 
-int BsCore::sdevSendCanDataMsg(const QString &chnName,const quint32 &id,QByteArray data,const quint8 &option)
-{
-    auto &&ret{SDev_SendCanDataMsg(chnName.toUtf8().data(),id,reinterpret_cast<c_uint8_t*>(data.data()),static_cast<c_uint8_t>(data.size()),option)};
-    return ret;
-}
-
 int BsCore::sdevSendCanRemoteMsg(const QString &chnName,const quint32 &id,const quint8 &dlc,const quint8 &useCanfd)
 {
-    auto &&ret{SDev_SendCanRemoteMsg(chnName.toUtf8().data(),id,dlc,useCanfd)};
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chnName);
+    auto &&ret{SDev_SendCanRemoteMsg(realChannel.toUtf8().data(),id,dlc,useCanfd)};
     return ret;
 }
 
 QVariantList BsCore::sdevRecvCanMsg(const QString &chnName,const quint32 &maxWaitTime)
 {
+    sabug<<"chnName:"<<chnName<<"maxWaitTime:"<<maxWaitTime;
     c_uint8_t flag{0};
     c_uint32_t id{0};
     std::array<c_uint8_t,64> data{0};
     c_uint8_t dataLen{static_cast<c_uint8_t>(data.size())};
     c_uint64_t timeStamp{0};
     c_uint16_t errCode{0};
-    auto &&ret{SDev_RecvCanMsg(chnName.toUtf8().data(),&flag,&id,data.data(),&dataLen,&timeStamp,&errCode,maxWaitTime)};
+
+    auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};
+    auto &&ret{SDev_RecvCanMsg(realChannel.data(),&flag,&id,data.data(),&dataLen,&timeStamp,&errCode,maxWaitTime)};
     QByteArray receivedData(reinterpret_cast<char*>(data.data()),dataLen);
     return QVariantList{ret,static_cast<quint8>(flag),static_cast<quint32>(id),receivedData,static_cast<quint8>(dataLen),static_cast<quint64>(timeStamp),static_cast<quint16>(errCode)};
 }
@@ -1778,7 +1776,8 @@ QVariantList BsCore::sdevRecvCanMsgExt(const QString &chnName,const quint32 &max
     c_uint64_t timeStamp{0};
     c_uint16_t errCode{0};
     std::array<c_int8_t,120> msgName{0};
-    auto &&ret{SDev_RecvCanMsgExt(chnName.toUtf8().data(),&flag,&id,data.data(),&dataLen,&timeStamp,&errCode,msgName.data(),maxWaitTime)};
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chnName);
+    auto &&ret{SDev_RecvCanMsgExt(realChannel.toUtf8().data(),&flag,&id,data.data(),&dataLen,&timeStamp,&errCode,msgName.data(),maxWaitTime)};
     QByteArray receivedData(reinterpret_cast<char*>(data.data()),dataLen);
     QString messageName(msgName.data());
     return QVariantList{ret,static_cast<quint8>(flag),static_cast<quint32>(id),receivedData,static_cast<quint8>(dataLen),static_cast<quint64>(timeStamp),static_cast<quint16>(errCode),messageName};
@@ -1851,7 +1850,8 @@ int BsCore::sdevChangeCanSignalPhyValue(const QString &chnName,const QString &fr
 
 int BsCore::sdevSendCanFrame(const QString &chnName,const QString &frameName,const quint8 &option)
 {
-    auto &&ret{SDev_SendCanFrame(chnName.toUtf8().data(),frameName.toUtf8().data(),option)};
+    auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};
+    auto &&ret{SDev_SendCanFrame(realChannel.data(),frameName.toUtf8().data(),option)};
     return ret;
 }
 
@@ -1966,7 +1966,8 @@ QVariantList BsCore::sdevMakeDataFromDb(const QString &chnName,const QString &fr
 
 int BsCore::sdevSendCanDataHasE2E(const QString &chnName,const QString &frameName,const quint32 &canId,const quint8 &option,const QByteArray &data,const int &rollingCounter,updateE2eCallbackFunc f)
 {
-    auto &&ret{SDev_SendCanDataHasE2E(chnName.toUtf8().data(),frameName.toUtf8().data(),canId,option,reinterpret_cast<const c_uint8_t*>(data.constData()),static_cast<c_uint32_t>(data.size()),rollingCounter,f)};
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chnName);
+    auto &&ret{SDev_SendCanDataHasE2E(realChannel.toUtf8().data(),frameName.toUtf8().data(),canId,option,reinterpret_cast<const c_uint8_t*>(data.constData()),static_cast<c_uint32_t>(data.size()),rollingCounter,f)};
     return ret;
 }
 
@@ -1976,15 +1977,17 @@ int BsCore::sdevAddCalcE2eOption(const QString &chnName,const QString &frameName
     return ret;
 }
 
-int BsCore::sdevSendCanFrameHasE2eExt(const QString &chnName,const QString &frameName,const quint8 &option,const int &rollingCounter)
+int BsCore::sdevSendCanFrameHasE2e(const QString &chnName,const QString &frameName,const quint8 &option,const int &rollingCounter,updateE2eCallbackFunc callback)
 {
-    auto &&ret{SDev_SendCanFrameHasE2eExt(chnName.toUtf8().data(),frameName.toUtf8().data(),option,rollingCounter)};
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chnName);
+    auto &&ret{SDev_SendCanFrameHasE2E(realChannel.toUtf8().data(),frameName.toUtf8().data(),option,rollingCounter,callback)};
     return ret;
 }
 
 int BsCore::sdevSendCanDataHasE2eExt(const QString &chnName,const QString &frameName,const quint32 &canId,const quint8 &option,const QByteArray &data,const int &rollingCounter)
 {
-    auto &&ret{SDev_SendCanDataHasE2eExt(chnName.toUtf8().data(),frameName.toUtf8().data(),canId,option,reinterpret_cast<const c_uint8_t*>(data.constData()),static_cast<c_uint32_t>(data.size()),rollingCounter)};
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chnName);
+    auto &&ret{SDev_SendCanDataHasE2eExt(realChannel.toUtf8().data(),frameName.toUtf8().data(),canId,option,reinterpret_cast<const c_uint8_t*>(data.constData()),static_cast<c_uint32_t>(data.size()),rollingCounter)};
     return ret;
 }
 
