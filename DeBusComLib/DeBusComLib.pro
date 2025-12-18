@@ -9,7 +9,7 @@ QT       -= gui
 CONFIG += c++17
 CONFIG -= qt
 
-TARGET = DebusComLib
+TARGET = DeBusComLib
 TEMPLATE = lib
 
 CONFIG += dynamic

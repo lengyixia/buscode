@@ -866,6 +866,7 @@ int addOfferServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, con
         offer.majorVersion=iface->interfaceMajorversion;
         offer.minorVersion=iface->interfaceMinorVersion;
         offer.ttl=providedServiceInstaces->sd->endpoint->ttl;
+        if(!offer.ttl) offer.ttl=3;
         offer.field=serviceFields.data();
         offer.fieldNumber=serviceFields.size();
         offer.methodId=serviceMethods.data();
@@ -908,6 +909,7 @@ int addOfferServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, con
             offer.majorVersion=iface->interfaceMajorversion;
             offer.minorVersion=iface->interfaceMinorVersion;
             offer.ttl=requiredServiceInstaces->sd->endpoint->ttl;
+            if(!offer.ttl) offer.ttl=3;
             offer.field=serviceFields.data();
             offer.fieldNumber=serviceFields.size();
             offer.methodId=serviceMethods.data();
@@ -998,6 +1000,7 @@ int addRequiredServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, 
         rqsInfo.majorVersion = iface->interfaceMajorversion;
         rqsInfo.minorVersion = iface->interfaceMinorVersion;
         rqsInfo.ttl = providedServiceInstaces->sd->endpoint->ttl;
+        if(!rqsInfo.ttl) rqsInfo.ttl=3;
         rqsInfo.field=serviceFields.data();
         rqsInfo.fieldNumber=serviceFields.size();       
         auto eventGrps = iface->eventGroup;
@@ -1025,6 +1028,7 @@ int addRequiredServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, 
             rqsInfo.majorVersion = iface->interfaceMajorversion;
             rqsInfo.minorVersion = iface->interfaceMinorVersion;
             rqsInfo.ttl = requiredServiceInstaces->sd->endpoint->ttl;
+            if(!rqsInfo.ttl) rqsInfo.ttl=3;
             rqsInfo.field=serviceFields.data();
             rqsInfo.fieldNumber=serviceFields.size();
             auto eventGrps = iface->eventGroup;
