@@ -2,6 +2,7 @@
 #include "DbcFile.h"
 #include "LdfFile.h"
 #include "devicelinkmanager.h"
+#include "SDev_CAN.h"
 
 #include <QApplication>
 #include <QtConcurrent>
@@ -223,6 +224,13 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                 {
                     noticeFunction(0);
                     delete file;
+                }
+                //解析结果发送到SDK
+                QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
+                auto ret{SDev_SetCanDbHandle(realChannel.toUtf8().data(),file,0)};
+                if(ReturnCode::SUCCESS!=ret)
+                {
+                    qWarning()<<"SDev_SetCanDbHandle:"<<ret;
                 }
             }
 
@@ -492,6 +500,13 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
     if(m_dbFileMap.value(chn,qMakePair(NotLoad,nullptr)).first!=Loaded&&(m_arxmlFileMap.value(chn,qMakePair(NotLoad,nullptr)).first!=Loaded)) return;
     if(chn.type==CAN)
     {
+        //删除已经发送给SDK的解析结果
+        QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
+        auto ret{SDev_SetCanDbHandle(realChannel.toUtf8().data(),nullptr,0)};
+        if(ReturnCode::SUCCESS!=ret)
+        {
+            qWarning()<<"SDev_SetCanDbHandle:"<<ret;
+        }
         Vector::DBC::DbcFile *file = (Vector::DBC::DbcFile *)m_dbFileMap[chn].second;
         AutosarArxmlHandle *arxmlHanlde=(AutosarArxmlHandle *)m_arxmlFileMap[chn].second;
         m_arxmlFileMap.remove(chn);

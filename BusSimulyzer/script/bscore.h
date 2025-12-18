@@ -5,6 +5,8 @@
 #include "SysVar.h"
 #include "blflogwritter.h"
 #include "csvwriter.h"
+#include "SDev_CAN.h"
+#include "SDev_LIN.h"
 #include <QSharedPointer>
 #include <functional>
 #include <QMetaType>
@@ -576,6 +578,728 @@ public slots:
      */
     QString onNewMessageWindowByScript(const QString &windowType);//windowType=CAN LIN FR
 
+    /**
+     * @brief sdevGetCanChns：获取CAN通道
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：通道名称
+     */
+    QVariantList sdevGetCanChns();
+
+    /**
+     * @brief sdevOpenCanChn：打开CAN通道
+     * @param chnName：通道名称
+     * @param rxQueueSize：缓冲队列长度
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevOpenCanChn(const QString &chnName,const quint16 &rxQueueSize);
+
+    /**
+     * @brief sdevEnableRecvByCanChn：使能CAN通道接收
+     * @param chnName：通道名称
+     * @param enable：使能/静止
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevEnableRecvByCanChn(const QString &chnName,const quint8 &enable);
+    /**
+     * @brief sdevCloseCanChn：关闭CAN通道
+     * @param chnName：通道名称
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevCloseCanChn(const QString &chnName);
+
+    /**
+     * @brief sdevSetCanBaudrate：设置CAN波特率
+     * @param chnName：通道名称
+     * @param baudrate：波特率
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSetCanBaudrate(const QString &chnName,const quint64 &baudrate);
+
+    /**
+     * @brief sdevGetCanBaudrate：获取CAN波特率
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：波特率
+     */
+    QVariantList sdevGetCanBaudrate(const QString &chnName);
+
+    /**
+     * @brief sdevEnableCanBusloadCal：使能CAN总线负载统计
+     * @param chnName：通道名称
+     * @param enable：使能/禁止
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevEnableCanBusloadCal(const QString &chnName, const quint8 &enable);
+
+    /**
+     * @brief sdevGetCanBusloadCalState：获取CAN总线负载统计使能状态
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：使能状态
+     */
+    QVariantList sdevGetCanBusloadCalState(const QString &chnName);
+
+    /**
+     * @brief sdevReadCanBusLoad：读取CAN总线负载率
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：负载百分比(0-10000)；[2]：时间戳
+     */
+    QVariantList sdevReadCanBusLoad(const QString &chnName);
+
+    /**
+     * @brief sdevSetCanBusloadCallback：设置总线负载率读取回调函数
+     * @param chnName：通道名称
+     * @param callback：回调函数指针
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSetCanBusloadCallback(const QString &chnName, BusLoadCallBack callback);
+
+    /**
+     * @brief sdevClearCanBusloadCallback：清除总线负载率读取回调函数
+     * @param chnName：通道名称
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevClearCanBusloadCallback(const QString &chnName);
+
+    /**
+     * @brief sdevReadCanErrorStatistics：读取CAN错误统计
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：接收错误计数；[2]：发送错误计数；[3]：丢失帧计数；[4]：时间戳
+     */
+    QVariantList sdevReadCanErrorStatistics(const QString &chnName);
+
+    /**
+     * @brief sdevSetCanErrorCallback：设置CAN错误帧统计回调函数
+     * @param chnName：通道名称
+     * @param callback：回调函数指针
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSetCanErrorCallback(const QString &chnName, BusErrorCallBack callback);
+
+    /**
+     * @brief sdevClearCanErrorCallback：清除CAN错误帧统计回调函数
+     * @param chnName：通道名称
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevClearCanErrorCallback(const QString &chnName);
+
+    /**
+     * @brief sdevGetCanfdOption：获取CAN-FD功能使能状态
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：CAN-FD使能状态；[2]：BRS使能状态
+     */
+    QVariantList sdevGetCanfdOption(const QString &chnName);
+
+    /**
+     * @brief sdevSetCanfdOption：设置CAN-FD功能使能状态
+     * @param chnName：通道名称
+     * @param enable：CAN-FD使能状态
+     * @param brsEnable：BRS使能状态
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSetCanfdOption(const QString &chnName, const quint8 &enable, const quint8 &brsEnable);
+
+    /**
+     * @brief sdevSetCanDataBaudrate：设置数据段波特率
+     * @param chnName：通道名称
+     * @param baudrate：数据段波特率
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSetCanDataBaudrate(const QString &chnName, const quint64 &baudrate);
+
+    /**
+     * @brief sdevGetCanDataBaudrate：获取数据段波特率
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：数据段波特率
+     */
+    QVariantList sdevGetCanDataBaudrate(const QString &chnName);
+
+    /**
+     * @brief sdevSetCanWorkMode：设置CAN工作模式
+     * @param chnName：通道名称
+     * @param mode：工作模式(0=正常模式，1=只听模式)
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSetCanWorkMode(const QString &chnName, const quint8 &mode);
+
+    /**
+     * @brief sdevGetCanWorkMode：获取CAN工作模式
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：工作模式
+     */
+    QVariantList sdevGetCanWorkMode(const QString &chnName);
+
+    /**
+     * @brief sdevSetCanTxQueueType：设置发送队列类型
+     * @param chnName：通道名称
+     * @param mode：队列类型(0=turbo模式，1=fifo模式)
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSetCanTxQueueType(const QString &chnName, const quint8 &mode);
+
+    /**
+     * @brief sdevGetCanTxQueueType：获取发送队列类型
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：队列类型
+     */
+    QVariantList sdevGetCanTxQueueType(const QString &chnName);
+
+    /**
+     * @brief sdevEnableCanResistor：使能终端电阻
+     * @param chnName：通道名称
+     * @param enable：使能/禁止
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevEnableCanResistor(const QString &chnName, const quint8 &enable);
+
+    /**
+     * @brief sdevGetCanResistorState：获取终端电阻状态
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：使能状态
+     */
+    QVariantList sdevGetCanResistorState(const QString &chnName);
+
+    /**
+     * @brief sdevSetCanSamplePoint：设置采样点
+     * @param chnName：通道名称
+     * @param sample：采样点结构体指针
+     * @param option：是否用户自定义
+     * @param isDataField：是否数据域
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSetCanSamplePoint(const QString &chnName, const SamplePoint* sample, const quint8 &option, const quint8 &isDataField);
+
+    /**
+     * @brief sdevGetCanSamplePoint：获取采样点
+     * @param chnName：通道名称
+     * @param isDataField：是否数据域
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：是否用户自定义；[2]：采样点信息
+     */
+    QVariantList sdevGetCanSamplePoint(const QString &chnName, const quint8 &isDataField);
+
+    /**
+     * @brief sdevGetCanSamplePointList：获取采样点列表
+     * @param chnName：通道名称
+     * @param rate：波特率
+     * @param isDataField：是否数据域
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：采样点列表；[2]：列表长度
+     */
+    QVariantList sdevGetCanSamplePointList(const QString &chnName, const quint64 &rate, const quint8 &isDataField);
+
+    /**
+     * @brief sdevClearCanRecvQueue：清除接收缓冲区
+     * @param chnName：通道名称
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevClearCanRecvQueue(const QString &chnName);
+
+    /**
+     * @brief sdevSetCanRecvCallBack：设置接收回调函数
+     * @param chnName：通道名称
+     * @param callback：回调函数指针
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSetCanRecvCallBack(const QString &chnName, CanRecvCallBack callback);
+
+    /**
+     * @brief sdevClearCanRecvCallBack：清除接收回调函数
+     * @param chnName：通道名称
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevClearCanRecvCallBack(const QString &chnName);
+
+    /**
+     * @brief sdevLoadCanDbFile：加载DBC文件
+     * @param chnName：通道名称
+     * @param dbcPath：DBC文件路径
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevLoadCanDbFile(const QString &chnName, const QString &dbcPath);
+
+    /**
+     * @brief sdevUnloadCanDbFile：卸载DBC文件
+     * @param chnName：通道名称
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevUnloadCanDbFile(const QString &chnName);
+
+    /**
+     * @brief sdevGetCanEcuListInDb：获取DBC中的ECU列表
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：ECU名称列表
+     */
+    QVariantList sdevGetCanEcuListInDb(const QString &chnName);
+
+    /**
+     * @brief sdevSetCanDbHandle：设置DBC句柄
+     * @param chnName：通道名称
+     * @param handle：DBC句柄
+     * @param handleType：句柄类型
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSetCanDbHandle(const QString &chnName, PDatabase handle, const int &handleType);
+
+    /**
+     * @brief sdevGetCanDbHandle：获取DBC句柄
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：DBC句柄；[2]：句柄类型
+     */
+    QVariantList sdevGetCanDbHandle(const QString &chnName);
+
+    /**
+     * @brief sdevChangeCanSignalRawValue：修改信号原始值
+     * @param chnName：通道名称
+     * @param frameName：帧名称
+     * @param signalName：信号名称
+     * @param rawValue：原始值
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevChangeCanSignalRawValue(const QString &chnName, const QString &frameName, const QString &signalName, const qint64 &rawValue);
+
+    /**
+     * @brief sdevChangeCanSignalPhyValue：修改信号物理值
+     * @param chnName：通道名称
+     * @param frameName：帧名称
+     * @param signalName：信号名称
+     * @param phyValue：物理值
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevChangeCanSignalPhyValue(const QString &chnName, const QString &frameName, const QString &signalName, const double &phyValue);
+
+    /**
+     * @brief sdevGetCanSignalRawValue：获取信号原始值
+     * @param chnName：通道名称
+     * @param frameName：帧名称
+     * @param signalName：信号名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：原始值
+     */
+    QVariantList sdevGetCanSignalRawValue(const QString &chnName, const QString &frameName, const QString &signalName);
+
+    /**
+     * @brief sdevGetCanSignalPhyValue：获取信号物理值
+     * @param chnName：通道名称
+     * @param frameName：帧名称
+     * @param signalName：信号名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：物理值
+     */
+    QVariantList sdevGetCanSignalPhyValue(const QString &chnName, const QString &frameName, const QString &signalName);
+
+    /**
+     * @brief sdevGetCanSignalPhyValueFromRaw：从原始数据获取信号物理值
+     * @param chnName：通道名称
+     * @param frameName：帧名称
+     * @param signalName：信号名称
+     * @param rawData：原始数据
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：物理值
+     */
+    QVariantList sdevGetCanSignalPhyValueFromRaw(const QString &chnName, const QString &frameName, const QString &signalName, const QByteArray &rawData);
+
+    /**
+     * @brief sdevGetCanSignalRawValueFromRaw：从原始数据获取信号原始值
+     * @param chnName：通道名称
+     * @param frameName：帧名称
+     * @param signalName：信号名称
+     * @param rawData：原始数据
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：原始值
+     */
+    QVariantList sdevGetCanSignalRawValueFromRaw(const QString &chnName, const QString &frameName, const QString &signalName, const QByteArray &rawData);
+
+    /**
+     * @brief sdevSetCanSignalPhyValueToFrameRaw：更新帧中信号的物理值
+     * @param chnName：通道名称
+     * @param rawData：原始数据
+     * @param frameName：帧名称
+     * @param signalName：信号名称
+     * @param phyValue：物理值
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSetCanSignalPhyValueToFrameRaw(const QString &chnName, QByteArray rawData, const QString &frameName, const QString &signalName, const double &phyValue);
+
+    /**
+     * @brief sdevSetCanSignalRawValueToFrameRaw：更新帧中信号的原始值
+     * @param chnName：通道名称
+     * @param rawData：原始数据
+     * @param frameName：帧名称
+     * @param signalName：信号名称
+     * @param rawValue：原始值
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSetCanSignalRawValueToFrameRaw(const QString &chnName, QByteArray rawData, const QString &frameName, const QString &signalName, const quint64 &rawValue);
+
+    /**
+     * @brief sdevGetAllCanFrameNames：获取所有帧名称
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：帧名称列表；[2]：帧数量
+     */
+    QVariantList sdevGetAllCanFrameNames(const QString &chnName);
+
+    /**
+     * @brief sdevGetAllCanFrameNamesInEcu：获取ECU相关的所有帧名称
+     * @param chnName：通道名称
+     * @param ecuName：ECU名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：帧名称列表；[2]：帧数量
+     */
+    QVariantList sdevGetAllCanFrameNamesInEcu(const QString &chnName, const QString &ecuName);
+
+    /**
+     * @brief sdevGetAllCanSignalNames：获取所有信号名称
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：信号名称列表；[2]：信号数量
+     */
+    QVariantList sdevGetAllCanSignalNames(const QString &chnName);
+
+    /**
+     * @brief sdevGetCanSignalsInFrame：获取帧中所有信号名称
+     * @param chnName：通道名称
+     * @param frameName：帧名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：信号名称列表；[2]：信号数量
+     */
+    QVariantList sdevGetCanSignalsInFrame(const QString &chnName, const QString &frameName);
+
+    /**
+     * @brief sdevSendCanFrameHasE2E：发送带E2E校验的CAN帧(用户自定义)
+     * @param chnName：通道名称
+     * @param frameName：帧名称
+     * @param option：发送选项(bit7=CANFD，bit6=BRS)
+     * @param rollingCounter：滚动计数器
+     * @param f：E2E计算回调函数
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSendCanFrameHasE2E(const QString &chnName, const QString &frameName, const quint8 &option, const int &rollingCounter, updateE2eCallbackFunc f);
+
+    /**
+     * @brief sdevMakeDataFromDb：从DBC帧中获取数据帧参数
+     * @param chnName：通道名称
+     * @param frameName：帧名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：帧ID；[2]：帧数据；[3]：数据长度
+     */
+    QVariantList sdevMakeDataFromDb(const QString &chnName, const QString &frameName);
+
+    /**
+     * @brief sdevAddCalcE2eOption：添加E2E计算选项
+     * @param chnName：通道名称
+     * @param frameName：帧名称
+     * @param option：E2E选项结构体指针
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevAddCalcE2eOption(const QString &chnName, const QString &frameName, const CanE2EOption* option);
+
+    /**
+     * @brief sdevEnableDoCanByChn：使能DoCan功能
+     * @param chnName：通道名称
+     * @param enable：使能/禁止
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevEnableDoCanByChn(const QString &chnName, const quint8 &enable);
+
+    /**
+     * @brief sdevGetDoCanEnableState：获取DoCan使能状态
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：使能状态
+     */
+    QVariantList sdevGetDoCanEnableState(const QString &chnName);
+
+    /**
+     * @brief sdevClearDoCanConfig：清除DoCan配置
+     * @param chnName：通道名称
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevClearDoCanConfig(const QString &chnName);
+
+    /**
+     * @brief sdevEnableDoCanCanfd：使能DoCan的CANFD功能
+     * @param chnName：通道名称
+     * @param enable：使能/禁止
+     * @param dlc：数据长度
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevEnableDoCanCanfd(const QString &chnName, const quint8 &enable, const quint8 &dlc);
+
+    /**
+     * @brief sdevGetDoCanCanfdState：获取DoCan的CANFD状态
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：使能状态；[2]：数据长度
+     */
+    QVariantList sdevGetDoCanCanfdState(const QString &chnName);
+
+    /**
+     * @brief sdevSetDoCanIds：设置DoCan请求和响应ID
+     * @param chnName：通道名称
+     * @param reqId：请求ID
+     * @param resId：响应ID
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSetDoCanIds(const QString &chnName, const quint32 &reqId, const quint32 &resId);
+
+    /**
+     * @brief sdevGetDoCanIds：获取DoCan请求和响应ID
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：请求ID；[2]：响应ID
+     */
+    QVariantList sdevGetDoCanIds(const QString &chnName);
+
+    /**
+     * @brief sdevSetDoCanReqExtId：设置DoCan请求扩展ID
+     * @param chnName：通道名称
+     * @param reqExtId：请求扩展ID
+     * @param enable：使能/禁止
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSetDoCanReqExtId(const QString &chnName, const quint8 &reqExtId, const quint8 &enable);
+
+    /**
+     * @brief sdevGetDoCanReqExtId：获取DoCan请求扩展ID
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：请求扩展ID；[2]：使能状态
+     */
+    QVariantList sdevGetDoCanReqExtId(const QString &chnName);
+
+    /**
+     * @brief sdevSetDoCanReqPadding：设置DoCan请求填充值
+     * @param chnName：通道名称
+     * @param padding：填充值
+     * @param enable：使能/禁止
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSetDoCanReqPadding(const QString &chnName, const quint8 &padding, const quint8 &enable);
+
+    /**
+     * @brief sdevGetDoCanReqPadding：获取DoCan请求填充值
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：填充值；[2]：使能状态
+     */
+    QVariantList sdevGetDoCanReqPadding(const QString &chnName);
+
+    /**
+     * @brief sdevSetDoCanRespExtId：设置DoCan响应扩展ID
+     * @param chnName：通道名称
+     * @param respExtId：响应扩展ID
+     * @param enable：使能/禁止
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSetDoCanRespExtId(const QString &chnName, const quint8 &respExtId, const quint8 &enable);
+
+    /**
+     * @brief sdevGetDoCanRespExtId：获取DoCan响应扩展ID
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：响应扩展ID；[2]：使能状态
+     */
+    QVariantList sdevGetDoCanRespExtId(const QString &chnName);
+
+    /**
+     * @brief sdevGetDoCanFlowControlSTmin：获取DoCan流控STmin值
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：STmin值
+     */
+    QVariantList sdevGetDoCanFlowControlSTmin(const QString &chnName);
+
+    /**
+     * @brief sdevGetDoCanFlowControlBlockSize：获取DoCan流控块大小
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：块大小
+     */
+    QVariantList sdevGetDoCanFlowControlBlockSize(const QString &chnName);
+
+    /**
+     * @brief sdevSetDoCanFlowControlPadding：设置DoCan流控填充值
+     * @param chnName：通道名称
+     * @param padding：填充值
+     * @param enable：使能/禁止
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSetDoCanFlowControlPadding(const QString &chnName, const quint8 &padding, const quint8 &enable);
+
+    /**
+     * @brief sdevGetDoCanFlowControlPadding：获取DoCan流控填充值
+     * @param chnName：通道名称
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：填充值；[2]：使能状态
+     */
+    QVariantList sdevGetDoCanFlowControlPadding(const QString &chnName);
+
+    /**
+     * @brief sdevEnableDoCanByChn2：使能DoCan功能(扩展)
+     * @param chnName：通道名称
+     * @param enable：使能/禁止
+     * @param enableDoCanOnFd：是否在FD上使能
+     * @param DocanfdDLC：FD数据长度
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevEnableDoCanByChn2(const QString &chnName, const quint8 &enable, const quint8 &enableDoCanOnFd, const quint8 &DocanfdDLC);
+
+    /**
+     * @brief sdevSetDoCanExtId2：设置DoCan扩展ID(扩展)
+     * @param chnName：通道名称
+     * @param enableReqExtId：请求扩展ID使能
+     * @param reqExtId：请求扩展ID
+     * @param enableRespExtId：响应扩展ID使能
+     * @param respExtId：响应扩展ID
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSetDoCanExtId2(const QString &chnName, const quint8 &enableReqExtId, const quint8 &reqExtId, const quint8 &enableRespExtId, const quint8 &respExtId);
+
+    /**
+     * @brief sdevSetDoCanPadding2：设置DoCan填充值(扩展)
+     * @param chnName：通道名称
+     * @param enableReqPadding：请求填充使能
+     * @param reqPadding：请求填充值
+     * @param enableFCPadding：流控填充使能
+     * @param fcPadding：流控填充值
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSetDoCanPadding2(const QString &chnName, const quint8 &enableReqPadding, const quint8 &reqPadding, const quint8 &enableFCPadding, const quint8 &fcPadding);
+
+    /**
+     * @brief sdevSendDoCanData：发送DoCan诊断数据
+     * @param chnName：通道名称
+     * @param data：诊断数据
+     * @param option：发送选项(bit6=是否使用BRS)
+     * @param maxTime：最大发送时间(毫秒)
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSendDoCanData(const QString &chnName, const QByteArray &data, const quint8 &option, const quint32 &maxTime);
+
+    /**
+     * @brief sdevRecvDoCanData：接收DoCan诊断数据
+     * @param chnName：通道名称
+     * @param maxWaitTime：最大等待时间(毫秒)
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：诊断数据；[2]：数据长度
+     */
+    QVariantList sdevRecvDoCanData(const QString &chnName, const quint16 &maxWaitTime);
+
+    /**
+     * @brief sdevClearDoCanRespBuffer：清除DoCan接收缓冲区
+     * @param chnName：通道名称
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevClearDoCanRespBuffer(const QString &chnName);
+
+    /**
+     * @brief sdevSetRecvDoCanDataCallBack：设置接收CAN诊断消息的回调函数
+     * @param chnName：通道名称
+     * @param callback：回调函数
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSetRecvDoCanDataCallBack(const QString &chnName,DIAGRESPCALLBack callback);
+
+    /**
+     * @brief sdevClearRecvDoCanDataCallBack：清除DoCan接收回调函数
+     * @param chnName：通道名称
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevClearRecvDoCanDataCallBack(const QString &chnName);
+
+    /**
+     * @brief sdevSendDoCanDataWaitResp：发送DoCan数据并等待响应
+     * @param chnName：通道名称
+     * @param data：请求数据
+     * @param option：发送选项(bit6=是否使用BRS)
+     * @param maxSendReqTime：最大发送时间(毫秒)
+     * @param needResp：是否需要响应
+     * @param maxRecvRespTime：最大接收时间(毫秒)
+     * @param maxTimeIfNRC78：NRC78最大等待时间(毫秒)
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：接收NRC78次数；[2]：响应数据；[3]：响应数据长度
+     */
+    QVariantList sdevSendDoCanDataWaitResp(const QString &chnName, const QByteArray &data, const quint8 &option, const quint32 &maxSendReqTime, const quint8 &needResp, const quint32 &maxRecvRespTime, const quint32 &maxTimeIfNRC78);
+
+    /**
+     * @brief sdevStartDoCanAutoTesterPresent：启动自动TesterPresent功能
+     * @param chnName：通道名称
+     * @param option：发送选项(bit6=是否使用BRS)
+     * @param maxDelayTime：最大延迟时间(毫秒)
+     * @param respCallback：响应回调函数
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevStartDoCanAutoTesterPresent(const QString &chnName, const quint8 &option, const quint32 &maxDelayTime, DIAGRESPCALLBack respCallback);
+
+    /**
+     * @brief sdevStopDoCanAutoTesterPresent：停止自动TesterPresent功能
+     * @param chnName：通道名称
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevStopDoCanAutoTesterPresent(const QString &chnName);
+
+    /**
+     * @brief sdevSendCanRemoteMsg：发送CAN远程帧
+     * @param chnName：通道名称
+     * @param id：帧ID
+     * @param dlc：数据长度
+     * @param useCanfd：是否使用CANFD
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSendCanRemoteMsg(const QString &chnName, const quint32 &id, const quint8 &dlc, const quint8 &useCanfd);
+
+    //-----------------------------------------------------------------------------------------------------------------------------
+    /**
+     * @brief sdevRecvCanMsg：接收CAN消息
+     * @param chnName：通道名称
+     * @param maxWaitTime：最大等待时间(毫秒)
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：标志位；[2]：帧ID；[3]：数据；[4]：数据长度；[5]：时间戳；[6]：错误码
+     */
+    QVariantList sdevRecvCanMsg(const QString &chnName, const quint32 &maxWaitTime);
+
+    /**
+     * @brief sdevRecvCanMsgExt：接收CAN消息(扩展)
+     * @param chnName：通道名称
+     * @param maxWaitTime：最大等待时间(毫秒)
+     * @return ：[0]返回值：0=成功，其他=失败；[1]：标志位；[2]：帧ID；[3]：数据；[4]：数据长度；[5]：时间戳；[6]：错误码；[7]：消息名称
+     */
+    QVariantList sdevRecvCanMsgExt(const QString &chnName, const quint32 &maxWaitTime);
+
+    /**
+     * @brief sdevSendCanFrame：使用DBC发送CAN帧
+     * @param chnName：通道名称
+     * @param frameName：帧名称
+     * @param option：发送选项(bit7=CANFD，bit6=BRS)
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSendCanFrame(const QString &chnName, const QString &frameName, const quint8 &option);
+
+    /**
+     * @brief sdevSendCanDataHasE2E：发送带E2E校验的CAN数据(用户自定义)
+     * @param chnName：通道名称
+     * @param frameName：帧名称
+     * @param canId：帧ID
+     * @param option：发送选项(bit7=CANFD，bit6=BRS)
+     * @param data：数据
+     * @param rollingCounter：滚动计数器
+     * @param f：E2E计算回调函数
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSendCanDataHasE2E(const QString &chnName,
+                              const QString &frameName,
+                              const quint32 &canId,
+                              const quint8 &option,
+                              const QByteArray &data,
+                              const int &rollingCounter,
+                              updateE2eCallbackFunc f);
+
+    /**
+     * @brief sdevSendCanFrameHasE2eExt：发送带E2E校验的CAN帧(SDK内置)
+     * @param chnName：通道名称
+     * @param frameName：帧名称
+     * @param option：发送选项(bit7=CANFD，bit6=BRS)
+     * @param rollingCounter：滚动计数器
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSendCanFrameHasE2e(const QString &chnName,
+                                  const QString &frameName,
+                                  const quint8 &option,
+                                  const int &rollingCounter,
+                                  updateE2eCallbackFunc callback);
+
+    /**
+     * @brief sdevSendCanDataHasE2eExt：发送带E2E校验的CAN数据(SDK内置)
+     * @param chnName：通道名称
+     * @param frameName：帧名称
+     * @param canId：帧ID
+     * @param option：发送选项(bit7=CANFD，bit6=BRS)
+     * @param data：数据
+     * @param rollingCounter：滚动计数器
+     * @return ：返回值：0=成功，其他=失败
+     */
+    int sdevSendCanDataHasE2eExt(const QString &chnName,
+                                 const QString &frameName,
+                                 const quint32 &canId,
+                                 const quint8 &option,
+                                 const QByteArray &data,
+                                 const int &rollingCounter);
 signals:
     void frameReceived(QVariant);
     void rawSend(const QByteArray &ba);

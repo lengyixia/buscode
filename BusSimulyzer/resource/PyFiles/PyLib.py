@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+﻿#!/usr/bin/env python
 # -*- coding=utf-8 -*-
 
 from enum import Enum
@@ -7,6 +7,7 @@ import inspect
 from PythonQt import *
 from typing import Tuple
 import csv
+from ctypes import *
 
 class EventType(Enum):
      eTimer = 0
@@ -43,37 +44,7 @@ def startTimer(timerName : str, msecs : int, moduleName : str, isSingleShot : bo
 def sendMsg(busName : str, id : int, data : bytearray) -> int:
     return m_bscore.sendFrame(busName, id, data)
 
-def send_can_frame(busName : str, id : int, data : bytearray,option:int) -> int:
-    return m_bscore.sendCanFrame(busName, id, data,option)
-
-#*************************************修改Can的值**********************************************
-#"$node:msg:sig"
-def updateCanMsge(dbMsgName : str, data : bytes, moduleName : str) -> int:  #sapy
-    levelInfo = translateDB(dbMsgName)
-    if len(levelInfo) != 2:
-        return -1
-    return m_bscore.updateFrameByName(levelInfo[1], data, moduleName)
-
-def updateCanMsgeByMsgeName(msgName : str, data : bytes, moduleName : str)->int: #python
-    return m_bscore.updateFrameByName(msgName, data, moduleName)
-
-def updateCanMsgeByMsgeId(id : int, data : bytearray, moduleName : str) -> int: #python
-    return m_bscore.updateFrameById(id, data, moduleName)
-
-def updateCanSignal(dbSignalName : str, phyValue : float, moduleName : str) -> int: #sapy
-    levelInfo = translateDB(dbSignalName)
-    if len(levelInfo) != 3:
-        return -1
-    return m_bscore.updateSignalByName(levelInfo[1], levelInfo[2], phyValue, moduleName)
-
-def updateCanSignalByMsgeName(msgName : str, sigName : str, phyValue : float, moduleName : str) -> int: #python
-    return m_bscore.updateSignalByName(msgName, sigName, phyValue, moduleName)
-
-def updateCanSignalByMsgeId(id : int, sigName : str, phyValue : float, moduleName : str) -> int: #python
-    return m_bscore.updateSignalById(id, sigName, phyValue, moduleName)
-#***********************************************************************************************
-
-#*********************************修改Flexray的值************************************************
+#--------------------修改Flexray的值-------------------------
 def updateFlexrayMsgeByMsgeName(msgName : str, data : bytes, moduleName : str) -> int: #python
     return m_bscore.updateFlexrayFrame(msgName, data, moduleName)
 
@@ -97,21 +68,10 @@ def updateFlexraySignal(dbSignalName : str, phyValue : float, moduleName : str) 
     if len(levelInfo) != 3:
         return -1
     return m_bscore.updateFlexraySignal(levelInfo[1], levelInfo[2], phyValue, moduleName)
-#*************************************************************************************************
 
 
 def stopTimer(timerName : str, moduleName : str) -> int:
     return m_bscore.deleteTimer(timerName, moduleName)
-
-def setCanEnable(busName : str, enable : bool) -> int:
-    return m_bscore.setCanEnable(busName, enable)
-
-# def setCanFrequency(busName : str, frequency : int) -> int:
-#     return m_bscore.setCanFrequency(busName, frequency)
-
-def setCanFdOption(busName : str, canFdEnable : bool, brsEnable : bool, arbiRate : int, dataRate : int) -> int:
-    return m_bscore.setCanFdOption(busName, canFdEnable, brsEnable, arbiRate, dataRate)
-
 
 def setLogFileName(fileName : str, moduleName : str) -> int:
     return m_bscore.setLogFileName(fileName, moduleName)
@@ -121,12 +81,6 @@ def startLogging(moduleName : str) -> int:
 
 def stopLogging(moduleName : str) -> int:
     return m_bscore.stopLogging(moduleName)
-
-#def syncDiaRequest(serviceName:str, timeout:int = 3000) -> tuple:
-#    return m_bscore.syncDiaRequest(serviceName, timeout)
-
-#def setServiceDataDirectly(serviceName:str, rawData:bytes) -> int:
-#    return m_bscore.setServiceDataDirectly(serviceName, rawData)
 
 def appendPassFilter(key:int, moduleName:str) -> int:
     return m_bscore.appendPassFilter(key, moduleName)
@@ -155,7 +109,7 @@ def setSysVarValue(sysVarName:str,newValue)->int:
 def getSysVarValue(sysVarName:str):
     return m_bscore.getSysVarValue(sysVarName)
 
-#uds
+#--------------------uds-------------------------
 def start_uds_service(service_name:str)->int:
     return m_bscore.startUdsService(service_name)
 
@@ -165,7 +119,65 @@ def start_uds_service_task(task_name:str)->int:
 def message_box(title:str,text:str):
     m_bscore.messageBox(title,text)
 
-#do can
+#--------------------Can-------------------------
+#"$node:msg:sig"
+def updateCanMsge(dbMsgName : str, data : bytes, moduleName : str) -> int:  #sapy
+    levelInfo = translateDB(dbMsgName)
+    if len(levelInfo) != 2:
+        return -1
+    return m_bscore.updateFrameByName(levelInfo[1], data, moduleName)
+
+def updateCanMsgeByMsgeName(msgName : str, data : bytes, moduleName : str)->int: #python
+    return m_bscore.updateFrameByName(msgName, data, moduleName)
+
+def updateCanMsgeByMsgeId(id : int, data : bytearray, moduleName : str) -> int: #python
+    return m_bscore.updateFrameById(id, data, moduleName)
+
+def updateCanSignal(dbSignalName : str, phyValue : float, moduleName : str) -> int: #sapy
+    levelInfo = translateDB(dbSignalName)
+    if len(levelInfo) != 3:
+        return -1
+    return m_bscore.updateSignalByName(levelInfo[1], levelInfo[2], phyValue, moduleName)
+
+def updateCanSignalByMsgeName(msgName : str, sigName : str, phyValue : float, moduleName : str) -> int: #python
+    return m_bscore.updateSignalByName(msgName, sigName, phyValue, moduleName)
+
+def updateCanSignalByMsgeId(id : int, sigName : str, phyValue : float, moduleName : str) -> int: #python
+    return m_bscore.updateSignalById(id, sigName, phyValue, moduleName)
+
+def send_can_frame(busName : str, id : int, data : bytearray,option:int) -> int:
+    return m_bscore.sendCanFrame(busName, id, data,option)
+
+def setCanEnable(busName : str, enable : bool) -> int:
+    return m_bscore.setCanEnable(busName, enable)
+
+def setCanFdOption(busName : str, canFdEnable : bool, brsEnable : bool, arbiRate : int, dataRate : int) -> int:
+    return m_bscore.setCanFdOption(busName, canFdEnable, brsEnable, arbiRate, dataRate)
+
+def sdev_send_can_remote_msg(busName:str,id:int,dlc:int,use_canfd:int) -> int:
+    return m_bscore.sdevSendCanRemoteMsg(busName, id, data,option)
+
+def sdev_recv_can_msg(busName:str,maxWaitTime:int) -> list:
+    ret,flag,can_id,received_data,data_len,time_stamp,err_code=m_bscore.sdevRecvCanMsg(busName,maxWaitTime)
+    return [ret,flag,can_id,received_data.data(),data_len,time_stamp,err_code]
+
+def sdev_recv_can_msg_ext(busName:str,maxWaitTime:int) -> list:
+    ret,flag,can_id,received_data,data_len,time_stamp,err_code,message_name=m_bscore.sdevRecvCanMsgExt(busName,maxWaitTime)
+    return [ret,flag,can_id,received_data.data(),data_len,time_stamp,err_code,message_name]
+
+def sdev_send_can_frame(busName:str,frameName:str,option:int) -> int:
+    return m_bscore.sdevSendCanFrame(busName,frameName,option)
+
+def sdev_send_can_data_has_e2e(busName:str,frameName:str,canId:int,option:int,data:bytes,rollingCounter:int,callback) -> int:
+    return m_bscore.sdevSendCanDataHasE2E(busName,frameName,canId,option,data,rollingCounter,callback)
+
+def sdev_send_can_frame_has_e2e(busName:str,frameName:str,option:c_ubyte,rollingCounter:int,callback) -> int:
+    return m_bscore.sdevSendCanFrameHasE2e(busName,frameName,option,rollingCounter,callback)
+
+def sdev_send_can_data_has_e2e_ext(busName:str,frameName:str,canId:int,option:int,data:bytes,rollingCounter:int) -> int:
+    return m_bscore.sdevSendCanDataHasE2eExt(busName,frameName,canId,option,data,rollingCounter)
+
+#--------------------do can-------------------------
 def set_docan_ids(channel_name:str,request_id:int,response_id:int)->int:
     return m_bscore.setDoCanIds(channel_name,request_id,response_id)
 
@@ -176,11 +188,11 @@ def recv_docan_data(channel_name:str)->Tuple[int,bytes]:
     result=m_bscore.recvDoCanData(channel_name)
     return (result[0],result[1].data())
 
-#lin
+#---------------------lin--------------------------
 def send_lin_raw_data(channel_name:str,id:int,raw_data:bytes,auto_checksum:int=1)->int:
     return m_bscore.sendLinRawData(channel_name,id,raw_data,auto_checksum)
 
-#do lin
+#---------------------do lin--------------------------
 def set_dolin_mode(channel_name:str,is_slave_mode:bool):
     return m_bscore.setDoLinMode(channel_name,is_slave_mode)
 
@@ -194,7 +206,7 @@ def recv_dolin_data(channel_name:str)->Tuple[int,bytes]:
     result=m_bscore.recvDoLinData(channel_name)
     return (result[0],result[1].data())
 
-#do ip
+#---------------------do ip--------------------------
 def set_logic_address(source_address:int,target_address:int)->int:
     return m_bscore.setLogicAddress(source_address,target_address)
 
@@ -217,7 +229,7 @@ def send_doip_request(service_id: int, request_data: bytes) ->Tuple[int,int, int
     response= m_bscore.sendDoipRequest(service_id,request_data)
     return (response[0],response[1],response[2],response[3].data())
 
-#csv log
+#---------------------csv log--------------------------
 def open_csv_log_file(file_path:str):
     return m_bscore.openCsvFile(file_path)
 

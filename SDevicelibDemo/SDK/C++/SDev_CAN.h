@@ -2,7 +2,7 @@
 #define SDEV_CAN_H
 
 #include "SDev_Types.h"
-
+#include "SDev_Common.h"
 /*@author:
  *This file contains interfaces for CAN data transmission and CAN bus settings.
  *The interfaces in this file have undergone certain protocol checks.

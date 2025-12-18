@@ -772,7 +772,7 @@ int SDev_RecvDoCanData(const c_int8_t *portname,
 }
 
 int SDev_SetRecvDoCanDataCallBack(const c_int8_t *portname,
-                               DIAGDATA_FUNCTION_OBJ func
+                               DIAGRESPCALLBack func
                                )
 {
     std::string port(portname);
