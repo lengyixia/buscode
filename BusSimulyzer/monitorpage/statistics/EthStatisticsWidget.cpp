@@ -1,8 +1,8 @@
 ﻿#include "EthStatisticsWidget.h"
 #include "ui_EthStatisticsWidget.h"
-#include "SDev_DeviceSetting.h"
-#include "SDev_ETHERNET.h"
-#include "SDev_Common.h"
+#include "Debus_DeviceSetting.h"
+#include "Debus_ETHERNET.h"
+#include "Debus_Common.h"
 #include "lasaLog.h"
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
@@ -19,20 +19,20 @@ EthStatisticsWidget::EthStatisticsWidget(QWidget *parent) :
     m_updateValueTimer.setInterval(1000);
     connect(&m_updateValueTimer,&QTimer::timeout,this,&EthStatisticsWidget::onUpdateValue);
     m_updateValueTimer.start();
-    SDev_SetDevChangeCallBack(deviceChangeCallback);
+    SetDevChangeCallBack(deviceChangeCallback);
     ui->treeWidget->header()->setSectionResizeMode(QHeaderView::Stretch);
 }
 
 EthStatisticsWidget::~EthStatisticsWidget()
 {
     m_ethStatisticsWidgetList.removeAll(this);
-    SDev_ClearDevChangeCallBack();
+    ClearDevChangeCallBack();
     delete ui;
 }
 
 void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
 {
-    auto ret{SDev_SetEthCPortStatisticEnable(deviceName.toUtf8().data(),false)};//默认不关闭统计功能
+    auto ret{SetEthCPortStatisticEnable(deviceName.toUtf8().data(),false)};//默认不关闭统计功能
     QTreeWidgetItem* deviceNameItem{new QTreeWidgetItem{QStringList{deviceName}}};
     ui->treeWidget->insertTopLevelItem(ui->treeWidget->topLevelItemCount(),deviceNameItem);
 
@@ -42,7 +42,7 @@ void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
 
     EthStaticsticData staticData;
     TIMESTAMP currentDateTime;
-    ret=SDev_ReadEthCPortStatistic(deviceName.toUtf8().data(),&staticData,&currentDateTime);
+    ret=ReadEthCPortStatistic(deviceName.toUtf8().data(),&staticData,&currentDateTime);
     auto &&valueItems{createPort(deviceName,cPortItem,staticData)};
     updateTime(valueItems,currentDateTime);
     if(ret!=0)
@@ -55,7 +55,7 @@ void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
 //    ret=wbGetAvaliableEthChns(ethChannelNameBuffer,bufferLen);
     ChannelInfo infoArray[30];
     c_uint16_t arrayLen{30};
-    ret=SDev_GetChnsOfDev(deviceName.toUtf8().data(),infoArray,&arrayLen);
+    ret=GetChnsOfDev(deviceName.toUtf8().data(),infoArray,&arrayLen);
     if(ret!=0)
     {
         sawarn<<"wbGetChnsByDev:"<<ret;
@@ -74,12 +74,12 @@ void EthStatisticsWidget::createOneDeviceUi(const QString &deviceName)
     {
         ethChannelName=infoArray[i].name;
         sabug<<"ethChannelName:"<<ethChannelName;
-        SDev_SetEthVPortStatisticEnable(ethChannelName.toUtf8().data(),false);
-        SDev_EnableRecvByChn(ethChannelName.toUtf8().data(),true);
+        SetEthVPortStatisticEnable(ethChannelName.toUtf8().data(),false);
+        EnableRecvByChn(ethChannelName.toUtf8().data(),true);
         auto ethChannelItem{new QTreeWidgetItem{vPortItem,QStringList{ethChannelName},(int)ItemType::VportType}};
         ethChannelItem->setData(0,Qt::UserRole,ethChannelName);
         EthStaticsticData staticData0;
-        ret=SDev_ReadEthVPortStatistic(ethChannelName.toUtf8().data(),&staticData0,&currentDateTime);
+        ret=ReadEthVPortStatistic(ethChannelName.toUtf8().data(),&staticData0,&currentDateTime);
         sawarn<<"wbReadEthVPortStatistic:"<<ret;
         auto &&vPortvalueItems{createPort(deviceName,ethChannelItem,staticData0)};
         updateTime(vPortvalueItems,currentDateTime);
@@ -352,11 +352,11 @@ void EthStatisticsWidget::onDeviceConnectionChanged(const QString &deviceNames)
     m_deviceNamesStr=deviceNames;
     const c_uint16_t bufferLen{500};
     c_int8_t nameListBuffer[bufferLen]{0};
-    auto ret{SDev_GetDevNames(nameListBuffer,bufferLen)};
+    auto ret{GetDevNames(nameListBuffer,bufferLen)};
 
     if(ret!=0)
     {
-        sawarn<<"SDev_GetDevNames:"<<ret;
+        sawarn<<"Debus_GetDevNames:"<<ret;
         return;
     }
 
@@ -370,7 +370,7 @@ void EthStatisticsWidget::onDeviceConnectionChanged(const QString &deviceNames)
     c_int8_t deviceType{90};
     foreach(auto deviceName,nameList)
     {
-        ret=SDev_GetDevType(deviceName.toUtf8().data(),&deviceType);
+        ret=GetDevType(deviceName.toUtf8().data(),&deviceType);
         if(ret!=0)
         {
             sawarn<<"Get device type failed.Error code="<<ret;
@@ -393,7 +393,7 @@ void EthStatisticsWidget::onUpdateValue()
         auto &&values{m_deviceValuesMap.value(deviceName+'.'+"CPort")};
         if(values.size()==39&&values[0]->checkState(0)==Qt::Checked)
         {
-            auto ret{SDev_ReadEthCPortStatistic(deviceName.toUtf8().data(),&staticData,&currentDateTime)};
+            auto ret{ReadEthCPortStatistic(deviceName.toUtf8().data(),&staticData,&currentDateTime)};
             if(ret!=0)
             {
                 sawarn<<"wbReadEthCPortStatistic:"<<ret;
@@ -408,7 +408,7 @@ void EthStatisticsWidget::onUpdateValue()
 
         const c_uint16_t bufferLen{500};
         c_int8_t ethChannelNameBuffer[bufferLen]{0};
-        auto ret{SDev_GetEthChns(ethChannelNameBuffer,bufferLen)};
+        auto ret{GetEthChns(ethChannelNameBuffer,bufferLen)};
         if(ret!=0)
         {
             sawarn<<"wbGetAvaliableEthChns:"<<ret;
@@ -426,7 +426,7 @@ void EthStatisticsWidget::onUpdateValue()
             auto &&values0{m_deviceValuesMap.value(deviceName+'.'+ethChannelName)};
             if(values0.size()==39&&values0[0]->checkState(0)==Qt::Checked)
             {
-                auto ret{SDev_ReadEthVPortStatistic(ethChannelName.toUtf8().data(),&staticData,&currentDateTime)};
+                auto ret{ReadEthVPortStatistic(ethChannelName.toUtf8().data(),&staticData,&currentDateTime)};
                 if(ret!=0)
                 {
                     sawarn<<"wbReadEthVPortStatistic:"<<ret;
@@ -448,7 +448,7 @@ void EthStatisticsWidget::on_treeWidget_itemClicked(QTreeWidgetItem *item, int c
         return;
     if(item->type()==(int)ItemType::CportType)
     {
-        auto ret{SDev_SetEthCPortStatisticEnable(item->data(0,Qt::UserRole+1).toString().toUtf8().data(),(c_int8_t)item->checkState(0))};
+        auto ret{SetEthCPortStatisticEnable(item->data(0,Qt::UserRole+1).toString().toUtf8().data(),(c_int8_t)item->checkState(0))};
         if(ret!=0)
         {
             sawarn<<"wbSetEthCPortStatisticEnable:"<<ret;
@@ -457,7 +457,7 @@ void EthStatisticsWidget::on_treeWidget_itemClicked(QTreeWidgetItem *item, int c
     }
     else if(item->type()==(int)ItemType::VportType)
     {
-        auto ret{SDev_SetEthVPortStatisticEnable(item->data(0,Qt::UserRole).toString().toUtf8().data(),(c_int8_t)item->checkState(0))};
+        auto ret{SetEthVPortStatisticEnable(item->data(0,Qt::UserRole).toString().toUtf8().data(),(c_int8_t)item->checkState(0))};
         if(ret!=0)
         {
             sawarn<<"wbSetEthVPortStatisticEnable:"<<ret;

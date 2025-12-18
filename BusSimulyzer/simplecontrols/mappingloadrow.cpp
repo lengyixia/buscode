@@ -10,7 +10,7 @@
 #include "appmessagebox.h"
 #include "devicelinkmanager.h"
 
-#include "SDev_Common.h"
+#include "Debus_Common.h"
 
 MappingLoadRow::MappingLoadRow(const Channel &chn,QWidget *parent)
     : QWidget(parent)

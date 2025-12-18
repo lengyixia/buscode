@@ -90,6 +90,7 @@ bool PythonHandler::callPythonFunction(quint16 methodId, const QVariant &paramet
     PyObject *pArgs = PyTuple_New(1);
     if (!pArgs) return false;
     PyObject *pValue = nullptr;
+    qDebug() << "218738982118219648712";
     if(parameter.type() == QVariant::String)
     {
         // 使用PyUnicode_FromStringAndSize以确保UTF-8编码
@@ -114,7 +115,7 @@ bool PythonHandler::callPythonFunction(quint16 methodId, const QVariant &paramet
     // 调用Python函数
     PyObject *pResult = PyObject_CallObject(pFunc, pArgs);
     Py_DECREF(pArgs); // 总是释放元组
-
+    qDebug() << "sahdiiuywqunsamdpakcx";
     if (!pResult) {
         // 调用失败，检查Python错误
         PyErr_Print();

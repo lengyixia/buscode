@@ -2,7 +2,7 @@
 #include "app_version.h"
 # include <QObject>
 
-#define APP_NAME 	"DeBusExplorer"
+#define APP_NAME 	"DeBus Explorer"
 
 const QDate g_buildDate = QLocale( QLocale::C ).toDate( QString( __DATE__ ).simplified(), "MMM d yyyy");
 const QTime g_buildTime = QTime::fromString( __TIME__, "hh:mm:ss" );

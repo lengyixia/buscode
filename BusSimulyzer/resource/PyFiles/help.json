@@ -61,19 +61,19 @@
 { "functionName": "add_node_to_ecu_window", "insertedCode": "ret=add_node_to_ecu_window(can_window_name,'CAN-2','ACD')#can_window_name=CAN ECU Window 1" },
 { "functionName": "new_message_window", "insertedCode": "window_name=new_message_window('CAN')" },
 { "functionName": "add_send_message_to_window", "insertedCode": "ret=add_send_message_to_window(window_name,'CAN-2','AC1')#window_name=Send CAN Message Window 1" },
-{ "functionName": "sdev_send_can_frame", "insertedCode": "sdev_send_can_frame('CAN-1', 'ABBM1', 0x00)" },
-{ "functionName": "sdev_recv_can_msg", "insertedCode": "ret = sdev_recv_can_msg('CAN-2', max_wait_time)" },
-{ "functionName": "sdev_recv_can_msg_ext", "insertedCode": "ret = sdev_recv_can_msg_ext('CAN-2', max_wait_time)" },
+{ "functionName": "send_can_frame", "insertedCode": "send_can_frame('CAN-1', 'ABBM1', 0x00)" },
+{ "functionName": "recv_can_msg", "insertedCode": "ret = recv_can_msg('CAN-2', max_wait_time)" },
+{ "functionName": "recv_can_msg_ext", "insertedCode": "ret = recv_can_msg_ext('CAN-2', max_wait_time)" },
 { "functionName": "send_lin_raw_data", "insertedCode": "ret=send_lin_raw_data('LIN-1',0x11, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]),1)" },
-{ "functionName": "sdev_lin_master_send_frame", "insertedCode": "ret=sdev_lin_master_send_frame('LIN-1','ASWSLDim_Lin1PartNrFr02')" },
-{ "functionName": "sdev_set_lin_slave_data", "insertedCode": "ret=sdev_set_lin_slave_data('LIN-1',0x11, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))" },
-{ "functionName": "sdev_enable_lin_slave_data", "insertedCode": "ret=sdev_clear_lin_slave_data('LIN-1',0x11)" },
-{ "functionName": "sdev_clear_lin_slave_data", "insertedCode": "ret = sdev_recv_can_msg_ext('CAN-2', max_wait_time)" },
-{ "functionName": "sdev_recv_lin_msg", "insertedCode": "ret=sdev_recv_lin_msg('LIN-3',1000)" },
-{ "functionName": "sdev_recv_lin_msg_ext", "insertedCode": "ret=sdev_recv_lin_msg_ext('LIN-3',1000)" },
-{ "functionName": "sdev_send_fr_msg", "insertedCode": "sdev_send_fr_msg('FlexRay-1',0xff,0x66,0,1,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))" },
-{ "functionName": "sdev_send_fr_frame_once", "insertedCode": "sdev_send_fr_frame_once('FlexRay-1','AdcuBackBoneFr11',0xff)" },
-{ "functionName": "sdev_recv_fr_msg", "insertedCode": "ret=sdev_recv_fr_msg('FlexRay-1',1000))" }
+{ "functionName": "lin_master_send_frame", "insertedCode": "ret=lin_master_send_frame('LIN-1','ASWSLDim_Lin1PartNrFr02')" },
+{ "functionName": "set_lin_slave_data", "insertedCode": "ret=set_lin_slave_data('LIN-1',0x11, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))" },
+{ "functionName": "enable_lin_slave_data", "insertedCode": "ret=clear_lin_slave_data('LIN-1',0x11)" },
+{ "functionName": "clear_lin_slave_data", "insertedCode": "ret = recv_can_msg_ext('CAN-2', max_wait_time)" },
+{ "functionName": "recv_lin_msg", "insertedCode": "ret=recv_lin_msg('LIN-3',1000)" },
+{ "functionName": "recv_lin_msg_ext", "insertedCode": "ret=recv_lin_msg_ext('LIN-3',1000)" },
+{ "functionName": "send_fr_msg", "insertedCode": "send_fr_msg('FlexRay-1',0xff,0x66,0,1,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))" },
+{ "functionName": "send_fr_frame_once", "insertedCode": "send_fr_frame_once('FlexRay-1','AdcuBackBoneFr11',0xff)" },
+{ "functionName": "recv_fr_msg", "insertedCode": "ret=recv_fr_msg('FlexRay-1',1000))" }
 ]
 },
 {
@@ -157,9 +157,9 @@ registerFuc(EventType.eUds, 'uds_log','csv_log')#必须是固定的csv_log" },
 { "functionName": "add_node_to_ecu_window", "insertedCode": "ret=add_node_to_ecu_window(can_window_name,'CAN-2','ACD')#can_window_name=CAN ECU Window 1" },
 { "functionName": "new_message_window", "insertedCode": "window_name=new_message_window('CAN')" },
 { "functionName": "add_send_message_to_window", "insertedCode": "ret=add_send_message_to_window(window_name,'CAN-2','AC1')#window_name=Send CAN Message Window 1" },
-{ "functionName": "sdev_send_can_frame", "insertedCode": "sdev_send_can_frame('CAN-1', 'ABBM1', 0x00)" },
-{ "functionName": "sdev_recv_can_msg", "insertedCode": "ret = sdev_recv_can_msg('CAN-2', max_wait_time)" },
-{ "functionName": "sdev_recv_can_msg_ext", "insertedCode": "ret = sdev_recv_can_msg_ext('CAN-2', max_wait_time)" }
+{ "functionName": "send_can_frame", "insertedCode": "send_can_frame('CAN-1', 'ABBM1', 0x00)" },
+{ "functionName": "recv_can_msg", "insertedCode": "ret = recv_can_msg('CAN-2', max_wait_time)" },
+{ "functionName": "recv_can_msg_ext", "insertedCode": "ret = recv_can_msg_ext('CAN-2', max_wait_time)" }
 ]
 },
 {
@@ -172,12 +172,12 @@ registerFuc(EventType.eUds, 'uds_log','csv_log')#必须是固定的csv_log" },
 { "functionName": "new_message_window", "insertedCode": "window_name=new_message_window('LIN')" },
 { "functionName": "add_send_message_to_window", "insertedCode": "ret=add_send_message_to_window(window_name,'LIN-2','DimDim_Lin1Fr02')#window_name=Send LIN Message Window 1" },
 { "functionName": "send_lin_raw_data", "insertedCode": "ret=send_lin_raw_data('LIN-1',0x11, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]),1)" },
-{ "functionName": "sdev_lin_master_send_frame", "insertedCode": "ret=sdev_lin_master_send_frame('LIN-1','ASWSLDim_Lin1PartNrFr02')" },
-{ "functionName": "sdev_set_lin_slave_data", "insertedCode": "ret=sdev_set_lin_slave_data('LIN-1',0x11, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))" },
-{ "functionName": "sdev_enable_lin_slave_data", "insertedCode": "ret=sdev_clear_lin_slave_data('LIN-1',0x11)" },
-{ "functionName": "sdev_clear_lin_slave_data", "insertedCode": "ret = sdev_recv_can_msg_ext('CAN-2', max_wait_time)" },
-{ "functionName": "sdev_recv_lin_msg", "insertedCode": "ret=sdev_recv_lin_msg('LIN-3',1000)" },
-{ "functionName": "sdev_recv_lin_msg_ext", "insertedCode": "ret=sdev_recv_lin_msg_ext('LIN-3',1000)" }
+{ "functionName": "lin_master_send_frame", "insertedCode": "ret=lin_master_send_frame('LIN-1','ASWSLDim_Lin1PartNrFr02')" },
+{ "functionName": "set_lin_slave_data", "insertedCode": "ret=set_lin_slave_data('LIN-1',0x11, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))" },
+{ "functionName": "enable_lin_slave_data", "insertedCode": "ret=clear_lin_slave_data('LIN-1',0x11)" },
+{ "functionName": "clear_lin_slave_data", "insertedCode": "ret = recv_can_msg_ext('CAN-2', max_wait_time)" },
+{ "functionName": "recv_lin_msg", "insertedCode": "ret=recv_lin_msg('LIN-3',1000)" },
+{ "functionName": "recv_lin_msg_ext", "insertedCode": "ret=recv_lin_msg_ext('LIN-3',1000)" }
 ]
 },
 {
@@ -189,9 +189,9 @@ registerFuc(EventType.eUds, 'uds_log','csv_log')#必须是固定的csv_log" },
 { "functionName": "updateFlexraySignalByMsgeName", "insertedCode": "updateFlexraySignalByMsgeName('CemBackBoneFr02' ,'DKDataFromCEMDKDataByte1',2,__name__)" },
 { "functionName": "updateFlexraySignalByMsgeId", "insertedCode": "updateFlexraySignalByMsgeId(0x24, 0, 1, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]), __name__)" },
 { "functionName": "updateFlexraySignal", "insertedCode": "updateFlexraySignal($CEM:CemBackBoneFr02:DKDataFromCEMDKDataByte1,3,__name__)" },
-{ "functionName": "sdev_send_fr_msg", "insertedCode": "sdev_send_fr_msg('FlexRay-1',0xff,0x66,0,1,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))" },
-{ "functionName": "sdev_send_fr_frame_once", "insertedCode": "sdev_send_fr_frame_once('FlexRay-1','AdcuBackBoneFr11',0xff)" },
-{ "functionName": "sdev_recv_fr_msg", "insertedCode": "ret=sdev_recv_fr_msg('FlexRay-1',1000))" }
+{ "functionName": "send_fr_msg", "insertedCode": "send_fr_msg('FlexRay-1',0xff,0x66,0,1,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))" },
+{ "functionName": "send_fr_frame_once", "insertedCode": "send_fr_frame_once('FlexRay-1','AdcuBackBoneFr11',0xff)" },
+{ "functionName": "recv_fr_msg", "insertedCode": "ret=recv_fr_msg('FlexRay-1',1000))" }
 ]
 },
 {

@@ -2,14 +2,14 @@
 #define SOMEIPMANAGER_H
 
 #include <QObject>
-#include "SDevSomeIpDefine.h"
+#include "Debus_SomeIpDefine.h"
 #include <QMap>
 #include <QMutex>
 #include <vector>
 #include <memory>
 #include "ethernetarxmlparse.h"
 #include "ethernetarxmlfile.h"
-#include "SDev_ETHERNET.h"
+#include "Debus_ETHERNET.h"
 
 
 typedef std::vector<char> CharVector;
@@ -87,6 +87,7 @@ signals:
     void sigsubscripteStateChange(const QList<SubscriptState> &offersState, const QList<SubscriptState> &requiredState);
     // 我们可在ecu仿真界面更改实例在网络中的角色，当更改成功后，发送该信号刷新ecu实例图标
     void sigInstanceRoleChange(const QString &instanceName, InstanceRole role);
+    void sigUpDateFieldData(ServiceId serviceId,MethodId method,const QString& fieldName);
 
 private:
     static SomeIpManager* self;
@@ -109,7 +110,7 @@ private:
     void ethernetRawDataCallBack(const PEthRawData&& ethRawData);
     void ethernetRawDataCallBackFromSDK(const PEthRawDataFromSomeIp&& ethRawData);
     void SubscripteStateCallback(const SubscriptState* offersState,int offersStateNumber,const SubscriptState* requiresState,int requiresNumber);
-
+    void setServiceMethodCallRun(ServiceId serviceId, MethodId methodId);
 };
 
 #endif // SOMEIPMANAGER_H

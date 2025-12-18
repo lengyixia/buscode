@@ -3,8 +3,8 @@
 
 #include <cstdint>
 #include <vector>
-#include "SDev_ETHERNET.h"
-#include "SDevSomeIpDefine.h"
+#include "Debus_ETHERNET.h"
+#include "Debus_SomeIpDefine.h"
 #include <QtCore>
 #include <string>
 
@@ -27,6 +27,9 @@ QString ipToString(const uint8_t* ip, uint8_t ipLen);
 QString hexToString(const uint8_t* data, size_t length);
 QString vectorToHexString(const std::vector<char>& data);
 std::vector<char> hexStringToVector(const QString &hexString);
+
+QString byteArrayToHexString(const QByteArray &data);
+QByteArray hexStringToByteArray(const QString &hexString);
 
 QString someIpMsgTypeConvertToStr(SomeIpMsgType type);
 QString uint32ToIpString(uint32_t ip);

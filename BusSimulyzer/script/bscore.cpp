@@ -9,8 +9,8 @@
 #include "mainwindow.h"
 #include "xcommdefine.h"
 #include <QMutexLocker>
-#include "SDev_Common.h"
-#include "SDev_FLEXRAY.h"
+#include "Debus_Common.h"
+#include "Debus_FLEXRAY.h"
 #include "devicelinkmanager.h"
 #include "sendcanmsgwidget.h"
 #include "canconfigurationwidget.h"
@@ -21,7 +21,9 @@
 #include "busdataframe.h"
 #include "fxrperiodicmessage.h"
 #include "projectsavehelper.h"
-#include "SDevSomeip_global.h"
+#include "Debus_CAN.h"
+#include "Debus_LIN.h"
+#include "Debus_Someip_global.h"
 #include "pycontainer.h"
 #include "msgfilter.h"
 #include "eventThread.h"
@@ -186,7 +188,7 @@ int BsCore::sendFrame(QString busName, quint32 slotID, QByteArray data)
     {
         message.option.LinOption.needAddChecksum = 1;
     }
-    int ret = SDev_SendMsg(realChannel.toLatin1().data(),&message);
+    int ret = SendMsg(realChannel.toLatin1().data(),&message);
     return ret;
 }
 
@@ -205,7 +207,7 @@ int BsCore::sendCanFrame(QString busName, quint32 slotID, QByteArray data, quint
     {
         message.option.LinOption.needAddChecksum = 1;
     }
-    int ret = SDev_SendMsg(realChannel.toLatin1().data(),&message);
+    int ret = SendMsg(realChannel.toLatin1().data(),&message);
     return ret;
 }
 
@@ -500,13 +502,13 @@ int BsCore::setCanFdOption(QString busName, bool canFdEnable, bool brsEnable, in
     int ret;
     QByteArray byteArray = realChannel.toUtf8();
     c_int8_t* name = byteArray.data();
-    ret = SDev_SetCanfdOption(name,canFdEnable,brsEnable);
+    ret = SetCanfdOption(name,canFdEnable,brsEnable);
     if(ret != 0)
         return -1;
-    ret =SDev_SetCanDataBaudrate(name,dataRate);
+    ret =SetCanDataBaudrate(name,dataRate);
     if(ret != 0)
         return -1;
-    ret =SDev_SetCanBaudrate(name,arbiRate);
+    ret =SetCanBaudrate(name,arbiRate);
     if(ret != 0)
         return -1;
 
@@ -525,13 +527,13 @@ int BsCore::setCanEnable(QString busName, bool enable)
     c_int8_t* name = byteArray.data();
     if(enable)
     {
-        ret = SDev_OpenChn(name,10);
+        ret = OpenChn(name,10);
         if(ret != 0)
             return -1;
     }
     else
     {
-        ret = SDev_CloseChn(name);
+        ret = CloseChn(name);
         if(ret != 0)
             return -1;
     }
@@ -898,8 +900,8 @@ int BsCore::setDoCanIds(const QString &channelName,const int &requestId, const i
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
-    auto &&ret{SDev_EnableDoCanByChn(realChannel,1)};
-    ret=SDev_SetDoCanIds(realChannel,requestId,responseId);
+    auto &&ret{EnableDoCanByChn(realChannel,1)};
+    ret=SetDoCanIds(realChannel,requestId,responseId);
     return ret;
 }
 
@@ -907,7 +909,7 @@ int BsCore::sendDoCanRawData(const QString &channelName, const QByteArray &rawDa
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
-    auto &&ret{SDev_SendDoCanData(realChannel,(uint8_t*)rawData.data(),rawData.length(),0)};
+    auto &&ret{SendDoCanData(realChannel,(uint8_t*)rawData.data(),rawData.length(),0)};
     return ret;
 }
 
@@ -918,7 +920,7 @@ QVariantList BsCore::recvDoCanData(const QString &channelName)
 
     uint16_t bufferLen{4096};
     uint8_t buffer[4096]{0};
-    auto &&ret{SDev_RecvDoCanData(realChannel,buffer,&bufferLen,2*1000)};
+    auto &&ret{RecvDoCanData(realChannel,buffer,&bufferLen,2*1000)};
     QByteArray doCanData;
     if(SUCCESS==ret)
     {
@@ -931,7 +933,7 @@ int BsCore::sendLinRawData(const QString &channelName, quint8 id,QByteArray data
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
-    auto &&ret{SDev_LinMasterSendHeadWithData(realChannel,id,(uint8_t*)data.data(),data.length(),autoChecksum)};
+    auto &&ret{LinMasterSendHeadWithData(realChannel,id,(uint8_t*)data.data(),data.length(),autoChecksum)};
     return ret;
 }
 
@@ -939,7 +941,7 @@ int BsCore::sdevLinMasterSendFrame(const QString &channelName, const QString &fr
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
-    auto &&ret{SDev_LinMasterSendFrame(realChannel,frameName.toUtf8().data(),autoChecksum,userChecksum)};
+    auto &&ret{LinMasterSendFrame(realChannel,frameName.toUtf8().data(),autoChecksum,userChecksum)};
     return ret;
 }
 
@@ -947,8 +949,8 @@ int BsCore::setDoLinMode(const QString &channelName, const bool &isSlaveMode)
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
-    auto &&ret{SDev_EnableDoLin(realChannel,true)};
-    ret=SDev_SetDoLinMode(realChannel,isSlaveMode);
+    auto &&ret{EnableDoLin(realChannel,true)};
+    ret=SetDoLinMode(realChannel,isSlaveMode);
     return ret;
 }
 
@@ -957,7 +959,7 @@ int BsCore::setDoLinMasterNad(const QString &channelName, const int &nad)
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
 
-    auto &&ret{SDev_SetDoLinMasterNad(realChannel,nad)};
+    auto &&ret{SetDoLinMasterNad(realChannel,nad)};
     return ret;
 }
 
@@ -978,7 +980,7 @@ QVariantList BsCore::recvDoLinData(const QString &channelName)
     uint8_t nad{0};
     uint16_t bufferLen{4096};
     uint8_t buffer[4096]{0};
-    auto &&ret{SDev_RecvDoLinData(realChannel,&id,&nad,buffer,&bufferLen,3*1000)};
+    auto &&ret{RecvDoLinData(realChannel,&id,&nad,buffer,&bufferLen,3*1000)};
     QByteArray doLinData;
     if(SUCCESS==ret)
     {
@@ -1138,7 +1140,7 @@ int BsCore::removePassFilter(quint64 key, const QString &moduleName)
     m_modulesInfo[moduleName].msgFilter.removePassFilter(key);
 
     //设置filter
-    SDevMessageFilter filter;
+    tagMessageFilter filter;
     filter.directionFilter = BothRxAndTx;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
     filter.idFilterType = IdList;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
     filter.idFilterMode = White;      //过滤模式：0时为白名单（white），1时为black
@@ -1156,7 +1158,7 @@ int BsCore::removePassFilter(quint64 key, const QString &moduleName)
     filter.idList = idlist;
     filter.idLeng = size;
 
-    int ret = SDev_SetRecvFilter(realChannel.toLatin1().data(),&filter);
+    int ret = SetRecvFilter(realChannel.toLatin1().data(),&filter);
     if(ret != 0) return -1;
 
     return 0;
@@ -1171,7 +1173,7 @@ int BsCore::clearPassFilter(const QString &moduleName)
     }
 
     m_modulesInfo[moduleName].msgFilter.clearPassFilter();
-    SDev_ClearRecvFilter(realChannel.toLatin1().data());
+    ClearRecvFilter(realChannel.toLatin1().data());
     return 0;
 }
 
@@ -1270,7 +1272,7 @@ int BsCore::clearBlockFilter(const QString &moduleName)
     }
 
     m_modulesInfo[moduleName].msgFilter.clearBlockFilter();
-    SDev_ClearRecvFilter(realChannel.toLatin1().data());
+    ClearRecvFilter(realChannel.toLatin1().data());
     return 0;
 }
 
@@ -1323,7 +1325,7 @@ int BsCore::setActivedFilter(int t, const QString &moduleName)
     m_modulesInfo[moduleName].msgFilter.setActivedFilter(MsgFilter::FilterType(t));
 
     //设置filter
-    SDevMessageFilter filter;
+    tagMessageFilter filter;
     filter.directionFilter = (FilterDirection)2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
     filter.idFilterType = (IdFilterType)2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
     filter.idFilterMode = (IdFilterMode)t;      //过滤模式：0时为白名单（white），1时为black
@@ -1342,7 +1344,7 @@ int BsCore::setActivedFilter(int t, const QString &moduleName)
         }
         filter.idList=idlist;
         filter.idLeng=size;
-        int ret = SDev_SetRecvFilter(realChannel.toLatin1().data(),&filter);
+        int ret = SetRecvFilter(realChannel.toLatin1().data(),&filter);
         if(ret != 0)
             return -1;
 
@@ -1360,7 +1362,7 @@ int BsCore::setActivedFilter(int t, const QString &moduleName)
         }
         filter.idList=idlist;
         filter.idLeng=size;
-        int ret = SDev_SetRecvFilter(realChannel.toLatin1().data(),&filter);
+        int ret = SetRecvFilter(realChannel.toLatin1().data(),&filter);
         if(ret != 0)
             return -1;
     }
@@ -1562,10 +1564,10 @@ QString BsCore::onNewMessageWindowByScript(const QString &windowType)
 QVariantList BsCore::sdevGetCanChns()
 {
     std::array<c_int8_t,1024> buffer{0};
-    auto &&ret{SDev_GetCanChns(buffer.data(),buffer.size())};
+    auto &&ret{GetCanChns(buffer.data(),buffer.size())};
     if(ReturnCode::SUCCESS!=ret)
     {
-        sabug<<"SDev_GetCanChns:"<<ret;
+        sabug<<"GetCanChns:"<<ret;
         return QVariantList{ret,QStringList{}};
     }
     QString channelNames{buffer.data()};
@@ -1575,45 +1577,45 @@ QVariantList BsCore::sdevGetCanChns()
 
 int BsCore::sdevOpenCanChn(const QString &chnName, const quint16 &rxQueueSize)
 {
-    auto &&ret{SDev_OpenCanChn(chnName.toUtf8().data(),rxQueueSize)};
+    auto &&ret{OpenCanChn(chnName.toUtf8().data(),rxQueueSize)};
     return ret;
 }
 
 int BsCore::sdevEnableRecvByCanChn(const QString &chnName, const quint8 &enable)
 {
-    auto &&ret{SDev_EnableRecvByCanChn(chnName.toUtf8().data(),enable)};
+    auto &&ret{EnableRecvByCanChn(chnName.toUtf8().data(),enable)};
     return ret;
 }
 
 int BsCore::sdevCloseCanChn(const QString &chnName)
 {
-    auto &&ret{SDev_CloseCanChn(chnName.toUtf8().data())};
+    auto &&ret{CloseCanChn(chnName.toUtf8().data())};
     return ret;
 }
 
 int BsCore::sdevSetCanBaudrate(const QString &chnName, const quint64 &baudrate)
 {
-    auto &&ret{SDev_EnableRecvByCanChn(chnName.toUtf8().data(),baudrate)};
+    auto &&ret{EnableRecvByCanChn(chnName.toUtf8().data(),baudrate)};
     return ret;
 }
 
 QVariantList BsCore::sdevGetCanBaudrate(const QString &chnName)
 {
     c_uint64_t baudrate{0};
-    auto &&ret{SDev_GetCanBaudrate(chnName.toUtf8().data(),&baudrate)};
+    auto &&ret{GetCanBaudrate(chnName.toUtf8().data(),&baudrate)};
     return QVariantList{ret,static_cast<quint64>(baudrate)};
 }
 
 int BsCore::sdevEnableCanBusloadCal(const QString &chnName,const quint8 &enable)
 {
-    auto &&ret{SDev_EnableCanBusloadCal(chnName.toUtf8().data(),enable)};
+    auto &&ret{EnableCanBusloadCal(chnName.toUtf8().data(),enable)};
     return ret;
 }
 
 QVariantList BsCore::sdevGetCanBusloadCalState(const QString &chnName)
 {
     c_uint8_t enable{0};
-    auto &&ret{SDev_GetCanBusloadCalState(chnName.toUtf8().data(),&enable)};
+    auto &&ret{GetCanBusloadCalState(chnName.toUtf8().data(),&enable)};
     return QVariantList{ret,static_cast<quint8>(enable)};
 }
 
@@ -1621,19 +1623,19 @@ QVariantList BsCore::sdevReadCanBusLoad(const QString &chnName)
 {
     c_uint16_t percent{0};
     c_uint64_t time{0};
-    auto &&ret{SDev_ReadCanBusLoad(chnName.toUtf8().data(),&percent,&time)};
+    auto &&ret{ReadCanBusLoad(chnName.toUtf8().data(),&percent,&time)};
     return QVariantList{ret,static_cast<quint16>(percent),static_cast<quint64>(time)};
 }
 
 int BsCore::sdevSetCanBusloadCallback(const QString &chnName,BusLoadCallBack callback)
 {
-    auto &&ret{SDev_SetCanBusloadCallback(chnName.toUtf8().data(),callback)};
+    auto &&ret{SetCanBusloadCallback(chnName.toUtf8().data(),callback)};
     return ret;
 }
 
 int BsCore::sdevClearCanBusloadCallback(const QString &chnName)
 {
-    auto &&ret{SDev_ClearCanBusloadCallback(chnName.toUtf8().data())};
+    auto &&ret{ClearCanBusloadCallback(chnName.toUtf8().data())};
     return ret;
 }
 
@@ -1643,19 +1645,19 @@ QVariantList BsCore::sdevReadCanErrorStatistics(const QString &chnName)
     c_uint8_t txErrNumber{0};
     c_uint32_t lostNumber{0};
     c_uint64_t time{0};
-    auto &&ret{SDev_ReadCanErrorStatistics(chnName.toUtf8().data(),&rxErrNumber,&txErrNumber,&lostNumber,&time)};
+    auto &&ret{ReadCanErrorStatistics(chnName.toUtf8().data(),&rxErrNumber,&txErrNumber,&lostNumber,&time)};
     return QVariantList{ret,static_cast<quint8>(rxErrNumber),static_cast<quint8>(txErrNumber),static_cast<quint32>(lostNumber),static_cast<quint64>(time)};
 }
 
 int BsCore::sdevSetCanErrorCallback(const QString &chnName,BusErrorCallBack callback)
 {
-    auto &&ret{SDev_SetCanErrorCallback(chnName.toUtf8().data(),callback)};
+    auto &&ret{SetCanErrorCallback(chnName.toUtf8().data(),callback)};
     return ret;
 }
 
 int BsCore::sdevClearCanErrorCallback(const QString &chnName)
 {
-    auto &&ret{SDev_ClearCanErrorCallback(chnName.toUtf8().data())};
+    auto &&ret{ClearCanErrorCallback(chnName.toUtf8().data())};
     return ret;
 }
 
@@ -1663,71 +1665,71 @@ QVariantList BsCore::sdevGetCanfdOption(const QString &chnName)
 {
     c_uint8_t enable{0};
     c_uint8_t brsEnable{0};
-    auto &&ret{SDev_GetCanfdOption(chnName.toUtf8().data(),&enable,&brsEnable)};
+    auto &&ret{GetCanfdOption(chnName.toUtf8().data(),&enable,&brsEnable)};
     return QVariantList{ret,static_cast<quint8>(enable),static_cast<quint8>(brsEnable)};
 }
 
 int BsCore::sdevSetCanfdOption(const QString &chnName,const quint8 &enable,const quint8 &brsEnable)
 {
-    auto &&ret{SDev_SetCanfdOption(chnName.toUtf8().data(),enable,brsEnable)};
+    auto &&ret{SetCanfdOption(chnName.toUtf8().data(),enable,brsEnable)};
     return ret;
 }
 
 int BsCore::sdevSetCanDataBaudrate(const QString &chnName,const quint64 &baudrate)
 {
-    auto &&ret{SDev_SetCanDataBaudrate(chnName.toUtf8().data(),baudrate)};
+    auto &&ret{SetCanDataBaudrate(chnName.toUtf8().data(),baudrate)};
     return ret;
 }
 
 QVariantList BsCore::sdevGetCanDataBaudrate(const QString &chnName)
 {
     c_uint64_t baudrate{0};
-    auto &&ret{SDev_GetCanDataBaudrate(chnName.toUtf8().data(),&baudrate)};
+    auto &&ret{GetCanDataBaudrate(chnName.toUtf8().data(),&baudrate)};
     return QVariantList{ret,static_cast<quint64>(baudrate)};
 }
 
 int BsCore::sdevSetCanWorkMode(const QString &chnName,const quint8 &mode)
 {
-    auto &&ret{SDev_SetCanWorkMode(chnName.toUtf8().data(),mode)};
+    auto &&ret{SetCanWorkMode(chnName.toUtf8().data(),mode)};
     return ret;
 }
 
 QVariantList BsCore::sdevGetCanWorkMode(const QString &chnName)
 {
     c_uint8_t mode{0};
-    auto &&ret{SDev_GetCanWorkMode(chnName.toUtf8().data(),&mode)};
+    auto &&ret{GetCanWorkMode(chnName.toUtf8().data(),&mode)};
     return QVariantList{ret,static_cast<quint8>(mode)};
 }
 
 int BsCore::sdevSetCanTxQueueType(const QString &chnName,const quint8 &mode)
 {
-    auto &&ret{SDev_SetCanTxQueueType(chnName.toUtf8().data(),mode)};
+    auto &&ret{SetCanTxQueueType(chnName.toUtf8().data(),mode)};
     return ret;
 }
 
 QVariantList BsCore::sdevGetCanTxQueueType(const QString &chnName)
 {
     c_uint8_t mode{0};
-    auto &&ret{SDev_GetCanTxQueueType(chnName.toUtf8().data(),&mode)};
+    auto &&ret{GetCanTxQueueType(chnName.toUtf8().data(),&mode)};
     return QVariantList{ret,static_cast<quint8>(mode)};
 }
 
 int BsCore::sdevEnableCanResistor(const QString &chnName,const quint8 &enable)
 {
-    auto &&ret{SDev_EnableCanResistor(chnName.toUtf8().data(),enable)};
+    auto &&ret{EnableCanResistor(chnName.toUtf8().data(),enable)};
     return ret;
 }
 
 QVariantList BsCore::sdevGetCanResistorState(const QString &chnName)
 {
     c_uint8_t enable{0};
-    auto &&ret{SDev_GetCanResistorState(chnName.toUtf8().data(),&enable)};
+    auto &&ret{GetCanResistorState(chnName.toUtf8().data(),&enable)};
     return QVariantList{ret,static_cast<quint8>(enable)};
 }
 
 int BsCore::sdevSetCanSamplePoint(const QString &chnName,const SamplePoint* sample,const quint8 &option,const quint8 &isDataField)
 {
-    auto &&ret{SDev_SetCanSamplePoint(chnName.toUtf8().data(),sample,option,isDataField)};
+    auto &&ret{SetCanSamplePoint(chnName.toUtf8().data(),sample,option,isDataField)};
     return ret;
 }
 
@@ -1735,7 +1737,7 @@ QVariantList BsCore::sdevGetCanSamplePoint(const QString &chnName,const quint8 &
 {
     c_uint8_t option{0};
     SamplePoint sample{};
-    auto &&ret{SDev_GetCanSamplePoint(chnName.toUtf8().data(),&option,&sample,isDataField)};
+    auto &&ret{GetCanSamplePoint(chnName.toUtf8().data(),&option,&sample,isDataField)};
     QVariantMap map{};
     return QVariantList{ret,static_cast<quint8>(option),map};
 }
@@ -1744,7 +1746,7 @@ QVariantList BsCore::sdevGetCanSamplePointList(const QString &chnName,const quin
 {
     std::array<SamplePoint,50> sampleList{};
     c_uint16_t sampleListLen{static_cast<c_uint16_t>(sampleList.size())};
-    auto &&ret{SDev_GetCanSamplePointList(chnName.toUtf8().data(),rate,sampleList.data(),&sampleListLen,isDataField)};
+    auto &&ret{GetCanSamplePointList(chnName.toUtf8().data(),rate,sampleList.data(),&sampleListLen,isDataField)};
     QVariantList pointList{};
     for(c_uint16_t i{0};i<sampleListLen;++i)
     {
@@ -1756,7 +1758,7 @@ QVariantList BsCore::sdevGetCanSamplePointList(const QString &chnName,const quin
 int BsCore::sdevSendCanRemoteMsg(const QString &chnName,const quint32 &id,const quint8 &dlc,const quint8 &useCanfd)
 {
     QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chnName);
-    auto &&ret{SDev_SendCanRemoteMsg(realChannel.toUtf8().data(),id,dlc,useCanfd)};
+    auto &&ret{SendCanRemoteMsg(realChannel.toUtf8().data(),id,dlc,useCanfd)};
     return ret;
 }
 
@@ -1770,7 +1772,7 @@ QVariantList BsCore::sdevRecvCanMsg(const QString &chnName,const quint32 &maxWai
     c_uint16_t errCode{0};
 
     auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};
-    auto &&ret{SDev_RecvCanMsg(realChannel.data(),&flag,&id,data.data(),&dataLen,&timeStamp,&errCode,maxWaitTime)};
+    auto &&ret{RecvCanMsg(realChannel.data(),&flag,&id,data.data(),&dataLen,&timeStamp,&errCode,maxWaitTime)};
     QByteArray receivedData(reinterpret_cast<char*>(data.data()),dataLen);
     return QVariantList{ret,flag,id,receivedData,timeStamp,errCode};
 }
@@ -1785,7 +1787,7 @@ QVariantList BsCore::sdevRecvCanMsgExt(const QString &chnName,const quint32 &max
     c_uint16_t errCode{0};
     std::array<c_int8_t,120> msgName{0};
     QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chnName);
-    auto &&ret{SDev_RecvCanMsgExt(realChannel.toUtf8().data(),&flag,&id,data.data(),&dataLen,&timeStamp,&errCode,msgName.data(),maxWaitTime)};
+    auto &&ret{RecvCanMsgExt(realChannel.toUtf8().data(),&flag,&id,data.data(),&dataLen,&timeStamp,&errCode,msgName.data(),maxWaitTime)};
     QByteArray receivedData(reinterpret_cast<char*>(data.data()),dataLen);
     QString messageName(msgName.data());
     return QVariantList{ret,flag,id,receivedData,timeStamp,errCode,messageName};
@@ -1793,38 +1795,38 @@ QVariantList BsCore::sdevRecvCanMsgExt(const QString &chnName,const quint32 &max
 
 int BsCore::sdevClearCanRecvQueue(const QString &chnName)
 {
-    auto &&ret{SDev_ClearCanRecvQueue(const_cast<c_int8_t*>(chnName.toUtf8().data()))};
+    auto &&ret{ClearCanRecvQueue(const_cast<c_int8_t*>(chnName.toUtf8().data()))};
     return ret;
 }
 
 int BsCore::sdevSetCanRecvCallBack(const QString &chnName,CanRecvCallBack callback)
 {
-    auto &&ret{SDev_SetCanRecvCallBack(const_cast<c_int8_t*>(chnName.toUtf8().data()),callback)};
+    auto &&ret{SetCanRecvCallBack(const_cast<c_int8_t*>(chnName.toUtf8().data()),callback)};
     return ret;
 }
 
 int BsCore::sdevClearCanRecvCallBack(const QString &chnName)
 {
-    auto &&ret{SDev_ClearCanRecvCallBack(const_cast<c_int8_t*>(chnName.toUtf8().data()))};
+    auto &&ret{ClearCanRecvCallBack(const_cast<c_int8_t*>(chnName.toUtf8().data()))};
     return ret;
 }
 
 int BsCore::sdevLoadCanDbFile(const QString &chnName,const QString &dbcPath)
 {
-    auto &&ret{SDev_LoadCanDbFile(chnName.toUtf8().data(),dbcPath.toUtf8().data())};
+    auto &&ret{LoadCanDbFile(chnName.toUtf8().data(),dbcPath.toUtf8().data())};
     return ret;
 }
 
 int BsCore::sdevUnloadCanDbFile(const QString &chnName)
 {
-    auto &&ret{SDev_UnloadCanDbFile(chnName.toUtf8().data())};
+    auto &&ret{UnloadCanDbFile(chnName.toUtf8().data())};
     return ret;
 }
 
 QVariantList BsCore::sdevGetCanEcuListInDb(const QString &chnName)
 {
     std::array<char,1024> buffer{0};
-    auto &&ret{SDev_GetCanEcuListInDb(chnName.toUtf8().data(),buffer.data(),static_cast<c_uint16_t>(buffer.size()))};
+    auto &&ret{GetCanEcuListInDb(chnName.toUtf8().data(),buffer.data(),static_cast<c_uint16_t>(buffer.size()))};
     QString ecuNames{buffer.data()};
     auto &&ecuNameList{ecuNames.split(',')};
     return QVariantList{ret,ecuNameList};
@@ -1832,7 +1834,7 @@ QVariantList BsCore::sdevGetCanEcuListInDb(const QString &chnName)
 
 int BsCore::sdevSetCanDbHandle(const QString &chnName,PDatabase handle,const int &handleType)
 {
-    auto &&ret{SDev_SetCanDbHandle(chnName.toUtf8().data(),handle,handleType)};
+    auto &&ret{SetCanDbHandle(chnName.toUtf8().data(),handle,handleType)};
     return ret;
 }
 
@@ -1840,66 +1842,66 @@ QVariantList BsCore::sdevGetCanDbHandle(const QString &chnName)
 {
     PDatabase handle{nullptr};
     int handleType{0};
-    auto &&ret{SDev_GetCanDbHandle(chnName.toUtf8().data(),&handle,&handleType)};
+    auto &&ret{GetCanDbHandle(chnName.toUtf8().data(),&handle,&handleType)};
     return QVariantList{ret,reinterpret_cast<quintptr>(handle),handleType};
 }
 
 int BsCore::sdevChangeCanSignalRawValue(const QString &chnName,const QString &frameName,const QString &signalName,const qint64 &rawValue)
 {
-    auto &&ret{SDev_ChangeCanSignalRawValue(chnName.toUtf8().data(),frameName.toUtf8().data(),signalName.toUtf8().data(),rawValue)};
+    auto &&ret{ChangeCanSignalRawValue(chnName.toUtf8().data(),frameName.toUtf8().data(),signalName.toUtf8().data(),rawValue)};
     return ret;
 }
 
 int BsCore::sdevChangeCanSignalPhyValue(const QString &chnName,const QString &frameName,const QString &signalName,const double &phyValue)
 {
-    auto &&ret{SDev_ChangeCanSignalPhyValue(chnName.toUtf8().data(),frameName.toUtf8().data(),signalName.toUtf8().data(),phyValue)};
+    auto &&ret{ChangeCanSignalPhyValue(chnName.toUtf8().data(),frameName.toUtf8().data(),signalName.toUtf8().data(),phyValue)};
     return ret;
 }
 
 int BsCore::sdevSendCanFrame(const QString &chnName,const QString &frameName,const quint8 &option)
 {
     auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};
-    auto &&ret{SDev_SendCanFrame(realChannel.data(),frameName.toUtf8().data(),option)};
+    auto &&ret{SendCanFrame(realChannel.data(),frameName.toUtf8().data(),option)};
     return ret;
 }
 
 QVariantList BsCore::sdevGetCanSignalRawValue(const QString &chnName,const QString &frameName,const QString &signalName)
 {
     c_uint64_t rawValue{0};
-    auto &&ret{SDev_GetCanSignalRawValue(chnName.toUtf8().data(),frameName.toUtf8().data(),signalName.toUtf8().data(),&rawValue)};
+    auto &&ret{GetCanSignalRawValue(chnName.toUtf8().data(),frameName.toUtf8().data(),signalName.toUtf8().data(),&rawValue)};
     return QVariantList{ret,static_cast<quint64>(rawValue)};
 }
 
 QVariantList BsCore::sdevGetCanSignalPhyValue(const QString &chnName,const QString &frameName,const QString &signalName)
 {
     double phyValue{0.0};
-    auto &&ret{SDev_GetCanSignalPhyValue(chnName.toUtf8().data(),frameName.toUtf8().data(),signalName.toUtf8().data(),&phyValue)};
+    auto &&ret{GetCanSignalPhyValue(chnName.toUtf8().data(),frameName.toUtf8().data(),signalName.toUtf8().data(),&phyValue)};
     return QVariantList{ret,phyValue};
 }
 
 QVariantList BsCore::sdevGetCanSignalPhyValueFromRaw(const QString &chnName,const QString &frameName,const QString &signalName,const QByteArray &rawData)
 {
     double phyValue{0.0};
-    auto &&ret{SDev_GetCanSignalPhyValueFromRaw(chnName.toUtf8().data(),frameName.toUtf8().data(),signalName.toUtf8().data(),rawData.constData(),static_cast<c_uint16_t>(rawData.size()),&phyValue)};
+    auto &&ret{GetCanSignalPhyValueFromRaw(chnName.toUtf8().data(),frameName.toUtf8().data(),signalName.toUtf8().data(),rawData.constData(),static_cast<c_uint16_t>(rawData.size()),&phyValue)};
     return QVariantList{ret,phyValue};
 }
 
 QVariantList BsCore::sdevGetCanSignalRawValueFromRaw(const QString &chnName,const QString &frameName,const QString &signalName,const QByteArray &rawData)
 {
     c_uint64_t rawValue{0};
-    auto &&ret{SDev_GetCanSignalRawValueFromRaw(chnName.toUtf8().data(),frameName.toUtf8().data(),signalName.toUtf8().data(),rawData.constData(),static_cast<c_uint16_t>(rawData.size()),&rawValue)};
+    auto &&ret{GetCanSignalRawValueFromRaw(chnName.toUtf8().data(),frameName.toUtf8().data(),signalName.toUtf8().data(),rawData.constData(),static_cast<c_uint16_t>(rawData.size()),&rawValue)};
     return QVariantList{ret,static_cast<quint64>(rawValue)};
 }
 
 int BsCore::sdevSetCanSignalPhyValueToFrameRaw(const QString &chnName,QByteArray rawData,const QString &frameName,const QString &signalName,const double &phyValue)
 {
-    auto &&ret{SDev_SetCanSignalPhyValueToFrameRaw(chnName.toUtf8().data(),reinterpret_cast<c_uint8_t*>(rawData.data()),static_cast<c_uint16_t>(rawData.size()),frameName.toUtf8().data(),signalName.toUtf8().data(),phyValue)};
+    auto &&ret{SetCanSignalPhyValueToFrameRaw(chnName.toUtf8().data(),reinterpret_cast<c_uint8_t*>(rawData.data()),static_cast<c_uint16_t>(rawData.size()),frameName.toUtf8().data(),signalName.toUtf8().data(),phyValue)};
     return ret;
 }
 
 int BsCore::sdevSetCanSignalRawValueToFrameRaw(const QString &chnName,QByteArray rawData,const QString &frameName,const QString &signalName,const quint64 &rawValue)
 {
-    auto &&ret{SDev_SetCanSignalRawValueToFrameRaw(chnName.toUtf8().data(),reinterpret_cast<c_uint8_t*>(rawData.data()),static_cast<c_uint16_t>(rawData.size()),frameName.toUtf8().data(),signalName.toUtf8().data(),rawValue)};
+    auto &&ret{SetCanSignalRawValueToFrameRaw(chnName.toUtf8().data(),reinterpret_cast<c_uint8_t*>(rawData.data()),static_cast<c_uint16_t>(rawData.size()),frameName.toUtf8().data(),signalName.toUtf8().data(),rawValue)};
     return ret;
 }
 
@@ -1907,7 +1909,7 @@ QVariantList BsCore::sdevGetAllCanFrameNames(const QString &chnName)
 {
     std::array<char[120],500> msgsName{};
     int number{0};
-    auto &&ret{SDev_GetAllCanFrameNames(chnName.toUtf8().data(),msgsName.data(),&number)};
+    auto &&ret{GetAllCanFrameNames(chnName.toUtf8().data(),msgsName.data(),&number)};
     QStringList frameNames{};
     for(int i{0};i<number;++i)
     {
@@ -1920,7 +1922,7 @@ QVariantList BsCore::sdevGetAllCanFrameNamesInEcu(const QString &chnName,const Q
 {
     std::array<char[120],500> msgsName{};
     int number{0};
-    auto &&ret{SDev_GetAllCanFrameNamesInEcu(chnName.toUtf8().data(),ecuName.toUtf8().data(),msgsName.data(),&number)};
+    auto &&ret{GetAllCanFrameNamesInEcu(chnName.toUtf8().data(),ecuName.toUtf8().data(),msgsName.data(),&number)};
     QStringList frameNames{};
     for(int i{0};i<number;++i)
     {
@@ -1933,7 +1935,7 @@ QVariantList BsCore::sdevGetAllCanSignalNames(const QString &chnName)
 {
     std::array<char[120],1000> signalNames{};
     int number{0};
-    auto &&ret{SDev_GetAllCanSignalNames(chnName.toUtf8().data(),signalNames.data(),&number)};
+    auto &&ret{GetAllCanSignalNames(chnName.toUtf8().data(),signalNames.data(),&number)};
     QStringList signalNameList{};
     for(int i{0};i<number;++i)
     {
@@ -1946,7 +1948,7 @@ QVariantList BsCore::sdevGetCanSignalsInFrame(const QString &chnName,const QStri
 {
     std::array<char[120],100> signalNames{};
     int length{0};
-    auto &&ret{SDev_GetCanSignalsInFrame(chnName.toUtf8().data(),frameName.toUtf8().data(),signalNames.data(),&length)};
+    auto &&ret{GetCanSignalsInFrame(chnName.toUtf8().data(),frameName.toUtf8().data(),signalNames.data(),&length)};
     QStringList signalNameList{};
     for(int i{0};i<length;++i)
     {
@@ -1957,7 +1959,7 @@ QVariantList BsCore::sdevGetCanSignalsInFrame(const QString &chnName,const QStri
 
 int BsCore::sdevSendCanFrameHasE2E(const QString &chnName,const QString &frameName,const quint8 &option,const int &rollingCounter,updateE2eCallbackFunc f)
 {
-    auto &&ret{SDev_SendCanFrameHasE2E(chnName.toUtf8().data(),frameName.toUtf8().data(),option,rollingCounter,f)};
+    auto &&ret{SendCanFrameHasE2E(chnName.toUtf8().data(),frameName.toUtf8().data(),option,rollingCounter,f)};
     return ret;
 }
 
@@ -1967,7 +1969,7 @@ QVariantList BsCore::sdevMakeDataFromDb(const QString &chnName,const QString &fr
     std::array<c_uint8_t,64> data{0};
     c_uint32_t dataLen{static_cast<c_uint32_t>(data.size())};
     c_uint32_t realDataLen{0};
-    auto &&ret{SDev_MakeDataFromDb(chnName.toUtf8().data(),frameName.toUtf8().data(),&canId,data.data(),dataLen,&realDataLen)};
+    auto &&ret{MakeDataFromDb(chnName.toUtf8().data(),frameName.toUtf8().data(),&canId,data.data(),dataLen,&realDataLen)};
     QByteArray frameData(reinterpret_cast<char*>(data.data()),realDataLen);
     return QVariantList{ret,static_cast<quint32>(canId),frameData,static_cast<quint32>(realDataLen)};
 }
@@ -1975,48 +1977,48 @@ QVariantList BsCore::sdevMakeDataFromDb(const QString &chnName,const QString &fr
 int BsCore::sdevSendCanDataHasE2E(const QString &chnName,const QString &frameName,const quint32 &canId,const quint8 &option,const QByteArray &data,const int &rollingCounter,updateE2eCallbackFunc f)
 {
     QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chnName);
-    auto &&ret{SDev_SendCanDataHasE2E(realChannel.toUtf8().data(),frameName.toUtf8().data(),canId,option,reinterpret_cast<const c_uint8_t*>(data.constData()),static_cast<c_uint32_t>(data.size()),rollingCounter,f)};
+    auto &&ret{SendCanDataHasE2E(realChannel.toUtf8().data(),frameName.toUtf8().data(),canId,option,reinterpret_cast<const c_uint8_t*>(data.constData()),static_cast<c_uint32_t>(data.size()),rollingCounter,f)};
     return ret;
 }
 
 int BsCore::sdevAddCalcE2eOption(const QString &chnName,const QString &frameName,const CanE2EOption* option)
 {
-    auto &&ret{SDev_AddCalcE2eOption(chnName.toUtf8().data(),frameName.toUtf8().data(),option)};
+    auto &&ret{AddCalcE2eOption(chnName.toUtf8().data(),frameName.toUtf8().data(),option)};
     return ret;
 }
 
 int BsCore::sdevSendCanFrameHasE2e(const QString &chnName,const QString &frameName,const quint8 &option,const int &rollingCounter,updateE2eCallbackFunc callback)
 {
     QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chnName);
-    auto &&ret{SDev_SendCanFrameHasE2E(realChannel.toUtf8().data(),frameName.toUtf8().data(),option,rollingCounter,callback)};
+    auto &&ret{SendCanFrameHasE2E(realChannel.toUtf8().data(),frameName.toUtf8().data(),option,rollingCounter,callback)};
     return ret;
 }
 
 int BsCore::sdevSendCanDataHasE2eExt(const QString &chnName,const QString &frameName,const quint32 &canId,const quint8 &option,const QByteArray &data,const int &rollingCounter)
 {
     QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chnName);
-    auto &&ret{SDev_SendCanDataHasE2eExt(realChannel.toUtf8().data(),frameName.toUtf8().data(),canId,option,reinterpret_cast<const c_uint8_t*>(data.constData()),static_cast<c_uint32_t>(data.size()),rollingCounter)};
+    auto &&ret{SendCanDataHasE2eExt(realChannel.toUtf8().data(),frameName.toUtf8().data(),canId,option,reinterpret_cast<const c_uint8_t*>(data.constData()),static_cast<c_uint32_t>(data.size()),rollingCounter)};
     return ret;
 }
 
 int BsCore::sdevSetLinSlaveData(const QString &chnName, quint8 id, const QByteArray &data, quint8 autoCheckSum, quint8 saveFlag)
 {
     auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};
-    auto &&ret{SDev_SetLinSlaveData(realChannel.data(),id,(c_uint8_t*)data.data(),data.length(),autoCheckSum,saveFlag)};
+    auto &&ret{SetLinSlaveData(realChannel.data(),id,(c_uint8_t*)data.data(),data.length(),autoCheckSum,saveFlag)};
     return ret;
 }
 
 int BsCore::sdevEnableLinSlaveData(const QString &chnName, quint8 id, quint8 enable, quint8 saveFlag)
 {
     auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};
-    auto &&ret{SDev_EnableLinSlaveData(realChannel.data(),id,enable,saveFlag)};
+    auto &&ret{EnableLinSlaveData(realChannel.data(),id,enable,saveFlag)};
     return ret;
 }
 
 int BsCore::sdevClearLinSlaveData(const QString &chnName, quint8 id, quint8 saveFlag)
 {
     auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};
-    auto &&ret{SDev_ClearLinSlaveData(realChannel.data(),id,saveFlag)};
+    auto &&ret{ClearLinSlaveData(realChannel.data(),id,saveFlag)};
     return ret;
 }
 
@@ -2030,7 +2032,7 @@ QVariantList BsCore::sdevRecvLinMsg(const QString &chnName, quint32 maxWaitTime)
     c_uint8_t checkSum{0};
     c_uint64_t timestamp{0};
     c_uint16_t errorcode{0};
-    auto &&ret{SDev_RecvLinMsg(realChannel.data(),
+    auto &&ret{RecvLinMsg(realChannel.data(),
                                &flag,
                                &id,
                                buffer.data(),
@@ -2054,7 +2056,7 @@ QVariantList BsCore::sdevRecvLinMsgExt(const QString &chnName, quint32 maxWaitTi
     c_uint64_t timestamp{0};
     c_uint16_t errorcode{0};
     std::array<char,128> msgNameBuffer{0};
-    auto &&ret{SDev_RecvLinMsgExt(realChannel.data(),
+    auto &&ret{RecvLinMsgExt(realChannel.data(),
                                   &flag,
                                   &id,
                                   buffer.data(),
@@ -2072,7 +2074,7 @@ QVariantList BsCore::sdevRecvLinMsgExt(const QString &chnName, quint32 maxWaitTi
 int BsCore::sdevSendFrMsg(const QString &chnName, quint8 option, quint16 slotid, quint8 offset, quint8 repetition, const QByteArray &data)
 {
     auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};
-    auto &&ret{SDev_SendFrMsg(realChannel.data(),option,slotid,offset,repetition,(c_uint8_t*)data.data(),data.length())};
+    auto &&ret{SendFrMsg(realChannel.data(),option,slotid,offset,repetition,(c_uint8_t*)data.data(),data.length())};
     return ret;
 }
 
@@ -2089,7 +2091,7 @@ QVariantList BsCore::sdevRecvFrMsg(const QString &chnName, quint32 maxWaitTime)
     c_uint64_t timestamp{0};
     c_uint16_t errorcode{0};
     std::array<char,128> msgNameBuffer{0};
-    auto &&ret{SDev_RecvFrMsg(realChannel.data(),
+    auto &&ret{RecvFrMsg(realChannel.data(),
                               &flag,
                               &id,
                               &offset,
@@ -2109,32 +2111,32 @@ QVariantList BsCore::sdevRecvFrMsg(const QString &chnName, quint32 maxWaitTime)
 int BsCore::sdevSendFrFrameOnce(const QString &chnName, const QString &frameName, quint8 option)
 {
     auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};
-    auto &&ret{SDev_SendFrFrameOnce(realChannel.data(),frameName.toUtf8().data(),option)};
+    auto &&ret{SendFrFrameOnce(realChannel.data(),frameName.toUtf8().data(),option)};
     return ret;
 }
 
 int BsCore::sdevEnableDoCanByChn(const QString &chnName,const quint8 &enable)
 {
-    auto &&ret{SDev_EnableDoCanByChn(chnName.toUtf8().data(),enable)};
+    auto &&ret{EnableDoCanByChn(chnName.toUtf8().data(),enable)};
     return ret;
 }
 
 QVariantList BsCore::sdevGetDoCanEnableState(const QString &chnName)
 {
     c_uint8_t enable{0};
-    auto &&ret{SDev_GetDoCanEnableState(chnName.toUtf8().data(),&enable)};
+    auto &&ret{GetDoCanEnableState(chnName.toUtf8().data(),&enable)};
     return QVariantList{ret,static_cast<quint8>(enable)};
 }
 
 int BsCore::sdevClearDoCanConfig(const QString &chnName)
 {
-    auto &&ret{SDev_ClearDoCanConfig(chnName.toUtf8().data())};
+    auto &&ret{ClearDoCanConfig(chnName.toUtf8().data())};
     return ret;
 }
 
 int BsCore::sdevEnableDoCanCanfd(const QString &chnName,const quint8 &enable,const quint8 &dlc)
 {
-    auto &&ret{SDev_EnableDoCanCanfd(chnName.toUtf8().data(),enable,dlc)};
+    auto &&ret{EnableDoCanCanfd(chnName.toUtf8().data(),enable,dlc)};
     return ret;
 }
 
@@ -2142,13 +2144,13 @@ QVariantList BsCore::sdevGetDoCanCanfdState(const QString &chnName)
 {
     c_uint8_t enable{0};
     c_uint8_t dlc{0};
-    auto &&ret{SDev_GetDoCanCanfdState(chnName.toUtf8().data(),&enable,&dlc)};
+    auto &&ret{GetDoCanCanfdState(chnName.toUtf8().data(),&enable,&dlc)};
     return QVariantList{ret,static_cast<quint8>(enable),static_cast<quint8>(dlc)};
 }
 
 int BsCore::sdevSetDoCanIds(const QString &chnName,const quint32 &reqId,const quint32 &resId)
 {
-    auto &&ret{SDev_SetDoCanIds(chnName.toUtf8().data(),reqId,resId)};
+    auto &&ret{SetDoCanIds(chnName.toUtf8().data(),reqId,resId)};
     return ret;
 }
 
@@ -2156,13 +2158,13 @@ QVariantList BsCore::sdevGetDoCanIds(const QString &chnName)
 {
     c_uint32_t reqId{0};
     c_uint32_t resId{0};
-    auto &&ret{SDev_GetDoCanIds(chnName.toUtf8().data(),&reqId,&resId)};
+    auto &&ret{GetDoCanIds(chnName.toUtf8().data(),&reqId,&resId)};
     return QVariantList{ret,static_cast<quint32>(reqId),static_cast<quint32>(resId)};
 }
 
 int BsCore::sdevSetDoCanReqExtId(const QString &chnName,const quint8 &reqExtId,const quint8 &enable)
 {
-    auto &&ret{SDev_SetDoCanReqExtId(chnName.toUtf8().data(),reqExtId,enable)};
+    auto &&ret{SetDoCanReqExtId(chnName.toUtf8().data(),reqExtId,enable)};
     return ret;
 }
 
@@ -2170,13 +2172,13 @@ QVariantList BsCore::sdevGetDoCanReqExtId(const QString &chnName)
 {
     c_uint8_t reqExtId{0};
     c_uint8_t enable{0};
-    auto &&ret{SDev_GetDoCanReqExtId(chnName.toUtf8().data(),&reqExtId,&enable)};
+    auto &&ret{GetDoCanReqExtId(chnName.toUtf8().data(),&reqExtId,&enable)};
     return QVariantList{ret,static_cast<quint8>(reqExtId),static_cast<quint8>(enable)};
 }
 
 int BsCore::sdevSetDoCanReqPadding(const QString &chnName,const quint8 &padding,const quint8 &enable)
 {
-    auto &&ret{SDev_SetDoCanReqPadding(chnName.toUtf8().data(),padding,enable)};
+    auto &&ret{SetDoCanReqPadding(chnName.toUtf8().data(),padding,enable)};
     return ret;
 }
 
@@ -2184,13 +2186,13 @@ QVariantList BsCore::sdevGetDoCanReqPadding(const QString &chnName)
 {
     c_uint8_t padding{0};
     c_uint8_t enable{0};
-    auto &&ret{SDev_GetDoCanReqPadding(chnName.toUtf8().data(),&padding,&enable)};
+    auto &&ret{GetDoCanReqPadding(chnName.toUtf8().data(),&padding,&enable)};
     return QVariantList{ret,static_cast<quint8>(padding),static_cast<quint8>(enable)};
 }
 
 int BsCore::sdevSetDoCanRespExtId(const QString &chnName,const quint8 &respExtId,const quint8 &enable)
 {
-    auto &&ret{SDev_SetDoCanRespExtId(chnName.toUtf8().data(),respExtId,enable)};
+    auto &&ret{SetDoCanRespExtId(chnName.toUtf8().data(),respExtId,enable)};
     return ret;
 }
 
@@ -2198,27 +2200,27 @@ QVariantList BsCore::sdevGetDoCanRespExtId(const QString &chnName)
 {
     c_uint8_t respExtId{0};
     c_uint8_t enable{0};
-    auto &&ret{SDev_GetDoCanRespExtId(chnName.toUtf8().data(),&respExtId,&enable)};
+    auto &&ret{GetDoCanRespExtId(chnName.toUtf8().data(),&respExtId,&enable)};
     return QVariantList{ret,static_cast<quint8>(respExtId),static_cast<quint8>(enable)};
 }
 
 QVariantList BsCore::sdevGetDoCanFlowControlSTmin(const QString &chnName)
 {
     c_uint8_t stmin{0};
-    auto &&ret{SDev_GetDoCanFlowControlSTmin(chnName.toUtf8().data(),&stmin)};
+    auto &&ret{GetDoCanFlowControlSTmin(chnName.toUtf8().data(),&stmin)};
     return QVariantList{ret,static_cast<quint8>(stmin)};
 }
 
 QVariantList BsCore::sdevGetDoCanFlowControlBlockSize(const QString &chnName)
 {
     c_uint8_t blocksize{0};
-    auto &&ret{SDev_GetDoCanFlowControlBlockSize(chnName.toUtf8().data(),&blocksize)};
+    auto &&ret{GetDoCanFlowControlBlockSize(chnName.toUtf8().data(),&blocksize)};
     return QVariantList{ret,static_cast<quint8>(blocksize)};
 }
 
 int BsCore::sdevSetDoCanFlowControlPadding(const QString &chnName,const quint8 &padding,const quint8 &enable)
 {
-    auto &&ret{SDev_SetDoCanFlowControlPadding(chnName.toUtf8().data(),padding,enable)};
+    auto &&ret{SetDoCanFlowControlPadding(chnName.toUtf8().data(),padding,enable)};
     return ret;
 }
 
@@ -2226,31 +2228,31 @@ QVariantList BsCore::sdevGetDoCanFlowControlPadding(const QString &chnName)
 {
     c_uint8_t padding{0};
     c_uint8_t enable{0};
-    auto &&ret{SDev_GetDoCanFlowControlPadding(chnName.toUtf8().data(),&padding,&enable)};
+    auto &&ret{GetDoCanFlowControlPadding(chnName.toUtf8().data(),&padding,&enable)};
     return QVariantList{ret,static_cast<quint8>(padding),static_cast<quint8>(enable)};
 }
 
 int BsCore::sdevEnableDoCanByChn2(const QString &chnName,const quint8 &enable,const quint8 &enableDoCanOnFd,const quint8 &DocanfdDLC)
 {
-    auto &&ret{SDev_EnableDoCanByChn2(chnName.toUtf8().data(),enable,enableDoCanOnFd,DocanfdDLC)};
+    auto &&ret{EnableDoCanByChn2(chnName.toUtf8().data(),enable,enableDoCanOnFd,DocanfdDLC)};
     return ret;
 }
 
 int BsCore::sdevSetDoCanExtId2(const QString &chnName,const quint8 &enableReqExtId,const quint8 &reqExtId,const quint8 &enableRespExtId,const quint8 &respExtId)
 {
-    auto &&ret{SDev_SetDoCanExtId2(chnName.toUtf8().data(),enableReqExtId,reqExtId,enableRespExtId,respExtId)};
+    auto &&ret{SetDoCanExtId2(chnName.toUtf8().data(),enableReqExtId,reqExtId,enableRespExtId,respExtId)};
     return ret;
 }
 
 int BsCore::sdevSetDoCanPadding2(const QString &chnName,const quint8 &enableReqPadding,const quint8 &reqPadding,const quint8 &enableFCPadding,const quint8 &fcPadding)
 {
-    auto &&ret{SDev_SetDoCanPadding2(chnName.toUtf8().data(),enableReqPadding,reqPadding,enableFCPadding,fcPadding)};
+    auto &&ret{SetDoCanPadding2(chnName.toUtf8().data(),enableReqPadding,reqPadding,enableFCPadding,fcPadding)};
     return ret;
 }
 
 int BsCore::sdevSendDoCanData(const QString &chnName,const QByteArray &data,const quint8 &option,const quint32 &maxTime)
 {
-    auto &&ret{SDev_SendDoCanData(chnName.toUtf8().data(),reinterpret_cast<c_uint8_t*>(const_cast<char*>(data.data())),static_cast<c_uint16_t>(data.size()),option,maxTime)};
+    auto &&ret{SendDoCanData(chnName.toUtf8().data(),reinterpret_cast<c_uint8_t*>(const_cast<char*>(data.data())),static_cast<c_uint16_t>(data.size()),option,maxTime)};
     return ret;
 }
 
@@ -2258,26 +2260,26 @@ QVariantList BsCore::sdevRecvDoCanData(const QString &chnName,const quint16 &max
 {
     std::array<c_uint8_t,4096> data{0};
     c_uint16_t dataLen{static_cast<c_uint16_t>(data.size())};
-    auto &&ret{SDev_RecvDoCanData(chnName.toUtf8().data(),data.data(),&dataLen,maxWaitTime)};
+    auto &&ret{RecvDoCanData(chnName.toUtf8().data(),data.data(),&dataLen,maxWaitTime)};
     QByteArray receivedData(reinterpret_cast<char*>(data.data()),dataLen);
     return QVariantList{ret,receivedData,static_cast<quint16>(dataLen)};
 }
 
 int BsCore::sdevClearDoCanRespBuffer(const QString &chnName)
 {
-    auto &&ret{SDev_ClearDoCanRespBuffer(chnName.toUtf8().data())};
+    auto &&ret{ClearDoCanRespBuffer(chnName.toUtf8().data())};
     return ret;
 }
 
 int BsCore::sdevSetRecvDoCanDataCallBack(const QString &chnName,DIAGRESPCALLBack callback)
 {
-    auto &&ret{SDev_SetRecvDoCanDataCallBack(chnName.toUtf8().data(),callback)};
+    auto &&ret{SetRecvDoCanDataCallBack(chnName.toUtf8().data(),callback)};
     return ret;
 }
 
 int BsCore::sdevClearRecvDoCanDataCallBack(const QString &chnName)
 {
-    auto &&ret{SDev_ClearRecvDoCanDataCallBack(chnName.toUtf8().data())};
+    auto &&ret{ClearRecvDoCanDataCallBack(chnName.toUtf8().data())};
     return ret;
 }
 
@@ -2286,19 +2288,19 @@ QVariantList BsCore::sdevSendDoCanDataWaitResp(const QString &chnName,const QByt
     c_uint8_t recvNRC78{0};
     std::array<c_uint8_t,4096> respData{0};
     c_uint16_t respDataLen{static_cast<c_uint16_t>(respData.size())};
-    auto &&ret{SDev_SendDoCanDataWaitResp(chnName.toUtf8().data(),reinterpret_cast<c_uint8_t*>(const_cast<char*>(data.data())),static_cast<c_uint16_t>(data.size()),option,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData.data(),&respDataLen)};
+    auto &&ret{SendDoCanDataWaitResp(chnName.toUtf8().data(),reinterpret_cast<c_uint8_t*>(const_cast<char*>(data.data())),static_cast<c_uint16_t>(data.size()),option,maxSendReqTime,needResp,maxRecvRespTime,maxTimeIfNRC78,&recvNRC78,respData.data(),&respDataLen)};
     QByteArray response(reinterpret_cast<char*>(respData.data()),respDataLen);
     return QVariantList{ret,static_cast<quint8>(recvNRC78),response,static_cast<quint16>(respDataLen)};
 }
 
 int BsCore::sdevStartDoCanAutoTesterPresent(const QString &chnName,const quint8 &option,const quint32 &maxDelayTime,DIAGRESPCALLBack respCallback)
 {
-    auto &&ret{SDev_StartDoCanAutoTesterPresent(chnName.toUtf8().data(),option,maxDelayTime,respCallback)};
+    auto &&ret{StartDoCanAutoTesterPresent(chnName.toUtf8().data(),option,maxDelayTime,respCallback)};
     return ret;
 }
 
 int BsCore::sdevStopDoCanAutoTesterPresent(const QString &chnName)
 {
-    auto &&ret{SDev_StopDoCanAutoTesterPresent(chnName.toUtf8().data())};
+    auto &&ret{StopDoCanAutoTesterPresent(chnName.toUtf8().data())};
     return ret;
 }

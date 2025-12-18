@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "SDev_Types.h"
+#include "Debus_Types.h"
 #include <QWidget>
 #include <QTreeWidgetItem>
 #include <QTimer>
@@ -10,7 +10,7 @@ class EthStatisticsWidget;
 }
 //class EthStaticsticData;
 //class TIMESTAMP;
-using namespace SDevice;
+using namespace DeBusDevice;
 class EthStatisticsWidget : public QWidget
 {
     Q_OBJECT

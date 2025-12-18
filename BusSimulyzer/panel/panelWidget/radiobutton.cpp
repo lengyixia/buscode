@@ -36,7 +36,7 @@ RadioButton::RadioButton(QWidget *parent) :
             panelList=PanelWindow::getSignalControlAssociation(m_sig.m_itemInfo);
         for(auto panel:panelList)
         {
-            if(panel!=this)
+            if(panel!=this && panel->getItemType()==ItemType::RadioButton)
             {
                 if(!dynamic_cast<RadioButton*>(panel))
                     continue;
@@ -256,7 +256,7 @@ void RadioButton::updateAppearanceBySignal(const signalInfo &signal)
     }
     if(!m_sig.m_itemInfo.isEmpty())
     {
-        emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
+        emit someIpSigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
         PanelWindow::establishSignalControlAssociation(m_sig.m_itemInfo, this);
     }
 

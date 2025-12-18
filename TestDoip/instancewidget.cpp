@@ -1,6 +1,6 @@
-#include "instancewidget.h"
+﻿#include "instancewidget.h"
 #include "ui_instancewidget.h"
-#include "dydoip.h"
+#include "Debus_Doip.h".h"
 #include <QDateTime>
 #include <QThread>
 #include <QTimer>
@@ -21,6 +21,30 @@ InstanceWidget::InstanceWidget(QWidget *parent) :
         sendDiag(0x3e,req);
     });
 
+    connect(this,&InstanceWidget::singalEnableTeseterprenset,this,&InstanceWidget::setEnalbleTeseterprenset);
+}
+
+InstanceWidget::InstanceWidget(const QString &ip, QWidget *parent)
+{
+    createDoipInstance(&instance,true);
+    int ret=setTcpClientConnectionToInstance(instance,ip.toLatin1().data(),3000);
+    qDebug()<<"set ret:"<<ret;
+    setDisableRoatingActive(instance,true);
+    setDoipAddress(instance,0xe80,0x1d87);
+    QByteArray routeactive;
+    routeactive.append((char)0x01);
+    sendDiag(0x10,routeactive);
+
+    testpresnetTimer=new QTimer(this);
+    testpresnetTimer->setInterval(1000);
+    testpresnetTimer->callOnTimeout(this,[this](){
+        qDebug()<<"send tester presnet";
+        QByteArray req;
+        req.append((char)0xf1);
+        req.append((char)0x86);
+        sendDiag(0x22,req);
+    });
+    testpresnetTimer->start(3000);
     connect(this,&InstanceWidget::singalEnableTeseterprenset,this,&InstanceWidget::setEnalbleTeseterprenset);
 }
 

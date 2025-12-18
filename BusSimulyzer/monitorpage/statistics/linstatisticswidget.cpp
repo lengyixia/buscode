@@ -11,8 +11,8 @@
 #include <QCheckBox>
 #include <QPushButton>
 
-#include "SDev_LIN.h"
-#include "SDev_Common_c++.h"
+#include "Debus_LIN.h"
+#include "Debus_Common_c++.h"
 
 LinStatisticsWidget::LinStatisticsWidget(QWidget *parent) :
     QWidget(parent),

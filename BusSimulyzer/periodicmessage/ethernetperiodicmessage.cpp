@@ -1,5 +1,5 @@
 #include "ethernetperiodicmessage.h"
-#include "SDev_Common.h"
+#include "Debus_Common.h"
 #include "appsingleton.h"
 #include "etharxmlserviceinfo.h"
 #include "someipmanager.h"
@@ -67,5 +67,27 @@ bool EthernetPeriodicMessage::configInstanceByArxml(const QString &fileName, con
     setSdAddress(providedService != nullptr ? providedService->sd->endpoint->address.data() : requiredService->sd->endpoint->address.data());
     setProtocolVersion(QString::number(interface->interfaceMajorversion));
     setFileName(fileName);
-    return true;
+    if (SomeIpManager::Instance()->isInstanceExisting(fileName, instanceName))
+    {
+        auto roleinNetWork{SomeIpManager::Instance()->getInstanceRole(fileName, instanceName)};
+        int ret{0};
+        if (roleinNetWork == Server)
+        {
+            ret = SomeIpManager::Instance()->addOfferService(WindowId(), fileName, instanceName);
+        }
+        else
+        {
+            EventGroupInfoForSuscript script;
+            ret = SomeIpManager::Instance()->addRequiredService(WindowId(), fileName, instanceName, script);
+        }
+        return ret? false: true;
+    }
+    else
+    {
+        if (SomeIpManager::Instance()->configInstanceArxmlDefault(WindowId(), fileName, instanceName))
+            return true;
+        else
+            return false;
+    }
+    return false;
 }

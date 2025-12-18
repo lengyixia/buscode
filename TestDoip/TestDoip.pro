@@ -38,7 +38,7 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 include($$PWD/../common.pri)
 
 LIBS += -L$$lib_out_dir \
-        -lDyDoip   \
+        -lDeBusDoip  \
 
-INCLUDEPATH += $$PWD/../DyDoip
+INCLUDEPATH += $$PWD/../DeBusDoip
 

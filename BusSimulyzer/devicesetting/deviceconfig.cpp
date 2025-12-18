@@ -22,14 +22,14 @@
 #include <QButtonGroup>
 #include<vector>
 #include "qendian.h"
-#include "SDev_Common.h"
-#include "SDev_CAN.h"
-#include "SDev_LIN.h"
-#include "SDev_FLEXRAY.h"
-#include "SDev_DeviceSetting.h"
-#include "SDev_Common_c++.h"
-#include "SDev_Types.h"
-#include "SDev_ETHERNET.h"
+#include "Debus_Common.h"
+#include "Debus_CAN.h"
+#include "Debus_LIN.h"
+#include "Debus_FLEXRAY.h"
+#include "Debus_DeviceSetting.h"
+#include "Debus_Common_c++.h"
+#include "Debus_Types.h"
+#include "Debus_ETHERNET.h"
 #include "autosararxmllib.h"
 #include "autosarArxmlHandle.h"
 #include "settingsmanager.h"
@@ -39,7 +39,7 @@
 #include <iomanip>
 #include <QRegularExpression>
 #include <algorithm>
-#include <SDeviceSomeip.h>
+#include "Debus_Someip.h"
 #include <someipmanager.h>
 
 struct FrItemInfo {
@@ -294,7 +294,7 @@ DeviceConfig::DeviceConfig( QWidget *parent) :
     initChannelModule();
     ui->treeWidget->setCurrentItem(ui->treeWidget->topLevelItem(0)->child(0));
     char chnNameList[1024] = {0};
-    SDev_GetDevNames(chnNameList,sizeof(chnNameList));
+    GetDevNames(chnNameList,sizeof(chnNameList));
 
 
     // IPv4 或 IPv6 地址的正则表达式
@@ -386,7 +386,7 @@ void DeviceConfig::on_treeWidget_itemClicked(QTreeWidgetItem *item, int column)
             if(cuindex==(int)TreeWidgetHardwareRow::kDeviceList&&item->childCount()==0)
             {
                 char chnNameList[1024] = {0};
-                SDev_GetDevNames(chnNameList,sizeof(chnNameList));
+                GetDevNames(chnNameList,sizeof(chnNameList));
             }
             if(item->childCount()>0){
                 ui->treeWidget->setCurrentItem(item->child(0));
@@ -465,7 +465,7 @@ void DeviceConfig::saveConfig()
 {
     int ret = 0;
     QString curDevName = ui->groupBox_curDevice->title();
-    ret = SDev_SaveUserConfig((char *)curDevName.toUtf8().constData());
+    ret = SaveUserConfig((char *)curDevName.toUtf8().constData());
     QString text=ret==SUCCESS?"Save config to device success!":"Save config fail!";
     QMessageBox::information(this,"Info",text);
 }
@@ -473,7 +473,7 @@ void DeviceConfig::saveConfig()
 void DeviceConfig::on_btnRestore_clicked()
 {
     QString curDevName = ui->groupBox_curDevice->title();
-    SDev_RestoreToDefault((char*)curDevName.toUtf8().constData());
+    RestoreToDefault((char*)curDevName.toUtf8().constData());
     TProgressDialog dialog(1000, this);
     dialog.exec();
 }
@@ -481,7 +481,7 @@ void DeviceConfig::on_btnRestore_clicked()
 void DeviceConfig::on_btnReboot_clicked()
 {
     QString curDevName = ui->groupBox_curDevice->title();
-    SDev_RebootDevice((char*)curDevName.toUtf8().constData());
+    RebootDevice((char*)curDevName.toUtf8().constData());
 
     TProgressDialog dialog(1000, this);
     dialog.exec();
@@ -496,7 +496,7 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     //获取model
     c_uint8_t getModelCashArr[100]{0};
     c_uint8_t getModelCashLen{100};
-    auto ret{SDev_GetModelName(deviceName.toLatin1().data(),
+    auto ret{GetModelName(deviceName.toLatin1().data(),
                             getModelCashArr,
                             &getModelCashLen)};
     if(ret!=0)
@@ -510,7 +510,7 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     //获取custom
     c_uint8_t customCashArr[100]{0};
     c_uint8_t customCashLen{100};
-    ret=SDev_GetCustomName(deviceName.toLatin1().data(),
+    ret=GetCustomName(deviceName.toLatin1().data(),
                         customCashArr,
                         &customCashLen);
     if(ret!=0)
@@ -524,7 +524,7 @@ void DeviceConfig::on_btnLoadConfig_clicked()
 
     //获取功能配置
     c_uint32_t functionInt{100};
-    ret=SDev_GetDeviceFunctionFromDevice(deviceName.toLatin1().data(),&functionInt);
+    ret=GetDeviceFunctionFromDevice(deviceName.toLatin1().data(),&functionInt);
     if(ret!=0)
     {
         QMessageBox::information(this,tr("Upload information"),tr("Get device functions failed!!!\n%1").arg(getReturnCodeStr(ret)));
@@ -574,7 +574,7 @@ void DeviceConfig::on_btnLoadConfig_clicked()
     constexpr c_uint32_t ARRAY_LEN{128*1024};
     c_uint8_t callbackArray1[ARRAY_LEN]{0};
     c_uint32_t arrayLen1{ARRAY_LEN};
-    auto ret1{SDev_SendCommandWaitResponse(deviceName.toLatin1().data(),
+    auto ret1{SendCommandWaitResponse(deviceName.toLatin1().data(),
                                         (c_uint8_t*)cmd1.data(),
                                         cmd1.size(),
                                         callbackArray1,
@@ -618,7 +618,7 @@ void DeviceConfig::on_btnSaveConfig_clicked()
     constexpr c_uint32_t ARRAY_LEN{128*1024};
     c_uint8_t callbackArray0[ARRAY_LEN]{0};
     c_uint32_t arrayLen0{ARRAY_LEN};
-    auto ret0{SDev_SendCommandWaitResponse(deviceName.toLatin1().data(),
+    auto ret0{SendCommandWaitResponse(deviceName.toLatin1().data(),
                                         (c_uint8_t*)cmd.data(),
                                         cmd.size(),
                                         callbackArray0,
@@ -659,7 +659,7 @@ int DeviceConfig::getSampleList(const QString &rChnName,c_uint64_t rate, bool is
     c_uint16_t sz=  isDataField?dSamplePoint.size():aSamplePoint.size();
     auto ptr=isDataField?dSamplePoint.data():aSamplePoint.data();
 
-    int ret=SDev_GetCanSamplePointList(rChnName.toLatin1().data(),rate,ptr,&sz,isDataField);
+    int ret=GetCanSamplePointList(rChnName.toLatin1().data(),rate,ptr,&sz,isDataField);
 
     if(ret==SUCCESS)
         return sz;
@@ -719,13 +719,13 @@ void DeviceConfig::initChannelModule()
     onFxrNumChange(obj.getChannelNum(FLEXRAY));
     onEthNumChange(obj.getChannelNum(ETHERNET));
 
-    auto ret{SDev_SetDevChangeCallBackOBj([&](const char* deviceNames){
+    auto ret{SetDevChangeCallBackOBj([&](const char* deviceNames){
             QString names{deviceNames};
             emit deviceNumChanged(names);})};
     if(ret!=0)
 
     {
-        QMessageBox::warning(this,tr("Hardware Setting"),tr("SDev_SetDevChangeCallBackOBj failed.\nError code:%1").arg(ret));
+        QMessageBox::warning(this,tr("Hardware Setting"),tr("Debus_SetDevChangeCallBackOBj failed.\nError code:%1").arg(ret));
         return;
     }
 
@@ -855,7 +855,7 @@ void DeviceConfig::queryDeviceInfo()
 
     const QString devName =ui->groupBox_curDevice->title();
     char firmwareVersion[1024] = {0};
-    auto ret{SDev_GetDevFirmware(devName.toLatin1().data(),firmwareVersion,sizeof(firmwareVersion))};
+    auto ret{GetDevFirmware(devName.toLatin1().data(),firmwareVersion,sizeof(firmwareVersion))};
     ui->lblSoftwareVersion->setText(QString(firmwareVersion));
     ui->lblSerialNumber->setText(devName);
 
@@ -873,7 +873,7 @@ void DeviceConfig::queryIpSetting()
     c_uint32_t mask = 0;
     c_uint32_t gatework = 0;
     int ret = 0;
-    ret = SDev_GetIpSettings((char *)curDevName.toUtf8().constData(),&ip,&mask,&gatework);
+    ret = GetIpSettings((char *)curDevName.toUtf8().constData(),&ip,&mask,&gatework);
     if(ret != SUCCESS) { if(ret != SUCCESS) qDebug() << __LINE__ << ret; return;}
     ui->le_ipSeg3->setText(QString::number((ip & 0xff000000) >> 24));
     ui->le_ipSeg2->setText(QString::number((ip & 0x00ff0000) >> 16));
@@ -891,13 +891,13 @@ void DeviceConfig::queryIpSetting()
     ui->le_gateway0->setText(QString::number((gatework & 0x000000ff)));
 
     c_int8_t tp;
-    ret =SDev_GetDevType((char*)curDevName.toUtf8().constData(),&tp);
+    ret =GetDevType((char*)curDevName.toUtf8().constData(),&tp);
     if((TagDeviceType)tp==EthGateWay){
         showGateWaySettingItem();
         //获取网关IPV6地址和网络位长度
         char ipv6[256]={0};
         char ipv6Mask=0;
-        ret=SDev_GetIPV6Address(curDevName.toUtf8().constData(),ipv6,256,&ipv6Mask);
+        ret=GetIPV6Address(curDevName.toUtf8().constData(),ipv6,256,&ipv6Mask);
         if(ret==SUCCESS)
         {
             ui->lineEdit_4->setText(QString(ipv6));
@@ -909,7 +909,7 @@ void DeviceConfig::queryIpSetting()
         hideGateWaySettingItem();
     }
     char workMode;
-    ret = SDev_GetEthDeviceWorkMode((char*)curDevName.toUtf8().constData(), &workMode);
+    ret = GetEthDeviceWorkMode((char*)curDevName.toUtf8().constData(), &workMode);
     if(ret==SUCCESS)
     {
         m_WorkMode = workMode;
@@ -928,7 +928,7 @@ void DeviceConfig::queryIpSetting()
         ui->routerMode->setChecked(true);
     }
     c_uint16_t vlanid=0;
-    ret=SDev_GetVlanSettings((char*)curDevName.toUtf8().constData(),&vlanid);
+    ret=GetVlanSettings((char*)curDevName.toUtf8().constData(),&vlanid);
     if(ret==SUCCESS)
     {
         ui->sp_Vlan->setValue(vlanid&(~(0x1<<15)));
@@ -968,16 +968,16 @@ void DeviceConfig::configureIpSetting()
     int gateway1=ui->le_gateway1->text().toInt();
     int gateway0=ui->le_gateway0->text().toInt();
     quint32 gateway = ((gateway3 << 24) + (gateway2 << 16) + (gateway1 << 8) + gateway0);
-    SDev_SetIpAddress(devName.toLatin1().data(),
+    SetIpAddress(devName.toLatin1().data(),
                    ip,
                    mask,
                    gateway);
     //设置待测网关地址
     c_int8_t tp;
-    SDev_GetDevType(devName.toUtf8().constData(),&tp);
+    GetDevType(devName.toUtf8().constData(),&tp);
     if((TagDeviceType)tp==EthGateWay){
         //设置网关的IPV6地址
-        SDev_SetIPV6Address(devName.toLatin1().data(),ui->lineEdit_4->text().toLatin1().data(),ui->spinBox_3->value());
+        SetIPV6Address(devName.toLatin1().data(),ui->lineEdit_4->text().toLatin1().data(),ui->spinBox_3->value());
     }
     if(ui->gateWayMode->isChecked())
     {
@@ -992,7 +992,7 @@ void DeviceConfig::configureIpSetting()
         m_WorkMode = 2;
     }
     QString curDevName = ui->groupBox_curDevice->title();
-    SDev_SetEthDeviceWorkMode(curDevName.toUtf8().constData(), m_WorkMode);
+    SetEthDeviceWorkMode(curDevName.toUtf8().constData(), m_WorkMode);
     uint16_t vlanid=ui->sp_Vlan->value();
     qDebug()<<ui->checkBox->checkState();
     if(ui->checkBox->isChecked())
@@ -1000,7 +1000,7 @@ void DeviceConfig::configureIpSetting()
         qDebug()<<"dsakjdaslk";
         vlanid|=(0x1<<15);
     }
-    SDev_SetVlanSettings(curDevName.toUtf8().constData(),vlanid);
+    SetVlanSettings(curDevName.toUtf8().constData(),vlanid);
 
 }
 
@@ -1029,7 +1029,7 @@ void DeviceConfig::queryLinCyclicMesssage(int index)
 
     cycMsgListGb->setEnabled(false);
     char devNames[255];
-    int ret=SDev_GetDeviceNameByChn(rChnName.toLatin1().data(),devNames,255);
+    int ret=GetDeviceNameByChn(rChnName.toLatin1().data(),devNames,255);
     QString deviceName(devNames);
     if(!ret)
         cycMsgListGb->setTitle(deviceName+":"+vChnName);
@@ -1045,7 +1045,7 @@ void DeviceConfig::queryLinCyclicMesssage(int index)
         RxDataMessage rxMsg;
         memset(&rxMsg, 0, sizeof(rxMsg));
 
-        int ret = SDev_GetCycleMsgInHw(rChnName.toLatin1().data(), i, &enable, &cycle, &delay, &rxMsg);
+        int ret = GetCycleMsgInHw(rChnName.toLatin1().data(), i, &enable, &cycle, &delay, &rxMsg);
         if (ret != SUCCESS) {
             continue;
         }
@@ -1099,7 +1099,7 @@ void DeviceConfig::queryCanCyclicMesssage(int index)
     auto tblPeriodicMsg = ui->tblPeriodicMsg;
 
     char deviceNames[255];
-    int ret=SDev_GetDeviceNameByChn(rChnName.toLatin1().data(),deviceNames,255);
+    int ret=GetDeviceNameByChn(rChnName.toLatin1().data(),deviceNames,255);
     cycMsgListGb->setEnabled(false);
     QString deviceName(deviceNames);
     if(!ret)
@@ -1117,7 +1117,7 @@ void DeviceConfig::queryCanCyclicMesssage(int index)
         RxDataMessage rxMsg;
         memset(&rxMsg, 0, sizeof(rxMsg));
 
-        int ret = SDev_GetCycleMsgInHw(rChnName.toLatin1().data(), i, &enable, &cycle, &delay, &rxMsg);
+        int ret = GetCycleMsgInHw(rChnName.toLatin1().data(), i, &enable, &cycle, &delay, &rxMsg);
         if (ret != SUCCESS) {
             qDebug() << "query fail!!!" << ret;
             continue;
@@ -1170,7 +1170,7 @@ void DeviceConfig::configureCyclicMessage()
         QString idStr = ui->tblPeriodicMsg->item(i,5)->text();
         if(idStr.isEmpty())
         {
-            ret = SDev_DelCycleMsgInHw(rChnName.toLatin1().data(),i);
+            ret = DelCycleMsgInHw(rChnName.toLatin1().data(),i);
             continue;
         }
 
@@ -1208,13 +1208,13 @@ void DeviceConfig::configureCyclicMessage()
         QByteArray dataBa = QByteArray::fromHex(dataStr.toUtf8());
         txMsg.dataLen = dataBa.size();
         txMsg.data = (quint8*)dataBa.data();
-        ret = SDev_SetCycleMsgInHw(rChnName.toLatin1().data(),
+        ret = SetCycleMsgInHw(rChnName.toLatin1().data(),
                                 i,
                                 cycle,
                                 delay,
                                 &txMsg);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
-        ret = SDev_EnableCycleMsgInHw(rChnName.toLatin1().data(),
+        ret = EnableCycleMsgInHw(rChnName.toLatin1().data(),
                                    i,
                                    enable);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
@@ -1375,9 +1375,9 @@ void DeviceConfig::queryCanFilter(int index)
     if(rChnName.isEmpty())
         return;
 
-    auto ret{SDev_OpenChn(rChnName.toLatin1().data(),1000)};
-    SDevMessageFilter filter;
-    ret=SDev_GetRecvFilter(rChnName.toLatin1().data(),&filter);
+    auto ret{OpenChn(rChnName.toLatin1().data(),1000)};
+    tagMessageFilter filter;
+    ret=GetRecvFilter(rChnName.toLatin1().data(),&filter);
     if(ret!=0)
     {
         ui->groupBox_canMain->setChecked(false);
@@ -1392,8 +1392,8 @@ void DeviceConfig::queryCanFilter(int index)
     ui->comboBox_canProtocol->setCurrentIndex(filter.protocol);
     ui->CanIdFilterCombox->setCurrentIndex(filter.idFilterType);
 
-    ui->label_10->setEnabled(filter.idFilterType!=SDevice::NoIdFilter);
-    ui->comboBox_canMode->setEnabled(filter.idFilterType!=SDevice::NoIdFilter);
+    ui->label_10->setEnabled(filter.idFilterType!=DeBusDevice::NoIdFilter);
+    ui->comboBox_canMode->setEnabled(filter.idFilterType!=DeBusDevice::NoIdFilter);
     ui->stackedWidget_2->setEnabled(filter.idFilterType!=NoIdFilter);
 
     if(filter.idFilterType==IdList)
@@ -1441,7 +1441,7 @@ void DeviceConfig::configureCanFilter()
     const auto&& curPortName{rChnName.toLatin1()};
     if(!ui->groupBox_canMain->isChecked())
     {
-        SDev_ClearRecvFilter(curPortName.data());
+        ClearRecvFilter(curPortName.data());
         return;
     };
 
@@ -1461,7 +1461,7 @@ void DeviceConfig::configureCanFilter()
         return;
     }
 
-    SDevMessageFilter filter;
+    tagMessageFilter filter;
     std::vector<MessageID> filterIDList;
     //direction filter
     filter.directionFilter=(FilterDirection)ui->comboBox_canDirection->currentIndex();
@@ -1471,7 +1471,7 @@ void DeviceConfig::configureCanFilter()
     filter.protocol=(FilterProtocol)ui->comboBox_canProtocol->currentIndex();
     //filter type
     filter.idFilterType=(IdFilterType)(ui->CanIdFilterCombox->currentIndex());
-    if(filter.idFilterType==SDevice::IdList)
+    if(filter.idFilterType==DeBusDevice::IdList)
     {
         const auto&& idLen{ui->tableWidget_canIdList->rowCount()};
         if(idLen==0)
@@ -1495,7 +1495,7 @@ void DeviceConfig::configureCanFilter()
         filter.idLeng=idLen;
         filter.idList=filterIDList.data();
     }
-    else if(filter.idFilterType==SDevice::IdMask)
+    else if(filter.idFilterType==DeBusDevice::IdMask)
     {
         // auto filterIDList{new MessageID[2]};
         filterIDList.resize(2);
@@ -1518,7 +1518,7 @@ void DeviceConfig::configureCanFilter()
         filter.idList=filterIDList.data();
     }
 
-    else if(filter.idFilterType==SDevice::IdSegment)
+    else if(filter.idFilterType==DeBusDevice::IdSegment)
     {
         // auto filterIDList{new MessageID[2]};
         filterIDList.resize(2);
@@ -1542,7 +1542,7 @@ void DeviceConfig::configureCanFilter()
 
     //    auto ret{wbOpenChn(curPortName.data(),1000)};
 
-    auto ret{SDev_SetRecvFilter(curPortName.data(),&filter)};
+    auto ret{SetRecvFilter(curPortName.data(),&filter)};
     if(ret!=0)
     {
         QMessageBox::warning(this,tr("Apply Warning"),tr("Set filter failed:%1").arg(ret));
@@ -1559,9 +1559,9 @@ void DeviceConfig::queryLinFilter(int index)
     if(rChnName.isEmpty())
         return;
 
-    auto ret{SDev_OpenChn(rChnName.toLatin1().data(),1000)};
-    SDevMessageFilter filter;
-    ret=SDev_GetRecvFilter(rChnName.toLatin1().data(),&filter);//***
+    auto ret{OpenChn(rChnName.toLatin1().data(),1000)};
+    tagMessageFilter filter;
+    ret=GetRecvFilter(rChnName.toLatin1().data(),&filter);//***
     if(ret!=0)//没找到配置的
     {
         ui->LinidFilterCobox->setCurrentIndex(0);
@@ -1576,11 +1576,11 @@ void DeviceConfig::queryLinFilter(int index)
     ui->comboBox_linMode->setCurrentIndex(filter.idFilterMode);
     ui->LinidFilterCobox->setCurrentIndex(filter.idFilterType);
 
-    ui->label_19->setEnabled(filter.idFilterType!=SDevice::NoIdFilter);
-    ui->comboBox_linMode->setEnabled(filter.idFilterType!=SDevice::NoIdFilter);
-    ui->stackedWidget_3->setEnabled(filter.idFilterType!=SDevice::NoIdFilter);
+    ui->label_19->setEnabled(filter.idFilterType!=DeBusDevice::NoIdFilter);
+    ui->comboBox_linMode->setEnabled(filter.idFilterType!=DeBusDevice::NoIdFilter);
+    ui->stackedWidget_3->setEnabled(filter.idFilterType!=DeBusDevice::NoIdFilter);
 
-    if(filter.idFilterType==SDevice::IdList)
+    if(filter.idFilterType==DeBusDevice::IdList)
     {
         clearIdListTable(ui->tableWidget_linIdList);
         for(c_uint32_t i{0};i!=filter.idLeng;++i)
@@ -1595,12 +1595,12 @@ void DeviceConfig::queryLinFilter(int index)
             ui->tableWidget_linIdList->setCellWidget(ui->tableWidget_linIdList->rowCount()-1,1,deleteItem);
         }
     }
-    else if(filter.idFilterType==SDevice::IdMask)
+    else if(filter.idFilterType==DeBusDevice::IdMask)
     {
         ui->lineEdit_linIdMask->setText(QString::number(filter.idList[1].linId.linId,16));
         ui->lineEdit_linIdTemplate->setText(QString::number(filter.idList[0].linId.linId,16));
     }
-    else if(filter.idFilterType==SDevice::IdSegment)
+    else if(filter.idFilterType==DeBusDevice::IdSegment)
     {
         ui->lineEdit_linBeginID->setText(QString::number(filter.idList[0].linId.linId,16));
         ui->lineEdit_linEndID->setText(QString::number(filter.idList[1].linId.linId,16));
@@ -1619,7 +1619,7 @@ void DeviceConfig::configureLinFilter()
     const auto&& curPortName{rChnName.toLatin1()};
     if(!ui->groupBox_linMain->isChecked())
     {
-        SDev_ClearRecvFilter(curPortName.data());
+        ClearRecvFilter(curPortName.data());
         return;
     }
 
@@ -1640,7 +1640,7 @@ void DeviceConfig::configureLinFilter()
         return;
     }
 
-    SDevMessageFilter filter;
+    tagMessageFilter filter;
     std::vector<MessageID> filterIDList;
     //direction filter
     filter.directionFilter=(FilterDirection)ui->comboBox_linDirection->currentIndex();
@@ -1649,7 +1649,7 @@ void DeviceConfig::configureLinFilter()
     //filter type
     filter.idFilterType=IdFilterType(ui->LinidFilterCobox->currentIndex());
 
-    if(filter.idFilterType==SDevice::IdList)
+    if(filter.idFilterType==DeBusDevice::IdList)
     {
         const auto&& idLen{ui->tableWidget_linIdList->rowCount()};
         if(idLen==0)
@@ -1673,7 +1673,7 @@ void DeviceConfig::configureLinFilter()
         filter.idLeng=idLen;
         filter.idList=filterIDList.data();
     }
-    else if(filter.idFilterType==SDevice::IdMask)
+    else if(filter.idFilterType==DeBusDevice::IdMask)
     {
         filterIDList.resize(2);
         bool castOK{false};
@@ -1693,7 +1693,7 @@ void DeviceConfig::configureLinFilter()
         filter.idLeng=2;
         filter.idList=filterIDList.data();
     }
-    else if(filter.idFilterType==SDevice::IdSegment)
+    else if(filter.idFilterType==DeBusDevice::IdSegment)
     {
         filterIDList.resize(2);
 
@@ -1714,7 +1714,7 @@ void DeviceConfig::configureLinFilter()
         filter.idLeng=2;
         filter.idList=filterIDList.data();
     }
-    auto ret{SDev_SetRecvFilter(curPortName.data(),&filter)};
+    auto ret{SetRecvFilter(curPortName.data(),&filter)};
     qInfo()<<"wbSetRecvFilter:"<<ret;
     if(ret!=0)
     {
@@ -1787,7 +1787,7 @@ void DeviceConfig::queryCanSettings(int chnIdx)
     const QString vChnName = QString("CAN-%1").arg(chnIdx);
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     char devNames[255];
-    int ret=SDev_GetDeviceNameByChn(rChnName.toLatin1().data(),devNames,255);
+    int ret=GetDeviceNameByChn(rChnName.toLatin1().data(),devNames,255);
     if(!ret)
         ui->canGroupBox->setTitle(QString(devNames)+":"+vChnName);
     else
@@ -1799,7 +1799,7 @@ void DeviceConfig::queryCanSettings(int chnIdx)
     //1.获取终端电阻是否enable
     {
         quint8 enable = 0;
-        ret = SDev_GetCanResistorState(rChnName.toLatin1().data(),
+        ret = GetCanResistorState(rChnName.toLatin1().data(),
                                     &enable);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
         ui->terminalresistance->setChecked(enable);
@@ -1807,7 +1807,7 @@ void DeviceConfig::queryCanSettings(int chnIdx)
     //2.获取传输模式Turbo或FIFO
     {
         quint8 mode = 0;
-        ret = SDev_GetCanTxQueueType(rChnName.toLatin1().data(),
+        ret = GetCanTxQueueType(rChnName.toLatin1().data(),
                                   &mode);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
         QRadioButton *rb = mode ? ui->rbCan1FIFOMode : ui->rbCan1TurBoMode;
@@ -1818,7 +1818,7 @@ void DeviceConfig::queryCanSettings(int chnIdx)
         quint8 option = 0;
         SamplePoint sample;
         memset(&sample,0,sizeof(sample));
-        ret = SDev_GetCanSamplePoint(rChnName.toLatin1().data(),
+        ret = GetCanSamplePoint(rChnName.toLatin1().data(),
                                   &option,
                                   &sample,
                                   0);
@@ -1866,7 +1866,7 @@ void DeviceConfig::queryCanSettings(int chnIdx)
     {
         quint8 fdEnable = 0;
         quint8 brsEnable = 0;
-        ret = SDev_GetCanfdOption(rChnName.toLatin1().data(),
+        ret = GetCanfdOption(rChnName.toLatin1().data(),
                                &fdEnable,
                                &brsEnable);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
@@ -1880,7 +1880,7 @@ void DeviceConfig::queryCanSettings(int chnIdx)
         quint8 option = 0;
         SamplePoint sample;
         memset(&sample,0,sizeof(sample));
-        ret = SDev_GetCanSamplePoint(rChnName.toLatin1().data(),
+        ret = GetCanSamplePoint(rChnName.toLatin1().data(),
                                   &option,
                                   &sample,
                                   1);
@@ -1941,13 +1941,13 @@ void DeviceConfig::configureCanSettings()
     //1.设置终端电阻
     {
         quint8 enable = ui->terminalresistance->isChecked();
-        ret = SDev_EnableCanResistor(rChnName.toLatin1().data(),enable);
+        ret = EnableCanResistor(rChnName.toLatin1().data(),enable);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
     }
     //2.设置传输模式
     {
         quint8 mode = ui->rbCan1TurBoMode->isChecked() ? 0 : 1;
-        ret = SDev_SetCanTxQueueType(rChnName.toLatin1().data(),mode);
+        ret = SetCanTxQueueType(rChnName.toLatin1().data(),mode);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
     }
     //3.设置CAN STD的波特率和采样点参数
@@ -1955,7 +1955,7 @@ void DeviceConfig::configureCanSettings()
         if(ui->rbCan1StdRatePdv->isChecked()) //pre-define
         {
             quint64 baudrate = ui->canFreq1->currentData().toULongLong();
-            ret = SDev_SetCanBaudrate(rChnName.toLatin1().data(),baudrate);
+            ret = SetCanBaudrate(rChnName.toLatin1().data(),baudrate);
             if(ret != SUCCESS) qDebug() << __LINE__ << ret;
         }
         else
@@ -1970,7 +1970,7 @@ void DeviceConfig::configureCanSettings()
             sample.phase_seg2 = ui->leCan1BtPs2->text().toUInt();
             sample.preDivider = ui->leCan1BtBrp->text().toUInt();
             sample.rJumpwidth = ui->leCan1BtSjw->text().toUInt();
-            ret = SDev_SetCanSamplePoint(rChnName.toLatin1().data(),
+            ret = SetCanSamplePoint(rChnName.toLatin1().data(),
                                       &sample,
                                       1,
                                       0);
@@ -1980,7 +1980,7 @@ void DeviceConfig::configureCanSettings()
     //4.设置fd和brs的enable
     {
         quint8 fdEnable = ui->checkBox_enableCanFD->isChecked();
-        ret = SDev_SetCanfdOption(rChnName.toLatin1().data(),fdEnable,false);
+        ret = SetCanfdOption(rChnName.toLatin1().data(),fdEnable,false);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
     }
     //5.设置CAN FD的波特率和采样点参数
@@ -1989,7 +1989,7 @@ void DeviceConfig::configureCanSettings()
         if(ui->rbCan1FDRatePdv->isChecked()) //pre-define
         {
             quint64 baudrate = ui->fdDataFreq1->currentData().toULongLong();
-            ret = SDev_SetCanDataBaudrate(rChnName.toLatin1().data(),
+            ret = SetCanDataBaudrate(rChnName.toLatin1().data(),
                                        baudrate);
             if(ret != SUCCESS) qDebug() << __LINE__ << ret;
         }
@@ -2004,7 +2004,7 @@ void DeviceConfig::configureCanSettings()
             sample.phase_seg2 = ui->leCan1FDBtPs2->text().toUInt();
             sample.preDivider = ui->leCan1FDBtBrp->text().toUInt();
             sample.rJumpwidth = ui->leCan1FDBtSjw->text().toUInt();
-            ret = SDev_SetCanSamplePoint(rChnName.toLatin1().data(),
+            ret = SetCanSamplePoint(rChnName.toLatin1().data(),
                                       &sample,
                                       1,
                                       1);
@@ -2069,7 +2069,7 @@ void DeviceConfig::queryLinSettings(int chnIdx)
     const QString vChnName = QString("LIN-%1").arg(chnIdx);
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     char devNames[255];
-    int ret=SDev_GetDeviceNameByChn(rChnName.toLatin1().data(),devNames,255);
+    int ret=GetDeviceNameByChn(rChnName.toLatin1().data(),devNames,255);
     QString deviceName(devNames);
     if(!ret)
         ui->linGroupBox->setTitle(deviceName+":"+vChnName);
@@ -2082,14 +2082,14 @@ void DeviceConfig::queryLinSettings(int chnIdx)
     //1.获取lin版本
     {
         quint8 version = 0;
-        ret = SDev_GetLinVersion(rChnName.toLatin1().data(),&version);
+        ret = GetLinVersion(rChnName.toLatin1().data(),&version);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
         ui->linVersion1->setCurrentIndex(static_cast<int>(version));
     }
     //2.获取波特率
     {
         quint16 rate = 0;
-        ret = SDev_GetLinBaudrate(rChnName.toLatin1().data(),&rate);
+        ret = GetLinBaudrate(rChnName.toLatin1().data(),&rate);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret << rate;
         ui->linSpeed1->setText(QString::number(rate));
     }
@@ -2097,7 +2097,7 @@ void DeviceConfig::queryLinSettings(int chnIdx)
     {
         quint8 ids[kLinMsgMaxRow] = {0};
         quint8 idNum = kLinMsgMaxRow;
-        ret = SDev_GetSlaveIds(rChnName.toLatin1().data(),
+        ret = GetSlaveIds(rChnName.toLatin1().data(),
                             ids,
                             &idNum,
                             1);
@@ -2109,7 +2109,7 @@ void DeviceConfig::queryLinSettings(int chnIdx)
             quint8 autoChecksum = 0;
             quint8 data[16] = {0};
             quint8 dataLen = 16;
-            ret = SDev_GetSlaveDataById(rChnName.toLatin1().data(),
+            ret = GetSlaveDataById(rChnName.toLatin1().data(),
                                      id,
                                      &enable,
                                      &autoChecksum,
@@ -2146,7 +2146,7 @@ void DeviceConfig::configureLinSettings()
     //1.设置lin版本
     {
         quint8 version = ui->linVersion1->currentIndex();
-        ret = SDev_SetLinVersion(rChnName.toLatin1().data(),version);
+        ret = SetLinVersion(rChnName.toLatin1().data(),version);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
     }
     //2.设置波特率
@@ -2154,12 +2154,12 @@ void DeviceConfig::configureLinSettings()
         bool ok = false;
         quint16 rate = ui->linSpeed1->text().toUInt(&ok);
         if(!ok) rate = 19200;
-        ret = SDev_SetLinBaudrate(rChnName.toLatin1().data(),rate);
+        ret = SetLinBaudrate(rChnName.toLatin1().data(),rate);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
     }
     //3.设置slave的配置
     {
-        ret = SDev_ClearLinSlaveData(rChnName.toLatin1().data(),0xff,1);
+        ret = ClearLinSlaveData(rChnName.toLatin1().data(),0xff,1);
         for(int i =0;i<kLinMsgMaxRow;++i)
         {
             //需要修改，全行都不能为空
@@ -2177,7 +2177,7 @@ void DeviceConfig::configureLinSettings()
             QByteArray dataBa = QByteArray::fromHex(dataStr.toUtf8());
             quint8 dataLen = dataBa.size();
             quint8 enable = getPackageCb(ui->tblLIN1SST->cellWidget(i,0))->isChecked();
-            ret = SDev_SetLinSlaveData(rChnName.toLatin1().data(),
+            ret = SetLinSlaveData(rChnName.toLatin1().data(),
                                     id,
                                     (quint8*)dataBa.data(),
                                     dataLen,
@@ -2185,7 +2185,7 @@ void DeviceConfig::configureLinSettings()
                                     1);
             if(ret != SUCCESS) qDebug() << __LINE__ << ret;
 
-            ret = SDev_EnableLinSlaveData(rChnName.toLatin1().data(),
+            ret = EnableLinSlaveData(rChnName.toLatin1().data(),
                                        id,
                                        enable,
                                        1);
@@ -2248,7 +2248,7 @@ void DeviceConfig::queryFxrSettings(int chnIdx)
     if(ui->comboBox_2->currentIndex()!=0)
     {
         c_int8_t isEnableFlexRayChannel2{-1};
-        auto ret{SDev_GetInsideAssistNodeEnable(rChnName.toLatin1().data(),&isEnableFlexRayChannel2)};
+        auto ret{GetInsideAssistNodeEnable(rChnName.toLatin1().data(),&isEnableFlexRayChannel2)};
         if(ret!=0)
         {
             ui->checkBox_isEnableFlexRayChannel2->setChecked(false);
@@ -2262,7 +2262,7 @@ void DeviceConfig::queryFxrSettings(int chnIdx)
     }
     ui->fxrGroupBox->setEnabled(false);
     char deviceNames[255];
-    int ret=SDev_GetDeviceNameByChn(rChnName.toLatin1().data(),deviceNames,255);
+    int ret=GetDeviceNameByChn(rChnName.toLatin1().data(),deviceNames,255);
     QString deviceName(deviceNames);
     if(!ret)
         ui->fxrGroupBox->setTitle(deviceName+":"+vChnName);
@@ -2375,7 +2375,7 @@ void DeviceConfig::configureFxrSettings()
     {
 
         QByteArray cmd = buildFxrCmdSetParam(i<24,g_frClusterItemInfos[i].sn,ui->tblFR1Protocol->item(i,fxrCol)->text().toInt(),isMaster);
-        ret = SDev_SendChnSetCmd(rChnName.toLatin1().data(),
+        ret = SendChnSetCmd(rChnName.toLatin1().data(),
                               (quint8*)cmd.data(),
                               cmd.size());
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
@@ -2441,7 +2441,7 @@ QVector<QString> DeviceConfig::queryFxrCfHelper(const QString &rChnName,bool isM
     quint32 responseLen = 1024;
     int ret = 0;
     //两次分别返回长度：33和41,两次的参数分别24，25
-    ret = SDev_SendChnSetCmdWaitResponse(rChnName.toLatin1().data(),
+    ret = SendChnSetCmdWaitResponse(rChnName.toLatin1().data(),
                                       (quint8*)cmd1.data(),
                                       cmd1.size(),
                                       response,
@@ -2458,7 +2458,7 @@ QVector<QString> DeviceConfig::queryFxrCfHelper(const QString &rChnName,bool isM
 
     memset(response,0,sizeof(response));
     responseLen = 1024;
-    ret = SDev_SendChnSetCmdWaitResponse(rChnName.toLatin1().data(),
+    ret = SendChnSetCmdWaitResponse(rChnName.toLatin1().data(),
                                       (quint8*)cmd2.data(),
                                       cmd2.size(),
                                       response,
@@ -2665,7 +2665,7 @@ QString DeviceConfig::getFxrControllerText(const QString &vChnName,bool isMaster
     cmd.append(0x13);
     quint8 response[1024] = {0};
     quint32 responseLen = 1024;
-    ret = SDev_SendChnSetCmdWaitResponse(rChnName.toLatin1().data(),
+    ret = SendChnSetCmdWaitResponse(rChnName.toLatin1().data(),
                                       (quint8*)cmd.data(),
                                       cmd.size(),
                                       response,
@@ -2695,7 +2695,7 @@ void DeviceConfig::setFxrControllerText(const QString &rChnName, bool isMaster)
     }
     cmd.append(0x13);
     cmd.append(text.toUtf8());
-    ret = SDev_SendChnSetCmd(rChnName.toLatin1().data(),
+    ret = SendChnSetCmd(rChnName.toLatin1().data(),
                           (quint8*)cmd.data(),
                           cmd.size());
     if(ret != SUCCESS) qDebug() << __LINE__ << ret;
@@ -2773,14 +2773,14 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     //    }
     //===========================================
     c_int8_t devName[255] = {};
-    int ret = SDev_GetDeviceNameByChn(rChnName.toLatin1().data(), devName, 255);
+    int ret = GetDeviceNameByChn(rChnName.toLatin1().data(), devName, 255);
     if(ret != SUCCESS)
     {
         qDebug() << __LINE__ << ret;
         return;
     }
     char workMode;
-    ret = SDev_GetEthDeviceWorkMode(QString(devName).toUtf8().constData(), &workMode);
+    ret = GetEthDeviceWorkMode(QString(devName).toUtf8().constData(), &workMode);
     if(ret!=SUCCESS)
     {
         qDebug() << __LINE__ << ret;
@@ -3323,7 +3323,7 @@ void DeviceConfig::queryEthSettings(int chnIdx)
         {
             c_int32_t ip;
 
-            int ret= SDev_GetTesterIpv4(rChnName.toLatin1().constData(),&ip);
+            int ret= GetTesterIpv4(rChnName.toLatin1().constData(),&ip);
             if(ret!=SUCCESS)
                 return;
             // 将 ip 转换为四个字节
@@ -3345,7 +3345,7 @@ void DeviceConfig::queryEthSettings(int chnIdx)
 
             c_int8_t ipv6[128] = {0};
             c_uint16_t len = sizeof (ipv6);
-            ret = SDev_GetTesterIpv6(rChnName.toLatin1().constData(),ipv6,len);
+            ret = GetTesterIpv6(rChnName.toLatin1().constData(),ipv6,len);
             if(ret!=SUCCESS)
                 return;
             ui->lineEdit_7->setText(QString(ipv6));
@@ -3357,7 +3357,7 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     {
         c_int32_t ip;
 
-        int ret= SDev_GetTesterIpv4(rChnName.toLatin1().constData(),&ip);
+        int ret= GetTesterIpv4(rChnName.toLatin1().constData(),&ip);
         if(ret!=SUCCESS)
             return;
         // 将 ip 转换为四个字节
@@ -3378,7 +3378,7 @@ void DeviceConfig::queryEthSettings(int chnIdx)
         ui->leSwTesterIp_4->setText(QString::number(ipPart4));
         c_int8_t ipv6[128] = {0};
         c_uint16_t len = sizeof (ipv6);
-        ret = SDev_GetTesterIpv6(rChnName.toLatin1().constData(),ipv6,len);
+        ret = GetTesterIpv6(rChnName.toLatin1().constData(),ipv6,len);
         if(ret!=SUCCESS)
             return;
         ui->leSwTesterIpv6->setText(QString(ipv6));
@@ -3637,7 +3637,7 @@ void DeviceConfig::queryEthSettings(int chnIdx)
         // 获取DUTip、DUTmask
         c_int32_t ip, mask;
         c_int16_t vlanid;
-        ret = SDev_GetRoutingIpv4(rChnName.toLatin1().constData(), &ip, &mask, &vlanid);
+        ret = GetRoutingIpv4(rChnName.toLatin1().constData(), &ip, &mask, &vlanid);
         if(ret != SUCCESS)
         {
             qDebug() << __LINE__ << ret;
@@ -3671,7 +3671,7 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     }
 
     char max_addr[128]={0};
-    ret = SDev_GetEthChnLanMacAddr(rChnName.toLatin1().constData(), max_addr, 128);
+    ret = GetEthChnLanMacAddr(rChnName.toLatin1().constData(), max_addr, 128);
     if(ret != SUCCESS)
     {
         qDebug() << __LINE__ << ret;
@@ -3703,7 +3703,7 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     c_int8_t state = 0;
     c_int8_t enaSettingMode=0;
     c_int8_t settingMode=0;
-    ret=SDev_GetEthChnMode(rChnName.toLatin1().data(),&selfNegotiating,&speed,&mode,&state,&enaSettingMode,&settingMode);
+    ret=GetEthChnMode(rChnName.toLatin1().data(),&selfNegotiating,&speed,&mode,&state,&enaSettingMode,&settingMode);
     if(ret != SUCCESS)
     {
         qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
@@ -3762,7 +3762,7 @@ void DeviceConfig::queryEthSettings(int chnIdx)
     StaticARP arps[255];
     ui->tableWidget->model()->removeRows(0,ui->tableWidget->rowCount());
     c_uint16_t realSize = 0;
-    ret=SDev_GetStaticARP(rChnName.toLatin1().data(),arps,255,&realSize);
+    ret=GetStaticARP(rChnName.toLatin1().data(),arps,255,&realSize);
     if(ret != SUCCESS)
     {
         qDebug() << __FILE__ << __FUNCTION__ << __LINE__ << ret;
@@ -3792,14 +3792,14 @@ void DeviceConfig::configureEthSettings()
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(tmpVChnName);
     if(rChnName.isEmpty()) return;
     c_int8_t devName[255] = {};
-    int ret = SDev_GetDeviceNameByChn(rChnName.toLatin1().data(), devName, 255);
+    int ret = GetDeviceNameByChn(rChnName.toLatin1().data(), devName, 255);
     if(ret != SUCCESS)
     {
         qDebug() << __LINE__ << ret;
         return;
     }
     char workMode;
-    ret = SDev_GetEthDeviceWorkMode(QString(devName).toUtf8().constData(), &workMode);
+    ret = GetEthDeviceWorkMode(QString(devName).toUtf8().constData(), &workMode);
     if(ret!=SUCCESS)
     {
         qDebug() << __LINE__ << ret;
@@ -4206,23 +4206,23 @@ void DeviceConfig::configureEthSettings()
                 return;
             }
         }
-        SDev_SetEthChnMode(rChnName.toLatin1().data(),selfNegotiating,speed,workMode,settingMode);
+        SetEthChnMode(rChnName.toLatin1().data(),selfNegotiating,speed,workMode,settingMode);
         //设置specified Ipv4,Ipv6地址
         //wbSetSpecifiedIpv4,wbSetSpecifiedIpv6
         QString specifedIpString = (ui->lineEdit_6->text()==""?"0":ui->lineEdit_6->text()) + "."
                 + (ui->lineEdit_8->text()==""?"0":ui->lineEdit_8->text()) + "."
                 + (ui->lineEdit_9->text()==""?"0":ui->lineEdit_9->text()) + "."
                 + (ui->lineEdit_10->text()==""?"0":ui->lineEdit_10->text());
-        ret = SDev_SetTesterIpv4(rChnName.toLatin1().data(),specifedIpString.toLatin1().data());
+        ret = SetTesterIpv4(rChnName.toLatin1().data(),specifedIpString.toLatin1().data());
 
-        ret = SDev_SetTesterIpv6(rChnName.toLatin1().data(),ui->lineEdit_7->text().toLatin1().data());
+        ret = SetTesterIpv6(rChnName.toLatin1().data(),ui->lineEdit_7->text().toLatin1().data());
         break;
     }
     case 1:
     {
         QString testerIp = fixedAddressString(ui->leSwTesterIp_1, ui->leSwTesterIp_2, ui->leSwTesterIp_3, ui->leSwTesterIp_4);
-        SDev_SetTesterIpv4(rChnName.toLatin1().data(), testerIp.toLatin1().data());
-        ret = SDev_SetTesterIpv6(rChnName.toLatin1().data(),ui->leSwTesterIpv6->text().toLatin1().data());
+        SetTesterIpv4(rChnName.toLatin1().data(), testerIp.toLatin1().data());
+        ret = SetTesterIpv6(rChnName.toLatin1().data(),ui->leSwTesterIpv6->text().toLatin1().data());
         int num = getSwicthPageValidNums();
         QString warinInfo;
         bool hasConflict = swHasIpConflicts(num, warinInfo);
@@ -4501,11 +4501,11 @@ void DeviceConfig::configureEthSettings()
         int dutVlanId = ui->spinBox_18->value();
         if(ui->cb_router_vlan_1->isChecked())
         {
-            ret = SDev_SetRoutingIpv4(rChnName.toLatin1().data(), dutIpv4.toLatin1().data(), dutIpv4Mask.toLatin1().data(), dutVlanId|(0x1<<15));
+            ret = SetRoutingIpv4(rChnName.toLatin1().data(), dutIpv4.toLatin1().data(), dutIpv4Mask.toLatin1().data(), dutVlanId|(0x1<<15));
         }
         else
         {
-            ret = SDev_SetRoutingIpv4(rChnName.toLatin1().data(), dutIpv4.toLatin1().data(), dutIpv4Mask.toLatin1().data(), dutVlanId);
+            ret = SetRoutingIpv4(rChnName.toLatin1().data(), dutIpv4.toLatin1().data(), dutIpv4Mask.toLatin1().data(), dutVlanId);
         }
         if(ret)
         {
@@ -4513,7 +4513,7 @@ void DeviceConfig::configureEthSettings()
         }
         QString dutIpv6 = ui->le_DUTIpv6->text()==""?"0":ui->le_DUTIpv6->text();
         int masklen = ui->spinBoxDutIpv6Mask->value();
-        ret = SDev_SetRoutingIpv6(rChnName.toLatin1().data(), rChnName.toLatin1().data(), masklen);
+        ret = SetRoutingIpv6(rChnName.toLatin1().data(), rChnName.toLatin1().data(), masklen);
         if(ret)
         {
             qDebug() << __LINE__;
@@ -4529,7 +4529,7 @@ void DeviceConfig::configureEthSettings()
             + (ui->le_PhyAddress_5->text()==""?"0":ui->le_PhyAddress_5->text()) + "."
             + (ui->le_PhyAddress_6->text()==""?"0":ui->le_PhyAddress_6->text()) + "."
             + (ui->le_PhyAddress_7->text()==""?"0":ui->le_PhyAddress_7->text());
-    SDev_SetEthChnLanMacAddr(rChnName.toLatin1().data(), phyAddrStr.toLatin1().data());
+    SetEthChnLanMacAddr(rChnName.toLatin1().data(), phyAddrStr.toLatin1().data());
     StaticARP arpStruct[255];
     int rows = ui->tableWidget->rowCount();
     for(int i = 0; i < rows; i++)
@@ -4539,7 +4539,7 @@ void DeviceConfig::configureEthSettings()
         memcpy(arpStruct[i].ip, ipStr.toLatin1().data(), ipStr.size());
         memcpy(arpStruct[i].mac, macStr.toLatin1().data(), macStr.size());
     }
-    SDev_SetStaticARP(rChnName.toLatin1().data(), arpStruct, rows);
+    SetStaticARP(rChnName.toLatin1().data(), arpStruct, rows);
 }
 
 void DeviceConfig::querySomeipSetting()
@@ -4712,7 +4712,7 @@ int DeviceConfig::getDutAddressMask(const QString &vChnName, QStringList& ipList
     c_uint32_t respLen = 1024;
     ipList.clear();
     maskList.clear();
-    int ret = SDev_SendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
+    int ret = SendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
     if(!ret)
     {
         int arrSize = respLen / 8;
@@ -4738,7 +4738,7 @@ int DeviceConfig::getInterfaceIPv4Address(const QString &vChnName, QStringList &
     response.resize(1024);
     c_uint32_t respLen = 1024;
     ipList.clear();
-    int ret = SDev_SendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
+    int ret = SendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
     if(!ret)
     {
         int arrSize = respLen / 4;
@@ -4761,7 +4761,7 @@ int DeviceConfig::getSpecifyIpV4Address(const QString &vChnName, QStringList &ip
     response.resize(1024);
     c_uint32_t respLen = 1024;
     ipList.clear();
-    int ret = SDev_SendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
+    int ret = SendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
     if(!ret)
     {
         int arrSize = respLen / 4;
@@ -4811,7 +4811,7 @@ int DeviceConfig::getSpecifyIPv6Address(const QString &vChnName, QStringList &ip
     response.resize(1024);
     c_uint32_t respLen = 1024;
     ipList.clear();
-    int ret = SDev_SendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
+    int ret = SendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
     if (!ret)
     {
         if (respLen < 16)
@@ -4844,7 +4844,7 @@ int DeviceConfig::getInterfaceIpv4(const QString &vChnName, QStringList &ipList)
     response.resize(1024);
     c_uint32_t respLen = 1024;
     ipList.clear();
-    int ret = SDev_SendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
+    int ret = SendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
     if(ret==0)
     {
         int arrSize = respLen / 4;
@@ -4867,7 +4867,7 @@ int DeviceConfig::getEthChnLanIpv6(const QString &vChnName, QStringList &ipList)
     response.resize(1024);
     unsigned int respLen = 1024;
     ipList.clear();
-    int ret = SDev_SendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
+    int ret = SendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
     if (!ret)
     {
         if (respLen < 16)
@@ -4899,7 +4899,7 @@ int DeviceConfig::getEcuVlanId(const QString &vChnName, QList<unsigned short> &v
     response.resize(1024);
     unsigned int respLen = 1024;
     vlanIdList.clear();
-    int ret = SDev_SendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
+    int ret = SendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
     if(ret==SUCCESS)
     {
         int arrSize = respLen / 2;
@@ -4921,7 +4921,7 @@ int DeviceConfig::getEcuVlanIdIpv6(const QString &vChnName, QList<unsigned short
     response.resize(1024);
     unsigned int respLen = 1024;
     vlanIdList.clear();
-    int ret = SDev_SendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
+    int ret = SendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
     if(ret==SUCCESS)
     {
         int arrSize = respLen / 2;
@@ -4944,7 +4944,7 @@ int DeviceConfig::getTargetEcuIpv6(const QString &vChnName, QStringList &ipList,
     c_uint32_t respLen = 1024;
     ipList.clear();
     v6MaskList.clear();
-    int ret = SDev_SendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
+    int ret = SendChnSetCmdWaitResponse(vChnName.toLatin1().data(), reinterpret_cast<unsigned char*>(arr.data()), arr.size(), reinterpret_cast<unsigned char*>(response.data()), &respLen, 1000);
     if (!ret)
     {
         if (int(response.size()) < 17)
@@ -4986,7 +4986,7 @@ int DeviceConfig::setDutAddressMask(const QString &vChnName, int index, const QS
     arr.emplace_back(ipArray[5]);
     arr.emplace_back(ipArray[6]);
     arr.emplace_back(ipArray[7]);
-    int ret= SDev_SendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
+    int ret= SendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
     return ret;
 }
 
@@ -5001,7 +5001,7 @@ int DeviceConfig::setInterfaceIPv4Address(const QString &vChnName, int index, co
     arr.emplace_back(ipArray[1]);
     arr.emplace_back(ipArray[2]);
     arr.emplace_back(ipArray[3]);
-    int ret= SDev_SendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
+    int ret= SendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
     return ret;
 }
 
@@ -5016,7 +5016,7 @@ int DeviceConfig::setSpecifyIpV4Address(const QString &vChnName, int index, cons
     arr.emplace_back(ipArray[1]);
     arr.emplace_back(ipArray[2]);
     arr.emplace_back(ipArray[3]);
-    int ret= SDev_SendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
+    int ret= SendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
     return ret;
 }
 
@@ -5028,7 +5028,7 @@ int DeviceConfig::setSpecifyIPv6Address(const QString &vChnName, int index, cons
     uByteArray arr={0x09};
     arr.emplace_back(index);
     arr.insert(arr.end(), ipv6Addr.begin(), ipv6Addr.end());
-    int ret=SDev_SendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
+    int ret=SendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
     return ret;
 }
 
@@ -5040,7 +5040,7 @@ int DeviceConfig::setEthChnLanIpv6(const QString &vChnName, int index, const QSt
     uByteArray arr={0x04};
     arr.emplace_back(index);
     arr.insert(arr.end(), ipv6Addr.begin(), ipv6Addr.end());
-    int ret=SDev_SendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
+    int ret=SendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
     return ret;
 }
 
@@ -5054,7 +5054,7 @@ int DeviceConfig::setEcuVlanId(const QString &vChnName, int index, c_uint16_t vl
     std::reverse(tmpArr.begin(), tmpArr.end());
     arr.emplace_back(tmpArr[0]);
     arr.emplace_back(tmpArr[1]);
-    int ret=SDev_SendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
+    int ret=SendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
     return ret;
 }
 
@@ -5068,7 +5068,7 @@ int DeviceConfig::setEcuVlanIdIpv6(const QString &vChnName, int index, c_uint16_
     std::reverse(tmpArr.begin(), tmpArr.end());
     arr.emplace_back(tmpArr[0]);
     arr.emplace_back(tmpArr[1]);
-    int ret=SDev_SendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
+    int ret=SendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
     return ret;
 }
 
@@ -5082,7 +5082,7 @@ int DeviceConfig::setTargetEcuIpv6(const QString &vChnName, int index, const QSt
     arr.emplace_back(index);
     arr.insert(arr.end(), ipv6Addr.begin(), ipv6Addr.end());
     arr.emplace_back(mask);
-    int ret=SDev_SendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
+    int ret=SendChnSetCmd(vChnName.toUtf8().data(),arr.data(),arr.size());
     return ret;
 }
 
@@ -5801,13 +5801,13 @@ int DeviceConfig::saveUserConfigByChannel(const QString &virtualName)
     }
     char deviceNameBuffer[100]{0};
     quint8 bufferLen{100};
-    auto &&ret{SDev_GetDeviceNameByChn(realChannel.data(),deviceNameBuffer,bufferLen)};
+    auto &&ret{GetDeviceNameByChn(realChannel.data(),deviceNameBuffer,bufferLen)};
     if(ret!=SUCCESS)
     {
         QMessageBox::information(this,tr("Save Failed!"),tr("Get device name failed.%1").arg(getReturnCodeStr(ret)));
         return ret;
     }
-    ret = SDev_SaveUserConfig(deviceNameBuffer);
+    ret = SaveUserConfig(deviceNameBuffer);
     QString text=ret==SUCCESS?tr("Save config to device success!"):tr("Save config failed! %1").arg(getReturnCodeStr(ret));
     QMessageBox::information(this,"Info",text);
     return ret;
@@ -6318,7 +6318,7 @@ void DeviceConfig::on_checkBox_isEnableFlexRayChannel2_clicked(bool checked)
     {
         enable=1;
     }
-    auto ret{SDev_SetInsideAssistNodeEnable(rChnName.toLatin1().data(),enable)};
+    auto ret{SetInsideAssistNodeEnable(rChnName.toLatin1().data(),enable)};
     if(ret!=0)
     {
         ui->checkBox_isEnableFlexRayChannel2->setChecked(!checked);
@@ -6902,9 +6902,9 @@ void DeviceConfig::on_groupBox_linMain_clicked(bool checked)
 {
     if(checked)
     {
-        ui->label_19->setEnabled(ui->LinidFilterCobox->currentIndex()!=SDevice::NoIdFilter);
-        ui->comboBox_linMode->setEnabled(ui->LinidFilterCobox->currentIndex()!=SDevice::NoIdFilter);
-        ui->stackedWidget_3->setEnabled(ui->LinidFilterCobox->currentIndex()!=SDevice::NoIdFilter);
+        ui->label_19->setEnabled(ui->LinidFilterCobox->currentIndex()!=DeBusDevice::NoIdFilter);
+        ui->comboBox_linMode->setEnabled(ui->LinidFilterCobox->currentIndex()!=DeBusDevice::NoIdFilter);
+        ui->stackedWidget_3->setEnabled(ui->LinidFilterCobox->currentIndex()!=DeBusDevice::NoIdFilter);
     }
 }
 
@@ -6913,9 +6913,9 @@ void DeviceConfig::on_groupBox_canMain_clicked(bool checked)
 {
     if(checked)
     {
-        ui->label_10->setEnabled(ui->CanIdFilterCombox->currentIndex()!=SDevice::NoIdFilter);
-        ui->comboBox_canMode->setEnabled(ui->CanIdFilterCombox->currentIndex()!=SDevice::NoIdFilter);
-        ui->stackedWidget_2->setEnabled(ui->CanIdFilterCombox->currentIndex()!=SDevice::NoIdFilter);
+        ui->label_10->setEnabled(ui->CanIdFilterCombox->currentIndex()!=DeBusDevice::NoIdFilter);
+        ui->comboBox_canMode->setEnabled(ui->CanIdFilterCombox->currentIndex()!=DeBusDevice::NoIdFilter);
+        ui->stackedWidget_2->setEnabled(ui->CanIdFilterCombox->currentIndex()!=DeBusDevice::NoIdFilter);
     }
 }
 

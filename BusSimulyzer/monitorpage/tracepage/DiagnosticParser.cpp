@@ -336,12 +336,12 @@ bool DiagnosticParser::parse(DiagnosticData &data)
     }
     switch (data.m_protocol)
     {
-    case SDevice::BusCAN:
+    case DeBusDevice::BusCAN:
     {
         return parseCanProtocol(data);
         break;
     }
-    case SDevice::BusLIN:
+    case DeBusDevice::BusLIN:
     {
         if(!parseLinProtocol(data))
         {
@@ -353,7 +353,7 @@ bool DiagnosticParser::parse(DiagnosticData &data)
         }
         break;
     }
-    case SDevice::BusETHERNET:
+    case DeBusDevice::BusETHERNET:
     {
         if(!parseIpProtocol(data))
         {
@@ -551,15 +551,15 @@ bool DiagnosticParser::parseIpProtocol(DiagnosticData &data)
 bool DiagnosticParser::parseUds(DiagnosticData &data)
 {
     QByteArray udsData;
-    if(SDevice::BusCAN==data.m_protocol)
+    if(DeBusDevice::BusCAN==data.m_protocol)
     {            
         udsData=data.m_rawData.mid(1);
     }
-    else if(SDevice::BusLIN==data.m_protocol)
+    else if(DeBusDevice::BusLIN==data.m_protocol)
     {
         udsData=data.m_rawData.mid(2);
     }
-    else if(SDevice::BusETHERNET==data.m_protocol)
+    else if(DeBusDevice::BusETHERNET==data.m_protocol)
     {
         udsData=data.m_rawData.mid(12);
     }

@@ -1,5 +1,5 @@
 ﻿#include "mainwindow.h"
-#include "SDev_Common.h"
+#include "Debus_Common.h"
 #include "channel.h"
 #include "busdataframe.h"
 #include "globalconstants.h"
@@ -7,7 +7,7 @@
 #include "SettingsManager.h"
 #include "periodicmsgreceiver.h"
 #include "someipmanager.h"
-#include "SDeviceDoip.h"
+#include "Debus_Doip.h"
 #include <QStyleFactory>
 #include <QThread>
 #include <QTranslator>
@@ -20,7 +20,7 @@
 extern "C" void ExcHndlInit(const char *pCrashFileName);
 bool isChinese = false;
 //注册自定义类型的信号
-static const char ICITS_ENGINE_NAME[] = "SDeviceManager.exe";
+static const char ICITS_ENGINE_NAME[] = "iEngine_Pro.exe";
 void registerAll()
 {
     qRegisterMetaType<PRxhMsg>("PRxhMsg");
@@ -34,56 +34,6 @@ void registerAll()
     qRegisterMetaType<pUTD>("pUTD");
 }
 
-//通过执行系统命令来检查任务是否存在
-static bool isTaskExist(QString taskName)
-{
-    QString cmdStr, resStr;
-    QProcess pros;
-
-    cmdStr = "tasklist -fi \"imagename eq " + taskName + "\"";
-    pros.start(cmdStr);
-    pros.waitForFinished();
-    resStr = pros.readAllStandardOutput();
-    if (resStr.contains(taskName)) {
-        return true;
-    }
-    return false;
-}
-
-bool executeFile(QString f)
-{
-    QFileInfo file(f);
-#ifndef F_NO_DEBUG
-    qDebug() << QObject::tr("f = %1").arg(f);
-#endif
-    if(file.exists()) {
-        QProcess busEngine;
-        busEngine.startDetached("\"" + f + "\"");
-        QThread::msleep(2500);
-        return true;
-    }
-    return false;
-}
-
-bool openBusEngine(){
-    if (isTaskExist(ICITS_ENGINE_NAME)) {
-        return true;
-    }
-
-    // not already exist, try to execute
-    QSettings settings;
-    QString path = settings.value("InstallPath", QDir::currentPath().replace("/", "\\")).toString() + "\\";
-    if (executeFile(path + ICITS_ENGINE_NAME) == true) {
-        return true;
-    }
-
-    QString appPath=qApp->applicationDirPath();  //IENGINE 和businsight 放在同一个目录下
-    if (executeFile(appPath + "/"+ICITS_ENGINE_NAME)) {
-        return true;
-    }
-
-    return false;
-}
 
 static inline QString getConfigPath()
 {
@@ -99,7 +49,6 @@ static inline QString getConfigPath()
     return configPath;
 }
 
-#include "lasaLog.h"
 int main(int argc, char *argv[])
 {
     QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
@@ -116,7 +65,7 @@ int main(int argc, char *argv[])
     //openBusEngine();
     registerAll();
     QString appPath=qApp->applicationDirPath()+"/"+ICITS_ENGINE_NAME;  //IENGINE 和businsight 放在同一个目录下
-    SDev_LibInitExt(appPath.toUtf8().data(),true);
+    DebusLibInitExt(appPath.toUtf8().data(),true);
     doIpInit();
     pMsgReciever=new PeriodicMsgReceiver(nullptr);
 
@@ -145,7 +94,7 @@ int main(int argc, char *argv[])
     }
     delete pMsgReciever;
 
-    SDev_LibExit();
+    DebusLibExit();
 
     dopIpExit();
 

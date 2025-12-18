@@ -4,7 +4,7 @@
 #include <QVariant>
 #include <QString>
 #include <memory>
-#include "SDev_ETHERNET.h"
+#include "Debus_ETHERNET.h"
 class BusDataFrame;
 class DgDoIpData;
 class SomeIpRawData;

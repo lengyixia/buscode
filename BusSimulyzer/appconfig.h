@@ -39,8 +39,8 @@ signals:
 private:
     void readConfig();
 
-    const QString m_company = "Dingyu";
-    const QString m_appName = "DeBusExplorer";
+    const QString m_company = "Dy";
+    const QString m_appName = "DeBus Explorer";
 };
 
 #endif // APPCONFIG_H

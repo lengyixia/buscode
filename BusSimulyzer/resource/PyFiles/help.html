@@ -28,7 +28,7 @@
 </head>
 <body>
 
-<h1 id="top">DeBusExplorer脚本功能帮助中心</h1>
+<h1 id="top">DeBus Explorer脚本功能帮助中心</h1>
 <p>文档提供了所有支持的函数和数据类型功能说明和基本使用方法。</p>
 <ol>
   <li>文档可通过左侧导航栏定位到具体位置，也可通过Ctrl+滚轮调整字体大小。</li>
@@ -638,7 +638,7 @@
         <dt>UdsReturn.NO_PORT_FOUND = -1</dt><dd>未找到端口（或因端口名输入错误导致查不到端口）</dd>
         <dt>UdsReturn.PORT_NOT_OPEN = -2</dt><dd>端口未打开</dd>
         <dt>UdsReturn.NO_DEVICE_FOUND = -3</dt><dd>未找到设备</dd>
-        <dt>UdsReturn.IENGINE_CONNECT_FAIL = -4</dt><dd>连接SDeviceManager失败</dd>
+        <dt>UdsReturn.IENGINE_CONNECT_FAIL = -4</dt><dd>连接DeBusManager失败</dd>
         <dt>UdsReturn.NO_MESSAGE_RECIEVED = -5</dt><dd>在读取消息时，在waittime时间内未收到任何消息</dd>
         <dt>UdsReturn.DEVICE_NOT_SUPORT = -6</dt><dd>下位机不支持此功能</dd>
         <dt>UdsReturn.LAUCH_IENGINE_FAIL = -7</dt><dd>下位机不支持此功能</dd>
@@ -1130,7 +1130,7 @@
 </html>
 
 <div class="section">
-    <h2 id="sdev_send_can_frame">sdev_send_can_frame(busName:str,frameName:str,option:int) -> int</h2>
+    <h2 id="send_can_frame">send_can_frame(busName:str,frameName:str,option:int) -> int</h2>
     <ul>
     <li>busName:通道名，比如'CAN-1'</li>
     <li>frameName:通道名，数据库中的CAN消息名称，加载数据库后可通过IDE右侧Sybols一列查看和复制名称</li>
@@ -1147,7 +1147,7 @@
 </div>
 
 <div class="section">
-    <h2 id="sdev_recv_can_msg">sdev_recv_can_msg(busName:str,max_wait_time:int) -> list</h2>
+    <h2 id="recv_can_msg">recv_can_msg(busName:str,max_wait_time:int) -> list</h2>
     <ul>
     <li>busName:通道名，比如'CAN-1'</li>
     <li>max_wait_time:等待最长时间，超时未接收到消息则判定为接收数据失败</li>
@@ -1163,15 +1163,15 @@
     <pre>
     <code>
     max_wait_time = 1000
-    ret = sdev_recv_can_msg('CAN-2', max_wait_time)
-    print('sdev_recv_can_msg:',ret)
-    print('sdev_recv_can_msg:',ret[3].hex())
+    ret = recv_can_msg('CAN-2', max_wait_time)
+    print('recv_can_msg:',ret)
+    print('recv_can_msg:',ret[3].hex())
     </code>
     </pre>
 </div>
 
 <div class="section">
-    <h2 id="sdev_recv_can_msg_ext">sdev_recv_can_msg_ext(bus_name:str,max_wait_time:int) -> list</h2>
+    <h2 id="recv_can_msg_ext">recv_can_msg_ext(bus_name:str,max_wait_time:int) -> list</h2>
     <ul>
     <li>busName:通道名，比如'CAN-1'</li>
     <li>max_wait_time:等待最长时间，超时未接收到消息则判定为接收数据失败</li>
@@ -1187,9 +1187,9 @@
     <p>主动接收一帧CAN消息，并获取消息在数据库中的名称，例:</p>
     <pre>
     <code>
-    ret = sdev_recv_can_msg_ext('CAN-2', max_wait_time)
-    print("sdev_recv_can_msg_ext:",ret)
-    print('sdev_recv_can_msg_ext:',ret[3].hex())
+    ret = recv_can_msg_ext('CAN-2', max_wait_time)
+    print("recv_can_msg_ext:",ret)
+    print('recv_can_msg_ext:',ret[3].hex())
     </code>
     </pre>
 </div>
@@ -1213,7 +1213,7 @@
 </div>
 
 <div class="section">
-    <h2 id="sdev_lin_master_send_frame">sdev_lin_master_send_frame(channel_name:str,frame_name:str,auto_checksum:int=1,user_checksum:int=0)->int</h2>
+    <h2 id="lin_master_send_frame">lin_master_send_frame(channel_name:str,frame_name:str,auto_checksum:int=1,user_checksum:int=0)->int</h2>
     <ul>
     <li>channel_name:通道名，比如'LIN-1'</li>
     <li>frame_name:数据库中消息名称，加载了数据库后可从代码编辑区右侧Symbols一栏查看和复制</li>
@@ -1224,14 +1224,14 @@
     <p>发送数据库中的LIN消息，例:</p>
     <pre>
     <code>
-    ret=sdev_lin_master_send_frame('LIN-1','ASWSLDim_Lin1PartNrFr02')
-    print('sdev_lin_master_send_frame:',ret)
+    ret=lin_master_send_frame('LIN-1','ASWSLDim_Lin1PartNrFr02')
+    print('lin_master_send_frame:',ret)
     </code>
     </pre>
 </div>
 
 <div class="section">
-    <h2 id="sdev_set_lin_slave_data">sdev_set_lin_slave_data(channel_name:str,id:int,raw_data:bytes,auto_checksum:int=1,save_flag:int=0)->int</h2>
+    <h2 id="set_lin_slave_data">set_lin_slave_data(channel_name:str,id:int,raw_data:bytes,auto_checksum:int=1,save_flag:int=0)->int</h2>
     <ul>
     <li>channel_name:通道名，比如'LIN-1'</li>
     <li>id:消息ID</li>
@@ -1243,18 +1243,18 @@
     <p>向从节点添加一帧LIN消息，例:</p>
     <pre>
     <code>
-    ret=sdev_set_lin_slave_data('LIN-1',0x11, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))
-    print('sdev_set_lin_slave_data:',ret)
-    ret=sdev_enable_lin_slave_data('LIN-1',0x11,1)
-    print('sdev_enable_lin_slave_data:',ret)
-    ret=sdev_clear_lin_slave_data('LIN-1',0x11)#注释掉，然后用Send LIN Message Window发送帧头
+    ret=set_lin_slave_data('LIN-1',0x11, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))
+    print('set_lin_slave_data:',ret)
+    ret=enable_lin_slave_data('LIN-1',0x11,1)
+    print('enable_lin_slave_data:',ret)
+    ret=clear_lin_slave_data('LIN-1',0x11)#注释掉，然后用Send LIN Message Window发送帧头
     print(ret)
     </code>
     </pre>
 </div>
 
 <div class="section">
-    <h2 id="sdev_enable_lin_slave_data">sdev_enable_lin_slave_data(channel_name:str,id:int,enable:int,save_flag:int=0)->int</h2>
+    <h2 id="enable_lin_slave_data">enable_lin_slave_data(channel_name:str,id:int,enable:int,save_flag:int=0)->int</h2>
     <ul>
     <li>channel_name:通道名，比如'LIN-1'</li>
     <li>id:消息ID</li>
@@ -1265,14 +1265,14 @@
     <p>使能从节点中已经添加好的一帧LIN消息，例:</p>
     <pre>
     <code>
-    ret=sdev_enable_lin_slave_data('LIN-1',0x11,1)
-    print('sdev_enable_lin_slave_data:',ret)
+    ret=enable_lin_slave_data('LIN-1',0x11,1)
+    print('enable_lin_slave_data:',ret)
     </code>
     </pre>
 </div>
 
 <div class="section">
-    <h2 id="sdev_clear_lin_slave_data">sdev_clear_lin_slave_data(channel_name:str,id:int,save_flag:int=0)->int</h2>
+    <h2 id="clear_lin_slave_data">clear_lin_slave_data(channel_name:str,id:int,save_flag:int=0)->int</h2>
     <ul>
     <li>channel_name:通道名，比如'LIN-1'</li>
     <li>id:消息ID</li>
@@ -1281,14 +1281,14 @@
     <p>删除从节点中已经添加好的一帧LIN消息，例</p>
     <pre>
     <code>
-    ret=sdev_clear_lin_slave_data('LIN-1',0x11)#注释掉，然后用Send LIN Message Window发送帧头
+    ret=clear_lin_slave_data('LIN-1',0x11)#注释掉，然后用Send LIN Message Window发送帧头
     print(ret)
     </code>
     </pre>
 </div>
 
 <div class="section">
-    <h2 id="sdev_recv_lin_msg">sdev_recv_lin_msg(channel_name:str,max_wait_time:int)->list</h2>
+    <h2 id="recv_lin_msg">recv_lin_msg(channel_name:str,max_wait_time:int)->list</h2>
     <ul>
     <li>channel_name:通道名，比如'LIN-1'</li>
     <li>max_wait_time:等待最长时间，超时未接收到消息则判定为接收数据失败</li>
@@ -1303,14 +1303,14 @@
     <p>主动接收一帧LIN消息，例:</p>
     <pre>
     <code>
-    ret=sdev_recv_lin_msg('LIN-3',1000)
-    print('sdev_recv_lin_msg:',ret[3].hex())
+    ret=recv_lin_msg('LIN-3',1000)
+    print('recv_lin_msg:',ret[3].hex())
     </code>
     </pre>
 </div>
 
 <div class="section">
-    <h2 id="sdev_recv_lin_msg_ext">sdev_recv_lin_msg_ext(channel_name:str,max_wait_time:int)->list</h2>
+    <h2 id="recv_lin_msg_ext">recv_lin_msg_ext(channel_name:str,max_wait_time:int)->list</h2>
     <ul>
     <li>channel_name:通道名，比如'LIN-1'</li>
     <li>max_wait_time:等待最长时间，超时未接收到消息则判定为接收数据失败</li>
@@ -1326,15 +1326,15 @@
     <p>主动接收一帧LIN消息并获取消息在数据库中的名称，例:</p>
     <pre>
     <code>
-    ret=sdev_recv_lin_msg_ext('LIN-3',1000)
-    print('sdev_recv_lin_msg_ext:',ret)
-    print('sdev_recv_lin_msg_ext:',ret[3].hex())
+    ret=recv_lin_msg_ext('LIN-3',1000)
+    print('recv_lin_msg_ext:',ret)
+    print('recv_lin_msg_ext:',ret[3].hex())
     </code>
     </pre>
 </div>
 
 <div class="section">
-    <h2 id="sdev_send_fr_msg">sdev_send_fr_msg(chn_name:str,option:int,slotId : int,offset:int,repetition:int,data:bytearray) -> int</h2>
+    <h2 id="send_fr_msg">send_fr_msg(chn_name:str,option:int,slotId : int,offset:int,repetition:int,data:bytearray) -> int</h2>
     <ul>
     <li>chn_name:通道名，比如'FLEXRAY-1'</li>
     <li>option:bit0:start up frame indicator,bit1:sync frame indicator,bit2:Data/nullFrame,bit3:payload preamble indicator</li>
@@ -1347,14 +1347,14 @@
     <p>发送一帧自定义的FLEXRAY消息，例:</p>
     <pre>
     <code>
-    ret=sdev_send_fr_msg('FlexRay-1',0xff,0x66,0,1,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))
-    print('sdev_send_fr_msg:',ret)
+    ret=send_fr_msg('FlexRay-1',0xff,0x66,0,1,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))
+    print('send_fr_msg:',ret)
     </code>
     </pre>
 </div>
 
 <div class="section">
-    <h2 id="sdev_send_fr_frame_once">sdev_send_fr_frame_once(chn_name:str,frame_name:str,option:int) -> int</h2>
+    <h2 id="send_fr_frame_once">send_fr_frame_once(chn_name:str,frame_name:str,option:int) -> int</h2>
     <ul>
     <li>chn_name:通道名，比如'FLEXRAY-1'</li>
     <li>frame_name:数据库中消息名称，加载了数据库后可从代码编辑区右侧Symbols一栏查看和复制</li>
@@ -1364,14 +1364,14 @@
     <p>发送一帧数据库中的FLEXRAY消息，例:</p>
     <pre>
     <code>
-    ret=sdev_send_fr_frame_once('FlexRay-1','AdcuBackBoneFr11',0xff)
-    print('sdev_send_fr_msg:',ret)
+    ret=send_fr_frame_once('FlexRay-1','AdcuBackBoneFr11',0xff)
+    print('send_fr_msg:',ret)
     </code>
     </pre>
 </div>
 
 <div class="section">
-    <h2 id="sdev_recv_fr_msg">sdev_recv_fr_msg(channel_name:str,max_wait_time:int)->list</h2>
+    <h2 id="recv_fr_msg">recv_fr_msg(channel_name:str,max_wait_time:int)->list</h2>
     <ul>
     <li>channel_name:通道名，比如'LIN-1'</li>
     <li>max_wait_time:等待最长时间，超时未接收到消息则判定为接收数据失败</li>
@@ -1390,9 +1390,9 @@
     <p>主动接收一帧FLEXRAY消息并获取消息在数据库中的名称，例:</p>
     <pre>
     <code>
-    ret=sdev_recv_fr_msg('FlexRay-1',1000)
-    print('sdev_recv_fr_msg:',ret)
-    print('sdev_recv_fr_msg:',ret[6].hex())
+    ret=recv_fr_msg('FlexRay-1',1000)
+    print('recv_fr_msg:',ret)
+    print('recv_fr_msg:',ret[6].hex())
     </code>
     </pre>
 </div>

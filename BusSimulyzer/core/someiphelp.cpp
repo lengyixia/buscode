@@ -259,3 +259,36 @@ QString getVector2StName(std::shared_ptr<Cpp> cpp)
     }
     return "unknow";
 }
+
+QString byteArrayToHexString(const QByteArray &data)
+{
+    QString hexString;
+    for (char c : data)
+    {
+        hexString.append(QString("%1").arg(static_cast<char>(c), 2, 16, QChar('0')).toUpper());
+    }
+    return hexString;
+}
+
+QByteArray hexStringToByteArray(const QString &hexString)
+{
+    QByteArray result;
+
+    // 确保十六进制字符串长度为偶数
+    if (hexString.length() % 2 != 0)
+    {
+        return result;
+    }
+
+    // 处理每两个字符（一个字节）
+    for (int i = 0; i < hexString.length(); i += 2) {
+        bool ok;
+        char byte = static_cast<char>(hexString.mid(i, 2).toUShort(&ok, 16));
+        if (!ok) {
+            return QByteArray(); // 转换失败时返回空向量
+        }
+        result.push_back(byte);
+    }
+
+    return result;
+}

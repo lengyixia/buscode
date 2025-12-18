@@ -188,7 +188,6 @@ protected:
     void hideEvent(QHideEvent *event) override;
     bool event(QEvent *e) override;
     void getAllOverlappingControls(QList<PanelWidgetBase*>& overlappingControls);
-    void setElementValue(ElementValue &value, std::shared_ptr<Cpp> cpp, double val);
     // SOMEIP
     void sendSomeIpValue(double phyvalue);
     QWidget* p_CenterWidget = nullptr;
@@ -202,12 +201,13 @@ protected:
 signals:
     void sigRemoveItem(PanelWidgetBase* item); //删除组件时，删除其绑定的相应的信号
     void sigValueChanged(quint32 msgId,const QString &vName,const QString &sigName,const QString &sigValue); //发送组件修改值发出的信号
-    void sigValueChanged(quint16 serviceId, const QString &fileName, const QString &pathName, const QString &fieldName, const QString &instanceName);
+    void sigSomeIpValueChanged(quint16 serviceId, const QString &arxmlfilePath, const QString &fieldName, const QString &instanceName);
     void signalBand(const QString &chnName,const QString &idstr,const QString &signame,PanelWidgetBase* item); //组件绑定信号
     void sigSendBand(const QString &chnName,quint32 id,const QString &signalName); //解除绑定信号
+    void someIpSigSendBand(const QString &arxmlfilePath, const QString &interfaceName, const QString &instanceName);
     void sigSendBand(const QString &fileName,const QString &interfaceName,const QString &instanceName); //解除绑定信号
     void deleSigHasBand(const QString &chnName,quint32 id,const QString &signalName); //每当panelWidgetBase中绑定新的信号时，会将原来绑定的信号删除
-    void deleSigHasBand(const QString &fileName,const QString &interfaceName,const QString &instanceName); //解除绑定信号
+    void someIpdeleSigHasBand(const QString &fileName,const QString &interfaceName,const QString &instanceName); //解除绑定信号
     //clock组件使用的信号
     void StartSendData(bool);
     void sigReloadCustomComponent();

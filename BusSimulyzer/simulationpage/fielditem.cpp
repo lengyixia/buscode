@@ -79,8 +79,8 @@ QVariant FieldItem::data(int column) const
     {
         if (0 == column)
         {
-            int vectorSize{(int)cppStruct->subElements->size()};
-            return "Values" + QString("{min=0, max=%1}").arg(vectorSize);
+            int vectorMaxSize{(int)cppStruct->vectorMaxSize};
+            return "Values" + QString("{min=0, max=%1}").arg(vectorMaxSize);
         }
         else if (1 == column)
             return cppStruct->shortName.data();

@@ -8,11 +8,11 @@
 #include "xmodule.h"
 #include <QMutex>
 #include <QWaitCondition>
-#include "SDeviceDoip.h"
+#include "Debus_Doip.h"
 #include <QStringList>
 #include <QMap>
 #include <QTimer>
-#include "SDev_Types.h"
+#include "Debus_Types.h"
 #include "appsingleton.h"
 #include "projectobject.h"
 #include "conversion.h"

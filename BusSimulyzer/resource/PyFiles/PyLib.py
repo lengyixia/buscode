@@ -70,13 +70,13 @@ def updateFlexraySignal(dbSignalName : str, phyValue : float, moduleName : str) 
     return m_bscore.updateFlexraySignal(levelInfo[1], levelInfo[2], phyValue, moduleName)
 
 #--------------------Flexray-------------------------
-def sdev_send_fr_msg(chn_name:str,option:int,slotId : int,offset:int,repetition:int,data:bytearray) -> int:
+def send_fr_msg(chn_name:str,option:int,slotId : int,offset:int,repetition:int,data:bytearray) -> int:
     return m_bscore.sdevSendFrMsg(chn_name,option,slotId,offset,repetition,data)
 
-def sdev_send_fr_frame_once(chn_name:str,frame_name:str,option:int) -> int:
+def send_fr_frame_once(chn_name:str,frame_name:str,option:int) -> int:
     return m_bscore.sdevSendFrFrameOnce(chn_name,frame_name,option)
 
-def sdev_recv_fr_msg(channel_name:str,max_wait_time:int)->list:
+def recv_fr_msg(channel_name:str,max_wait_time:int)->list:
     ret,flag,id,offset,repetition,cycle_count,data,timestamp,error_code,msg_name=m_bscore.sdevRecvFrMsg(channel_name,max_wait_time)
     return [ret,flag,id,offset,repetition,cycle_count,data.data(),timestamp,error_code,msg_name]
 
@@ -164,27 +164,27 @@ def setCanEnable(bus_name : str, enable : bool) -> int:
 def setCanFdOption(bus_name : str, canFdEnable : bool, brsEnable : bool, arbi_rate : int, data_rate : int) -> int:
     return m_bscore.setCanFdOption(bus_name, canFdEnable, brsEnable, arbi_rate, data_rate)
 
-def sdev_send_can_remote_msg(bus_name:str,id:int,dlc:int,use_canfd:int) -> int:
+def send_can_remote_msg(bus_name:str,id:int,dlc:int,use_canfd:int) -> int:
     return m_bscore.sdevSendCanRemoteMsg(bus_name, id, data,option)
 
-def sdev_recv_can_msg(bus_name:str,max_wait_time:int) -> list:
+def recv_can_msg(bus_name:str,max_wait_time:int) -> list:
     ret,flag,can_id,received_data,timestamp,err_code=m_bscore.sdevRecvCanMsg(bus_name,max_wait_time)
     return [ret,flag,can_id,received_data.data(),timestamp,err_code]
 
-def sdev_recv_can_msg_ext(bus_name:str,max_wait_time:int) -> list:
+def recv_can_msg_ext(bus_name:str,max_wait_time:int) -> list:
     ret,flag,can_id,received_data,timestamp,err_code,message_name=m_bscore.sdevRecvCanMsgExt(bus_name,max_wait_time)
     return [ret,flag,can_id,received_data.data(),timestamp,err_code,message_name]
 
-def sdev_send_can_frame(bus_name:str,frame_name:str,option:int) -> int:
+def send_can_frame(bus_name:str,frame_name:str,option:int) -> int:
     return m_bscore.sdevSendCanFrame(bus_name,frame_name,option)
 
-def sdev_send_can_data_has_e2e(bus_name:str,frame_name:str,can_id:int,option:int,data:bytes,rolling_counter:int,callback) -> int:
+def send_can_data_has_e2e(bus_name:str,frame_name:str,can_id:int,option:int,data:bytes,rolling_counter:int,callback) -> int:
     return m_bscore.sdevSendCanDataHasE2E(bus_name,frame_name,can_id,option,data,rolling_counter,callback)
 
-def sdev_send_can_frame_has_e2e(bus_name:str,frame_name:str,option:c_ubyte,rolling_counter:int,callback) -> int:
+def send_can_frame_has_e2e(bus_name:str,frame_name:str,option:c_ubyte,rolling_counter:int,callback) -> int:
     return m_bscore.sdevSendCanFrameHasE2e(bus_name,frame_name,option,rolling_counter,callback)
 
-def sdev_send_can_data_has_e2e_ext(bus_name:str,frame_name:str,can_id:int,option:int,data:bytes,rolling_counter:int) -> int:
+def send_can_data_has_e2e_ext(bus_name:str,frame_name:str,can_id:int,option:int,data:bytes,rolling_counter:int) -> int:
     return m_bscore.sdevSendCanDataHasE2eExt(bus_name,frame_name,can_id,option,data,rolling_counter)
 
 #--------------------do can-------------------------
@@ -202,23 +202,23 @@ def recv_docan_data(channel_name:str)->Tuple[int,bytes]:
 def send_lin_raw_data(channel_name:str,id:int,raw_data:bytearray,auto_checksum:int=1)->int:
     return m_bscore.sendLinRawData(channel_name,id,raw_data,auto_checksum)
 
-def sdev_lin_master_send_frame(channel_name:str,frame_name:str,auto_checksum:int=1,user_checksum:int=0)->int:
+def lin_master_send_frame(channel_name:str,frame_name:str,auto_checksum:int=1,user_checksum:int=0)->int:
     return m_bscore.sdevLinMasterSendFrame(channel_name,frame_name,auto_checksum,user_checksum)
 
-def sdev_set_lin_slave_data(channel_name:str,id:int,raw_data:bytes,auto_checksum:int=1,save_flag:int=0)->int:
+def set_lin_slave_data(channel_name:str,id:int,raw_data:bytes,auto_checksum:int=1,save_flag:int=0)->int:
     return m_bscore.sdevSetLinSlaveData(channel_name,id,raw_data,auto_checksum,save_flag)
 
-def sdev_enable_lin_slave_data(channel_name:str,id:int,enable:int,save_flag:int=0)->int:
+def enable_lin_slave_data(channel_name:str,id:int,enable:int,save_flag:int=0)->int:
     return m_bscore.sdevEnableLinSlaveData(channel_name,id,enable,save_flag)
 
-def sdev_clear_lin_slave_data(channel_name:str,id:int,save_flag:int=0)->int:
+def clear_lin_slave_data(channel_name:str,id:int,save_flag:int=0)->int:
     return m_bscore.sdevClearLinSlaveData(channel_name,id,save_flag)
 
-def sdev_recv_lin_msg(channel_name:str,max_wait_time:int)->list:
+def recv_lin_msg(channel_name:str,max_wait_time:int)->list:
     ret,flag,id,data,checksum,timestamp,error_code=m_bscore.sdevRecvLinMsg(channel_name,max_wait_time)
     return [ret,flag,id,data.data(),checksum,timestamp,error_code]
 
-def sdev_recv_lin_msg_ext(channel_name:str,max_wait_time:int)->list:
+def recv_lin_msg_ext(channel_name:str,max_wait_time:int)->list:
     ret,flag,id,data,checksum,timestamp,error_code,msg_name=m_bscore.sdevRecvLinMsgExt(channel_name,max_wait_time)
     return [ret,flag,id,data.data(),checksum,timestamp,error_code,msg_name]
 

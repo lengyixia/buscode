@@ -5,8 +5,8 @@
 #include "SysVar.h"
 #include "blflogwritter.h"
 #include "csvwriter.h"
-#include "SDev_CAN.h"
-#include "SDev_LIN.h"
+#include "Debus_CAN.h"
+#include "Debus_LIN.h"
 #include <QSharedPointer>
 #include <functional>
 #include <QMetaType>

@@ -1,4 +1,4 @@
-#ifndef TRACEPROXYMODEL_H
+﻿#ifndef TRACEPROXYMODEL_H
 #define TRACEPROXYMODEL_H
 
 #include <QSortFilterProxyModel>
@@ -12,9 +12,7 @@ class TraceProxyModel : public QSortFilterProxyModel
     Q_OBJECT
 public:
     TraceProxyModel(TraceFilterData &filterData,QObject *parent = nullptr);
-    void setIsFolder(bool b){isFolder=true;}
-//    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-//    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    void setIsFolder(bool b){isFolder=b;}
     bool hasChildren(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole)const override;
 protected:

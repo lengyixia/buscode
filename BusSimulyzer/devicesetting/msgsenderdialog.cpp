@@ -7,9 +7,9 @@
 #include <QListWidgetItem>
 #include <QLineEdit>
 
-#include "SDev_Types.h"
-#include "SDev_DeviceSetting.h"
-#include "SDev_Common_c++.h"
+#include "Debus_Types.h"
+#include "Debus_DeviceSetting.h"
+#include "Debus_Common_c++.h"
 
 MsgSenderDialog::MsgSenderDialog(QWidget *parent) :
     QDialog(parent),
@@ -50,7 +50,7 @@ void MsgSenderDialog::on_refreshBtn_clicked()
 
     char devNames[1024] = {0};
     int ret = 0;
-    ret = SDev_GetDevNames(devNames,sizeof(devNames));
+    ret = GetDevNames(devNames,sizeof(devNames));
     if(ret != SUCCESS)
     {
         qDebug() << __LINE__ << ret;
@@ -79,7 +79,7 @@ void MsgSenderDialog::on_sendBtn_clicked()
     }
 
     int ret = 0;
-    ret = SDev_SendRawDataStrToDev(devName.toLatin1().data(),
+    ret = SendRawDataStrToDev(devName.toLatin1().data(),
                                 (quint8*)text.toLatin1().data());
     if(ret != SUCCESS) qDebug() << __LINE__ << ret;
 }
@@ -123,7 +123,7 @@ void MsgSenderDialog::on_autoRunBtn_clicked()
         if((sl.count() == 0) || sl[0].isEmpty()) continue;
 
         int ret = 0;
-        ret = SDev_SendRawDataStrToDev(devName.toLatin1().data(),
+        ret = SendRawDataStrToDev(devName.toLatin1().data(),
                                     (quint8*)sl[0].toLatin1().data());
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
     }
@@ -143,13 +143,13 @@ void MsgSenderDialog::on_devNamesCb_currentTextChanged(const QString &arg1)
     {
         auto &&deviceName{ui->devNamesCb->itemText(i)};
         int ret = 0;
-        ret = SDev_SetDevRawDataCallBackObj(deviceName.toLatin1().data(),nullptr);
+        ret = SetDevRawDataCallBackObj(deviceName.toLatin1().data(),nullptr);
         if(ret != SUCCESS)
             qDebug() << __LINE__ << ret;
     }
 
     int ret = 0;
-    ret = SDev_SetDevRawDataCallBackObj(arg1.toLatin1().data(),
+    ret = SetDevRawDataCallBackObj(arg1.toLatin1().data(),
                                      std::bind(&MsgSenderDialog::devRawDataCb,this,std::placeholders::_1,std::placeholders::_2));
     if(ret != SUCCESS) qDebug() << __LINE__ << ret;
 }

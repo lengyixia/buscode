@@ -1,10 +1,10 @@
 ﻿#include "someipmanager.h"
 #include "SettingsManager.h"
-#include "SDeviceSomeip.h"
+#include "Debus_Someip.h"
 #include "appsingleton.h"
 #include "etharxmlserviceinfo.h"
 #include "pythonhandlercontrol.h"
-#include "SDev_Common_C++.h"
+#include "Debus_Common_C++.h"
 #include "projectobject.h"
 #include "someiphelp.h"
 #include "someipinterfacesettingdialog.h"
@@ -25,16 +25,15 @@ SomeIpManager::SomeIpManager(QObject *parent)
 void SomeIpManager::serviceFieldValueMethodCallRespCallBack(ServiceId serviceId, MethodId methodId, const FieldValue *value, char returncode, const char *fieldName)
 {
     QByteArray bytes(value->value, value->len);
-    QString fdname(fieldName);
-    if(!fdname.isEmpty())
-    {
-        auto&& path=ServiceIdOfFileName.value(serviceId);
-        if(!path.isEmpty())
-            modifyFieldInfoByRawData(path,fieldName,bytes);
-    }
 
     if (!QString::fromStdString(fieldName).isEmpty())
     {
+        QString arxmlfilePath;
+        if (ServiceIdOfFileName.contains(serviceId))
+        {
+            arxmlfilePath = ServiceIdOfFileName[serviceId];
+        }
+        modifyFieldInfoByRawData(arxmlfilePath, fieldName, bytes);
         emit sigRecvFieldValue(serviceId, methodId, QString(fieldName), bytes);
     }
     else
@@ -81,7 +80,7 @@ bool SomeIpManager::WillStartSomeIP()
         ::setSomeIpRawDataCallbackObj(traceUsingFunc);
 
         auto traceUsingFuncFromSDk{bind(&SomeIpManager::ethernetRawDataCallBackFromSDK, this, placeholders::_1)};
-        ::SDev_SetEthRawDataCallBackObj(traceUsingFuncFromSDk);
+        ::SetEthRawDataCallBackObj(traceUsingFuncFromSDk);
 
         // 设置服务订阅状态发生改变时用于通知的回调函数
         auto stateChangeFunc{bind(&SomeIpManager::SubscripteStateCallback, this, placeholders::_1,
@@ -114,9 +113,19 @@ int SomeIpManager::addOfferService(WindowId winid, const QString &filePath, cons
     auto &vec{OfferedServiceInfo[interface->serviceInterfaceId]};
     if (vec.contains(winid)) // 该窗口已经配置过该instance
         return 0;
+    if (m_serverList.contains(interface->serviceInterfaceId))
+    {
+        vec.push_back(winid);
+        return 0;
+    }
     auto ret{::addOfferServiceFromDatabase(arxmlhandle, instanceName.toStdString().data(), GateWayMappedipAddr)};
     if (!ret)
         vec.append(winid); // 没有配置将窗口id加入到vector中
+    auto methodIdList{interface->method};
+    for (auto method: methodIdList)
+    {
+        setServiceMethodCallRun(interface->serviceInterfaceId, method->methodId);
+    }
     return ret;
 }
 
@@ -124,9 +133,12 @@ int SomeIpManager::removeOfferService(WindowId winid, ServiceId id)
 {
     auto& vec{OfferedServiceInfo[id]};
     vec.removeOne(winid);
-    m_serverList.removeAll(id);
+
     if(vec.empty()) // 所有配置过该示例的窗口都移除了该实例，则在SDK中删除该实例
+    {
+        m_serverList.removeAll(id);
         return ::removeOfferService(id);
+    }
     return 0;
 }
 
@@ -139,6 +151,11 @@ int SomeIpManager::addRequiredService(WindowId winid, const QString &filePath, c
     auto& vec=RequiredServiceInfo[interface->serviceInterfaceId];
     if(vec.contains(winid))
         return 0;
+    if (m_clientList.contains(interface->serviceInterfaceId))
+    {
+        vec.push_back(winid);
+        return 0;
+    }
     auto ret{::addRequiredServiceFromDatabase(arxmlhandle, instanceName.toStdString().data(), groupToSubcript, GateWayMappedipAddr)};
     if (!ret)
         vec.append(winid);
@@ -149,9 +166,12 @@ int SomeIpManager::removeRequiredService(WindowId winid, ServiceId id)
 {
     auto& vec{RequiredServiceInfo[id]};
     vec.removeOne(winid);
-    m_clientList.removeAll(id);
+
     if(vec.empty()) // 所有配置过该示例的窗口都移除了该实例，则在SDK中删除该实例
+    {
+        m_clientList.removeAll(id);
         return ::removeRequiredService(id);
+    }
     return 0;
 }
 
@@ -460,7 +480,7 @@ void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method
 
 void SomeIpManager::MethodRun(ServiceId serviceId, MethodId methodId, const FieldValue* in, FieldValue *out)
 {
-    CharVector rawData;
+    CharVector rawData(in->value, in->value + in->len);
     if (!in) return;
     static QString hexString;
     hexString = vectorToHexString(rawData);
@@ -515,6 +535,12 @@ void SomeIpManager::SubscripteStateCallback(const SubscriptState *offersState, i
         requirestateList.push_back(requiresState[i]);
     }
     emit sigsubscripteStateChange(offerstateList,requirestateList);
+}
+
+void SomeIpManager::setServiceMethodCallRun(ServiceId serviceId, MethodId methodId)
+{
+    auto func = std::bind(&SomeIpManager::MethodRun, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4);
+    ::setServiceMethodCallRunObj(serviceId, methodId, MethodCallRunObj(func));
 }
 
 QList<EventId> SomeIpManager::getRequiredServiceSubscribedEventGroup(ServiceId serviceid)

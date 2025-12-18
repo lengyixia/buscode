@@ -11,7 +11,7 @@
 #include <QtMath>
 #include <QScrollBar>
 #include "someiphelp.h"
-#include "SDeviceSomeip.h"
+#include "Debus_Someip.h"
 #include "SomeipRawDataParsed.h"
 #include "etharxmlserviceinfo.h"
 
@@ -189,7 +189,7 @@ void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 void TraceModel::appendData(const std::shared_ptr<DgDoIpData> &dataframe)
 {
     QByteArray data((char*)dataframe->rawData.data(),dataframe->rawData.length());
-    DiagnosticData diagnosticData{data,SDevice::BusETHERNET,0,QString{},QString{},QString{},false,QByteArray{}};
+    DiagnosticData diagnosticData{data,DeBusDevice::BusETHERNET,0,QString{},QString{},QString{},false,QByteArray{}};
     DiagnosticParser::parse(diagnosticData);
 
     if (isSliderInBottom||m_rootItem->childCount()<m_maxRow)

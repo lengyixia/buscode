@@ -92,10 +92,8 @@ void EthernetConfigurationWidget::initMsgView()
 
 void EthernetConfigurationWidget::initPtView()
 {
-//    m_PtModel = new FieldModel(ui->ptTreeView, this);
+    m_PtModel = new FieldModel(ui->ptTreeView, this);
     ui->ptTreeView->setModel(m_PtModel);
-    m_PtDelegate = new FieldDelegate(this);
-    ui->ptTreeView->setItemDelegate(m_PtDelegate);
 }
 
 void EthernetConfigurationWidget::on_msgTableView_clicked(const QModelIndex &index)

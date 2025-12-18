@@ -5,7 +5,7 @@
 #include <QtConcurrent>
 #include "appsingleton.h"
 #include "arxmlfiledialog.h"
-#include "SDeviceSomeip.h"
+#include "Debus_Someip.h"
 #include "panelsiganaldisplaydialog.h"
 #include "databasepage.h"
 

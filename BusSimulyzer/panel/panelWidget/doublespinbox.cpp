@@ -348,7 +348,7 @@ void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)
         ui->doubleSpinBox->setDecimals(m_digit);
         ui->doubleSpinBox->setValue(m_sig.defaultValue);
 
-        emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
+        emit someIpSigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
     }
     else
     {

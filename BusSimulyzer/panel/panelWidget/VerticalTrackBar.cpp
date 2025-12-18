@@ -127,6 +127,62 @@ void VerticalTrackBar::copyControl(PanelWidgetBase *control)
     PanelWidgetBase::copyControl(control);
 }
 
+void VerticalTrackBar::refreshSomeIpData()
+{
+    double phyvalue{m_sig.m_cpp->getPhyValue().getValueNum()};
+    ui->doubleSpinBox->blockSignals(true);
+    ui->doubleSpinBox->setValue(phyvalue);
+    ui->doubleSpinBox->blockSignals(false);
+
+    ui->horizontalSlider1->blockSignals(true);
+    if(!m_sig.m_sigName.isEmpty()||!m_sig.m_fieldName.isEmpty())
+    {
+        double maxSlider=ui->horizontalSlider1->maximum();
+        double minSlider=ui->horizontalSlider1->minimum();
+        double maxPhy=m_sig.m_maxPhyValue;
+        double minPhy=m_sig.m_minPhyValue;
+        int value=((phyvalue-minPhy)/(maxPhy-minPhy))*(maxSlider-minSlider);
+        ui->horizontalSlider1->setValue(value);
+        ui->horizontalSlider1->setCurValue(phyvalue);
+        ui->horizontalSlider1->blockSignals(false);
+    }
+    if(m_sysVar!=nullptr)
+    {
+        double minValue=0;
+        double maxValue=0;
+        double maxSlider=ui->horizontalSlider1->maximum();
+        double minSlider=ui->horizontalSlider1->minimum();
+        if(m_sysVar->m_min.type()==QVariant::Type::Invalid)
+            return;
+        else if(m_sysVar->m_min.type()==QVariant::Type::Double)
+        {
+            minValue=m_sysVar->m_min.toDouble();
+            maxValue=m_sysVar->m_max.toDouble();
+        }
+        else if(m_sysVar->m_min.type()==QVariant::Type::Bool)
+        {
+            minValue=m_sysVar->m_min.toBool();
+            maxValue=m_sysVar->m_max.toBool();
+        }
+        else if(m_sysVar->m_min.type()==QVariant::Type::Int)
+        {
+            minValue=m_sysVar->m_min.toInt();
+            maxValue=m_sysVar->m_max.toInt();
+        }
+        else if(m_sysVar->m_min.type()==QVariant::Type::UInt)
+        {
+            minValue=m_sysVar->m_min.toUInt();
+            maxValue=m_sysVar->m_max.toUInt();
+        }
+        else
+            return;
+        int value=((phyvalue-minValue)/(maxValue-minValue))*(maxSlider-minSlider);
+        ui->horizontalSlider1->setValue(value);
+        ui->horizontalSlider1->setCurValue(phyvalue);
+        ui->horizontalSlider1->blockSignals(false);
+    }
+}
+
 void VerticalTrackBar::updateAppearanceBySignal(const signalInfo &signal)
 {
     Q_UNUSED(signal);
@@ -157,7 +213,7 @@ void VerticalTrackBar::updateAppearanceBySignal(const signalInfo &signal)
         ui->doubleSpinBox->setRange(m_sig.m_minPhyValue,m_sig.m_maxPhyValue);
         ui->doubleSpinBox->setValue(m_sig.defaultValue);
         ui->doubleSpinBox->setDecimals(m_sig.decimalNumber);
-        emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
+        emit someIpSigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
     }
 }
 

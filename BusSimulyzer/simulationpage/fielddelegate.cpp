@@ -84,10 +84,9 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
         {
             QComboBox *combox{new QComboBox(parent)};
             auto availvalues{compumethod->table->compuScales};
-            int index{0};
             for (const auto &value: availvalues)
             {
-                combox->addItem(compumethod->getTextableText(value.LowerLimit.value).data(), index++);
+                combox->addItem(compumethod->getTextableText(value.LowerLimit.value).data(), value.LowerLimit.value);
             }
             auto datatype{cppStruct->type};
             switch (datatype) {
