@@ -1,4 +1,4 @@
-#ifndef INSTANCEWIDGET_H
+﻿#ifndef INSTANCEWIDGET_H
 #define INSTANCEWIDGET_H
 
 #include <QWidget>
@@ -24,6 +24,7 @@ class InstanceWidget : public QWidget
 
 public:
     explicit InstanceWidget(QWidget *parent = nullptr);
+    explicit InstanceWidget(const QString& ip,QWidget *parent = nullptr);
     ~InstanceWidget();
     qint64 getInsNumber()const{return instance;}
     void start();

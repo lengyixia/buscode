@@ -3,7 +3,7 @@ QT += core gui xml printsupport concurrent multimedia multimediawidgets
 QT += network
 QT += xlsx
 
-TARGET = DeBusExplorer
+TARGET = "DeBusExplorer"
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
@@ -781,5 +781,12 @@ fin_out_dir = $$replace(fin_out_dir, /, \\)
 message($$shell_path($${TargetPy}\\*.py))
 message(fin_out_dir:$$fin_out_dir)
 # QMAKE_POST_LINK += xcopy /Y /S /I $$shell_path($${TargetPy}\\\*.py) $$shell_path($$fin_out_dir\\)
-QMAKE_POST_LINK += robocopy $$shell_path($${TargetPy}) $$shell_path($$fin_out_dir) *.py /E || exit 0
+QMAKE_POST_LINK += robocopy $$shell_path($${TargetPy}) $$shell_path($$fin_out_dir) *.py /E
+
+CONFIG(release, debug|release){
+#编译后把目标文件名称改为
+RENAMEFILENAME = "DeBus Explorer"
+RENAMEFILEFULLPATH=$${DEST_COPY_DIR}/$${RENAMEFILENAME}$${TARGETEXTNAME}
+QMAKE_POST_LINK += $$quote(move /Y $${DESTFILEFULLPATH} $${RENAMEFILEFULLPATH})
+}
 

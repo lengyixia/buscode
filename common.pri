@@ -67,22 +67,22 @@ mid_out_dir = $$out_dir/mid
 TARGETEXTNAME =
 contains(TEMPLATE, app ) {
 win32{
-TARGETEXTNAME=exe
+TARGETEXTNAME = .exe
 }
 DESTDIR = $$fin_out_dir
 }else {
 win32{
-TARGETEXTNAME=dll
+TARGETEXTNAME= .dll
 }else{
-TARGETEXTNAME=so
+TARGETEXTNAME= .so
 }
 DESTDIR =  $$lib_out_dir
 }
 
 #mahg 添加：
 #在编译器在代码中获取生成物的名称：用于获取动态库自身的路径
-DEFINES += BUILD_OUTPUT_NAME=\\\"$${TARGET}.$${TARGETEXTNAME}\\\"
-
+DEFINES += BUILD_OUTPUT_NAME=\\\"$${TARGET}$${TARGETEXTNAME}\\\"
+OUTPUT_NAME=\\\"$${TARGET}$${TARGETEXTNAME}\\\"
 message(DEFS:$${DEFINES})
 
 APP_LIB_PATH           =  $$lib_out_dir
@@ -147,8 +147,9 @@ CONFIG(release, debug|release){
 QMAKE_PRE_LINK += mkdir $$quote($$DEST_COPY_DIR) 2>nul &
 message(DEST_COPY_DIR:$$DEST_COPY_DIR)
 # 编译后执行拷贝（或编译前，根据需求调整 QMAKE_PRE_LINK/QMAKE_POST_LINK）
-FILENAME=$${TARGET}.$${TARGETEXTNAME}
+FILENAME=$${TARGET}$${TARGETEXTNAME}
 FILEFULLPATH=$${fin_out_dir}/$${FILENAME}
+DESTFILEFULLPATH=$${DEST_COPY_DIR}/$${FILENAME}
 message(destfilename:$$FILENAME)
-QMAKE_POST_LINK += $$quote(robocopy $${fin_out_dir} $${DEST_COPY_DIR} $${FILENAME} || exit 0)
+QMAKE_POST_LINK += $$quote(robocopy $${fin_out_dir} $${DEST_COPY_DIR} $${FILENAME} /E)
 }

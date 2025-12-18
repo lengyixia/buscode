@@ -20,7 +20,7 @@
 extern "C" void ExcHndlInit(const char *pCrashFileName);
 bool isChinese = false;
 //注册自定义类型的信号
-static const char ICITS_ENGINE_NAME[] = "SDeviceManager.exe";
+static const char ICITS_ENGINE_NAME[] = "DeBusManager.exe";
 void registerAll()
 {
     qRegisterMetaType<PRxhMsg>("PRxhMsg");

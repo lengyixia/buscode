@@ -734,6 +734,10 @@ int Cpp::modifyVectorCppByRawData(const FieldValue *fieldValue)
     return configCppByCategory(ct, valueData);
 }
 
+SomeIPElement Cpp::getPhyValue(){
+    return computhed->getPhyFromRaw(rawValue,type);
+}
+
 string Cpp::getRawValueNum() const
 {
     if(rawValue.empty())
