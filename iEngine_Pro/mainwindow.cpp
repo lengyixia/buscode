@@ -23,7 +23,7 @@
 #include <shlobj.h>
 #include <windows.h>
 #include <dbt.h>
-std::wstring IENGINE_SHARED_MEMERY_NAME(L"sdevicemanager_shm");
+std::wstring IENGINE_SHARED_MEMERY_NAME(L"iengine_pro_shm");
 #elif defined(__linux__)
 #include <stdio.h>
 #include <stdlib.h>
@@ -34,7 +34,7 @@ std::wstring IENGINE_SHARED_MEMERY_NAME(L"sdevicemanager_shm");
 #include <sys/socket.h>
 #include <sys/stat.h>
 // 和iengine共享内存通信的key
-std::string IENGINE_SHARED_MEMERY_NAME("/sdevicemanager_shm");
+std::string IENGINE_SHARED_MEMERY_NAME("/iengine_pro_shm");
 
 //通过libudev来监控USB设备热插拔
 #include <libudev.h>
@@ -285,9 +285,9 @@ void MainWindow::initializeTrayIcon()
     m_trayIcon = new QSystemTrayIcon(this);
     QIcon icon(":/images/DrvLogoPng48x48.png");
     m_trayIcon->setIcon(icon);
-    m_trayIcon->setToolTip(tr("DeBusManager"));
+    m_trayIcon->setToolTip(tr("iEngine_Pro"));
     m_trayIcon->setContextMenu(m_trayIconMenu);
-    m_trayIcon->showMessage(tr("DeBusManager"), tr("DeBusManager"), QSystemTrayIcon::Information, 5000);
+    m_trayIcon->showMessage(tr("iEngine_Pro"), tr("iEngine_Pro"), QSystemTrayIcon::Information, 5000);
     m_trayIcon->show();
 
     connect(m_trayIcon, &QSystemTrayIcon::activated, this, &MainWindow::onSystemTrayIconClicked);

@@ -2,7 +2,7 @@
 #define BUSDATAFRAME_H
 
 #include <QString>
-#include "SDev_Common_C++.h"
+#include "Debus_Common_C++.h"
 #include "framedata.h"
 
 //总线数据帧

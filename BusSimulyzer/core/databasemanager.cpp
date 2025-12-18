@@ -8,7 +8,7 @@
 #include <qtconcurrentmap.h>
 #include <functional>
 
-#include "SDev_FLEXRAY.h"
+#include "Debus_FLEXRAY.h"
 #include "AutosarArxmlHandle.h"
 
 DataBaseManager::DataBaseManager(QObject *parent):QObject(parent)
@@ -409,7 +409,7 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                     if(!rChnName.isEmpty())
                     {
                         int ret = 0;
-                        ret = SDev_SetFrDbHandle(rChnName.toLatin1().data(),file);
+                        ret = SetFrDbHandle(rChnName.toLatin1().data(),file);
                         if(ret!=SUCCESS) qDebug() << __LINE__ << ret;
                     }
                 }
@@ -465,7 +465,7 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                         if(!rChnName.isEmpty())
                         {
                             int ret = 0;
-                            ret = SDev_SetFrDbHandle(rChnName.toLatin1().data(),file);
+                            ret = SetFrDbHandle(rChnName.toLatin1().data(),file);
                             if(ret!=SUCCESS) qDebug() << __LINE__ << ret;
                         }
                     }
@@ -513,7 +513,7 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
     else if(chn.type==FLEXRAY)
     {
         const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-        SDev_UnloadFrDbFile(rChnName.toLatin1().data());
+        UnloadFrDbFile(rChnName.toLatin1().data());
         ASAM::FIBEX::File *file = (ASAM::FIBEX::File *)m_dbFileMap[chn].second;
         AutosarArxmlHandle *arxmlHanlde=(AutosarArxmlHandle *)m_arxmlFileMap[chn].second;
         m_arxmlFileMap.remove(chn);

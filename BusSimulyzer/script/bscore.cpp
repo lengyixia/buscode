@@ -9,7 +9,7 @@
 #include "mainwindow.h"
 #include "xcommdefine.h"
 #include <QMutexLocker>
-#include "SDev_Common.h"
+#include "Debus_Common.h"
 #include "devicelinkmanager.h"
 #include "sendcanmsgwidget.h"
 #include "canconfigurationwidget.h"
@@ -20,9 +20,9 @@
 #include "busdataframe.h"
 #include "fxrperiodicmessage.h"
 #include "projectsavehelper.h"
-#include "SDev_CAN.h"
-#include "SDev_LIN.h"
-#include "SDevSomeip_global.h"
+#include "Debus_CAN.h"
+#include "Debus_LIN.h"
+#include "Debus_Someip_global.h"
 #include "pycontainer.h"
 #include "msgfilter.h"
 #include "eventThread.h"
@@ -187,7 +187,7 @@ int BsCore::sendFrame(QString busName, quint32 slotID, QByteArray data)
     {
         message.option.LinOption.needAddChecksum = 1;
     }
-    int ret = SDev_SendMsg(realChannel.toLatin1().data(),&message);
+    int ret = SendMsg(realChannel.toLatin1().data(),&message);
     return ret;
 }
 
@@ -206,7 +206,7 @@ int BsCore::sendCanFrame(QString busName, quint32 slotID, QByteArray data, quint
     {
         message.option.LinOption.needAddChecksum = 1;
     }
-    int ret = SDev_SendMsg(realChannel.toLatin1().data(),&message);
+    int ret = SendMsg(realChannel.toLatin1().data(),&message);
     return ret;
 }
 
@@ -501,13 +501,13 @@ int BsCore::setCanFdOption(QString busName, bool canFdEnable, bool brsEnable, in
     int ret;
     QByteArray byteArray = realChannel.toUtf8();
     c_int8_t* name = byteArray.data();
-    ret = SDev_SetCanfdOption(name,canFdEnable,brsEnable);
+    ret = SetCanfdOption(name,canFdEnable,brsEnable);
     if(ret != 0)
         return -1;
-    ret =SDev_SetCanDataBaudrate(name,dataRate);
+    ret =SetCanDataBaudrate(name,dataRate);
     if(ret != 0)
         return -1;
-    ret =SDev_SetCanBaudrate(name,arbiRate);
+    ret =SetCanBaudrate(name,arbiRate);
     if(ret != 0)
         return -1;
 
@@ -526,13 +526,13 @@ int BsCore::setCanEnable(QString busName, bool enable)
     c_int8_t* name = byteArray.data();
     if(enable)
     {
-        ret = SDev_OpenChn(name,10);
+        ret = OpenChn(name,10);
         if(ret != 0)
             return -1;
     }
     else
     {
-        ret = SDev_CloseChn(name);
+        ret = CloseChn(name);
         if(ret != 0)
             return -1;
     }
@@ -899,8 +899,8 @@ int BsCore::setDoCanIds(const QString &channelName,const int &requestId, const i
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
-    auto &&ret{SDev_EnableDoCanByChn(realChannel,1)};
-    ret=SDev_SetDoCanIds(realChannel,requestId,responseId);
+    auto &&ret{EnableDoCanByChn(realChannel,1)};
+    ret=SetDoCanIds(realChannel,requestId,responseId);
     return ret;
 }
 
@@ -908,7 +908,7 @@ int BsCore::sendDoCanRawData(const QString &channelName, const QByteArray &rawDa
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
-    auto &&ret{SDev_SendDoCanData(realChannel,(uint8_t*)rawData.data(),rawData.length(),0)};
+    auto &&ret{SendDoCanData(realChannel,(uint8_t*)rawData.data(),rawData.length(),0)};
     return ret;
 }
 
@@ -919,7 +919,7 @@ QVariantList BsCore::recvDoCanData(const QString &channelName)
 
     uint16_t bufferLen{4096};
     uint8_t buffer[4096]{0};
-    auto &&ret{SDev_RecvDoCanData(realChannel,buffer,&bufferLen,2*1000)};
+    auto &&ret{RecvDoCanData(realChannel,buffer,&bufferLen,2*1000)};
     QByteArray doCanData;
     if(SUCCESS==ret)
     {
@@ -932,7 +932,7 @@ int BsCore::sendLinRawData(const QString &channelName, uint8_t id,const QByteArr
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
-    auto &&ret{SDev_LinMasterSendHeadWithData(realChannel,id,(uint8_t*)data.data(),data.length(),autoChecksum)};
+    auto &&ret{LinMasterSendHeadWithData(realChannel,id,(uint8_t*)data.data(),data.length(),autoChecksum)};
     return ret;
 }
 
@@ -940,8 +940,8 @@ int BsCore::setDoLinMode(const QString &channelName, const bool &isSlaveMode)
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
-    auto &&ret{SDev_EnableDoLin(realChannel,true)};
-    ret=SDev_SetDoLinMode(realChannel,isSlaveMode);
+    auto &&ret{EnableDoLin(realChannel,true)};
+    ret=SetDoLinMode(realChannel,isSlaveMode);
     return ret;
 }
 
@@ -950,7 +950,7 @@ int BsCore::setDoLinMasterNad(const QString &channelName, const int &nad)
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
 
-    auto &&ret{SDev_SetDoLinMasterNad(realChannel,nad)};
+    auto &&ret{SetDoLinMasterNad(realChannel,nad)};
     return ret;
 }
 
@@ -971,7 +971,7 @@ QVariantList BsCore::recvDoLinData(const QString &channelName)
     uint8_t nad{0};
     uint16_t bufferLen{4096};
     uint8_t buffer[4096]{0};
-    auto &&ret{SDev_RecvDoLinData(realChannel,&id,&nad,buffer,&bufferLen,3*1000)};
+    auto &&ret{RecvDoLinData(realChannel,&id,&nad,buffer,&bufferLen,3*1000)};
     QByteArray doLinData;
     if(SUCCESS==ret)
     {
@@ -1131,7 +1131,7 @@ int BsCore::removePassFilter(quint64 key, const QString &moduleName)
     m_modulesInfo[moduleName].msgFilter.removePassFilter(key);
 
     //设置filter
-    SDevMessageFilter filter;
+    tagMessageFilter filter;
     filter.directionFilter = BothRxAndTx;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
     filter.idFilterType = IdList;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
     filter.idFilterMode = White;      //过滤模式：0时为白名单（white），1时为black
@@ -1149,7 +1149,7 @@ int BsCore::removePassFilter(quint64 key, const QString &moduleName)
     filter.idList = idlist;
     filter.idLeng = size;
 
-    int ret = SDev_SetRecvFilter(realChannel.toLatin1().data(),&filter);
+    int ret = SetRecvFilter(realChannel.toLatin1().data(),&filter);
     if(ret != 0) return -1;
 
     return 0;
@@ -1164,7 +1164,7 @@ int BsCore::clearPassFilter(const QString &moduleName)
     }
 
     m_modulesInfo[moduleName].msgFilter.clearPassFilter();
-    SDev_ClearRecvFilter(realChannel.toLatin1().data());
+    ClearRecvFilter(realChannel.toLatin1().data());
     return 0;
 }
 
@@ -1263,7 +1263,7 @@ int BsCore::clearBlockFilter(const QString &moduleName)
     }
 
     m_modulesInfo[moduleName].msgFilter.clearBlockFilter();
-    SDev_ClearRecvFilter(realChannel.toLatin1().data());
+    ClearRecvFilter(realChannel.toLatin1().data());
     return 0;
 }
 
@@ -1316,7 +1316,7 @@ int BsCore::setActivedFilter(int t, const QString &moduleName)
     m_modulesInfo[moduleName].msgFilter.setActivedFilter(MsgFilter::FilterType(t));
 
     //设置filter
-    SDevMessageFilter filter;
+    tagMessageFilter filter;
     filter.directionFilter = (FilterDirection)2;  //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
     filter.idFilterType = (IdFilterType)2;       //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
     filter.idFilterMode = (IdFilterMode)t;      //过滤模式：0时为白名单（white），1时为black
@@ -1335,7 +1335,7 @@ int BsCore::setActivedFilter(int t, const QString &moduleName)
         }
         filter.idList=idlist;
         filter.idLeng=size;
-        int ret = SDev_SetRecvFilter(realChannel.toLatin1().data(),&filter);
+        int ret = SetRecvFilter(realChannel.toLatin1().data(),&filter);
         if(ret != 0)
             return -1;
 
@@ -1353,7 +1353,7 @@ int BsCore::setActivedFilter(int t, const QString &moduleName)
         }
         filter.idList=idlist;
         filter.idLeng=size;
-        int ret = SDev_SetRecvFilter(realChannel.toLatin1().data(),&filter);
+        int ret = SetRecvFilter(realChannel.toLatin1().data(),&filter);
         if(ret != 0)
             return -1;
     }

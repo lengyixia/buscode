@@ -16,7 +16,7 @@
    </font>
   </property>
   <property name="windowTitle">
-   <string>DeBusManager</string>
+   <string>iEngine_Pro</string>
   </property>
   <widget class="QWidget" name="centralWidget">
    <property name="font">

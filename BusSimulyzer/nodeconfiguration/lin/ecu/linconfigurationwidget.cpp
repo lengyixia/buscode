@@ -8,7 +8,7 @@
 #include "linsigdelegate.h"
 #include "projectobject.h"
 #include "devicelinkmanager.h"
-#include "SDev_LIN.h"
+#include "Debus_LIN.h"
 #include "projectsavehelper.h"
 #include "graphicwidget.h"
 #include "datawindow.h"
@@ -108,7 +108,7 @@ void LinConfigurationWidget::setActive(bool active)
         {
             for(int i=0;i < m_linPeriodicMsgs.size();++i)
             {
-                int ret = SDev_ClearLinSlaveData(realName.toLatin1().data(),m_linPeriodicMsgs[i]->getId());
+                int ret = ClearLinSlaveData(realName.toLatin1().data(),m_linPeriodicMsgs[i]->getId());
             }
         }
         else
@@ -116,11 +116,11 @@ void LinConfigurationWidget::setActive(bool active)
             for(int i=0;i < m_linPeriodicMsgs.size();++i)
             {
                 int ret = 0;
-                ret = SDev_SetLinSlaveData(realName.toLatin1().data(),
+                ret = SetLinSlaveData(realName.toLatin1().data(),
                                         m_linPeriodicMsgs[i]->getId(),
                                         (c_uint8_t *)m_linPeriodicMsgs[i]->getMessage().data(),
                                         m_linPeriodicMsgs[i]->getMessageLen(),1);
-                ret = SDev_EnableLinSlaveData(realName.toLatin1().data(),
+                ret = EnableLinSlaveData(realName.toLatin1().data(),
                                            m_linPeriodicMsgs[i]->getId(),
                                            1);
             }

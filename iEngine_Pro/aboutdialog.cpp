@@ -37,7 +37,7 @@ AboutDialog::AboutDialog(QWidget *parent)
         "Copyright(c) 2018-%6 %7. All rights reserved.<br/>"
         "<br/>"
         )
-        .arg("DeBusManager "+QString(Core::Constants::APP_VERSION_LONG),
+        .arg("iEngine_Pro "+QString(Core::Constants::APP_VERSION_LONG),
              qtVersion,
              buildDateInfo,
              ideRev,

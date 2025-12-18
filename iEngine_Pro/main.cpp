@@ -29,7 +29,7 @@ int main(int argc, char *argv[])
     }
 #endif
 
-    QtSingleApplication a("DeBusManager", argc, argv);
+    QtSingleApplication a("iEngine_Pro", argc, argv);
 
     QStringList argvList=QCoreApplication::arguments();
     qDebug()<<"argvList:"<<argvList;
@@ -37,7 +37,7 @@ int main(int argc, char *argv[])
     //iengine启动逻辑：由配置文件决定iengine 的启动方式
     //再根据用户的启动参数确定此次是否显示页面
     QSettings settings(SettingsManager::getConfigFilePath(),QSettings::IniFormat);
-    showWindow = settings.value("LaunchMode",true).toBool();
+    showWindow = settings.value("LaunchMode",false).toBool();
 
     bool startBySDK;
     if(argvList.size()>=2&&argvList.at(1)=="-hide") //用户指定了启动方式，一般是由SDK启动的

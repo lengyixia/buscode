@@ -7,8 +7,8 @@
 #include "diagnosewindow.h"
 #include "DiagnosticParser.h"
 #include "someiphelp.h"
-#include "SDev_ETHERNET.h"
-#include "SDeviceSomeip.h"
+#include "Debus_ETHERNET.h"
+#include "Debus_Someip.h"
 #include "SomeipRawDataParsed.h"
 #include "etharxmlserviceinfo.h"
 

@@ -2,7 +2,7 @@
 #define LOGVIEWTHREAD_H
 
 #include <QThread>
-#include "SDev_Common.h"
+#include "Debus_Common.h"
 #include "busdataframe.h"
 #include "binlog.h"
 

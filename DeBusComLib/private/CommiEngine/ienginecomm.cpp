@@ -12,7 +12,7 @@
 
 #if defined(__WIN32__)
 #include <shlobj.h>
-std::wstring IENGINE_SHARED_MEMERY_NAME(L"sdevicemanager_shm");
+std::wstring IENGINE_SHARED_MEMERY_NAME(L"iengine_pro_shm");
 #elif defined(__linux__)
 #include <stdio.h>
 #include <stdlib.h>
@@ -21,7 +21,7 @@ std::wstring IENGINE_SHARED_MEMERY_NAME(L"sdevicemanager_shm");
 #include <sys/types.h>
 #include <unistd.h>
 // 和iengine共享内存通信的key
-std::string IENGINE_SHARED_MEMERY_NAME("/sdevicemanager_shm");
+std::string IENGINE_SHARED_MEMERY_NAME("/iengine_pro_shm");
 #define SOCKET_ERROR -1
 typedef struct sockaddr_in SOCKADDR_IN;
 typedef struct sockaddr SOCKADDR;

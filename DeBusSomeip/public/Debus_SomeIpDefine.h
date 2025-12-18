@@ -1,4 +1,4 @@
-#ifndef DEBUS_SOMEIPDEFINE_H
+﻿#ifndef DEBUS_SOMEIPDEFINE_H
 #define DEBUS_SOMEIPDEFINE_H
 #include <stdint.h>
 #include <vector>
@@ -374,7 +374,7 @@ struct OfferServiceInfo{
     uint16_t majorVersion; //服务主版本
     uint16_t fieldNumber; //服务属性的个数
     ServiceField* field; //服务的field数组首地址
-    uint32_t ttl;        //服务的ttl时间，一般为3
+    uint32_t ttl = 3;        //服务的ttl时间，一般为3
     uint16_t reserved;
     uint16_t eventGroupNumber; //服务的事件组的个数
     EventGroupInfo* eventGroup;//事件组的数组的首地址
@@ -388,7 +388,7 @@ struct OfferServiceInfo{
 //在32位环境为4字节对齐，总大小12字节
 struct EventGroupInfoForSuscript{
     uint16_t* eventGroupId; //事件组的ID数组的首地址
-    uint32_t ttl;
+    uint32_t ttl = 3;
     uint16_t eventGroupNum; //事件组的个数，可以为0，表示订阅全部事件组
     uint16_t initialData: 1; //订阅成功后是否需要服务提供端立即发送一次值
     uint16_t subscritptWhenFound: 1; //发现服务后是否立即订阅
@@ -403,7 +403,7 @@ struct RequiredServiceInfo{
     uint16_t fieldNumber;
     ServiceField* field;
     EventGroupInfoForSuscript groupToSubscript;
-    uint32_t ttl; 
+    uint32_t ttl = 3;
     uint32_t minorVersion;
     uint64_t reserved;
 };

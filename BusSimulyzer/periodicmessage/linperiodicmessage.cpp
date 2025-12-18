@@ -8,7 +8,7 @@
 #include <QDebug>
 #include <QElapsedTimer>
 
-#include "SDev_LIN.h"
+#include "Debus_LIN.h"
 #include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"
 
@@ -224,11 +224,11 @@ void LinPeriodicMessage::sendMasterMessage()
     const int size = tmpMessage.size();
     if(size==0)
     {
-        SDev_LinMasterSendHead(realName.toLatin1().data(),m_id);
+        LinMasterSendHead(realName.toLatin1().data(),m_id);
     }
     else
     {
-        SDev_LinMasterSendHeadWithData(realName.toLatin1().data(),
+        LinMasterSendHeadWithData(realName.toLatin1().data(),
                                     m_id,
                                     reinterpret_cast<c_uint8_t*>(tmpMessage.data()),
                                     size,
@@ -261,14 +261,14 @@ void LinPeriodicMessage::configureSlaveMessage()
     {
         tmpMessage.append(m_checksumData);
     }
-    ret = SDev_SetLinSlaveData(realName.toLatin1().data(),
+    ret = SetLinSlaveData(realName.toLatin1().data(),
                             m_id,
                             (c_uint8_t*)(tmpMessage.data()),
                             tmpMessage.size(),
                             !m_useUserChecksum);
 
 
-    ret = SDev_EnableLinSlaveData(realName.toLatin1().data(),
+    ret = EnableLinSlaveData(realName.toLatin1().data(),
                                m_id,
                                1);
 
@@ -281,7 +281,7 @@ void LinPeriodicMessage::removeSlaveMessage()
     QString realName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
     if(realName.isEmpty()) return;
 
-    int ret = SDev_ClearLinSlaveData(realName.toLatin1().data(),m_id);
+    int ret = ClearLinSlaveData(realName.toLatin1().data(),m_id);
 }
 
 void LinPeriodicMessage::setDataFromDb(const QString &chnName, quint8 id)

@@ -1,4 +1,4 @@
-#ifndef ETHARXMLSERVICEINFO_H
+﻿#ifndef ETHARXMLSERVICEINFO_H
 #define ETHARXMLSERVICEINFO_H
 
 #include <QObject>
@@ -7,7 +7,7 @@
 
 #include "ethernetarxmlfile.h"
 #include "databasemanager.h"
-#include "SDevSomeIpDefine.h"
+#include "Debus_SomeIpDefine.h"
 
 enum InstanceType
 {

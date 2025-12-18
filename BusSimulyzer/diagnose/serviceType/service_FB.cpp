@@ -1,9 +1,9 @@
 ﻿#include "service_FB.h"
 #include "ui_service_FB.h"
-#include "SDev_Common.h"
-#include "SDev_CAN.h"
-#include "SDev_LIN.h"
-#include "SDeviceDoip.h"
+#include "Debus_Common.h"
+#include "Debus_CAN.h"
+#include "Debus_LIN.h"
+#include "Debus_Doip.h"
 #include "diagnosewindow.h"
 #include "ServiceInfo.h"
 #include <QStandardItem>
@@ -112,13 +112,13 @@ void Service_FB::startDiagnose(int protocol,const QByteArray &name,int option,Di
         switch(protocol){
         case 0:
         {
-            SDev_SetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
+            SetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
             uint8_t recvNRC78=0;
             uint8_t respData[4096];
             uint16_t respLen=4096;
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-            SDev_SetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
-            int ret=SDev_SendDoCanDataWaitResp(name.data(),(c_uint8_t*)arr.data(),arr.size(),option,
+            SetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
+            int ret=SendDoCanDataWaitResp(name.data(),(c_uint8_t*)arr.data(),arr.size(),option,
                                             1000,true,1000,10000,&recvNRC78,respData,&respLen);
 
             parseReturnCodeToString(ret,resultCode);
@@ -160,7 +160,7 @@ void Service_FB::startDiagnose(int protocol,const QByteArray &name,int option,Di
             c_uint8_t response[4096];
             c_uint16_t respSz=sizeof(response);
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-            int ret=SDev_SendDoLinDataWaitResp(name.data(),
+            int ret=SendDoLinDataWaitResp(name.data(),
                                               (c_uint8_t*)arr.data(),
                                               arr.size(),false,1000*30,!tmpitem->noResponse,option,
                                               maxRecvTime,maxRecvTime*5,&nrcTimes,&nad,response,&respSz);

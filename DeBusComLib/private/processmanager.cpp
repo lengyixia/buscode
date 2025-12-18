@@ -8,7 +8,7 @@ using namespace std;
 
 
 #if defined(__WIN32__)
-const char* DevManagerName="DeBusManager.exe";
+const char* DevManagerName="iEngine_Pro.exe";
 #include <windows.h>
 #include <tlhelp32.h>
 
@@ -101,7 +101,7 @@ bool launch_DeBusManager(const char *iEnginePath,bool asService) {
 #include <stdlib.h>
 #include <dirent.h>
 #include <string.h>
-const char* DevManagerName="DeBusManager";
+const char* DevManagerName="iEngine_Pro";
 bool checkIengineRun()
 {
     DIR           *dir;

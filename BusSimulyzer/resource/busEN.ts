@@ -2593,7 +2593,7 @@ Error code：%1</source>
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.cpp" line="726"/>
-        <source>SDev_SetDevChangeCallBackOBj failed.
+        <source>SetDevChangeCallBackOBj failed.
 Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4840,7 +4840,7 @@ getReturnCodeStr(ret)%1.</source>
     </message>
     <message>
         <location filename="../PWMSetting/iopwm.cpp" line="132"/>
-        <source>SDev_SetDevChangeCallBackOBj failed.
+        <source>SetDevChangeCallBackOBj failed.
 Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>

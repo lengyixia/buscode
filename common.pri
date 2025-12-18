@@ -151,5 +151,5 @@ FILENAME=$${TARGET}$${TARGETEXTNAME}
 FILEFULLPATH=$${fin_out_dir}/$${FILENAME}
 DESTFILEFULLPATH=$${DEST_COPY_DIR}/$${FILENAME}
 message(destfilename:$$FILENAME)
-QMAKE_POST_LINK += $$quote(robocopy $${fin_out_dir} $${DEST_COPY_DIR} $${FILENAME} /E)
+QMAKE_POST_LINK += $$quote(robocopy $${fin_out_dir} $${DEST_COPY_DIR} $${FILENAME} || exit 0)
 }

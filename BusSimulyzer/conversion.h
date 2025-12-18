@@ -1,7 +1,7 @@
 ﻿#ifndef CONVERSION_H
 #define CONVERSION_H
 
-#include "SDev_Common.h"
+#include "Debus_Common.h"
 #include <QVariant>
 #include <QList>
 #include <memory>

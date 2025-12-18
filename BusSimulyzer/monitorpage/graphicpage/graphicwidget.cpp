@@ -17,7 +17,7 @@
 #include "projectobject.h"
 #include <QDateTime>
 #include "appsingleton.h"
-#include "SDeviceSomeip.h"
+#include "Debus_Someip.h"
 #include "someipmanager.h"
 #include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"

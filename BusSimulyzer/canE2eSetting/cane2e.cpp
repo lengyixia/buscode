@@ -2,8 +2,8 @@
 #include "ui_cane2e.h"
 #include "projectobject.h"
 
-#include "SDev_Common.h"
-#include "SDev_DeviceSetting.h"
+#include "Debus_Common.h"
+#include "Debus_DeviceSetting.h"
 #include "periodicmsgreceiver.h"
 
 //sdk测试会经常用这个类做测试（jyq）

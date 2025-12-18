@@ -2,14 +2,14 @@
 #define SOMEIPMANAGER_H
 
 #include <QObject>
-#include "SDevSomeIpDefine.h"
+#include "Debus_SomeIpDefine.h"
 #include <QMap>
 #include <QMutex>
 #include <vector>
 #include <memory>
 #include "ethernetarxmlparse.h"
 #include "ethernetarxmlfile.h"
-#include "SDev_ETHERNET.h"
+#include "Debus_ETHERNET.h"
 
 
 typedef std::vector<char> CharVector;

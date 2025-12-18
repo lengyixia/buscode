@@ -4,7 +4,7 @@
 #include <QAbstractItemModel>
 #include <memory>
 #include <QTreeView>
-#include "SDev_ETHERNET.h"
+#include "Debus_ETHERNET.h"
 class SigValueInfo;
 class BusDataFrame;
 class TraceItem;

@@ -1,7 +1,7 @@
 ﻿#ifndef DEVICECONFIG_H
 #define DEVICECONFIG_H
 
-#include "SDev_Types.h"
+#include "Debus_Types.h"
 #include <QDialog>
 #include <QLineEdit>
 #include <QApplication>
@@ -19,7 +19,7 @@ namespace Ui {
 class DeviceConfig;
 }
 
-using namespace SDevice;
+using namespace DeBusDevice;
 class ComboBoxEventFilter : public QObject
 {
     Q_OBJECT

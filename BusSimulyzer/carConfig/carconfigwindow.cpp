@@ -14,7 +14,7 @@
 #include <QInputDialog>
 #include <QComboBox>
 
-#include "SDev_FLEXRAY.h"
+#include "Debus_FLEXRAY.h"
 
 static const QString carCfgPrmFrameName = "CemBackBoneFr06";
 static const QList<QString> carConfigSignals { "VehCfgPrmBlkIDBytePosn1",
@@ -465,14 +465,14 @@ void CarConfigWindow::updateFrMsgSignal(const QString &frameName, const QList<QS
     int ret = 0;
     for(int i =0;i<sigNames.size();++i)
     {
-        ret = SDev_ChangeFrSignalPhyValue(rChnName.toLatin1().data(),
+        ret = ChangeFrSignalPhyValue(rChnName.toLatin1().data(),
                                        frameName.toLatin1().data(),
                                        sigNames[i].toLatin1().data(),
                                        sigPhyValue[i]);
         if(ret!=SUCCESS)
             qDebug() <<"change sig value fail:"<< ret;
     }
-    ret = SDev_StartSendFrFrame(rChnName.toLatin1().data(),frameName.toLatin1().data(),0x04);
+    ret = StartSendFrFrame(rChnName.toLatin1().data(),frameName.toLatin1().data(),0x04);
     if(ret!=SUCCESS)
         qDebug()<< "start send fr:"<< ret << rChnName << frameName;
 }
@@ -484,9 +484,9 @@ void CarConfigWindow::sendStopCommand()
     const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(rChnName.isEmpty()) return;
     int ret = 0;
-    ret = SDev_StopSendFrFrame(rChnName.toLatin1(),carCfgPrmFrameName.toLatin1().data());
+    ret = StopSendFrFrame(rChnName.toLatin1(),carCfgPrmFrameName.toLatin1().data());
     if(ret!=SUCCESS) qDebug() << ret;
-    ret = SDev_StopSendFrFrame(rChnName.toLatin1(),carCfgPrmExtFrameName.toLatin1().data());
+    ret = StopSendFrFrame(rChnName.toLatin1(),carCfgPrmExtFrameName.toLatin1().data());
     if(ret!=SUCCESS) qDebug() << ret;
 }
 

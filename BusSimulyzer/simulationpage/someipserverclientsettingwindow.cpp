@@ -11,7 +11,7 @@
 #include "fieldproperties.h"
 #include "requiredinstanceeventgroupiddialog.h"
 #include "pythonhandlercontrol.h"
-#include "SDeviceSomeip.h"
+#include "Debus_Someip.h"
 #include "settingsmanager.h"
 #include "someiphelp.h"
 #include "someipoffersubscriptinfo.h"

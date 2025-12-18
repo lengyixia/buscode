@@ -3,15 +3,15 @@
 
 #include <QObject>
 #include <memory>
-#include "SDev_Types.h"
-namespace SDevice{
+#include "Debus_Types.h"
+namespace DeBusDevice{
     struct RxDataMessage;
 }
 class QTimer;
 
 //在接收消息的线程中使用
 //主要功能：负责接收所有来自sdk的周期性消息
-typedef QSharedPointer<std::vector<std::shared_ptr<SDevice::RxDataMessage>>> PRxhMsg;
+typedef QSharedPointer<std::vector<std::shared_ptr<DeBusDevice::RxDataMessage>>> PRxhMsg;
 class AllMsgRecver : public QObject
 {
     Q_OBJECT

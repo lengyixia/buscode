@@ -1,5 +1,5 @@
 #include "lintransmitter.h"
-#include "SDev_LIN.h"
+#include "Debus_LIN.h"
 #include <QDebug>
 #include <QTimer>
 #include <QDateTime>

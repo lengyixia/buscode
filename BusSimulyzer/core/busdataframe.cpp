@@ -4,9 +4,9 @@
 #include "projectobject.h"
 #include "databasemanager.h"
 
-#include "SDev_Common.h"
-#include "SDev_LIN.h"
-#include "SDev_FLEXRAY.h"
+#include "Debus_Common.h"
+#include "Debus_LIN.h"
+#include "Debus_FLEXRAY.h"
 #include "conversion.h"
 #include "ethernetarxmlparse.h"
 #include "autosarArxmlHandle.h"
@@ -498,7 +498,7 @@ void BusDataFrame::sendCanMessage()
 //        memcpy(message.data, rawData.constData(), rawData.size());
 //    }
 
-    SDev_SendMsg(realChannel.toLatin1().data(),&message);
+    SendMsg(realChannel.toLatin1().data(),&message);
 
 //    if (network)
 //    {
@@ -510,7 +510,7 @@ void BusDataFrame::sendLinMessage()
 {
     QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(realChannel.isEmpty()) return;
-    SDev_LinMasterSendHeadWithData(realChannel.toLatin1().data(),
+    LinMasterSendHeadWithData(realChannel.toLatin1().data(),
                                 rxMsg->m_Id.linId.linId,
                                 rxMsg->data,
                                 rxMsg->dataLeng,
@@ -540,7 +540,7 @@ void BusDataFrame::sendFxrMessage()
     repetition = fxrFrame->m_cycleRepetition;
 
     int ret = 0;
-    ret = SDev_SendFrMsg(realChannel.toLatin1().data(),
+    ret = SendFrMsg(realChannel.toLatin1().data(),
                       option,
                       rxMsg->m_Id.flexrayId.slotId,
                       offset,
