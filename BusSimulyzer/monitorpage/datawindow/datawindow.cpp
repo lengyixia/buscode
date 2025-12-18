@@ -24,6 +24,8 @@
 #define RESTORE_FILENAME Qt::UserRole + 1
 #define RESTORE_CPPSTRUCT Qt::UserRole + 2
 
+Q_DECLARE_METATYPE(std::shared_ptr<Cpp>)
+
 
 extern bool isChinese;
 Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,grey,(QPixmap(":/resource/images/monitorpage/lamp_grey.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)))
@@ -54,7 +56,6 @@ QString enable = "QProgressBar {\
 //const QStringList DataWindow::headerLabel = {tr("Channel"),tr("Name"), tr("Value"), tr("Unit"), tr("Raw Value"), tr("Value Bar")};
 const char *DataWindow::dataWindow = "DataWindow";
 
-Q_DECLARE_METATYPE(std::shared_ptr<Cpp>)
 
 DataWindow::DataWindow(QWidget *parent)
     : QWidget(parent)
@@ -110,6 +111,7 @@ DataWindow::DataWindow(QWidget *parent)
 
     auto someIpManager{SomeIpManager::Instance()};
     connect(someIpManager, &SomeIpManager::sigRecvFieldValue, this, &DataWindow::onSigRecvFieldValue);
+    connect(someIpManager, &SomeIpManager::sigUpDateFieldData, this, &DataWindow::onSigRecvFieldValue);
 }
 
 DataWindow::~DataWindow()
@@ -180,7 +182,7 @@ void DataWindow::addselectSignal(const QString &chnname, const QString &frameNam
     addNewSignals(sigList);
 }
 
-void DataWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName, const QByteArray &bytes)
+void DataWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName)
 {
     Q_UNUSED(serviceId);
     Q_UNUSED(method);
@@ -389,7 +391,6 @@ QWidget* DataWindow::createCoreWidget()
     }
 
     tableWidget->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
-    tableWidget->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     tableWidget->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
     tableWidget->horizontalHeader()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
     tableWidget->horizontalHeader()->setSectionResizeMode(4, QHeaderView::ResizeToContents);

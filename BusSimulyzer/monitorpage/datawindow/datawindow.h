@@ -60,7 +60,7 @@ public:
 
 public slots:
     void addselectSignal(const QString&,const QString&,const QString&);
-    void onSigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
+    void onSigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName);
 
 private slots:
     void customMenuRequested(QPoint pos);

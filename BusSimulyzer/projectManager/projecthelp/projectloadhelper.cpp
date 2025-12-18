@@ -841,6 +841,16 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow(const QString &proPath)
         for (auto instanceinfo: clientAttri)
         {
             auto instanceAndFile{instanceinfo.first};
+            auto tmpList{instanceAndFile.split('.')};
+            if (tmpList.size() < 2) continue;
+            auto instanceName{tmpList[0]};
+            tmpList.erase(tmpList.begin(), tmpList.begin() + 1);
+            auto arxmlfilePath{tmpList.join(".")};
+            if (!QFileInfo(arxmlfilePath).exists())
+            {
+                arxmlfilePath = QString("%1/%2").arg(QFileInfo(proPath).path())
+                        .arg(QFileInfo(arxmlfilePath).fileName());
+            }
             QString evnetids{instanceinfo.second->getAttriValue("EventGroupId").toString()};
             QStringList eventStrList{evnetids.split(".")};
             QList<EventId> eventIds;
@@ -848,7 +858,7 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow(const QString &proPath)
             {
                 eventIds.push_back(eventStr.toUInt());
             }
-            clientList.append({instanceAndFile, eventIds});
+            clientList.append({QString("%1.%2").arg(instanceName).arg(arxmlfilePath), eventIds});
         }
 
         // 获取Server信息
@@ -870,8 +880,18 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow(const QString &proPath)
                 QString fieldName{fieldData.first};
                 fieldDataList.append({fieldName, dataArray});
             }
-
-            serviceDataList.append({servicedataInfo.first, fieldDataList});
+            QString firstData{servicedataInfo.first};
+            auto tmpList{firstData.split('.')};
+            if (tmpList.size() < 2) continue;
+            auto instanceName{tmpList[0]};
+            tmpList.erase(tmpList.begin(), tmpList.begin() + 1);
+            auto arxmlfilePath{tmpList.join(".")};
+            if (!QFileInfo(arxmlfilePath).exists())
+            {
+                arxmlfilePath = QString("%1/%2").arg(QFileInfo(proPath).path())
+                        .arg(QFileInfo(arxmlfilePath).fileName());
+            }
+            serviceDataList.append({QString("%1.%2").arg(instanceName).arg(arxmlfilePath), fieldDataList});
         }
         QList<ServiceInstancePythonInfoPait> serviceScriptList;
         for (auto servicescriptInfo: scriptMap)

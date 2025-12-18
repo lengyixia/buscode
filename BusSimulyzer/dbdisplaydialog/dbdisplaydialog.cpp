@@ -18,6 +18,9 @@
 #define SOMEIP_ITEMTYPE Qt::UserRole + 5 // 标识SOMEIP信号有关节点类型interface、instance、file
 #define RESTORE_ITEMPATH Qt::UserRole + 8
 #define RESTORE_INTERFACENAME Qt::UserRole + 7
+#define RESTORE_CPPSTRUCT Qt::UserRole + 9 // 标识该节点通过枚举值存储cpp结构体
+
+Q_DECLARE_METATYPE(std::shared_ptr<Cpp>)
 
 enum SOMEIP_ITEMTYPE_ENUM
 {
@@ -64,65 +67,66 @@ int DbDisplayDialog::exec()
         m_sortModel->clear();
         ui->lineEdit->clear();
         auto ret=buildModels();
-        if(ret.size()==1)
+        if (AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded().isEmpty())
         {
-            auto s=ret.begin().value();
-            if(s!=Loaded)
+            if(ret.size()==1)
             {
-                if(s==NotLoad&&AppSingleton<BsCore>::instance().m_sysVarList.isEmpty())
+                auto s=ret.begin().value();
+                if(s!=Loaded)
                 {
-                    ButtonNames list;
-                    list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
-                    ButtonValue ret = AppMessageBox::information(this,tr("Tip"),tr("You should load a database before using this feature.Do you want to load database file?"),list);
-                    if(ret==ButtonValue::Yes)
+                    if(s==NotLoad&&AppSingleton<BsCore>::instance().m_sysVarList.isEmpty())
                     {
-                        AppSingleton<ProjectSaveHelper>::instance().getMainwindow()->quickShowDbWindow();
+                        ButtonNames list;
+                        list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
+                        ButtonValue ret = AppMessageBox::information(this,tr("Tip"),tr("You should load a database before using this feature.Do you want to load database file?"),list);
+                        if(ret==ButtonValue::Yes)
+                        {
+                            AppSingleton<ProjectSaveHelper>::instance().getMainwindow()->quickShowDbWindow();
+                        }
                     }
+                    else{
+                        ButtonNames list;
+                        list<<qMakePair(QString("Ok"),ButtonValue::Ok);
+                        AppMessageBox::information(this,tr("Tip"),tr("The database is loading,please wait for a few seconds."),list);
+                    }
+                    return QDialog::Rejected;
                 }
-                else{
-                    ButtonNames list;
-                    list<<qMakePair(QString("Ok"),ButtonValue::Ok);
-                    AppMessageBox::information(this,tr("Tip"),tr("The database is loading,please wait for a few seconds."),list);
-                }
-                return QDialog::Rejected;
             }
-        }
-        else
-        {
-            if(ret.size()>1)
+            else
             {
-             DataBaseLoadState st=NotLoad;
-             DataBaseLoadState st2=NotLoad;
-             for(auto& sss:ret)
-             {
-                 if(sss>st)
-                     st=sss;
-                 if(sss==IsLoding) //还有数据库在加载
-                    st2=IsLoding;
-             }
-             if(st==NotLoad&&AppSingleton<BsCore>::instance().m_sysVarList.isEmpty())
-             {
-                 ButtonNames list;
-                 list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
-                 ButtonValue ret = AppMessageBox::information(this,tr("Tip"),tr("You should load a database before using this feature.Do you want to load database file?"),list);
-                 if(ret==ButtonValue::Yes)
+                if(ret.size()>1)
+                {
+                 DataBaseLoadState st=NotLoad;
+                 DataBaseLoadState st2=NotLoad;
+                 for(auto& sss:ret)
                  {
-                     AppSingleton<ProjectSaveHelper>::instance().getMainwindow()->quickShowDbWindow();
-
+                     if(sss>st)
+                         st=sss;
+                     if(sss==IsLoding) //还有数据库在加载
+                        st2=IsLoding;
                  }
-                 return Rejected;
-             }
-              if(st==IsLoding||(st==Loaded&&st2==IsLoding))
-              {
-                  ButtonNames list;
-                  list<<qMakePair(QString("Ok"),ButtonValue::Ok);
-                  AppMessageBox::information(this,tr("Tip"),tr("The database is loading,please wait for a few seconds."),list);
-                  return Rejected;
-              }
+                 if(st==NotLoad&&AppSingleton<BsCore>::instance().m_sysVarList.isEmpty())
+                 {
+                     ButtonNames list;
+                     list<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("No"),ButtonValue::No);
+                     ButtonValue ret = AppMessageBox::information(this,tr("Tip"),tr("You should load a database before using this feature.Do you want to load database file?"),list);
+                     if(ret==ButtonValue::Yes)
+                     {
+                         AppSingleton<ProjectSaveHelper>::instance().getMainwindow()->quickShowDbWindow();
+
+                     }
+                     return Rejected;
+                 }
+                  if(st==IsLoding||(st==Loaded&&st2==IsLoding))
+                  {
+                      ButtonNames list;
+                      list<<qMakePair(QString("Ok"),ButtonValue::Ok);
+                      AppMessageBox::information(this,tr("Tip"),tr("The database is loading,please wait for a few seconds."),list);
+                      return Rejected;
+                  }
+                }
             }
         }
-
-
         m_sortModel->setSourceModel(m_model);
         m_sortModel->setFilterCaseSensitivity(Qt::CaseInsensitive);
         m_sortModel->setFilterKeyColumn(-1);
@@ -167,18 +171,19 @@ void DbDisplayDialog::on_treeView_doubleClicked(const QModelIndex &index)
         int vectorSize=dialog.getSpinBoxValue();
         if(vectorSize!=-1)
         {
-            auto fileitem{findFileItem(sourceItem)};
-            auto instanceitem{findInstanceItem(sourceItem)};
-            if (!fileitem || !instanceitem)
-                return;
-            auto filename{fileitem->text()};
-            auto interfacename{instanceitem->data(RESTORE_INTERFACENAME).toString()};
-            auto itempath{sourceItem->data(RESTORE_ITEMPATH).toString()};
-            QStringList itempathList{itempath.split('.')};
-            itempathList[0]=interfacename;
-            itempath=itempathList.join('.');
-            auto arxml{AppSingleton<ArxmlServiceInfo>::instance().getArxmlFileByFName(filename)};
-            setServiceValueVectorSize(arxml, itempath.toStdString().data(), vectorSize);
+            qRegisterMetaType<std::shared_ptr<Cpp>>("std::shared_ptr<Cpp>");
+            auto cppStruct{sourceItem->data(RESTORE_CPPSTRUCT).value<std::shared_ptr<Cpp>>()};
+            if (!cppStruct) return;
+            auto templateCpp{cppStruct->elementTemplate};
+            while (vectorSize > cppStruct->subElements->size())
+            {
+                auto newEleCpp{std::make_shared<Cpp>(*templateCpp)};
+                cppStruct->subElements->push_back(newEleCpp);
+            }
+            if (vectorSize < cppStruct->subElements->size())
+            {
+                cppStruct->subElements->resize(vectorSize);
+            }
             auto fieldItem{findFieldItem(sourceItem)};
             clearFieldItemChilds(fieldItem);
             expandSomeIpFieldItem(fieldItem);
