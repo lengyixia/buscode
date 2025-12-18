@@ -1,8 +1,8 @@
 ﻿#include "Button.h"
 #include "ui_Button.h"
 #include "someipmanager.h"
-#include"SDevEthArxmlDefine.h"
-#include"someiphelp.h"
+#include "Debus_EthArxmlDefine.h"
+#include "someiphelp.h"
 #include "autosarArxmlHandle.h"
 
 int Button::sm_widgetCount=-1;

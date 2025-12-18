@@ -31,7 +31,7 @@
 #include <QJsonArray>
 #include <QMenu>
 #include "globalconstants.h"
-
+#include "Debus_Common.h"
 extern bool isChinese;
 pythonIDE::pythonIDE(QWidget *parent,int cannum,int linnum,int frnum) :
     QWidget(parent),
@@ -824,10 +824,10 @@ void pythonIDE::updateChannelList()
     {
         auto &&chnName{ui->chanelList->itemText(i)};
         auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};
-        auto ret{SDev_EnableRecvByChn(realChannel.data(),true)};
+        auto ret{EnableRecvByChn(realChannel.data(),true)};
         if(ReturnCode::SUCCESS!=ret)
         {
-            sawarn<<"SDev_EnableRecvByChn:"<<ret<<"chnName:"<<chnName;
+            sawarn<<"EnableRecvByChn:"<<ret<<"chnName:"<<chnName;
         }
     }
 }

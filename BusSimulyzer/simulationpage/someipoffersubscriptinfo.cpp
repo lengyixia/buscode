@@ -12,7 +12,7 @@
 #include "projectsavehelper.h"
 #include "ui_someipoffersubscriptinfo.h"
 #include "someipserverclientsettingwindow.h"
-#include "SDeviceSomeip.h"
+#include "Debus_Someip.h"
 #include "appsingleton.h"
 #include "etharxmlserviceinfo.h"
 #include "someiphelp.h"

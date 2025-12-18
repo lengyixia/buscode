@@ -6,8 +6,8 @@
 #include "appmessagebox.h"
 #include "busdataframe.h"
 
-#include "SDev_CAN.h"
-#include "SDev_Common_c++.h"
+#include "Debus_CAN.h"
+#include "Debus_Common_c++.h"
 #include <QDebug>
 #include <QTimer>
 #include <QCheckBox>
@@ -219,7 +219,7 @@ bool CanStatisticsWidget::setBusLoadCallback(const QString &rname)
     QByteArray tmp = rname.toLatin1();
     const c_int8_t *chnName = tmp.data();
     int ret = 0;
-    ret = SDev_EnableCanBusloadCal(chnName,1);
+    ret = EnableCanBusloadCal(chnName,1);
     if(ret==DEVICE_NOT_SUPORT)
     {
         QMessageBox::information(this,tr("Statistics Information"),tr("Your WizBus not support Statistics."));
@@ -231,7 +231,7 @@ bool CanStatisticsWidget::setBusLoadCallback(const QString &rname)
         //ui->plainTextEdit->appendPlainText(log);
         return false;
     }
-    ret = SDev_SetRecvBusLoadCallBackObj(chnName,std::bind(&CanStatisticsWidget::busLoadCbHelp,this,std::placeholders::_1,
+    ret = SetRecvBusLoadCallBackObj(chnName,std::bind(&CanStatisticsWidget::busLoadCbHelp,this,std::placeholders::_1,
                                                                                                  std::placeholders::_2,
                                                                                                  std::placeholders::_3));
     if(ret!=SUCCESS)
@@ -248,7 +248,7 @@ bool CanStatisticsWidget::setDiscardFrameCallback(const QString &rname)
     QByteArray tmp = rname.toLatin1();
     const c_int8_t *chnName = tmp.data();
     int ret = 0;
-    ret = SDev_SetCanErrorCallBackObj(chnName,std::bind(&CanStatisticsWidget::discardFrameCbHelp,this,std::placeholders::_1,
+    ret = SetCanErrorCallBackObj(chnName,std::bind(&CanStatisticsWidget::discardFrameCbHelp,this,std::placeholders::_1,
                                                                                                    std::placeholders::_2,
                                                                                                    std::placeholders::_3,
                                                                                                    std::placeholders::_4,
@@ -267,8 +267,8 @@ void CanStatisticsWidget::unsetBusLoadCallback(const QString &rname)
     QByteArray tmp = rname.toLatin1();
     const c_int8_t *chnName = tmp.data();
     int ret = 0;
-    ret = SDev_EnableCanBusloadCal(chnName,0);
-    ret = SDev_ClearCanBusloadCallback(chnName);
+    ret = EnableCanBusloadCal(chnName,0);
+    ret = ClearCanBusloadCallback(chnName);
 }
 
 void CanStatisticsWidget::unsetDiscardFrameCallback(const QString &rname)
@@ -276,7 +276,7 @@ void CanStatisticsWidget::unsetDiscardFrameCallback(const QString &rname)
     QByteArray tmp = rname.toLatin1();
     const c_int8_t *chnName = tmp.data();
     int ret = 0;
-    ret = SDev_ClearCanErrorCallback(chnName);
+    ret = ClearCanErrorCallback(chnName);
 }
 
 //回调函数，仅用于在sdk线程中发出信号给ui线程

@@ -3,8 +3,8 @@
 #include <QFileDialog>
 #include "appmessagebox.h"
 #include "diagnosewindow.h"
-#include "SDev_CAN.h"
-#include "SDev_LIN.h"
+#include "Debus_CAN.h"
+#include "Debus_LIN.h"
 #include "ServiceInfo.h"
 #include "utils.h"
 #include <QTime>
@@ -101,8 +101,8 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,Di
             uint8_t recvNRC78=0;
             uint8_t respData[4096];
             uint16_t respLen=4096;
-            SDev_SetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
-            int ret=SDev_SendDoCanDataWaitResp(name.data(),(c_uint8_t*)arr.data(),arr.size(),option,
+            SetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
+            int ret=SendDoCanDataWaitResp(name.data(),(c_uint8_t*)arr.data(),arr.size(),option,
                                             1000,true,1000,10000,&recvNRC78,respData,&respLen);
 
             parseReturnCodeToString(ret,resultCode);
@@ -379,8 +379,8 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,Di
                 uint8_t recvNRC78=0;
                 uint8_t respData[4096];
                 uint16_t respLen=4096;
-                SDev_SetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
-                int ret=SDev_SendDoCanDataWaitResp(name.data(),(c_uint8_t*)arr.data(),arr.size(),option,
+                SetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
+                int ret=SendDoCanDataWaitResp(name.data(),(c_uint8_t*)arr.data(),arr.size(),option,
                                                 1000,true,1000,100000,&recvNRC78,respData,&respLen);
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 parseReturnCodeToString(ret,resultCode);
@@ -519,8 +519,8 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,Di
                 uint8_t recvNRC78=0;
                 uint8_t respData[4096];
                 uint16_t respLen=4096;
-                SDev_SetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
-                int ret=SDev_SendDoCanDataWaitResp(name.data(),(c_uint8_t*)arr.data(),arr.size(),option,
+                SetDoCanIds(name.data(),tmpitem->internalRequestId,tmpitem->intermalResponseId);
+                int ret=SendDoCanDataWaitResp(name.data(),(c_uint8_t*)arr.data(),arr.size(),option,
                                                 1000,true,1000,10000,&recvNRC78,respData,&respLen);
                 time=QTime::currentTime().toString("hh:mm:ss.zzz");
                 parseReturnCodeToString(ret,resultCode);retString=QString("[%1]%2").arg(ret).arg(QString(resultCode));
@@ -581,7 +581,7 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,Di
             c_uint8_t response[4096];
             c_uint16_t respSz=sizeof(response);
             QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-            int ret=SDev_SendDoLinDataWaitResp(name.data(),
+            int ret=SendDoLinDataWaitResp(name.data(),
                                               (c_uint8_t*)arr.data(),
                                               arr.size(),false,1000*30,!tmpitem->noResponse,option,
                                               maxRecvTime,maxRecvTime*5,&nrcTimes,&nad,response,&respSz);
@@ -857,7 +857,7 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,Di
                 c_uint8_t response[4096];
                 c_uint16_t respSz=sizeof(response);
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-                int ret=SDev_SendDoLinDataWaitResp(name.data(),
+                int ret=SendDoLinDataWaitResp(name.data(),
                                                   (c_uint8_t*)arr.data(),
                                                   arr.size(),false,1000*30,!tmpitem->noResponse,option,
                                                   maxRecvTime,maxRecvTime*5,&nrcTimes,&nad,response,&respSz);
@@ -925,7 +925,7 @@ void Service_FD::startDiagnose(int protocol,const QByteArray &name,int option,Di
                 c_uint8_t response[4096];
                 c_uint16_t respSz=sizeof(response);
                 QString time=QTime::currentTime().toString("hh:mm:ss.zzz");
-                int ret=SDev_SendDoLinDataWaitResp(name.data(),
+                int ret=SendDoLinDataWaitResp(name.data(),
                                                   (c_uint8_t*)arr.data(),
                                                   arr.size(),false,1000*30,!tmpitem->noResponse,option,
                                                   maxRecvTime,maxRecvTime*5,&nrcTimes,&nad,response,&respSz);

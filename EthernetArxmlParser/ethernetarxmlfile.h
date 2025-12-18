@@ -1,6 +1,6 @@
 ﻿#ifndef ETHERNETARXMLFILE_H
 #define ETHERNETARXMLFILE_H
-#include "SDevEthArxmlDefine.h"
+#include "Debus_EthArxmlDefine.h"
 #include "libEthArxml_global.h"
 #include "EthArxmlGlobalDefine.h"
 #include <vector>
@@ -42,7 +42,7 @@ public:
     c_int32_t vectorSize=0; //无用
     //string类型
     ByteArray rawValue;
-    SomeIPElement getPhyValue(){return computhed->getPhyFromRaw(rawValue,type);}
+    SomeIPElement getPhyValue();
     ByteArray getRawValue()const{return rawValue;}
 
     //以字符串形式返回raw值

@@ -2,9 +2,9 @@
 #include "periodicmsgreceiver.h"
 #include "databasemanager.h"
 
-#include "SDev_Common.h"
-#include "SDev_Common_C++.h"
-#include "SDev_FLEXRAY.h"
+#include "Debus_Common.h"
+#include "Debus_Common_C++.h"
+#include "Debus_FLEXRAY.h"
 
 DeviceLinkManager::DeviceLinkManager(QObject *parent)
     : QObject(parent)
@@ -12,11 +12,11 @@ DeviceLinkManager::DeviceLinkManager(QObject *parent)
     connect(this,&DeviceLinkManager::sdkThreadToUiThread,this,&DeviceLinkManager::onSdkThreadToUiThread,Qt::QueuedConnection);
 
     //端口变化的回调
-    SDev_SetChnsChangeCallBackOBj(std::bind(&DeviceLinkManager::chnsChangeCallback,this,std::placeholders::_1));
+    SetChnsChangeCallBackOBj(std::bind(&DeviceLinkManager::chnsChangeCallback,this,std::placeholders::_1));
     //iEngine连接变化的回调
-    SDev_SetCommStateChangeCallBackObj(std::bind(&DeviceLinkManager::connChangeCallback,this,std::placeholders::_1));
+    SetCommStateChangeCallBackObj(std::bind(&DeviceLinkManager::connChangeCallback,this,std::placeholders::_1));
     //让skd读取检测一下硬件连接
-    SDev_GetAvaliableChns(nullptr,0);
+    GetAvaliableChns(nullptr,0);
 }
 
 //返回iEngine能够检测到的所有的真实端口
@@ -61,12 +61,12 @@ bool DeviceLinkManager::bindChannel(const QString &vName, const QString &rName)
         auto nameCh = nameLatin1.data();
         int ret = 0;
 
-        ret = SDev_OpenChn(nameCh,10);
+        ret = OpenChn(nameCh,10);
         if(ret != SUCCESS) return false;
         ret =pMsgReciever->bindChnToRxHandle(nameCh);
         if(ret != SUCCESS)
         {
-            SDev_CloseChn(nameCh);
+            CloseChn(nameCh);
             return false;
         }
         m_devConnMap.insert(vName,rName);
@@ -146,7 +146,7 @@ void DeviceLinkManager::onSdkThreadToUiThread(const QString &chnNames)
         for(auto &rName : rNameList)
         {
             c_uint8_t protocol;
-            SDev_GetProtocolByChnName(rName.toLatin1().data(),&protocol);
+            GetProtocolByChnName(rName.toLatin1().data(),&protocol);
             chnList.push_back(Channel(ChannelType(protocol),rName));
         }
     }
@@ -175,7 +175,7 @@ void DeviceLinkManager::unbindChannel_unlock(const QString &vName)
     auto nameLatin1 = rName.toLatin1();
     auto nameCh = nameLatin1.data();
     pMsgReciever->unbindChn(nameCh);
-    SDev_CloseChn(nameCh);
+    CloseChn(nameCh);
 
     m_devConnMap.remove(vName);
 
@@ -205,6 +205,6 @@ void DeviceLinkManager::dealNewFxrBind(const QString &vChnName, const QString &r
     if(!handle) return;
 
     int ret = 0;
-    ret = SDev_SetFrDbHandle(rChnName.toLatin1().data(),handle);
+    ret = SetFrDbHandle(rChnName.toLatin1().data(),handle);
     if(ret!=SUCCESS) qDebug() << __LINE__ << ret;
 }

@@ -1,6 +1,6 @@
-#include "mainwindow.h"
+﻿#include "mainwindow.h"
 #include "ui_mainwindow.h"
-#include "dydoip.h"
+#include "Debus_Doip.h"
 #include <QDebug>
 #include "instancewidget.h"
 
@@ -35,7 +35,8 @@ MainWindow::~MainWindow()
 
 void MainWindow::on_pushButton_clicked()
 {
-  doIpInit();
+    doIpInit();
+    startTcpSever(13400);
 }
 
 
@@ -73,3 +74,11 @@ void MainWindow::on_pushButton_2_clicked()
         w->start();
     }
 }
+
+void MainWindow::on_pushButton_5_clicked()
+{
+    InstanceWidget* widget=new InstanceWidget("198.19.60.202",ui->tabWidget);
+    connect(widget,&InstanceWidget::diagnoseResult,dataModel,&MyModel::appendData);
+    ui->tabWidget->addTab(widget,QString::number(widget->getInsNumber()));
+}
+

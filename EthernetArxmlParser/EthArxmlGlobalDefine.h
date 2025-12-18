@@ -1,7 +1,7 @@
 ﻿#ifndef ETHARXMLGLOBALDEFINE_H
 #define ETHARXMLGLOBALDEFINE_H
 
-#include "SDevEthArxmlDefine.h"
+#include "Debus_EthArxmlDefine.h"
 #include <variant>
 
 using PhyValueVariant = std::variant<double,std::string>;

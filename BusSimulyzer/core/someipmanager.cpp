@@ -1,10 +1,10 @@
 ﻿#include "someipmanager.h"
 #include "SettingsManager.h"
-#include "SDeviceSomeip.h"
+#include "Debus_Someip.h"
 #include "appsingleton.h"
 #include "etharxmlserviceinfo.h"
 #include "pythonhandlercontrol.h"
-#include "SDev_Common_C++.h"
+#include "Debus_Common_C++.h"
 #include "projectobject.h"
 #include "someiphelp.h"
 #include "someipinterfacesettingdialog.h"
@@ -80,7 +80,7 @@ bool SomeIpManager::WillStartSomeIP()
         ::setSomeIpRawDataCallbackObj(traceUsingFunc);
 
         auto traceUsingFuncFromSDk{bind(&SomeIpManager::ethernetRawDataCallBackFromSDK, this, placeholders::_1)};
-        ::SDev_SetEthRawDataCallBackObj(traceUsingFuncFromSDk);
+        ::SetEthRawDataCallBackObj(traceUsingFuncFromSDk);
 
         // 设置服务订阅状态发生改变时用于通知的回调函数
         auto stateChangeFunc{bind(&SomeIpManager::SubscripteStateCallback, this, placeholders::_1,

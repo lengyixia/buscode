@@ -1,5 +1,5 @@
 #include "ethernetperiodicmessage.h"
-#include "SDev_Common.h"
+#include "Debus_Common.h"
 #include "appsingleton.h"
 #include "etharxmlserviceinfo.h"
 #include "someipmanager.h"

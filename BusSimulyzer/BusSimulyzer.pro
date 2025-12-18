@@ -3,7 +3,7 @@ QT += core gui xml printsupport concurrent multimedia multimediawidgets
 QT += network
 QT += xlsx
 
-TARGET = DeBusExplorer
+TARGET = "DeBusExplorer"
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
@@ -711,11 +711,11 @@ INCLUDEPATH += $$PWD/../libqtfibex/inc
 INCLUDEPATH += $$PWD/../libqtldf/inc
 INCLUDEPATH += $$PWD/../libqxtbase
 INCLUDEPATH += $$PWD/../qtcsv/include/qtcsv
-INCLUDEPATH += $$PWD/../SDeviceLib/publicheader
-INCLUDEPATH += $$PWD/../SDeviceDoip
+INCLUDEPATH += $$PWD/../DeBusComLib/publicheader
+INCLUDEPATH += $$PWD/../DeBusDoip
 INCLUDEPATH += $$PWD/../EthernetArxmlParser
-INCLUDEPATH += $$PWD/../SDeviceSomeip/public
-INCLUDEPATH += $$PWD/../SDeviceSomeip/private
+INCLUDEPATH += $$PWD/../DeBusSomeip/public
+INCLUDEPATH += $$PWD/../DeBusSomeip/private
 INCLUDEPATH += $$PWD/../AutosarArxmlParser
 INCLUDEPATH += $$(XML2_INCLUDE)
 
@@ -728,10 +728,10 @@ LIBS += -L$$lib_out_dir \
         -llibqxtbase    \
         -llibqScintilla \
         -lqtcsv         \
-        -lSDeviceLib    \
-        -lSDeviceDoip        \
+        -lDeBusComLib    \
+        -lDeBusDoip        \
         -lAutosarArxmlParser      \
-        -lSDeviceSomeip      \
+        -lDeBusSomeip      \
         -lEthernetArxmlParser
 
 PLAT= x86
@@ -781,5 +781,12 @@ fin_out_dir = $$replace(fin_out_dir, /, \\)
 message($$shell_path($${TargetPy}\\*.py))
 message(fin_out_dir:$$fin_out_dir)
 # QMAKE_POST_LINK += xcopy /Y /S /I $$shell_path($${TargetPy}\\\*.py) $$shell_path($$fin_out_dir\\)
-QMAKE_POST_LINK += robocopy $$shell_path($${TargetPy}) $$shell_path($$fin_out_dir) *.py /E || exit 0
+QMAKE_POST_LINK += robocopy $$shell_path($${TargetPy}) $$shell_path($$fin_out_dir) *.py /XO || exit 0
+
+CONFIG(release, debug|release){
+#编译后把目标文件名称改为
+RENAMEFILENAME = "DeBus Explorer"
+RENAMEFILEFULLPATH=$${DEST_COPY_DIR}/$${RENAMEFILENAME}$${TARGETEXTNAME}
+QMAKE_POST_LINK += $$quote(move /Y $${DESTFILEFULLPATH} $${RENAMEFILEFULLPATH})
+}
 

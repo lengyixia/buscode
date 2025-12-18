@@ -3,7 +3,7 @@
 #include "periodicmsgreceiver.h"
 #include "projectobject.h"
 
-#include "SDev_Common.h"
+#include "Debus_Common.h"
 #include "appmessagebox.h"
 #include "databasemanager.h"
 #include "nodedisplaydialog.h"

@@ -1,5 +1,5 @@
 ﻿#include "canperiodicmessage.h"
-#include "SDev_Common.h"
+#include "Debus_Common.h"
 #include "devicelinkmanager.h"
 #include "databasemanager.h"
 #include "projectobject.h"
@@ -146,7 +146,7 @@ void CanPeriodicMessage::sendMessage()
 
     message.data = (c_uint8_t*)m_message.data();
     message.dataLen = m_message.count();
-    SDev_SendMsg(realChannel.toLatin1().data(),&message);
+    SendMsg(realChannel.toLatin1().data(),&message);
 
     ++CanStatisticsData::allSendCounts[m_canIdx];
 

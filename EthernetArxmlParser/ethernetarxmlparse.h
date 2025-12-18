@@ -9,7 +9,7 @@
 #include <libxml/tree.h>
 #include <libxml/xpath.h>
 
-#include "SDevEthArxmlDefine.h"
+#include "Debus_EthArxmlDefine.h"
 #include "EthArxmlGlobalDefine.h"
 
 int getLenByDataType(DataType tp);

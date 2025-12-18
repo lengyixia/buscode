@@ -3,7 +3,7 @@
 
 #include <QWidget>
 #include "tracefilterdata.h"
-#include "SDev_Common.h"
+#include "Debus_Common.h"
 class QLabel;
 class QLineEdit;
 class QComboBox;

@@ -2,14 +2,14 @@
 #include "DbcFile.h"
 #include "LdfFile.h"
 #include "devicelinkmanager.h"
-#include "SDev_CAN.h"
+#include "Debus_CAN.h"
 
 #include <QApplication>
 #include <QtConcurrent>
 #include <qtconcurrentmap.h>
 #include <functional>
 
-#include "SDev_FLEXRAY.h"
+#include "Debus_FLEXRAY.h"
 #include "AutosarArxmlHandle.h"
 
 DataBaseManager::DataBaseManager(QObject *parent):QObject(parent)
@@ -227,10 +227,10 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                 }
                 //解析结果发送到SDK
                 QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                auto ret{SDev_SetCanDbHandle(realChannel.toUtf8().data(),file,0)};
+                auto ret{SetCanDbHandle(realChannel.toUtf8().data(),file,0)};
                 if(ReturnCode::SUCCESS!=ret)
                 {
-                    qWarning()<<"SDev_SetCanDbHandle:"<<ret;
+                    qWarning()<<"SetCanDbHandle:"<<ret;
                 }
             }
 
@@ -417,7 +417,7 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                     if(!rChnName.isEmpty())
                     {
                         int ret = 0;
-                        ret = SDev_SetFrDbHandle(rChnName.toLatin1().data(),file);
+                        ret = SetFrDbHandle(rChnName.toLatin1().data(),file);
                         if(ret!=SUCCESS) qDebug() << __LINE__ << ret;
                     }
                 }
@@ -473,7 +473,7 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                         if(!rChnName.isEmpty())
                         {
                             int ret = 0;
-                            ret = SDev_SetFrDbHandle(rChnName.toLatin1().data(),file);
+                            ret = SetFrDbHandle(rChnName.toLatin1().data(),file);
                             if(ret!=SUCCESS) qDebug() << __LINE__ << ret;
                         }
                     }
@@ -502,10 +502,10 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
     {
         //删除已经发送给SDK的解析结果
         QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-        auto ret{SDev_SetCanDbHandle(realChannel.toUtf8().data(),nullptr,0)};
+        auto ret{SetCanDbHandle(realChannel.toUtf8().data(),nullptr,0)};
         if(ReturnCode::SUCCESS!=ret)
         {
-            qWarning()<<"SDev_SetCanDbHandle:"<<ret;
+            qWarning()<<"SetCanDbHandle:"<<ret;
         }
         Vector::DBC::DbcFile *file = (Vector::DBC::DbcFile *)m_dbFileMap[chn].second;
         AutosarArxmlHandle *arxmlHanlde=(AutosarArxmlHandle *)m_arxmlFileMap[chn].second;
@@ -528,7 +528,7 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
     else if(chn.type==FLEXRAY)
     {
         const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-        SDev_UnloadFrDbFile(rChnName.toLatin1().data());
+        UnloadFrDbFile(rChnName.toLatin1().data());
         ASAM::FIBEX::File *file = (ASAM::FIBEX::File *)m_dbFileMap[chn].second;
         AutosarArxmlHandle *arxmlHanlde=(AutosarArxmlHandle *)m_arxmlFileMap[chn].second;
         m_arxmlFileMap.remove(chn);

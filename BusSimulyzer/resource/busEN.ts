@@ -2593,7 +2593,7 @@ Error code：%1</source>
     </message>
     <message>
         <location filename="../devicesetting/deviceconfig.cpp" line="726"/>
-        <source>SDev_SetDevChangeCallBackOBj failed.
+        <source>SetDevChangeCallBackOBj failed.
 Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4840,7 +4840,7 @@ getReturnCodeStr(ret)%1.</source>
     </message>
     <message>
         <location filename="../PWMSetting/iopwm.cpp" line="132"/>
-        <source>SDev_SetDevChangeCallBackOBj failed.
+        <source>SetDevChangeCallBackOBj failed.
 Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5661,7 +5661,7 @@ Error code:%1</source>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="26"/>
-        <source>DeBusExplorer: New Project</source>
+        <source>DeBus Explorer: New Project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5851,7 +5851,7 @@ Error code:%1</source>
     <message>
         <location filename="../mainwindow.cpp" line="793"/>
         <location filename="../mainwindow.cpp" line="1647"/>
-        <source>Load project file fail! Please make sure the file is saved by DeBusExplorer!</source>
+        <source>Load project file fail! Please make sure the file is saved by DeBus Explorer!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -3,8 +3,8 @@
 
 #include <cstdint>
 #include <vector>
-#include "SDev_ETHERNET.h"
-#include "SDevSomeIpDefine.h"
+#include "Debus_ETHERNET.h"
+#include "Debus_SomeIpDefine.h"
 #include <QtCore>
 #include <string>
 

@@ -8,8 +8,8 @@
 #include "configvectorsizedialog.h"
 #include "etharxmlserviceinfo.h"
 #include "utils.h"
-#include"bscore.h"
-#include "SDeviceSomeip.h"
+#include "bscore.h"
+#include "Debus_Someip.h"
 #include "someiphelp.h"
 #include <QStandardItemModel>
 #include "projectsavehelper.h"

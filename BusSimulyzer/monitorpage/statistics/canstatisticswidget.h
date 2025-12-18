@@ -3,7 +3,7 @@
 
 #include <QWidget>
 #include <QMap>
-#include "SDev_Types.h"
+#include "Debus_Types.h"
 #include "projectobject.h"
 #include "periodicmsgreceiver.h"
 
