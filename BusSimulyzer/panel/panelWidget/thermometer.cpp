@@ -132,7 +132,7 @@ void Thermometer::updateAppearanceBySignal(const signalInfo &signal)
             emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
     if(!m_sig.m_fieldName.isEmpty())
     {
-        emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
+        emit someIpSigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
     }
 }
 

@@ -26,6 +26,7 @@
 #include "signaldisplaydialog.h"
 #include "systemVariables/SysVarTableDialog.h"
 #include "etharxmlserviceinfo.h"
+#include "someiphelp.h"
 
 using namespace WizbusPorject;
 extern bool isChinese;
@@ -834,27 +835,43 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow(const QString &proPath)
         SomeipServerClientSettingWindow *simulationWindow{new SomeipServerClientSettingWindow};
         // 获取client信息
         auto clientInfo{windowInfo.second->getChild("ClientInstance")};
-        auto clientAttri{clientInfo->getAttriMap().toStdMap()};
+        auto clientAttri{clientInfo->getChildren().toStdList()};
         QList<RequiredInstanceInfoPair> clientList;
 
         for (auto instanceinfo: clientAttri)
         {
             auto instanceAndFile{instanceinfo.first};
-            QList<EventId> eventids{instanceinfo.second.value<QList<EventId>>()};
-            clientList.append({instanceAndFile, eventids});
+            QString evnetids{instanceinfo.second->getAttriValue("EventGroupId").toString()};
+            QStringList eventStrList{evnetids.split(".")};
+            QList<EventId> eventIds;
+            for (auto &eventStr: eventStrList)
+            {
+                eventIds.push_back(eventStr.toUInt());
+            }
+            clientList.append({instanceAndFile, eventIds});
         }
 
         // 获取Server信息
         auto serverInfo{windowInfo.second->getChild("ServiceInstance")};
 
-        auto dataMap{serverInfo->getChild("DataInfo")->getAttriMap().toStdMap()};
-        auto scriptMap{serverInfo->getChild("ScriptInfo")->getAttriMap().toStdMap()};
+        auto dataArray{serverInfo->getChild("DataInfo")};
+        auto scriptArray{serverInfo->getChild("ScriptInfo")};
+        auto dataMap{dataArray->getChildren().toStdList()};
+        auto scriptMap{dataArray->getAttriMap().toStdMap()};
         QList<ServiceInstanceInfoPair> serviceDataList;
         for (auto servicedataInfo: dataMap)
         {
-            auto instanceAndFile{servicedataInfo.first};
-            QList<FieldDataPair> fieldDataList{servicedataInfo.second.value<QList<FieldDataPair>>()};
-            serviceDataList.append({instanceAndFile, fieldDataList});
+            QList<FieldDataPair> fieldDataList;
+            auto instanceArray{dataArray->getChild(servicedataInfo.first)};
+            auto fieldDataMap{instanceArray->getAttriMap().toStdMap()};
+            for (auto &fieldData: fieldDataMap)
+            {
+                QByteArray dataArray{hexStringToByteArray(fieldData.second.toString())};
+                QString fieldName{fieldData.first};
+                fieldDataList.append({fieldName, dataArray});
+            }
+
+            serviceDataList.append({servicedataInfo.first, fieldDataList});
         }
         QList<ServiceInstancePythonInfoPait> serviceScriptList;
         for (auto servicescriptInfo: scriptMap)

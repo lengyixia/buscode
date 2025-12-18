@@ -28,6 +28,12 @@ void SomeIpManager::serviceFieldValueMethodCallRespCallBack(ServiceId serviceId,
 
     if (!QString::fromStdString(fieldName).isEmpty())
     {
+        QString arxmlfilePath;
+        if (ServiceIdOfFileName.contains(serviceId))
+        {
+            arxmlfilePath = ServiceIdOfFileName[serviceId];
+        }
+        modifyFieldInfoByRawData(arxmlfilePath, fieldName, bytes);
         emit sigRecvFieldValue(serviceId, methodId, QString(fieldName), bytes);
     }
     else
@@ -107,6 +113,11 @@ int SomeIpManager::addOfferService(WindowId winid, const QString &filePath, cons
     auto &vec{OfferedServiceInfo[interface->serviceInterfaceId]};
     if (vec.contains(winid)) // 该窗口已经配置过该instance
         return 0;
+    if (m_serverList.contains(interface->serviceInterfaceId))
+    {
+        vec.push_back(winid);
+        return 0;
+    }
     auto ret{::addOfferServiceFromDatabase(arxmlhandle, instanceName.toStdString().data(), GateWayMappedipAddr)};
     if (!ret)
         vec.append(winid); // 没有配置将窗口id加入到vector中
@@ -122,9 +133,12 @@ int SomeIpManager::removeOfferService(WindowId winid, ServiceId id)
 {
     auto& vec{OfferedServiceInfo[id]};
     vec.removeOne(winid);
-    m_serverList.removeAll(id);
+
     if(vec.empty()) // 所有配置过该示例的窗口都移除了该实例，则在SDK中删除该实例
+    {
+        m_serverList.removeAll(id);
         return ::removeOfferService(id);
+    }
     return 0;
 }
 
@@ -137,6 +151,11 @@ int SomeIpManager::addRequiredService(WindowId winid, const QString &filePath, c
     auto& vec=RequiredServiceInfo[interface->serviceInterfaceId];
     if(vec.contains(winid))
         return 0;
+    if (m_clientList.contains(interface->serviceInterfaceId))
+    {
+        vec.push_back(winid);
+        return 0;
+    }
     auto ret{::addRequiredServiceFromDatabase(arxmlhandle, instanceName.toStdString().data(), groupToSubcript, GateWayMappedipAddr)};
     if (!ret)
         vec.append(winid);
@@ -147,9 +166,12 @@ int SomeIpManager::removeRequiredService(WindowId winid, ServiceId id)
 {
     auto& vec{RequiredServiceInfo[id]};
     vec.removeOne(winid);
-    m_clientList.removeAll(id);
+
     if(vec.empty()) // 所有配置过该示例的窗口都移除了该实例，则在SDK中删除该实例
+    {
+        m_clientList.removeAll(id);
         return ::removeRequiredService(id);
+    }
     return 0;
 }
 

@@ -111,15 +111,7 @@ void SomeipServerClientSettingWindow::configRequiredInstanceParamit(const QList<
         auto instanceName{tmpList[0]};
         tmpList.pop_front();
         auto arxmlfilePath{tmpList.join(".")};
-        if (eventIds.size() == 1)
-        {
-            ret = someIpManger->configInstanceToClient(winId(), arxmlfilePath, instanceName, SingleGroup, eventIds[0]);
-        }
-        else
-        {
-            ret = someIpManger->configInstanceToClient(winId(), arxmlfilePath, instanceName, AllGroup);
-        }
-        if (ret) return;
+        addInstanceItemAsClient({instanceName, arxmlfilePath}, eventIds);
     }
 }
 
@@ -127,7 +119,6 @@ void SomeipServerClientSettingWindow::configOfferInstanceDataParamit(const QList
 {
     for (auto &info: instanceInfo)
     {
-        int ret{0};
         auto instanceAndFile{info.first};
         auto fieldData{info.second};
         auto tmpList{instanceAndFile.split(".")};
@@ -135,18 +126,10 @@ void SomeipServerClientSettingWindow::configOfferInstanceDataParamit(const QList
         auto instanceName{tmpList[0]};
         tmpList.pop_front();
         auto arxmlfilePath{tmpList.join(".")};
-        ret = someIpManger->configInstanceToServer(winId(), arxmlfilePath, instanceName);
-        if (ret) return;
-        for (auto datainfo: fieldData)
-        {
-            auto fieldName{datainfo.first};
-            QByteArray fieldData{datainfo.second};
-            FieldValue value;
-            value.value = fieldData.data();
-            value.len = fieldData.size();
-            ret = someIpManger->setServiceFieldValue(winId(), fieldName, &value);
-        }
+        auto dataInfo{info.second};
+        addInstanceItemAsService({instanceName, arxmlfilePath}, dataInfo);
     }
+
 }
 
 void SomeipServerClientSettingWindow::configOfferInstancePythonParamit(const QList<ServiceInstancePythonInfoPait> &instanceInfo)
@@ -492,7 +475,26 @@ bool SomeipServerClientSettingWindow::configInstance(QStandardItem *item)
     if (!someIpManger) return false;
     auto instanceName{item->text()};
     auto arxmlfilePath{item->data(FILE_NAME_ROLE).toString()};
-    bool ret{someIpManger->configInstanceArxmlDefault(winId(), arxmlfilePath, instanceName)};
+    auto isInstanceExisting{someIpManger->isInstanceExisting(arxmlfilePath, instanceName)};
+    bool ret{false};
+    if (isInstanceExisting)
+    {
+        auto roleInNetwork{someIpManger->getInstanceRole(arxmlfilePath, instanceName)};
+        if (roleInNetwork == Server)
+        {
+            ret=someIpManger->addOfferService(winId(), arxmlfilePath, instanceName);
+        }
+        else
+        {
+            EventGroupInfoForSuscript script;
+            ret=someIpManger->addRequiredService(winId(), arxmlfilePath, instanceName, script);
+        }
+        return ret? false: true;
+    }
+    else
+    {
+        ret=someIpManger->configInstanceArxmlDefault(winId(), arxmlfilePath, instanceName);
+    }
     return ret;
 }
 
@@ -573,6 +575,131 @@ void SomeipServerClientSettingWindow::bindPythonScript(const QString &arxmlfileP
         funcPairList.append({method->shortName.data(), method->methodId});
     }
     m_pythonHandler->configPythonHandler(serviceId, QFileInfo(pythonPath).absolutePath(), QFileInfo(pythonPath).baseName(), funcPairList);
+}
+
+void SomeipServerClientSettingWindow::addInstanceItemAsService(const QPair<QString, QString> &infoPair, const QList<QPair<QString, QByteArray>> &dataInfo)
+{
+    if (m_InstanceList.contains(infoPair)) return;
+    auto instanceName{infoPair.first};
+    auto arxmlfilePath{infoPair.second};
+    QStandardItem *instanceItem{new QStandardItem(instanceName)};
+    instanceItem->setData(arxmlfilePath, FILE_NAME_ROLE);
+    instanceItem->setData(INSTANCE_ITEM, ITEM_FUNCTION_ROLE);
+    auto &arxmlServiceInfo{AppSingleton<ArxmlServiceInfo>::instance()};
+    auto interfacePtr{arxmlServiceInfo.getInterfaceByInsName(arxmlfilePath, instanceName)};
+    if (!interfacePtr) return;
+    auto interfaceName{arxmlServiceInfo.getInterfaceStrByInsName(arxmlfilePath, instanceName)};
+    auto fieldNames{arxmlServiceInfo.getFieldInfoStrByIName(arxmlfilePath, interfaceName)};
+    auto methodNames{arxmlServiceInfo.getMethodInfoStrByIName(arxmlfilePath, interfaceName)};
+
+    for (const auto &fieldName: fieldNames)
+    {
+        QStandardItem *fieldItem{new QStandardItem(fieldName)};
+        fieldItem->setData(arxmlfilePath, FILE_NAME_ROLE);
+        fieldItem->setData(instanceName, INSTANCE_NAME_ROLE);
+        fieldItem->setData(Field_ITEM, ITEM_FUNCTION_ROLE);
+        fieldItem->setIcon(QIcon(":/resource/images/simulationpage/field_off.svg"));
+        instanceItem->appendRow(fieldItem);
+    }
+
+    for(const auto &methodName: methodNames)
+    {
+        QStandardItem *methodItem{new QStandardItem(methodName)};
+        methodItem->setData(arxmlfilePath, FILE_NAME_ROLE);
+        methodItem->setData(instanceName, INSTANCE_NAME_ROLE);
+        methodItem->setData(METHOD_ITEM, ITEM_FUNCTION_ROLE);
+        methodItem->setIcon(QIcon(":/resource/images/simulationpage/function_.svg"));
+        instanceItem->appendRow(methodItem);
+    }
+    if (someIpManger->isInstanceExisting(arxmlfilePath, instanceName))
+    {
+        auto roleinNetwork{someIpManger->getInstanceRole(arxmlfilePath, instanceName)};
+        if (roleinNetwork == Server)
+            someIpManger->addOfferService(winId(), arxmlfilePath, instanceName);
+        else
+            return;
+    }
+    else
+    {
+        if (!someIpManger->configInstanceToServer(winId(), arxmlfilePath, instanceName))
+            return;
+    }
+
+    for (const auto &dataPair: dataInfo)
+    {
+        QString fieldName{dataPair.first};
+        QByteArray data{dataPair.second};
+        FieldValue value;
+        value.value = data.data();
+        value.len = data.length();
+        someIpManger->setServiceFieldValue(interfacePtr->serviceInterfaceId, fieldName, &value);
+    }
+        instanceItem->setIcon(QIcon(":/resource/images/simulationpage/customerservice_off.svg"));
+    p_TopInstanceItem->appendRow(instanceItem);
+    m_InstanceList.append(infoPair);
+    m_instanceMap.insert(interfacePtr->serviceInterfaceId, instanceItem);
+}
+
+void SomeipServerClientSettingWindow::addInstanceItemAsClient(const QPair<QString, QString> &infoPair, QList<EventId> eventList)
+{
+    if (m_InstanceList.contains(infoPair)) return;
+    auto instanceName{infoPair.first};
+    auto arxmlfilePath{infoPair.second};
+    QStandardItem *instanceItem{new QStandardItem(instanceName)};
+    instanceItem->setData(arxmlfilePath, FILE_NAME_ROLE);
+    instanceItem->setData(INSTANCE_ITEM, ITEM_FUNCTION_ROLE);
+    auto &arxmlServiceInfo{AppSingleton<ArxmlServiceInfo>::instance()};
+    auto interfacePtr{arxmlServiceInfo.getInterfaceByInsName(arxmlfilePath, instanceName)};
+    if (!interfacePtr) return;
+    auto interfaceName{arxmlServiceInfo.getInterfaceStrByInsName(arxmlfilePath, instanceName)};
+    auto fieldNames{arxmlServiceInfo.getFieldInfoStrByIName(arxmlfilePath, interfaceName)};
+    auto methodNames{arxmlServiceInfo.getMethodInfoStrByIName(arxmlfilePath, interfaceName)};
+
+    for (const auto &fieldName: fieldNames)
+    {
+        QStandardItem *fieldItem{new QStandardItem(fieldName)};
+        fieldItem->setData(arxmlfilePath, FILE_NAME_ROLE);
+        fieldItem->setData(instanceName, INSTANCE_NAME_ROLE);
+        fieldItem->setData(Field_ITEM, ITEM_FUNCTION_ROLE);
+        fieldItem->setIcon(QIcon(":/resource/images/simulationpage/field_off.svg"));
+        instanceItem->appendRow(fieldItem);
+    }
+
+    for(const auto &methodName: methodNames)
+    {
+        QStandardItem *methodItem{new QStandardItem(methodName)};
+        methodItem->setData(arxmlfilePath, FILE_NAME_ROLE);
+        methodItem->setData(instanceName, INSTANCE_NAME_ROLE);
+        methodItem->setData(METHOD_ITEM, ITEM_FUNCTION_ROLE);
+        methodItem->setIcon(QIcon(":/resource/images/simulationpage/function_.svg"));
+        instanceItem->appendRow(methodItem);
+    }
+    if (someIpManger->isInstanceExisting(arxmlfilePath, instanceName))
+    {
+        auto roleinNetwork{someIpManger->getInstanceRole(arxmlfilePath, instanceName)};
+        EventGroupInfoForSuscript script;
+        if (roleinNetwork == Client)
+            someIpManger->addRequiredService(winId(), arxmlfilePath, instanceName, script);
+        else
+            return;
+    }
+    else
+    {
+        if (eventList.size() > 1)
+        {
+            if (!someIpManger->configInstanceToClient(winId(), arxmlfilePath, instanceName, EventGroupMode::AllGroup))
+                return;
+        }
+        else if (eventList.size() == 1)
+        {
+            if (!someIpManger->configInstanceToClient(winId(), arxmlfilePath, instanceName, EventGroupMode::SingleGroup, eventList[0]))
+                return;
+        }
+    }
+    instanceItem->setIcon(QIcon(":/resource/images/simulationpage/customerservice_off.svg"));
+    p_TopInstanceItem->appendRow(instanceItem);
+    m_InstanceList.append(infoPair);
+    m_instanceMap.insert(interfacePtr->serviceInterfaceId, instanceItem);
 }
 
 void SomeipServerClientSettingWindow::initToolBar()
@@ -823,6 +950,7 @@ void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
         QMessageBox::warning(this,tr("Waring"),tr("Failed to invoke the apply method."));
         return;
     }
+    emit someIpManger->sigUpDateFieldData(interfaceptr->serviceInterfaceId, 0, fieldName);
 }
 
 void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(const QPoint &pos)

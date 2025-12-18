@@ -40,7 +40,7 @@ public:
 
     ~CheckBox();
     virtual void copyControl(PanelWidgetBase* control) override;
-
+    void refreshSomeIpData() override;
 
 private:
     Ui::CheckBox *ui;

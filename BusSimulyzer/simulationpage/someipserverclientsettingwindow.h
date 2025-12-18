@@ -90,6 +90,7 @@ private:
     void switchToFieldPage(const QString &fieldName);
     void switchToMethodPage(const QString &methodName);
     bool addInstanceItem(const QPair<QString, QString> selectResult);
+    // 加载项目使用 role: 0 client 1 server
     bool configInstance(QStandardItem *itemParent);
     void removeInstance(const QString &arxmlfilePath, const QString &instanceName);
     bool isFieldDataChanged(ServiceId serviceid, MethodId methodid, const QByteArray &data);
@@ -112,6 +113,10 @@ private:
     QMap<ServiceId, QStandardItem*> m_instanceMap;
     QMap<QString/*instanceid.fieldid*/, QByteArray> m_fielddataMap; // 将field数据缓冲在Map中只有当数据更改时才对界面进行刷新
     QMap<QString/*instanceid.fieldid*/, QByteArray> m_methoddataMap;
+
+    // 加载项目时使用
+    void addInstanceItemAsService(const QPair<QString, QString>& infoPair, const QList<QPair<QString, QByteArray>> &dataInfo);
+    void addInstanceItemAsClient(const QPair<QString, QString>& infoPair, QList<EventId> eventList);
 };
 
 #endif // SOMEIPSERVERCLIENTSETTINGWINDOW_H

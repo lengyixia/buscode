@@ -107,6 +107,9 @@ DataWindow::DataWindow(QWidget *parent)
     connect(&refreshTimer,&QTimer::timeout,this,&DataWindow::processData);
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&DataWindow::onDataFrameReadyRead);
     refreshTimer.start();
+
+    auto someIpManager{SomeIpManager::Instance()};
+    connect(someIpManager, &SomeIpManager::sigRecvFieldValue, this, &DataWindow::onSigRecvFieldValue);
 }
 
 DataWindow::~DataWindow()

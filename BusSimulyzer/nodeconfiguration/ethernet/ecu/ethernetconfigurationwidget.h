@@ -37,9 +37,7 @@ private:
 
 private:
     EthernetServiceModel *m_msgmodel = nullptr;
-    EthernetServiceDelegate *m_msgdelegate = nullptr;
     FieldModel *m_PtModel = nullptr;
-    FieldDelegate *m_PtDelegate = nullptr;
     QList<EthernetPeriodicMessage*> &m_periodicMessages;
     Ui::EthernetConfigurationWidget *ui;
 

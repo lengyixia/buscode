@@ -88,6 +88,8 @@ enum DataType
     type_int64_t,
     type_float,
     type_double,
+    type_string,
+
 };
 
 
@@ -314,10 +316,11 @@ struct InterfaceInfo
     TransformationPropSetInfo transformationPropSet;
 };
 
-#define MAX_NAME_LEN 120
-struct CppValueTemplateInfo{
-    char name[MAX_NAME_LEN];
-    FieldCategory categorgy;
+struct ArElementInfo{
+    char parentPath[4096];
+    char fullPath[4096];
+    ElementValueType valueType;
+    bool isLeafNode;//是否为叶子节点，当有vector，且没设置大小时，为false
 };
 
 

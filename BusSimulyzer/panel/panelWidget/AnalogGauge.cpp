@@ -176,7 +176,7 @@ void AnalogGauge::updateAppearanceBySignal(const signalInfo &signal)
     setUpperRange(m_sig.m_maxPhyValue*0.8);
     if(!m_sig.m_fieldName.isEmpty())
     {
-        emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
+        emit someIpSigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
     }
     ui->widget->repaint();
 }

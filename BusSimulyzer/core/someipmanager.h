@@ -87,6 +87,7 @@ signals:
     void sigsubscripteStateChange(const QList<SubscriptState> &offersState, const QList<SubscriptState> &requiredState);
     // 我们可在ecu仿真界面更改实例在网络中的角色，当更改成功后，发送该信号刷新ecu实例图标
     void sigInstanceRoleChange(const QString &instanceName, InstanceRole role);
+    void sigUpDateFieldData(ServiceId serviceId,MethodId method,const QString& fieldName);
 
 private:
     static SomeIpManager* self;
