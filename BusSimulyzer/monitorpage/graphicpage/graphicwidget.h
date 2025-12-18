@@ -26,6 +26,7 @@ class SigInfo;
 
 //界面中对应的“信号图标”窗口
 //主要功能：根据收到的BusDataFrame来进行折线图的绘制
+class Cpp;
 class GraphicWidget : public QWidget
 {
     Q_OBJECT
@@ -51,7 +52,7 @@ private:
     void removeSignal(int row);
     void addCoordinatePoint(const QString realName,const SigValueInfo &sigInfo,double timeStamp);
 
-    void addTableRow(int row,const QColor &color,const QString &chnName,const QString sigName,const QString &minStr,const QString &maxStr,const QString &fileName="");
+    void addTableRow(int row,const QColor &color,const QString &chnName,const QString sigName,const QString &minStr,const QString &maxStr,const QString &fileName="", std::shared_ptr<Cpp> cppStruct=nullptr);
     void addAxisRect(int row,const QColor &color,const QString &chnName,const QString sigName,const QMap<int,QString> &sigMap);
 
     void clearPlot();
@@ -93,7 +94,7 @@ private slots:
     void onTableWidgetClicked(const QModelIndex &index);
 
     void onDataFrameReadyRead(const PDataFrames &dataframes);
-    void onSomeipFrameReadyRead(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
+    void onSomeipFrameReadyRead(ServiceId serviceId, MethodId method, const QString& fieldName);
     void lineStyleChanged();
     void dotStyleChanged();
 
@@ -124,6 +125,7 @@ private:
     QMap<QCPGraph *, QCPItemTracer *> m_tracer;
     QMap<QCPGraph *, QCPItemText *> m_coordTexts;
     QMap<QString,double> m_valueMap;
+    QMap<QString/*pathname*/, QTableWidgetItem*> m_valueToItemMap;
 
     //游标
     CursorType m_cursorType;

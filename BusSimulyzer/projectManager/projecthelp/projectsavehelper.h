@@ -131,7 +131,7 @@ private:
     // SOME/IP
     /// @date: 2025.05.08 change by wtf
     /// @brief: someip仿真界面保存功能
-    void saveSomeIpSimulationWindow();
+    void saveSomeIpSimulationWindow(const QString &path, bool isExport);
 
 
     void saveWorkWindowGeometry(WizbusPorject::PAttriArray &array,QWidget *w);

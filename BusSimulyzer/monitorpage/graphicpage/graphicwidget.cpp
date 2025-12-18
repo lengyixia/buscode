@@ -32,6 +32,9 @@
 extern bool isChinese;
 
 #define RESTORE_FILE_NAME Qt::UserRole + 1
+#define RESTORE_CPPSTRUCT Qt::UserRole + 2
+
+Q_DECLARE_METATYPE(std::shared_ptr<Cpp>)
 
 static QColor getColor(int idx)
 {
@@ -435,6 +438,7 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     auto someipManager=SomeIpManager::Instance();
     connect(someipManager,&SomeIpManager::sigRecvFieldValue,this,&GraphicWidget::onSomeipFrameReadyRead);
     //由于服务端点击Apply不会触发recvfield回调函数，因此在someip仿真界面点击Apply会触发一个信号，通知信号变化
+    connect(someipManager, &SomeIpManager::sigUpDateFieldData, this, &GraphicWidget::onSomeipFrameReadyRead);
 }
 
 QList<QPair<QString, QString> > GraphicWidget::getChannelAndSignals()
@@ -501,7 +505,7 @@ bool GraphicWidget::addSignal(const QString &chnName, const SigInfo &sigInfo)
             minStr=QString::number(lowerLimit);
             maxStr=QString::number(upperLimit);
         }
-        addTableRow(row,color,chnName,sigInfo.m_serviceName + "-" + sigInfo.m_sigName,minStr,maxStr,sigInfo.m_fileName);
+        addTableRow(row,color,chnName,sigInfo.m_serviceName + "-" + sigInfo.m_sigName,minStr,maxStr,sigInfo.m_fileName,sigInfo.m_cpp);
         addAxisRect(row,color,chnName,sigInfo.m_serviceName + "-" + sigInfo.m_sigName,textTable);
     }
     m_stackedWidget->setCurrentIndex(1);
@@ -552,7 +556,7 @@ void GraphicWidget::removeSignal(int row)
     const QString rName = chnName + ":" + sigName;
     auto axisRect = m_axisRectMap[rName];
     m_axisRectMap.remove(rName);
-
+    m_valueToItemMap.remove(sigName);
     //删除table行
     m_tableWidget->removeRow(row);
 
@@ -586,7 +590,7 @@ void GraphicWidget::addCoordinatePoint(const QString realName, const SigValueInf
     graph->addData(timeStamp,sigInfo.phyValue);
 }
 
-void GraphicWidget::addTableRow(int row,const QColor &color,const QString &chnName,const QString sigName,const QString &minStr,const QString &maxStr,const QString &fileName)
+void GraphicWidget::addTableRow(int row,const QColor &color,const QString &chnName,const QString sigName,const QString &minStr,const QString &maxStr,const QString &fileName,std::shared_ptr<Cpp> cppStruct)
 {
     //enable
     QCheckBox *chkBox = new QCheckBox;
@@ -620,6 +624,8 @@ void GraphicWidget::addTableRow(int row,const QColor &color,const QString &chnNa
     QTableWidgetItem *yItem = new QTableWidgetItem;
     yItem->setText("/");
     yItem->setFlags(chnItem->flags() & (~Qt::ItemIsEditable));
+    if (cppStruct)
+        yItem->setData(RESTORE_CPPSTRUCT, QVariant::fromValue(cppStruct));
 
     //Min
     QTableWidgetItem *minItem = new QTableWidgetItem;
@@ -1395,21 +1401,20 @@ void GraphicWidget::onDataFrameReadyRead(const PDataFrames &dataframes)
     }
 }
 
-void GraphicWidget::onSomeipFrameReadyRead(ServiceId serviceId, MethodId method, const QString &fieldName, const QByteArray &bytes)
+void GraphicWidget::onSomeipFrameReadyRead(ServiceId serviceId, MethodId method, const QString &fieldName)
 {
     if(!AppSingleton<ProjectObject>::instance().isRunning())
         return;
-    Q_UNUSED(serviceId);
     Q_UNUSED(method);
     // 获取左侧配置的所有field属性
     for(int row=0;row<m_tableWidget->rowCount();row++)
     {
-        auto chnItem=m_tableWidget->item(row,2);
-        auto sigItem=m_tableWidget->item(row,3);
-        QString chnName{chnItem->text()};
-        QString sigPath{sigItem->text()}; // 示例: servicename-serviceinterfacename.fieldname.item...
-        QString fileName{sigItem->data(RESTORE_FILE_NAME).toString()};
-        if (fileName.isEmpty()) continue;
+        QString chnName{m_tableWidget->item(row, 2)->text()}; // Eth
+        QString sigPath{m_tableWidget->item(row, 3)->text()}; // 示例: servicename-serviceinterfacename.fieldname.item...
+        auto cppStruct{m_tableWidget->item(row, 4)->data(RESTORE_CPPSTRUCT).value<std::shared_ptr<Cpp>>()};
+        if (!cppStruct) continue;
+        QString arxmlfilePath{m_tableWidget->item(row, 3)->data(RESTORE_FILE_NAME).toString()};
+        if (arxmlfilePath.isEmpty()) continue;
         auto sigPathList{sigPath.split(".")}; // 示例: servicename-instancename.fieldname.item...
         if (sigPathList.size() < 2) continue;
         auto serviceInterface{AppSingleton<ArxmlServiceInfo>::instance().getServiceNameByServiceId(serviceId)};
@@ -1428,20 +1433,15 @@ void GraphicWidget::onSomeipFrameReadyRead(ServiceId serviceId, MethodId method,
         // 比对第二个字段是否包含field名称
         if(sigName==fieldName)
         {
-            ElementValue someipValue;
-//            auto ret=SomeIpManager::Instance()->getElementValueByRaw(fileName,sigPath,bytes,&someipValue);
-//            if(!ret)
-//            {
-//                double xValue=QDateTime::currentDateTime().toMSecsSinceEpoch()-AppSingleton<ProjectObject>::instance().getTimeStart()/1000;
-//                double yValue=someipValue.value();
-//                QString realName=chnName+":"+sigPath;
-//                qDebug() << "realName" << realName;
-//                QCPGraph *graph=m_graphMap.value(realName);
-//                if(!graph) continue;
-//                m_valueMap[realName]=yValue;
-//                displayLatestData(xValue);
-//                graph->addData(xValue,yValue);
-//            }
+            double xValue=QDateTime::currentDateTime().toMSecsSinceEpoch()-AppSingleton<ProjectObject>::instance().getTimeStart()/1000;
+            if (!cppStruct) return;
+            QString realName{chnName+":"+sigPath};
+            QCPGraph *graph{m_graphMap.value(realName)};
+            if(!graph) continue;
+            double phyvalue{cppStruct->getPhyValue().getValueNum()};
+            m_valueMap[realName]=phyvalue;
+            displayLatestData(xValue);
+            graph->addData(xValue, phyvalue);
         }
     }
 }

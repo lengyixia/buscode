@@ -143,12 +143,12 @@ PanelView::PanelView(PanelWindow *pwindow,QWidget *parent):QWidget(parent),p_bel
             {
                 if(panelPara->pPanelControl->getItemType()==ItemType::RadioButton&&module->getItemType()==ItemType::RadioButton)
                     continue;
-                if(module->getComType()==component::SendData&&module!=panelPara->pPanelControl)
+                if(module!=panelPara->pPanelControl)
                 {
                     if(panelPara->chnName=="Eth")
                     {
                         if(panelPara->sigName==module->getSigInfo().m_itemInfo)
-                            module->setInputValue(panelPara->rawvalue);
+                            module->refreshSomeIpData();
                     }
                     else
                     {
@@ -436,18 +436,17 @@ void PanelView::processCachedData()
     }
 }
 
-void PanelView::sigSendBand(const QString &fileName, const QString &interfaceName, const QString &instanceName)
+void PanelView::onSomeIpSigSendBand(const QString &arxmlfilePath, const QString &interfaceName, const QString &instanceName)
 {
-    if(!m_someipSignal.contains(fileName))
+    if (!m_someipSignal.contains(arxmlfilePath))
     {
-        m_someipSignal.insert(fileName, QMap<QString, QList<QString>>());
+        m_someipSignal.insert(arxmlfilePath, QMap<QString, QStringList>());
     }
-    if(!m_someipSignal[fileName].contains(interfaceName))
+    if (!m_someipSignal[arxmlfilePath].contains(interfaceName))
     {
-        // 明天在这里添加判断返回值逻辑，判断消息是否添加成功
-        m_someipConfigWidget->addMessage(fileName, instanceName.split('.').at(0));
+        m_someipConfigWidget->addMessage(arxmlfilePath, instanceName.split('.').at(0));
     }
-    m_someipSignal[fileName][interfaceName].append(instanceName);
+    m_someipSignal[arxmlfilePath][interfaceName].append(instanceName);
 }
 
 void PanelView::dragEnterEvent(QDragEnterEvent *event)
@@ -1025,13 +1024,14 @@ void PanelView::sendModuleValue(quint32 msgId, const QString &vName, const QStri
 
 }
 
-void PanelView::sendModuleValue(quint16 serviceId,const QString &fileName, const QString &pathName, const QString &fieldName, const QString &instanceName)
+void PanelView::sendSomeIpModuleValue(quint16 serviceId, const QString &arxmlfilePath, const QString &fieldName, const QString &instanceName)
 {
+    // 如果项目未开始不能修改field数值
     if(!AppSingleton<ProjectObject>::instance().isRunning())
         return;
     auto someIpManager{SomeIpManager::Instance()};
     CharVector rawdata;
-    someIpManager->makeRawdatafromDatabase(fileName, instanceName, fieldName, rawdata);
+    someIpManager->makeRawdatafromDatabase(arxmlfilePath, instanceName, fieldName, rawdata);
     FieldValue value;
     value.value = rawdata.data();
     value.len = rawdata.size();
@@ -1179,22 +1179,22 @@ void PanelView::deleSigHasBand(const QString &chnName, quint32 id, const QString
     }
 }
 
-void PanelView::deleSigHasBand(const QString &fileName, const QString &interfaceName, const QString &instanceName)
+void PanelView::SomeIpdeleSigHasBand(const QString &arxmlfilePath, const QString &interfaceName, const QString &instanceName)
 {
-    if(m_someipSignal.contains(fileName))
+    if(m_someipSignal.contains(arxmlfilePath))
     {
-        if(m_someipSignal[fileName].contains(interfaceName))
+        if(m_someipSignal[arxmlfilePath].contains(interfaceName))
         {
-            m_someipSignal[fileName][interfaceName].removeOne(instanceName);
-            if(m_someipSignal[fileName][interfaceName].isEmpty())
+            m_someipSignal[arxmlfilePath][interfaceName].removeOne(instanceName);
+            if(m_someipSignal[arxmlfilePath][interfaceName].isEmpty())
             {
-                m_someipConfigWidget->delMessage(fileName, instanceName);
-                m_someipSignal[fileName].remove(interfaceName);
+                m_someipConfigWidget->delMessage(arxmlfilePath, instanceName);
+                m_someipSignal[arxmlfilePath].remove(interfaceName);
             }
         }
-        if(m_someipSignal[fileName].isEmpty())
+        if(m_someipSignal[arxmlfilePath].isEmpty())
         {
-            m_someipSignal.remove(fileName);
+            m_someipSignal.remove(arxmlfilePath);
         }
     }
 }
@@ -2006,12 +2006,13 @@ void PanelView::initConnect(PanelWidgetBase *widget)
         //mp_scene->removeItem(mp_scene->focusItem());
     });
 
-    connect(widget, SIGNAL(sigValueChanged(quint16, const QString &, const QString &, const QString &, const ElementValue &,const QString&)), this, SLOT(sendModuleValue(quint16,const QString &, const QString &,const QString &,const ElementValue &,const QString&)));
+    // SOME/IP
+    connect(widget, SIGNAL(sigSomeIpValueChanged(quint16,const QString &, const QString &, const QString &)), this, SLOT(sendSomeIpModuleValue(quint16,const QString &, const QString &,const QString &)));
     connect(widget, SIGNAL(sigValueChanged(quint32,const QString &,const QString &,const QString &)), this, SLOT(sendModuleValue(quint32,const QString &,const QString &,const QString &)));
     connect(widget, SIGNAL(sigSendBand(const QString &,quint32,const QString &)), this, SLOT(sigSendBand(const QString &,quint32,const QString &)));
-    connect(widget, SIGNAL(sigSendBand(const QString &,const QString &,const QString &)), this, SLOT(sigSendBand(const QString &,const QString &,const QString &)));
+    connect(widget, SIGNAL(someIpSigSendBand(const QString &,const QString &,const QString &)), this, SLOT(onSomeIpSigSendBand(const QString &,const QString &,const QString &)));
     connect(widget, SIGNAL(deleSigHasBand(const QString &,quint32,const QString &)),this, SLOT(deleSigHasBand(const QString &,quint32,const QString &)));
-    connect(widget, SIGNAL(deleSigHasBand(const QString &,const QString &,const QString &)), this, SLOT(deleSigHasBand(const QString &,const QString &,const QString &)));
+    connect(widget, SIGNAL(someIpdeleSigHasBand(const QString &,const QString &,const QString &)), this, SLOT(SomeIpdeleSigHasBand(const QString &,const QString &,const QString &)));
     connect(widget, &PanelWidgetBase::sigReloadCustomComponent,this, &PanelView::sigReloadCustomComponent);
     widget->raise();
 }

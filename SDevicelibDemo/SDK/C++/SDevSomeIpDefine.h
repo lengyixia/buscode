@@ -18,7 +18,7 @@ enum SomeIpError{
     UDP_JOIN_MULTICAST_FAIL = -5,
     NO_OFFER_SERVICE_ENDPOINT_FOUND = -6,
     CREAT_ENDPOINT_TO_SENDDATA_FAIL = -7,
-    LIB_NOT_INIT = -8,
+    BIND_SD_PORT_FAIL = -8,
 
     INVALID_ARXML_HANDLE = -100,
     NEED_MORE_SPACE = -101,
@@ -31,6 +31,10 @@ enum SomeIpError{
     FUNCTION_PARAMIT_ERROR =-108,
     GET_FIELD_CPPINFO_FAIL =-109,
     GET_FIELD_CHILDREN_CPPINFO_FAIL =-110,
+    GET_METHOD_ARGPARA_FAIL =-111,
+    GET_METHOD_ARGPARA_CPP_FAIL =-112,
+    GET_METHOD_ARGPARA_CPPINFO_FAIL =-113,
+    METHOD_NAME_NOT_FOUND =-114,
 
     CONNECT_TO_IENGINE_FAIL = -201,
 
@@ -38,6 +42,7 @@ enum SomeIpError{
     MSGPATH_NOT_FOUND_IN_ARXML = 1,
     NULLPTR_IN_ARXML = 2,
     ARXML_PARSE_FAIL = 3,
+    PARSE_RAWDATA_ERROR = 4
 
 };
 
@@ -72,6 +77,11 @@ enum ServiceRole{
     UNKNOWN = 0,
     OFFER = 1,
     CUSTOMER = 2
+};
+
+enum MethodArgDirection{
+    ARGIN = 0,
+    ARGOUT =1
 };
 
 enum SomeIpReturnCode{
@@ -138,23 +148,25 @@ struct EndPoint{
 //定义一个属性/事件值的类型
 enum ElementValueType:int{
     E_UNKOWN_TYPE=0,
-    E_BOOL=1,
-    E_UCHAR=2,
-    E_CHAR=3,
-    E_UWORD=4,
+    E_BOOL,
+    E_UCHAR,
+    E_CHAR,
+    E_UWORD,
     E_USHORT=E_UWORD,
-    E_WORD=5,
+    E_WORD,
     E_SHORT=E_WORD,
-    E_UDWORD=6,
+    E_UDWORD,
     E_UINT=E_UDWORD,
-    E_DWORD=7,
+    E_DWORD,
     E_INT=E_DWORD,
-    E_ULONGLONG = 8,
-    E_LONGLONG=9,
-    E_FLOAT=10,
-    E_DOUBLE=11,
-    E_STRING=12, //string类型
-    E_COMPLEX_TYPE=13, //复合类型类型，使用连续字节数组存储
+    E_ULONGLONG,
+    E_LONGLONG,
+    E_FLOAT,
+    E_DOUBLE,
+    E_STRING, //string类型
+    E_COMPLEX_TYPE, //复合类型类型，使用连续字节数组存储
+
+
 };
 
 struct ElementValue{

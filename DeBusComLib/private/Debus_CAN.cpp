@@ -772,8 +772,7 @@ int  RecvDoCanData(const c_int8_t *portname,
 }
 
 int  SetRecvDoCanDataCallBack(const c_int8_t *portname,
-                               DIAGDATA_FUNCTION_OBJ func
-                               )
+                               DIAGRESPCALLBack func)
 {
     std::string port(portname);
     auto cfunc=std::bind(func,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3);

@@ -2043,7 +2043,7 @@ int rebuildCppStruct(CharVector &rawData, std::shared_ptr<Cpp> cppStruct)
         {
             if (subElements->size() == 0 || index > (subElements->size() - 1))
             {
-                auto newVectorEle = std::shared_ptr<Cpp>(templateVec);
+                auto newVectorEle = make_shared<Cpp>(*templateVec);
                 subElements->push_back(newVectorEle);
             }
             auto ret{rebuildCppStruct(tmpRawdata, subElements->at(index))};

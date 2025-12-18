@@ -1,4 +1,4 @@
-#ifndef SDEVDOIP_GLOBAL_H
+﻿#ifndef SDEVDOIP_GLOBAL_H
 #define SDEVDOIP_GLOBAL_H
 
 #ifndef Q_DECL_EXPORT
@@ -21,6 +21,10 @@ enum DoipReturnCode{
     RoutingActiveFail=-5,
     BuildSocketError=-6,
     VehicleNotFounde=-7,
+    TCP_SERVER_ALREADY_EXSIST = -8,
+    BUILD_TCP_SERVER_SOCKET_FAIL = -9,
+    BIND_TCP_SERVER_PORT_FAIL = -10,
+    NO_TCP_CLIENT_FOUND = -11,
     InstanceInvalid = -100
 
 };

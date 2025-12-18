@@ -69,6 +69,21 @@ void ComboBox::copyControl(PanelWidgetBase *control)
     PanelWidgetBase::copyControl(control);
 }
 
+void ComboBox::refreshSomeIpData()
+{
+    double phyvalue{m_sig.m_cpp->getPhyValue().getValueNum()};
+    for(auto gearIt=gearMap.begin();gearIt!=gearMap.end();gearIt++)
+    {
+        auto rawDesc=gearIt.key();
+        if(phyvalue==gearIt.value().toDouble())
+        {
+            ui->comboBox->blockSignals(true);
+            ui->comboBox->setCurrentText(rawDesc);
+            ui->comboBox->blockSignals(false);
+        }
+    }
+}
+
 void ComboBox::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
@@ -128,7 +143,7 @@ void ComboBox::updateAppearanceBySignal(const signalInfo &signal)
     if(!m_sig.m_sigName.isEmpty())
         emit sigSendBand(m_sig.m_vname,m_sig.m_msgId,m_sig.m_sigName);
     if(!m_sig.m_fieldName.isEmpty())
-        emit sigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
+        emit someIpSigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
 
 }
 

@@ -117,8 +117,6 @@ Qt::ItemFlags MethodModel::flags(const QModelIndex &index) const
     }
     int column = index.column();
     if(column == 1 && (!hasChildren(index)||item->getItemtype()==VECTOR_ELE1)) return defaultFlags | Qt::ItemIsEditable;
-    bool editFlag = true;
-    if(!editFlag) return defaultFlags & ~Qt::ItemIsEditable;
     return defaultFlags;
 }
 
@@ -216,7 +214,7 @@ void MethodModel::constructArgumentItem(MethodItem *argumentItem)
 
 void MethodModel::setEditEnable(bool flag)
 {
-    m_editEnable = true;
+    m_editEnable = flag;
 }
 
 void MethodModel::constructChildrenNodes(MethodItem *parentItem)
