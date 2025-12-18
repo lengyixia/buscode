@@ -10,6 +10,7 @@
 #include "xcommdefine.h"
 #include <QMutexLocker>
 #include "SDev_Common.h"
+#include "SDev_FLEXRAY.h"
 #include "devicelinkmanager.h"
 #include "sendcanmsgwidget.h"
 #include "canconfigurationwidget.h"
@@ -926,11 +927,19 @@ QVariantList BsCore::recvDoCanData(const QString &channelName)
     return QVariantList{ret,doCanData};
 }
 
-int BsCore::sendLinRawData(const QString &channelName, uint8_t id,const QByteArray &data,uint8_t autoChecksum)
+int BsCore::sendLinRawData(const QString &channelName, quint8 id,QByteArray data,quint8 autoChecksum)
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
     auto &&ret{SDev_LinMasterSendHeadWithData(realChannel,id,(uint8_t*)data.data(),data.length(),autoChecksum)};
+    return ret;
+}
+
+int BsCore::sdevLinMasterSendFrame(const QString &channelName, const QString &frameName, quint8 autoChecksum, quint8 userChecksum)
+{
+    auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
+    auto realChannel{realChannelStr.data()};
+    auto &&ret{SDev_LinMasterSendFrame(realChannel,frameName.toUtf8().data(),autoChecksum,userChecksum)};
     return ret;
 }
 
@@ -1753,7 +1762,6 @@ int BsCore::sdevSendCanRemoteMsg(const QString &chnName,const quint32 &id,const 
 
 QVariantList BsCore::sdevRecvCanMsg(const QString &chnName,const quint32 &maxWaitTime)
 {
-    sabug<<"chnName:"<<chnName<<"maxWaitTime:"<<maxWaitTime;
     c_uint8_t flag{0};
     c_uint32_t id{0};
     std::array<c_uint8_t,64> data{0};
@@ -1764,7 +1772,7 @@ QVariantList BsCore::sdevRecvCanMsg(const QString &chnName,const quint32 &maxWai
     auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};
     auto &&ret{SDev_RecvCanMsg(realChannel.data(),&flag,&id,data.data(),&dataLen,&timeStamp,&errCode,maxWaitTime)};
     QByteArray receivedData(reinterpret_cast<char*>(data.data()),dataLen);
-    return QVariantList{ret,static_cast<quint8>(flag),static_cast<quint32>(id),receivedData,static_cast<quint8>(dataLen),static_cast<quint64>(timeStamp),static_cast<quint16>(errCode)};
+    return QVariantList{ret,flag,id,receivedData,timeStamp,errCode};
 }
 
 QVariantList BsCore::sdevRecvCanMsgExt(const QString &chnName,const quint32 &maxWaitTime)
@@ -1780,7 +1788,7 @@ QVariantList BsCore::sdevRecvCanMsgExt(const QString &chnName,const quint32 &max
     auto &&ret{SDev_RecvCanMsgExt(realChannel.toUtf8().data(),&flag,&id,data.data(),&dataLen,&timeStamp,&errCode,msgName.data(),maxWaitTime)};
     QByteArray receivedData(reinterpret_cast<char*>(data.data()),dataLen);
     QString messageName(msgName.data());
-    return QVariantList{ret,static_cast<quint8>(flag),static_cast<quint32>(id),receivedData,static_cast<quint8>(dataLen),static_cast<quint64>(timeStamp),static_cast<quint16>(errCode),messageName};
+    return QVariantList{ret,flag,id,receivedData,timeStamp,errCode,messageName};
 }
 
 int BsCore::sdevClearCanRecvQueue(const QString &chnName)
@@ -1988,6 +1996,120 @@ int BsCore::sdevSendCanDataHasE2eExt(const QString &chnName,const QString &frame
 {
     QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chnName);
     auto &&ret{SDev_SendCanDataHasE2eExt(realChannel.toUtf8().data(),frameName.toUtf8().data(),canId,option,reinterpret_cast<const c_uint8_t*>(data.constData()),static_cast<c_uint32_t>(data.size()),rollingCounter)};
+    return ret;
+}
+
+int BsCore::sdevSetLinSlaveData(const QString &chnName, quint8 id, const QByteArray &data, quint8 autoCheckSum, quint8 saveFlag)
+{
+    auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};
+    auto &&ret{SDev_SetLinSlaveData(realChannel.data(),id,(c_uint8_t*)data.data(),data.length(),autoCheckSum,saveFlag)};
+    return ret;
+}
+
+int BsCore::sdevEnableLinSlaveData(const QString &chnName, quint8 id, quint8 enable, quint8 saveFlag)
+{
+    auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};
+    auto &&ret{SDev_EnableLinSlaveData(realChannel.data(),id,enable,saveFlag)};
+    return ret;
+}
+
+int BsCore::sdevClearLinSlaveData(const QString &chnName, quint8 id, quint8 saveFlag)
+{
+    auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};
+    auto &&ret{SDev_ClearLinSlaveData(realChannel.data(),id,saveFlag)};
+    return ret;
+}
+
+QVariantList BsCore::sdevRecvLinMsg(const QString &chnName, quint32 maxWaitTime)
+{
+    auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};
+    c_uint8_t flag{0};
+    c_uint8_t id{0};
+    std::array<c_uint8_t,64> buffer{0};
+    c_uint8_t bufferLen{buffer.size()};
+    c_uint8_t checkSum{0};
+    c_uint64_t timestamp{0};
+    c_uint16_t errorcode{0};
+    auto &&ret{SDev_RecvLinMsg(realChannel.data(),
+                               &flag,
+                               &id,
+                               buffer.data(),
+                               &bufferLen,
+                               &checkSum,
+                               &timestamp,
+                               &errorcode,
+                               maxWaitTime)};
+    sabug<<QByteArray{(char*)buffer.data(),bufferLen}.toHex(' ');
+    return QVariantList{ret,flag,id,QByteArray{(char*)buffer.data(),bufferLen},checkSum,timestamp,errorcode};
+}
+
+QVariantList BsCore::sdevRecvLinMsgExt(const QString &chnName, quint32 maxWaitTime)
+{
+    auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};
+    c_uint8_t flag{0};
+    c_uint8_t id{0};
+    std::array<c_uint8_t,64> buffer{0};
+    c_uint8_t bufferLen{buffer.size()};
+    c_uint8_t checkSum{0};
+    c_uint64_t timestamp{0};
+    c_uint16_t errorcode{0};
+    std::array<char,128> msgNameBuffer{0};
+    auto &&ret{SDev_RecvLinMsgExt(realChannel.data(),
+                                  &flag,
+                                  &id,
+                                  buffer.data(),
+                                  &bufferLen,
+                                  &checkSum,
+                                  &timestamp,
+                                  &errorcode,
+                                  msgNameBuffer.data(),
+                                  maxWaitTime)};
+    sabug<<QByteArray{(char*)buffer.data(),bufferLen}.toHex(' ');
+
+    return QVariantList{ret,flag,id,QByteArray{(char*)buffer.data(),bufferLen},checkSum,timestamp,errorcode,QString{msgNameBuffer.data()}};
+}
+
+int BsCore::sdevSendFrMsg(const QString &chnName, quint8 option, quint16 slotid, quint8 offset, quint8 repetition, const QByteArray &data)
+{
+    auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};
+    auto &&ret{SDev_SendFrMsg(realChannel.data(),option,slotid,offset,repetition,(c_uint8_t*)data.data(),data.length())};
+    return ret;
+}
+
+QVariantList BsCore::sdevRecvFrMsg(const QString &chnName, quint32 maxWaitTime)
+{
+    auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};
+    c_uint8_t flag{0};
+    c_uint16_t id{0};
+    c_uint8_t offset{0};
+    c_uint8_t repetition{0};
+    c_uint8_t cycleCount{0};
+    std::array<c_uint8_t,64> buffer{0};
+    c_uint8_t bufferLen{buffer.size()};
+    c_uint64_t timestamp{0};
+    c_uint16_t errorcode{0};
+    std::array<char,128> msgNameBuffer{0};
+    auto &&ret{SDev_RecvFrMsg(realChannel.data(),
+                              &flag,
+                              &id,
+                              &offset,
+                              &repetition,
+                              &cycleCount,
+                              buffer.data(),
+                              &bufferLen,
+                              &timestamp,
+                              &errorcode,
+                              msgNameBuffer.data(),
+                              maxWaitTime)};
+    sabug<<QByteArray{(char*)buffer.data(),bufferLen}.toHex(' ');
+
+    return QVariantList{ret,flag,id,offset,repetition,cycleCount,QByteArray{(char*)buffer.data(),bufferLen},timestamp,errorcode,QString{msgNameBuffer.data()}};
+}
+
+int BsCore::sdevSendFrFrameOnce(const QString &chnName, const QString &frameName, quint8 option)
+{
+    auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};
+    auto &&ret{SDev_SendFrFrameOnce(realChannel.data(),frameName.toUtf8().data(),option)};
     return ret;
 }
 
