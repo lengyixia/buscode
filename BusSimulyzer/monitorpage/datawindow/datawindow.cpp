@@ -24,6 +24,8 @@
 #define RESTORE_FILENAME Qt::UserRole + 1
 #define RESTORE_CPPSTRUCT Qt::UserRole + 2
 
+Q_DECLARE_METATYPE(std::shared_ptr<Cpp>)
+
 
 extern bool isChinese;
 Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,grey,(QPixmap(":/resource/images/monitorpage/lamp_grey.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)))
@@ -54,7 +56,6 @@ QString enable = "QProgressBar {\
 //const QStringList DataWindow::headerLabel = {tr("Channel"),tr("Name"), tr("Value"), tr("Unit"), tr("Raw Value"), tr("Value Bar")};
 const char *DataWindow::dataWindow = "DataWindow";
 
-Q_DECLARE_METATYPE(std::shared_ptr<Cpp>)
 
 DataWindow::DataWindow(QWidget *parent)
     : QWidget(parent)
@@ -110,6 +111,7 @@ DataWindow::DataWindow(QWidget *parent)
 
     auto someIpManager{SomeIpManager::Instance()};
     connect(someIpManager, &SomeIpManager::sigRecvFieldValue, this, &DataWindow::onSigRecvFieldValue);
+    connect(someIpManager, &SomeIpManager::sigUpDateFieldData, this, &DataWindow::onSigRecvFieldValue);
 }
 
 DataWindow::~DataWindow()
@@ -146,7 +148,12 @@ void DataWindow::addNewSignals(const QList<std::pair<QString, SigInfo> > &sigLis
                 hasRepeat = true;
                 continue;
             }
-
+            QString instanceName=sigList[i].second.m_sigName.split('.').at(0);
+            if(!SomeIpManager::Instance()->isInstanceExisting( sigList[i].second.m_fileName,instanceName))
+            {
+                QMessageBox::warning(this,tr("Warning"),tr("The instance that this property is part of hasn't been set up yet. Please set it up first."));
+                return;
+            }
             addTableWidgetItem(chnname,sigList[i].second);
         }
         else
@@ -180,7 +187,7 @@ void DataWindow::addselectSignal(const QString &chnname, const QString &frameNam
     addNewSignals(sigList);
 }
 
-void DataWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName, const QByteArray &bytes)
+void DataWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName)
 {
     Q_UNUSED(serviceId);
     Q_UNUSED(method);
@@ -389,7 +396,6 @@ QWidget* DataWindow::createCoreWidget()
     }
 
     tableWidget->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
-    tableWidget->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     tableWidget->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
     tableWidget->horizontalHeader()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
     tableWidget->horizontalHeader()->setSectionResizeMode(4, QHeaderView::ResizeToContents);
@@ -459,11 +465,7 @@ void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo
     else
     {
         QString instanceName=siginfo.m_sigName.split('.').at(0);
-        if(!SomeIpManager::Instance()->isInstanceExisting(siginfo.m_fileName,instanceName))
-        {
-            QMessageBox::warning(this,tr("Warning"),tr("The instance that this property is part of hasn't been set up yet. Please set it up first."));
-            return;
-        }
+
         std::tuple<bool, double, double, QMap<int, QString> > description;
         bool flag=getSomeipPropertyDescription(siginfo.m_cpp,description);
         if(!flag)

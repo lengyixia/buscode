@@ -168,6 +168,16 @@ PanelView::PanelView(PanelWindow *pwindow,QWidget *parent):QWidget(parent),p_bel
         m_tabWidget->setGeometry(this->geometry());
         m_tabWidget->hide();
     });
+    connect(SomeIpManager::Instance(), &SomeIpManager::sigUpDateFieldData, this, [=](ServiceId serviceId,MethodId method,const QString& fieldName){
+        for(auto &module:m_moduleList)
+        {
+            auto sigInfo{module->getSigInfo()};
+            if (sigInfo.m_serviceId == serviceId && sigInfo.m_fieldName == fieldName)
+            {
+                module->refreshSomeIpData();
+            }
+        }
+    });
 
     initShortCut();
 }

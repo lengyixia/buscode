@@ -32,11 +32,8 @@ QWidget *MethodDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
     case TYPEREFERENCE_IN_STRUCTURE:
     {
         auto compumethod{cppStruct->computhed};
-        if (!compumethod)
-            return delegateEdit;
-        auto compuCategory{compumethod->category};
         auto datatype{cppStruct->type};
-        if (compuCategory != TextTable_Type)
+        if (!compumethod || compumethod->category != TextTable_Type)
         {
             switch (datatype) {
             case type_bool:
@@ -140,9 +137,9 @@ void MethodDelegate::setEditorData(QWidget *editor, const QModelIndex &index) co
     case TYPEREFERENCE_IN_VECTOR:
     case TYPEREFERENCE_IN_STRUCTURE:
     {
-        auto compuCategory{cppStruct->computhed->category};
+        auto compuMethod{cppStruct->computhed};
         auto datatype{cppStruct->type};
-        if (compuCategory != TextTable_Type)
+        if (!compuMethod || compuMethod->category != TextTable_Type)
         {
             switch (datatype) {
             case type_bool:
@@ -229,9 +226,9 @@ void MethodDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, co
     case TYPEREFERENCE_IN_VECTOR:
     case TYPEREFERENCE_IN_STRUCTURE:
     {
-        auto compuCategory{cppStruct->computhed->category};
+        auto compuMethod{cppStruct->computhed};
         auto datatype{cppStruct->type};
-        if (compuCategory != TextTable_Type)
+        if (!compuMethod || compuMethod->category != TextTable_Type)
         {
             switch (datatype) {
             case type_bool:
