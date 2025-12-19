@@ -3,12 +3,11 @@
 #include "LdfFile.h"
 #include "devicelinkmanager.h"
 #include "Debus_CAN.h"
-
+#include "Debus_LIN.h"
 #include <QApplication>
 #include <QtConcurrent>
 #include <qtconcurrentmap.h>
 #include <functional>
-
 #include "Debus_FLEXRAY.h"
 #include "AutosarArxmlHandle.h"
 
@@ -326,6 +325,13 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                     delete file;
                     noticeFunction(0);
                 }
+                //解析结果发送到SDK
+                QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
+                auto ret{SetLinDbHandle(realChannel.toUtf8().data(),file,0)};
+                if(ReturnCode::SUCCESS!=ret)
+                {
+                    qWarning()<<"SetLinDbHandle:"<<ret;
+                }
             }
         }
         else//异步
@@ -517,6 +523,13 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
     }
     else if(chn.type==LIN)
     {
+        QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
+        auto ret{SetLinDbHandle(realChannel.toUtf8().data(),nullptr,0)};
+        if(ReturnCode::SUCCESS!=ret)
+        {
+            qWarning()<<"SetLinDbHandle:"<<ret;
+        }
+
         ASAM::LDF::File *file = (ASAM::LDF::File *)m_dbFileMap[chn].second;
         AutosarArxmlHandle *arxmlHanlde=(AutosarArxmlHandle *)m_arxmlFileMap[chn].second;
         m_arxmlFileMap.remove(chn);

@@ -416,7 +416,7 @@ struct SubscriptState //订阅/被订阅状态
     bool state; //订阅状态
     EventGroupId groupId[64]; //订阅的EventGroup列表
     uint8_t groupIdNumber; //个数
-
+    SubscriptState()=default;
     SubscriptState& operator=(const SubscriptState& other)
     {
         if (this!=&other) {

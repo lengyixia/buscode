@@ -212,13 +212,13 @@
         <li>busName:端口名</li>
         <li>id:帧ID</li>
         <li>data:发送的数据内容</li>
-        <li>option:option=0发送CAN消息，option=0X80发送CAN消息,不使能BRS，option=0xc0发送CAN FD消息且使能BRS</li>
+        <li>option:=0时发送CAN消息，option=0X80发送CAN FD消息,不使能BRS，option=0xc0发送CAN FD消息且使能BRS</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
     <p>指定端口和消息ID，发送一帧自定义的CAN或CAN FD消息，例:</p>
     <pre>
     <code>
-    send_can_frame('CAN-1', 0x66, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]),option)#option=0发送CAN消息，option=0X80发送CAN消息,不使能BRS，option=0xc0发送CAN FD消息且使能BRS
+    send_can_frame('CAN-1', 0x66, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]),option)#option=0时发送CAN消息，option=0X80发送CAN FD消息,不使能BRS，option=0xc0发送CAN FD消息且使能BRS
     </code>
     </pre>
 </div>
@@ -439,13 +439,13 @@
 </div>
 
 <div class="section">
-    <h2 id="setCanFdOption">setCanFdOption(busName : str, canFdEnable : bool, brsEnable : bool, arbiRate : int, dataRate : int) -> int</h2>
+    <h2 id="setCanFdOption">setCanFdOption(busName : str, canFdEnable : bool, brsEnable : bool, arbiRate : int, data_rate : int) -> int</h2>
     <ul>
         <li>busName:端口名，比如'CAN-1'，也可以使用__name__</li>
         <li>canFdEnable:是否启用CAN FD</li>
         <li>brsEnable:当使用CAN FD时是否使用数据域波特率</li>
         <li>arbiRate:仲裁域波特率</li>
-        <li>dataRate:数据域波特率</li>
+        <li>data_rate:数据域波特率</li>
         <li>返回值:成功=0，失败=-1</li>
     </ul>
     <p>设置CAN总线参数，例:</p>
@@ -1030,7 +1030,7 @@
 </div>
 
 <div class="section">
-    <h2 id="load_db">load_db</h2>
+    <h2 id="load_db">load_db(channel_name:str,file_full_name:str)->bool</h2>
     <ul>
     <li>channel_name:通道名，比如'CAN-1','LIN-1'</li>
     <li>file_full_name:数据库绝对路径，比如'C:/Users/lai/Desktop/db/demoLDF.ldf','C:/Users/lai/Desktop/db/demoDBC.dbc'</li>
@@ -1048,7 +1048,7 @@
 </div>
 
 <div class="section">
-    <h2 id="new_ecu_window">new_ecu_window</h2>
+    <h2 id="new_ecu_window">def new_ecu_window(window_type:str)->str</h2>
     <ul>
     <li>window_type:窗口类型，比如'CAN','LIN'</li>
     <li>返回值:成功=Success，失败=文字性描述失败的原因</li>
@@ -1065,7 +1065,7 @@
 </div>
 
 <div class="section">
-    <h2 id="add_node_to_ecu_window">add_node_to_ecu_window</h2>
+    <h2 id="add_node_to_ecu_window">add_node_to_ecu_window(ecu_window_name:str,channel_name:str,db_node_name:str,lin_node_type="slave")->str</h2>
     <ul>
     <li>ecu_window_name:窗口名称，比如'CAN ECU Window 1','LIN ECU Window 1'</li>
     <li>channel_name:通道名，比如'CAN-1','LIN-1'</li>
@@ -1090,7 +1090,7 @@
 </div>
 
 <div class="section">
-    <h2 id="new_message_window">new_message_window</h2>
+    <h2 id="new_message_window">new_message_window(window_type:str)->str</h2>
     <ul>
     <li>window_type:窗口类型，比如'CAN','LIN'</li>
     <li>返回值:成功=Success，失败=文字性描述失败的原因</li>
@@ -1107,7 +1107,7 @@
 </div>
 
 <div class="section">
-    <h2 id="add_send_message_to_window">add_send_message_to_window</h2>
+    <h2 id="add_send_message_to_window">add_send_message_to_window(send_message_window_name:str,channel_name:str,message_name:str)->str</h2>
     <ul>
     <li>send_message_window_name:窗口名称，比如'Send CAN Message Window 1','Send LIN Message Window 1'</li>
     <li>channel_name:通道名，比如'CAN-1','LIN-1'</li>
@@ -1122,6 +1122,277 @@
 
     ret=add_send_message_to_window(window_name,"LIN-2","DimDim_Lin1Fr02")
     print("add_send_message_to_window:",ret)
+    </code>
+    </pre>
+</div>
+
+</body>
+</html>
+
+<div class="section">
+    <h2 id="send_can_frame">send_can_frame(busName:str,frameName:str,option:int) -> int</h2>
+    <ul>
+    <li>busName:通道名，比如'CAN-1'</li>
+    <li>frameName:通道名，数据库中的CAN消息名称，加载数据库后可通过IDE右侧Sybols一列查看和复制名称</li>
+    <li>option:=0时发送CAN消息，option=0X80发送CAN FD消息,不使能BRS，option=0xc0发送CAN FD消息且使能BRS</li>
+    <li>返回值:Success=成功，其他=失败</li>
+    </ul>
+    <p>用于从脚本发送一帧数据库中的CAN消息，例:</p>
+    <pre>
+    <code>
+    ret=send_can_frame('CAN-1', 0x66, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]),0x80)#option=0发送CAN消息，option=0X80发送CAN FD消息,不使能BRS，option=0xc0发送CAN FD消息且使能BRS
+    print('send_can_frame:',ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="recv_can_msg">recv_can_msg(busName:str,max_wait_time:int) -> list</h2>
+    <ul>
+    <li>busName:通道名，比如'CAN-1'</li>
+    <li>max_wait_time:等待最长时间，超时未接收到消息则判定为接收数据失败</li>
+    <li>返回值:
+    [@]ret：成功=Success，失败=其他；
+    [@]flag：bit0=1时tx帧,bit0=0表示rx帧;
+    [@]can_id：收到的消息ID；
+    [@]received_data：收到的数据；
+    [@]timestamp：时间戳；
+    [@]err_code：0=未发生错误，其他=发生错误</li>
+    </ul>
+    <p>主动接收一帧CAN消息，例:</p>
+    <pre>
+    <code>
+    max_wait_time = 1000
+    ret = recv_can_msg('CAN-2', max_wait_time)
+    print('recv_can_msg:',ret)
+    print('recv_can_msg:',ret[3].hex())
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="recv_can_msg_ext">recv_can_msg_ext(bus_name:str,max_wait_time:int) -> list</h2>
+    <ul>
+    <li>busName:通道名，比如'CAN-1'</li>
+    <li>max_wait_time:等待最长时间，超时未接收到消息则判定为接收数据失败</li>
+    <li>返回值:
+    [@]ret：成功=Success，失败=其他；
+    [@]flag：bit0=1时tx帧,bit0=0表示rx帧;
+    [@]can_id：收到的消息ID；
+    [@]received_data：收到的数据；
+    [@]timestamp：时间戳；
+    [@]err_code：0=未发生错误，其他=发生错误;
+    [@]message_name：收到的消息在数据库中的名称</li>
+    </ul>
+    <p>主动接收一帧CAN消息，并获取消息在数据库中的名称，例:</p>
+    <pre>
+    <code>
+    ret = recv_can_msg_ext('CAN-2', max_wait_time)
+    print("recv_can_msg_ext:",ret)
+    print('recv_can_msg_ext:',ret[3].hex())
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="send_lin_raw_data">send_lin_raw_data(channel_name:str,id:int,raw_data:bytearray,auto_checksum:int=1)->int</h2>
+    <ul>
+    <li>channel_name:通道名，比如'LIN-1'</li>
+    <li>id:消息ID</li>
+    <li>raw_data:要发送的数据</li>
+    <li>auto_checksum:1=下位机自动计算checksum，0使用用户checksum</li>
+    <li>返回值:成功=Success，失败=文字性描述失败的原因</li>
+    </ul>
+    <p>发送用户自定义LIN消息，例:</p>
+    <pre>
+    <code>
+    ret=send_lin_raw_data('LIN-1',0x11, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]),1)
+    print('send_lin_raw_data:',ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="lin_master_send_frame">lin_master_send_frame(channel_name:str,frame_name:str,auto_checksum:int=1,user_checksum:int=0)->int</h2>
+    <ul>
+    <li>channel_name:通道名，比如'LIN-1'</li>
+    <li>frame_name:数据库中消息名称，加载了数据库后可从代码编辑区右侧Symbols一栏查看和复制</li>
+    <li>auto_checksum:1=下位机自动计算checksum，0使用用户checksum</li>
+    <li>user_checksum:用户checksum</li>
+    <li>返回值:成功=Success，失败=其他</li>
+    </ul>
+    <p>发送数据库中的LIN消息，例:</p>
+    <pre>
+    <code>
+    ret=lin_master_send_frame('LIN-1','ASWSLDim_Lin1PartNrFr02')
+    print('lin_master_send_frame:',ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="set_lin_slave_data">set_lin_slave_data(channel_name:str,id:int,raw_data:bytes,auto_checksum:int=1,save_flag:int=0)->int</h2>
+    <ul>
+    <li>channel_name:通道名，比如'LIN-1'</li>
+    <li>id:消息ID</li>
+    <li>raw_data:要设置的数据</li>
+    <li>auto_checksum:1=下位机自动计算checksum，0使用用户checksum</li>
+    <li>save_flag：调用保存功能时会被永久保存在下位机；0：即使调用保存功能也不会被保存到下位机</li>
+    <li>返回值:成功=Success，失败=其他</li>
+    </ul>
+    <p>向从节点添加一帧LIN消息，例:</p>
+    <pre>
+    <code>
+    ret=set_lin_slave_data('LIN-1',0x11, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))
+    print('set_lin_slave_data:',ret)
+    ret=enable_lin_slave_data('LIN-1',0x11,1)
+    print('enable_lin_slave_data:',ret)
+    ret=clear_lin_slave_data('LIN-1',0x11)#注释掉，然后用Send LIN Message Window发送帧头
+    print(ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="enable_lin_slave_data">enable_lin_slave_data(channel_name:str,id:int,enable:int,save_flag:int=0)->int</h2>
+    <ul>
+    <li>channel_name:通道名，比如'LIN-1'</li>
+    <li>id:消息ID</li>
+    <li>enable:1=使能，0=禁止</li>
+    <li>save_flag：调用保存功能时会被永久保存在下位机；0：即使调用保存功能也不会被保存到下位机</li>
+    <li>返回值:成功=Success，失败=其他</li>
+    </ul>
+    <p>使能从节点中已经添加好的一帧LIN消息，例:</p>
+    <pre>
+    <code>
+    ret=enable_lin_slave_data('LIN-1',0x11,1)
+    print('enable_lin_slave_data:',ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="clear_lin_slave_data">clear_lin_slave_data(channel_name:str,id:int,save_flag:int=0)->int</h2>
+    <ul>
+    <li>channel_name:通道名，比如'LIN-1'</li>
+    <li>id:消息ID</li>
+    <li>save_flag：调用保存功能时会被永久保存在下位机；0：即使调用保存功能也不会被保存到下位机</li>    <li>返回值:成功=Success，失败=其他</li>
+    </ul>
+    <p>删除从节点中已经添加好的一帧LIN消息，例</p>
+    <pre>
+    <code>
+    ret=clear_lin_slave_data('LIN-1',0x11)#注释掉，然后用Send LIN Message Window发送帧头
+    print(ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="recv_lin_msg">recv_lin_msg(channel_name:str,max_wait_time:int)->list</h2>
+    <ul>
+    <li>channel_name:通道名，比如'LIN-1'</li>
+    <li>max_wait_time:等待最长时间，超时未接收到消息则判定为接收数据失败</li>
+    <li>返回值:
+    [@]ret：成功=Success，失败=其他；
+    [@]flag：bit0=1时tx帧,bit0=0表示rx帧;
+    [@]id：收到的消息ID；
+    [@]data：收到的数据；
+    [@]timestamp：时间戳；
+    [@]err_code：0=未发生错误，其他=发生错误</li>
+    </ul>
+    <p>主动接收一帧LIN消息，例:</p>
+    <pre>
+    <code>
+    ret=recv_lin_msg('LIN-3',1000)
+    print('recv_lin_msg:',ret[3].hex())
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="recv_lin_msg_ext">recv_lin_msg_ext(channel_name:str,max_wait_time:int)->list</h2>
+    <ul>
+    <li>channel_name:通道名，比如'LIN-1'</li>
+    <li>max_wait_time:等待最长时间，超时未接收到消息则判定为接收数据失败</li>
+    <li>返回值:
+    [@]ret：成功=Success，失败=其他；
+    [@]flag：bit0=1时tx帧,bit0=0表示rx帧;
+    [@]id：收到的消息ID；
+    [@]data：收到的数据；
+    [@]timestamp：时间戳；
+    [@]err_code：0=未发生错误，其他=发生错误；
+    [@]msg_name：接收到的帧在数据库中的名称</li>
+    </ul>
+    <p>主动接收一帧LIN消息并获取消息在数据库中的名称，例:</p>
+    <pre>
+    <code>
+    ret=recv_lin_msg_ext('LIN-3',1000)
+    print('recv_lin_msg_ext:',ret)
+    print('recv_lin_msg_ext:',ret[3].hex())
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="send_fr_msg">send_fr_msg(chn_name:str,option:int,slotId : int,offset:int,repetition:int,data:bytearray) -> int</h2>
+    <ul>
+    <li>chn_name:通道名，比如'FLEXRAY-1'</li>
+    <li>option:bit0:start up frame indicator,bit1:sync frame indicator,bit2:Data/nullFrame,bit3:payload preamble indicator</li>
+    <li>slotId:消息ID</li>
+    <li>offset:offset</li>
+    <li>repetition:repetition</li>
+    <li>data:发送的数据</li>
+    <li>返回值:成功=Success，失败=其他</li>
+    </ul>
+    <p>发送一帧自定义的FLEXRAY消息，例:</p>
+    <pre>
+    <code>
+    ret=send_fr_msg('FlexRay-1',0xff,0x66,0,1,bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]))
+    print('send_fr_msg:',ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="send_fr_frame_once">send_fr_frame_once(chn_name:str,frame_name:str,option:int) -> int</h2>
+    <ul>
+    <li>chn_name:通道名，比如'FLEXRAY-1'</li>
+    <li>frame_name:数据库中消息名称，加载了数据库后可从代码编辑区右侧Symbols一栏查看和复制</li>
+    <li>option:bit0:start up frame indicator,bit1:sync frame indicator,bit2:Data/nullFrame,bit3:payload preamble indicator</li>
+    <li>返回值:成功=Success，失败=其他</li>
+    </ul>
+    <p>发送一帧数据库中的FLEXRAY消息，例:</p>
+    <pre>
+    <code>
+    ret=send_fr_frame_once('FlexRay-1','AdcuBackBoneFr11',0xff)
+    print('send_fr_msg:',ret)
+    </code>
+    </pre>
+</div>
+
+<div class="section">
+    <h2 id="recv_fr_msg">recv_fr_msg(channel_name:str,max_wait_time:int)->list</h2>
+    <ul>
+    <li>channel_name:通道名，比如'LIN-1'</li>
+    <li>max_wait_time:等待最长时间，超时未接收到消息则判定为接收数据失败</li>
+    <li>返回值:
+    [@]ret：成功=Success，失败=其他；
+    [@]flag：bit0=1时tx帧,bit0=0表示rx帧;
+    [@]id：收到的消息ID；
+    [@]offset:offset
+    [@]repetition:repetition
+    [@]cycle_count:cycle_count
+    [@]data：收到的数据；
+    [@]timestamp：时间戳；
+    [@]err_code：0=未发生错误，其他=发生错误；
+    [@]msg_name：接收到的帧在数据库中的名称</li>
+    </ul>
+    <p>主动接收一帧FLEXRAY消息并获取消息在数据库中的名称，例:</p>
+    <pre>
+    <code>
+    ret=recv_fr_msg('FlexRay-1',1000)
+    print('recv_fr_msg:',ret)
+    print('recv_fr_msg:',ret[6].hex())
     </code>
     </pre>
 </div>

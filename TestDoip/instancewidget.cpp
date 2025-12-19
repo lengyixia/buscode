@@ -27,6 +27,8 @@ InstanceWidget::InstanceWidget(QWidget *parent) :
 InstanceWidget::InstanceWidget(const QString &ip, QWidget *parent)
 {
     createDoipInstance(&instance,true);
+    qint32 test=instance;
+    qDebug()
     int ret=setTcpClientConnectionToInstance(instance,ip.toLatin1().data(),3000);
     qDebug()<<"set ret:"<<ret;
     setDisableRoatingActive(instance,true);
