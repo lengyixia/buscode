@@ -2120,6 +2120,11 @@ int rebuildCppStruct(CharVector &rawData, std::shared_ptr<Cpp> cppStruct)
             std::reverse(cppStruct->rawValue.begin(), cppStruct->rawValue.end());
             break;
         }
+        case type_string:
+        {
+            cppStruct->rawValue = rawData;
+            break;
+        }
         default:
             break;
         }

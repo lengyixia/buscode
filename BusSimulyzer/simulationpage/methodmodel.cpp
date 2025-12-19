@@ -2,7 +2,7 @@
 #include "appsingleton.h"
 #include "etharxmlserviceinfo.h"
 
-MethodModel::MethodModel(QObject *parent)
+MethodModel::MethodModel(QTreeView *treeview, QObject *parent): QAbstractItemModel(parent), p_belongTreeview(treeview)
 {
     m_headerList << "Name" << "Direction";
     p_RootItem = new MethodItem(EthernetEcuSimulationItemType::TREE_ROOT);
@@ -26,6 +26,28 @@ bool MethodModel::setData(const QModelIndex &index, const QVariant &value, int r
     MethodItem *item = static_cast<MethodItem*>(index.internalPointer());
     if (!item)
         return false;
+    auto itemtype{item->getItemtype()};
+    if (itemtype == VECTOR_ELE1 && index.column() == 1)
+    {
+        auto cppStruct{item->getinternalCppStruct()};
+        auto vectorSize{value.toUInt()};
+        if (vectorSize > cppStruct->vectorMaxSize)
+            return false;
+        while (cppStruct->subElements->size() < vectorSize)
+        {
+            auto newCppStruct{std::make_shared<Cpp>(*cppStruct->elementTemplate)};
+            cppStruct->subElements->push_back(newCppStruct);
+        }
+        while (cppStruct->subElements->size() > vectorSize)
+        {
+            cppStruct->subElements->pop_back();
+        }
+        item->removeChilds();
+        constructChildrenNodes(item);
+        updateUi();
+        if (p_belongTreeview) p_belongTreeview->expandAll();
+        return true;
+    }
     if (index.column () != 1 || item->childCount () != 0)
         return false;
     item->setData (index.column (), value);
@@ -214,6 +236,12 @@ void MethodModel::constructArgumentItem(MethodItem *argumentItem)
 void MethodModel::setEditEnable(bool flag)
 {
     m_editEnable = flag;
+}
+
+void MethodModel::updateUi()
+{
+    beginResetModel();
+    endResetModel();
 }
 
 void MethodModel::constructChildrenNodes(MethodItem *parentItem)

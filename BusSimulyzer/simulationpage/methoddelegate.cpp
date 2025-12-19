@@ -71,6 +71,13 @@ QWidget *MethodDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
                 delegateEdit = edit;
                 break;
             }
+            case type_string:
+            {
+                QLineEdit *edit{new QLineEdit(parent)};
+                edit->setText(cppStruct->getPhyValue().getValueString().data());
+                delegateEdit = edit;
+                break;
+            }
             default:
                 break;
             }
@@ -173,6 +180,12 @@ void MethodDelegate::setEditorData(QWidget *editor, const QModelIndex &index) co
                 edit->setText(QString::number(value.toDouble()));
                 break;
             }
+            case type_string:
+            {
+                QLineEdit *edit{static_cast<QLineEdit *>(editor)};
+                edit->setText(value.toString());
+                break;
+            }
             default:
                 break;
             }
@@ -260,6 +273,12 @@ void MethodDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, co
             {
                 QLineEdit *edit{static_cast<QLineEdit *>(editor)};
                 variant = edit->text().toDouble();
+                break;
+            }
+            case type_string:
+            {
+                QLineEdit *edit{static_cast<QLineEdit *>(editor)};
+                variant = edit->text();
                 break;
             }
             default:

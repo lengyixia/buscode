@@ -417,6 +417,13 @@ void MethodItem::setCppStructData(const QVariant &data)
         case type_double:
             m_cppStruct->setPhyValueNum(data.toDouble());
             break;
+        case type_string:
+        {
+            SomeIPElement element;
+            element.setValue(data.toString().toStdString());
+            m_cppStruct->setPhyValue(element);
+            break;
+        }
         default:
             break;
         }
