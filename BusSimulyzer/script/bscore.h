@@ -297,16 +297,6 @@ public slots:
      */
     QVariantList recvDoCanData(const QString &channelName);
 
-    /**
-     * @brief sendLinRawData：发送LIN数据
-     * @param channelName：LIN通道名称
-     * @param id：帧ID
-     * @param data：LIN数据
-     * @param autoChecksum：使能下位机自动添加checksum值
-     * @return :0=成功，其他=失败
-     */
-    int sendLinRawData(const QString &channelName,uint8_t id,const QByteArray &data,uint8_t autoChecksum=1);
-
     //do lin
     /**
      * @brief setDoLinMode：设置诊断模式，一般为主节点
@@ -561,8 +551,8 @@ public slots:
      * @return :字符串类型返回值，反馈是否添加成功，将内容打印出来看即可
      */
     QString onAddSendMessageByScript(const QString &messgeWindowName,
-                                 const QString &channelName,
-                                 const QString &messageName);
+                                     const QString &channelName,
+                                     const QString &messageName);
 
     /**
      * @brief onNewEcuWindowByScript：从脚本中创建ECU仿真窗口
@@ -1279,10 +1269,10 @@ public slots:
      * @return ：返回值：0=成功，其他=失败
      */
     int sdevSendCanFrameHasE2e(const QString &chnName,
-                                  const QString &frameName,
-                                  const quint8 &option,
-                                  const int &rollingCounter,
-                                  updateE2eCallbackFunc callback);
+                               const QString &frameName,
+                               const quint8 &option,
+                               const int &rollingCounter,
+                               updateE2eCallbackFunc callback);
 
     /**
      * @brief sdevSendCanDataHasE2eExt：发送带E2E校验的CAN数据(SDK内置)
@@ -1300,6 +1290,99 @@ public slots:
                                  const quint8 &option,
                                  const QByteArray &data,
                                  const int &rollingCounter);
+
+    /**
+     * @brief sendLinRawData：发送LIN数据
+     * @param channelName：LIN通道名称
+     * @param id：帧ID
+     * @param data：LIN数据
+     * @param autoChecksum：使能下位机自动添加checksum值
+     * @return :0=成功，其他=失败
+     */
+    int sendLinRawData(const QString &channelName,quint8 id,QByteArray data,quint8 autoChecksum);
+
+    /**
+     * @brief sdevLinMasterSendFrame：master发送帧头和数据
+     * @param channelName：LIN通道名称
+     * @param frameName：数据库中的消息名称
+     * @param autoChecksum：1：使用下位机自动计算checksum；2：使用用户的checksum
+     * @param userChecksum：用户checksum
+     * @return :0=成功，其他=失败
+     */
+    int sdevLinMasterSendFrame(const QString &channelName,const QString &frameName,quint8 autoChecksum,quint8 userChecksum);
+
+    /**
+     * @brief sdevSetLinSlaveData：配置从节点的一帧消息
+     * @param chnName：LIN通道名称
+     * @param id：消息ID
+     * @param data：消息数据
+     * @param autoCheckSum：1：使用下位机自动计算checksum；2：使用用户的checksum
+     * @param saveFlag：1：调用保存功能时会被永久保存在下位机；0：即使调用保存功能也不会被保存到下位机
+     * @return :0=成功，其他=失败
+     */
+    int sdevSetLinSlaveData(const QString &chnName,
+                            quint8 id,
+                            const QByteArray &data,
+                            quint8 autoCheckSum,
+                            quint8 saveFlag=0);
+
+    /**
+     * @brief sdevEnableLinSlaveData：使能配置在从节点的某一帧消息
+     * @param chnName：通道名称
+     * @param id：被使能的消息ID
+     * @param enable：1：使能；0：停止
+     * @param saveFlag：1：调用保存功能时会被永久保存在下位机；0：即使调用保存功能也不会被保存到下位机
+     * @return :0=成功，其他=失败
+     */
+    int sdevEnableLinSlaveData(const QString &chnName,quint8 id,quint8 enable,quint8 saveFlag=0);
+
+    /**
+     * @brief sdevClearLinSlaveData：删除配置在从节点的消息
+     * @param chnName：LIN通道名
+     * @param id：消息ID
+     * @param saveFlag1：调用保存功能时会被永久保存在下位机；0：即使调用保存功能也不会被保存到下位机
+     * @return :0=成功，其他=失败
+     */
+    int sdevClearLinSlaveData(const QString &chnName,quint8 id,quint8 saveFlag=0);
+
+    /**
+     * @brief sdevRecvLinMsg：接收一帧LIN消息
+     * @param chnName：通道名称
+     * @param maxWaitTime：最长等待时间
+     * @return ：
+     * [@]ret：函数调用结果;
+     * [@]flag：bit0=1时tx帧,bit0=0表示rx帧;
+     * [@]id：接收到的消息ID；
+     * [@]data：接收到的数据；
+     * [@]checkSum：checksum值；
+     * [@]timestamp：时间戳；
+     * [@]errorcode：0=未发生错误，其他=发生错误
+     */
+    QVariantList sdevRecvLinMsg(const QString &chnName,quint32 maxWaitTime);
+
+    /**
+     * @brief sdevRecvLinMsg：接收一帧LIN消息（功能同sdevRecvLinMsg，返回值多了帧名称）
+     * @param chnName：通道名称
+     * @param maxWaitTime：最长等待时间
+     * @return ：
+     * [@]ret：函数调用结果;
+     * [@]flag：bit0=1时tx帧,bit0=0表示rx帧;
+     * [@]id：接收到的消息ID；
+     * [@]data：接收到的数据；
+     * [@]checkSum：checksum值；
+     * [@]timestamp：时间戳；
+     * [@]errorcode：0=未发生错误，其他=发生错误
+     * [@]msgName：接收到的帧在数据库中的名称
+     */
+    QVariantList sdevRecvLinMsgExt(const QString &chnName,quint32 maxWaitTime);
+
+    int sdevSendFrMsg(const QString &chnName,quint8 option,quint16 slotid,quint8 offset,quint8 repetition,const QByteArray &data);
+
+    int sdevSendFrFrameOnce(const QString &chnName,const QString &frameName,quint8 option);
+
+    QVariantList sdevRecvFrMsg(const QString &chnName,quint32 maxWaitTime);
+
+
 signals:
     void frameReceived(QVariant);
     void rawSend(const QByteArray &ba);
