@@ -305,9 +305,7 @@ QVariant FieldItem::getCppStructinternalvalue(std::shared_ptr<Cpp> cppStruct) co
 {
     QVariant variant;
     auto compuMethod{cppStruct->computhed};
-    if (!compuMethod) return QVariant();
-    auto compuCategory{compuMethod->category};
-    if (compuCategory != TextTable_Type)
+    if (!compuMethod || compuMethod->category != TextTable_Type)
     {
         auto datatype{cppStruct->type};
         switch (datatype) {

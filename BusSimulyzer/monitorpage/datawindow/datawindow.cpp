@@ -148,7 +148,12 @@ void DataWindow::addNewSignals(const QList<std::pair<QString, SigInfo> > &sigLis
                 hasRepeat = true;
                 continue;
             }
-
+            QString instanceName=sigList[i].second.m_sigName.split('.').at(0);
+            if(!SomeIpManager::Instance()->isInstanceExisting( sigList[i].second.m_fileName,instanceName))
+            {
+                QMessageBox::warning(this,tr("Warning"),tr("The instance that this property is part of hasn't been set up yet. Please set it up first."));
+                return;
+            }
             addTableWidgetItem(chnname,sigList[i].second);
         }
         else
@@ -460,11 +465,7 @@ void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo
     else
     {
         QString instanceName=siginfo.m_sigName.split('.').at(0);
-        if(!SomeIpManager::Instance()->isInstanceExisting(siginfo.m_fileName,instanceName))
-        {
-            QMessageBox::warning(this,tr("Warning"),tr("The instance that this property is part of hasn't been set up yet. Please set it up first."));
-            return;
-        }
+
         std::tuple<bool, double, double, QMap<int, QString> > description;
         bool flag=getSomeipPropertyDescription(siginfo.m_cpp,description);
         if(!flag)
