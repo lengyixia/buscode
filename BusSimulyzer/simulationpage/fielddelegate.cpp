@@ -74,6 +74,13 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
                 delegateEdit = edit;
                 break;
             }
+            case type_string:
+            {
+                QLineEdit *edit{new QLineEdit(parent)};
+                edit->setText(cppStruct->getPhyValue().getValueString().data());
+                delegateEdit = edit;
+                break;
+            }
             default:
                 break;
             }

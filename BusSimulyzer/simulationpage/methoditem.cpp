@@ -116,6 +116,9 @@ QVariant MethodItem::getCppStructinternalvalue(std::shared_ptr<Cpp> cppStruct)
         case type_double:
             variant = (double)(cppStruct->getPhyValue().getValueNum());
             break;
+        case type_string:
+            variant = cppStruct->getPhyValue().getValueString().data();
+            break;
         default:
             break;
         }

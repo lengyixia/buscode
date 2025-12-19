@@ -110,14 +110,13 @@ bool MethodModel::hasChildren(const QModelIndex &parent) const
 Qt::ItemFlags MethodModel::flags(const QModelIndex &index) const
 {
     Qt::ItemFlags defaultFlags = QAbstractItemModel::flags(index);
-    MethodItem *item = static_cast<MethodItem*>(index.internalPointer());
     if(m_editEnable == false)
     {
         return defaultFlags & ~Qt::ItemIsEditable;
     }
     int column = index.column();
-    if(column == 1 && (!hasChildren(index)||item->getItemtype()==VECTOR_ELE1)) return defaultFlags | Qt::ItemIsEditable;
-    return defaultFlags;
+    if((column == 1 && !hasChildren(index)) || (static_cast<MethodItem*>(index.internalPointer())->getItemtype() == VECTOR_ELE1 && column == 1)) return defaultFlags | Qt::ItemIsEditable;
+    return defaultFlags & ~Qt::ItemIsEditable;
 }
 
 void MethodModel::appendData(const QString &arxmlPath, const QString &methodName)
@@ -264,6 +263,7 @@ void MethodModel::constructChildrenNodes(MethodItem *parentItem)
             {
                 auto itemtype{categoryMaptoItemtype[category]};
                 MethodItem *newItem{new MethodItem(itemtype, elementCpp, parentItem)};
+                parentItem->appendChild(newItem);
                 constructingNodes.append(newItem);
             }
         }
@@ -286,6 +286,7 @@ void MethodModel::constructChildrenNodes(MethodItem *parentItem)
             {
                 auto itemtype{categoryMaptoItemtype[category]};
                 MethodItem *newItem{new MethodItem(itemtype, elementCpp, parentItem)};
+                parentItem->appendChild(newItem);
                 constructingNodes.append(newItem);
             }
         }
@@ -308,6 +309,7 @@ void MethodModel::constructChildrenNodes(MethodItem *parentItem)
             {
                 auto itemtype{categoryMaptoItemtype[category]};
                 MethodItem *newItem{new MethodItem(itemtype, elementCpp, parentItem)};
+                parentItem->appendChild(newItem);
                 constructingNodes.append(newItem);
             }
         }
