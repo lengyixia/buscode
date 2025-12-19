@@ -1173,8 +1173,6 @@ void SomeIpManager::flushSubscriptState(vector<SubscriptState> &offers, vector<S
             auto nowtime = std::chrono::steady_clock::now().time_since_epoch();
             auto now=std::chrono::duration_cast<std::chrono::milliseconds>(nowtime).count();
 
-//            std::cout<<"states.second"<<states.second<<std::endl;
-//            std::cout<<"offerName"<<back.serviceId;
             if(now-states.second<=6000)//3S以内
             {
                 ids.emplace_back(states.first);
