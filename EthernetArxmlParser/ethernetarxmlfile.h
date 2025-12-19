@@ -47,11 +47,11 @@ public:
 
     //以字符串形式返回raw值
     std::string getRawValueNum()const;
-    void setPhyValue(const SomeIPElement& phy){rawValue=computhed->getRawDataFromPhy(phy,type);}
+    void setPhyValue(const SomeIPElement& phy);
     void setPhyValueNum(const double& phy){
         SomeIPElement p;
         p.setValue(phy);
-        rawValue=computhed->getRawDataFromPhy(p,type);
+        setPhyValue(p);
     }
     template<typename T>
     void setRawValue(const T& value){
