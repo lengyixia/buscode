@@ -836,6 +836,16 @@ SomeIPElement Cpp::getPhyValue(){
         return getValueFromRaw(rawValue,type);
 }
 
+void Cpp::setPhyValue(const SomeIPElement &phy){
+    if(computhed)
+        rawValue=computhed->getRawDataFromPhy(phy,type);
+    else
+    {
+        CompuMethod method;
+        rawValue=method.getRawDataFromPhy(phy,type);
+    }
+}
+
 string Cpp::getRawValueNum() const
 {
     if(rawValue.empty())
