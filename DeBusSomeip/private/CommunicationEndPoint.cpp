@@ -479,21 +479,11 @@ void UdpEndPoint::readingUdpData()
     {
         if(willCloseRxThread.load())
             break;
-        auto now = std::chrono::system_clock::now();
-        std::time_t now_time_t = std::chrono::system_clock::to_time_t(now);
-        std::tm* local_time = std::localtime(&now_time_t); // 本地时间（时区相关）
-        std::cout << "recv before"
-                      << std::put_time(local_time, "%Y-%m-%d %H:%M:%S") << std::endl;
         ByteArray buffer(1024*16,'\0');
         int ret=0;
         sockaddr_in addr;
         int socklen = sizeof(struct sockaddr_in);
         ret=recvfrom(m_socket,buffer.data(),buffer.size(),0,(sockaddr*)&addr,&socklen);
-        now = std::chrono::system_clock::now();
-        now_time_t = std::chrono::system_clock::to_time_t(now);
-        local_time = std::localtime(&now_time_t); // 本地时间（时区相关）
-        std::cout << "recv after"
-                      << std::put_time(local_time, "%Y-%m-%d %H:%M:%S") << std::endl;
         if(ret>0)
         {
             buffer.resize(ret);

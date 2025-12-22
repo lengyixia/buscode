@@ -1152,7 +1152,7 @@ void MainWindow::setRecentProjectAction()
 {
     QStringList historyProjects = AppSingleton<ProjectObject>::instance().getHistoryPath();
     m_openRecent->clear();
-    for(const auto &historyProject : historyProjects)
+    for(const auto &historyProject : std::as_const(historyProjects))
     {
         QAction *historyAction = new QAction(historyProject);
         connect(historyAction, &QAction::triggered, this, [=](){

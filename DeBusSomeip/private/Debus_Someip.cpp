@@ -1015,6 +1015,8 @@ int addRequiredServiceFromDatabase(HANDLE handle, const c_int8_t *instanceName, 
             groupToSubcript.eventGroupNum = eventGrpVec.size();
         }
         rqsInfo.groupToSubscript=groupToSubcript;
+        rqsInfo.groupToSubscript.subscritptWhenFound=1;
+        rqsInfo.groupToSubscript.initialData=1;
         return addRequiredService(&rqsInfo, providedServiceInstaces->sd->endpoint->address.data(),atoi(providedServiceInstaces->sd->serviceDiscoveryPort.c_str()),GateWayMappedipAddr);
     }
     else
