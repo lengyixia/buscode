@@ -1,8 +1,8 @@
 TEMPLATE = subdirs
 SUBDIRS += AutosarArxmlParser \
-           SDeviceDoip \
+           DeBusDoip \
            EthernetArxmlParser \
-           SDeviceSomeip \
+           DeBusSomeip \
            # libpythonqt \   //第三方库手动编译
            # libqScintilla \  //第三方库手动编译
            # libqxtbase \  //第三方库手动编译
@@ -10,14 +10,13 @@ SUBDIRS += AutosarArxmlParser \
            libqtdbc \
            libqtfibex \
            libqtldf \
-           SDeviceDbManager \
-           SDeviceSomeip \
-           SDeviceLib\
+           DeBusDbManager \
+           DeBusComLib\
 
 contains(QT_ARCH,x86_64){
-SUBDIRS += SDeviceManager\   #进程
+SUBDIRS += iEngine_Pro\   #进程
            dbcBrowser\
-           BusSimulyzer\
+           DeBusExplorer\
            LDF_Browser\
            UdsEcuSimulation\
 

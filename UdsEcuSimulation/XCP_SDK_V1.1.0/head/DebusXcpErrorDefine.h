@@ -1,5 +1,5 @@
-#ifndef ERRORDEFINE_H
-#define ERRORDEFINE_H
+﻿#ifndef SDEVERRORDEFINE_H
+#define SDEVERRORDEFINE_H
 
 #define XCP_SUCCESS 0
 #define XCP_OpenPortFail -1
@@ -23,7 +23,6 @@
 #define XCP_INVALID_HANDLE -19  //
 #define XCP_SINGLE_BUFFER_NOT_ENABLED -20  //
 #define XCP_READ_OVERTIME -21  //
-#define XCP_WIZBUS_NOT_SUPPORT -22  //
 #define XCP_BUS_NOT_SUPPORT -23  //
 #define XCP_UNLOCK_DAQ_FAIL -24  //
 #define XCP_UNLOCK_CAL_FAIL -24  //
@@ -37,11 +36,11 @@
 
 
 //A2L操作相关错误
-#define  Failed   1
-#define  InvalidInput 2
-#define  NullPtr 3
-#define  NotExist 4
-#define  OpenFileFailed 5
-#define  HasMultiEcu 6
+#define  A2L_ParseFailed   1
+#define  A2L_InvalidInput 2
+#define  A2L_NullPtr 3
+#define  A2L_NotExist 4
+#define  A2L_OpenFileFailed 5
+#define  A2L_HasMultiEcu 6
 
 #endif // ERRORDEFINE_H

@@ -7,7 +7,7 @@
 #include <QSharedPointer>
 #include "autosarArxmlHandle.h"
 
-using namespace SDevice;
+using namespace DeBusDevice;
 typedef Vector::DBC::Signal DyDbcSignal;
 
 class QCanE2EOption{
@@ -38,7 +38,7 @@ public:
     DbcFrames(const QString& chnName);
     ~DbcFrames();
     bool loadDbc(const char* dbcPath);
-    std::function<void (int,SDevice::MessageID &, std::string &)> getCalcIdFunc();
+    std::function<void (int,DeBusDevice::MessageID &, std::string &)> getCalcIdFunc();
 
     Vector::DBC::DbcFile *getDbc()const;
     void setDbc(Vector::DBC::DbcFile * file);

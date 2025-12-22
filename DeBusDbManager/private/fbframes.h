@@ -12,7 +12,7 @@ struct FramesInNode
     QMap<QString, ASAM::FIBEX::FBFrame*> outputFrames;
 };
 
-using namespace SDevice;
+using namespace DeBusDevice;
 class ChnFibex
 {
 public://funcitons
@@ -47,7 +47,7 @@ public://funcitons
      int getFrMsgIdByName(const QString& frameName,MessageID &id);
 
 private:
-     void CalcFrMesageId(int,SDevice::MessageID& id,std::string& framename);
+     void CalcFrMesageId(int,DeBusDevice::MessageID& id,std::string& framename);
      QMap<QString, ASAM::FIBEX::FBFrame*> FBFramesInfoMap;
      QMap<QString, FramesInNode> FBFrmsInNodeMap;
      //同一时间最多只会有地址
