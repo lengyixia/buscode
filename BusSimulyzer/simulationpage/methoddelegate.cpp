@@ -32,11 +32,8 @@ QWidget *MethodDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
     case TYPEREFERENCE_IN_STRUCTURE:
     {
         auto compumethod{cppStruct->computhed};
-        if (!compumethod)
-            return delegateEdit;
-        auto compuCategory{compumethod->category};
         auto datatype{cppStruct->type};
-        if (compuCategory != TextTable_Type)
+        if (!compumethod || compumethod->category != TextTable_Type)
         {
             switch (datatype) {
             case type_bool:
@@ -71,6 +68,13 @@ QWidget *MethodDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
             {
                 QLineEdit *edit{new QLineEdit(parent)};
                 edit->setText(QString::number((double)cppStruct->getPhyValue().getValueNum()));
+                delegateEdit = edit;
+                break;
+            }
+            case type_string:
+            {
+                QLineEdit *edit{new QLineEdit(parent)};
+                edit->setText(cppStruct->getPhyValue().getValueString().data());
                 delegateEdit = edit;
                 break;
             }
@@ -140,9 +144,9 @@ void MethodDelegate::setEditorData(QWidget *editor, const QModelIndex &index) co
     case TYPEREFERENCE_IN_VECTOR:
     case TYPEREFERENCE_IN_STRUCTURE:
     {
-        auto compuCategory{cppStruct->computhed->category};
+        auto compuMethod{cppStruct->computhed};
         auto datatype{cppStruct->type};
-        if (compuCategory != TextTable_Type)
+        if (!compuMethod || compuMethod->category != TextTable_Type)
         {
             switch (datatype) {
             case type_bool:
@@ -174,6 +178,12 @@ void MethodDelegate::setEditorData(QWidget *editor, const QModelIndex &index) co
             {
                 QLineEdit *edit{static_cast<QLineEdit *>(editor)};
                 edit->setText(QString::number(value.toDouble()));
+                break;
+            }
+            case type_string:
+            {
+                QLineEdit *edit{static_cast<QLineEdit *>(editor)};
+                edit->setText(value.toString());
                 break;
             }
             default:
@@ -229,9 +239,9 @@ void MethodDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, co
     case TYPEREFERENCE_IN_VECTOR:
     case TYPEREFERENCE_IN_STRUCTURE:
     {
-        auto compuCategory{cppStruct->computhed->category};
+        auto compuMethod{cppStruct->computhed};
         auto datatype{cppStruct->type};
-        if (compuCategory != TextTable_Type)
+        if (!compuMethod || compuMethod->category != TextTable_Type)
         {
             switch (datatype) {
             case type_bool:
@@ -263,6 +273,12 @@ void MethodDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, co
             {
                 QLineEdit *edit{static_cast<QLineEdit *>(editor)};
                 variant = edit->text().toDouble();
+                break;
+            }
+            case type_string:
+            {
+                QLineEdit *edit{static_cast<QLineEdit *>(editor)};
+                variant = edit->text();
                 break;
             }
             default:

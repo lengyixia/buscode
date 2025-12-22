@@ -734,8 +734,116 @@ int Cpp::modifyVectorCppByRawData(const FieldValue *fieldValue)
     return configCppByCategory(ct, valueData);
 }
 
+SomeIPElement getValueFromRaw(const ByteArray& raw,DataType type){
+    SomeIPElement phy;
+    if(raw.empty())
+        return phy;
+    switch (type)
+    {
+    case type_bool:
+    {
+        bool value=raw.at(0);
+        double dbv=value;
+        phy.setValue(dbv);
+        break;
+    }
+    case type_uint8_t:
+    {
+        uint8_t value=raw.at(0);
+        double dbv=value;
+        phy.setValue(dbv);
+        break;
+    }
+    case type_int8_t:
+    {
+        int8_t value=raw.at(0);
+        double dbv=value;
+        phy.setValue(dbv);
+        break;
+    }
+    case type_uint16_t:
+    {
+        uint16_t value=*(uint16_t*)raw.data();
+        double dbv=value;
+        phy.setValue(dbv);
+        break;
+    }
+    case type_int16_t:
+    {
+        int16_t value=*(int16_t*)raw.data();
+        double dbv=value;
+        phy.setValue(dbv);
+        break;
+    }
+    case type_uint32_t:
+    {
+        uint32_t value=*(uint32_t*)raw.data();
+        double dbv=value;
+        phy.setValue(dbv);
+        break;
+    }
+    case type_int32_t:
+    {
+        int32_t value=*(int32_t*)raw.data();
+        double dbv=value;
+        phy.setValue(dbv);
+        break;
+    }
+    case type_uint64_t:
+    {
+        uint64_t value=*(uint64_t*)raw.data();
+        double dbv=value;
+        phy.setValue(dbv);
+        break;
+    }
+    case type_int64_t:
+    {
+        int64_t value=*(int64_t*)raw.data();
+        double dbv=value;
+        phy.setValue(dbv);
+        break;
+
+    }
+    case type_float:
+    {
+        float value=*(float*)raw.data();
+        double dbv=value;
+        phy.setValue(dbv);
+        break;
+    }
+    case type_double:
+    {
+        double value=*(double*)raw.data();
+        double dbv=value;
+        phy.setValue(dbv);
+        break;
+    }
+    case type_string:
+    {
+        phy.setValue(std::string(raw.data()));
+        break;
+    }
+    default:
+        break;
+    }
+    return phy;
+}
+
 SomeIPElement Cpp::getPhyValue(){
-    return computhed->getPhyFromRaw(rawValue,type);
+    if(computhed)
+        return computhed->getPhyFromRaw(rawValue,type);
+    else
+        return getValueFromRaw(rawValue,type);
+}
+
+void Cpp::setPhyValue(const SomeIPElement &phy){
+    if(computhed)
+        rawValue=computhed->getRawDataFromPhy(phy,type);
+    else
+    {
+        CompuMethod method;
+        rawValue=method.getRawDataFromPhy(phy,type);
+    }
 }
 
 string Cpp::getRawValueNum() const

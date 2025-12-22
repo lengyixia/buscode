@@ -18,7 +18,7 @@ Q_DECLARE_METATYPE(std::shared_ptr<Cpp>)
 #define RESTORE_INTERFACE_NAME Qt::UserRole + 7 // 存储interface名称
 #define SIGNALDIALOG_PROPERTY_PATH Qt::UserRole + 8 // 存储元素路径
 #define SIGNALDIALOG_ITEMROLE Qt::UserRole + 5 // 存储SOMEIP相关节点类型，FIELD_ITEM、FILE_ITEM...
-#define RESTORE_CPPSTRUCT Qt::UserRole + 6 // 标识该节点通过枚举值存储cpp结构体
+#define RESTORE_CPPSTRUCT Qt::UserRole + 9 // 标识该节点通过枚举值存储cpp结构体
 #define DIFFERENCE_ITEMTYPE Qt::UserRole + 3 //区分该节点是CAN、LIN...节点还是SOMEIP信号节点
 
 enum SOMEIP_ITEMTYPE_ENUM
@@ -80,14 +80,10 @@ StateMap SignalDisplayDialog::buildModels()
     auto &dbObj = AppSingleton<DataBaseManager>::instance();
     m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Tx Node")<<tr("Id")<<tr("Comment"));
     bool hasEthChn=false;
+    if (!AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded().isEmpty())
+        hasEthChn = true;
     for(const auto &chn : m_chnList)
     {
-        if(chn.name.contains("Ethernet"))
-        {
-            mp.insert(chn,DataBaseLoadState::Loaded);
-            hasEthChn=true;
-            continue;
-        }
         DataBaseLoadState state=dbObj.getDataBaseLoadState(chn);
         mp[chn]=state;
         if(state!=Loaded)
@@ -564,6 +560,7 @@ void SignalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStandardItem
     auto eleCppList=cpp->subElements;
     userRoles.append({SIGNALDIALOG_ITEMROLE, VECTORSIZE_ITEM});
     userRoles.append({SIGNALDIALOG_PROPERTY_PATH, tmpItemInfo});
+    userRoles.append({RESTORE_CPPSTRUCT, QVariant::fromValue(cpp)});
     auto vectorEle2_2=createNodeItemAndSetParamit(QString("0...%1").arg(eleCppList->size()), userRoles, true);
     vectorEle1_1->appendRow({vectorEle2_1,vectorEle2_2});
     int vectorIndex=0;

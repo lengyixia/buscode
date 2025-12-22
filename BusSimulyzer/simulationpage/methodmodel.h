@@ -9,7 +9,7 @@ class MethodModel : public QAbstractItemModel
 {
     Q_OBJECT
 public:
-    explicit MethodModel(QObject *parent = nullptr);
+    explicit MethodModel(QTreeView *treeview, QObject *parent = nullptr);
     QVariant headerData(int section, Qt::Orientation orientation,int role = Qt::DisplayRole) const override;
     bool setData(const QModelIndex &index, const QVariant &value, int role) override;
     QVariant data(const QModelIndex &index, int role) const override;
@@ -23,7 +23,7 @@ public:
     virtual void removeAllData();
     void constructArgumentItem(MethodItem *argumentItem);
     void setEditEnable(bool flag);
-
+    void updateUi();
 
 
 private:
@@ -34,6 +34,7 @@ private:
     void constructChildrenNodes(MethodItem *parentItem);
     QStringList m_headerList;
     bool m_editEnable = true;
+    QTreeView *p_belongTreeview{nullptr};
 
 signals:
     void updateVectorData();

@@ -34,11 +34,9 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
     case TYPEREFERENCE_IN_STRUCTURE:
     {
         auto compumethod{cppStruct->computhed};
-        if (!compumethod)
-            return delegateEdit;
-        auto compuCategory{compumethod->category};
+        // compumethod为空时认为是Indentical类型，使用LineEdit编辑器
         auto datatype{cppStruct->type};
-        if (compuCategory != TextTable_Type)
+        if (!compumethod || compumethod->category != TextTable_Type)
         {
             switch (datatype) {
             case type_bool:
@@ -73,6 +71,13 @@ QWidget *FieldDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem
             {
                 QLineEdit *edit{new QLineEdit(parent)};
                 edit->setText(QString::number((double)cppStruct->getPhyValue().getValueNum()));
+                delegateEdit = edit;
+                break;
+            }
+            case type_string:
+            {
+                QLineEdit *edit{new QLineEdit(parent)};
+                edit->setText(cppStruct->getPhyValue().getValueString().data());
                 delegateEdit = edit;
                 break;
             }
@@ -141,9 +146,9 @@ void FieldDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
     case TYPEREFERENCE_IN_VECTOR:
     case TYPEREFERENCE_IN_STRUCTURE:
     {
-        auto compuCategory{cppStruct->computhed->category};
+        auto compuMethod{cppStruct->computhed};
         auto datatype{cppStruct->type};
-        if (compuCategory != TextTable_Type)
+        if (!compuMethod || compuMethod->category != TextTable_Type)
         {
             switch (datatype) {
             case type_bool:
@@ -230,9 +235,9 @@ void FieldDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, con
     case TYPEREFERENCE_IN_VECTOR:
     case TYPEREFERENCE_IN_STRUCTURE:
     {
-        auto compuCategory{cppStruct->computhed->category};
+        auto compuMethod{cppStruct->computhed};
         auto datatype{cppStruct->type};
-        if (compuCategory != TextTable_Type)
+        if (!compuMethod || compuMethod->category != TextTable_Type)
         {
             switch (datatype) {
             case type_bool:

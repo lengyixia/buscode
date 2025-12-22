@@ -1,5 +1,6 @@
 ﻿#include "methoditem.h"
 #include "someipmanager.h"
+#include "someiphelp.h"
 
 
 MethodItem::MethodItem(EthernetEcuSimulationItemType methodItemType, const std::shared_ptr<Cpp> cppPtr, MethodItem *pItem)
@@ -93,9 +94,7 @@ QVariant MethodItem::getCppStructinternalvalue(std::shared_ptr<Cpp> cppStruct)
 {
     QVariant variant;
     auto compuMethod{cppStruct->computhed};
-    if (!compuMethod) return QVariant();
-    auto compuCategory{compuMethod->category};
-    if (compuCategory != TextTable_Type)
+    if (!compuMethod || compuMethod->category != TextTable_Type)
     {
         auto datatype{cppStruct->type};
         switch (datatype) {
@@ -117,6 +116,9 @@ QVariant MethodItem::getCppStructinternalvalue(std::shared_ptr<Cpp> cppStruct)
             break;
         case type_double:
             variant = (double)(cppStruct->getPhyValue().getValueNum());
+            break;
+        case type_string:
+            variant = cppStruct->getPhyValue().getValueString().data();
             break;
         default:
             break;
@@ -158,7 +160,7 @@ QVariant MethodItem::data(int column)
     case TYPEREFERENCE_ROOT:
     {
         if (0 == column)
-            return "Value";
+            return QString("Value")  + getTypeString(m_cppStruct);
         else if (1 == column)
             return getCppStructinternalvalue(m_cppStruct);
         break;
@@ -166,7 +168,7 @@ QVariant MethodItem::data(int column)
     case TYPEREFERENCE_IN_ARRAY:
     {
         if (0 == column)
-            return QString("Item[%1]").arg(m_row);
+            return QString("Item[%1]").arg(m_row) + getTypeString(m_cppStruct);
         else if (1 == column)
             return getCppStructinternalvalue(m_cppStruct);
         break;
@@ -174,7 +176,7 @@ QVariant MethodItem::data(int column)
     case TYPEREFERENCE_IN_STRUCTURE:
     {
         if (0 == column)
-            return m_cppStruct->shortName.data();
+            return m_cppStruct->shortName.data() + getTypeString(m_cppStruct);
         else if (1 == column)
             return getCppStructinternalvalue(m_cppStruct);
         break;
@@ -182,7 +184,7 @@ QVariant MethodItem::data(int column)
     case TYPEREFERENCE_IN_VECTOR:
     {
         if (0 == column)
-            return QString("Item[%1]").arg(m_row);
+            return QString("Item[%1]").arg(m_row) + getTypeString(m_cppStruct);
         else if (1 == column)
             return getCppStructinternalvalue(m_cppStruct);
         break;
@@ -416,6 +418,13 @@ void MethodItem::setCppStructData(const QVariant &data)
         case type_double:
             m_cppStruct->setPhyValueNum(data.toDouble());
             break;
+        case type_string:
+        {
+            SomeIPElement element;
+            element.setValue(data.toString().toStdString());
+            m_cppStruct->setPhyValue(element);
+            break;
+        }
         default:
             break;
         }

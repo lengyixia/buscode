@@ -1032,6 +1032,7 @@ void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStanda
     auto eleCppList{cpp->subElements};
     userRoles.append({SOMEIP_ITEMTYPE, VECTORSIZE_ITEM});
     userRoles.append({RESTORE_ITEMPATH, tmpItemInfo});
+    userRoles.append({RESTORE_CPPSTRUCT, QVariant::fromValue(cpp)});
     auto vectorEle2_2{createNodeItemAndSetParamit(QString("0...%1").arg(eleCppList->size()), userRoles, true)};
     vectorEle1_1->appendRow({vectorEle2_1, vectorEle2_2});
     int i{0};

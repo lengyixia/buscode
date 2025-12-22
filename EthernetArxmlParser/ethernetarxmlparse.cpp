@@ -330,7 +330,7 @@ int ETHArxmlParser::parseClientConfig(std::unordered_map<string, std::shared_ptr
     std::string xpathExpr = sXpathExpr;
     // 执行XPath查询
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(), this->xpathCtx);
-    if (xpathObj == nullptr)
+    if (xpathObj == nullptr || !xpathObj->nodesetval || !xpathObj->nodesetval->nodeNr)
     {
         std::cerr << "Failed to evaluate XPath expression." << std::endl;
         return 1;
@@ -354,7 +354,7 @@ int ETHArxmlParser::parseClientConfig(std::unordered_map<string, std::shared_ptr
                 //SHORTNAME
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)shortNameXpathExpr.c_str(), this->xpathCtx);
 
-                if (xpathObj2 == nullptr)
+                if (xpathObj2 == nullptr || !xpathObj2->nodesetval || !xpathObj2->nodesetval->nodeNr)
                 {
                     xmlXPathFreeObject(xpathObj);
                     return 1;
@@ -377,7 +377,7 @@ int ETHArxmlParser::parseClientConfig(std::unordered_map<string, std::shared_ptr
 
                 //INITIAL-DELAY-MAX-VALUE
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)delayMaxNameXpathExpr.c_str(), this->xpathCtx);
-                if (xpathObj2 == nullptr)
+                if (xpathObj2 == nullptr || !xpathObj2->nodesetval || !xpathObj2->nodesetval->nodeNr)
                 {
                     xmlXPathFreeObject(xpathObj);
                     return 1;
@@ -397,7 +397,7 @@ int ETHArxmlParser::parseClientConfig(std::unordered_map<string, std::shared_ptr
 
                 //INITIAL-DELAY-MIN-VALUE
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)delayMinNameXpathExpr.c_str(), this->xpathCtx);
-                if (xpathObj2 == nullptr)
+                if (xpathObj2 == nullptr || !xpathObj2->nodesetval || !xpathObj2->nodesetval->nodeNr)
                 {
                     xmlXPathFreeObject(xpathObj);
                     delete clientfig;
@@ -418,7 +418,7 @@ int ETHArxmlParser::parseClientConfig(std::unordered_map<string, std::shared_ptr
 
                 //INITIAL-REPETITIONS-BASE-DELAY
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)repetitionBaseDelayShortNameXpathExpr.c_str(), this->xpathCtx);
-                if (xpathObj2 == nullptr)
+                if (xpathObj2 == nullptr || !xpathObj2->nodesetval || !xpathObj2->nodesetval->nodeNr)
                 {
                     xmlXPathFreeObject(xpathObj);
                     delete clientfig;
@@ -439,7 +439,7 @@ int ETHArxmlParser::parseClientConfig(std::unordered_map<string, std::shared_ptr
 
                 //INITIAL-REPETITIONS-MAX
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)repetitionsMaxShortNameXpathExpr.c_str(), this->xpathCtx);
-                if (xpathObj2 == nullptr)
+                if (xpathObj2 == nullptr || !xpathObj2->nodesetval || !xpathObj2->nodesetval->nodeNr)
                 {
                     xmlXPathFreeObject(xpathObj);
                     delete clientfig;
@@ -460,7 +460,7 @@ int ETHArxmlParser::parseClientConfig(std::unordered_map<string, std::shared_ptr
 
                 //SERVICE-FIND-TIME-TO-LIVE
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)timrToLiveShortNameXpathExpr.c_str(), this->xpathCtx);
-                if (xpathObj2 == nullptr)
+                if (xpathObj2 == nullptr || !xpathObj2->nodesetval || !xpathObj2->nodesetval->nodeNr)
                 {
                     xmlXPathFreeObject(xpathObj);
                     delete clientfig;
@@ -500,7 +500,7 @@ int ETHArxmlParser::parseServerConfig(std::unordered_map<string, std::shared_ptr
     std::string xpathExpr = sXpathExpr;
     // 执行XPath查询
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(), this->xpathCtx);
-    if (xpathObj == nullptr)
+    if (xpathObj == nullptr || !xpathObj->nodesetval || !xpathObj->nodesetval->nodeNr)
     {
         std::cerr << "Failed to evaluate XPath expression." << std::endl;
         return 1;
@@ -527,7 +527,7 @@ int ETHArxmlParser::parseServerConfig(std::unordered_map<string, std::shared_ptr
                 ServerConfig* servercig = new ServerConfig();
                 //SHORTNAME
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)shortNameXpathExpr.c_str(), this->xpathCtx);
-                if (xpathObj2 == nullptr)
+                if (xpathObj2 == nullptr || !xpathObj2->nodesetval || !xpathObj2->nodesetval->nodeNr)
                 {
                     xmlXPathFreeObject(xpathObj);
                     delete servercig;
@@ -547,7 +547,7 @@ int ETHArxmlParser::parseServerConfig(std::unordered_map<string, std::shared_ptr
 
                 //INITIAL-DELAY-MAX-VALUE
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)delayMaxNameXpathExpr.c_str(), this->xpathCtx);
-                if (xpathObj2 == nullptr)
+                if (xpathObj2 == nullptr || !xpathObj2->nodesetval || !xpathObj2->nodesetval->nodeNr)
                 {
                     xmlXPathFreeObject(xpathObj);
                     delete servercig;
@@ -568,7 +568,7 @@ int ETHArxmlParser::parseServerConfig(std::unordered_map<string, std::shared_ptr
 
                 //INITIAL-DELAY-MIN-VALUE
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)delayMinNameXpathExpr.c_str(), this->xpathCtx);
-                if (xpathObj2 == nullptr)
+                if (xpathObj2 == nullptr || !xpathObj2->nodesetval || !xpathObj2->nodesetval->nodeNr)
                 {
                     xmlXPathFreeObject(xpathObj);
                     delete servercig;
@@ -589,7 +589,7 @@ int ETHArxmlParser::parseServerConfig(std::unordered_map<string, std::shared_ptr
 
                 //INITIAL-REPETITIONS-BASE-DELAY
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)repetitionBaseDelayShortNameXpathExpr.c_str(), this->xpathCtx);
-                if (xpathObj2 == nullptr)
+                if (xpathObj2 == nullptr || !xpathObj2->nodesetval || !xpathObj2->nodesetval->nodeNr)
                 {
                     xmlXPathFreeObject(xpathObj);
                     delete servercig;
@@ -610,7 +610,7 @@ int ETHArxmlParser::parseServerConfig(std::unordered_map<string, std::shared_ptr
 
                 //INITIAL-REPETITIONS-MAX
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)repetitionsMaxShortNameXpathExpr.c_str(), this->xpathCtx);
-                if (xpathObj2 == nullptr)
+                if (xpathObj2 == nullptr || !xpathObj2->nodesetval || !xpathObj2->nodesetval->nodeNr)
                 {
                     xmlXPathFreeObject(xpathObj);
                     delete servercig;
@@ -631,7 +631,7 @@ int ETHArxmlParser::parseServerConfig(std::unordered_map<string, std::shared_ptr
 
                 //OFFER-CYCLIC-DELAY
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)offerCyclicDelay.c_str(), this->xpathCtx);
-                if (xpathObj2 == nullptr)
+                if (xpathObj2 == nullptr || !xpathObj2->nodesetval || !xpathObj2->nodesetval->nodeNr)
                 {
                     xmlXPathFreeObject(xpathObj);
                     delete servercig;
@@ -652,7 +652,7 @@ int ETHArxmlParser::parseServerConfig(std::unordered_map<string, std::shared_ptr
 
                 //MAX-VALUE
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)requestResponseDelayMax.c_str(), this->xpathCtx);
-                if (xpathObj2 == nullptr)
+                if (xpathObj2 == nullptr || !xpathObj2->nodesetval || !xpathObj2->nodesetval->nodeNr)
                 {
                     xmlXPathFreeObject(xpathObj);
                     delete servercig;
@@ -673,7 +673,7 @@ int ETHArxmlParser::parseServerConfig(std::unordered_map<string, std::shared_ptr
 
                 //MIN-VALUE
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)requestResponseDelayMin.c_str(), this->xpathCtx);
-                if (xpathObj2 == nullptr)
+                if (xpathObj2 == nullptr || !xpathObj2->nodesetval || !xpathObj2->nodesetval->nodeNr)
                 {
                     xmlXPathFreeObject(xpathObj);
                     delete servercig;
@@ -694,7 +694,7 @@ int ETHArxmlParser::parseServerConfig(std::unordered_map<string, std::shared_ptr
 
                 //SERVICE-FIND-TIME-TO-LIVE
                 xpathObj2 = xmlXPathEvalExpression((xmlChar*)timrToLiveShortNameXpathExpr.c_str(), this->xpathCtx);
-                if (xpathObj2 == nullptr)
+                if (xpathObj2 == nullptr || !xpathObj2->nodesetval || !xpathObj2->nodesetval->nodeNr)
                 {
                     xmlXPathFreeObject(xpathObj);
                     delete servercig;
@@ -1393,7 +1393,7 @@ int ETHArxmlParser::methodInterface(std::vector<std::shared_ptr<InterfaceMethod>
     std::string shortName;
     xpathObj = xmlXPathEvalExpression((xmlChar*)".//ns:CLIENT-SERVER-OPERATION", this->xpathCtx);
     // std::cout << "argument sum1: " << xpathObj->nodesetval->nodeNr << std::endl;
-    if (xpathObj != nullptr && xpathObj->nodesetval->nodeNr != 0)
+    if (xpathObj != nullptr && xpathObj->nodesetval && xpathObj->nodesetval->nodeNr != 0)
     {
         nodes = xpathObj->nodesetval;
         for (int i = 0; i < nodes->nodeNr; i++)
@@ -1500,7 +1500,7 @@ int ETHArxmlParser::cppImplementationDataTypeElementTypeStruct(xmlNode *xnode,st
     this->xpathCtx->node = xnode;
     //SHORT-NAME
     xpathObj = xmlXPathEvalExpression((const xmlChar*)".//ns:CPP-IMPLEMENTATION-DATA-TYPE-ELEMENT", this->xpathCtx);
-    if (xpathObj != nullptr && xpathObj->nodesetval->nodeNr != 0)
+    if (xpathObj != nullptr &&xpathObj->nodesetval&& xpathObj->nodesetval->nodeNr != 0)
     {
         nodes = xpathObj->nodesetval;
         for (int i = 0; i < nodes->nodeNr; i++)
@@ -1606,7 +1606,7 @@ int ETHArxmlParser::cppImplementationCppTemplateArgument(xmlNode *xnode, std::sh
     this->xpathCtx->node = xnode;
     //SHORT-NAME
     xpathObj = xmlXPathEvalExpression((const xmlChar*)".//ns:CPP-TEMPLATE-ARGUMENT", this->xpathCtx);
-    if (xpathObj != nullptr && xpathObj->nodesetval->nodeNr != 0)
+    if (xpathObj != nullptr && xpathObj->nodesetval&&xpathObj->nodesetval->nodeNr != 0)
     {
         nodes = xpathObj->nodesetval;
         for (int i = 0; i < nodes->nodeNr; i++)
@@ -1906,7 +1906,7 @@ int ETHArxmlParser::cppImplementationDataTypeElementTypeReference(std::shared_pt
 
     //DataConstrs
     xpathObj = xmlXPathEvalExpression((const xmlChar*)".//ns:DATA-CONSTR-REF", this->xpathCtx);
-    if (xpathObj != nullptr && xpathObj->nodesetval->nodeNr != 0)
+    if (xpathObj != nullptr && xpathObj->nodesetval&&xpathObj->nodesetval->nodeNr != 0)
     {
         nodes = xpathObj->nodesetval;
         node = nodes->nodeTab[0];
@@ -1932,7 +1932,7 @@ int ETHArxmlParser::cppImplementationDataTypeElementTypeReference(std::shared_pt
 
     //COMPUTHED
     xpathObj = xmlXPathEvalExpression((const xmlChar*)".//ns:COMPU-METHOD-REF", this->xpathCtx);
-    if (xpathObj != nullptr && xpathObj->nodesetval->nodeNr != 0)
+    if (xpathObj != nullptr &&xpathObj->nodesetval&& xpathObj->nodesetval->nodeNr != 0)
     {
         nodes = xpathObj->nodesetval;
         node = nodes->nodeTab[0];
@@ -1995,7 +1995,7 @@ int ETHArxmlParser::fieldDeployment(xmlNode* xnode, std::vector<std::shared_ptr<
     std::string xpathExpr = ".//ns:SOMEIP-FIELD-DEPLOYMENT";
     this->xpathCtx->node = xnode;
     xpathObj = xmlXPathEvalExpression((xmlChar*)xpathExpr.c_str(), this->xpathCtx);
-    if (xpathObj == nullptr)
+    if (xpathObj == nullptr||!xpathObj->nodesetval||!xpathObj->nodesetval->nodeNr)
     {
         return 0;
     }
@@ -3306,6 +3306,7 @@ int ETHArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp, std::shared_ptr<CppI
         ty.insert(std::make_pair("int64_t",type_int64_t));
         ty.insert(std::make_pair("float",type_float));
         ty.insert(std::make_pair("double",type_double));
+        ty.insert(std::make_pair("string",type_string));
         // ty.insert(std::make_pair("none_type",none_type));
         std::string type=cppImplementationDataType->dataType->shortName;
         auto it=ty.find(type);
