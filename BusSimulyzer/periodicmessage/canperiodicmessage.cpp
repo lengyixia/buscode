@@ -7,11 +7,18 @@
 #include "canstatisticswidget.h"
 #include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"
-
+#include "bscore.h"
 #include <DBCHelper.h>
 
 QMutex CanPeriodicMessage::m_allMsgMutex=QMutex();
 QList<CanPeriodicMessage*> CanPeriodicMessage::m_allCycleMessage;
+bool CanPeriodicMessage::m_hasE2eCalcScript{false};
+
+QByteArray CanPeriodicMessage::calcE2eByScript(const QString &msgName, const quint32 &id, const quint32 &rollingCount, const QByteArray &data) noexcept
+{
+    auto &bscore{AppSingleton<BsCore>::instance()};
+    return bscore.eventCalcE2eOperation(BsCore::m_calcE2eModuleName,BsCore::eventType::eCalcCanE2e,msgName,id,rollingCount,data);
+}
 
 CanPeriodicMessage::CanPeriodicMessage(quint32 id, const QString &chnName, bool fd, bool brs, const QByteArray &message, bool enable, int period, int delay, int times, const QString &comment)
     : m_id(id)
@@ -143,11 +150,21 @@ void CanPeriodicMessage::sendMessage()
     if(m_fd) message.option.CanOption.option |= 1<<7;
     if(m_brs) message.option.CanOption.option |= 1<<6;
     QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
+    QByteArray hasE2eData;
+    if(m_hasE2eCalcScript)
+    {
+        hasE2eData=calcE2eByScript(m_msgName,m_id,m_rollingCounter,m_message);
+        message.data = (c_uint8_t*)hasE2eData.data();
+        message.dataLen = hasE2eData.count();
+    }
+    else
+    {
+        message.data = (c_uint8_t*)m_message.data();
+        message.dataLen = m_message.count();
+    }
 
-    message.data = (c_uint8_t*)m_message.data();
-    message.dataLen = m_message.count();
     SendMsg(realChannel.toLatin1().data(),&message);
-
+    ++m_rollingCounter;
     ++CanStatisticsData::allSendCounts[m_canIdx];
 
     if(m_times != 0 && ++m_finishTimes >= m_times)
@@ -165,6 +182,7 @@ void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
         auto msg = network->findMsgByID(id);
         if(!msg) return;
 
+        m_msgName=msg->name;
         this->m_id = msg->id;
         setChnName(chnName);
         this->m_fd = DBCHelper::isMessageForamtFD(msg, network);

@@ -19,6 +19,7 @@ class EventType(Enum):
      ePanel = 7
      eSysVar=8
      eUds=9
+     eCalcCanE2e=12
 
 
 class FilterType(Enum):

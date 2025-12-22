@@ -22,6 +22,8 @@ class CanPeriodicMessage
 public:
     static QMutex m_allMsgMutex;
     static QList<CanPeriodicMessage*> m_allCycleMessage;
+    static bool m_hasE2eCalcScript;//标记是否注册了计算e2e的脚本
+    static QByteArray calcE2eByScript(const QString &msgName,const quint32 &id,const quint32 &rollingCount,const QByteArray &data) noexcept;
 
     CanPeriodicMessage(quint32 id = 0,const QString &chnName = "CAN-1",bool fd = false,bool brs = false,const QByteArray &message = QByteArray(8,0),
                        bool enable = false,int period = 15,int delay = 0,int times = 0,const QString &comment = "");
@@ -77,12 +79,14 @@ private:
 
     bool m_fd;
     bool m_brs;
+    QString m_msgName;//数据库中的帧名称
 
     bool m_completeDelay;   //是否延迟过了
     int m_delayProgress;    //已经延迟的时间
     bool m_active;          //所在节点是否激活
     int m_canIdx;           //序号-1，如CAN-1为0
     bool m_isArxml=false;     //区分信号来源(Arxml/DBC)
+    quint32 m_rollingCounter{0};
 };
 
 #endif // CANPERIODICMESSAGE_H
