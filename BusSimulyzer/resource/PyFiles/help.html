@@ -106,6 +106,45 @@
                 print(value)
         registerFuc(EventType.eSysVar,'onVariable0Changed','Variable0')
         </code>
+        <dt>EventType.eCalcCanE2e</dt><dd>Send CAN Message 事件，发送CAN帧时使用脚本计算E2E值再发送出去。</dd>
+        <pre>
+        <code>
+        #coding = utf-8
+        import sys
+        if 'SysVar' in sys.modules:
+            del sys.modules['SysVar']
+        from SysVar import *
+        from PyLib import *
+
+        def calc_can_e2e(msg_name:str,id:int,rolling_counter:int,msg_data):
+            print('msg_name',msg_name)
+            print('id',id)
+            print('rolling_counter',rolling_counter)
+            print('msg_data',msg_data.data())
+
+            data=bytearray(msg_data.data())
+            data[-2]=(rolling_counter%0xff) &amp; 0xFF#假设倒数第二字节为rolling counter
+            datalen=len(data)
+            if datalen &lt; 2:
+                return data
+
+            #开始计算CRC8
+            poly=0x31
+            crc = 0 # Initial value
+            length = len(data)-1
+            for i in range(length):
+                crc ^= data[i]
+                for j in range(8):
+                    if crc &amp; 0x80:
+                        crc = (crc &lt;&lt; 1) ^ poly
+                    else:
+                        crc &lt;&lt;= 1
+            data[-1]=crc &amp; 0xFF#假设最后一字节为checksum值
+            print('data',data)
+            return data#返回类型必须为bytearray
+
+        registerFuc(EventType.eCalcCanE2e, 'calc_can_e2e', 'calculate_can_e2e')#最后一个参数固定为该值，不可修改
+        </code>
         </pre>
     </dl>
 </div>
