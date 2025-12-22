@@ -1,6 +1,7 @@
 ﻿#include "fielditem.h"
 #include <QDebug>
 #include "someipmanager.h"
+#include "someiphelp.h"
 
 FieldItem::FieldItem(EthernetEcuSimulationItemType type, const std::shared_ptr<Cpp> cppStruct, FieldItem *pItem)
     : m_nodetype(type), m_cppStruct(cppStruct), p_ParentItem(pItem)
@@ -108,7 +109,7 @@ QVariant FieldItem::data(int column) const
     case TYPEREFERENCE_ROOT:
     {
         if (0 == column)
-            return "Value";
+            return QString("Value") + getTypeString(m_cppStruct);
         else if (1 == column)
             return getCppStructinternalvalue(m_cppStruct);
         break;
@@ -116,7 +117,7 @@ QVariant FieldItem::data(int column) const
     case TYPEREFERENCE_IN_STRUCTURE:
     {
         if (0 == column)
-            return cppStruct->shortName.data();
+            return cppStruct->shortName.data() + getTypeString(m_cppStruct);
         else if (1 == column)
             return getCppStructinternalvalue(m_cppStruct);;
         break;
@@ -160,7 +161,7 @@ QVariant FieldItem::data(int column) const
     case TYPEREFERENCE_IN_VECTOR:
     {
         if (0 == column)
-            return QString("Item[%1]").arg(m_row);
+            return QString("Item[%1]").arg(m_row) + getTypeString(m_cppStruct);
         else if (1 == column)
             return getCppStructinternalvalue(m_cppStruct);;
         break;
@@ -211,7 +212,7 @@ QVariant FieldItem::data(int column) const
     case TYPEREFERENCE_IN_ARRAY:
     {
         if (0 == column)
-            return QString("Item[%1]").arg(m_row);
+            return QString("Item[%1]").arg(m_row) + getTypeString(m_cppStruct);
         else if (1 == column)
             return getCppStructinternalvalue(m_cppStruct);;
         break;

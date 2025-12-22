@@ -114,23 +114,27 @@ bool EthernetConfigurationWidget::configInstanceByArxml(const QString &fileName,
     /// @brief: panel绑定ARXML元素时不再更改示例在网络中的角色，如果示例未曾添加就根据数据库定义进行配置
     auto someipManager{SomeIpManager::Instance()};
     auto &arxmlInfo{AppSingleton<ArxmlServiceInfo>::instance()};
-    auto roleInArxml{arxmlInfo.getInstanceType(fileName, instanceName)};
     /// @date: 2025.04.30 change by wtf
     /// @brief: realInstanceType用于指示当前运行环境下，instance实际的角色，如果返回值为unknow，
     /// 就代表没有添加过按照数据库的role对instance进行添加
-    auto roleInNetwork{someipManager->getInstanceRole(fileName, instanceName)};
     int ret{0};
-    if (roleInNetwork == UnKnown)
+    auto isInstanceExisting{someipManager->isInstanceExisting(fileName, instanceName)};
+    if (isInstanceExisting)
     {
-        if (roleInArxml == PROVIDED_INSTANCE)
+        auto roleInNetwork{someipManager->getInstanceRole(fileName, instanceName)};
+        if(roleInNetwork == Server)
+            ret = someipManager->addOfferService(winId(), fileName, instanceName);
+        else
         {
-
-        }
-        else if(roleInArxml == REQUIRED_INSTANCE)
-        {
-
+            EventGroupInfoForSuscript script;
+            ret = someipManager->addRequiredService(winId(), fileName, instanceName, script);
         }
     }
+    else
+    {
+        ret = someipManager->configInstanceArxmlDefault(winId(), fileName, instanceName);
+    }
+
     return ret;
 }
 

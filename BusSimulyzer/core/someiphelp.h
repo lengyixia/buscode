@@ -56,7 +56,7 @@ struct SomeIpRawData
     uint64_t getDataLen() { return m_pethRawData->dataLeng; }
     QString getHexDataStr();
 };
-
+QString getTypeString(std::shared_ptr<Cpp> cppstruct);
 
 void swapEndian(std::vector<char>& data);
 
