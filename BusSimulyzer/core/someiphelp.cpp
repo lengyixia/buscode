@@ -292,3 +292,15 @@ QByteArray hexStringToByteArray(const QString &hexString)
 
     return result;
 }
+
+QString getTypeString(std::shared_ptr<Cpp> cppstruct)
+{
+    auto dataType{cppstruct->type};
+    QMap<DataType, QString> tmpMap{{type_bool, "bool"}, {type_int8_t, "int8"}, {type_uint8_t, "uint8"},
+                                   {type_int16_t, "int16"}, {type_uint16_t, "uint16"}, {type_int32_t, "int32"},
+                                   {type_uint32_t, "uint32"}, {type_int64_t, "int64"}, {type_uint64_t, "uint64"},
+                                   {type_float, "float"}, {type_double, "double"}};
+    if (tmpMap.contains(dataType))
+        return tmpMap[dataType];
+    return "unknow";
+}

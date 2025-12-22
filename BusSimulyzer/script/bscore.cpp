@@ -53,6 +53,10 @@ double BsMessageWrapper::getSignalPhyValue(BsMessage* o, const QString &signalNa
     return o->m_frameData->sigs.value(signalName).phyValue;
 }
 
+const QString BsCore::m_calcE2eModuleName{"calculateCanE2eModule"};
+const QString BsCore::m_calcE2eFuncKey{"calculate_can_e2e"};
+
+
 BsCore::BsCore(QObject *parent)
     : QObject(parent)
 {
@@ -620,6 +624,7 @@ void BsCore::initFucMap()
     m_registerFucMap.insert(ePanelValue, std::bind(&BsCore::registerPanelEvent, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_registerFucMap.insert(eSysVar, std::bind(&BsCore::registerSysVarChangedEvent,this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_registerFucMap.insert(eUds, std::bind(&BsCore::registerUdsDataProcessEvent,this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
+    m_registerFucMap.insert(eCalcCanE2e, std::bind(&BsCore::registerCalcCanE2eEvent,this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
 
     m_eventOperationMap.insert(eKey, std::bind(&BsCore::eventDefaultOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_eventOperationMap.insert(eMessage, std::bind(&BsCore::eventMessageOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
@@ -744,6 +749,17 @@ void BsCore::registerUdsDataProcessEvent(int type, const QString &fucName, const
     }
 }
 
+void BsCore::registerCalcCanE2eEvent(int type, const QString &fucName, const QString &calcE2eFuncKey)
+{
+    Q_UNUSED(type);
+    if (m_modulesInfo.contains(m_currentModuleName)&&(m_calcE2eFuncKey==calcE2eFuncKey))
+    {
+        m_modulesInfo[m_currentModuleName].registerFucs[eCalcCanE2e][m_calcE2eFuncKey] = fucName;
+        setE2eCalcScriptStatus(true);//标记注册了脚本
+    }
+    QString calcCanE2eFucName = "";
+}
+
 void BsCore::killThreads()
 {
     for(auto bindingList : threadsManager) {
@@ -759,6 +775,11 @@ void BsCore::killThreads()
 
     m_containerMutex.tryLock();//无论锁是否被锁，都尝试锁住，然后解锁，确保锁变成解锁状态。
     m_containerMutex.unlock();
+}
+
+void BsCore::setE2eCalcScriptStatus(const bool &hasE2eCalcScript) noexcept
+{
+    CanPeriodicMessage::m_hasE2eCalcScript=hasE2eCalcScript;
 }
 
 QVariant BsCore::eventDefaultOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para)
@@ -850,6 +871,50 @@ QVariant BsCore::eventUdsDataOperation(const QString &moduleName, BsCore::eventT
         return QVariant{""};
     }
     return m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(udsDataPtr->requestData) << QVariant::fromValue(udsDataPtr->data));
+}
+
+QByteArray BsCore::eventCalcE2eOperation(const QString &moduleName, BsCore::eventType type, const QString &msgName, const quint32 &id, const quint32 &rollingCount, const QByteArray &data) noexcept
+{
+    if(m_calcE2eModuleName==moduleName)
+    {
+        for(auto &moduleInfo:m_modulesInfo)
+        {
+            QString calcCanE2eFucName = "";
+            if(getRegisterFucByModule(moduleInfo.m_currentModuleName, type, m_calcE2eFuncKey, calcCanE2eFucName))//获取注册好的回调函数
+            {
+                auto dataHasE2e{m_container->callByModuleName(moduleInfo.m_currentModuleName,
+                                                              calcCanE2eFucName,
+                                                              QVariantList()
+                                                              << QVariant::fromValue(msgName)
+                                                              << QVariant::fromValue(id)
+                                                              << QVariant::fromValue(rollingCount)
+                                                              << data)};
+                if(dataHasE2e.canConvert(QMetaType::QVariantList))
+                {
+                    auto &&byteList{dataHasE2e.toList()};
+                    std::vector<char> data(byteList.length(),0);
+                    for(std::vector<char>::size_type i{0};i!=data.size();++i)
+                    {
+                        data[i]=byteList.at(i).toInt();
+                    }
+                    return QByteArray::fromRawData(data.data(),data.size());
+                }
+                else
+                {
+                    sawarn<<"dataHasE2e convert to bytearray failed."<<dataHasE2e;
+                }
+            }
+            else
+            {
+                sawarn<<"Get calculate can e2e function failed.";
+            }
+        }
+    }
+    else
+    {
+        sawarn<<"Unknow module name.";
+    }
+    return data;
 }
 
 EventThread *BsCore::getEventThread(QString moduleName, QString funName)
@@ -2033,14 +2098,14 @@ QVariantList BsCore::sdevRecvLinMsg(const QString &chnName, quint32 maxWaitTime)
     c_uint64_t timestamp{0};
     c_uint16_t errorcode{0};
     auto &&ret{RecvLinMsg(realChannel.data(),
-                               &flag,
-                               &id,
-                               buffer.data(),
-                               &bufferLen,
-                               &checkSum,
-                               &timestamp,
-                               &errorcode,
-                               maxWaitTime)};
+                          &flag,
+                          &id,
+                          buffer.data(),
+                          &bufferLen,
+                          &checkSum,
+                          &timestamp,
+                          &errorcode,
+                          maxWaitTime)};
     sabug<<QByteArray{(char*)buffer.data(),bufferLen}.toHex(' ');
     return QVariantList{ret,flag,id,QByteArray{(char*)buffer.data(),bufferLen},checkSum,timestamp,errorcode};
 }
@@ -2057,15 +2122,15 @@ QVariantList BsCore::sdevRecvLinMsgExt(const QString &chnName, quint32 maxWaitTi
     c_uint16_t errorcode{0};
     std::array<char,128> msgNameBuffer{0};
     auto &&ret{RecvLinMsgExt(realChannel.data(),
-                                  &flag,
-                                  &id,
-                                  buffer.data(),
-                                  &bufferLen,
-                                  &checkSum,
-                                  &timestamp,
-                                  &errorcode,
-                                  msgNameBuffer.data(),
-                                  maxWaitTime)};
+                             &flag,
+                             &id,
+                             buffer.data(),
+                             &bufferLen,
+                             &checkSum,
+                             &timestamp,
+                             &errorcode,
+                             msgNameBuffer.data(),
+                             maxWaitTime)};
     sabug<<QByteArray{(char*)buffer.data(),bufferLen}.toHex(' ');
 
     return QVariantList{ret,flag,id,QByteArray{(char*)buffer.data(),bufferLen},checkSum,timestamp,errorcode,QString{msgNameBuffer.data()}};
@@ -2092,17 +2157,17 @@ QVariantList BsCore::sdevRecvFrMsg(const QString &chnName, quint32 maxWaitTime)
     c_uint16_t errorcode{0};
     std::array<char,128> msgNameBuffer{0};
     auto &&ret{RecvFrMsg(realChannel.data(),
-                              &flag,
-                              &id,
-                              &offset,
-                              &repetition,
-                              &cycleCount,
-                              buffer.data(),
-                              &bufferLen,
-                              &timestamp,
-                              &errorcode,
-                              msgNameBuffer.data(),
-                              maxWaitTime)};
+                         &flag,
+                         &id,
+                         &offset,
+                         &repetition,
+                         &cycleCount,
+                         buffer.data(),
+                         &bufferLen,
+                         &timestamp,
+                         &errorcode,
+                         msgNameBuffer.data(),
+                         maxWaitTime)};
     sabug<<QByteArray{(char*)buffer.data(),bufferLen}.toHex(' ');
 
     return QVariantList{ret,flag,id,offset,repetition,cycleCount,QByteArray{(char*)buffer.data(),bufferLen},timestamp,errorcode,QString{msgNameBuffer.data()}};

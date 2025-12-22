@@ -534,6 +534,8 @@ void pythonIDE::testStopSapy()
     BsCore &bsCore = AppSingleton<BsCore>::instance();
     bsCore.deleTest(ui->chanelList->currentText());
     bsCore.closeCsvFile();
+    bsCore.setE2eCalcScriptStatus(false);//设置脚本状态
+
     for(int index{0};index!=ui->twCodeWindow->count();++index)
     {
         QsciScintilla *codeEdit = reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(index));

@@ -133,7 +133,7 @@ class BsCore : public QObject
 public:
     enum eventType
     {
-        eTimer,
+        eTimer=0,
         eMessage,
         eKey,
         eStart,
@@ -144,7 +144,8 @@ public:
         eSysVar,
         eUds,
         eFrame/*sendMessage、Somulation界面对信号修改会触发该信号，用于对输入控件进行刷新*/,
-        ePanelInputControl
+        ePanelInputControl,
+        eCalcCanE2e//计算e2e
     };
 
     struct ModuleInfo
@@ -1414,7 +1415,18 @@ signals:
 public:
     QMutex m_containerMutex;
     QList<SysVar> m_sysVarList;
+    static const QString m_calcE2eModuleName;//模块名，正常注册的回调函数都挂在在某个模块（总线通道，比如"CAN-1"下，但计算e2e只有一个函数，所以自定义一个唯一的模块名即可
+    static const QString m_calcE2eFuncKey;//用于获取计算e2e的回调函数，脚本注册回调函数时必须使用这个key
     QVariant eventUdsDataOperation(const QString &moduleName, BsCore::eventType type, const QVariant &udsDataPtrVar);
+    QByteArray eventCalcE2eOperation(const QString &moduleName,
+                                     BsCore::eventType type,
+                                     const QString &msgName,
+                                     const quint32 &id,
+                                     const quint32 &rollingCount,
+                                     const QByteArray &data) noexcept;
+    inline void setE2eCalcScriptStatus(const bool &hasE2eCalcScript) noexcept;
+
+
 private:
     QByteArray m_byteArrayData{QByteArrayLiteral("\x11\x22\x00\x44\x55\x00")};
     QHash<QString, ModuleInfo> m_modulesInfo ;
@@ -1436,6 +1448,7 @@ private:
     void registerPanelEvent(int type, const QString &fucName, const QString &para);
     void registerSysVarChangedEvent(int type, const QString &fucName, const QString &sysVarName);
     void registerUdsDataProcessEvent(int type, const QString &fucName, const QString &udsServiceName);
+    void registerCalcCanE2eEvent(int type, const QString &fucName, const QString &calcE2eFuncKey);
 
     QVariant eventDefaultOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
     QVariant eventMessageOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
@@ -1445,6 +1458,7 @@ private:
 
     EventThread *getEventThread(QString moduleName, QString funName);
     void killThreads();
+
 
     QByteArray m_protocolIdArray;
     QVector<bool> m_isProtocolEnable;

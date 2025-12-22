@@ -3306,6 +3306,7 @@ int ETHArxmlParser::makeCppStruct(std::shared_ptr<Cpp> cpp, std::shared_ptr<CppI
         ty.insert(std::make_pair("int64_t",type_int64_t));
         ty.insert(std::make_pair("float",type_float));
         ty.insert(std::make_pair("double",type_double));
+        ty.insert(std::make_pair("string",type_string));
         // ty.insert(std::make_pair("none_type",none_type));
         std::string type=cppImplementationDataType->dataType->shortName;
         auto it=ty.find(type);

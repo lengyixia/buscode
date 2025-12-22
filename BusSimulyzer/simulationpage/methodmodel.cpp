@@ -2,7 +2,7 @@
 #include "appsingleton.h"
 #include "etharxmlserviceinfo.h"
 
-MethodModel::MethodModel(QObject *parent)
+MethodModel::MethodModel(QTreeView *treeview, QObject *parent): QAbstractItemModel(parent), p_belongTreeview(treeview)
 {
     m_headerList << "Name" << "Direction";
     p_RootItem = new MethodItem(EthernetEcuSimulationItemType::TREE_ROOT);
@@ -26,6 +26,28 @@ bool MethodModel::setData(const QModelIndex &index, const QVariant &value, int r
     MethodItem *item = static_cast<MethodItem*>(index.internalPointer());
     if (!item)
         return false;
+    auto itemtype{item->getItemtype()};
+    if (itemtype == VECTOR_ELE1 && index.column() == 1)
+    {
+        auto cppStruct{item->getinternalCppStruct()};
+        auto vectorSize{value.toUInt()};
+        if (vectorSize > cppStruct->vectorMaxSize)
+            return false;
+        while (cppStruct->subElements->size() < vectorSize)
+        {
+            auto newCppStruct{std::make_shared<Cpp>(*cppStruct->elementTemplate)};
+            cppStruct->subElements->push_back(newCppStruct);
+        }
+        while (cppStruct->subElements->size() > vectorSize)
+        {
+            cppStruct->subElements->pop_back();
+        }
+        item->removeChilds();
+        constructChildrenNodes(item);
+        updateUi();
+        if (p_belongTreeview) p_belongTreeview->expandAll();
+        return true;
+    }
     if (index.column () != 1 || item->childCount () != 0)
         return false;
     item->setData (index.column (), value);
@@ -110,14 +132,13 @@ bool MethodModel::hasChildren(const QModelIndex &parent) const
 Qt::ItemFlags MethodModel::flags(const QModelIndex &index) const
 {
     Qt::ItemFlags defaultFlags = QAbstractItemModel::flags(index);
-    MethodItem *item = static_cast<MethodItem*>(index.internalPointer());
     if(m_editEnable == false)
     {
         return defaultFlags & ~Qt::ItemIsEditable;
     }
     int column = index.column();
-    if(column == 1 && (!hasChildren(index)||item->getItemtype()==VECTOR_ELE1)) return defaultFlags | Qt::ItemIsEditable;
-    return defaultFlags;
+    if((column == 1 && !hasChildren(index)) || (static_cast<MethodItem*>(index.internalPointer())->getItemtype() == VECTOR_ELE1 && column == 1)) return defaultFlags | Qt::ItemIsEditable;
+    return defaultFlags & ~Qt::ItemIsEditable;
 }
 
 void MethodModel::appendData(const QString &arxmlPath, const QString &methodName)
@@ -217,6 +238,12 @@ void MethodModel::setEditEnable(bool flag)
     m_editEnable = flag;
 }
 
+void MethodModel::updateUi()
+{
+    beginResetModel();
+    endResetModel();
+}
+
 void MethodModel::constructChildrenNodes(MethodItem *parentItem)
 {
     QList<MethodItem*> constructingNodes;
@@ -264,6 +291,7 @@ void MethodModel::constructChildrenNodes(MethodItem *parentItem)
             {
                 auto itemtype{categoryMaptoItemtype[category]};
                 MethodItem *newItem{new MethodItem(itemtype, elementCpp, parentItem)};
+                parentItem->appendChild(newItem);
                 constructingNodes.append(newItem);
             }
         }
@@ -286,6 +314,7 @@ void MethodModel::constructChildrenNodes(MethodItem *parentItem)
             {
                 auto itemtype{categoryMaptoItemtype[category]};
                 MethodItem *newItem{new MethodItem(itemtype, elementCpp, parentItem)};
+                parentItem->appendChild(newItem);
                 constructingNodes.append(newItem);
             }
         }
@@ -308,6 +337,7 @@ void MethodModel::constructChildrenNodes(MethodItem *parentItem)
             {
                 auto itemtype{categoryMaptoItemtype[category]};
                 MethodItem *newItem{new MethodItem(itemtype, elementCpp, parentItem)};
+                parentItem->appendChild(newItem);
                 constructingNodes.append(newItem);
             }
         }
