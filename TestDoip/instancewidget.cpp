@@ -1,12 +1,12 @@
 ﻿#include "instancewidget.h"
 #include "ui_instancewidget.h"
-#include "Debus_Doip.h".h"
+#include "Debus_Doip.h"
 #include <QDateTime>
 #include <QThread>
 #include <QTimer>
 #include <QDebug>
 
-InstanceWidget::InstanceWidget(QWidget *parent) :
+InstanceWidget::InstanceWidget(bool hasServer, QWidget *parent) :
     QWidget(parent),
     ui(new Ui::InstanceWidget)
 {
@@ -20,33 +20,7 @@ InstanceWidget::InstanceWidget(QWidget *parent) :
         req.append((char)0x00);
         sendDiag(0x3e,req);
     });
-
-    connect(this,&InstanceWidget::singalEnableTeseterprenset,this,&InstanceWidget::setEnalbleTeseterprenset);
-}
-
-InstanceWidget::InstanceWidget(const QString &ip, QWidget *parent)
-{
-    createDoipInstance(&instance,true);
-    qint32 test=instance;
-    qDebug()
-    int ret=setTcpClientConnectionToInstance(instance,ip.toLatin1().data(),3000);
-    qDebug()<<"set ret:"<<ret;
-    setDisableRoatingActive(instance,true);
-    setDoipAddress(instance,0xe80,0x1d87);
-    QByteArray routeactive;
-    routeactive.append((char)0x01);
-    sendDiag(0x10,routeactive);
-
-    testpresnetTimer=new QTimer(this);
-    testpresnetTimer->setInterval(1000);
-    testpresnetTimer->callOnTimeout(this,[this](){
-        qDebug()<<"send tester presnet";
-        QByteArray req;
-        req.append((char)0xf1);
-        req.append((char)0x86);
-        sendDiag(0x22,req);
-    });
-    testpresnetTimer->start(3000);
+    ui->stackedWidget->setCurrentIndex(hasServer);
     connect(this,&InstanceWidget::singalEnableTeseterprenset,this,&InstanceWidget::setEnalbleTeseterprenset);
 }
 
@@ -77,12 +51,17 @@ void InstanceWidget::on_pushButton_4_clicked()
 {
     if(running)
         return;
+    setDoipAddress(instance,ui->spinBox_7->value(),ui->spinBox_8->value());
     thread=QThread::create(&InstanceWidget::runTest,this);
     running=true;
     thread->start();
     connect(thread,&QThread::finished,this,[=](){
       thread->deleteLater();
       thread=nullptr;
+      if(ui->stackedWidget->currentIndex()==1)
+          {
+          destroyDoipInstance(instance);
+      }
     });
 }
 
@@ -95,17 +74,12 @@ void InstanceWidget::runTest()
     while(al++<num&&running)
     {
         QByteArray req;
-        req.append(0x03);
-       int ret= sendDiag(0x10,req);
-       if(ret!=0)
-       {
-          QThread::msleep(1000);
-          continue;
-       }
+        req.append(0x01);
+        sendDiag(0x10,req);
         for(int i=0;i<digNm;++i)
         {
             req.clear();
-            req.append(0x10).append((char)0x00);
+            req.append(0xf1).append((char)0x86);
             sendDiag(0x22,req);
             if(!running)
                 break;
@@ -184,3 +158,11 @@ void InstanceWidget::setEnalbleTeseterprenset(bool b)
     else
         testpresnetTimer->stop();
 }
+
+void InstanceWidget::on_pushButton_3_clicked()
+{
+    int ret=setTcpClientConnectionToInstance(instance,ui->lineEdit_3->text().toLatin1().data(),ui->spinBox_6->value());
+    ui->label_9->setText(QString("Set Client Ret:%1").arg(ret));
+    setDisableRoatingActive(instance,true);
+}
+

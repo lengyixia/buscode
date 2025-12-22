@@ -328,3 +328,12 @@ int setTcpClientConnectionToInstance(Instance ins, const char *addr, uint32_t ma
 {
     return doipManager->setTcpClientToDoipIns(ins,addr,maxWaitTime);
 }
+
+int getTcpClientIpLists(char *ipAddr, uint32_t len)
+{
+    string ips=doipManager->getClientIp();
+    if(ips.size()+1>len)
+        return NeedMoreSpace;
+    strcpy(ipAddr,ips.c_str());
+    return DOIP_SUCCESS;
+}
