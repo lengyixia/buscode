@@ -1,4 +1,4 @@
-#ifndef DEBUS_DOIP_H
+﻿#ifndef DEBUS_DOIP_H
 #define DEBUS_DOIP_H
 
 #include "Debus_Doip_global.h"
@@ -35,7 +35,8 @@ void DEBUS_DOIP_EXPORT stopTcpSever();
  */
 void DEBUS_DOIP_EXPORT createDoipInstance(Instance* ins,bool reserved=false);
 
-
+//获取已经连接Server的未使用的Ip列表，用","分隔
+int DEBUS_DOIP_EXPORT getTcpClientIpLists(char* ipAddr,uint32_t len);
 //当我方建立TCP,server，ECU主动连接我方时，把连接的信息设定给DoIp实例
 int DEBUS_DOIP_EXPORT setTcpClientConnectionToInstance(Instance ins,
                                                    const char* addr,

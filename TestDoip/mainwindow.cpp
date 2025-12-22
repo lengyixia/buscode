@@ -57,7 +57,7 @@ void MainWindow::on_pushButton_4_clicked()
 
 void MainWindow::on_pushButton_6_clicked()
 {
-    InstanceWidget* widget=new InstanceWidget(this);
+    InstanceWidget* widget=new InstanceWidget(false,this);
     connect(widget,&InstanceWidget::diagnoseResult,dataModel,&MyModel::appendData);
     ui->tabWidget->addTab(widget,QString::number(widget->getInsNumber()));
 }
@@ -77,7 +77,7 @@ void MainWindow::on_pushButton_2_clicked()
 
 void MainWindow::on_pushButton_5_clicked()
 {
-    InstanceWidget* widget=new InstanceWidget("198.19.60.202",ui->tabWidget);
+    InstanceWidget* widget=new InstanceWidget(true,ui->tabWidget);
     connect(widget,&InstanceWidget::diagnoseResult,dataModel,&MyModel::appendData);
     ui->tabWidget->addTab(widget,QString::number(widget->getInsNumber()));
 }

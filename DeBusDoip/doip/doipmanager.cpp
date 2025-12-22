@@ -220,9 +220,13 @@ int DoipManager::creatTCPServer(int port)
             {
                 break;
             }
-            auto ipAddr=getIpStr(&caddr);
-            std::unique_lock<mutex> lock(TcpClientMapMutex);
-            tcpClientSocketMap[ipAddr]=client_sock;
+            cout<<"new connect:"<<client_sock<<endl;
+            {
+             auto ipAddr=getIpStr(&caddr);
+             std::unique_lock<mutex> lock(TcpClientMapMutex);
+             tcpClientSocketMap[ipAddr]=client_sock;
+             cout<<"connect ip:"<<ipAddr<<endl;
+            }
         }
     };
     tcpServerThread=thread(func);
@@ -240,6 +244,19 @@ void DoipManager::stopTCPServer()
     }
 }
 
+string DoipManager::getClientIp()
+{
+    string ret;
+    std::unique_lock<mutex> lock(TcpClientMapMutex);
+    for(auto&sock:tcpClientSocketMap )
+    {
+        if(!ret.empty())
+            ret.append(",");
+        ret.append(sock.first);
+    }
+    return ret;
+}
+
 int DoipManager::setTcpClientToDoipIns(Instance ins, const char *addr, uint32_t maxWaitTime)
 {
     auto client=getClient(ins);
@@ -247,23 +264,24 @@ int DoipManager::setTcpClientToDoipIns(Instance ins, const char *addr, uint32_t 
         return InstanceInvalid;
     std::chrono::steady_clock::time_point startTime=std::chrono::steady_clock::now();
     do{
-        std::unique_lock<mutex> lock(TcpClientMapMutex);
-        auto iter=tcpClientSocketMap.find(addr);
-        if(iter==tcpClientSocketMap.end())
         {
-            auto period=std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-startTime).count();
-            if(period>maxWaitTime)
-                return NO_TCP_CLIENT_FOUND;
+            std::unique_lock<mutex> lock(TcpClientMapMutex);
+            auto iter=tcpClientSocketMap.find(addr);
+            if(iter==tcpClientSocketMap.end())
+            {
+                auto period=std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-startTime).count();
+                if(period>maxWaitTime)
+                    return NO_TCP_CLIENT_FOUND;
+            }
             else
-                std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            {
+                auto socket=iter->second;
+                tcpClientSocketMap.erase(iter);
+                client->setClientTcpSocket(socket);
+                return DOIP_SUCCESS;
+            }
         }
-        else
-        {
-            auto socket=iter->second;
-            tcpClientSocketMap.erase(iter);
-            client->setClientTcpSocket(socket);
-            return DOIP_SUCCESS;
-        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
 
     }while(1);
 }
@@ -544,10 +562,9 @@ void DoipManager::parseRecvUdpData(const ByteArray &data)
                 memcpy(info.VIN,vihecle.m_VIN.data(),vihecle.m_VIN.size());
                 memcpy(info.EID,vihecle.m_EID.data(),vihecle.m_EID.size());
                 memcpy(info.GID,vihecle.m_GID.data(),vihecle.m_GID.size());
-                strcpy(info.ecuIpAddr,vihecle.udpdetectedAddr.c_str());
+                strncpy(info.ecuIpAddr,vihecle.udpdetectedAddr.c_str(),128);
                 memcpy(&info.logicAddress,vihecle.m_logicAddress.data(),vihecle.m_logicAddress.size());
                 info.ecuPort=vihecle.udpDetectedPort;
-
                 func.second(&info);
             }
         }
@@ -581,7 +598,7 @@ string DoipManager::getIpStr(const sockaddr_storage *addr)
     default:
         // 不支持的地址类型
         snprintf(ip_str.data(), INET_ADDRSTRLEN, "unknown family: %d", addr->ss_family);
-        return NULL;
+        return "";
     }
 
     return string(ip_str.data());

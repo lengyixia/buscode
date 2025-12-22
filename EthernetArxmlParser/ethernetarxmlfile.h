@@ -60,7 +60,6 @@ public:
         rawValue=ByteArray((char*)&value,(char*)&value+sizeof(T));
     }
 
-
     int configCppByRawData(std::vector<char> &rawData);
     int configCppByCategory(FieldCategory category, std::vector<char> &rawData);
     int configCppInTypeReference(std::vector<char> &rawData);

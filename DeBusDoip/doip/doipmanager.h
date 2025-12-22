@@ -30,6 +30,7 @@ public:
     DoIpRawDataCbObj getRawDataCbObj()const{return rawDataCallBackObj;}
     int creatTCPServer(int port);
     void stopTCPServer();
+    string getClientIp();
     int setTcpClientToDoipIns(Instance ins, const char *addr, uint32_t maxWaitTime);
 private:
     std::map<Instance,PCliet> DoipInstanceMap;

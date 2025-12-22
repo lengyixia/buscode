@@ -487,7 +487,7 @@ int ChnFibex::mkSendFrameCmd(const FibexFrameKey &key,
 }
 
 
-void ChnFibex::CalcFrMesageId(int cyclecount, SDevice::MessageID &id, std::string &framename)
+void ChnFibex::CalcFrMesageId(int cyclecount, MessageID &id, std::string &framename)
 {
     if(fibexFile)
     {
