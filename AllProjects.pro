@@ -18,7 +18,7 @@ SUBDIRS += iEngine_Pro\   #进程
            dbcBrowser\
            DeBusExplorer\
            LDF_Browser\
-           UdsEcuSimulation\
+           EcuSimulation\
 
 }
 

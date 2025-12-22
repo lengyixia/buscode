@@ -5819,7 +5819,7 @@ Error code:%1</source>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="2097"/>
-        <source>Start UDS ECU Simulation Failed.
+        <source>Start ECU Simulation Failed.
 %1</source>
         <translation type="unfinished"></translation>
     </message>

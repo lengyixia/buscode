@@ -2072,7 +2072,7 @@ HWND findWindowHandleByPid(DWORD pid)
 
 void MainWindow::on_toolButtonUdsEcuSimulation_clicked()
 {
-    auto udsEcuSimulationPath{QApplication::applicationDirPath()+"/UdsEcuSimulation.exe"};
+    auto udsEcuSimulationPath{QApplication::applicationDirPath()+"/EcuSimulation.exe"};
     if(nullptr==m_udsEcuSimulationProcess)
     {
         m_udsEcuSimulationProcess=new QProcess{this};
@@ -2091,11 +2091,12 @@ void MainWindow::on_toolButtonUdsEcuSimulation_clicked()
         }
         return;
     }
-    m_udsEcuSimulationProcess->start(udsEcuSimulationPath);
-    qDebug()<<udsEcuSimulationPath;
+    /// @date: 2025.12.22 change by mahg
+    /// @brief:加上空的参数列表，解决程序路径有空格的问题
+    m_udsEcuSimulationProcess->start(udsEcuSimulationPath,QStringList());
     if(!m_udsEcuSimulationProcess->waitForStarted(5000))
     {
-        QMessageBox::information(this,tr("Information"),tr("Start UDS ECU Simulation Failed.\n%1").arg(m_udsEcuSimulationProcess->errorString()));
+        QMessageBox::information(this,tr("Information"),tr("Start ECU Simulation Failed.\n%1").arg(m_udsEcuSimulationProcess->errorString()));
     }
 }
 

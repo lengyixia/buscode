@@ -8363,7 +8363,7 @@ Variables</source>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="2097"/>
-        <source>Start UDS ECU Simulation Failed.
+        <source>Start ECU Simulation Failed.
 %1</source>
         <translation>启动UDS诊断ECU失败。%1</translation>
     </message>
