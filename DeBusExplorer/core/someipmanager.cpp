@@ -187,6 +187,7 @@ int SomeIpManager::setServiceFieldValue(ServiceId id, const QString fieldName, c
 
 bool SomeIpManager::configInstanceArxmlDefault(WindowId Winid, const QString fileName, const QString instanceName)
 {
+    SomeIpManager::Instance()->WillStartSomeIP();
     auto &arxmlServiceInfo{AppSingleton<ArxmlServiceInfo>::instance()};
     auto roleinArxml{arxmlServiceInfo.getInstanceType(fileName, instanceName)};
     if (roleinArxml == PROVIDED_INSTANCE)

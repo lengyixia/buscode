@@ -1,5 +1,5 @@
-#pragma once
-#include"SDev_Types.h"
+﻿#pragma once
+#include"Debus_Types.h"
 #include <QObject>
 #define ARRAY_LEN 1024
 class DataReceiver : public QObject

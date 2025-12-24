@@ -23,8 +23,7 @@ class InstanceWidget : public QWidget
     Q_OBJECT
 
 public:
-    explicit InstanceWidget(QWidget *parent = nullptr);
-    explicit InstanceWidget(const QString& ip,QWidget *parent = nullptr);
+    explicit InstanceWidget(bool hasServer,QWidget *parent = nullptr);
     ~InstanceWidget();
     qint64 getInsNumber()const{return instance;}
     void start();
@@ -41,6 +40,8 @@ private slots:
     void on_pushButton_clicked();
     void setEnalbleTeseterprenset(bool);
 
+    void on_pushButton_3_clicked();
+
 private:
     Ui::InstanceWidget *ui;
     qint64 instance;
@@ -49,6 +50,8 @@ private:
     int sendDiag(int service,const QByteArray& sdata);
     QThread* thread=nullptr;
     QTimer* testpresnetTimer=nullptr;
+
+    int number=0;
 
 };
 

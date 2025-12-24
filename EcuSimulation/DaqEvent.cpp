@@ -1,6 +1,6 @@
 ﻿#include "DaqEvent.h"
 #include "lasaLog.h"
-#include "SDevXcplib.h"
+#include "DebusXcplib.h"
 #include "EcuWidget.h"
 #include <QObject>
 #include <QDataStream>
@@ -55,61 +55,61 @@ void ECU::OdtEntry::setOdtEntryValue()
     }
     switch (m_odtEntryValueType)
     {
-    case ElementsType::E_UNKOWN_TYPE:
+    case ElementValueType::E_UNKOWN_TYPE:
     {
         quint8 value{1};
         m_odtEntryValue=value;
         break;
     }
-    case ElementsType::E_CHAR:
+    case ElementValueType::E_CHAR:
     {
         qint8 value{2};
         m_odtEntryValue=value;
         break;
     }
-    case ElementsType::E_UCHAR:
+    case ElementValueType::E_UCHAR:
     {
         quint8 value{3};
         m_odtEntryValue=value;
         break;
     }
-    case ElementsType::E_WORD:
+    case ElementValueType::E_WORD:
     {
         qint16 value{4};
         m_odtEntryValue=value;
         break;
     }
-    case ElementsType::E_UWORD:
+    case ElementValueType::E_UWORD:
     {
         quint16 value{5};
         m_odtEntryValue=value;
         break;
     }
-    case ElementsType::E_DWORD:
+    case ElementValueType::E_DWORD:
     {
         qint32 value{6};
         m_odtEntryValue=value;
         break;
     }
-    case ElementsType::E_UDWORD:
+    case ElementValueType::E_UDWORD:
     {
         quint32 value{7};
         m_odtEntryValue=value;
         break;
     }
-    case ElementsType::E_FLOAT:
+    case ElementValueType::E_FLOAT:
     {
         float value{8.8};
         m_odtEntryValue=value;
         break;
     }
-    case ElementsType::E_LONGLONG:
+    case ElementValueType::E_LONGLONG:
     {
         qint64 value{9};
         m_odtEntryValue=value;
         break;
     }
-    case ElementsType::E_DOUBLE:
+    case ElementValueType::E_DOUBLE:
     {
         qreal value{10.99};
         m_odtEntryValue=value;
@@ -126,70 +126,70 @@ void ECU::OdtEntry::updateOdtEntryValue(const QVariant &value)
 {
     switch (m_odtEntryValueType)
     {
-    case ElementsType::E_UNKOWN_TYPE:
+    case ElementValueType::E_UNKOWN_TYPE:
     {
         auto &&tmp{value.toUInt()};
         quint8 value=tmp;
         m_odtEntryValue=value;
         break;
     }
-    case ElementsType::E_CHAR:
+    case ElementValueType::E_CHAR:
     {
         auto &&tmp{value.toInt()};
         qint8 value=tmp;
         m_odtEntryValue=value;
         break;
     }
-    case ElementsType::E_UCHAR:
+    case ElementValueType::E_UCHAR:
     {
         auto &&tmp{value.toUInt()};
         quint8 value=tmp;
         m_odtEntryValue=value;
         break;
     }
-    case ElementsType::E_WORD:
+    case ElementValueType::E_WORD:
     {
         auto &&tmp{value.toInt()};
         qint16 value=tmp;
         m_odtEntryValue=value;
         break;
     }
-    case ElementsType::E_UWORD:
+    case ElementValueType::E_UWORD:
     {
         auto &&tmp{value.toUInt()};
         quint16 value=tmp;
         m_odtEntryValue=value;
         break;
     }
-    case ElementsType::E_DWORD:
+    case ElementValueType::E_DWORD:
     {
         auto &&tmp{value.toInt()};
         qint32 value=tmp;
         m_odtEntryValue=value;
         break;
     }
-    case ElementsType::E_UDWORD:
+    case ElementValueType::E_UDWORD:
     {
         auto &&tmp{value.toUInt()};
         quint32 value=tmp;
         m_odtEntryValue=value;
         break;
     }
-    case ElementsType::E_FLOAT:
+    case ElementValueType::E_FLOAT:
     {
         auto &&tmp{value.toFloat()};
         float value=tmp;
         m_odtEntryValue=value;
         break;
     }
-    case ElementsType::E_LONGLONG:
+    case ElementValueType::E_LONGLONG:
     {
         auto &&tmp{value.toInt()};
         qint64 value=tmp;
         m_odtEntryValue=value;
         break;
     }
-    case ElementsType::E_DOUBLE:
+    case ElementValueType::E_DOUBLE:
     {
         auto &&tmp{value.toDouble()};
         qreal value=tmp;
@@ -207,7 +207,7 @@ void ECU::OdtEntry::getOdtEntryValue(QDataStream &out)
 {
     switch (m_odtEntryValueType)
     {
-    case ElementsType::E_UNKOWN_TYPE:
+    case ElementValueType::E_UNKOWN_TYPE:
     {
         switch (m_byteSize)
         {
@@ -237,56 +237,56 @@ void ECU::OdtEntry::getOdtEntryValue(QDataStream &out)
         }
         break;
     }
-    case ElementsType::E_CHAR:
+    case ElementValueType::E_CHAR:
     {
         qint8 &&value{m_odtEntryValue.value<qint8>()};
         out<<value;
         break;
     }
-    case ElementsType::E_UCHAR:
+    case ElementValueType::E_UCHAR:
     {
         quint8 &&value{m_odtEntryValue.value<quint8>()};
         out<<value;
         break;
     }
-    case ElementsType::E_WORD:
+    case ElementValueType::E_WORD:
     {
         qint16 &&value{m_odtEntryValue.value<qint16>()};
         out<<value;
         break;
     }
-    case ElementsType::E_UWORD:
+    case ElementValueType::E_UWORD:
     {
         quint16 &&value{m_odtEntryValue.value<quint16>()};
         out<<value;
         break;
     }
-    case ElementsType::E_DWORD:
+    case ElementValueType::E_DWORD:
     {
         qint32 &&value{m_odtEntryValue.value<qint32>()};
         out<<value;
         break;
     }
-    case ElementsType::E_UDWORD:
+    case ElementValueType::E_UDWORD:
     {
         quint32 &&value{m_odtEntryValue.value<quint32>()};
         out<<value;
         break;
     }
-    case ElementsType::E_FLOAT:
+    case ElementValueType::E_FLOAT:
     {
         float &&value{m_odtEntryValue.value<float>()};
         out.setFloatingPointPrecision(QDataStream::SinglePrecision);
         out<<value;
         break;
     }
-    case ElementsType::E_LONGLONG:
+    case ElementValueType::E_LONGLONG:
     {
         qint64 &&value{m_odtEntryValue.value<qint64>()};
         out<<value;
         break;
     }
-    case ElementsType::E_DOUBLE:
+    case ElementValueType::E_DOUBLE:
     {
         qreal &&value{m_odtEntryValue.value<qreal>()};
         out.setFloatingPointPrecision(QDataStream::DoublePrecision);

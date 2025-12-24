@@ -762,7 +762,7 @@ void BsCore::registerCalcCanE2eEvent(int type, const QString &fucName, const QSt
 
 void BsCore::killThreads()
 {
-    for(auto bindingList : threadsManager) {
+    for(auto& bindingList : threadsManager) {
         for (auto binding : bindingList) {
             if (binding->thread->isRunning()) {
                 binding->thread->terminate();
@@ -835,9 +835,11 @@ QVariant BsCore::eventSysVarOperation(const QString &moduleName, BsCore::eventTy
         return QVariant{""};
     }
     auto varPtr{sysVarPtr.value<SysVar*>()};
-
+    QString para="";
+    if(!varPtr)
+        para=varPtr->m_name;
     QString fucName = "";
-    if (!getRegisterFucByModule(moduleName, type, varPtr->m_name, fucName))
+    if (!getRegisterFucByModule(moduleName, type, para, fucName))
     {
         return QVariant{""};
     }

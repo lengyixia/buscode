@@ -28,7 +28,6 @@ SOURCES += \
     lasaLog.cpp \
     main.cpp \
     EcuWidget.cpp \
-    reponsemodel.cpp\
     ResponseMappingModel.cpp
 
 
@@ -45,7 +44,6 @@ HEADERS += \
     aboutdialog.h \
     app_version.h \
     lasaLog.h \
-    reponsemodel.h\
     ResponseMappingModel.h
 
 FORMS += \
@@ -63,15 +61,15 @@ FORMS += \
 
 include($$PWD/../common.pri)
 
-win32: LIBS += -L$$APP_LIB_PATH/ -lSDeviceLib
+win32: LIBS += -L$$APP_LIB_PATH/ -lDeBusComLib
 
-INCLUDEPATH += $$PWD/../SDeviceLib/publicheader
-DEPENDPATH += $$PWD/../SDeviceLib/publicheader
+INCLUDEPATH += $$PWD/../DeBusComLib/publicheader
+DEPENDPATH += $$PWD/../DeBusComLib/publicheader
 
 RESOURCES += \
     icons.qrc
 
-win32: LIBS += -L$$PWD/XCP_SDK_V1.1.0/x64/ -lSDevXcplib
+win32: LIBS += -L$$PWD/XCP_SDK_V1.1.0/x64/ -lDeBusXcplib
 
 INCLUDEPATH += $$PWD/XCP_SDK_V1.1.0/head
 DEPENDPATH += $$PWD/XCP_SDK_V1.1.0

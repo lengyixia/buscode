@@ -4,7 +4,7 @@
 #include "Debus_Types.h"
 #include "LdfFile.h"
 
-using namespace SDevice;
+using namespace DeBusDevice;
 class LdfFrames
 {
 public:

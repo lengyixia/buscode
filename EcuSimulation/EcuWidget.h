@@ -1,11 +1,11 @@
 ﻿#ifndef ECUWIDGET_H
 #define ECUWIDGET_H
 #define MAX_LOG_COUNT 5000
-#include"SDev_Types.h"
-#include"SDev_Common_C++.h"
+#include"Debus_Types.h"
+#include"Debus_Common_C++.h"
 #include"CellEditorDialog.h"
 #include"DaqEvent.h"
-#include"SDevXcplib.h"
+#include"DebusXcplib.h"
 #include<QWidget>
 #include<QMenu>
 #include<QHash>

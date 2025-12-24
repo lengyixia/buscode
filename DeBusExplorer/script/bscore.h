@@ -1426,7 +1426,7 @@ public:
                                      const quint32 &id,
                                      const quint32 &rollingCount,
                                      const QByteArray &data) noexcept;
-    inline void setE2eCalcScriptStatus(const bool &hasE2eCalcScript) noexcept;
+    void setE2eCalcScriptStatus(const bool &hasE2eCalcScript) noexcept;
 
 
 private:

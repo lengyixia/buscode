@@ -1,7 +1,7 @@
 ﻿#include"EcuWidget.h"
-#include"SDev_Common.h"
+#include"Debus_Common.h"
 #include"lasaLog.h"
-#include"SDevXcplib.h"
+#include"DebusXcplib.h"
 #include<QApplication>
 #include<QApplication>
 #include<QProcess>
@@ -68,14 +68,14 @@ int main(int argc, char *argv[])
     QApplication a(argc, argv);
 
     openBusEngine();
-    auto initRet{SDev_LibInit()};
+    auto initRet{DebusLibInit()};
     xcpDllInit();
     sainfo<<"wbLibInit:"<<initRet;
     EcuWidget w;
     w.showMaximized();
     auto ret{a.exec()};
     xcpDllExit();
-    auto exitRet{SDev_LibExit()};
+    auto exitRet{DebusLibExit()};
     sainfo<<"wbLibExit:"<<exitRet;
     return ret;
 }
