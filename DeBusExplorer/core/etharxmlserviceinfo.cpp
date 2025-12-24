@@ -9,7 +9,7 @@
 #include "panelsiganaldisplaydialog.h"
 #include "databasepage.h"
 
-int arxmlFileInit(HANDLE* h, std::string name)
+int arxmlFileInit(ARXMLHANDLE* h, std::string name)
 {
     int ret =  creatArxmlParser(h, name.c_str());
     return ret;
@@ -35,13 +35,12 @@ void ArxmlServiceInfo::loadArxmlFile(const QString &name, loadResultNotice notic
 
     if(isSync)
     {
-        EthArxmlFile* arxml=nullptr;
-        if(!creatArxmlParser((void**)&arxml, name.toUtf8().data()))
+        ARXMLHANDLE arxml=0;
+        if(!creatArxmlParser(&arxml, name.toUtf8().data()))
         {
             noticeFunction(1);
-            m_FileLdSt[name] = qMakePair(Loaded, arxml);
             m_FileList.append(name);
-            m_ArxmlMp.insert(name, arxml);
+            m_ArxmlMp.insert(name, (EthArxmlFile*)arxml);
             QStringList xmlFileList=m_FileList;
             DatabasePage::setArxmlFileList(xmlFileList);
             emit arxmlFileUpdate();
@@ -54,18 +53,16 @@ void ArxmlServiceInfo::loadArxmlFile(const QString &name, loadResultNotice notic
     else
     {
         std::string fileName = name.toStdString();
-        m_FileLdSt[name] = qMakePair(IsLoding, arxml);
-        void** h=new HANDLE;
-        auto func=std::bind(arxmlFileInit, h, fileName);
+        ARXMLHANDLE* ins=new ARXMLHANDLE;
+        auto func=std::bind(arxmlFileInit, ins, fileName);
         QFuture<int> result=QtConcurrent::run(func);
         QFutureWatcher<int>* watch(new QFutureWatcher<int>());
         connect(watch,&QFutureWatcher<int>::finished,this,[=](){
             if(!result.result())
             {
                 noticeFunction(1);
-                m_FileLdSt[name] = qMakePair(Loaded, *(EthArxmlFile**)h);
                 m_FileList.append(name);
-                m_ArxmlMp.insert(name, *(EthArxmlFile**)h);
+                m_ArxmlMp.insert(name, (EthArxmlFile*)(*ins));
                 QStringList xmlFileList=m_FileList;
                 DatabasePage::setArxmlFileList(xmlFileList);
                 emit arxmlFileUpdate();
@@ -74,7 +71,7 @@ void ArxmlServiceInfo::loadArxmlFile(const QString &name, loadResultNotice notic
             {
                 noticeFunction(0);
             }
-            delete h;
+            delete ins;
             watch->deleteLater();
         });
         watch->setFuture(result);
@@ -93,7 +90,6 @@ void ArxmlServiceInfo::unloadArxmlFile(const QString &name)
 {
     m_ArxmlMp.remove(name);
     m_FileList.removeAll(name);
-    m_FileLdSt.remove(name);
     QStringList xmlFileList=m_FileList;
     DatabasePage::setArxmlFileList(xmlFileList);
     emit arxmlFileUpdate();
@@ -103,7 +99,6 @@ void ArxmlServiceInfo::uoloadAllArxmlFile()
 {
     destroyAllParser();
     m_ArxmlMp.clear();
-    m_FileLdSt.clear();
     m_FileList.clear();
     arxml=nullptr;
 }
@@ -663,7 +658,7 @@ void ArxmlServiceInfo::setServiceValueVectorSize(const QString &filename, const 
         QString numbersrt{itempath.mid(lindex + 1, rindex - lindex - 1)};
         uint vecsize{numbersrt.toUInt()};
         dealingvecpath = itempath.mid(0, lindex);
-        ::setServiceValueVectorSize(m_ArxmlMp[filename], dealingvecpath.toUtf8().data(), vecsize);
+        ::setServiceValueVectorSize((ARXMLHANDLE)m_ArxmlMp[filename], dealingvecpath.toUtf8().data(), vecsize);
         startindex = rindex + 1;
     }
 }

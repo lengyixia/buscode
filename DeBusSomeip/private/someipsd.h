@@ -143,7 +143,9 @@ struct ServerMethodCallForClient{
 };
 
 typedef shared_ptr<FieldParamitForClient> PFieldParamitClient;
-typedef pair<uint16_t/*port*/,ByteArray/*data*/> SDMsgData;
+typedef struct{bool type/*是否为offer：1：是*/;
+    uint16_t port/*port*/;
+    ByteArray data;/*data*/}SDMsgData;
 typedef map<string,SDMsgData> AllSdMsg;
 typedef std::set<EventGroupId> EventGroups;
 typedef std::set<EventId> Events;

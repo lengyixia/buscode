@@ -1,4 +1,4 @@
-#ifndef DEBUS_SOMEIP_H
+﻿#ifndef DEBUS_SOMEIP_H
 #define DEBUS_SOMEIP_H
 
 #include "Debus_Someip_global.h"
@@ -15,35 +15,35 @@ using CharVector = std::vector<char>;
 extern "C" {
 #endif
 //ARXML文件的句柄
-typedef void* HANDLE;
+typedef unsigned long long ARXMLHANDLE;
 //获取此DLL运行时的路径
 int SDEVSOMEIP_EXPORT getSomeipDllPath(char* path, c_uint16_t bufferSize);
 //ARXML解析相关接口
 //打开一个arxml文件，文件句柄存储在handle中，之后通过handle来操作文件
 //filePath：arxml文件路径
 //返回值：函数执行结果，见SomeIpError
-int SDEVSOMEIP_EXPORT creatArxmlParser(HANDLE *handle, const c_int8_t *filePath);
+int SDEVSOMEIP_EXPORT creatArxmlParser(ARXMLHANDLE *handle, const c_int8_t *filePath);
 //关闭一个打开的arxml文件
-int SDEVSOMEIP_EXPORT destroyArxmlParser(HANDLE handle);
+int SDEVSOMEIP_EXPORT destroyArxmlParser(ARXMLHANDLE handle);
 //关闭所有打开的arxml文件
 int SDEVSOMEIP_EXPORT destroyAllParser();
 //获取该armxl中定义的所有订阅服务的实例,多个实例名称以","分隔
 //instanceNames：用户预分配的空间，以存储名称
 //length：用户预分配的空间的大小(Byte)
-int SDEVSOMEIP_EXPORT getAllRequiredServiceInstanceNames(HANDLE handle,c_int8_t* instanceNames,c_uint32_t length);
+int SDEVSOMEIP_EXPORT getAllRequiredServiceInstanceNames(ARXMLHANDLE handle,c_int8_t* instanceNames,c_uint32_t length);
 //获取该armxl中定义的所有提供服务的实例,多个实例名称以","分隔
 //instanceNames：用户预分配的空间，以存储名称
 //length：用户预分配的空间的大小(Byte)
-int SDEVSOMEIP_EXPORT getAllProvidedServiceInstanceNames(HANDLE handle,c_int8_t* instanceNames,c_uint32_t length);
+int SDEVSOMEIP_EXPORT getAllProvidedServiceInstanceNames(ARXMLHANDLE handle,c_int8_t* instanceNames,c_uint32_t length);
 
 //通过服务实例名称获取一个服务的相信参数，结果存储在interfaceInfo中
-int SDEVSOMEIP_EXPORT getServiceInterfaceInfoByInstanceName(HANDLE handle,const c_int8_t * instanceName,InterfaceInfo *interfaceInfo);
+int SDEVSOMEIP_EXPORT getServiceInterfaceInfoByInstanceName(ARXMLHANDLE handle,const c_int8_t * instanceName,InterfaceInfo *interfaceInfo);
 
 //根据数据库中的定义把RAW值转成PHY的STRING
-int SDEVSOMEIP_EXPORT rawToPhyString(HANDLE handle,long long raw,char * phyStr,c_uint8_t strlen,const char * cppName);
+int SDEVSOMEIP_EXPORT rawToPhyString(ARXMLHANDLE handle,long long raw,char * phyStr,c_uint8_t strlen,const char * cppName);
 
 //根据数据库中服务的名称获取服务的ID信息
-int SDEVSOMEIP_EXPORT getServiceIdByName(HANDLE handle, const c_int8_t *instanceName,ServiceId* id);
+int SDEVSOMEIP_EXPORT getServiceIdByName(ARXMLHANDLE handle, const c_int8_t *instanceName,ServiceId* id);
 
 //获取本机本地的ip地址接口
 int SDEVSOMEIP_EXPORT getLocalInterface(char* netWorkInterfaceBuffer,int buferLen);
@@ -110,7 +110,7 @@ typedef void (*ValueRespCallBack)(ServiceId serviceId,MethodId methodId,const Fi
 int SDEVSOMEIP_EXPORT setServiceFiledValueMethodCallRespCallBack(ValueRespCallBack cb);
 //作为client时，向服务器远程调用函数，也可以调method的 getter方法，此时paramit为空指针
 int SDEVSOMEIP_EXPORT callServiceMethod(ServiceId serviceId,MethodId methodId,const FieldValue* paramit,bool needResp);
-int SDEVSOMEIP_EXPORT callServiceMethodInDb(HANDLE handle,const c_int8_t* instanceName,const c_int8_t* methodName,const FieldValue* paramit,bool needResp);
+int SDEVSOMEIP_EXPORT callServiceMethodInDb(ARXMLHANDLE handle,const c_int8_t* instanceName,const c_int8_t* methodName,const FieldValue* paramit,bool needResp);
 //作为offer时，用于在接收到client的远程调用计算远程调用的结果并回复client的远程调用,函数返回值：SomeIpReturnCode 类型
 //对于 out参数：用于传出回调函数计算的结果输出，需要用户自己申请内存，并把内存的地址和长度给out。
 //在用户写此函数的定义时，out 所指向的地址要在此函数执行完毕后依然存在（不能为回调函数内部的局部变量），可以为静态变量或全局变量
@@ -126,7 +126,7 @@ int SDEVSOMEIP_EXPORT readLastMethodCallInfo(ServiceId serviceId,MethodId method
     GateWayMappedipAddr:当使用我司的网关转发时,此时上位机IP可能和产品的IP不在同一个网段，映射的网关的端口的IP信息（因为此时产品是直接和网关通信，
     所以要把option字段中填充为网关的ip）
 */
-int SDEVSOMEIP_EXPORT addOfferServiceFromDatabase(HANDLE handle,
+int SDEVSOMEIP_EXPORT addOfferServiceFromDatabase(ARXMLHANDLE handle,
                                                    const c_int8_t* instanceName,
                                                    const EndPoint* GateWayMappedipAddr=nullptr);
 
@@ -138,7 +138,7 @@ int SDEVSOMEIP_EXPORT addOfferServiceFromDatabase(HANDLE handle,
     GateWayMappedipAddr:当使用我司的网关转发时,此时上位机IP可能和产品的IP不在同一个网段，映射的网关的端口的IP信息（因为此时产品是直接和网关通信，
     所以要把option字段中填充为网关的ip）
 */
-int SDEVSOMEIP_EXPORT addRequiredServiceFromDatabase(HANDLE handle,
+int SDEVSOMEIP_EXPORT addRequiredServiceFromDatabase(ARXMLHANDLE handle,
                                                    const c_int8_t* instanceName,
                                                    EventGroupInfoForSuscript groupToSubcript,
                                                    const EndPoint* GateWayMappedipAddr=nullptr);
@@ -147,7 +147,7 @@ int SDEVSOMEIP_EXPORT addRequiredServiceFromDatabase(HANDLE handle,
 //instanceName :服务实例的名称
 //name:用户定义的数组首地址，用于存储fields 名称
 //nameLen：数组大小
-int SDEVSOMEIP_EXPORT getServiceFieldNames(HANDLE handle,
+int SDEVSOMEIP_EXPORT getServiceFieldNames(ARXMLHANDLE handle,
                                                  const c_int8_t* instanceName,
                                                  char*  name,
                                                  c_uint32_t nameLen
@@ -156,13 +156,13 @@ int SDEVSOMEIP_EXPORT getServiceFieldNames(HANDLE handle,
 //instanceName :服务实例的名称
 //name:用户定义的数组首地址，用于存储method 名称
 //nameLen：数组大小
-int SDEVSOMEIP_EXPORT getServiceMethodNames(HANDLE handle,
+int SDEVSOMEIP_EXPORT getServiceMethodNames(ARXMLHANDLE handle,
                                            const c_int8_t* instanceName,
                                            char*  name,
                                            c_uint32_t nameLen
                                            );
 //读取一个方法的参数的名称列表
-int SDEVSOMEIP_EXPORT getMethodParamitNames(HANDLE handle,
+int SDEVSOMEIP_EXPORT getMethodParamitNames(ARXMLHANDLE handle,
                                             const c_int8_t* methodName,
                                             char*  name,
                                             c_uint32_t nameLen,
@@ -172,30 +172,30 @@ int SDEVSOMEIP_EXPORT getMethodParamitNames(HANDLE handle,
 //namePath：元素路径，格式：instancename.methodname.argname.subelementname.subelementname...
 //路径中有vector时，须用[n]标识第几个
 //只有FieldCategory 为 VECTOR的 才可以设置，路径中如果有数组或者VECTOR,必须使用[n]标识第几个（要设定的除外）
-int SDEVSOMEIP_EXPORT setMethodArgValueVectorSize(HANDLE handle,
+int SDEVSOMEIP_EXPORT setMethodArgValueVectorSize(ARXMLHANDLE handle,
                                                 const c_int8_t* namePath,
                                                 c_uint32_t  size
                                                 );
 
-int SDEVSOMEIP_EXPORT setMethodArgPhysicalValue(HANDLE handle,
+int SDEVSOMEIP_EXPORT setMethodArgPhysicalValue(ARXMLHANDLE handle,
                                               const c_int8_t *namePath,
                                               const ElementValue* value);
 
-int SDEVSOMEIP_EXPORT makeMethodArgDataArrayFromDb(HANDLE handle,
+int SDEVSOMEIP_EXPORT makeMethodArgDataArrayFromDb(ARXMLHANDLE handle,
                                           const c_int8_t* instanceName,
                                           const c_int8_t* methodName,
                                           char* buffer,
                                           c_uint32_t bufferSize,
                                           c_uint32_t* realSize
                                           );
-int SDEVSOMEIP_EXPORT rebuildMethodInArgument(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *methodName, char* rawData, c_uint32_t rawDataSize);
-int SDEVSOMEIP_EXPORT rebuildMethodOutArgument(HANDLE handle, const c_int8_t *instanceName, const c_int8_t *methodName, char* rawData, c_uint32_t rawDataSize);
+int SDEVSOMEIP_EXPORT rebuildMethodInArgument(ARXMLHANDLE handle, const c_int8_t *instanceName, const c_int8_t *methodName, char* rawData, c_uint32_t rawDataSize);
+int SDEVSOMEIP_EXPORT rebuildMethodOutArgument(ARXMLHANDLE handle, const c_int8_t *instanceName, const c_int8_t *methodName, char* rawData, c_uint32_t rawDataSize);
 //读取方法的参数中一个元素的值
-int SDEVSOMEIP_EXPORT getMethodArgPhysicalType(HANDLE handle,
+int SDEVSOMEIP_EXPORT getMethodArgPhysicalType(ARXMLHANDLE handle,
                                              const c_int8_t* namePath,//每一级间使用.连接
                                              c_uint8_t*  type
                                              );
-int SDEVSOMEIP_EXPORT getMethodArgPhysicalValue(HANDLE handle,
+int SDEVSOMEIP_EXPORT getMethodArgPhysicalValue(ARXMLHANDLE handle,
                                               const c_int8_t* namePath,//每一级间使用.连接
                                               ElementValue*  value
                                               );
@@ -205,7 +205,7 @@ int SDEVSOMEIP_EXPORT getMethodArgPhysicalValue(HANDLE handle,
 //info：用户定义的用于存储信息的数组
 //infoNumber：info的个数
 //realNumber：实际查询到的个数
-int SDEVSOMEIP_EXPORT getElementInfoInField(HANDLE handle,
+int SDEVSOMEIP_EXPORT getElementInfoInField(ARXMLHANDLE handle,
                                            const c_int8_t* instanceName,
                                            const c_int8_t* fieldName,
                                            ArElementInfo* info,
@@ -217,7 +217,7 @@ int SDEVSOMEIP_EXPORT getElementInfoInField(HANDLE handle,
 //info：用户定义的用于存储信息的数组
 //infoNumber：info的个数
 //realNumber：实际查询到的个数
-int SDEVSOMEIP_EXPORT getElementInfoInMethodArg(HANDLE handle,
+int SDEVSOMEIP_EXPORT getElementInfoInMethodArg(ARXMLHANDLE handle,
                                            const c_int8_t* instanceName,
                                            const c_int8_t* methodname,
                                            const c_int8_t* argname,
@@ -230,12 +230,12 @@ int SDEVSOMEIP_EXPORT getElementInfoInMethodArg(HANDLE handle,
 //namePath：filed路径，格式：instancename.fieldname.subelementname.subelementname...
 //路径中有vector时，须用[n]标识第几个
 //只有FieldCategory 为 VECTOR的 才可以设置，路径中如果有数组或者VECTOR,必须使用[n]标识第几个（要设定的除外）
-int SDEVSOMEIP_EXPORT setServiceValueVectorSize(HANDLE handle,
+int SDEVSOMEIP_EXPORT setServiceValueVectorSize(ARXMLHANDLE handle,
                                                  const c_int8_t* namePath,
                                                  c_uint32_t  size
                                                  );
 
-int SDEVSOMEIP_EXPORT setElementPhysicalValue(HANDLE handle,
+int SDEVSOMEIP_EXPORT setElementPhysicalValue(ARXMLHANDLE handle,
                                          const c_int8_t *namePath,
                                          const ElementValue* value);
 
@@ -243,18 +243,18 @@ int SDEVSOMEIP_EXPORT setElementPhysicalValue(HANDLE handle,
 //namePath：filed路径，格式：instancename.fieldname.subelementname.subelementname...
 //路径中有vector时，须用[n]标识第几个
 //type: 定义在ElementValueType中
-int SDEVSOMEIP_EXPORT getElementPhysicalType(HANDLE handle,
+int SDEVSOMEIP_EXPORT getElementPhysicalType(ARXMLHANDLE handle,
                                             const c_int8_t* namePath,//每一级间使用.连接
                                             c_uint8_t*  type
                                                       );
 
 //读取数据库field中某一个属性的值，路径中如果有数组或者VECTOR,必须使用[n]标识第几个，
-int SDEVSOMEIP_EXPORT getElementPhysicalValue(HANDLE handle,
+int SDEVSOMEIP_EXPORT getElementPhysicalValue(ARXMLHANDLE handle,
                                                const c_int8_t* namePath,//每一级间使用.连接
                                                ElementValue*  value
                                                );
 //根据数据库中定义，生成数据，数据存放在buffer中，如果field下面有VECTOR类型的元素，必须事先设定VECTOR的大小，否则大小为0
-int SDEVSOMEIP_EXPORT makeFieldValueDataArrayFromDb(HANDLE handle,
+int SDEVSOMEIP_EXPORT makeFieldValueDataArrayFromDb(ARXMLHANDLE handle,
                                            const c_int8_t* instanceName,
                                            const c_int8_t* fieldName,
                                            char* buffer,
@@ -266,7 +266,7 @@ int SDEVSOMEIP_EXPORT makeFieldValueDataArrayFromDb(HANDLE handle,
 //路径中有vector时，须用[n]标识第几个，n从0开始
 //当根据数据库解析的VECTOR中元素的个数<用户指定的个数时，返回错误。比如其中一级为VECTOR，rawData解析出
 //只有3个元素，下标只有0，1，2，但是用户指定[3],会返回超出范围错误
-int SDEVSOMEIP_EXPORT setElementValueToRaw(HANDLE handle,
+int SDEVSOMEIP_EXPORT setElementValueToRaw(ARXMLHANDLE handle,
                                            const c_int8_t* namePath,//每一级间使用.连接
                                            char* rawData,
                                            c_uint32_t rawDataSize,
@@ -275,13 +275,13 @@ int SDEVSOMEIP_EXPORT setElementValueToRaw(HANDLE handle,
 
 //从ElementValue中读取某一个属性的值，路径中如果有数组或者VECTOR,必须使用[n]标识第几个，只能读取叶子节点的值
 //namePath：元素路径，格式：instancename.fieldname.subelementname.subelementname...
-int SDEVSOMEIP_EXPORT getElementValueFromRaw(HANDLE handle,
+int SDEVSOMEIP_EXPORT getElementValueFromRaw(ARXMLHANDLE handle,
                                               const c_int8_t* namePath,//每一级间使用.连接
                                               const FieldValue*  fieldValue,//必须为读取到的值
                                               ElementValue* value
                                               );
 //更新已经配置的服务的field的值，如果为offer，可能触发notifier，如果为required，可能触发setter
-int SDEVSOMEIP_EXPORT modifyFieldValueToNetWork(HANDLE handle,
+int SDEVSOMEIP_EXPORT modifyFieldValueToNetWork(ARXMLHANDLE handle,
                                                  const c_int8_t* instanceName,
                                                  const c_int8_t* fieldName,
                                                  const FieldValue* value
@@ -289,12 +289,12 @@ int SDEVSOMEIP_EXPORT modifyFieldValueToNetWork(HANDLE handle,
 //修改数据库中预定义的field的元素的值
 //namePath：多级之间用.连接
 //namePath：元素路径，格式：instancename.fieldname.subelementname.subelementname...
-int SDEVSOMEIP_EXPORT modifyVectorCppByRawData(HANDLE handle,
+int SDEVSOMEIP_EXPORT modifyVectorCppByRawData(ARXMLHANDLE handle,
                                                 const c_int8_t* namePath,
                                                 const FieldValue*  fieldValue
                                                 );
 //修改数据库中预定义的field的元素的值根据接收到的rawdatra
-int SDEVSOMEIP_EXPORT modifyFieldInfoByRawData(HANDLE handle, const c_int8_t *fieldName, char* rawData, c_uint32_t rawDataSize);
+int SDEVSOMEIP_EXPORT modifyFieldInfoByRawData(ARXMLHANDLE handle, const c_int8_t *fieldName, char* rawData, c_uint32_t rawDataSize);
 
 //设定Someip RAW数据接收或发送的回调函数
 int SDEVSOMEIP_EXPORT setSomeIpRawDataCallback(EthRawDataCallback cb);

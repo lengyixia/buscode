@@ -325,15 +325,23 @@ void CANConnManager::sendUdpDetectCommand()
     auto NetworkInterfaceList=QNetworkInterface::allInterfaces();
     for(auto& interface:NetworkInterfaceList)
     {
-        if(interface.type()!=QNetworkInterface::Ethernet||!interface.isValid())
+        if(interface.type()!=QNetworkInterface::Ethernet||!interface.isValid()||!(interface.flags()&QNetworkInterface::IsUp))
         {
             continue;
         }
+        // qDebug() << "========================";
+        // qDebug() << "网卡名称：" << interface.name(); // 系统网卡名称
+        // qDebug() << "网卡友好名称：" << interface.humanReadableName(); // 可读名称（如“WLAN”“以太网”）
+        // qDebug() << "网卡硬件地址：" << interface.hardwareAddress(); // MAC地址
+        // qDebug() << "网卡标志：" << interface.flags(); // 网卡状态（是否启用、是否回环等）
         auto entries=interface.addressEntries();
         for(auto& entry:entries)
         {
             if(entry.ip().protocol()!=QAbstractSocket::IPv4Protocol)
                 continue;
+            // qDebug()<<"entry ip:"<<entry.ip().toString();
+            // qDebug()<<"mask:"<<entry.netmask().toString();
+            // qDebug()<<"broad cast:"<<entry.broadcast().toString();
             QString name=interface.name()+entry.ip().toString();
             auto udp=m_UdpDetectSocketMap.value(name,nullptr);
             if(!udp)
@@ -345,8 +353,6 @@ void CANConnManager::sendUdpDetectCommand()
             }
             QHostAddress hostAddr = entry.broadcast();
             qint64 ret= udp->writeDatagram(arr, hostAddr, m_UdpDetectPort);
-            QLOG_DEBUG()<<QString("Send %3 to address:%1,byte:%2")
-                                .arg(hostAddr.toString()).arg(ret).arg(QString(arr.toHex(' ')));
             if(ret<0)//写失败
             {
                 QLOG_ERROR()<<QString("Send %3 to address fail:%1,byte:%2")
