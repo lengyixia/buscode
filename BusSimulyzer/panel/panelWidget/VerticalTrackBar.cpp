@@ -313,43 +313,43 @@ void VerticalTrackBar::initForm()
 
 void VerticalTrackBar::on_horizontalSlider1_valueChanged(int value)
 {
-    double phyvalue{0};
+    double phyvalue{(double)value};
     if(!m_sig.m_sigName.isEmpty()||!m_sig.m_fieldName.isEmpty())
     {
         if((ui->horizontalSlider1->maximum()-ui->horizontalSlider1->minimum())*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)==0)
                 return;
         phyvalue=(((double)value)/((double)ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum()))*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)+m_sig.m_minPhyValue;
     }
-    if(m_sysVar!=nullptr)
-    {
-        double minValue=0;
-        double maxValue=0;
-        if(m_sysVar->m_min.type()==QVariant::Type::Invalid)
-            return;
-        else if(m_sysVar->m_min.type()==QVariant::Type::Double)
-        {
-            minValue=m_sysVar->m_min.toDouble();
-            maxValue=m_sysVar->m_max.toDouble();
-        }
-        else if(m_sysVar->m_min.type()==QVariant::Type::Bool)
-        {
-            minValue=m_sysVar->m_min.toBool();
-            maxValue=m_sysVar->m_max.toBool();
-        }
-        else if(m_sysVar->m_min.type()==QVariant::Type::Int)
-        {
-            minValue=m_sysVar->m_min.toInt();
-            maxValue=m_sysVar->m_max.toInt();
-        }
-        else if(m_sysVar->m_min.type()==QVariant::Type::UInt)
-        {
-            minValue=m_sysVar->m_min.toUInt();
-            maxValue=m_sysVar->m_max.toUInt();
-        }
-        else
-            return;
-        phyvalue=(((double)value)/((double)ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum()))*(maxValue-minValue)+minValue;
-    }
+//    if(m_sysVar!=nullptr)
+//    {
+//        double minValue=0;
+//        double maxValue=0;
+//        if(m_sysVar->m_min.type()==QVariant::Type::Invalid)
+//            return;
+//        else if(m_sysVar->m_min.type()==QVariant::Type::Double)
+//        {
+//            minValue=m_sysVar->m_min.toDouble();
+//            maxValue=m_sysVar->m_max.toDouble();
+//        }
+//        else if(m_sysVar->m_min.type()==QVariant::Type::Bool)
+//        {
+//            minValue=m_sysVar->m_min.toBool();
+//            maxValue=m_sysVar->m_max.toBool();
+//        }
+//        else if(m_sysVar->m_min.type()==QVariant::Type::Int)
+//        {
+//            minValue=m_sysVar->m_min.toInt();
+//            maxValue=m_sysVar->m_max.toInt();
+//        }
+//        else if(m_sysVar->m_min.type()==QVariant::Type::UInt)
+//        {
+//            minValue=m_sysVar->m_min.toUInt();
+//            maxValue=m_sysVar->m_max.toUInt();
+//        }
+//        else
+//            return;
+//        phyvalue=(((double)value)/((double)ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum()))*(maxValue-minValue)+minValue;
+//    }
     unsigned long long rawvalue{0};
     if (!m_sig.m_sigName.isEmpty())
     {

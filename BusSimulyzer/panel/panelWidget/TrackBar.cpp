@@ -312,6 +312,7 @@ void TrackBar::decreaseModuleCount(const int &subtrahend)
 
 void TrackBar::setInputValue(const unsigned long long rawvalue)
 {
+    sabug<<"rawvalue:"<<rawvalue;
     double phyValue{calculatePhysicalValueFromRawvalue(rawvalue)};
     ui->doubleSpinBox->blockSignals(true);
     ui->doubleSpinBox->setValue(phyValue);
@@ -380,7 +381,8 @@ void TrackBar::initForm()
 
 void TrackBar::on_horizontalSlider1_valueChanged(int value)
 {
-    double phyvalue{0};
+    sabug<<"value:"<<value;
+    double phyvalue{(double)value};
     if(!m_sig.m_sigName.isEmpty()||!m_sig.m_fieldName.isEmpty())
     {
         if((ui->horizontalSlider1->maximum()-(double)ui->horizontalSlider1->minimum())*(m_sig.m_maxPhyValue-m_sig.m_minPhyValue)==0)

@@ -2066,6 +2066,17 @@ int BsCore::sdevSendCanDataHasE2eExt(const QString &chnName,const QString &frame
     return ret;
 }
 
+QVariantList BsCore::setCanSignalPhyValueToFrameRaw(const QString &chnName,const QByteArray &rawData,const QString &frameName,const QString &signalName,const double &phyValue) noexcept
+{
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chnName);
+    auto tmpRawData{rawData};
+    auto &&ret{SetCanSignalPhyValueToFrameRaw(realChannel.toUtf8().data(),(c_uint8_t*)tmpRawData.data(),tmpRawData.length(),frameName.toUtf8().data(),signalName.toUtf8().data(),phyValue)};
+    sabug<<"ret:"<<ret;
+    sabug<<"rawData   :"<<rawData.toHex(' ');
+    sabug<<"tmpRawData:"<<tmpRawData.toHex(' ');
+    return QVariantList{ret,tmpRawData};
+}
+
 int BsCore::sdevSetLinSlaveData(const QString &chnName, quint8 id, const QByteArray &data, quint8 autoCheckSum, quint8 saveFlag)
 {
     auto realChannel{AppSingleton<DeviceLinkManager>::instance().getRealName(chnName).toUtf8()};

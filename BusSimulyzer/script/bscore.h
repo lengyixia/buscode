@@ -1292,6 +1292,8 @@ public slots:
                                  const QByteArray &data,
                                  const int &rollingCounter);
 
+    QVariantList setCanSignalPhyValueToFrameRaw(const QString &chnName,const QByteArray &rawData,const QString &frameName,const QString &signalName,const double &phyValue) noexcept;
+
     /**
      * @brief sendLinRawData：发送LIN数据
      * @param channelName：LIN通道名称
