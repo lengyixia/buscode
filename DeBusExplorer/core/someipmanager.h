@@ -44,6 +44,7 @@ public:
     int someIpInit();
     bool WillStartSomeIP();
     static void WillStopSomeIP();
+    void removeAllServiceInstance();
     int changeSomeIpSDInterface(const QString& faceIp,int port);
     int getInitResult()const{return initResult;}
 
@@ -73,6 +74,7 @@ public:
     QList<EventId> getRequiredServiceSubscribedEventGroup(ServiceId serviceid);
     int rebuildMethodOutArgument(const QString &arxmlfilePath, const QString &instanceName, const QString &methodName, const QByteArray &rawdata);
     int rebuildMethodInArgument(const QString &arxmlfilePath, const QString &instanceName, const QString &methodName, const QByteArray &rawdata);
+    int readLastMethodCallInfo(ServiceId serviceId, MethodId methodId, QByteArray &in, QByteArray &out, char &returnCode);
 
 signals:
     // 作为客户端服务端notifier时调用该函数，可在函数内部获取到fieldrawdata
@@ -111,6 +113,7 @@ private:
     void ethernetRawDataCallBackFromSDK(const PEthRawDataFromSomeIp&& ethRawData);
     void SubscripteStateCallback(const SubscriptState* offersState,int offersStateNumber,const SubscriptState* requiresState,int requiresNumber);
     void setServiceMethodCallRun(ServiceId serviceId, MethodId methodId);
+
 };
 
 #endif // SOMEIPMANAGER_H
