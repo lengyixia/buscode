@@ -132,10 +132,11 @@ int SomeIpManager::addOfferService(WindowId winid, const QString &filePath, cons
 int SomeIpManager::removeOfferService(WindowId winid, ServiceId id)
 {
     auto& vec{OfferedServiceInfo[id]};
-    vec.removeOne(winid);
+    vec.removeAll(winid);
 
     if(vec.empty()) // 所有配置过该示例的窗口都移除了该实例，则在SDK中删除该实例
     {
+        OfferedServiceInfo.remove(id);
         m_serverList.removeAll(id);
         return ::removeOfferService(id);
     }
@@ -165,10 +166,11 @@ int SomeIpManager::addRequiredService(WindowId winid, const QString &filePath, c
 int SomeIpManager::removeRequiredService(WindowId winid, ServiceId id)
 {
     auto& vec{RequiredServiceInfo[id]};
-    vec.removeOne(winid);
+    vec.removeAll(winid);
 
     if(vec.empty()) // 所有配置过该示例的窗口都移除了该实例，则在SDK中删除该实例
     {
+        RequiredServiceInfo.remove(id);
         m_clientList.removeAll(id);
         return ::removeRequiredService(id);
     }
@@ -481,24 +483,41 @@ void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method
 
 void SomeIpManager::MethodRun(ServiceId serviceId, MethodId methodId, const FieldValue* in, FieldValue *out)
 {
-    CharVector rawData(in->value, in->value + in->len);
-    if (!in) return;
     static QString hexString;
-    hexString = vectorToHexString(rawData);
-    QVariant inVariant;
-    if(!hexString.isEmpty()) inVariant = hexString;
     static QVariant retVariant;
-    auto ret = AppSingleton<PythonHandlerControl>::instance().callPythonFunction(serviceId, methodId, hexString, retVariant);
-    if(ret)
+    static CharVector stRawData;
+    if (in)
     {
-        static CharVector stRawData;
-        stRawData = hexStringToVector(retVariant.toString());
-        out->value = stRawData.data();
-        out->len = stRawData.size();
-        // 服务端计算出来远程调用结果，通过发送此信号，更改method call界面
-        emit updataMethodOutValueItem(serviceId, methodId, rawData, stRawData);
+        // 远程调用方法有in参数
+        CharVector rawData(in->value, in->value + in->len);
+        hexString = vectorToHexString(rawData);
+        QVariant inVariant(hexString);
+        auto ret = AppSingleton<PythonHandlerControl>::instance().callPythonFunction(serviceId, methodId, hexString, retVariant);
+        if(ret)
+        {
+            stRawData = hexStringToVector(retVariant.toString());
+            out->value = stRawData.data();
+            out->len = stRawData.size();
+            // 服务端计算出来远程调用结果，通过发送此信号，更改method call界面
+            emit updataMethodOutValueItem(serviceId, methodId, rawData, stRawData);
+        }
     }
-
+    else
+    {
+        CharVector rawData;
+        hexString.clear();
+        QVariant inVariant(hexString);
+        auto ret = AppSingleton<PythonHandlerControl>::instance().callPythonFunction(serviceId, methodId, hexString, retVariant);
+        if(ret)
+        {
+            static CharVector stRawData;
+            stRawData = hexStringToVector(retVariant.toString());
+            out->value = stRawData.data();
+            out->len = stRawData.size();
+            // 服务端计算出来远程调用结果，通过发送此信号，更改method call界面
+            emit updataMethodOutValueItem(serviceId, methodId, rawData, stRawData);
+        }
+    }
 }
 
 void SomeIpManager::ethernetRawDataCallBack(const PEthRawData &&ethRawData)

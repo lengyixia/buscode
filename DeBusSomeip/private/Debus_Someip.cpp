@@ -171,8 +171,10 @@ static int makeMethodInArgDataArrayFromDb(HANDLE handle, const c_int8_t *, const
     {
         if(arg->direction!="IN")
             continue;
+        std::vector<char> tmprawdata;
         if(arg->cpp)
-            arg->cpp->makeRawData(arg->cpp,raw);
+            arg->cpp->makeRawData(arg->cpp,tmprawdata);
+        raw.insert(raw.end(), tmprawdata.begin(), tmprawdata.end());
     }
     return SOMEIP_SUCCESS;
 }

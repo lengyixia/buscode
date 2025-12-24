@@ -876,7 +876,7 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow(const QString &proPath)
             auto fieldDataMap{instanceArray->getAttriMap().toStdMap()};
             for (auto &fieldData: fieldDataMap)
             {
-                QByteArray dataArray{hexStringToByteArray(fieldData.second.toString())};
+                QByteArray dataArray{QByteArray::fromHex(fieldData.second.toString().toUtf8())};
                 QString fieldName{fieldData.first};
                 fieldDataList.append({fieldName, dataArray});
             }

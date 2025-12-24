@@ -632,6 +632,7 @@ void SomeipServerClientSettingWindow::addInstanceItemAsService(const QPair<QStri
         FieldValue value;
         value.value = data.data();
         value.len = data.length();
+        someIpManger->modifyFieldInfoByRawData(arxmlfilePath, fieldName, data);
         someIpManger->setServiceFieldValue(interfacePtr->serviceInterfaceId, fieldName, &value);
     }
         instanceItem->setIcon(QIcon(":/resource/images/simulationpage/customerservice_off.svg"));

@@ -25,6 +25,7 @@ public:
     ~EthernetConfigurationWidget();
     bool addMessage(const QString&, const QString &);
     void delMessage(const QString&, const QString &);
+    void disableAll();
 
 private slots:
     void on_msgTableView_clicked(const QModelIndex &index);

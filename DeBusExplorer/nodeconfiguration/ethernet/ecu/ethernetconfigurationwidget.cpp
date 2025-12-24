@@ -56,6 +56,16 @@ void EthernetConfigurationWidget::delMessage(const QString &FileName, const QStr
     }
 }
 
+void EthernetConfigurationWidget::disableAll()
+{
+    for (int i = 0; i < m_periodicMessages.size(); ++i)
+    {
+        QString arxmlfilePath{m_periodicMessages[i]->getFileName()};
+        QString instanceName{m_periodicMessages[i]->getInstanceName()};
+        removeInstanceByArxml(arxmlfilePath, instanceName);
+    }
+}
+
 void EthernetConfigurationWidget::initMsgView()
 {
     HierarchicalHeaderView *hv = new HierarchicalHeaderView(Qt::Horizontal, ui->msgTableView);

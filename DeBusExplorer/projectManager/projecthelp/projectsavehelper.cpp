@@ -1102,7 +1102,7 @@ void ProjectSaveHelper::saveSomeIpSimulationWindow(const QString &path, bool isE
             QList<QPair<QString, QByteArray>> dataArray{dataInfo.second};
             for (const auto &dataPair: dataArray)
             {
-                QString dataHexstr{byteArrayToHexString(dataPair.second)};
+                QString dataHexstr{dataPair.second.toHex().toUpper()};
                 instanceArray->setAttribute(dataPair.first, dataHexstr);
             }
         }
