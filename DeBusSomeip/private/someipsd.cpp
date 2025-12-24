@@ -148,10 +148,11 @@ AllSdMsg ServieEntryData::makeSDEntryData()
         data.emplace_back('\0'); //reserved
         data.emplace_back('\0'); //reserved
         data.emplace_back('\0'); //reserved
-        uint32_t len=msg.second.second.size();
+        auto& msgdata=msg.second.data;
+        uint32_t len=msgdata.size();
         auto arr=changeEndian(len);
         data.insert(data.end(),arr.begin(),arr.end());
-        msg.second.second.insert(msg.second.second.begin(),data.begin(),data.end());
+        msgdata.insert(msgdata.begin(),data.begin(),data.end());
     }
     return msgMap;
 }
@@ -335,11 +336,21 @@ AllSdMsg SomeIpSd::makeSdMessage(){
         return arr;
     for(auto& msg:arr){
         auto bytes=entryes.getOptionData(msg.first);
-        uint32_t len=bytes.size();
-        auto arr3=changeEndian(len);
-        msg.second.second.insert(msg.second.second.end(),arr3.begin(),arr3.end());
-        msg.second.second.insert(msg.second.second.end(),bytes.begin(),bytes.end());
-        msg.second.second=someIpMsgHead.makeSomeIpSdData(msg.second.second);
+        auto& msgData=msg.second.data;
+        if(msg.second.type) //offer 服务
+        {
+            uint32_t len=bytes.size();
+            auto arr3=changeEndian(len);
+            msgData.insert(msgData.end(),arr3.begin(),arr3.end());
+            msgData.insert(msgData.end(),bytes.begin(),bytes.end());
+        }
+        else
+        {
+            uint32_t len=0;
+            auto arr3=changeEndian(len);
+            msgData.insert(msgData.end(),arr3.begin(),arr3.end());
+        }
+        msgData=someIpMsgHead.makeSomeIpSdData(msgData);
     }
     someIpMsgHead.sessionId++;
     return arr;
@@ -685,9 +696,10 @@ void ProvideServiceEntryInfo::makeOfferEntryDataFromThis(AllSdMsg &msgMap, vecto
     arr=changeEndian(minVersion);
     ret.insert(ret.end(),arr.begin(),arr.end());
 
-    auto& vec=msgMap[OfferSdAddress].second;
+    auto& vec=msgMap[OfferSdAddress].data;
     vec.insert(vec.end(),ret.begin(),ret.end());
-    msgMap[OfferSdAddress].first=OfferSdTargetPort;
+    msgMap[OfferSdAddress].port=OfferSdTargetPort;
+    msgMap[OfferSdAddress].type=true;
 }
 
 void ProvideServiceEntryInfo::makeOfferEntryDataFromThis(ByteArray &ret, vector<POption> &optionList)
@@ -1017,9 +1029,10 @@ void RequiredServiceEventEntryInfo::makeFindEntryDataFromThis(AllSdMsg &msgMap)
     arr=changeEndian(minVersion);
     ret.insert(ret.end(),arr.begin(),arr.end());
 
-    auto& vec=msgMap[RequiredSdAddress].second;
+    auto& vec=msgMap[RequiredSdAddress].data;
     vec.insert(vec.end(),ret.begin(),ret.end());
-    msgMap[RequiredSdAddress].first=RequiredSdTargetPort;
+    msgMap[RequiredSdAddress].port=RequiredSdTargetPort;
+    msgMap[RequiredSdAddress].type=false;
 }
 
 void RequiredServiceEventEntryInfo::setRemoteServerOption(const vector<POption> &list){

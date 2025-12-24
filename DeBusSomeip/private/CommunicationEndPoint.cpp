@@ -681,19 +681,9 @@ bool UdpEndPiontForSd::leaveMulticast(const string &addr)
 void UdpEndPiontForSd::analysisSomeIpDataMsgFromUdp(ByteArray &data, sockaddr_in *src)
 {
     // coutVectorData(data,"rx sd data:");
-    auto now = std::chrono::system_clock::now();
-    std::time_t now_time_t = std::chrono::system_clock::to_time_t(now);
-    std::tm* local_time = std::localtime(&now_time_t); // 本地时间（时区相关）
-    std::cout << "before"
-                  << std::put_time(local_time, "%Y-%m-%d %H:%M:%S") << std::endl;
     string addr(inet_ntoa(src->sin_addr));
     int port(htons(src->sin_port));
     SomeIpMng->analysisSomeIpSdData(data,addr,port);
-    now = std::chrono::system_clock::now();
-    now_time_t = std::chrono::system_clock::to_time_t(now);
-    local_time = std::localtime(&now_time_t); // 本地时间（时区相关）
-    std::cout << "after"
-                  << std::put_time(local_time, "%Y-%m-%d %H:%M:%S") << std::endl;
 }
 
 

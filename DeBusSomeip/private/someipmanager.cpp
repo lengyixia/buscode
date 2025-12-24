@@ -547,8 +547,8 @@ void SomeIpManager::sendSdData(int mincycle, int maxCycle)
             memset(&remote_addr,0,sizeof(remote_addr));
             remote_addr.sin_family=AF_INET;
             remote_addr.sin_addr.s_addr=inet_addr(msg.first.c_str());
-            remote_addr.sin_port=htons(msg.second.first);
-            size_t len= udpForSd->writeUdpData(msg.second.second,&remote_addr);
+            remote_addr.sin_port=htons(msg.second.port);
+            size_t len= udpForSd->writeUdpData(msg.second.data,&remote_addr);
             if(len<arr.size())
             {
                 perror("udo write short than need!");

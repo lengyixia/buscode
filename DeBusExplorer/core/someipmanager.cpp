@@ -118,7 +118,7 @@ int SomeIpManager::addOfferService(WindowId winid, const QString &filePath, cons
         vec.push_back(winid);
         return 0;
     }
-    auto ret{::addOfferServiceFromDatabase(arxmlhandle, instanceName.toStdString().data(), GateWayMappedipAddr)};
+    auto ret{::addOfferServiceFromDatabase((ARXMLHANDLE)arxmlhandle, instanceName.toStdString().data(), GateWayMappedipAddr)};
     if (!ret)
         vec.append(winid); // 没有配置将窗口id加入到vector中
     auto methodIdList{interface->method};
@@ -156,7 +156,7 @@ int SomeIpManager::addRequiredService(WindowId winid, const QString &filePath, c
         vec.push_back(winid);
         return 0;
     }
-    auto ret{::addRequiredServiceFromDatabase(arxmlhandle, instanceName.toStdString().data(), groupToSubcript, GateWayMappedipAddr)};
+    auto ret{::addRequiredServiceFromDatabase((ARXMLHANDLE)arxmlhandle, instanceName.toStdString().data(), groupToSubcript, GateWayMappedipAddr)};
     if (!ret)
         vec.append(winid);
     return ret;
@@ -435,7 +435,7 @@ void SomeIpManager::makeRawdatafromDatabase(const QString &arxmlfilePath, const 
     auto arxmlHanlde{arxmlServiceInfo.getArxmlFileByFName(arxmlfilePath)};
     rawdata.resize(4096);
     c_uint32_t realSize{4096};
-    auto ret{::makeFieldValueDataArrayFromDb(arxmlHanlde, instanceName.toStdString().data(), fieldName.toStdString().data(), rawdata.data(), 4096, &realSize)};
+    auto ret{::makeFieldValueDataArrayFromDb((ARXMLHANDLE)arxmlHanlde, instanceName.toStdString().data(), fieldName.toStdString().data(), rawdata.data(), 4096, &realSize)};
     if (ret)
         rawdata.clear();
     else
@@ -448,7 +448,7 @@ void SomeIpManager::makeMethodArgDataArrayFromDb(const QString &arxmlfilePath, c
     auto arxmlHanlde{arxmlServiceInfo.getArxmlFileByFName(arxmlfilePath)};
     rawdata.resize(4096);
     c_uint32_t realSize{4096};
-    auto ret{::makeMethodArgDataArrayFromDb(arxmlHanlde, instanceName.toStdString().data(), methodName.toStdString().data(), rawdata.data(), 4096, &realSize)};
+    auto ret{::makeMethodArgDataArrayFromDb((ARXMLHANDLE)arxmlHanlde, instanceName.toStdString().data(), methodName.toStdString().data(), rawdata.data(), 4096, &realSize)};
     if (ret)
         rawdata.clear();
     else
@@ -465,7 +465,7 @@ int SomeIpManager::modifyFieldInfoByRawData(const QString &arxmlfilePath, const 
     auto &arxmlservice{AppSingleton<ArxmlServiceInfo>::instance()};
     auto arxmlhanlde{arxmlservice.getArxmlFileByFName(arxmlfilePath)};
     QByteArray tmprawData{rawdata};
-    return ::modifyFieldInfoByRawData(arxmlhanlde, fieldName.toStdString().data(), tmprawData.data(), tmprawData.size());
+    return ::modifyFieldInfoByRawData((ARXMLHANDLE)arxmlhanlde, fieldName.toStdString().data(), tmprawData.data(), tmprawData.size());
 }
 
 void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method, const FieldValue* value,char returncode, const char *fieldName)
@@ -563,7 +563,7 @@ int SomeIpManager::rebuildMethodOutArgument(const QString &arxmlfilePath, const 
     auto &arxmlservice{AppSingleton<ArxmlServiceInfo>::instance()};
     auto arxmlhanlde{arxmlservice.getArxmlFileByFName(arxmlfilePath)};
     QByteArray tmprawData{rawdata};
-    return ::rebuildMethodOutArgument(arxmlhanlde, instanceName.toStdString().data(), methodName.toStdString().data(), (char*)tmprawData.data(), tmprawData.size());
+    return ::rebuildMethodOutArgument((ARXMLHANDLE)arxmlhanlde, instanceName.toStdString().data(), methodName.toStdString().data(), (char*)tmprawData.data(), tmprawData.size());
 }
 
 int SomeIpManager::rebuildMethodInArgument(const QString &arxmlfilePath, const QString &instanceName, const QString &methodName, const QByteArray &rawdata)
@@ -571,6 +571,6 @@ int SomeIpManager::rebuildMethodInArgument(const QString &arxmlfilePath, const Q
     auto &arxmlservice{AppSingleton<ArxmlServiceInfo>::instance()};
     auto arxmlhanlde{arxmlservice.getArxmlFileByFName(arxmlfilePath)};
     QByteArray tmprawData{rawdata};
-    return ::rebuildMethodInArgument(arxmlhanlde, instanceName.toStdString().data(), methodName.toStdString().data(), (char*)tmprawData.data(), tmprawData.size());
+    return ::rebuildMethodInArgument((ARXMLHANDLE)arxmlhanlde, instanceName.toStdString().data(), methodName.toStdString().data(), (char*)tmprawData.data(), tmprawData.size());
 }
 
