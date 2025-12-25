@@ -7,9 +7,9 @@
 #include <iomanip>  // 包含此头文件以使用 std::setprecision
 #include <limits>
 #include "autosararxmllib.h"
-#include "SDev_Types.h"
+#include "Debus_Types.h"
 
-using namespace SDevice;
+using namespace DeBusDevice;
 int getDecimalPlace(double factor)
 {
     // 将 double 转换为字符串

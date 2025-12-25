@@ -97,6 +97,29 @@ void SomeIpManager::WillStopSomeIP()
         ::libStopSomeIp();
 }
 
+void SomeIpManager::removeAllServiceInstance()
+{
+    for (const auto &instancePair: m_instancePair)
+    {
+        auto instanceName{instancePair.first};
+        auto arxmlfilePath{instancePair.second};
+        auto roleInNetwork{getInstanceRole(arxmlfilePath, instanceName)};
+        auto interfacePtr{AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(arxmlfilePath, instanceName)};
+        if (!interfacePtr) continue;
+        if (roleInNetwork == Server)
+            ::removeOfferService(interfacePtr->serviceInterfaceId);
+        else
+            ::removeRequiredService(interfacePtr->serviceInterfaceId);
+
+    }
+    m_serverList.clear();
+    m_clientList.clear();
+    OfferedServiceInfo.clear();
+    RequiredServiceInfo.clear();
+    m_instancePair.clear();
+    ServiceIdOfFileName.clear();
+}
+
 int SomeIpManager::changeSomeIpSDInterface(const QString &faceIp, int port)
 {
     return 0;
@@ -118,7 +141,7 @@ int SomeIpManager::addOfferService(WindowId winid, const QString &filePath, cons
         vec.push_back(winid);
         return 0;
     }
-    auto ret{::addOfferServiceFromDatabase(arxmlhandle, instanceName.toStdString().data(), GateWayMappedipAddr)};
+    auto ret{::addOfferServiceFromDatabase((ARXMLHANDLE)arxmlhandle, instanceName.toStdString().data(), GateWayMappedipAddr)};
     if (!ret)
         vec.append(winid); // 没有配置将窗口id加入到vector中
     auto methodIdList{interface->method};
@@ -132,10 +155,11 @@ int SomeIpManager::addOfferService(WindowId winid, const QString &filePath, cons
 int SomeIpManager::removeOfferService(WindowId winid, ServiceId id)
 {
     auto& vec{OfferedServiceInfo[id]};
-    vec.removeOne(winid);
+    vec.removeAll(winid);
 
     if(vec.empty()) // 所有配置过该示例的窗口都移除了该实例，则在SDK中删除该实例
     {
+        OfferedServiceInfo.remove(id);
         m_serverList.removeAll(id);
         return ::removeOfferService(id);
     }
@@ -156,7 +180,7 @@ int SomeIpManager::addRequiredService(WindowId winid, const QString &filePath, c
         vec.push_back(winid);
         return 0;
     }
-    auto ret{::addRequiredServiceFromDatabase(arxmlhandle, instanceName.toStdString().data(), groupToSubcript, GateWayMappedipAddr)};
+    auto ret{::addRequiredServiceFromDatabase((ARXMLHANDLE)arxmlhandle, instanceName.toStdString().data(), groupToSubcript, GateWayMappedipAddr)};
     if (!ret)
         vec.append(winid);
     return ret;
@@ -165,10 +189,11 @@ int SomeIpManager::addRequiredService(WindowId winid, const QString &filePath, c
 int SomeIpManager::removeRequiredService(WindowId winid, ServiceId id)
 {
     auto& vec{RequiredServiceInfo[id]};
-    vec.removeOne(winid);
+    vec.removeAll(winid);
 
     if(vec.empty()) // 所有配置过该示例的窗口都移除了该实例，则在SDK中删除该实例
     {
+        RequiredServiceInfo.remove(id);
         m_clientList.removeAll(id);
         return ::removeRequiredService(id);
     }
@@ -435,7 +460,7 @@ void SomeIpManager::makeRawdatafromDatabase(const QString &arxmlfilePath, const 
     auto arxmlHanlde{arxmlServiceInfo.getArxmlFileByFName(arxmlfilePath)};
     rawdata.resize(4096);
     c_uint32_t realSize{4096};
-    auto ret{::makeFieldValueDataArrayFromDb(arxmlHanlde, instanceName.toStdString().data(), fieldName.toStdString().data(), rawdata.data(), 4096, &realSize)};
+    auto ret{::makeFieldValueDataArrayFromDb((ARXMLHANDLE)arxmlHanlde, instanceName.toStdString().data(), fieldName.toStdString().data(), rawdata.data(), 4096, &realSize)};
     if (ret)
         rawdata.clear();
     else
@@ -448,7 +473,7 @@ void SomeIpManager::makeMethodArgDataArrayFromDb(const QString &arxmlfilePath, c
     auto arxmlHanlde{arxmlServiceInfo.getArxmlFileByFName(arxmlfilePath)};
     rawdata.resize(4096);
     c_uint32_t realSize{4096};
-    auto ret{::makeMethodArgDataArrayFromDb(arxmlHanlde, instanceName.toStdString().data(), methodName.toStdString().data(), rawdata.data(), 4096, &realSize)};
+    auto ret{::makeMethodArgDataArrayFromDb((ARXMLHANDLE)arxmlHanlde, instanceName.toStdString().data(), methodName.toStdString().data(), rawdata.data(), 4096, &realSize)};
     if (ret)
         rawdata.clear();
     else
@@ -465,7 +490,7 @@ int SomeIpManager::modifyFieldInfoByRawData(const QString &arxmlfilePath, const 
     auto &arxmlservice{AppSingleton<ArxmlServiceInfo>::instance()};
     auto arxmlhanlde{arxmlservice.getArxmlFileByFName(arxmlfilePath)};
     QByteArray tmprawData{rawdata};
-    return ::modifyFieldInfoByRawData(arxmlhanlde, fieldName.toStdString().data(), tmprawData.data(), tmprawData.size());
+    return ::modifyFieldInfoByRawData((ARXMLHANDLE)arxmlhanlde, fieldName.toStdString().data(), tmprawData.data(), tmprawData.size());
 }
 
 void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method, const FieldValue* value,char returncode, const char *fieldName)
@@ -481,24 +506,41 @@ void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method
 
 void SomeIpManager::MethodRun(ServiceId serviceId, MethodId methodId, const FieldValue* in, FieldValue *out)
 {
-    CharVector rawData(in->value, in->value + in->len);
-    if (!in) return;
     static QString hexString;
-    hexString = vectorToHexString(rawData);
-    QVariant inVariant;
-    if(!hexString.isEmpty()) inVariant = hexString;
     static QVariant retVariant;
-    auto ret = AppSingleton<PythonHandlerControl>::instance().callPythonFunction(serviceId, methodId, hexString, retVariant);
-    if(ret)
+    static CharVector stRawData;
+    if (in)
     {
-        static CharVector stRawData;
-        stRawData = hexStringToVector(retVariant.toString());
-        out->value = stRawData.data();
-        out->len = stRawData.size();
-        // 服务端计算出来远程调用结果，通过发送此信号，更改method call界面
-        emit updataMethodOutValueItem(serviceId, methodId, rawData, stRawData);
+        // 远程调用方法有in参数
+        CharVector rawData(in->value, in->value + in->len);
+        hexString = vectorToHexString(rawData);
+        QVariant inVariant(hexString);
+        auto ret = AppSingleton<PythonHandlerControl>::instance().callPythonFunction(serviceId, methodId, hexString, retVariant);
+        if(ret)
+        {
+            stRawData = hexStringToVector(retVariant.toString());
+            out->value = stRawData.data();
+            out->len = stRawData.size();
+            // 服务端计算出来远程调用结果，通过发送此信号，更改method call界面
+            emit updataMethodOutValueItem(serviceId, methodId, rawData, stRawData);
+        }
     }
-
+    else
+    {
+        CharVector rawData;
+        hexString.clear();
+        QVariant inVariant(hexString);
+        auto ret = AppSingleton<PythonHandlerControl>::instance().callPythonFunction(serviceId, methodId, hexString, retVariant);
+        if(ret)
+        {
+            static CharVector stRawData;
+            stRawData = hexStringToVector(retVariant.toString());
+            out->value = stRawData.data();
+            out->len = stRawData.size();
+            // 服务端计算出来远程调用结果，通过发送此信号，更改method call界面
+            emit updataMethodOutValueItem(serviceId, methodId, rawData, stRawData);
+        }
+    }
 }
 
 void SomeIpManager::ethernetRawDataCallBack(const PEthRawData &&ethRawData)
@@ -544,6 +586,20 @@ void SomeIpManager::setServiceMethodCallRun(ServiceId serviceId, MethodId method
     ::setServiceMethodCallRunObj(serviceId, methodId, MethodCallRunObj(func));
 }
 
+int SomeIpManager::readLastMethodCallInfo(ServiceId serviceId, MethodId methodId, QByteArray &in, QByteArray &out, char &returnCode)
+{
+    FieldValue inValue, outValue;
+    auto ret=::readLastMethodCallInfo(serviceId, methodId, &inValue, &outValue, &returnCode);
+    if(!ret)
+    {
+        in.resize(inValue.len);
+        memcpy(in.data(),inValue.value,in.size());
+        out.resize(outValue.len);
+        memcpy(out.data(),outValue.value,out.size());
+    }
+    return ret;
+}
+
 QList<EventId> SomeIpManager::getRequiredServiceSubscribedEventGroup(ServiceId serviceid)
 {
     QList<EventId> result;
@@ -563,7 +619,7 @@ int SomeIpManager::rebuildMethodOutArgument(const QString &arxmlfilePath, const 
     auto &arxmlservice{AppSingleton<ArxmlServiceInfo>::instance()};
     auto arxmlhanlde{arxmlservice.getArxmlFileByFName(arxmlfilePath)};
     QByteArray tmprawData{rawdata};
-    return ::rebuildMethodOutArgument(arxmlhanlde, instanceName.toStdString().data(), methodName.toStdString().data(), (char*)tmprawData.data(), tmprawData.size());
+    return ::rebuildMethodOutArgument((ARXMLHANDLE)arxmlhanlde, instanceName.toStdString().data(), methodName.toStdString().data(), (char*)tmprawData.data(), tmprawData.size());
 }
 
 int SomeIpManager::rebuildMethodInArgument(const QString &arxmlfilePath, const QString &instanceName, const QString &methodName, const QByteArray &rawdata)
@@ -571,6 +627,6 @@ int SomeIpManager::rebuildMethodInArgument(const QString &arxmlfilePath, const Q
     auto &arxmlservice{AppSingleton<ArxmlServiceInfo>::instance()};
     auto arxmlhanlde{arxmlservice.getArxmlFileByFName(arxmlfilePath)};
     QByteArray tmprawData{rawdata};
-    return ::rebuildMethodInArgument(arxmlhanlde, instanceName.toStdString().data(), methodName.toStdString().data(), (char*)tmprawData.data(), tmprawData.size());
+    return ::rebuildMethodInArgument((ARXMLHANDLE)arxmlhanlde, instanceName.toStdString().data(), methodName.toStdString().data(), (char*)tmprawData.data(), tmprawData.size());
 }
 

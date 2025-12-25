@@ -40,9 +40,7 @@ include(../common.pri)
 
 INCLUDEPATH += $$(XML2_INCLUDE)
 INCLUDEPATH += $$(TMP_INCLUDE)
-INCLUDEPATH += $$PWD/../SDeviceLib/publicheader
-
-INCLUDEPATH += $$PWD/../DySomeIp/public
+INCLUDEPATH += $$PWD/../DeBusComLib/publicheader
 
 LIBS += -L$$(XML2_LIB)\\$${cpubit} \
         -llibxml2-16 \

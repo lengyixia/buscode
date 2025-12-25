@@ -194,7 +194,7 @@ QVariant MethodItem::data(int column)
         if (0 == column)
             return "Value";
         else if (1 == column)
-            return getCppStructinternalvalue(m_cppStruct);
+            return m_cppStruct->rawValue.data();
         break;
     }
     case STRING_IN_ARRAY:
@@ -203,7 +203,7 @@ QVariant MethodItem::data(int column)
         if (0 == column)
             return QString("Item[%1]").arg(m_row);
         else if (1 == column)
-            return getCppStructinternalvalue(m_cppStruct);
+            return m_cppStruct->getPhyValue().getValueString().data();
         break;
     }
     case STRING_IN_STRUCTURE:
@@ -211,7 +211,7 @@ QVariant MethodItem::data(int column)
         if (0 == column)
             return m_cppStruct->shortName.data();
         else if (1 == column)
-            return getCppStructinternalvalue(m_cppStruct);
+            return m_cppStruct->getPhyValue().getValueString().data();
         break;
     }
     case ARRAY_ROOT:

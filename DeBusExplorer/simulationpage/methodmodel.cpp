@@ -224,6 +224,12 @@ void MethodModel::constructArgumentItem(MethodItem *argumentItem)
         argumentItem->appendChild(newItem);
         break;
     }
+    case STRING:
+    {
+        MethodItem *newItem{new MethodItem(STRING_ROOT, tmpCppStruct, argumentItem)};
+        constructingNodes.append(newItem);
+        argumentItem->appendChild(newItem);
+    }
     default:
         break;
     }

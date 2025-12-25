@@ -111,12 +111,14 @@ private:
     PythonHandlerControl* m_pythonHandler;
     QSet<QString> m_pythonLoadStsSet;
     QMap<ServiceId, QStandardItem*> m_instanceMap;
-    QMap<QString/*instanceid.fieldid*/, QByteArray> m_fielddataMap; // 将field数据缓冲在Map中只有当数据更改时才对界面进行刷新
+
     QMap<QString/*instanceid.fieldid*/, QByteArray> m_methoddataMap;
+    QMap<QString/*intsnaceid.fieldid*/, QByteArray> m_fielddataMap;
 
     // 加载项目时使用
     void addInstanceItemAsService(const QPair<QString, QString>& infoPair, const QList<QPair<QString, QByteArray>> &dataInfo);
     void addInstanceItemAsClient(const QPair<QString, QString>& infoPair, QList<EventId> eventList);
+    void addCallProcess(const QString &name, Direction_ENUM direction, const QString &status, const QByteArray &rawData);
 };
 
 #endif // SOMEIPSERVERCLIENTSETTINGWINDOW_H

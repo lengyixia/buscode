@@ -4,6 +4,7 @@
 #include <QAbstractTableModel>
 #include <QList>
 #include <QSharedPointer>
+#include <QTableView>
 
 enum Direction_ENUM
 {
@@ -29,7 +30,7 @@ public:
         Status,
         Data
     };
-    explicit SomeipTraceModel(QObject *parent = nullptr);
+    explicit SomeipTraceModel(QTableView *view, QObject *parent = nullptr);
     QVariant headerData(int section,
                         Qt::Orientation orientation,
                         int role = Qt::DisplayRole) const override;
@@ -38,6 +39,7 @@ public:
     int columnCount(const QModelIndex &parent = QModelIndex()) const override;
 
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    virtual void updateUi();
 
     void repaintPage();
     void appendData(const pSTD &&data);
@@ -45,6 +47,8 @@ public:
 private:
     QStringList m_HeadName;
     QList<pSTD> m_ModelData;
+    QTableView *m_tableView{nullptr};
+    bool isSliderInBottom{true};
 
 };
 

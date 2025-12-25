@@ -867,7 +867,7 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow(const QString &proPath)
         auto dataArray{serverInfo->getChild("DataInfo")};
         auto scriptArray{serverInfo->getChild("ScriptInfo")};
         auto dataMap{dataArray->getChildren().toStdList()};
-        auto scriptMap{dataArray->getAttriMap().toStdMap()};
+        auto scriptMap{scriptArray->getChildren().toStdList()};
         QList<ServiceInstanceInfoPair> serviceDataList;
         for (auto servicedataInfo: dataMap)
         {
@@ -876,7 +876,7 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow(const QString &proPath)
             auto fieldDataMap{instanceArray->getAttriMap().toStdMap()};
             for (auto &fieldData: fieldDataMap)
             {
-                QByteArray dataArray{hexStringToByteArray(fieldData.second.toString())};
+                QByteArray dataArray{QByteArray::fromHex(fieldData.second.toString().toUtf8())};
                 QString fieldName{fieldData.first};
                 fieldDataList.append({fieldName, dataArray});
             }
@@ -896,9 +896,26 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow(const QString &proPath)
         QList<ServiceInstancePythonInfoPait> serviceScriptList;
         for (auto servicescriptInfo: scriptMap)
         {
-            auto instanceAndFile{servicescriptInfo.first};
-            QString scriptPath{servicescriptInfo.second.toString()};
-            serviceScriptList.append({instanceAndFile, scriptPath});
+            auto instanceArray{scriptArray->getChild(servicescriptInfo.first)};
+            QString scriptPath{instanceArray->getAttriValue("scriptPath").toString()};
+            QString firstData{servicescriptInfo.first};
+            auto tmpList{firstData.split('.')};
+            if (tmpList.size() < 2) continue;
+            auto instanceName{tmpList[0]};
+            tmpList.erase(tmpList.begin(), tmpList.begin() + 1);
+            auto arxmlfilePath{tmpList.join(".")};
+            if (!QFileInfo(arxmlfilePath).exists())
+            {
+                arxmlfilePath = QString("%1/%2").arg(QFileInfo(proPath).path())
+                        .arg(QFileInfo(arxmlfilePath).fileName());
+            }
+
+            if (!QFileInfo(scriptPath).exists())
+            {
+                scriptPath = QString("%1/%2").arg(QFileInfo(proPath).path())
+                        .arg(QFileInfo(scriptPath).fileName());
+            }
+            serviceScriptList.append({QString("%1.%2").arg(instanceName).arg(arxmlfilePath), scriptPath});
         }
         simulationWindow->configRequiredInstanceParamit(clientList);
         simulationWindow->configOfferInstanceDataParamit(serviceDataList);

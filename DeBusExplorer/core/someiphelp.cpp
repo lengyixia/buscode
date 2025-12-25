@@ -265,7 +265,8 @@ QString byteArrayToHexString(const QByteArray &data)
     QString hexString;
     for (char c : data)
     {
-        hexString.append(QString("%1").arg(static_cast<char>(c), 2, 16, QChar('0')).toUpper());
+        quint8 byte = static_cast<quint8>(c);
+        hexString.append(QString("%1").arg(byte, 2, 16, QChar('0')).toUpper());
     }
     return hexString;
 }
@@ -301,6 +302,6 @@ QString getTypeString(std::shared_ptr<Cpp> cppstruct)
                                    {type_uint32_t, "uint32"}, {type_int64_t, "int64"}, {type_uint64_t, "uint64"},
                                    {type_float, "float"}, {type_double, "double"}};
     if (tmpMap.contains(dataType))
-        return tmpMap[dataType];
-    return "unknow";
+        return "(" + tmpMap[dataType] + ")";
+    return "(unknow)";
 }

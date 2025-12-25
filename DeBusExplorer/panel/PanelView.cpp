@@ -186,6 +186,7 @@ PanelView::~PanelView()
 {
     m_configWidget->panelDisbale();
     m_FlexconfigWidget->panelDisbale();
+    m_someipConfigWidget->disableAll();
 }
 
 PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)

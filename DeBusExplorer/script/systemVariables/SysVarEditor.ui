@@ -14,7 +14,7 @@
    <string>New System Variable</string>
   </property>
   <property name="windowIcon">
-   <iconset resource="../../resource.qrc">
+   <iconset>
     <normaloff>:/resource/panelIcon/newWorkSpace.svg</normaloff>:/resource/panelIcon/newWorkSpace.svg</iconset>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
@@ -726,7 +726,7 @@
           </property>
           <property name="icon">
            <iconset resource="../../resource.qrc">
-            <normaloff>:/resource/panelIcon/newWorkSpace.svg</normaloff>:/resource/panelIcon/newWorkSpace.svg</iconset>
+            <normaloff>:/resource/images/python/newVariable_.svg</normaloff>:/resource/images/python/newVariable_.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -756,7 +756,7 @@
           </property>
           <property name="icon">
            <iconset resource="../../resource.qrc">
-            <normaloff>:/resource/mainwindow/tb_clear.png</normaloff>:/resource/mainwindow/tb_clear.png</iconset>
+            <normaloff>:/resource/images/monitorpage/deleteAllSignal.png</normaloff>:/resource/images/monitorpage/deleteAllSignal.png</iconset>
           </property>
           <property name="iconSize">
            <size>

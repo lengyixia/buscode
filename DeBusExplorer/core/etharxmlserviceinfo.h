@@ -76,7 +76,6 @@ signals:
 private:
     QMap<QString, EthArxmlFile*> m_ArxmlMp;
     QList<QString> m_FileList;
-    QMap<QString, QPair<DataBaseLoadState, EthArxmlFile*>> m_FileLdSt;
     EthArxmlFile* arxml=nullptr;
 
 };

@@ -179,6 +179,7 @@ QList<ServiceInstanceInfoPair> SomeipServerClientSettingWindow::getOfferInstance
 
 void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName, const QByteArray &bytes)
 {
+    addCallProcess(fieldName, Direction_ENUM::Rx, "Success", bytes);
     if (!p_CurrentClickItem) return;
     auto currentFieldName{p_CurrentClickItem->text()};
     QString arxmlfilePath{p_CurrentClickItem->data(FILE_NAME_ROLE).toString()};
@@ -189,7 +190,6 @@ void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, M
     // 根据传过来的数据尝试构建cpp结构体，如果构建失败在Trace中显示
     // 如果传过来数据的Field与当前页面Field不同，则不对树结构进行刷新，在下一次切换到Field时会读取raw重新构建树结构
 
-    someIpManger->modifyFieldInfoByRawData(arxmlfilePath,fieldName,bytes);
     if (currentFieldName != fieldName) return;
 
     // 清空fieldmodel准备重新根据数据重建model
@@ -199,6 +199,7 @@ void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, M
 
     p_FieldModel->appendData(arxmlfilePath, fieldName);
     ui->propertiesView->expandAll();
+
 }
 
 void SomeipServerClientSettingWindow::onsubscripteStateChange(const QList<SubscriptState> &offersState, const QList<SubscriptState> &requiredState)
@@ -294,6 +295,7 @@ void SomeipServerClientSettingWindow::onsubscripteStateChange(const QList<Subscr
 
 void SomeipServerClientSettingWindow::onSigRecvMethodValue(ServiceId serviceId, MethodId method, const QByteArray &bytes, char returnCode)
 {
+    addCallProcess(QString::number(method), Direction_ENUM::Method_Response, QString::number(returnCode), bytes);
     Q_UNUSED(serviceId);
     if (!p_CurrentClickItem) return;
     auto &arxmlService{AppSingleton<ArxmlServiceInfo>::instance()};
@@ -308,11 +310,14 @@ void SomeipServerClientSettingWindow::onSigRecvMethodValue(ServiceId serviceId, 
     p_MethodModel->removeAllData();
     p_MethodModel->appendData(arxmlfilePath, methodName);
     ui->propertiesView->expandAll();
-
 }
 
 void SomeipServerClientSettingWindow::onupdataMethodOutValueItem(ServiceId serviceId, MethodId methodId, CharVector inData, CharVector outData)
 {
+    QByteArray byteArrayIn{inData.data(), (int)inData.size()};
+    QByteArray byteArrayOut{outData.data(), (int)outData.size()};
+    addCallProcess(QString::number(methodId), Direction_ENUM::Method_Call, "Success", byteArrayIn);
+    addCallProcess(QString::number(methodId), Direction_ENUM::Method_Response, "Success", byteArrayOut);
     if (!p_CurrentClickItem) return;
     auto &arxmlService{AppSingleton<ArxmlServiceInfo>::instance()};
     auto methodName{p_CurrentClickItem->text()};
@@ -320,13 +325,13 @@ void SomeipServerClientSettingWindow::onupdataMethodOutValueItem(ServiceId servi
     auto methodPtr{arxmlService.getMethodInfoByName(arxmlfilePath, methodName)};
     if (methodPtr->methodId != methodId) return;
     auto instanceName{p_CurrentClickItem->data(INSTANCE_NAME_ROLE).toString()};
-    QByteArray byteArrayIn{inData.data(), (int)inData.size()};
-    QByteArray byteArrayOut{outData.data(), (int)outData.size()};
+
     someIpManger->rebuildMethodOutArgument(arxmlfilePath, instanceName, methodName, byteArrayOut);
     someIpManger->rebuildMethodInArgument(arxmlfilePath, instanceName, methodName, byteArrayIn);
     p_MethodModel->removeAllData();
     p_MethodModel->appendData(arxmlfilePath, methodName);
     ui->propertiesView->expandAll();
+
 }
 
 void SomeipServerClientSettingWindow::on_serviceView_clicked(const QModelIndex &index)
@@ -632,6 +637,7 @@ void SomeipServerClientSettingWindow::addInstanceItemAsService(const QPair<QStri
         FieldValue value;
         value.value = data.data();
         value.len = data.length();
+        someIpManger->modifyFieldInfoByRawData(arxmlfilePath, fieldName, data);
         someIpManger->setServiceFieldValue(interfacePtr->serviceInterfaceId, fieldName, &value);
     }
         instanceItem->setIcon(QIcon(":/resource/images/simulationpage/customerservice_off.svg"));
@@ -740,7 +746,7 @@ void SomeipServerClientSettingWindow::initWindow()
     ui->propertiesView->header()->setStretchLastSection(true);
 
     // 右下方trace
-    p_TraceModel = new SomeipTraceModel(this);
+    p_TraceModel = new SomeipTraceModel(ui->tableView, this);
     ui->tableView->setModel(p_TraceModel);
     ui->tableView->horizontalHeader()->setStretchLastSection(true);
     ui->tableView->setColumnWidth(SomeipTraceModel::Name,200);
@@ -827,6 +833,18 @@ void SomeipServerClientSettingWindow::switchToMethodPage(const QString &methodNa
     else
     {
         p_MethodModel->setEditEnable(false); // Client可以更改内容
+    }
+    auto interfacePtr{AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(arxmlfilePath, instanceName)};
+    if (!interfacePtr) return;
+    auto methodInfo{AppSingleton<ArxmlServiceInfo>::instance().getMethodInfoByName(arxmlfilePath, methodName)};
+    if (!methodInfo) return;
+    QByteArray indata, outdata;
+    char returnCode;
+
+    if(!someIpManger->readLastMethodCallInfo(interfacePtr->serviceInterfaceId, methodInfo->methodId, indata, outdata, returnCode))
+    {
+        someIpManger->rebuildMethodInArgument(arxmlfilePath, instanceName, methodName, indata);
+        someIpManger->rebuildMethodOutArgument(arxmlfilePath, instanceName, methodName, outdata);
     }
     p_MethodModel->removeAllData();
     ui->propertiesView->setModel(p_MethodModel);
@@ -920,6 +938,7 @@ void SomeipServerClientSettingWindow::on_pb_Set_clicked()
         return;
     }
     // trace窗口相关逻辑
+    addCallProcess(p_CurrentClickItem->text(),Direction_ENUM::Tx,"Success",QByteArray(rawdata.data(), rawdata.size()));
 }
 
 void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
@@ -951,6 +970,7 @@ void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
         return;
     }
     emit someIpManger->sigUpDateFieldData(interfaceptr->serviceInterfaceId, 0, fieldName);
+    addCallProcess(p_CurrentClickItem->text(),Direction_ENUM::Tx,"Success",QByteArray(rawdata.data(), rawdata.size()));
 }
 
 void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(const QPoint &pos)
@@ -1111,4 +1131,20 @@ void SomeipServerClientSettingWindow::on_serviceView_customContextMenuRequested(
         p_methodMenu->move(globalPoint);
         p_methodMenu->exec();
     }
+}
+
+void SomeipServerClientSettingWindow::addCallProcess(const QString &name, Direction_ENUM direction, const QString &status, const QByteArray &rawData)
+{
+    pSTD st;
+    if(rawData.size()==0)
+    {
+        st.reset(new SomeipTraceData{name,direction,status,""});
+    }
+    else
+    {
+        QString showInfo{rawData.toHex().toUpper()};
+        st.reset(new SomeipTraceData{name,direction,status,showInfo});
+    }
+    p_TraceModel->appendData(std::move(st));
+    p_TraceModel->updateUi();
 }

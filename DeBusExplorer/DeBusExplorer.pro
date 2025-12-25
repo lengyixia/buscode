@@ -775,18 +775,23 @@ RC_FILE = app.rc
 # 使用xcopy命令复制所有.py文件
 TargetPy = $$PWD/resource/PyFiles
 TargetPy = $$replace(TargetPy, /, \\)  # 将正斜杠转换为反斜杠
-fin_out_dir = $$lib_out_dir/PyFileLibs/
+fin_out_dir = $$lib_out_dir/PyFileLibs
 fin_out_dir = $$replace(fin_out_dir, /, \\)
 # QMAKE_POST_LINK += mkdir -p $$shell_path($$fin_out_dir) || exit 0
 message($$shell_path($${TargetPy}\\*.py))
 message(fin_out_dir:$$fin_out_dir)
-# QMAKE_POST_LINK += xcopy /Y /S /I $$shell_path($${TargetPy}\\\*.py) $$shell_path($$fin_out_dir\\)
-QMAKE_POST_LINK += robocopy $$shell_path($${TargetPy}) $$shell_path($$fin_out_dir) *.py /XO || exit 0
+CONFIG(release, debug|release){
+QMAKE_POST_LINK += $$quote(&& copy /y \"$${TargetPy}\\*py\" \"$${fin_out_dir}\");
+}else{
+QMAKE_POST_LINK += $$quote(copy /y \"$${TargetPy}\\*py\" \"$${fin_out_dir}\");
+}
 
 CONFIG(release, debug|release){
 #编译后把目标文件名称改为
 RENAMEFILENAME = "DeBus Explorer"
 RENAMEFILEFULLPATH=$${DEST_COPY_DIR}/$${RENAMEFILENAME}$${TARGETEXTNAME}
-QMAKE_POST_LINK += $$quote(move /Y $${DESTFILEFULLPATH} $${RENAMEFILEFULLPATH})
+mvsrcfile=$$replace(DESTFILEFULLPATH, /, \\)
+mvtargetfile=$$replace(RENAMEFILEFULLPATH, /, \\)
+QMAKE_POST_LINK += $$quote(&& move /Y \"$${mvsrcfile}\" \"$${mvtargetfile}\")
 }
 
