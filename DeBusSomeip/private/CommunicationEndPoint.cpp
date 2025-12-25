@@ -501,9 +501,8 @@ void UdpEndPoint::readingUdpData()
                 memcpy(raw->data,buffer.data(),ret);
                 SomeIpMng->getSomeipRawDataRecvCb()(std::move(raw));
             }
-            coutVectorData(buffer,"rx sd data:");
+            // coutVectorData(buffer,"udp rx data:");
             analysisSomeIpDataMsgFromUdp(buffer,&addr);
-            cout<<"!!!!!!!!!"<<endl;
         }
     }
 }

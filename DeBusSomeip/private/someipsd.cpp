@@ -337,14 +337,14 @@ AllSdMsg SomeIpSd::makeSdMessage(){
     for(auto& msg:arr){
         auto bytes=entryes.getOptionData(msg.first);
         auto& msgData=msg.second.data;
-        if(msg.second.type) //offer 服务或者offer+find
+        if(msg.second.type) //offer服务或者offer+find
         {
             uint32_t len=bytes.size();
             auto arr3=changeEndian(len);
             msgData.insert(msgData.end(),arr3.begin(),arr3.end());
             msgData.insert(msgData.end(),bytes.begin(),bytes.end());
         }
-        else
+        else //只发find
         {
             uint32_t len=0;
             auto arr3=changeEndian(len);
@@ -440,7 +440,6 @@ void SomeIpSd::deCodeSdDataFromRaw(ByteArray &data)
     stream>>OptionData;
     //解析Option数据
     while(decodeOptionsFromRaw(OptionData));
-    coutVectorData(entryData,"Data1");
     //解析entry数据
     decodeEntrysFromRaw(entryData);
 
@@ -605,14 +604,12 @@ PSdEntryBase creatEntryFromRaw(ByteArray &data,const vector<POption>& optionList
         stream>>entry->optionRefer.option1index;
         stream>>entry->optionRefer.option2index;
         stream>>entry->optionRefer.numberOfOpts.numberOfOptByte;
-        cout<<"ssssss"<<optionList.size()<<" "<<(int)entry->optionRefer.option1index<<" "<<(int)entry->optionRefer.option2index<<endl;
         if(entry->optionRefer.numberOfOpts.numberOfOptByte&0xf0){           
             entry->addOption(optionList.at(entry->optionRefer.option1index));
         }
         if(entry->optionRefer.numberOfOpts.numberOfOptByte&0x0f){
             entry->addOption(optionList.at(entry->optionRefer.option2index));
         }
-        cout<<"bbbbbbbbb"<<endl;
         stream>>entry->serviceId;
         stream>>entry->instanceId;
         stream>>entry->majorVersion;
@@ -622,7 +619,6 @@ PSdEntryBase creatEntryFromRaw(ByteArray &data,const vector<POption>& optionList
         entry->ttlTime.ttlInt=0;
         memcpy(entry->ttlTime.ttlBytes,ttl.data(),3);
         stream>>entry->minVersion;
-        cout<<"cccccccccc"<<endl;
         return   PSdEntryBase(entry);
     }
    else if(type==SUBSCRIBE_EVENTGROUP||type==SUBSCRIBE_ACK)

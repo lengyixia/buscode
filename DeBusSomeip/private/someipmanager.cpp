@@ -597,7 +597,6 @@ void SomeIpManager::analysisSomeIpSdData(ByteArray &data, const string& addr,int
 
     }
 
-    cout<<"aaaaaaaaaa"<<endl;
     dealSdEntried(SdList,addr,port);
 }
 
