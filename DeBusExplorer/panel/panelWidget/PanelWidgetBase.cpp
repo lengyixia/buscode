@@ -925,7 +925,7 @@ void PanelWidgetBase::sendSomeIpValue(double phyvalue)
     QVariant invalue=QVariant::fromValue(&para);
     emit AppSingleton<BsCore>::instance().eventTrigger(BsCore::eventType::ePanelInputControl, invalue);
     auto roleinNetwork{SomeIpManager::Instance()->getInstanceRole(m_sig.m_fileName, m_sig.m_instanceName)};
-    if (roleinNetwork == Server) emit SomeIpManager::Instance()->sigUpDateFieldData(m_sig.m_serviceId, 0, m_sig.m_fieldName);
+    if (roleinNetwork == Server) emit SomeIpManager::Instance()->sigUpDateFieldData(m_sig.m_serviceId, 0, m_sig.m_fieldName,0);
     emit sigSomeIpValueChanged(m_sig.m_serviceId,m_sig.m_fileName,m_sig.m_fieldName, m_sig.m_instanceName);
 }
 

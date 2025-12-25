@@ -168,7 +168,7 @@ PanelView::PanelView(PanelWindow *pwindow,QWidget *parent):QWidget(parent),p_bel
         m_tabWidget->setGeometry(this->geometry());
         m_tabWidget->hide();
     });
-    connect(SomeIpManager::Instance(), &SomeIpManager::sigUpDateFieldData, this, [=](ServiceId serviceId,MethodId method,const QString& fieldName){
+    connect(SomeIpManager::Instance(), &SomeIpManager::sigUpDateFieldData, this, [=](ServiceId serviceId,MethodId method,const QString& fieldName,int status){
         for(auto &module:m_moduleList)
         {
             auto sigInfo{module->getSigInfo()};
@@ -2424,7 +2424,7 @@ void PanelView::setLastClickControl(PanelWidgetBase *control)
     p_LastClickControl = control;
 }
 
-void PanelView::onRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName, const QByteArray &bytes)
+void PanelView::onRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName, const QByteArray &bytes,int status)
 {
     // 遍历 m_moduleList
     for (PanelWidgetBase* item : m_moduleList)

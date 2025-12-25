@@ -806,6 +806,7 @@ QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseResult()
             {
                 sigInfo.m_serviceName = fieldItem->data(RESTORE_INTERFACE_NAME).toString();
                 sigInfo.m_fileName=fieldItem->data(RESTORE_FILE_NAME).toString();
+                sigInfo.m_fieldName=fieldItem->text();
             }
         }
         ret.append(std::make_pair(vname,sigInfo));
@@ -856,6 +857,7 @@ QList<std::pair<QString, SigInfo> > SignalDisplayDialog::getBaseFSResult()
             {
                 sigInfo.m_serviceName = fieldItem->data(RESTORE_INTERFACE_NAME).toString();
                 sigInfo.m_fileName=fieldItem->data(RESTORE_FILE_NAME).toString();
+                sigInfo.m_fieldName=fieldItem->text();
             }
         }
         ret.append(std::make_pair(vname,sigInfo));

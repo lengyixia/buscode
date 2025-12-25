@@ -39,6 +39,7 @@ public:
             return self;
         }
     }
+    QMap<ServiceId,QString> ServiceIdOfFileName;
 
     //在程序的最后调用
     int someIpInit();
@@ -71,6 +72,7 @@ public:
     void makeMethodArgDataArrayFromDb(const QString &arxmlfilePath, const QString &instanceName, const QString &methodName, CharVector &rawdata);
     void callServiceMethod(ServiceId serviceid, MethodId methodid, const FieldValue *paramit, bool neewResp); // 该方法主要用于实现field的get逻辑
     int modifyFieldInfoByRawData(const QString &arxmlfilePath, const QString& fieldName, const QByteArray& rawdata);
+    int modifyFieldInfoByRawdataIgnoreVectorSize(const QString &arxmlfilePath, const QString& fieldName, const QByteArray& rawdata);
     QList<EventId> getRequiredServiceSubscribedEventGroup(ServiceId serviceid);
     int rebuildMethodOutArgument(const QString &arxmlfilePath, const QString &instanceName, const QString &methodName, const QByteArray &rawdata);
     int rebuildMethodInArgument(const QString &arxmlfilePath, const QString &instanceName, const QString &methodName, const QByteArray &rawdata);
@@ -78,7 +80,7 @@ public:
 
 signals:
     // 作为客户端服务端notifier时调用该函数，可在函数内部获取到fieldrawdata
-    void sigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
+    void sigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes,int status);
     // 作为客户端服务端返回远程调用结果时调用该函数，可在函数内部获得远程调用结果
     void sigRecvMethodValue(ServiceId serviceId, MethodId method, const QByteArray& bytes, char returnCode);
     // 作为客户端服务端返回远程调用结果后调用该函数刷新ecu仿真页面参数节点
@@ -89,7 +91,7 @@ signals:
     void sigsubscripteStateChange(const QList<SubscriptState> &offersState, const QList<SubscriptState> &requiredState);
     // 我们可在ecu仿真界面更改实例在网络中的角色，当更改成功后，发送该信号刷新ecu实例图标
     void sigInstanceRoleChange(const QString &instanceName, InstanceRole role);
-    void sigUpDateFieldData(ServiceId serviceId,MethodId method,const QString& fieldName);
+    void sigUpDateFieldData(ServiceId serviceId,MethodId method,const QString& fieldName,int status);
 
 private:
     static SomeIpManager* self;
@@ -102,11 +104,10 @@ private:
     QMap<ServiceId,QList<WindowId>> OfferedServiceInfo;
     QMap<ServiceId,QList<WindowId>> RequiredServiceInfo;
     QList<QPair<QString, QString>> m_instancePair;
-    QMap<ServiceId,QString> ServiceIdOfFileName;
+
 
     // required端时服务端发送notifier或者服务器返回远程调用结果该函数被调用
     void serviceFieldValueMethodCallRespCallBack(ServiceId serviceId, MethodId methodId, const FieldValue* value, char returncode, const char *fieldName);
-    void recvSomeIpValueNotifier(ServiceId serviceId, MethodId method, const FieldValue* value,char returncode, const char *fieldName);
     // void recvSomeIpMethodNotifier(ServiceId serviceId, MethodId methodId, const FieldValue* result, char returnCode);
     void MethodRun(ServiceId serviceId,MethodId methodId,const FieldValue* in,FieldValue* out);
     void ethernetRawDataCallBack(const PEthRawData&& ethRawData);

@@ -94,7 +94,7 @@ private slots:
     void onTableWidgetClicked(const QModelIndex &index);
 
     void onDataFrameReadyRead(const PDataFrames &dataframes);
-    void onSomeipFrameReadyRead(ServiceId serviceId, MethodId method, const QString& fieldName);
+    void onSomeipFrameReadyRead(ServiceId serviceId, MethodId method, const QString& fieldName,int status);
     void lineStyleChanged();
     void dotStyleChanged();
 
