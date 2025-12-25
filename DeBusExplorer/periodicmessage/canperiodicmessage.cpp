@@ -197,8 +197,10 @@ void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
         }
         this->m_message = tmpdata;
         setPeriod(DBCHelper::getMessageCycleTime(msg, network, (quint8 *)tmpdata.data()));
-        setFd(msg->isCanfd);
-        setBrs(msg->useBrs);
+        bool isCanfd=false,isBrs=false;
+        network->getIsCanFd_Brs(msg->id,isCanfd,isBrs);
+        setFd(isCanfd);
+        setBrs(isBrs);
         setDelay(qMax(0,DBCHelper::getMessageDelayTime(msg,network)));
     }
     else
@@ -260,8 +262,10 @@ QString CanPeriodicMessage::setDataFromDbByScript(const QString &chnName, const 
     }
     this->m_message = tmpdata;
     setPeriod(DBCHelper::getMessageCycleTime(msg, network, (quint8 *)tmpdata.data()));
-    setFd(msg->isCanfd);
-    setBrs(msg->useBrs);
+    bool isCanfd=false,isBrs=false;
+    network->getIsCanFd_Brs(msg->id,isCanfd,isBrs);
+    setFd(isCanfd);
+    setBrs(isBrs);
     setDelay(qMax(0,DBCHelper::getMessageDelayTime(msg,network)));
     return "Success";
 }
