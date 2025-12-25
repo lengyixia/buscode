@@ -836,13 +836,21 @@ QVariant BsCore::eventSysVarOperation(const QString &moduleName, BsCore::eventTy
     }
     auto varPtr{sysVarPtr.value<SysVar*>()};
     QString para="";
-    if(!varPtr)
+    if(nullptr!=varPtr)
+    {
         para=varPtr->m_name;
+    }
+    else
+    {
+        sawarn<<"nullptr==varPtr";
+    }
+    sabug<<"para:"<<para;
     QString fucName = "";
     if (!getRegisterFucByModule(moduleName, type, para, fucName))
     {
         return QVariant{""};
     }
+    sabug<<"fucName:"<<fucName;
     return m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(varPtr->value()));
 }
 
@@ -1030,13 +1038,29 @@ int BsCore::setDoLinMasterNad(const QString &channelName, const int &nad)
     return ret;
 }
 
-int BsCore::sendDoLinRawData(const QString &channelName, const QByteArray &rawData)
+QVariantList BsCore::sendDoLinRawData(const QString &channelName, const QByteArray &rawData)
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
-    //    auto &&ret{wbSendDoLinDataExt(realChannel,(uint8_t*)rawData.data(),rawData.length(),200,1,100,2000)};
-    //    return ret;
-    return 1122121;
+    bool enableNad7f=false;
+    c_uint8_t nrcTimes=0;
+    c_uint8_t nad;
+    c_uint8_t response[4096];
+    c_uint16_t respSz=sizeof(response);
+    auto &&ret{SendDoLinDataWaitResp(realChannel,
+                                     (uint8_t*)rawData.data(),
+                                     rawData.length(),
+                                     enableNad7f,
+                                     1000,
+                                     true,
+                                     100,
+                                     1000*3,
+                                     2000*5,
+                                     &nrcTimes,
+                                     &nad,
+                                     response,
+                                     &respSz)};
+    return QVariantList{ret,QByteArray{(char*)response,respSz}};
 }
 
 QVariantList BsCore::recvDoLinData(const QString &channelName)
@@ -2073,9 +2097,6 @@ QVariantList BsCore::setCanSignalPhyValueToFrameRaw(const QString &chnName,const
     QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chnName);
     auto tmpRawData{rawData};
     auto &&ret{SetCanSignalPhyValueToFrameRaw(realChannel.toUtf8().data(),(c_uint8_t*)tmpRawData.data(),tmpRawData.length(),frameName.toUtf8().data(),signalName.toUtf8().data(),phyValue)};
-    sabug<<"ret:"<<ret;
-    sabug<<"rawData   :"<<rawData.toHex(' ');
-    sabug<<"tmpRawData:"<<tmpRawData.toHex(' ');
     return QVariantList{ret,tmpRawData};
 }
 

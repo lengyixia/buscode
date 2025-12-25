@@ -235,7 +235,8 @@ def set_dolin_master_nad(channel_name:str,nad:int)->int:
     return m_bscore.setDoLinMasterNad(channel_name,nad)
 
 def send_dolin_raw_data(channel_name:str,raw_data:bytes)->int:
-    return m_bscore.sendDoLinRawData(channel_name,raw_data)
+    ret,response=m_bscore.sendDoLinRawData(channel_name,raw_data)
+    return [ret,response.data()]
 
 def recv_dolin_data(channel_name:str)->Tuple[int,bytes]:
     result=m_bscore.recvDoLinData(channel_name)

@@ -321,7 +321,7 @@ public slots:
      * @param rawData：诊断数据
      * @return :0=成功，其他=失败
      */
-    int sendDoLinRawData(const QString &channelName,const QByteArray &rawData);
+    QVariantList sendDoLinRawData(const QString &channelName,const QByteArray &rawData);
 
     /**
      * @brief recvDoLinData：接收LIN诊断数据
