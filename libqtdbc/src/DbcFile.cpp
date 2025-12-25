@@ -1141,8 +1141,5 @@ Status DbcFile::load(const QString &fileName)
     return Status::Ok;
 }
 
-
-
-
 }
 }

@@ -145,7 +145,7 @@ public:
         eUds,
         eFrame/*sendMessage、Somulation界面对信号修改会触发该信号，用于对输入控件进行刷新*/,
         ePanelInputControl,
-        eCalcCanE2e//计算e2e
+        eBeforeSendMsg//在发送数据前调用，更新数据，比如计算e2e
     };
 
     struct ModuleInfo
@@ -321,7 +321,7 @@ public slots:
      * @param rawData：诊断数据
      * @return :0=成功，其他=失败
      */
-    int sendDoLinRawData(const QString &channelName,const QByteArray &rawData);
+    QVariantList sendDoLinRawData(const QString &channelName,const QByteArray &rawData);
 
     /**
      * @brief recvDoLinData：接收LIN诊断数据
@@ -755,7 +755,7 @@ public slots:
      * @param isDataField：是否数据域
      * @return ：返回值：0=成功，其他=失败
      */
-    int sdevSetCanSamplePoint(const QString &chnName, const SamplePoint* sample, const quint8 &option, const quint8 &isDataField);
+    int sdevSetCanSamplePoint(const QString &chnName, const DeBusDevice::SamplePoint* sample, const quint8 &option, const quint8 &isDataField);
 
     /**
      * @brief sdevGetCanSamplePoint：获取采样点
@@ -1292,6 +1292,8 @@ public slots:
                                  const QByteArray &data,
                                  const int &rollingCounter);
 
+    QVariantList setCanSignalPhyValueToFrameRaw(const QString &chnName,const QByteArray &rawData,const QString &frameName,const QString &signalName,const double &phyValue) noexcept;
+
     /**
      * @brief sendLinRawData：发送LIN数据
      * @param channelName：LIN通道名称
@@ -1415,16 +1417,14 @@ signals:
 public:
     QMutex m_containerMutex;
     QList<SysVar> m_sysVarList;
-    static const QString m_calcE2eModuleName;//模块名，正常注册的回调函数都挂在在某个模块（总线通道，比如"CAN-1"下，但计算e2e只有一个函数，所以自定义一个唯一的模块名即可
-    static const QString m_calcE2eFuncKey;//用于获取计算e2e的回调函数，脚本注册回调函数时必须使用这个key
+    static const QString beforeSendMsgModuleName;//模块名，正常注册的回调函数都挂在在某个模块（总线通道，比如"CAN-1"下，但计算e2e只有一个函数，所以自定义一个唯一的模块名即可
     QVariant eventUdsDataOperation(const QString &moduleName, BsCore::eventType type, const QVariant &udsDataPtrVar);
-    QByteArray eventCalcE2eOperation(const QString &moduleName,
+    void onBeforeSendMsg(const QString &moduleName,
                                      BsCore::eventType type,
                                      const QString &msgName,
                                      const quint32 &id,
                                      const quint32 &rollingCount,
-                                     const QByteArray &data) noexcept;
-    void setE2eCalcScriptStatus(const bool &hasE2eCalcScript) noexcept;
+                                     QByteArray &data) noexcept;
 
 
 private:
@@ -1448,7 +1448,7 @@ private:
     void registerPanelEvent(int type, const QString &fucName, const QString &para);
     void registerSysVarChangedEvent(int type, const QString &fucName, const QString &sysVarName);
     void registerUdsDataProcessEvent(int type, const QString &fucName, const QString &udsServiceName);
-    void registerCalcCanE2eEvent(int type, const QString &fucName, const QString &calcE2eFuncKey);
+    void registerBeforeSendMsgEvent(int type, const QString &fucName, const QString &calcE2eFuncKey);
 
     QVariant eventDefaultOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);
     QVariant eventMessageOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para);

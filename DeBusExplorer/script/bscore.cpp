@@ -53,9 +53,7 @@ double BsMessageWrapper::getSignalPhyValue(BsMessage* o, const QString &signalNa
     return o->m_frameData->sigs.value(signalName).phyValue;
 }
 
-const QString BsCore::m_calcE2eModuleName{"calculateCanE2eModule"};
-const QString BsCore::m_calcE2eFuncKey{"calculate_can_e2e"};
-
+const QString BsCore::beforeSendMsgModuleName{"beforeSendMsgModule"};
 
 BsCore::BsCore(QObject *parent)
     : QObject(parent)
@@ -624,7 +622,7 @@ void BsCore::initFucMap()
     m_registerFucMap.insert(ePanelValue, std::bind(&BsCore::registerPanelEvent, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_registerFucMap.insert(eSysVar, std::bind(&BsCore::registerSysVarChangedEvent,this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_registerFucMap.insert(eUds, std::bind(&BsCore::registerUdsDataProcessEvent,this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
-    m_registerFucMap.insert(eCalcCanE2e, std::bind(&BsCore::registerCalcCanE2eEvent,this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
+    m_registerFucMap.insert(eBeforeSendMsg, std::bind(&BsCore::registerBeforeSendMsgEvent,this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
 
     m_eventOperationMap.insert(eKey, std::bind(&BsCore::eventDefaultOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     m_eventOperationMap.insert(eMessage, std::bind(&BsCore::eventMessageOperation, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
@@ -749,15 +747,13 @@ void BsCore::registerUdsDataProcessEvent(int type, const QString &fucName, const
     }
 }
 
-void BsCore::registerCalcCanE2eEvent(int type, const QString &fucName, const QString &calcE2eFuncKey)
+void BsCore::registerBeforeSendMsgEvent(int type, const QString &fucName, const QString &calcE2eFuncKey)
 {
+    //calcE2eFuncKey 为canID 格式为 0x111格式
+    quint32 id=calcE2eFuncKey.toUInt(nullptr,16);
+    QString iddec=QString::number(id);
     Q_UNUSED(type);
-    if (m_modulesInfo.contains(m_currentModuleName)&&(m_calcE2eFuncKey==calcE2eFuncKey))
-    {
-        m_modulesInfo[m_currentModuleName].registerFucs[eCalcCanE2e][m_calcE2eFuncKey] = fucName;
-        setE2eCalcScriptStatus(true);//标记注册了脚本
-    }
-    QString calcCanE2eFucName = "";
+    m_modulesInfo[m_currentModuleName].registerFucs[eBeforeSendMsg][iddec] = fucName;
 }
 
 void BsCore::killThreads()
@@ -777,10 +773,6 @@ void BsCore::killThreads()
     m_containerMutex.unlock();
 }
 
-void BsCore::setE2eCalcScriptStatus(const bool &hasE2eCalcScript) noexcept
-{
-    CanPeriodicMessage::m_hasE2eCalcScript=hasE2eCalcScript;
-}
 
 QVariant BsCore::eventDefaultOperation(const QString &moduleName, BsCore::eventType type, const QVariant &para)
 {
@@ -836,13 +828,21 @@ QVariant BsCore::eventSysVarOperation(const QString &moduleName, BsCore::eventTy
     }
     auto varPtr{sysVarPtr.value<SysVar*>()};
     QString para="";
-    if(!varPtr)
+    if(nullptr!=varPtr)
+    {
         para=varPtr->m_name;
+    }
+    else
+    {
+        sawarn<<"nullptr==varPtr";
+    }
+    sabug<<"para:"<<para;
     QString fucName = "";
     if (!getRegisterFucByModule(moduleName, type, para, fucName))
     {
         return QVariant{""};
     }
+    sabug<<"fucName:"<<fucName;
     return m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(varPtr->value()));
 }
 
@@ -875,48 +875,34 @@ QVariant BsCore::eventUdsDataOperation(const QString &moduleName, BsCore::eventT
     return m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(udsDataPtr->requestData) << QVariant::fromValue(udsDataPtr->data));
 }
 
-QByteArray BsCore::eventCalcE2eOperation(const QString &moduleName, BsCore::eventType type, const QString &msgName, const quint32 &id, const quint32 &rollingCount, const QByteArray &data) noexcept
+void BsCore::onBeforeSendMsg(const QString &moduleName, BsCore::eventType type, const QString &msgName, const quint32 &id, const quint32 &rollingCount, QByteArray &data) noexcept
 {
-    if(m_calcE2eModuleName==moduleName)
+    QString calcCanE2eFucName = "";
+    if(getRegisterFucByModule(moduleName, type, QString::number(id), calcCanE2eFucName))//获取注册好的回调函数
     {
-        for(auto &moduleInfo:m_modulesInfo)
+        auto modifiedData{m_container->callByModuleName(moduleName,
+                                                      calcCanE2eFucName,
+                                                      QVariantList()
+                                                          << QVariant::fromValue(msgName)
+                                                          << QVariant::fromValue(id)
+                                                          << QVariant::fromValue(rollingCount)
+                                                          << data)};
+        if(modifiedData.canConvert(QMetaType::QVariantList))
         {
-            QString calcCanE2eFucName = "";
-            if(getRegisterFucByModule(moduleInfo.m_currentModuleName, type, m_calcE2eFuncKey, calcCanE2eFucName))//获取注册好的回调函数
+            auto &&byteList{modifiedData.toList()};
+            QByteArray modidata(byteList.length(),0);
+            for(int i{0};i!=modidata.size();++i)
             {
-                auto dataHasE2e{m_container->callByModuleName(moduleInfo.m_currentModuleName,
-                                                              calcCanE2eFucName,
-                                                              QVariantList()
-                                                              << QVariant::fromValue(msgName)
-                                                              << QVariant::fromValue(id)
-                                                              << QVariant::fromValue(rollingCount)
-                                                              << data)};
-                if(dataHasE2e.canConvert(QMetaType::QVariantList))
-                {
-                    auto &&byteList{dataHasE2e.toList()};
-                    std::vector<char> data(byteList.length(),0);
-                    for(std::vector<char>::size_type i{0};i!=data.size();++i)
-                    {
-                        data[i]=byteList.at(i).toInt();
-                    }
-                    return QByteArray::fromRawData(data.data(),data.size());
-                }
-                else
-                {
-                    sawarn<<"dataHasE2e convert to bytearray failed."<<dataHasE2e;
-                }
+                modidata[i]=byteList.at(i).toInt();
             }
-            else
-            {
-                sawarn<<"Get calculate can e2e function failed.";
-            }
+            data.swap(modidata);
+        }
+        else
+        {
+            sawarn<<"modifiedData convert to bytearray failed.";
         }
     }
-    else
-    {
-        sawarn<<"Unknow module name.";
-    }
-    return data;
+    return;
 }
 
 EventThread *BsCore::getEventThread(QString moduleName, QString funName)
@@ -1030,13 +1016,29 @@ int BsCore::setDoLinMasterNad(const QString &channelName, const int &nad)
     return ret;
 }
 
-int BsCore::sendDoLinRawData(const QString &channelName, const QByteArray &rawData)
+QVariantList BsCore::sendDoLinRawData(const QString &channelName, const QByteArray &rawData)
 {
     auto &&realChannelStr{AppSingleton<DeviceLinkManager>::instance().getRealName(channelName).toUtf8()};
     auto realChannel{realChannelStr.data()};
-    //    auto &&ret{wbSendDoLinDataExt(realChannel,(uint8_t*)rawData.data(),rawData.length(),200,1,100,2000)};
-    //    return ret;
-    return 1122121;
+    bool enableNad7f=false;
+    c_uint8_t nrcTimes=0;
+    c_uint8_t nad;
+    c_uint8_t response[4096];
+    c_uint16_t respSz=sizeof(response);
+    auto &&ret{SendDoLinDataWaitResp(realChannel,
+                                     (uint8_t*)rawData.data(),
+                                     rawData.length(),
+                                     enableNad7f,
+                                     1000,
+                                     true,
+                                     100,
+                                     1000*3,
+                                     2000*5,
+                                     &nrcTimes,
+                                     &nad,
+                                     response,
+                                     &respSz)};
+    return QVariantList{ret,QByteArray{(char*)response,respSz}};
 }
 
 QVariantList BsCore::recvDoLinData(const QString &channelName)
@@ -2066,6 +2068,14 @@ int BsCore::sdevSendCanDataHasE2eExt(const QString &chnName,const QString &frame
     QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chnName);
     auto &&ret{SendCanDataHasE2eExt(realChannel.toUtf8().data(),frameName.toUtf8().data(),canId,option,reinterpret_cast<const c_uint8_t*>(data.constData()),static_cast<c_uint32_t>(data.size()),rollingCounter)};
     return ret;
+}
+
+QVariantList BsCore::setCanSignalPhyValueToFrameRaw(const QString &chnName,const QByteArray &rawData,const QString &frameName,const QString &signalName,const double &phyValue) noexcept
+{
+    QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chnName);
+    auto tmpRawData{rawData};
+    auto &&ret{SetCanSignalPhyValueToFrameRaw(realChannel.toUtf8().data(),(c_uint8_t*)tmpRawData.data(),tmpRawData.length(),frameName.toUtf8().data(),signalName.toUtf8().data(),phyValue)};
+    return QVariantList{ret,tmpRawData};
 }
 
 int BsCore::sdevSetLinSlaveData(const QString &chnName, quint8 id, const QByteArray &data, quint8 autoCheckSum, quint8 saveFlag)

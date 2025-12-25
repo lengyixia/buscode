@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "platform.h"
 #include "vector_dbc_export.h"
@@ -46,7 +46,6 @@ public:
 
     /** Value Tables (VAL_TABLE) */
 //    QMap<QString, ValueTable> valueTables;
-
     /** Messages (BO) */
     QMap<unsigned int, PMessage> messages;
 
@@ -118,6 +117,9 @@ public:
 
     /* Extended Multiplexors (SG_MUL_VAL) */
     // moved to Signal (SG)
+    /// @date: 2025.12.24 change by mahg
+    /// @brief:获取一帧是否为CAN FD和BRS
+    void getIsCanFd_Brs(unsigned int CANID,bool& isCanFd,bool& brs);
 
     Node *findNodeByName(QString name);
     bool addNode(Node &node);
