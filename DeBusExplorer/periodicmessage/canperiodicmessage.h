@@ -1,4 +1,4 @@
-#ifndef CANPERIODICMESSAGE_H
+﻿#ifndef CANPERIODICMESSAGE_H
 #define CANPERIODICMESSAGE_H
 
 #include <QString>
@@ -22,8 +22,7 @@ class CanPeriodicMessage
 public:
     static QMutex m_allMsgMutex;
     static QList<CanPeriodicMessage*> m_allCycleMessage;
-    static bool m_hasE2eCalcScript;//标记是否注册了计算e2e的脚本
-    static QByteArray calcE2eByScript(const QString &msgName,const quint32 &id,const quint32 &rollingCount,const QByteArray &data) noexcept;
+    static void calcMsgDataByScriptBeforeSend(const QString &msgName, const quint32 &id, const quint32 &rollingCount, QByteArray &data) noexcept;
 
     CanPeriodicMessage(quint32 id = 0,const QString &chnName = "CAN-1",bool fd = false,bool brs = false,const QByteArray &message = QByteArray(8,0),
                        bool enable = false,int period = 15,int delay = 0,int times = 0,const QString &comment = "");

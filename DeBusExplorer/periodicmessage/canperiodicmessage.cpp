@@ -12,12 +12,11 @@
 
 QMutex CanPeriodicMessage::m_allMsgMutex=QMutex();
 QList<CanPeriodicMessage*> CanPeriodicMessage::m_allCycleMessage;
-bool CanPeriodicMessage::m_hasE2eCalcScript{false};
 
-QByteArray CanPeriodicMessage::calcE2eByScript(const QString &msgName, const quint32 &id, const quint32 &rollingCount, const QByteArray &data) noexcept
+void CanPeriodicMessage::calcMsgDataByScriptBeforeSend(const QString &msgName, const quint32 &id, const quint32 &rollingCount, QByteArray &data) noexcept
 {
     auto &bscore{AppSingleton<BsCore>::instance()};
-    return bscore.eventCalcE2eOperation(BsCore::m_calcE2eModuleName,BsCore::eventType::eCalcCanE2e,msgName,id,rollingCount,data);
+    return bscore.onBeforeSendMsg(BsCore::beforeSendMsgModuleName,BsCore::eventType::eBeforeSendMsg,msgName,id,rollingCount,data);
 }
 
 CanPeriodicMessage::CanPeriodicMessage(quint32 id, const QString &chnName, bool fd, bool brs, const QByteArray &message, bool enable, int period, int delay, int times, const QString &comment)
@@ -151,17 +150,9 @@ void CanPeriodicMessage::sendMessage()
     if(m_brs) message.option.CanOption.option |= 1<<6;
     QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
     QByteArray hasE2eData;
-    if(m_hasE2eCalcScript)
-    {
-        hasE2eData=calcE2eByScript(m_msgName,m_id,m_rollingCounter,m_message);
-        message.data = (c_uint8_t*)hasE2eData.data();
-        message.dataLen = hasE2eData.count();
-    }
-    else
-    {
-        message.data = (c_uint8_t*)m_message.data();
-        message.dataLen = m_message.count();
-    }
+    calcMsgDataByScriptBeforeSend(m_msgName,m_id,m_rollingCounter,m_message);
+    message.data = (c_uint8_t*)m_message.data();
+    message.dataLen = m_message.count();
 
     SendMsg(realChannel.toLatin1().data(),&message);
     ++m_rollingCounter;
