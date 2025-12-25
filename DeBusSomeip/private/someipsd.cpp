@@ -337,7 +337,7 @@ AllSdMsg SomeIpSd::makeSdMessage(){
     for(auto& msg:arr){
         auto bytes=entryes.getOptionData(msg.first);
         auto& msgData=msg.second.data;
-        if(msg.second.type) //offer 服务
+        if(msg.second.type) //offer 服务或者offer+find
         {
             uint32_t len=bytes.size();
             auto arr3=changeEndian(len);
@@ -440,8 +440,10 @@ void SomeIpSd::deCodeSdDataFromRaw(ByteArray &data)
     stream>>OptionData;
     //解析Option数据
     while(decodeOptionsFromRaw(OptionData));
+    coutVectorData(entryData,"Data1");
     //解析entry数据
     decodeEntrysFromRaw(entryData);
+
 }
 
 POption creatOptionFromRaw(OptionType tp,ByteArray &data)
@@ -603,12 +605,14 @@ PSdEntryBase creatEntryFromRaw(ByteArray &data,const vector<POption>& optionList
         stream>>entry->optionRefer.option1index;
         stream>>entry->optionRefer.option2index;
         stream>>entry->optionRefer.numberOfOpts.numberOfOptByte;
-        if(entry->optionRefer.numberOfOpts.numberOfOptByte&0xf0){
+        cout<<"ssssss"<<optionList.size()<<" "<<(int)entry->optionRefer.option1index<<" "<<(int)entry->optionRefer.option2index<<endl;
+        if(entry->optionRefer.numberOfOpts.numberOfOptByte&0xf0){           
             entry->addOption(optionList.at(entry->optionRefer.option1index));
         }
         if(entry->optionRefer.numberOfOpts.numberOfOptByte&0x0f){
             entry->addOption(optionList.at(entry->optionRefer.option2index));
         }
+        cout<<"bbbbbbbbb"<<endl;
         stream>>entry->serviceId;
         stream>>entry->instanceId;
         stream>>entry->majorVersion;
@@ -618,6 +622,7 @@ PSdEntryBase creatEntryFromRaw(ByteArray &data,const vector<POption>& optionList
         entry->ttlTime.ttlInt=0;
         memcpy(entry->ttlTime.ttlBytes,ttl.data(),3);
         stream>>entry->minVersion;
+        cout<<"cccccccccc"<<endl;
         return   PSdEntryBase(entry);
     }
    else if(type==SUBSCRIBE_EVENTGROUP||type==SUBSCRIBE_ACK)
@@ -1032,7 +1037,6 @@ void RequiredServiceEventEntryInfo::makeFindEntryDataFromThis(AllSdMsg &msgMap)
     auto& vec=msgMap[RequiredSdAddress].data;
     vec.insert(vec.end(),ret.begin(),ret.end());
     msgMap[RequiredSdAddress].port=RequiredSdTargetPort;
-    msgMap[RequiredSdAddress].type=false;
 }
 
 void RequiredServiceEventEntryInfo::setRemoteServerOption(const vector<POption> &list){

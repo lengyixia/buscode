@@ -389,7 +389,6 @@ int UdpEndPoint::writeUdpData(const ByteArray &data, sockaddr_in *addr)
 
 void UdpEndPoint::analysisSomeIpDataMsgFromUdp(ByteArray &data, sockaddr_in *src)
 {
-    // coutVectorData(data,"udp recieve msg data:");
     SomeIpMessageHead msgHead;
     ByteArray e2e,msgData;
     static SomeIpTpData_V4 someIpTpDataBuffer;
@@ -502,7 +501,9 @@ void UdpEndPoint::readingUdpData()
                 memcpy(raw->data,buffer.data(),ret);
                 SomeIpMng->getSomeipRawDataRecvCb()(std::move(raw));
             }
+            coutVectorData(buffer,"rx sd data:");
             analysisSomeIpDataMsgFromUdp(buffer,&addr);
+            cout<<"!!!!!!!!!"<<endl;
         }
     }
 }
@@ -680,7 +681,6 @@ bool UdpEndPiontForSd::leaveMulticast(const string &addr)
 
 void UdpEndPiontForSd::analysisSomeIpDataMsgFromUdp(ByteArray &data, sockaddr_in *src)
 {
-    // coutVectorData(data,"rx sd data:");
     string addr(inet_ntoa(src->sin_addr));
     int port(htons(src->sin_port));
     SomeIpMng->analysisSomeIpSdData(data,addr,port);

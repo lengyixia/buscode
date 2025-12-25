@@ -1,4 +1,4 @@
-#ifndef DEBUS_ETHARXMLDEFINE_H
+﻿#ifndef DEBUS_ETHARXMLDEFINE_H
 #define DEBUS_ETHARXMLDEFINE_H
 
 #include <string>
@@ -15,7 +15,7 @@ typedef unsigned int c_uint32_t;       ///< 32-bit unsigned integer
 typedef long long c_int64_t;
 typedef unsigned long long c_uint64_t;
 typedef float c_float32_t;
-typedef void* C_HANDLE;
+
 
 //计算linear类型值的参数
 struct Linear {
