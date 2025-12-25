@@ -6,6 +6,8 @@
 #include <QProgressBar>
 #include <QElapsedTimer>
 #include <QTimer>
+#include <QMutex>
+#include <QMutexLocker>
 
 #include "busdataframe.h"
 #include <boost/logic/tribool.hpp>
@@ -60,7 +62,7 @@ public:
 
 public slots:
     void addselectSignal(const QString&,const QString&,const QString&);
-    void onSigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName);
+    void onSigRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,int status);
 
 private slots:
     void customMenuRequested(QPoint pos);
@@ -92,10 +94,12 @@ private:
     void addTableWidgetItem(const QString &vname, const SigInfo &siginfo);
     void appendOneSignal(const QString &sigAncestor, const SigValueInfo &sigInfo);
     QMap<QString,int> signalRowMap;
+    QMap<QString/*serviceid.fieldname*/, QList<int>> fieldRowMap;
 
     QVBoxLayout *mainlayout = nullptr;
     QMenu *menu = nullptr;
     QList<std::shared_ptr<BusDataFrame>> m_dealingFrame;
+    QSet<QString> m_dealingField;
 
     //add
 private:
@@ -104,6 +108,7 @@ private:
     std::tuple<bool,double,double,QString,double,char,double> getLinSignalInfo(const QString &chnName,const QString &sigName);
     std::tuple<bool,double,double,QString,double,char,double> getFxrSignalInfo(const QString &chnName,const QString &sigName);
     bool getSomeipPropertyDescription(const std::shared_ptr<Cpp> cppStruct, std::tuple<bool, double, double, QMap<int, QString> > &description);
+    QMutex m_mutex;
 };
 
 #endif // DATAWINDOW_H

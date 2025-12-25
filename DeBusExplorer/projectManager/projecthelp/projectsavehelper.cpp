@@ -686,6 +686,7 @@ void ProjectSaveHelper::saveDataWindow(const QString &path, bool isExport)
                     continue;
                 QString sigPath{tmpPath[0]};
                 tmpPath.removeAt(0);
+                tmpPath.pop_back();
                 QString arxmlPath{tmpPath.join(":")};
                 if (isExport)
                 {

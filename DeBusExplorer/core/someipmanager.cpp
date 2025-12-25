@@ -33,12 +33,12 @@ void SomeIpManager::serviceFieldValueMethodCallRespCallBack(ServiceId serviceId,
         {
             arxmlfilePath = ServiceIdOfFileName[serviceId];
         }
-        modifyFieldInfoByRawData(arxmlfilePath, fieldName, bytes);
-        emit sigRecvFieldValue(serviceId, methodId, QString(fieldName), bytes);
+//        auto ret{modifyFieldInfoByRawdataIgnoreVectorSize(arxmlfilePath, fieldName, bytes)};
+//        emit sigRecvFieldValue(serviceId, methodId, QString(fieldName), bytes, 0);
     }
     else
     {
-        emit sigRecvMethodValue(serviceId, methodId, bytes, returncode);
+//        emit sigRecvMethodValue(serviceId, methodId, bytes, returncode);
     }
 }
 
@@ -493,16 +493,14 @@ int SomeIpManager::modifyFieldInfoByRawData(const QString &arxmlfilePath, const 
     return ::modifyFieldInfoByRawData((ARXMLHANDLE)arxmlhanlde, fieldName.toStdString().data(), tmprawData.data(), tmprawData.size());
 }
 
-void SomeIpManager::recvSomeIpValueNotifier(ServiceId serviceId, MethodId method, const FieldValue* value,char returncode, const char *fieldName)
+int SomeIpManager::modifyFieldInfoByRawdataIgnoreVectorSize(const QString &arxmlfilePath, const QString &fieldName, const QByteArray &rawdata)
 {
-    QByteArray bytes(value->value, value->len);
-    QString name(fieldName);
-    if(name.isEmpty())
-        emit sigRecvMethodValue(serviceId,method,bytes,returncode);
-    else
-        emit sigRecvFieldValue(serviceId,method,name,bytes);
+    auto &arxmlservice{AppSingleton<ArxmlServiceInfo>::instance()};
+    auto arxmlhanlde{arxmlservice.getArxmlFileByFName(arxmlfilePath)};
+    qDebug()<<arxmlhanlde;
+    QByteArray tmprawData{rawdata};
+    return ::modifyFieldInfoByRawdataIgnoreVectorSize((ARXMLHANDLE)arxmlhanlde, fieldName.toStdString().data(), tmprawData.data(), tmprawData.size());
 }
-
 
 void SomeIpManager::MethodRun(ServiceId serviceId, MethodId methodId, const FieldValue* in, FieldValue *out)
 {

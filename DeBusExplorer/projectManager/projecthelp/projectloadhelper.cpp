@@ -324,6 +324,8 @@ void ProjectLoadHelper::loadDataWindow(const QString &proPath)
             {
                 if (list.size() < 3)
                     continue;
+                QString fieldName{list.last()};
+                list.pop_back();
                 QString fieldPath{list[1]};
                 QStringList tmplist{fieldPath.split("-")};
                 if (tmplist.size() < 2)
@@ -333,6 +335,7 @@ void ProjectLoadHelper::loadDataWindow(const QString &proPath)
                 signalInfo.m_sigName = tmplist[1];
                 signalInfo.m_serviceName = servicename;
                 signalInfo.m_isField = true;
+                signalInfo.m_fieldName = fieldName;
                 list = list.mid(2);
                 signalInfo.m_fileName = list.join(":");
                 if (!QFileInfo(signalInfo.m_fileName).isFile())
