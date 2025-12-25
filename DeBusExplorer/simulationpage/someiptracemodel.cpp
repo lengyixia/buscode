@@ -1,9 +1,19 @@
 #include "someiptracemodel.h"
+#include <QScrollBar>
 
-SomeipTraceModel::SomeipTraceModel(QObject *parent)
-    : QAbstractTableModel(parent)
+SomeipTraceModel::SomeipTraceModel(QTableView *view, QObject *parent)
+    : QAbstractTableModel(parent), m_tableView(view)
 {
-    m_HeadName << "Name" << "Direction" << "Status" << "Data";
+    m_HeadName << "Field Name/Method Id" << "Direction" << "Status" << "Data";
+    //进度条释放鼠标事件
+    connect(m_tableView->verticalScrollBar(), &QScrollBar::sliderReleased, this, [this]() {
+        QScrollBar *scrollBar = m_tableView->verticalScrollBar();
+        isSliderInBottom=scrollBar->value() == scrollBar->maximum();
+    });
+    //进度条按下鼠标事件
+    connect(m_tableView->verticalScrollBar(), &QScrollBar::sliderPressed, this, [this]() {
+        isSliderInBottom=false;
+    });
 }
 
 QVariant SomeipTraceModel::headerData(int section, Qt::Orientation orientation, int role) const
@@ -87,6 +97,31 @@ QVariant SomeipTraceModel::data(const QModelIndex &index, int role) const
         break;
     }
     return QVariant();
+}
+
+void SomeipTraceModel::updateUi()
+{
+    QScrollBar *scrollBar = m_tableView->verticalScrollBar();
+    int scrollPosition = scrollBar->value();
+    int maxScroll = scrollBar->maximum();
+
+    bool atBottom = (scrollPosition == maxScroll);
+
+    beginResetModel();
+    endResetModel();
+
+    // 只有当视图在底部时才自动滚动到底部
+    if (atBottom)
+    {
+        m_tableView->scrollToBottom();
+    }
+    else
+    {
+        /// @date: 2024.08.17 change by mahg
+        /// @brief:滚动条自动移动，保持页面不变
+        scrollBar->setMaximum(m_ModelData.count());
+//        scrollBar->setValue(scrollPosition);
+    }
 }
 
 void SomeipTraceModel::repaintPage()

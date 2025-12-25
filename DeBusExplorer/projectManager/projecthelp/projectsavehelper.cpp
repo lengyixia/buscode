@@ -125,7 +125,10 @@ bool ProjectSaveHelper::checkSaveProject()
 
     auto &pythonHandler = AppSingleton<PythonHandlerControl>::instance();
     pythonHandler.clearPythonHandler();
+    auto someIpManager{SomeIpManager::Instance()};
+    someIpManager->removeAllServiceInstance();
     AppSingleton<ArxmlServiceInfo>::instance().uoloadAllArxmlFile();
+
     //清空保存的指针
     m_traceList.clear();
     m_graphicList.clear();
@@ -1108,7 +1111,20 @@ void ProjectSaveHelper::saveSomeIpSimulationWindow(const QString &path, bool isE
         }
         for (auto scriptInfo: scriptInfoList)
         {
-            scriptArray->setAttribute(scriptInfo.first, scriptInfo.second);
+            QString dataInfoFirst{scriptInfo.first};
+            if (isExport)
+            {
+                auto tmpList{scriptInfo.first.split(".")};
+                if (tmpList.size() < 2)
+                    continue;
+                QString instanceName{tmpList[0]};
+                tmpList.erase(tmpList.begin(), tmpList.begin() + 1);
+                QString srvFileName{tmpList.join('.')};
+                QString objFileName{arxmlPath + "/" + QFileInfo(srvFileName).fileName()};
+                dataInfoFirst=(QStringList()<<instanceName<<objFileName).join(".");
+            }
+            auto instanceArray{scriptArray->addChild(dataInfoFirst)};
+            instanceArray->setAttribute("scriptPath", scriptInfo.second);
         }
     }
 }

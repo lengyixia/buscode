@@ -97,6 +97,29 @@ void SomeIpManager::WillStopSomeIP()
         ::libStopSomeIp();
 }
 
+void SomeIpManager::removeAllServiceInstance()
+{
+    for (const auto &instancePair: m_instancePair)
+    {
+        auto instanceName{instancePair.first};
+        auto arxmlfilePath{instancePair.second};
+        auto roleInNetwork{getInstanceRole(arxmlfilePath, instanceName)};
+        auto interfacePtr{AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(arxmlfilePath, instanceName)};
+        if (!interfacePtr) continue;
+        if (roleInNetwork == Server)
+            ::removeOfferService(interfacePtr->serviceInterfaceId);
+        else
+            ::removeRequiredService(interfacePtr->serviceInterfaceId);
+
+    }
+    m_serverList.clear();
+    m_clientList.clear();
+    OfferedServiceInfo.clear();
+    RequiredServiceInfo.clear();
+    m_instancePair.clear();
+    ServiceIdOfFileName.clear();
+}
+
 int SomeIpManager::changeSomeIpSDInterface(const QString &faceIp, int port)
 {
     return 0;
@@ -561,6 +584,20 @@ void SomeIpManager::setServiceMethodCallRun(ServiceId serviceId, MethodId method
 {
     auto func = std::bind(&SomeIpManager::MethodRun, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4);
     ::setServiceMethodCallRunObj(serviceId, methodId, MethodCallRunObj(func));
+}
+
+int SomeIpManager::readLastMethodCallInfo(ServiceId serviceId, MethodId methodId, QByteArray &in, QByteArray &out, char &returnCode)
+{
+    FieldValue inValue, outValue;
+    auto ret=::readLastMethodCallInfo(serviceId, methodId, &inValue, &outValue, &returnCode);
+    if(!ret)
+    {
+        in.resize(inValue.len);
+        memcpy(in.data(),inValue.value,in.size());
+        out.resize(outValue.len);
+        memcpy(out.data(),outValue.value,out.size());
+    }
+    return ret;
 }
 
 QList<EventId> SomeIpManager::getRequiredServiceSubscribedEventGroup(ServiceId serviceid)

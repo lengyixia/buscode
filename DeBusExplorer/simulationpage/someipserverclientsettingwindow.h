@@ -118,6 +118,7 @@ private:
     // 加载项目时使用
     void addInstanceItemAsService(const QPair<QString, QString>& infoPair, const QList<QPair<QString, QByteArray>> &dataInfo);
     void addInstanceItemAsClient(const QPair<QString, QString>& infoPair, QList<EventId> eventList);
+    void addCallProcess(const QString &name, Direction_ENUM direction, const QString &status, const QByteArray &rawData);
 };
 
 #endif // SOMEIPSERVERCLIENTSETTINGWINDOW_H

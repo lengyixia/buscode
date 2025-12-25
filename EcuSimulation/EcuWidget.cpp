@@ -49,7 +49,7 @@ QString transformString(const QString& input) {
 
 QString getTmpDir()
 {
-    QString dirPath=QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)+"/"+"DySapaProject/"+"test0xfd";
+    QString dirPath=QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)+"/"+"SapaProject/"+"test0xfd";
     QDir dir;
     dir.mkdir(dirPath);
     return dirPath;

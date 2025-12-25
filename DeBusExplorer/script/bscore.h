@@ -321,7 +321,7 @@ public slots:
      * @param rawData：诊断数据
      * @return :0=成功，其他=失败
      */
-    int sendDoLinRawData(const QString &channelName,const QByteArray &rawData);
+    QVariantList sendDoLinRawData(const QString &channelName,const QByteArray &rawData);
 
     /**
      * @brief recvDoLinData：接收LIN诊断数据
@@ -1291,6 +1291,8 @@ public slots:
                                  const quint8 &option,
                                  const QByteArray &data,
                                  const int &rollingCounter);
+
+    QVariantList setCanSignalPhyValueToFrameRaw(const QString &chnName,const QByteArray &rawData,const QString &frameName,const QString &signalName,const double &phyValue) noexcept;
 
     /**
      * @brief sendLinRawData：发送LIN数据

@@ -188,6 +188,10 @@ def send_can_frame_has_e2e(bus_name:str,frame_name:str,option:c_ubyte,rolling_co
 def send_can_data_has_e2e_ext(bus_name:str,frame_name:str,can_id:int,option:int,data:bytes,rolling_counter:int) -> int:
     return m_bscore.sdevSendCanDataHasE2eExt(bus_name,frame_name,can_id,option,data,rolling_counter)
 
+def set_can_signal_phy_value_to_frame_raw(chn_name:str,raw_data:bytearray,frame_name:str,signal_name:str,phy_value) -> int:
+    ret,changed_raw_data=m_bscore.setCanSignalPhyValueToFrameRaw(chn_name,raw_data,frame_name,signal_name,phy_value)
+    return [ret,changed_raw_data.data()]
+
 #--------------------do can-------------------------
 def set_docan_ids(channel_name:str,request_id:int,response_id:int)->int:
     return m_bscore.setDoCanIds(channel_name,request_id,response_id)
@@ -231,7 +235,8 @@ def set_dolin_master_nad(channel_name:str,nad:int)->int:
     return m_bscore.setDoLinMasterNad(channel_name,nad)
 
 def send_dolin_raw_data(channel_name:str,raw_data:bytes)->int:
-    return m_bscore.sendDoLinRawData(channel_name,raw_data)
+    ret,response=m_bscore.sendDoLinRawData(channel_name,raw_data)
+    return [ret,response.data()]
 
 def recv_dolin_data(channel_name:str)->Tuple[int,bytes]:
     result=m_bscore.recvDoLinData(channel_name)
