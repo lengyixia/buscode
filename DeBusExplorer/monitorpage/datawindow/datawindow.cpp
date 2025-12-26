@@ -139,7 +139,7 @@ QList<QPair<QString, QString> > DataWindow::getChannelAndSignals()
     return list;
 }
 
-void DataWindow::addNewSignals(const QList<std::pair<QString, SigInfo> > &sigList)
+void DataWindow::addNewSignals(const QList<std::pair<QString, SigInfo> > &sigList, bool status = false)
 {
      bool hasRepeat = false;
     for(int i =0;i<sigList.size();++i)
@@ -177,7 +177,7 @@ void DataWindow::addNewSignals(const QList<std::pair<QString, SigInfo> > &sigLis
         }
 
     }
-    if(hasRepeat)
+    if(hasRepeat && !status)
     {
         AppMessageBox::information(this,tr("Tip"),tr("There are added signals that have been ignored."));
     }

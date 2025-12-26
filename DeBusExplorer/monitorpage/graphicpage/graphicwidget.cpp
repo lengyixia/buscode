@@ -486,7 +486,6 @@ bool GraphicWidget::addSignal(const QString &chnName, const SigInfo &sigInfo)
         QString instanceName=sigInfo.m_sigName.split('.').at(0);
         if(!SomeIpManager::Instance()->isInstanceExisting(sigInfo.m_fileName,instanceName))
         {
-            QMessageBox::warning(this,tr("Warning"),tr("The instance that this property is part of hasn't been set up yet. Please set it up first."));
             return true;
         }
         std::tuple<bool, long long, unsigned long long, QMap<int, QString>> description;
