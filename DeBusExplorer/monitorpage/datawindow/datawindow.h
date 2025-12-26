@@ -58,7 +58,7 @@ public:
     ~DataWindow();
     static const char *dataWindow;
     QList<QPair<QString,QString>> getChannelAndSignals();
-    void addNewSignals(const QList<std::pair<QString,SigInfo>> &sigList);
+    void addNewSignals(const QList<std::pair<QString,SigInfo>> &sigList, bool status);
 
 public slots:
     void addselectSignal(const QString&,const QString&,const QString&);
