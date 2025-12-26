@@ -127,53 +127,35 @@ void AnalogGauge::addPropToEditor(PanelPropertyEditorDialog *editor)
 }
 
 void AnalogGauge::updateAppearanceBySignal(const signalInfo &signal)
-{
-    /// @date: 2024.07.24 change by mahg
-    /// @brief:根据数据库中不同的范围设定每大格不同的计数单位
-    int maxPhyValue=signal.m_maxPhyValue;
-    int minPhyValue=signal.m_minPhyValue;
-    if(maxPhyValue > 50000)
+{    
+    double step{(signal.m_maxPhyValue-signal.m_minPhyValue)/10};//单个刻度大小
+    int zeroCount{0};
+    while(step>10)
     {
-        maxPhyValue = 50000;
+        step/=10;
+        ++zeroCount;
     }
-    if(maxPhyValue>=10000) //以千计数
+    step=std::ceil(step);//向上取整
+    if(step>2&&step<5)
     {
-       int v= maxPhyValue/10; //一共10格
-       int n=(v/1000+1)*1000;
-       maxPhyValue=n*10;
+        step=5;
     }
-    else if(maxPhyValue>=1000)//1000-1000之间  以百计数
-        {
-        int v=maxPhyValue/10;
-        int n=(v/100+1)*100;
-        maxPhyValue=n*10;
-    }
-    else //小于1000，以10计数
-        {
-        int v=maxPhyValue/10;
-        int n=(v/10+1)*10;
-        maxPhyValue=n*10;
-    }
-
-    if(minPhyValue < 0)
+    else if(step>5)
     {
-        minPhyValue = 0;
+        step=10;
     }
-    double value = signal.defaultValue;
-    if(value > maxPhyValue)
+    while(zeroCount>0)
     {
-        value = maxPhyValue;
+        step*=10;
+        --zeroCount;
     }
-    if(value < minPhyValue)
-    {
-        value = minPhyValue;
-    }
-
-    ui->widget->setRange(m_sig.m_minPhyValue,m_sig.m_maxPhyValue);
-    ui->widget->setValue(value);
+    auto lowerRange{std::floor(signal.m_minPhyValue/step)*step};//最小值向下对刻度取整
+    double upperRange{step*10+lowerRange};
+    ui->widget->setRange(lowerRange,upperRange);
+    ui->widget->setValue(signal.defaultValue);
     ui->widget->setUnit(signal.m_unit);
-    setLowerRange(m_sig.m_minPhyValue*0.2);
-    setUpperRange(m_sig.m_maxPhyValue*0.8);
+    setLowerRange(upperRange*0.2);
+    setUpperRange(upperRange*0.8);
     if(!m_sig.m_fieldName.isEmpty())
     {
         emit someIpSigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
@@ -183,32 +165,35 @@ void AnalogGauge::updateAppearanceBySignal(const signalInfo &signal)
 
 void AnalogGauge::updateAppearanceBySysVar()
 {
-    //setText(m_sysVar->m_name);
-    int maxPhyValue=m_sysVar->m_max.toDouble();
-    if(maxPhyValue>=10000) //以千计数
+    double step{(m_sysVar->m_max.toDouble()-m_sysVar->m_min.toDouble())/10};//单个刻度大小
+    int zeroCount{0};
+    while(step>10)
     {
-       int v= maxPhyValue/10; //一共10格
-       int n=(v/1000+1)*1000;
-       maxPhyValue=n*10;
+        step/=10;
+        ++zeroCount;
     }
-    else if(maxPhyValue>=1000)//1000-1000之间  以百计数
-        {
-        int v=maxPhyValue/10;
-        int n=(v/100+1)*100;
-        maxPhyValue=n*10;
+    step=std::ceil(step);//向上取整
+    if(step>2&&step<5)
+    {
+        step=5;
     }
-    else //小于1000，以10计数
-        {
-        int v=maxPhyValue/10;
-        int n=(v/10+1)*10;
-        maxPhyValue=n*10;
+    else if(step>5)
+    {
+        step=10;
     }
+    while(zeroCount>0)
+    {
+        step*=10;
+        --zeroCount;
+    }
+    auto lowerRange{std::floor(m_sysVar->m_min.toDouble()/step)*step};//最小值向下对刻度取整
+    double upperRange{step*10+lowerRange};
 
-    ui->widget->setRange(m_sysVar->m_min.toDouble(),m_sysVar->m_max.toDouble());
+    ui->widget->setRange(lowerRange,upperRange);
     ui->widget->setValue(m_sysVar->value().toDouble());
     ui->widget->setUnit("");
-    setLowerRange(m_sysVar->m_max.toDouble()*0.2);
-    setUpperRange(m_sysVar->m_max.toDouble()*0.8);
+    setLowerRange(upperRange*0.2);
+    setUpperRange(upperRange*0.8);
     ui->widget->repaint();
 }
 
@@ -289,5 +274,5 @@ void AnalogGauge::customInstallFilter(bool install)
 
 void AnalogGauge::decreaseModuleCount(const int &subtrahend)
 {
-     sm_widgetCount-=subtrahend;
+    sm_widgetCount-=subtrahend;
 }
