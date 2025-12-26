@@ -370,7 +370,7 @@ void ProjectLoadHelper::loadDataWindow(const QString &proPath)
 
         const QString windowTitle = pageMap["Title"].toString();
         DataWindow *d = new DataWindow;
-        d->addNewSignals(vrList);
+        d->addNewSignals(vrList,true);
         WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_dataMenu,
                                                                   d,
                                                                   windowTitle,
