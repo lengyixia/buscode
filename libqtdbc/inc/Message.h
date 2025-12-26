@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "platform.h"
 #include "vector_dbc_export.h"
@@ -57,11 +57,6 @@ public:
     bool addSignal(PSignal sig);
     bool addPdu(PPdu pdu);
   //  void setPduByTriname(QString triName,Pdu &pdu);
-
-    /// @date: 2025.09.19 change by mahg
-    /// @brief:AUTOSAR ARxml 能解析出来是否是CAN FD和brs
-    bool isCanfd=false;
-    bool useBrs=false;
 };
 using PMessage=std::shared_ptr<Message>;
 }

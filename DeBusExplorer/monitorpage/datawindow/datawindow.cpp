@@ -23,6 +23,8 @@
 
 #define RESTORE_FILENAME Qt::UserRole + 1
 #define RESTORE_CPPSTRUCT Qt::UserRole + 2
+#define RESTORE_FIELDNAME Qt::UserRole + 3
+#define RESTORE_SERVICENAME Qt::UserRole + 4
 
 Q_DECLARE_METATYPE(std::shared_ptr<Cpp>)
 
@@ -110,8 +112,12 @@ DataWindow::DataWindow(QWidget *parent)
     refreshTimer.start();
 
     auto someIpManager{SomeIpManager::Instance()};
-    connect(someIpManager, &SomeIpManager::sigRecvFieldValue, this, &DataWindow::onSigRecvFieldValue);
-    connect(someIpManager, &SomeIpManager::sigUpDateFieldData, this, &DataWindow::onSigRecvFieldValue);
+    connect(someIpManager, &SomeIpManager::sigRecvFieldValue, this, [this](ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes,int status){
+        onSigRecvFieldValue(serviceId, method, QString(fieldName), status);
+    });
+    connect(someIpManager, &SomeIpManager::sigUpDateFieldData, this, [this](ServiceId serviceId,MethodId method,const QString& fieldName,int status){
+        onSigRecvFieldValue(serviceId, method, QString(fieldName), status);
+    });
 }
 
 DataWindow::~DataWindow()
@@ -127,7 +133,8 @@ QList<QPair<QString, QString> > DataWindow::getChannelAndSignals()
         const QString chnName{tableWidget->item(i,0)->text()};
         const QString sigName{tableWidget->item(i,1)->text()}; // servicename-instancename.fieldname.item ...
         const QString fileName{tableWidget->item(i,1)->data(RESTORE_FILENAME).toString()};
-        list.append(qMakePair(chnName,sigName+":"+fileName));
+        const QString fieldName{tableWidget->item(i,1)->data(RESTORE_FIELDNAME).toString()};
+        list.append(qMakePair(chnName,sigName+":"+fileName + ":" + fieldName));
     }
     return list;
 }
@@ -187,75 +194,19 @@ void DataWindow::addselectSignal(const QString &chnname, const QString &frameNam
     addNewSignals(sigList);
 }
 
-void DataWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName)
+void DataWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName,int status)
 {
     Q_UNUSED(serviceId);
     Q_UNUSED(method);
     if(!AppSingleton<ProjectObject>::instance().isRunning())
         return;
-    for(int row=0;row<tableWidget->rowCount();row++)
-    {
-        auto chnItem=tableWidget->item(row,0);
-        if (chnItem->text() != "Eth")
-            continue;
-        auto sigItem=tableWidget->item(row,1);
-        QString chnName=chnItem->text();
-        QString sigPath=sigItem->text();
-        QString fileName=sigItem->data(RESTORE_FILENAME).toString();
-        QString realname{chnName + ":" + sigPath};
-        if(fileName.isEmpty())
-            continue;
-        auto sigPathList{sigPath.split(".")}; // 示例: servicename-instancename.fieldname.item...
-        if (sigPathList.size() < 2) continue;
-        auto serviceInterface{AppSingleton<ArxmlServiceInfo>::instance().getServiceNameByServiceId(serviceId)};
-        auto serviceFieldPath{sigPathList[0]};
-        // 取出示例中的servicename
-        auto serviceName{serviceFieldPath.split("-").at(0)};
-        // 比对someip消息更改槽函数中serviceid对应的interface名称，与当前行存储的interface名称是否一致
-        if (serviceName != serviceInterface) continue;
-        QString sigName=sigPath.split('.').at(1);
-        if(sigName.contains('['))
-        {
-            auto index=sigName.indexOf('[');
-            sigName=sigName.left(index);
-        }
-        // 比对第二个字段是否包含field名称
-        if(sigName==fieldName)
-        {
-            QWidget* cell=tableWidget->cellWidget(row,5);
-            MLabel *label=qobject_cast<MLabel*>(cell);
-
-            QSTime tm=delayTimeMap.value(realname).first;
-            if(!tm.isNull())
-            {
-                if(!tm.data()->isValid())
-                    tm->start();
-                else
-                    tm->restart();
-            }
-            auto cpp=sigItem->data(RESTORE_CPPSTRUCT).value<std::shared_ptr<Cpp>>();
-            if(!cpp)
-                return;
-            auto phyvalue=cpp->getPhyValue().getValueNum();
-            tableWidget->item(row,2)->setText(QString::number(cpp->getPhyValue().getValueNum()));
-            tableWidget->item(row,4)->setText(QString::fromStdString(cpp->getRawValueNum()));
-            if(label)
-            {
-                label->setState((int)phyvalue==1?true:false);
-            }
-            else
-            {
-                MProgress* bar=qobject_cast<MProgress*>(cell);
-                if(bar)
-                {
-
-                    unsigned int barValue=MProgress::calculatePercentage(phyvalue,cpp->dataConstrs->lowerLimit,cpp->dataConstrs->upperLimit);
-                    bar->setValue(barValue);
-                    bar->setEnable(true);
-                }
-            }
-        }
-    }
+    auto someIpManager{SomeIpManager::Instance()};
+    auto arxmlFilePath{someIpManager->ServiceIdOfFileName[serviceId]};
+    auto service{AppSingleton<ArxmlServiceInfo>::instance().getServiceNameByServiceId(serviceId)};
+    auto key{service + "." + fieldName};
+    m_mutex.lock();
+    m_dealingField.insert(key);
+    m_mutex.unlock();
 }
 
 void DataWindow::addSignal()
@@ -300,6 +251,14 @@ void DataWindow::deleteSignal()
         const QString rn = cn + ":" + sn;
         signalRowMap.insert(rn,i);
     }
+    fieldRowMap.clear();
+    for(int i=0;i<tableWidget->rowCount();i++)
+    {
+        QString fieldName{tableWidget->item(i,1)->data(RESTORE_FIELDNAME).toString()};
+        auto serviceName{tableWidget->item(i,1)->data(RESTORE_SERVICENAME).toString()};
+        QString keyStr{serviceName + "." + fieldName};
+        fieldRowMap[keyStr].push_back(i);
+    }
 }
 
 void DataWindow::deleteAllsignal()
@@ -334,6 +293,7 @@ void DataWindow::deleteAllsignal()
         delayTimeMap.remove(realName);
     }
     signalRowMap.clear();
+    fieldRowMap.clear();
 }
 
 void DataWindow::findSignal()
@@ -474,12 +434,17 @@ void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo
         double upperLimit=std::get<2>(description);
         QMap<int,QString> textTable=std::get<3>(description);
         tableWidget->insertRow(row);
-        signalRowMap.insert(realname,row);
+        QString keyStr{siginfo.m_serviceName + "." + siginfo.m_fieldName};
+        fieldRowMap[keyStr].push_back(row);
         tableWidget->setRowHeight(row,ROW_HEIGHT);
         tableWidget->setItem(row,0,new QTableWidgetItem(vname));
         tableWidget->setItem(row,1,new QTableWidgetItem(siginfo.m_serviceName+"-"+signame));
         tableWidget->item(row,1)->setData(RESTORE_FILENAME,siginfo.m_fileName);
         tableWidget->item(row,1)->setData(RESTORE_CPPSTRUCT,QVariant::fromValue(siginfo.m_cpp));
+        tableWidget->item(row,1)->setData(RESTORE_FIELDNAME,QVariant::fromValue(siginfo.m_fieldName));
+        auto interfacePtr{AppSingleton<ArxmlServiceInfo>::instance().getInterfaceInformationByIName(siginfo.m_fileName, siginfo.m_serviceName)};
+        if (!interfacePtr) return;
+        tableWidget->item(row,1)->setData(RESTORE_SERVICENAME,interfacePtr->shortName.data());
         tableWidget->setItem(row,2,new QTableWidgetItem(""));
         tableWidget->setItem(row,3,new QTableWidgetItem("-"));
         tableWidget->setItem(row,4,new QTableWidgetItem(QString::number(lowerLimit)));
@@ -532,6 +497,58 @@ void DataWindow::processData()
     }
 
     m_dealingFrame.clear();
+    m_mutex.lock();
+    auto dealingFields{m_dealingField};
+    m_dealingField.clear();
+    m_mutex.unlock();
+    for (const auto &dealingField: dealingFields)
+    {
+        auto valueRows{fieldRowMap[dealingField]};
+        for (const auto &row: valueRows)
+        {
+            auto chnItem=tableWidget->item(row,0);
+            if (chnItem->text() != "Eth")
+                continue;
+            auto sigItem=tableWidget->item(row,1);
+            QString chnName=chnItem->text();
+            QString sigPath=sigItem->text();
+            QString realname{chnName + ":" + sigPath};
+
+            QWidget* cell=tableWidget->cellWidget(row,5);
+            MLabel *label=qobject_cast<MLabel*>(cell);
+
+            QSTime tm=delayTimeMap.value(realname).first;
+            if(!tm.isNull())
+            {
+                if(!tm.data()->isValid())
+                    tm->start();
+                else
+                    tm->restart();
+            }
+            auto cpp=sigItem->data(RESTORE_CPPSTRUCT).value<std::shared_ptr<Cpp>>();
+            if(!cpp)
+                return;
+            auto phyvalue=cpp->getPhyValue().getValueNum();
+            tableWidget->item(row,2)->setText(QString::number(cpp->getPhyValue().getValueNum()));
+            tableWidget->item(row,4)->setText(QString::fromStdString(cpp->getRawValueNum()));
+            if(label)
+            {
+                label->setState((int)phyvalue==1?true:false);
+            }
+            else
+            {
+                MProgress* bar=qobject_cast<MProgress*>(cell);
+                if(bar)
+                {
+
+                    unsigned int barValue=MProgress::calculatePercentage(phyvalue,cpp->dataConstrs->lowerLimit,cpp->dataConstrs->upperLimit);
+                    bar->setValue(barValue);
+                    bar->setEnable(true);
+                }
+            }
+        }
+    }
+
 }
 
 void DataWindow::appendOneSignal(const QString &sigName, const SigValueInfo &sigInfo)

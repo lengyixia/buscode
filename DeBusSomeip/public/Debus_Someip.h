@@ -296,6 +296,7 @@ int SDEVSOMEIP_EXPORT modifyVectorCppByRawData(ARXMLHANDLE handle,
 //修改数据库中预定义的field的元素的值根据接收到的rawdatra
 int SDEVSOMEIP_EXPORT modifyFieldInfoByRawData(ARXMLHANDLE handle, const c_int8_t *fieldName, char* rawData, c_uint32_t rawDataSize);
 
+int SDEVSOMEIP_EXPORT modifyFieldInfoByRawdataIgnoreVectorSize(ARXMLHANDLE handle, const c_int8_t *fieldName, char *rawdata, c_uint32_t rawdataSize);
 //设定Someip RAW数据接收或发送的回调函数
 int SDEVSOMEIP_EXPORT setSomeIpRawDataCallback(EthRawDataCallback cb);
 
@@ -334,7 +335,7 @@ using SomeIpRawDataParsedVec=std::vector<PSomeIpRawDataParsed>;
 int SDEVSOMEIP_EXPORT parseSomeIpRawData(const c_int8_t* data,c_uint64_t datalen,SomeIpRawDataParsedVec& result);
 
 int rebuildCppStruct(CharVector &rawData, std::shared_ptr<Cpp> cppStruct);
-
+int rebuildCppStructIgnoreVectorSize(CharVector &rawData, std::shared_ptr<Cpp> cppStruct);
 #ifdef __cplusplus
 } // extern "C"
 #endif

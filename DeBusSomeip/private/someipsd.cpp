@@ -337,14 +337,14 @@ AllSdMsg SomeIpSd::makeSdMessage(){
     for(auto& msg:arr){
         auto bytes=entryes.getOptionData(msg.first);
         auto& msgData=msg.second.data;
-        if(msg.second.type) //offer 服务
+        if(msg.second.type) //offer服务或者offer+find
         {
             uint32_t len=bytes.size();
             auto arr3=changeEndian(len);
             msgData.insert(msgData.end(),arr3.begin(),arr3.end());
             msgData.insert(msgData.end(),bytes.begin(),bytes.end());
         }
-        else
+        else //只发find
         {
             uint32_t len=0;
             auto arr3=changeEndian(len);
@@ -442,6 +442,7 @@ void SomeIpSd::deCodeSdDataFromRaw(ByteArray &data)
     while(decodeOptionsFromRaw(OptionData));
     //解析entry数据
     decodeEntrysFromRaw(entryData);
+
 }
 
 POption creatOptionFromRaw(OptionType tp,ByteArray &data)
@@ -603,7 +604,7 @@ PSdEntryBase creatEntryFromRaw(ByteArray &data,const vector<POption>& optionList
         stream>>entry->optionRefer.option1index;
         stream>>entry->optionRefer.option2index;
         stream>>entry->optionRefer.numberOfOpts.numberOfOptByte;
-        if(entry->optionRefer.numberOfOpts.numberOfOptByte&0xf0){
+        if(entry->optionRefer.numberOfOpts.numberOfOptByte&0xf0){           
             entry->addOption(optionList.at(entry->optionRefer.option1index));
         }
         if(entry->optionRefer.numberOfOpts.numberOfOptByte&0x0f){
@@ -1032,7 +1033,6 @@ void RequiredServiceEventEntryInfo::makeFindEntryDataFromThis(AllSdMsg &msgMap)
     auto& vec=msgMap[RequiredSdAddress].data;
     vec.insert(vec.end(),ret.begin(),ret.end());
     msgMap[RequiredSdAddress].port=RequiredSdTargetPort;
-    msgMap[RequiredSdAddress].type=false;
 }
 
 void RequiredServiceEventEntryInfo::setRemoteServerOption(const vector<POption> &list){

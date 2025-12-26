@@ -177,13 +177,15 @@ QList<ServiceInstanceInfoPair> SomeipServerClientSettingWindow::getOfferInstance
     return result;
 }
 
-void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName, const QByteArray &bytes)
+void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName, const QByteArray &bytes,int status)
 {
     addCallProcess(fieldName, Direction_ENUM::Rx, "Success", bytes);
+
     if (!p_CurrentClickItem) return;
     auto currentFieldName{p_CurrentClickItem->text()};
     QString arxmlfilePath{p_CurrentClickItem->data(FILE_NAME_ROLE).toString()};
     QString instanceName{p_CurrentClickItem->data(INSTANCE_NAME_ROLE).toString()};
+
     CharVector rawdatainArxml;
     if (!isFieldDataChanged(serviceId, method, bytes))
         return;
@@ -191,7 +193,7 @@ void SomeipServerClientSettingWindow::onSigRecvFieldValue(ServiceId serviceId, M
     // 如果传过来数据的Field与当前页面Field不同，则不对树结构进行刷新，在下一次切换到Field时会读取raw重新构建树结构
 
     if (currentFieldName != fieldName) return;
-
+    ui->label->setText(QString("%1: %2").arg(fieldName).arg(status == 0? "Success": "Error"));
     // 清空fieldmodel准备重新根据数据重建model
     p_FieldModel->removeAllData();
     // 根据rawdata更新fieldinfo对应的cpp
@@ -815,6 +817,13 @@ void SomeipServerClientSettingWindow::switchToFieldPage(const QString &fieldName
     auto fieldInfo{AppSingleton<ArxmlServiceInfo>::instance().getFieldInfoByName(arxmlfilePath, fieldName)};
     if (!fieldInfo)
         return;
+    auto instanceName{p_CurrentClickItem->data(INSTANCE_NAME_ROLE).toString()};
+    auto interfacePtr{AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(arxmlfilePath, instanceName)};
+    if (!interfacePtr) return;
+    FieldValue value;
+    someIpManger->readServiceFieldValue(interfacePtr->serviceInterfaceId, fieldName, &value);
+    auto ret{someIpManger->modifyFieldInfoByRawdataIgnoreVectorSize(arxmlfilePath, fieldName, QByteArray(value.value, value.len))};
+    ui->label->setText(QString("%1: %2").arg(fieldName).arg(ret == 0? "Success": "Error"));
     p_FieldModel->appendData(arxmlfilePath, fieldName);
     ui->propertiesView->expandAll();
 }
@@ -969,7 +978,7 @@ void SomeipServerClientSettingWindow::on_pb_Apply_clicked()
         QMessageBox::warning(this,tr("Waring"),tr("Failed to invoke the apply method."));
         return;
     }
-    emit someIpManger->sigUpDateFieldData(interfaceptr->serviceInterfaceId, 0, fieldName);
+    emit someIpManger->sigUpDateFieldData(interfaceptr->serviceInterfaceId, 0, fieldName,0);
     addCallProcess(p_CurrentClickItem->text(),Direction_ENUM::Tx,"Success",QByteArray(rawdata.data(), rawdata.size()));
 }
 

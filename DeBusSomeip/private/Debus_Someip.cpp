@@ -2178,3 +2178,126 @@ int rebuildMethodInArgument(ARXMLHANDLE handle, const c_int8_t *instanceName, co
         return PARSE_RAWDATA_ERROR;
     return SOMEIP_SUCCESS;
 }
+
+int modifyFieldInfoByRawdataIgnoreVectorSize(ARXMLHANDLE handle, const c_int8_t *fieldName, char *rawdata, c_uint32_t rawdataSize)
+{
+    READLOCKMAP;
+    std::cout << "sajdlksajdlksajdlks" << std::endl;
+    auto iter=ArxmlHandleMap.find(handle);
+    if(iter==ArxmlHandleMap.end())
+        return INVALID_ARXML_HANDLE;
+    auto us=iter->second;
+    std::shared_ptr<FieldInfo> fieldInfo{nullptr};
+    int ret{us->getFieldInfoByName(fieldName, fieldInfo)};
+    if(ret)
+        return ret;
+    std::vector<char> rawvector{std::vector<char>(rawdata, rawdata + rawdataSize)};
+    return rebuildCppStructIgnoreVectorSize(rawvector, fieldInfo->Cpp);
+}
+
+int rebuildCppStructIgnoreVectorSize(CharVector &rawData, std::shared_ptr<Cpp> cppStruct)
+{
+    auto category{cppStruct->categry};
+    switch (category) {
+    case STRING:
+    {
+        int dataSize{getSubelementSize(rawData)};
+        if (rawData.size() < dataSize)
+            return PARSE_RAWDATA_ERROR; // 剩余长度与解析出的长度不相符
+        cppStruct->rawValue = CharVector(rawData.begin(), rawData.begin() + dataSize);
+        rawData.erase(rawData.begin(), rawData.begin() + dataSize);
+    }
+        break;
+    case VECTOR:
+    {
+        int dataSize{getSubelementSize(rawData)};
+        if (rawData.size() < dataSize)
+            return PARSE_RAWDATA_ERROR; // 剩余长度不足以解析VECTOR类型
+        CharVector tmpRawdata{rawData.begin(), rawData.begin() + dataSize};
+        rawData.erase(rawData.begin(), rawData.begin() + dataSize);
+        auto subElements{cppStruct->subElements};
+        int subElementSize{(int)subElements->size()};
+        int index{0};
+        while ((index <= (subElementSize - 1)) && tmpRawdata.size())
+        {
+            auto ret{rebuildCppStruct(tmpRawdata, subElements->at(index))};
+            if (ret != 0)
+                return PARSE_RAWDATA_ERROR;
+            index ++;
+        }
+        break;
+    }
+    case STRUCTURE:
+    case ARRAY:
+    {
+        int dataSize{getSubelementSize(rawData)};
+        if (rawData.size() < dataSize)
+            return PARSE_RAWDATA_ERROR; // 剩余长度不足以解析ARRAY类型
+        CharVector tmpRawdata{rawData.begin(), rawData.begin() + dataSize};
+        rawData.erase(rawData.begin(), rawData.begin() + dataSize);
+        auto subElements{cppStruct->subElements};
+        for (auto subElement: *subElements)
+        {
+            auto ret{rebuildCppStruct(tmpRawdata, subElement)};
+            if (ret != 0)
+                return PARSE_RAWDATA_ERROR;
+        }
+        break;
+    }
+    case TYPE_REFERENCE:
+    {
+        auto dataType{cppStruct->type};
+        switch (dataType) {
+        case type_bool:
+        case type_int8_t:
+        case type_uint8_t:
+        {
+            if (rawData.size() < 1) return PARSE_RAWDATA_ERROR;
+            cppStruct->rawValue = CharVector(rawData.data(), rawData.data() + 1);
+            rawData.erase(rawData.begin(), rawData.begin() + 1);
+            break;
+        }
+        case type_int16_t:
+        case type_uint16_t:
+        {
+            if (rawData.size() < 2) return PARSE_RAWDATA_ERROR;
+            cppStruct->rawValue = CharVector(rawData.data(), rawData.data() + 2);
+            rawData.erase(rawData.begin(), rawData.begin() + 2);
+            std::reverse(cppStruct->rawValue.begin(), cppStruct->rawValue.end());
+            break;
+        }
+        case type_int32_t:
+        case type_uint32_t:
+        case type_float:
+        {
+            if (rawData.size() < 4) return PARSE_RAWDATA_ERROR;
+            cppStruct->rawValue = CharVector(rawData.data(), rawData.data() + 4);
+            rawData.erase(rawData.begin(), rawData.begin() + 4);
+            std::reverse(cppStruct->rawValue.begin(), cppStruct->rawValue.end());
+            break;
+        }
+        case type_int64_t:
+        case type_uint64_t:
+        case type_double:
+        {
+            if (rawData.size() < 8) return PARSE_RAWDATA_ERROR;
+            cppStruct->rawValue = CharVector(rawData.data(), rawData.data() + 8);
+            rawData.erase(rawData.begin(), rawData.begin() + 8);
+            std::reverse(cppStruct->rawValue.begin(), cppStruct->rawValue.end());
+            break;
+        }
+        case type_string:
+        {
+            cppStruct->rawValue = rawData;
+            break;
+        }
+        default:
+            break;
+        }
+        break;
+    }
+    default:
+        return PARSE_RAWDATA_ERROR;
+    }
+    return SOMEIP_SUCCESS;
+}

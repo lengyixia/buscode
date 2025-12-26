@@ -93,7 +93,7 @@ public slots:
     void copyControls();
     void addCopyControls(PanelWidgetBase* control);
     void setLastClickControl(PanelWidgetBase* control);
-    void onRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes);
+    void onRecvFieldValue(ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes,int status);
 
 signals:
     /// @date: 2024.08.23 change by jyq

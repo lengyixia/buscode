@@ -436,9 +436,12 @@ GraphicWidget::GraphicWidget(QWidget *parent)
     connect(pMsgReciever,&PeriodicMsgReceiver::readyRead,this,&GraphicWidget::onDataFrameReadyRead);
     //连接接收someip数据的信号
     auto someipManager=SomeIpManager::Instance();
-    connect(someipManager,&SomeIpManager::sigRecvFieldValue,this,&GraphicWidget::onSomeipFrameReadyRead);
-    //由于服务端点击Apply不会触发recvfield回调函数，因此在someip仿真界面点击Apply会触发一个信号，通知信号变化
-    connect(someipManager, &SomeIpManager::sigUpDateFieldData, this, &GraphicWidget::onSomeipFrameReadyRead);
+    connect(someipManager, &SomeIpManager::sigRecvFieldValue, this, [this](ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes,int status){
+        onSomeipFrameReadyRead(serviceId, method, fieldName, status);
+    });
+    connect(someipManager, &SomeIpManager::sigUpDateFieldData, this, [this](ServiceId serviceId,MethodId method,const QString& fieldName,int status){
+        onSomeipFrameReadyRead(serviceId, method, fieldName, status);
+    });
 }
 
 QList<QPair<QString, QString> > GraphicWidget::getChannelAndSignals()
@@ -1401,7 +1404,7 @@ void GraphicWidget::onDataFrameReadyRead(const PDataFrames &dataframes)
     }
 }
 
-void GraphicWidget::onSomeipFrameReadyRead(ServiceId serviceId, MethodId method, const QString &fieldName)
+void GraphicWidget::onSomeipFrameReadyRead(ServiceId serviceId, MethodId method, const QString &fieldName,int status)
 {
     if(!AppSingleton<ProjectObject>::instance().isRunning())
         return;

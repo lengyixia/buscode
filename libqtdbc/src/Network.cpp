@@ -1,4 +1,4 @@
-#include "Network.h"
+﻿#include "Network.h"
 
 #include <QDebug>
 #include <QRegularExpression>
@@ -46,6 +46,40 @@ Network::Network() :
 #endif
 {
     /* nothing to do here */
+}
+
+void Network::getIsCanFd_Brs(unsigned int CANID, bool &isCanFd, bool &brs)
+{
+    auto iter=attributeDefaults.find("CANFD_BRS");
+    if(iter!=attributeDefaults.end())
+    {
+        auto& v= iter.value();
+        switch(v.valueType){
+        case  AttributeValueType::Int:
+        case  AttributeValueType::Hex:
+            isCanFd=v.integerValue?true:false;
+            brs=v.integerValue?true:false;
+            break;
+        case AttributeValueType::Enum:
+            isCanFd=v.stringValue=="1"?true:false;
+            brs=v.stringValue=="1"?true:false;
+            break;
+        default:
+            break;
+        }
+        return;
+    }
+
+    auto iter2=attributeValues.find("BusType");
+    if(iter2!=attributeValues.end()){
+        auto &v=iter.value();
+        if(v.stringValue.contains("FD",Qt::CaseInsensitive)){
+            isCanFd=true;
+            brs=true;
+            return;
+        }
+    }
+
 }
 
 Node *Network::findNodeByName(QString name)

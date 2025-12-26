@@ -685,13 +685,15 @@ void ProjectSaveHelper::saveDataWindow(const QString &path, bool isExport)
                 if (tmpPath.size() < 2)
                     continue;
                 QString sigPath{tmpPath[0]};
+                QString fieldName{tmpPath.last()};
                 tmpPath.removeAt(0);
+                tmpPath.pop_back();
                 QString arxmlPath{tmpPath.join(":")};
                 if (isExport)
                 {
                     arxmlPath = proPath+"/"+QFileInfo(arxmlPath).fileName();
                 }
-                restoreContent = chnName + ":" + sigPath + ":" + arxmlPath;
+                restoreContent = chnName + ":" + sigPath + ":" + arxmlPath + ":" + fieldName;
             }
             else
             {
