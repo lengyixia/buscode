@@ -334,14 +334,6 @@ MainWindow::MainWindow(QWidget *parent)
     }
 
     mappingpage->autoBind();
-    //    //=================================================
-    //    initProjectHelper();
-    //    ui->stackedWidget->setCurrentIndex(0);
-    //    ui->configureBtn->setFocus();
-    //    //创建数据库加载窗口(项目加载要用)
-    //    databasepage = new DatabasePage(this);
-    //    databasepage->setModal(false);
-    //    databasepage->resize(630,395);
 
     PythonQt::init(PythonQt::IgnoreSiteModule|PythonQt::RedirectStdOut);
     //设定导入的python库的搜索路径

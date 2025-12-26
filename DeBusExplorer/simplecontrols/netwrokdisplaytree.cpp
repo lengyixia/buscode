@@ -1,4 +1,4 @@
-#include "netwrokdisplaytree.h"
+﻿#include "netwrokdisplaytree.h"
 #include "projectobject.h"
 #include "appsingleton.h"
 #include <QDebug>
@@ -16,6 +16,7 @@ NetWrokDisplayTree::NetWrokDisplayTree(ChannelType type,QWidget *parent)
     {
         m_rootItem = new QTreeWidgetItem(this,QStringList()<<tr("CAN NetWorks"));
         connect(&obj,&ProjectObject::canNumChange,this,&NetWrokDisplayTree::onCanNumChange);
+        qDebug()<<"ddddd:"<<obj.getChannelNum(CAN);
         onCanNumChange(obj.getChannelNum(CAN));
     }
     else if(type == LIN)

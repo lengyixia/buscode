@@ -662,14 +662,12 @@ void pythonIDE::initUi()
     QByteArray jsonData = file.readAll();
     file.close();
     QJsonDocument jsonDoc = QJsonDocument::fromJson(jsonData);
-    QJsonObject bookObj = jsonDoc.object()["book"].toObject();
+    QJsonObject bookObj = jsonDoc.object().value("book").toObject();
     // 填充QTreeWidget
     loadTableOfContents(bookObj, ui->treeWidgetContents);
     ui->splitter->setSizes(QList<int>()<<4000<<1000);
     ui->splitter->setStretchFactor(0,4);
     ui->splitter->setStretchFactor(1,1);
-    ui->labelChannelSelect->hide();
-    ui->chanelList->hide();
 }
 
 void pythonIDE::createCanMessagesItem(QStandardItem *chnNameItem)
@@ -684,7 +682,8 @@ void pythonIDE::createCanMessagesItem(QStandardItem *chnNameItem)
         msgItem->setData(21,Qt::UserRole+20);
         messagesItem->appendRow(msgItem);
         messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(msg->id)));
-        for(const auto &sig : msg->m_signals)
+
+        for(const auto &sig : std::as_const(msg->m_signals))
         {
             if(sig->getValueDescriptionTextAll().size() < 2)
             {
@@ -755,13 +754,13 @@ void pythonIDE::createFrxMessageItem(QStandardItem *chnNameItem)
     auto network = AppSingleton<DataBaseManager>::instance().getFibexNetwork(chnNameItem->text());
     QStandardItem *messagesItem = new QStandardItem("Messages");
     chnNameItem->appendRow(messagesItem);
-    for(const auto &message : network->m_frames)
+    for(const auto &message : std::as_const(network->m_frames))
     {
         QStandardItem *msgItem = new QStandardItem(message->name());
         msgItem->setData(24,Qt::UserRole+20);
         messagesItem->appendRow(msgItem);
         messagesItem->setChild(msgItem->index().row(),2,new QStandardItem(Utils::Base::formatHexNum(message->m_slotId)));
-        for(const auto &sig : message->m_signals)
+        for(const auto &sig : std::as_const(message->m_signals))
         {
             if(sig->getValueDescriptionTextAll().size() < 2)
             {
@@ -931,7 +930,7 @@ void pythonIDE::loadTableOfContents(const QJsonObject &bookObj, QTreeWidget *tre
 {
     QJsonArray tocArray = bookObj["tableOfContents"].toArray();
 
-    for (const QJsonValue &chapterValue : tocArray) {
+    for (const QJsonValue &chapterValue : std::as_const(tocArray)) {
         QJsonObject chapterObj = chapterValue.toObject();
         QString functionGroup = chapterObj["functionGroup"].toString();
 
@@ -941,7 +940,7 @@ void pythonIDE::loadTableOfContents(const QJsonObject &bookObj, QTreeWidget *tre
 
         // 获取小节信息
         QJsonArray sectionsArray = chapterObj["sections"].toArray();
-        for (const QJsonValue &sectionValue : sectionsArray)
+        for (const QJsonValue &sectionValue : std::as_const(sectionsArray))
         {
             // 创建子项
             QTreeWidgetItem *sectionItem = new QTreeWidgetItem(chapterItem);
@@ -1270,7 +1269,7 @@ void pythonIDE::on_chanelList_currentIndexChanged(const QString &arg1)
         ui->testRun->setToolTip(tr("Run"));
     }
     closeAllFiles();
-    for(auto const &filePath:moduleInfo.m_sapyPathList)
+    for(auto const &filePath:std::as_const(moduleInfo.m_sapyPathList))
     {
         openFile(filePath);
     }

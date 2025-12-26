@@ -49,6 +49,7 @@ private:
     void bindAll();
     void setControlRowNum(ChannelType type,QVBoxLayout *layout,
                           const QString &prefix,int num);
+    void autobindOnLoadingProject();
 
 private:
     Ui::MappingPage *ui;

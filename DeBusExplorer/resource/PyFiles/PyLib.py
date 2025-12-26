@@ -7,7 +7,6 @@ import inspect
 from PythonQt import *
 from typing import Tuple
 import csv
-from ctypes import *
 
 class EventType(Enum):
      eTimer = 0
@@ -182,7 +181,7 @@ def send_can_frame(bus_name:str,frame_name:str,option:int) -> int:
 def send_can_data_has_e2e(bus_name:str,frame_name:str,can_id:int,option:int,data:bytes,rolling_counter:int,callback) -> int:
     return m_bscore.sdevSendCanDataHasE2E(bus_name,frame_name,can_id,option,data,rolling_counter,callback)
 
-def send_can_frame_has_e2e(bus_name:str,frame_name:str,option:c_ubyte,rolling_counter:int,callback) -> int:
+def send_can_frame_has_e2e(bus_name:str,frame_name:str,option:int,rolling_counter:int,callback) -> int:
     return m_bscore.sdevSendCanFrameHasE2e(bus_name,frame_name,option,rolling_counter,callback)
 
 def send_can_data_has_e2e_ext(bus_name:str,frame_name:str,can_id:int,option:int,data:bytes,rolling_counter:int) -> int:

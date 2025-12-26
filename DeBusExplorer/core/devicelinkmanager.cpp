@@ -55,7 +55,6 @@ bool DeviceLinkManager::bindChannel(const QString &vName, const QString &rName)
     {
         QWriteLocker locker(&m_rwMutex);
         if(m_devConnMap.contains(vName)) return false;
-
         //打开端口并添加到handle中
         auto nameLatin1 = rName.toLatin1();
         auto nameCh = nameLatin1.data();
@@ -69,6 +68,7 @@ bool DeviceLinkManager::bindChannel(const QString &vName, const QString &rName)
             CloseChn(nameCh);
             return false;
         }
+
         m_devConnMap.insert(vName,rName);
     }
     //特殊处理fxr接口

@@ -53,7 +53,6 @@ double BsMessageWrapper::getSignalPhyValue(BsMessage* o, const QString &signalNa
     return o->m_frameData->sigs.value(signalName).phyValue;
 }
 
-const QString BsCore::beforeSendMsgModuleName{"beforeSendMsgModule"};
 
 BsCore::BsCore(QObject *parent)
     : QObject(parent)
@@ -875,12 +874,12 @@ QVariant BsCore::eventUdsDataOperation(const QString &moduleName, BsCore::eventT
     return m_container->callByModuleName(moduleName, fucName, QVariantList() << QVariant::fromValue(udsDataPtr->requestData) << QVariant::fromValue(udsDataPtr->data));
 }
 
-void BsCore::onBeforeSendMsg(const QString &moduleName, BsCore::eventType type, const QString &msgName, const quint32 &id, const quint32 &rollingCount, QByteArray &data) noexcept
+void BsCore::onBeforeSendMsg(const QString &ChnName, BsCore::eventType type, const QString &msgName, const quint32 &id, const quint32 &rollingCount, QByteArray &data) noexcept
 {
     QString calcCanE2eFucName = "";
-    if(getRegisterFucByModule(moduleName, type, QString::number(id), calcCanE2eFucName))//获取注册好的回调函数
+    if(getRegisterFucByModule(ChnName, type, QString::number(id), calcCanE2eFucName))//获取注册好的回调函数
     {
-        auto modifiedData{m_container->callByModuleName(moduleName,
+        auto modifiedData{m_container->callByModuleName(ChnName,
                                                       calcCanE2eFucName,
                                                       QVariantList()
                                                           << QVariant::fromValue(msgName)

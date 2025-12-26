@@ -22,7 +22,7 @@ class CanPeriodicMessage
 public:
     static QMutex m_allMsgMutex;
     static QList<CanPeriodicMessage*> m_allCycleMessage;
-    static void calcMsgDataByScriptBeforeSend(const QString &msgName, const quint32 &id, const quint32 &rollingCount, QByteArray &data) noexcept;
+    static void calcMsgDataByScriptBeforeSend(const QString &chnName, const QString &msgName, const quint32 &id, const quint32 &rollingCount, QByteArray &data) noexcept;
 
     CanPeriodicMessage(quint32 id = 0,const QString &chnName = "CAN-1",bool fd = false,bool brs = false,const QByteArray &message = QByteArray(8,0),
                        bool enable = false,int period = 15,int delay = 0,int times = 0,const QString &comment = "");

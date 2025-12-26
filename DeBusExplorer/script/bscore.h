@@ -1417,9 +1417,8 @@ signals:
 public:
     QMutex m_containerMutex;
     QList<SysVar> m_sysVarList;
-    static const QString beforeSendMsgModuleName;//模块名，正常注册的回调函数都挂在在某个模块（总线通道，比如"CAN-1"下，但计算e2e只有一个函数，所以自定义一个唯一的模块名即可
     QVariant eventUdsDataOperation(const QString &moduleName, BsCore::eventType type, const QVariant &udsDataPtrVar);
-    void onBeforeSendMsg(const QString &moduleName,
+    void onBeforeSendMsg(const QString &ChnName,
                                      BsCore::eventType type,
                                      const QString &msgName,
                                      const quint32 &id,
@@ -1429,7 +1428,7 @@ public:
 
 private:
     QByteArray m_byteArrayData{QByteArrayLiteral("\x11\x22\x00\x44\x55\x00")};
-    QHash<QString, ModuleInfo> m_modulesInfo ;
+    QHash<QString/*总线名称*/, ModuleInfo> m_modulesInfo ;
     PyContainer *m_container=nullptr;
     QString m_currentModuleName = "";
     //注册回调函数时用来保存函数名

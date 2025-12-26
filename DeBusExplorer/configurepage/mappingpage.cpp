@@ -5,6 +5,11 @@
 #include "devicelinkmanager.h"
 #include "appmessagebox.h"
 #include <QSet>
+#include "Debus_Common.h"
+#include "Debus_CAN.h"
+#include "Debus_LIN.h"
+#include "Debus_FLEXRAY.h"
+#include "Debus_ETHERNET.h"
 
 MappingPage::MappingPage(QWidget *parent) :
     QDialog(parent),
@@ -33,14 +38,26 @@ MappingPage::~MappingPage()
 
 //加载新项目时会调用该函数
 //根据项目文件存储的映射信息，重新设置映射
+
 void MappingPage::resetMapping(const QMap<QString,QString> &vrMap)
 {
-    for(auto &mapRow : m_mappingLoadRowList)
+    char allchn[20000];
+    GetAvaliableChns(allchn,20000);
+    QStringList list=QString(allchn).split(",",Qt::SkipEmptyParts);
+    if(!vrMap.empty())
     {
-        QString vName = mapRow->getVName();
-        mapRow->setRName(vrMap.value(vName,QString()));
+        for(auto &mapRow : m_mappingLoadRowList)
+        {
+            QString vName = mapRow->getVName();
+            QString rname=vrMap.value(vName,QString());
+            if(!list.contains(rname))
+                continue;
+            mapRow->setRName(rname);
+        }
     }
-    bindAll();
+
+    autobindOnLoadingProject();
+    on_okBtn_clicked();
 }
 
 void MappingPage::setBindChannelWhenOpen(ChannelType tp, const QStringList& list)
@@ -118,6 +135,7 @@ void MappingPage::showEvent(QShowEvent *)
 void MappingPage::onCanNumChange(int num)
 {
     setControlRowNum(CAN,ui->canLayout,"CAN",num);
+    ui->canNumberSbox->setValue(num);
 }
 
 //当项目重新设置可用的LIN接口时会调用的槽函数
@@ -125,6 +143,7 @@ void MappingPage::onCanNumChange(int num)
 void MappingPage::onLinNumChange(int num)
 {
     setControlRowNum(LIN,ui->linLayout,"LIN",num);
+    ui->linNumberSbox->setValue(num);
 }
 
 //当项目重新设置可用的FlexRay接口时会调用的槽函数
@@ -132,6 +151,7 @@ void MappingPage::onLinNumChange(int num)
 void MappingPage::onFxrNumChange(int num)
 {
     setControlRowNum(FLEXRAY,ui->flexrayLayout,"FlexRay",num);
+    ui->frNumberSbox->setValue(num);
 }
 
 //当项目重新设置可用的Ethernet接口时会调用的槽函数
@@ -139,6 +159,7 @@ void MappingPage::onFxrNumChange(int num)
 void MappingPage::onEthNumChange(int num)
 {
     setControlRowNum(ETHERNET,ui->ethernetLayout,"Ethernet",num);
+    ui->ethNumberSbox->setValue(num);
 }
 
 //找到没有被绑定的真实端口，并根据协议类型，填写到真实端口为空的控件上
@@ -160,6 +181,7 @@ void MappingPage::on_autoBtn_clicked()
             return;
     }
     QList<Channel> unusedList = AppSingleton<DeviceLinkManager>::instance().getUnusedChnList();
+    qDebug()<<"unusedList"<<unusedList.size();
     if(unusedList.isEmpty())
     {
         /// @date: 2024.06.24 change by MAHG
@@ -242,7 +264,6 @@ void MappingPage::on_okBtn_clicked()
         AppMessageBox::information(this,tr("Bind Error"),tr("%1 and %2 are bound to the same channel.").arg(errorPair.first,errorPair.second));
         return;
     }
-
     AppSingleton<ProjectObject>::instance().resetChannelNum(CAN, ui->canNumberSbox->value());
     AppSingleton<ProjectObject>::instance().resetChannelNum(LIN, ui->linNumberSbox->value());
     AppSingleton<ProjectObject>::instance().resetChannelNum(FLEXRAY, ui->frNumberSbox->value());
@@ -281,6 +302,7 @@ void MappingPage::bindAll()
             {
                 dlManager.unbindChannel(vName);
                 flag = dlManager.bindChannel(vName,rName) && flag;
+                qDebug()<<__LINE__<<dlManager.getDevConnMap().size();
             }
         }
     }
@@ -318,6 +340,77 @@ void MappingPage::setControlRowNum(ChannelType type, QVBoxLayout *layout, const 
             MappingLoadRow *m = static_cast<MappingLoadRow*>(item->widget());
             m_mappingLoadRowList.removeOne(m);
             delete m;
+        }
+    }
+}
+
+void MappingPage::autobindOnLoadingProject()
+{
+    QList<Channel> unusedList = AppSingleton<DeviceLinkManager>::instance().getUnusedChnList();
+    for(const auto &mapRow: m_mappingLoadRowList)
+    {
+        QString rName{mapRow->getRName()};
+        if (rName.isEmpty())
+            continue;
+        for (const auto &unusedChannel: unusedList)
+        {
+            if (unusedChannel.name == rName)
+            {
+                unusedList.removeOne(unusedChannel);
+                break;
+            }
+        }
+    }
+    if(unusedList.isEmpty())
+    {
+        /// @date: 2024.06.24 change by MAHG
+        /// @brief: 没端口需要绑定时不提示
+        //        AppMessageBox::information(this,tr("Tip"),tr("No idle ports detected."));
+        return;
+    }
+
+    QList<Channel> canList;
+    QList<Channel> linList;
+    QList<Channel> fxrList;
+    QList<Channel> ethList;
+    for(auto &chn : unusedList)
+    {
+        if(chn.type==CAN) canList.push_back(chn);
+        else if(chn.type==LIN) linList.push_back(chn);
+        else if(chn.type==FLEXRAY) fxrList.push_back(chn);
+        else if(chn.type==ETHERNET) ethList.push_back(chn);
+    }
+    int canIdx = 0;
+    int linIdx = 0;
+    int fxrIdx = 0;
+    int ethIdx = 0;
+
+    for(auto &mapRow : m_mappingLoadRowList)
+    {
+        QString vName = mapRow->getVName();
+        QString rName = mapRow->getRName();
+        if(!rName.isEmpty()) continue;
+
+        ChannelType type = Channel::getTypeByStr(vName);
+        if(type==CAN)
+        {
+            if(canIdx>=canList.size()) continue;
+            mapRow->setRName(canList[canIdx++].name);
+        }
+        else if(type==LIN)
+        {
+            if(linIdx>=linList.size()) continue;
+            mapRow->setRName(linList[linIdx++].name);
+        }
+        else if(type==FLEXRAY)
+        {
+            if(fxrIdx>=fxrList.size()) continue;
+            mapRow->setRName(fxrList[fxrIdx++].name);
+        }
+        else if(type==ETHERNET)
+        {
+            if(ethIdx>=ethList.size()) continue;
+            mapRow->setRName(ethList[ethIdx++].name);
         }
     }
 }
