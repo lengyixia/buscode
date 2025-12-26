@@ -822,8 +822,8 @@ void SomeipServerClientSettingWindow::switchToFieldPage(const QString &fieldName
     if (!interfacePtr) return;
     FieldValue value;
     someIpManger->readServiceFieldValue(interfacePtr->serviceInterfaceId, fieldName, &value);
-//    auto ret{someIpManger->modifyFieldInfoByRawdataIgnoreVectorSize(arxmlfilePath, fieldName, QByteArray(value.value, value.len))};
-//    ui->label->setText(QString("%1: %2").arg(fieldName).arg(ret == 0? "Success": "Error"));
+    auto ret{someIpManger->modifyFieldInfoByRawdataIgnoreVectorSize(arxmlfilePath, fieldName, QByteArray(value.value, value.len))};
+    ui->label->setText(QString("%1: %2").arg(fieldName).arg(ret == 0? "Success": "Error"));
     p_FieldModel->appendData(arxmlfilePath, fieldName);
     ui->propertiesView->expandAll();
 }

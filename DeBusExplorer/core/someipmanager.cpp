@@ -33,12 +33,12 @@ void SomeIpManager::serviceFieldValueMethodCallRespCallBack(ServiceId serviceId,
         {
             arxmlfilePath = ServiceIdOfFileName[serviceId];
         }
-//        auto ret{modifyFieldInfoByRawdataIgnoreVectorSize(arxmlfilePath, fieldName, bytes)};
-//        emit sigRecvFieldValue(serviceId, methodId, QString(fieldName), bytes, 0);
+        auto ret{modifyFieldInfoByRawdataIgnoreVectorSize(arxmlfilePath, fieldName, bytes)};
+        emit sigRecvFieldValue(serviceId, methodId, QString(fieldName), bytes, ret);
     }
     else
     {
-//        emit sigRecvMethodValue(serviceId, methodId, bytes, returncode);
+        emit sigRecvMethodValue(serviceId, methodId, bytes, returncode);
     }
 }
 
@@ -212,7 +212,8 @@ int SomeIpManager::setServiceFieldValue(ServiceId id, const QString fieldName, c
 
 bool SomeIpManager::configInstanceArxmlDefault(WindowId Winid, const QString fileName, const QString instanceName)
 {
-    SomeIpManager::Instance()->WillStartSomeIP();
+    if(AppSingleton<ProjectObject>::instance().isRunning())
+        SomeIpManager::Instance()->WillStartSomeIP();
     auto &arxmlServiceInfo{AppSingleton<ArxmlServiceInfo>::instance()};
     auto roleinArxml{arxmlServiceInfo.getInstanceType(fileName, instanceName)};
     if (roleinArxml == PROVIDED_INSTANCE)

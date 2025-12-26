@@ -2182,6 +2182,7 @@ int rebuildMethodInArgument(ARXMLHANDLE handle, const c_int8_t *instanceName, co
 int modifyFieldInfoByRawdataIgnoreVectorSize(ARXMLHANDLE handle, const c_int8_t *fieldName, char *rawdata, c_uint32_t rawdataSize)
 {
     READLOCKMAP;
+    std::cout << "sajdlksajdlksajdlks" << std::endl;
     auto iter=ArxmlHandleMap.find(handle);
     if(iter==ArxmlHandleMap.end())
         return INVALID_ARXML_HANDLE;
@@ -2209,7 +2210,21 @@ int rebuildCppStructIgnoreVectorSize(CharVector &rawData, std::shared_ptr<Cpp> c
         break;
     case VECTOR:
     {
-
+        int dataSize{getSubelementSize(rawData)};
+        if (rawData.size() < dataSize)
+            return PARSE_RAWDATA_ERROR; // 剩余长度不足以解析VECTOR类型
+        CharVector tmpRawdata{rawData.begin(), rawData.begin() + dataSize};
+        rawData.erase(rawData.begin(), rawData.begin() + dataSize);
+        auto subElements{cppStruct->subElements};
+        int subElementSize{(int)subElements->size()};
+        int index{0};
+        while ((index <= (subElementSize - 1)) && tmpRawdata.size())
+        {
+            auto ret{rebuildCppStruct(tmpRawdata, subElements->at(index))};
+            if (ret != 0)
+                return PARSE_RAWDATA_ERROR;
+            index ++;
+        }
         break;
     }
     case STRUCTURE:
