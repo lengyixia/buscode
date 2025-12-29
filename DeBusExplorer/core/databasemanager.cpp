@@ -424,7 +424,6 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                     {
                         int ret = 0;
                         ret = SetFrDbHandle(rChnName.toLatin1().data(),file);
-                        if(ret!=SUCCESS) qDebug() << __LINE__ << ret;
                     }
                 }
                 else
@@ -480,7 +479,7 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                         {
                             int ret = 0;
                             ret = SetFrDbHandle(rChnName.toLatin1().data(),file);
-                            if(ret!=SUCCESS) qDebug() << __LINE__ << ret;
+
                         }
                     }
                     else{

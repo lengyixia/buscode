@@ -302,7 +302,6 @@ void MappingPage::bindAll()
             {
                 dlManager.unbindChannel(vName);
                 flag = dlManager.bindChannel(vName,rName) && flag;
-                qDebug()<<__LINE__<<dlManager.getDevConnMap().size();
             }
         }
     }

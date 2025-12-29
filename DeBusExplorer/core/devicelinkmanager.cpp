@@ -206,5 +206,4 @@ void DeviceLinkManager::dealNewFxrBind(const QString &vChnName, const QString &r
 
     int ret = 0;
     ret = SetFrDbHandle(rChnName.toLatin1().data(),handle);
-    if(ret!=SUCCESS) qDebug() << __LINE__ << ret;
 }

@@ -211,7 +211,6 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
             auto sig = network->findSignalByName(signame);
             if(!sig)
                 return;
-            qDebug() << "sig->type" << sig->type;
 
             bool ok = false;
             double rawvalue = DBCHelper::getDefaultSignalValue(sig, network, &ok);

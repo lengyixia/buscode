@@ -82,7 +82,6 @@ void CanConfigurationWidget::addMessage(const QString chnName,  quint32 id)
     m_msgmodel->addNewRow(m_periodicMessages.size(),m_active,isEnable);
     //修改数据内容
     m_periodicMessages.last()->setDataFromDb(chnName,id);
-    qDebug()<<"addMessage End";
 }
 
 void CanConfigurationWidget::initMsgView(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages)

@@ -36,7 +36,7 @@ BusNode::BusNode(BusNode::BusNodeType bnType, QWidget *parent)
 
 BusNode::~BusNode()
 {
-    qDebug() << __func__;
+
 }
 
 void BusNode::setName(const QString &name)
