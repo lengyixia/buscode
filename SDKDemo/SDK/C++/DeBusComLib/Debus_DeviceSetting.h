@@ -1,13 +1,13 @@
-﻿#ifndef SDEV_DEVICESETTING_H
-#define SDEV_DEVICESETTING_H
-#include "SDev_Types.h"
+#ifndef DEBUS_DEVICESETTING_H
+#define DEBUS_DEVICESETTING_H
+#include "Debus_Types.h"
 
 /*
  *The package includes interfaces for setting common parameters of Simulation devices.
  *
  */
 
-using namespace SDevice;
+using namespace DeBusDevice;
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -20,7 +20,7 @@ extern "C" {
  * \param@in len: the size of the array.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_GetDevNames(c_int8_t *nameList, c_uint16_t len);
+DEBUS_EXPORT int     GetDevNames(c_int8_t *nameList, c_uint16_t len);
 
 /*!
  *  Retrieve all avaliable chn of a device,
@@ -30,7 +30,7 @@ SDEVICE_EXPORT int    SDev_GetDevNames(c_int8_t *nameList, c_uint16_t len);
  * \param@in len: the size of the array.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_GetChnsOfDev(const c_int8_t *devName, ChannelInfo* info, c_uint16_t*len);
+DEBUS_EXPORT int     GetChnsOfDev(const c_int8_t *devName, ChannelInfo* info, c_uint16_t*len);
 /*!
  * Obtain the firmware version of the SDevcie
  * \param@in devname: the device's name to be operate
@@ -38,23 +38,23 @@ SDEVICE_EXPORT int    SDev_GetChnsOfDev(const c_int8_t *devName, ChannelInfo* in
  * \param@in len: the size of the array.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_GetDevFirmware(const c_int8_t *devname, c_int8_t*version,c_uint16_t len);
+DEBUS_EXPORT int     GetDevFirmware(const c_int8_t *devname, c_int8_t*version,c_uint16_t len);
 
 /**
- * @brief SDev_GetDevType
+ * @brief  GetDevType
  * @param devname
  * @param type   which is defined in TagDeviceType
  * @return
  */
-SDEVICE_EXPORT int    SDev_GetDevType(const c_int8_t *devname, c_int8_t*type);
+DEBUS_EXPORT int     GetDevType(const c_int8_t *devname, c_int8_t*type);
 
 /*!
  *  Set/Clear the callback function for detection device change
  * \param@in obj: a callback obj
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SetDevChangeCallBack(DevInfoCallBack cb);
-SDEVICE_EXPORT int    SDev_ClearDevChangeCallBack();
+DEBUS_EXPORT int     SetDevChangeCallBack(DevInfoCallBack cb);
+DEBUS_EXPORT int     ClearDevChangeCallBack();
 
 /*!
  *  Send raw data to the lower computer in cmd format as a byte array, such as 0xaf, 0x80, 0xc5
@@ -63,7 +63,7 @@ SDEVICE_EXPORT int    SDev_ClearDevChangeCallBack();
  * \param@in len: byte array's size
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SendRawDataToDev(const c_int8_t *devName,
+DEBUS_EXPORT int     SendRawDataToDev(const c_int8_t *devName,
                                         c_uint8_t* rawdata,
                                         c_uint32_t len
                                         );
@@ -74,7 +74,7 @@ SDEVICE_EXPORT int    SDev_SendRawDataToDev(const c_int8_t *devName,
  * \param@in len: byte array's size
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SendRawDataStrToDev(const c_int8_t *devName,
+DEBUS_EXPORT int     SendRawDataStrToDev(const c_int8_t *devName,
                                                     c_uint8_t* rawdata
                                            );
 /*!
@@ -83,10 +83,10 @@ SDEVICE_EXPORT int    SDev_SendRawDataStrToDev(const c_int8_t *devName,
  * \param@in obj: a callback obj
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SetRecvDevRawDataCallBack(const c_int8_t *devName,
+DEBUS_EXPORT int     SetRecvDevRawDataCallBack(const c_int8_t *devName,
                                                           DevRawDataCallBack cb
                                                  );
-SDEVICE_EXPORT int    SDev_ClearRecvDevRawDataCallBack(const c_int8_t *devName
+DEBUS_EXPORT int     ClearRecvDevRawDataCallBack(const c_int8_t *devName
                                                    );
 
 
@@ -100,7 +100,7 @@ SDEVICE_EXPORT int    SDev_ClearRecvDevRawDataCallBack(const c_int8_t *devName
  * \param@in maxWaitTime: max waiting for response's time
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SendCommandWaitResponse(const c_int8_t *devName,
+DEBUS_EXPORT int     SendCommandWaitResponse(const c_int8_t *devName,
                                                const c_uint8_t* cmd,
                                                c_uint32_t cmdLen,
                                                c_uint8_t* resp,
@@ -119,7 +119,7 @@ SDEVICE_EXPORT int    SDev_SendCommandWaitResponse(const c_int8_t *devName,
  * \param@in maxWaitTime: max waiting for response's time
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SendCommandStrWaitResponse(const c_int8_t *devName,
+DEBUS_EXPORT int     SendCommandStrWaitResponse(const c_int8_t *devName,
                                                   const c_int8_t* cmd,
                                                   c_uint8_t* resp,
                                                   c_uint32_t* respLen,
@@ -131,7 +131,7 @@ SDEVICE_EXPORT int    SDev_SendCommandStrWaitResponse(const c_int8_t *devName,
  * \param@in enable: 1:enable,0:diable
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_EnableEmbeddedEmulation(const c_int8_t *devName,c_uint8_t enable);
+DEBUS_EXPORT int   EnableEmbeddedEmulation(const c_int8_t *devName,c_uint8_t enable);
 
 /*!
  *  Get the EmbeddedEmulation of a device.
@@ -139,7 +139,7 @@ SDEVICE_EXPORT int  SDev_EnableEmbeddedEmulation(const c_int8_t *devName,c_uint8
  * \param@in/out enable: 1:enable,0:diable
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetEmbeddedEmulationState(const c_int8_t *devName,c_uint8_t* enable);
+DEBUS_EXPORT int   GetEmbeddedEmulationState(const c_int8_t *devName,c_uint8_t* enable);
 
 /*!
  *  Get the sdcard CRC of a device.
@@ -148,14 +148,14 @@ SDEVICE_EXPORT int  SDev_GetEmbeddedEmulationState(const c_int8_t *devName,c_uin
  * \param@in/out leng: input the array size and output the real CRC size.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetSdCardCrc(const c_int8_t *devName,c_uint8_t* crc,c_uint8_t* len);
+DEBUS_EXPORT int   GetSdCardCrc(const c_int8_t *devName,c_uint8_t* crc,c_uint8_t* len);
 
 /*!
  *  Reboot the device.
  * \param@in devName: the device's name to be operate
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_RebootDevice(const c_int8_t *devName);
+DEBUS_EXPORT int   RebootDevice(const c_int8_t *devName);
 
 /*!
  *  Get the chn state of a device.
@@ -164,7 +164,7 @@ SDEVICE_EXPORT int  SDev_RebootDevice(const c_int8_t *devName);
  * \param@in/out len: input the array size and output the real state size.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetDevChnState(const c_int8_t *devName,c_uint8_t* state,c_uint8_t* len);
+DEBUS_EXPORT int   GetDevChnState(const c_int8_t *devName,c_uint8_t* state,c_uint8_t* len);
 
 /*!
  *  enable/disable the trigger in in the device.
@@ -172,21 +172,21 @@ SDEVICE_EXPORT int  SDev_GetDevChnState(const c_int8_t *devName,c_uint8_t* state
  * \param@in enable: 0:disable,1:enable
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_SetTrggerInEnable(const c_int8_t *devName,c_uint8_t ifenable);
+DEBUS_EXPORT int   SetTrggerInEnable(const c_int8_t *devName,c_uint8_t ifenable);
 /*!
  *  get the trigger in enable state in device.
  * \param@in devName: the device's name to be operate
  * \param@in state: 0:disable,1:enable
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetTrggerInEnable(const c_int8_t *devName,c_uint8_t* state);
+DEBUS_EXPORT int   GetTrggerInEnable(const c_int8_t *devName,c_uint8_t* state);
 /*!
  *  read the trigger in state of the device.
  * \param@in devName: the device's name to be operate
  * \param@in/out state: bit0: trigger in 0 state,bit1: trigger in 1 state,...
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_ReadTriggerInState(const c_int8_t *devName,c_uint32_t* state);
+DEBUS_EXPORT int   ReadTriggerInState(const c_int8_t *devName,c_uint32_t* state);
 
 /**
  * @brief 注册/清除设备DI采集口状态改变时调用的回调函数
@@ -194,13 +194,13 @@ SDEVICE_EXPORT int  SDev_ReadTriggerInState(const c_int8_t *devName,c_uint32_t* 
  * @param cb：回调函数
  * @return
  */
-SDEVICE_EXPORT int  SDev_SetTriggerInStateChangeCallback(const c_int8_t *devName,DIInputCallBack cb);
-SDEVICE_EXPORT int  SDev_ClearTriggerInStateChangeCallback(const c_int8_t *devName);
+DEBUS_EXPORT int   SetTriggerInStateChangeCallback(const c_int8_t *devName,DIInputCallBack cb);
+DEBUS_EXPORT int   ClearTriggerInStateChangeCallback(const c_int8_t *devName);
 /**
  * @brief 清除所有DI采集回调函数
  * @return
  */
-SDEVICE_EXPORT int  SDev_ClearAllTriggerInStateChangeCallback();
+DEBUS_EXPORT int   ClearAllTriggerInStateChangeCallback();
 
 /*!
  *  set the Mode of the trigger out port.
@@ -208,7 +208,7 @@ SDEVICE_EXPORT int  SDev_ClearAllTriggerInStateChangeCallback();
  * \param@in mode: 0: DO mode,1:PWM mode
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_SetTriggerOutMode(const c_int8_t *devName,c_uint8_t index,c_uint8_t mode);
+DEBUS_EXPORT int   SetTriggerOutMode(const c_int8_t *devName,c_uint8_t index,c_uint8_t mode);
 
 /*!
  *  get the Mode of the trigger out port.
@@ -216,7 +216,7 @@ SDEVICE_EXPORT int  SDev_SetTriggerOutMode(const c_int8_t *devName,c_uint8_t ind
  * \param@in mode: 0: DO mode,1:PWM mode
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetTriggerOutMode(const c_int8_t *devName,c_uint8_t index,c_uint8_t* mode);
+DEBUS_EXPORT int   GetTriggerOutMode(const c_int8_t *devName,c_uint8_t index,c_uint8_t* mode);
 
 /*!
  *  set the frequency of the PWM,when in PWM mode.
@@ -224,7 +224,7 @@ SDEVICE_EXPORT int  SDev_GetTriggerOutMode(const c_int8_t *devName,c_uint8_t ind
  * \param@in frequency: must be 1-10Khz
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_SetPwmFrequency(const c_int8_t *devName,c_uint8_t index,c_uint16_t frequency);
+DEBUS_EXPORT int   SetPwmFrequency(const c_int8_t *devName,c_uint8_t index,c_uint16_t frequency);
 
 /*!
  *  get the frequency of the PWM,when in PWM mode.
@@ -232,7 +232,7 @@ SDEVICE_EXPORT int  SDev_SetPwmFrequency(const c_int8_t *devName,c_uint8_t index
  * \param@in/out frequency: must be 1-10Khz
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetPwmFrequency(const c_int8_t *devName,c_uint8_t index,c_uint16_t* frequency);
+DEBUS_EXPORT int   GetPwmFrequency(const c_int8_t *devName,c_uint8_t index,c_uint16_t* frequency);
 
 /*!
  *  Set the duty radio of the PWM,when in PWM mode.
@@ -240,7 +240,7 @@ SDEVICE_EXPORT int  SDev_GetPwmFrequency(const c_int8_t *devName,c_uint8_t index
  * \param@in duty: must be 0-100
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_SetPwmDutyRadio(const c_int8_t *devName,c_uint8_t index,c_uint8_t duty);
+DEBUS_EXPORT int   SetPwmDutyRadio(const c_int8_t *devName,c_uint8_t index,c_uint8_t duty);
 
 /*!
  *  Get the duty radio of the PWM,when in PWM mode.
@@ -248,7 +248,7 @@ SDEVICE_EXPORT int  SDev_SetPwmDutyRadio(const c_int8_t *devName,c_uint8_t index
  * \param@in duty: must be 0-100
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetPwmDutyRadio(const c_int8_t *devName,c_uint8_t index,c_uint8_t* duty);
+DEBUS_EXPORT int   GetPwmDutyRadio(const c_int8_t *devName,c_uint8_t index,c_uint8_t* duty);
 
 /*!
  *  set the can msg to send when PWM pulse up or down.
@@ -259,7 +259,7 @@ SDEVICE_EXPORT int  SDev_GetPwmDutyRadio(const c_int8_t *devName,c_uint8_t index
  * \param@in canMsg: canMsg to be send.inneeded when option is 0.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_SetPwmTrgCanMsg(const c_int8_t *devName,
+DEBUS_EXPORT int   SetPwmTrgCanMsg(const c_int8_t *devName,
                                               c_uint8_t index,
                                               c_uint8_t option,
                                               c_uint16_t delay=0,
@@ -273,7 +273,7 @@ SDEVICE_EXPORT int  SDev_SetPwmTrgCanMsg(const c_int8_t *devName,
  * \param@in canMsg: canMsg to be send.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetPwmTrgCanMsg(const c_int8_t *devName,
+DEBUS_EXPORT int   GetPwmTrgCanMsg(const c_int8_t *devName,
                                         c_uint8_t index,
                                         c_uint8_t* option,
                                         c_uint16_t* delay,
@@ -285,8 +285,8 @@ SDEVICE_EXPORT int  SDev_GetPwmTrgCanMsg(const c_int8_t *devName,
  * \param@in state: 1: output,0 : no output,2:tonggle
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_TriggerOut(const c_int8_t *devName,c_uint8_t index,c_uint8_t state);
-SDEVICE_EXPORT int  SDev_GetTriggerOutState(const c_int8_t *devName,c_uint8_t index,c_uint8_t* state);
+DEBUS_EXPORT int   TriggerOut(const c_int8_t *devName,c_uint8_t index,c_uint8_t state);
+DEBUS_EXPORT int   GetTriggerOutState(const c_int8_t *devName,c_uint8_t index,c_uint8_t* state);
 /*!
  *  Get MAC address of a device.
  * \param@in devName: the device's name to be operate
@@ -294,7 +294,7 @@ SDEVICE_EXPORT int  SDev_GetTriggerOutState(const c_int8_t *devName,c_uint8_t in
  * \param@in/out len: input the array size and output the real addr size.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetMacAddr(const c_int8_t *devName,c_uint8_t* addr,c_uint8_t* len);
+DEBUS_EXPORT int   GetMacAddr(const c_int8_t *devName,c_uint8_t* addr,c_uint8_t* len);
 
 /*!
  *  Get Model name of a device.
@@ -303,7 +303,7 @@ SDEVICE_EXPORT int  SDev_GetMacAddr(const c_int8_t *devName,c_uint8_t* addr,c_ui
  * \param@in/out len: input the array size and output the real modelName size.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetModelName(const c_int8_t *devName, c_uint8_t* modelName, c_uint8_t* len);
+DEBUS_EXPORT int   GetModelName(const c_int8_t *devName, c_uint8_t* modelName, c_uint8_t* len);
 
 /*!
  *  Get Custom name of a device.
@@ -312,7 +312,7 @@ SDEVICE_EXPORT int  SDev_GetModelName(const c_int8_t *devName, c_uint8_t* modelN
  * \param@in/out len: input the array size and output the real customName size.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetCustomName(const c_int8_t *devName, c_uint8_t* customName, c_uint8_t* len);
+DEBUS_EXPORT int   GetCustomName(const c_int8_t *devName, c_uint8_t* customName, c_uint8_t* len);
 
 /*!
  *  Get function list of a device from iEngine.
@@ -320,28 +320,28 @@ SDEVICE_EXPORT int  SDev_GetCustomName(const c_int8_t *devName, c_uint8_t* custo
  * \param@in/out function: a pointer of c_uint32_t and function will put the result in it.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetDeviceFunction(const c_int8_t *devName, c_uint32_t* function);
+DEBUS_EXPORT int   GetDeviceFunction(const c_int8_t *devName, c_uint32_t* function);
 /*!
  *  Get function list of a device from slave.
  * \param@in devName: the device's name to be operate
  * \param@in/out function: a pointer of c_uint32_t and function will put the result in it.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetDeviceFunctionFromDevice(const c_int8_t *devName, c_uint32_t* function);
+DEBUS_EXPORT int   GetDeviceFunctionFromDevice(const c_int8_t *devName, c_uint32_t* function);
 
 /*!
  *  Tell the device to save config.
  * \param@in devName: the device's name to be operate
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_SaveUserConfig(const c_int8_t *devName);
+DEBUS_EXPORT int   SaveUserConfig(const c_int8_t *devName);
 
 /*!
  *  Tell the device to restore to default.
  * \param@in devName: the device's name to be operate
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_RestoreToDefault(const c_int8_t *devName);
+DEBUS_EXPORT int   RestoreToDefault(const c_int8_t *devName);
 
 /*!
  *  Get the IPv4 address of a device.
@@ -351,19 +351,19 @@ SDEVICE_EXPORT int  SDev_RestoreToDefault(const c_int8_t *devName);
  * \param@in/out gateway: a pointer of a interger and function will put the gateway in it.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetIpSettings(const c_int8_t *devName,
+DEBUS_EXPORT int   GetIpSettings(const c_int8_t *devName,
                                      c_uint32_t* ip,
                                      c_uint32_t* mask,
                                      c_uint32_t* gateway
                                      );
 
 /*!
- * \brief SDev_GetVlanSettings :读取下位机VLAN
+ * \brief  GetVlanSettings :读取下位机VLAN
  * \param devName
  * \param vlanid
  * \return
  */
-SDEVICE_EXPORT int  SDev_GetVlanSettings(const c_int8_t *devName,
+DEBUS_EXPORT int   GetVlanSettings(const c_int8_t *devName,
                                      c_uint16_t* vlanid
                                      );
 
@@ -375,19 +375,19 @@ SDEVICE_EXPORT int  SDev_GetVlanSettings(const c_int8_t *devName,
  * \param@in gateway: gateway to be set.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_SetIpAddress(const c_int8_t *devName,
+DEBUS_EXPORT int   SetIpAddress(const c_int8_t *devName,
                                     c_uint32_t ip,
                                     c_uint32_t mask,
                                     c_uint32_t gateway
                                     );
 
 /*!
- * \brief SDev_SetVlanSettings :设定下位机的VLAN,有些型号设备不支持VLAN设定
+ * \brief  SetVlanSettings :设定下位机的VLAN,有些型号设备不支持VLAN设定
  * \param devName
  * \param vlanid
  * \return
  */
-SDEVICE_EXPORT int  SDev_SetVlanSettings(const c_int8_t *devName,
+DEBUS_EXPORT int   SetVlanSettings(const c_int8_t *devName,
                                      c_uint16_t vlanid
                                     );
 /**
@@ -397,11 +397,11 @@ SDEVICE_EXPORT int  SDev_SetVlanSettings(const c_int8_t *devName,
  * @param mask
  * @return Function execution result，see ReturnCode defined.
  */
-SDEVICE_EXPORT int SDev_SetIPV6Address(const c_int8_t *devName,
+DEBUS_EXPORT int  SetIPV6Address(const c_int8_t *devName,
                                         c_int8_t* ip,
                                         c_int8_t mask
                                       );
-SDEVICE_EXPORT int SDev_GetIPV6Address(const c_int8_t *devName,
+DEBUS_EXPORT int  GetIPV6Address(const c_int8_t *devName,
                                         c_int8_t* ip,
                                         c_uint16_t len,
                                         c_int8_t* mask
@@ -412,7 +412,7 @@ SDEVICE_EXPORT int SDev_GetIPV6Address(const c_int8_t *devName,
  * \param@in/out port: a pointer of a interger and function will put the ip in it.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetUdpPort(const c_int8_t *devName,
+DEBUS_EXPORT int   GetUdpPort(const c_int8_t *devName,
                                   c_uint16_t* port
                                   );
 /*!
@@ -421,7 +421,7 @@ SDEVICE_EXPORT int  SDev_GetUdpPort(const c_int8_t *devName,
  * \param@in port: port to be set.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_SetUdpPort(const c_int8_t *devName,
+DEBUS_EXPORT int   SetUdpPort(const c_int8_t *devName,
                                   c_uint16_t port
                                   );
 /*!
@@ -431,7 +431,7 @@ SDEVICE_EXPORT int  SDev_SetUdpPort(const c_int8_t *devName,
  * \param@in len: the byte array's len
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetDeviceTime(const c_int8_t *devName,
+DEBUS_EXPORT int   GetDeviceTime(const c_int8_t *devName,
                                      c_uint8_t* time,
                                      c_uint8_t  len
                                      );
@@ -440,7 +440,7 @@ SDEVICE_EXPORT int  SDev_GetDeviceTime(const c_int8_t *devName,
  * \param@in devName: the device's name to be operate
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_SetLocalTimeToDevice(const c_int8_t *devName
+DEBUS_EXPORT int   SetLocalTimeToDevice(const c_int8_t *devName
                                             );
 
 /*!
@@ -449,7 +449,7 @@ SDEVICE_EXPORT int  SDev_SetLocalTimeToDevice(const c_int8_t *devName
  * \param@in time: input time string
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_SetUserTimeToDevice(const c_int8_t *devName,
+DEBUS_EXPORT int   SetUserTimeToDevice(const c_int8_t *devName,
                                            c_int8_t* time
                                            );
 
@@ -459,7 +459,7 @@ SDEVICE_EXPORT int  SDev_SetUserTimeToDevice(const c_int8_t *devName,
  * \param@in enable: open/close
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_SetiEngineHighSpeedEnable(const c_int8_t *devName,
+DEBUS_EXPORT int   SetiEngineHighSpeedEnable(const c_int8_t *devName,
                                            bool enable
                                            );
 
@@ -469,33 +469,33 @@ SDEVICE_EXPORT int  SDev_SetiEngineHighSpeedEnable(const c_int8_t *devName,
  * \param@in mode: defined in ENUM EthDevWorkMode
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_SetEthDeviceWorkMode(const c_int8_t *devName,
+DEBUS_EXPORT int   SetEthDeviceWorkMode(const c_int8_t *devName,
                                              char mode
                                             );
 
-SDEVICE_EXPORT int  SDev_GetEthDeviceWorkMode(const c_int8_t *devName,
+DEBUS_EXPORT int   GetEthDeviceWorkMode(const c_int8_t *devName,
                                             char* mode
                                             );
 
 
 //设置以太网网关的电脑口是否统计数据
 /*!
- * \brief SDev_SetEthCPortStatisticEnable:使能/禁用以太网的C口(与上位机连接的口)数据统计功能
+ * \brief  SetEthCPortStatisticEnable:使能/禁用以太网的C口(与上位机连接的口)数据统计功能
  * \param devName
  * \param enable
  * \return
  */
-SDEVICE_EXPORT int SDev_SetEthCPortStatisticEnable(const c_int8_t *devName,c_int8_t enable);
-SDEVICE_EXPORT int SDev_GetEthCPortStatisticEnable(const c_int8_t *devName,c_int8_t *enable);
+DEBUS_EXPORT int  SetEthCPortStatisticEnable(const c_int8_t *devName,c_int8_t enable);
+DEBUS_EXPORT int  GetEthCPortStatisticEnable(const c_int8_t *devName,c_int8_t *enable);
 /*!
- * \brief SDev_ReadEthCPortStatistic:读取以太网的C口的统计数据
+ * \brief  ReadEthCPortStatistic:读取以太网的C口的统计数据
  * \param devName
  * \param staticticData
  * \param time:
  * \return
  */
-SDEVICE_EXPORT int SDev_ReadEthCPortStatistic(const c_int8_t *devName,EthStaticsticData* staticticData,TIMESTAMP* time);
+DEBUS_EXPORT int  ReadEthCPortStatistic(const c_int8_t *devName,EthStaticsticData* staticticData,TIMESTAMP* time);
 #ifdef __cplusplus
 } // extern "C"
 #endif
-#endif // SDEV_DEVICESETTING_H
+#endif // DEBUS_DEVICESETTING_H

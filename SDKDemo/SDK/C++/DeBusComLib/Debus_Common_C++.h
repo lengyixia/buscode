@@ -7,10 +7,10 @@
  * object to DLL when you want to register a class member function to the DLL.
  */
 
-#include "SDev_Types.h"
+#include "Debus_Types.h"
 #include <functional>
 #include <memory>
-using namespace  SDevice ;
+using namespace  DeBusDevice ;
 
 /*!
  *  Prototype of using RxDataMessage structure to receive message callback function object
@@ -124,90 +124,90 @@ extern "C" {
  *  Set a universal message read callback function that is equivalent to wbSetRecvCallBack wbSetHandleRecvCallBack
  * \param@in chnName/handle: the dest to operate
  * \param@in obj: a callback obj
- * \return Function execution result，see ReturnCode defined in SDev_Types.h.
+ * \return Function execution result，see ReturnCode defined in  Types.h.
  * */
-SDEVICE_EXPORT int SDev_SetRecvCallBackObj(const c_int8_t *chnName, RECV_FUNCITON_OBJECT obj);
-SDEVICE_EXPORT int SDev_SetHandleRecvCallBackObj(C_HANDLE handle, RECV_FUNCITON_OBJECT obj);
+DEBUS_EXPORT int  SetRecvCallBackObj(const c_int8_t *chnName, RECV_FUNCITON_OBJECT obj);
+DEBUS_EXPORT int  SetHandleRecvCallBackObj(C_HANDLE handle, RECV_FUNCITON_OBJECT obj);
 
 
 /*!
  *  Set the bus load rate read callback function obj, which has the same effect as wbSetCanRecvBusLoadCallBack
  * \param@in chnName/handle: the dest to operate
  * \param@in obj: a callback obj
- * \return Function execution result，see ReturnCode defined in SDev_Types.h.
+ * \return Function execution result，see ReturnCode defined in  Types.h.
  * */
-SDEVICE_EXPORT int SDev_SetRecvBusLoadCallBackObj(const c_int8_t *chnName, BUSLOAD_FUNCTION_OBJ obj);
-SDEVICE_EXPORT int SDev_SetHandleRecvBusLoadCallBackObj(C_HANDLE handle, BUSLOAD_FUNCTION_OBJ obj);
+DEBUS_EXPORT int  SetRecvBusLoadCallBackObj(const c_int8_t *chnName, BUSLOAD_FUNCTION_OBJ obj);
+DEBUS_EXPORT int  SetHandleRecvBusLoadCallBackObj(C_HANDLE handle, BUSLOAD_FUNCTION_OBJ obj);
 
 /*!
  *  Set the callback function for reading CAN data, which is equivalent to wbSetCanRecvCallBack or wbSetCanHandleRecvCallBack
  * \param@in chnName/handle: the dest to operate
  * \param@in obj: a callback obj
- * \return Function execution result，see ReturnCode defined in SDev_Types.h.
+ * \return Function execution result，see ReturnCode defined in  Types.h.
  * */
-SDEVICE_EXPORT int SDev_SetCanRecvCallBackObj(const c_int8_t *chnName, CAN_RECV_FUNCITON_OBJECT obj);
+DEBUS_EXPORT int  SetCanRecvCallBackObj(const c_int8_t *chnName, CAN_RECV_FUNCITON_OBJECT obj);
 
 /*!
  *  Set CAN error frame statistics callback function
  * \param@in chnName/handle: the dest to operate
  * \param@in obj: a callback obj
- * \return Function execution result，see ReturnCode defined in SDev_Types.h.
+ * \return Function execution result，see ReturnCode defined in  Types.h.
  * */
-SDEVICE_EXPORT int SDev_SetCanErrorCallBackObj(const c_int8_t *chnName, BUS_ERROR_FUNCTION_OBJ obj);
+DEBUS_EXPORT int  SetCanErrorCallBackObj(const c_int8_t *chnName, BUS_ERROR_FUNCTION_OBJ obj);
 
 /*!
  *  Set the callback function for reading device raw data
  * \param@in devname: the dest device to operate
  * \param@in obj: a callback obj
- * \return Function execution result，see ReturnCode defined in SDev_Types.h.
+ * \return Function execution result，see ReturnCode defined in  Types.h.
  * */
-SDEVICE_EXPORT int SDev_SetDevRawDataCallBackObj(const c_int8_t *devname,DevRawDataRecvCallBackObj cb);
+DEBUS_EXPORT int  SetDevRawDataCallBackObj(const c_int8_t *devname,DevRawDataRecvCallBackObj cb);
 /*!
  *  Set the callback function for reading DOCAN data
  * \param@in devname: the dest device to operate
  * \param@in obj: a callback obj
- * \return Function execution result，see ReturnCode defined in SDev_Types.h.
+ * \return Function execution result，see ReturnCode defined in  Types.h.
  * */
-SDEVICE_EXPORT int SDev_SetDoCanRecvDataCallBackObj(const c_int8_t *chnName, DIAGDATA_FUNCTION_OBJ obj);
+DEBUS_EXPORT int  SetDoCanRecvDataCallBackObj(const c_int8_t *chnName, DIAGDATA_FUNCTION_OBJ obj);
 /*!
  *  Set the callback function for reading DOLIN data
  * \param@in chnName: the dest device to operate
  * \param@in obj: a callback obj
- * \return Function execution result，see ReturnCode defined in SDev_Types.h.
+ * \return Function execution result，see ReturnCode defined in  Types.h.
  * */
-SDEVICE_EXPORT int SDev_SetDoLinRecvDataCallBackObj(const c_int8_t *chnName,DIAGDATA_FUNCTION_OBJ obj);
+DEBUS_EXPORT int  SetDoLinRecvDataCallBackObj(const c_int8_t *chnName,DIAGDATA_FUNCTION_OBJ obj);
 
 /*!
  *  Set the callback function for reading LIN data , which is equivalent to wbSetLinRecvCallBack or wbSetLinHandleRecvCallBack
  * \param@in chnName/handle: the dest to operate
  * \param@in obj: a callback obj
- * \return Function execution result，see ReturnCode defined in SDev_Types.h.
+ * \return Function execution result，see ReturnCode defined in  Types.h.
  * */
-SDEVICE_EXPORT int SDev_SetLinRecvCallBackObj(const c_int8_t *chnName, LIN_RECV_FUNCITON_OBJECT obj);
+DEBUS_EXPORT int  SetLinRecvCallBackObj(const c_int8_t *chnName, LIN_RECV_FUNCITON_OBJECT obj);
 /*!
  *  Set the callback function for reading FR data , which is equivalent to wbSetCanRecvCallBack or wbSetCanHandleRecvCallBack
  * \param@in chnName/handle: the dest to operate
  * \param@in obj: a callback obj
- * \return Function execution result，see ReturnCode defined in SDev_Types.h.
+ * \return Function execution result，see ReturnCode defined in  Types.h.
  * */
-SDEVICE_EXPORT int SDev_SetFrRecvCallBackObj(const c_int8_t *chnName, FR_RECV_FUNCITON_OBJECT obj);
+DEBUS_EXPORT int  SetFrRecvCallBackObj(const c_int8_t *chnName, FR_RECV_FUNCITON_OBJECT obj);
 
 /*!
  *  Set the callback function for detection port change or device change
  * \param@in obj: a callback obj
- * \return Function execution result，see ReturnCode defined in SDev_Types.h.
+ * \return Function execution result，see ReturnCode defined in  Types.h.
  * */
-SDEVICE_EXPORT int SDev_SetChnsChangeCallBackOBj(PortInfoCallbackObj obj);
-SDEVICE_EXPORT int SDev_SetDevChangeCallBackOBj(DevInfoCallBackObj obj);
+DEBUS_EXPORT int  SetChnsChangeCallBackOBj(PortInfoCallbackObj obj);
+DEBUS_EXPORT int  SetDevChangeCallBackOBj(DevInfoCallBackObj obj);
 
 /*!
  *  Set the callback function for detection connection state change
  * \param@in obj: a callback obj
- * \return Function execution result，see ReturnCode defined in SDev_Types.h.
+ * \return Function execution result，see ReturnCode defined in  Types.h.
  * */
-SDEVICE_EXPORT int SDev_SetCommStateChangeCallBackObj(CommStateCallBackObj obj);
+DEBUS_EXPORT int  SetCommStateChangeCallBackObj(CommStateCallBackObj obj);
 
-SDEVICE_EXPORT int SDev_SetDIInputChangeCallBackObj(const c_int8_t *devname,DIInputCallBackObj obj);
+DEBUS_EXPORT int  SetDIInputChangeCallBackObj(const c_int8_t *devname,DIInputCallBackObj obj);
 
 /*When using C++, intelligent pointers can be passed when reading data, reducing data copying overhead
 *These functions do not clear the array, and the data read is placed at the end of the vector.
@@ -216,19 +216,19 @@ SDEVICE_EXPORT int SDev_SetDIInputChangeCallBackObj(const c_int8_t *devname,DIIn
 /// @date: 2025.05.29 change by mahg
 /// @brief:为保持接口参数一致，readNum 类型由c_uint16_t 改为 c_uint32_t
 typedef std::vector<PRxMsg> PRxMsgVec;
-SDEVICE_EXPORT int SDev_RecvHandleMsg(C_HANDLE handle,PRxMsgVec& vec,c_uint32_t* readNum,c_uint16_t maxwaittime);
-SDEVICE_EXPORT int SDev_RecvHandleMsgBlocked(C_HANDLE handle,PRxMsgVec& vec,c_uint32_t* readNum,c_uint16_t maxwaittime);
-SDEVICE_EXPORT int SDev_ReadPortMsg(const c_int8_t *chnName, PRxMsgVec& vec, c_uint32_t *readNum, c_uint16_t maxwaittime);
-SDEVICE_EXPORT int SDev_ReadPortMsgBlocked(const c_int8_t *chnName, PRxMsgVec& vec, c_uint32_t *readNum, c_uint16_t maxwaittime);
+DEBUS_EXPORT int  RecvHandleMsg(C_HANDLE handle,PRxMsgVec& vec,c_uint32_t* readNum,c_uint16_t maxwaittime);
+DEBUS_EXPORT int  RecvHandleMsgBlocked(C_HANDLE handle,PRxMsgVec& vec,c_uint32_t* readNum,c_uint16_t maxwaittime);
+DEBUS_EXPORT int  ReadPortMsg(const c_int8_t *chnName, PRxMsgVec& vec, c_uint32_t *readNum, c_uint16_t maxwaittime);
+DEBUS_EXPORT int  ReadPortMsgBlocked(const c_int8_t *chnName, PRxMsgVec& vec, c_uint32_t *readNum, c_uint16_t maxwaittime);
 
 //读取someip SDK 发送的以太网数据接口
-SDEVICE_EXPORT int SDev_SetEthRawDataCallBackObj(EthRawDataFromSomeipCallbackObj obj);
+DEBUS_EXPORT int  SetEthRawDataCallBackObj(EthRawDataFromSomeipCallbackObj obj);
 
 //读取以太网网关C口统计数据回调
 typedef std::shared_ptr<EthStaticsticData> PEthStaticsticData;
 using EthDataStatisticCbObj=std::function<void(const PEthStaticsticData&& data)>;
-SDEVICE_EXPORT int SDev_SetEthCPortStatisticCallBackObj(const c_int8_t *devname,EthDataStatisticCbObj obj);
-SDEVICE_EXPORT int SDev_SetEthVPortStatisticCallBackObj(const c_int8_t *portname,EthDataStatisticCbObj obj);
+DEBUS_EXPORT int  SetEthCPortStatisticCallBackObj(const c_int8_t *devname,EthDataStatisticCbObj obj);
+DEBUS_EXPORT int  SetEthVPortStatisticCallBackObj(const c_int8_t *portname,EthDataStatisticCbObj obj);
 
 #ifdef __cplusplus
 } // extern "C"

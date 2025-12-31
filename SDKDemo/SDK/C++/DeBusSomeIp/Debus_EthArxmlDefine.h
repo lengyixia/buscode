@@ -1,9 +1,9 @@
-﻿#ifndef SDEVETHARXMLDEFINE_H
-#define SDEVETHARXMLDEFINE_H
+﻿#ifndef DEBUS_ETHARXMLDEFINE_H
+#define DEBUS_ETHARXMLDEFINE_H
 
 #include <string>
 #include <vector>
-#include "SDevSomeIpDefine.h"
+#include "Debus_SomeIpDefine.h"
 
 //数据类型定义
 typedef char c_int8_t;
@@ -15,7 +15,7 @@ typedef unsigned int c_uint32_t;       ///< 32-bit unsigned integer
 typedef long long c_int64_t;
 typedef unsigned long long c_uint64_t;
 typedef float c_float32_t;
-typedef void* C_HANDLE;
+
 
 //计算linear类型值的参数
 struct Linear {
@@ -324,4 +324,4 @@ struct ArElementInfo{
 };
 
 
-#endif // SDEVETHARXMLDEFINE_H
+#endif // DEBUS_ETHARXMLDEFINE_H

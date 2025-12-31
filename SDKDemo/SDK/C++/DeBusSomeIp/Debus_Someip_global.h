@@ -1,5 +1,5 @@
-﻿#ifndef SDEVSOMEIP_GLOBAL_H
-#define SDEVSOMEIP_GLOBAL_H
+#ifndef DEBUS_SOMEIP_GLOBAL_H
+#define DEBUS_SOMEIP_GLOBAL_H
 
 #  ifdef _WIN32
 #    define Q_DECL_EXPORT     __declspec(dllexport)
@@ -16,4 +16,4 @@
 #define SDEVSOMEIP_EXPORT Q_DECL_IMPORT
 #endif
 
-#endif // SDEVSOMEIP_GLOBAL_H
+#endif // DEBUS_SOMEIP_GLOBAL_H

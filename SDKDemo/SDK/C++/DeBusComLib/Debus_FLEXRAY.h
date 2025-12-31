@@ -1,40 +1,16 @@
-﻿#ifndef SDEV_FLEXRAY_H
-#define SDEV_FLEXRAY_H
+﻿#ifndef DEBUS_FLEXRAY_H
+#define DEBUS_FLEXRAY_H
 
-#include "SDev_Types.h"
+#include "Debus_Types.h"
 
-using namespace SDevice;
+using namespace DeBusDevice;
 
-enum FR_CONTROLLER_STATE{
-    HALT =0x0 ,  //停止
-    RUN,
-    WUP,
-    ALLOW_COLDSTART,
-    STARTUP
-};
+
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-/*!
- *  Prototype of callback function for receiving detailed information of Fr messages,
- *  used in situations where RxDataMessage structure is not suitable for receiving
- * \param  see in the paramitor notes
- * \return none
- * */
-typedef void (*FrRecvCallBack)(
-                                    c_uint8_t,    /*option: bit0:tx/rx指示*/
-                                    c_uint16_t,     /*slotid*/
-                                    c_uint8_t,     /*offset*/
-                                    c_uint8_t,     /*repetition*/
-                                    c_uint8_t,     /*cyclecount*/
-                                    c_uint8_t,     /*dataLen*/
-                                    c_uint8_t*,    /*data*/
-                                    c_uint64_t,    /*timeStamp*/
-                                    c_uint16_t,     /*error code*/
-                                    c_int8_t* ,    /*msg name*/
-                                    c_int8_t*     /*chn name*/
-                                );
+
 /*!
  *  Retrieve all  FR interfaces of the current bus,
  *  and the list of channel names returned is a comma separated string, such as "fr1, fr2, fr3".
@@ -43,21 +19,21 @@ typedef void (*FrRecvCallBack)(
  * \param@in len: the size of the array.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetFrChns(c_int8_t *portinfo, c_uint16_t len);
+DEBUS_EXPORT int   GetFrChns(c_int8_t *portinfo, c_uint16_t len);
 /*!
  *  Open a FR chn
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in rxQueueSize：The port receives a buffer size of up to 20000 frames and a minimum of 1 frame
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_OpenFrChn(const c_int8_t *chnName, c_uint16_t rxQueueSize);
+DEBUS_EXPORT int   OpenFrChn(const c_int8_t *chnName, c_uint16_t rxQueueSize);
 
 /*!
  *  Close an already opened chn
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_CloseFrChn(const c_int8_t *chnName);
+DEBUS_EXPORT int   CloseFrChn(const c_int8_t *chnName);
 
 
 /*!
@@ -66,25 +42,25 @@ SDEVICE_EXPORT int  SDev_CloseFrChn(const c_int8_t *chnName);
  * \param@in enable：value to be set,0: Do not receive, 1: Receive
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_EnableRecvByFrChn(const c_int8_t *chnName,
+DEBUS_EXPORT int   EnableRecvByFrChn(const c_int8_t *chnName,
                                        c_int8_t enable);
 
 
 /**
- * @brief SDev_SetInsideAssistNodeEnable：set the flexray inside node enable or not.
+ * @brief  SetInsideAssistNodeEnable：set the flexray inside node enable or not.
  * @param chnName：channel name
  * @param enable：（enable=0）=disable assist node,（enable!=0）=enable assist node
  * @return
  */
-SDEVICE_EXPORT int  SDev_SetInsideAssistNodeEnable(const c_int8_t *chnName,
+DEBUS_EXPORT int   SetInsideAssistNodeEnable(const c_int8_t *chnName,
                                          c_int8_t enable);
 /**
- * @brief SDev_GetInsideAssistNodeEnable：get the flexray inside node enable or not.
+ * @brief  GetInsideAssistNodeEnable：get the flexray inside node enable or not.
  * @param chnName：channel name
  * @param enable：（enable=0）=disable assist node,（enable!=0）=enable assist node
  * @return
  */
-SDEVICE_EXPORT int  SDev_GetInsideAssistNodeEnable(const c_int8_t *chnName,
+DEBUS_EXPORT int   GetInsideAssistNodeEnable(const c_int8_t *chnName,
                                                  c_int8_t* enable);
 
 
@@ -94,7 +70,7 @@ SDEVICE_EXPORT int  SDev_GetInsideAssistNodeEnable(const c_int8_t *chnName,
  * \param@in state：state to be set,see the FR_CONTROLLER_STATE.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_SetFrControllerState(const c_int8_t *chnName,
+DEBUS_EXPORT int   SetFrControllerState(const c_int8_t *chnName,
                                                    c_int8_t state);
 
 /*!
@@ -109,7 +85,7 @@ SDEVICE_EXPORT int  SDev_SetFrControllerState(const c_int8_t *chnName,
  * \param@in option：other options of this frame
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_SendFrMsg(const c_int8_t *chnName,
+DEBUS_EXPORT int   SendFrMsg(const c_int8_t *chnName,
                                         c_uint8_t  option,
                                         c_uint16_t slotid,
                                         c_uint8_t offset,
@@ -118,7 +94,7 @@ SDEVICE_EXPORT int  SDev_SendFrMsg(const c_int8_t *chnName,
                                         c_uint8_t datalen
                                              );
 /*!
- *  Set a time trigger msg to the SDevice.One wibsus support max 127 pieces msges.
+ *  Set a time trigger msg to the DeBusDevice.One wibsus support max 127 pieces msges.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in option：bit0:start up frame indicator,bit1:sync frame indicator,bit2:Data/nullFrame,bit3:payload preamble indicator
  * \param@in slotid：frame slot id
@@ -129,7 +105,7 @@ SDEVICE_EXPORT int  SDev_SendFrMsg(const c_int8_t *chnName,
  * \param@in option：other options of this frame
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SetFrTimeTriggerMsg(const c_int8_t *chnName,
+DEBUS_EXPORT int     SetFrTimeTriggerMsg(const c_int8_t *chnName,
                                                     c_uint8_t  option,
                                                     c_uint16_t slotid,
                                                     c_uint8_t offset,
@@ -138,7 +114,7 @@ SDEVICE_EXPORT int    SDev_SetFrTimeTriggerMsg(const c_int8_t *chnName,
                                                     c_uint8_t datalen
                                              );
 /*!
- *  Enable/disable a time trigger msg in the SDevice.
+ *  Enable/disable a time trigger msg in the DeBusDevice.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in slotid：frame slot id
  * \param@in offset：frame offset
@@ -146,7 +122,7 @@ SDEVICE_EXPORT int    SDev_SetFrTimeTriggerMsg(const c_int8_t *chnName,
  * \param@in enable：1:enable,0:diable
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_EnableFrTimeTriggerMsg(const c_int8_t *chnName,
+DEBUS_EXPORT int     EnableFrTimeTriggerMsg(const c_int8_t *chnName,
                                                 c_uint16_t slotid,
                                                 c_uint8_t offset,
                                                 c_uint8_t repetition,
@@ -154,44 +130,44 @@ SDEVICE_EXPORT int    SDev_EnableFrTimeTriggerMsg(const c_int8_t *chnName,
                                                 );
 
 /*!
- *  Save a time trigger fr msg to the SDevice.One wibsus support max 2 pieces fr msges saved.
+ *  Save a time trigger fr msg to the DeBusDevice.One wibsus support max 2 pieces fr msges saved.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in slotid：frame slot id
  * \param@in offset：frame offset
  * \param@in repetition：frame repetition
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SaveFrTimeTriggerMsg(const c_int8_t *chnName,
+DEBUS_EXPORT int     SaveFrTimeTriggerMsg(const c_int8_t *chnName,
                                               c_uint16_t slotid,
                                               c_uint8_t offset,
                                               c_uint8_t repetition
                                               );
 /*!
- *  Delete a time trigger fr msg in the SDevice.
+ *  Delete a time trigger fr msg in the DeBusDevice.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in slotid：frame slot id
  * \param@in offset：frame offset
  * \param@in repetition：frame repetition
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_DelFrTimeTriggerMsg(const c_int8_t *chnName,
+DEBUS_EXPORT int     DelFrTimeTriggerMsg(const c_int8_t *chnName,
                                              c_uint16_t slotid,
                                              c_uint8_t offset,
                                              c_uint8_t repetition);
 
 /*!
- *  Delete all time trigger fr msg in the SDevice.
+ *  Delete all time trigger fr msg in the DeBusDevice.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_DelAllFrTimeTriggerMsg(const c_int8_t *chnName);
+DEBUS_EXPORT int     DelAllFrTimeTriggerMsg(const c_int8_t *chnName);
 
 /*!
  *  Clear the receive buffer data of a channel
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_ClearFrRecvQueue(const c_int8_t *chnName);
+DEBUS_EXPORT int     ClearFrRecvQueue(const c_int8_t *chnName);
 
 /*!
  *  Read a FR message, which is stored in a simple data type (none structured)
@@ -209,7 +185,7 @@ SDEVICE_EXPORT int    SDev_ClearFrRecvQueue(const c_int8_t *chnName);
  * \param@in maxWaitTime：max read time(ms)
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_RecvFrMsg(const c_int8_t *chnName,
+DEBUS_EXPORT int     RecvFrMsg(const c_int8_t *chnName,
                                        c_uint8_t* flag,
                                        c_uint16_t* id,
                                        c_uint8_t* offset,
@@ -229,14 +205,14 @@ SDEVICE_EXPORT int    SDev_RecvFrMsg(const c_int8_t *chnName,
  * \param@in callback：A pointer of a callback.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int SDev_SetFrRecvCallBack(const c_int8_t *chnName,
+DEBUS_EXPORT int  SetFrRecvCallBack(const c_int8_t *chnName,
                                                FrRecvCallBack);
 /*!
  *  Clear the receive callback function of a channel
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int SDev_ClearFrRecvCallBack(const c_int8_t *chnName);
+DEBUS_EXPORT int  ClearFrRecvCallBack(const c_int8_t *chnName);
 
 
 
@@ -246,7 +222,7 @@ SDEVICE_EXPORT int SDev_ClearFrRecvCallBack(const c_int8_t *chnName);
  * \param@in fibexPath ：the fibex path to be loaded.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int   SDev_LoadFrDbFile(const char* chnName,const char* databasePath);
+DEBUS_EXPORT int    LoadFrDbFile(const char* chnName,const char* databasePath);
 /*!
  * set a user opened fibex handle to channel.
  * users should not use the handle when the fibex had ben unloaded.
@@ -256,13 +232,13 @@ SDEVICE_EXPORT int   SDev_LoadFrDbFile(const char* chnName,const char* databaseP
  * \param@in handle : a fibex handle .
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int   SDev_SetFrDbHandle(const char* chnName,PDatabase handle,int type=0);
+DEBUS_EXPORT int    SetFrDbHandle(const char* chnName,PDatabase handle,int type=0);
 /*!
  *  Unload the loaded fibex database in a channel
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int   SDev_UnloadFrDbFile(const char* chnName);
+DEBUS_EXPORT int    UnloadFrDbFile(const char* chnName);
 
 /*!
  * get the ecu names in a fibex.
@@ -273,7 +249,7 @@ SDEVICE_EXPORT int   SDev_UnloadFrDbFile(const char* chnName);
  * \return Function execution result，see ReturnCode defined.
  * */
 
-SDEVICE_EXPORT int   SDev_GetFrEcuListInDb(const char* chnName,
+DEBUS_EXPORT int    GetFrEcuListInDb(const char* chnName,
                                        char* ecuName,
                                        c_uint16_t length);
 /*!
@@ -286,7 +262,7 @@ SDEVICE_EXPORT int   SDev_GetFrEcuListInDb(const char* chnName,
  * \return Function execution result，see ReturnCode defined.
  * */
 
-SDEVICE_EXPORT int   SDev_GetFrDbHandle(const char* chnName,PDatabase* handle,int *type);
+DEBUS_EXPORT int    GetFrDbHandle(const char* chnName,PDatabase* handle,int *type);
 
 
 /*!
@@ -296,7 +272,7 @@ SDEVICE_EXPORT int   SDev_GetFrDbHandle(const char* chnName,PDatabase* handle,in
  * \param@in filePath: export dest file path
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int   SDev_ExportEcuParaToFile(const char* chnName,
+DEBUS_EXPORT int    ExportEcuParaToFile(const char* chnName,
                                            const char* ecuName,
                                            const char* filePath);
 /*!
@@ -306,19 +282,18 @@ SDEVICE_EXPORT int   SDev_ExportEcuParaToFile(const char* chnName,
  * \param@in para: a pionter of a Fr_ControllerParamit to store paramit.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int   SDev_GetFrProtocolParaInDb(const char* chnName,const char* ecuName,Fr_ControllerParamit* para);
+DEBUS_EXPORT int    GetFrProtocolParaInDb(const char* chnName,const char* ecuName,Fr_ControllerParamit* para);
 
 /*!
- * import a ECU paramitor from a file to SDevice,the file must be wbExportEcuParaToFile maked.
+ * import a ECU paramitor from a file to DeBusDevice,the file must be wbExportEcuParaToFile maked.
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
  * \param@in filePath:  file to be import
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int   SDev_ImportEcuParaFromFile(const char* chnName,
-                                             const char* filePath);
+DEBUS_EXPORT int    ImportEcuParaFromFile(const char* filePath,Fr_ControllerParamit* para);
 
 /*!
- * set FR controller paramitor to SDevice
+ * set FR controller paramitor to DeBusDevice
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
  * \param@in ecuname: target paramitor name
  * \param@in toSlave: Is it configured to the slave? For 5282, there are 2 Felxrays inside,
@@ -326,13 +301,13 @@ SDEVICE_EXPORT int   SDev_ImportEcuParaFromFile(const char* chnName,
  * For 5252, there is only one internal flexray, which is set to false
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int   SDev_SetFrProtocolPara( const char *chnName,
+DEBUS_EXPORT int    SetFrProtocolPara( const char *chnName,
                                             const char* ecuName,
                                             c_uint8_t toSlave //0：设定主机参数，1：设定从机参数
                                          );
 
 /*!
- * set FR controller paramitor to SDevice
+ * set FR controller paramitor to DeBusDevice
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
  * \param@in para: bus parameter struct
  * \param@in ecuname: target paramitor name
@@ -341,7 +316,7 @@ SDEVICE_EXPORT int   SDev_SetFrProtocolPara( const char *chnName,
  * For 5252, there is only one internal flexray, which is set to false
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int   SDev_SetFrProtocolParaExt(const char* chnName,
+DEBUS_EXPORT int    SetFrProtocolParaExt(const char* chnName,
                                               const Fr_ControllerParamit* para,
                                               const char* ecuName,
                                               c_uint8_t toSlave);
@@ -354,7 +329,7 @@ SDEVICE_EXPORT int   SDev_SetFrProtocolParaExt(const char* chnName,
  * \param@in rawValue: the dest value to be set.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int   SDev_ChangeFrSignalRawValue(const char* chnName,
+DEBUS_EXPORT int    ChangeFrSignalRawValue(const char* chnName,
                                               const char *frameName,
                                               const char *signalName,
                                               c_int64_t rawValue);
@@ -367,7 +342,7 @@ SDEVICE_EXPORT int   SDev_ChangeFrSignalRawValue(const char* chnName,
  * \param@in phyNalue: the dest value to be set.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int   SDev_ChangeFrSignalPhyValue(const char* chnName,
+DEBUS_EXPORT int    ChangeFrSignalPhyValue(const char* chnName,
                                               const char *frameName,
                                               const char *signalName,
                                               double phyValue);
@@ -379,44 +354,44 @@ SDEVICE_EXPORT int   SDev_ChangeFrSignalPhyValue(const char* chnName,
  * \param @in option：是否为冷启动帧，正常设置为0
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_SendFrFrameOnce(const char* chnName,
+DEBUS_EXPORT int   SendFrFrameOnce(const char* chnName,
                                         const char *frameName,
                                          c_uint8_t  option);
 
 /*!
- *  Set a time trigger msg to the SDevice.One wibsus support max 127 pieces msges.
+ *  Set a time trigger msg to the DeBusDevice.One wibsus support max 127 pieces msges.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in frameName：frame name in the fibex.
  * \param@in option：是否为冷启动帧，正常设置为0
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_StartSendFrFrame(const char* chnName,
+DEBUS_EXPORT int   StartSendFrFrame(const char* chnName,
                                         const char *frameName,
                                         c_uint8_t  option);
 /*!
- *  stop a time trigger msg named 'frameName' in the SDevice.
+ *  stop a time trigger msg named 'frameName' in the DeBusDevice.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in frameName：frame name in fibex
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_StopSendFrFrame(const char* chnName,
+DEBUS_EXPORT int   StopSendFrFrame(const char* chnName,
                                        const char *frameName);
 
 /*!
- *  Save a time trigger fr msg to the SDevice.One wibsus support max 2 pieces fr msges saved.
+ *  Save a time trigger fr msg to the DeBusDevice.One wibsus support max 2 pieces fr msges saved.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in frameName：frame name in fibex
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_SaveFrFrameToDevice(const char* chnName,
+DEBUS_EXPORT int   SaveFrFrameToDevice(const char* chnName,
                                            const char *frameName);
 /*!
- *  Delete a time trigger fr msg in the SDevice.
+ *  Delete a time trigger fr msg in the DeBusDevice.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \param@in frameName：frame name in fibex
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_DelFrFrameFromDevice(const char* chnName,
+DEBUS_EXPORT int   DelFrFrameFromDevice(const char* chnName,
                                             const char *frameName);
 
 /*!
@@ -427,7 +402,7 @@ SDEVICE_EXPORT int  SDev_DelFrFrameFromDevice(const char* chnName,
  * \param@in/out rawValue: a pionter to a c_uint64_t for putting raw value in it.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetFrSignalRawValue(const char* chnName,
+DEBUS_EXPORT int   GetFrSignalRawValue(const char* chnName,
                                            const char *frameName,
                                            const char *signalName,
                                            c_uint64_t* rawValue);
@@ -439,12 +414,12 @@ SDEVICE_EXPORT int  SDev_GetFrSignalRawValue(const char* chnName,
  * \param@in/out rawValue: a pionter to a double for putting phy value in it.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetFrSignalPhyValue(const char* chnName,
+DEBUS_EXPORT int   GetFrSignalPhyValue(const char* chnName,
                                            const char *frameName,
                                            const char *signalName,
                                            double* phyValue);
 /**
- * @brief SDev_GetFrSignalPhyValueFromRaw：将某个FlexRay信号的原始值转换为物理值
+ * @brief  GetFrSignalPhyValueFromRaw：将某个FlexRay信号的原始值转换为物理值
  * @param chnName：通道名，比如fr1
  * @param frameName：帧名
  * @param signalName：信号名
@@ -453,20 +428,20 @@ SDEVICE_EXPORT int  SDev_GetFrSignalPhyValue(const char* chnName,
  * @param phyValue：转换得到的物理值
  * @return
  */
-SDEVICE_EXPORT int  SDev_GetFrSignalPhyValueFromRaw(const char* chnName,
+DEBUS_EXPORT int   GetFrSignalPhyValueFromRaw(const char* chnName,
                                            const char *frameName,
                                            const char *signalName,
                                            const char* rawData,
                                            c_uint16_t rawDataLen,
                                            double* phyValue);
-SDEVICE_EXPORT int  SDev_GetFrSignalRawValueFromRaw(const char* chnName,
+DEBUS_EXPORT int   GetFrSignalRawValueFromRaw(const char* chnName,
                                                    const char *frameName,
                                                    const char *signalName,
                                                    const char* rawData,
                                                    c_uint16_t rawDataLen,
                                                    c_uint64_t* rawValue);
 /**
- * @brief SDev_SetFrSignalPhyValueToFrameRaw：使用某一个信号的物理值填充用户的原始值
+ * @brief  SetFrSignalPhyValueToFrameRaw：使用某一个信号的物理值填充用户的原始值
  * @param chnName：通道名
  * @param rawData：被修改原始值
  * @param dataLen：被修改原始值字节数
@@ -475,7 +450,7 @@ SDEVICE_EXPORT int  SDev_GetFrSignalRawValueFromRaw(const char* chnName,
  * @param phyValue：物理值
  * @return
  */
-SDEVICE_EXPORT int  SDev_SetFrSignalPhyValueToFrameRaw(const char* chnName,
+DEBUS_EXPORT int   SetFrSignalPhyValueToFrameRaw(const char* chnName,
                                                       c_uint8_t* rawData,
                                                       c_uint16_t dataLen,
                                                       const char *frameName,
@@ -491,7 +466,7 @@ SDEVICE_EXPORT int  SDev_SetFrSignalPhyValueToFrameRaw(const char* chnName,
  * @param rawValue：新值
  * @return
  */
-SDEVICE_EXPORT int  SDev_SetFrSignalRawValueToFrameRaw(const char* chnName,
+DEBUS_EXPORT int   SetFrSignalRawValueToFrameRaw(const char* chnName,
                                                       c_uint8_t* rawData,
                                                       c_uint16_t dataLen,
                                                       const char *frameName,
@@ -505,12 +480,12 @@ SDEVICE_EXPORT int  SDev_SetFrSignalRawValueToFrameRaw(const char* chnName,
  * \param@in/out number: input the row number of the two-dimensional array,output the real msges's number.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int SDev_GetAllFrFrameNames(const char* chnName,
+DEBUS_EXPORT int  GetAllFrFrameNames(const char* chnName,
                                           char msgsName[][120],
                                           int *number);
 
 /**
- * @brief SDev_GetAllFrFrameNamesInEcu：Get the all msges in the fibex in one ECU called ecuName.
+ * @brief  GetAllFrFrameNamesInEcu：Get the all msges in the fibex in one ECU called ecuName.
  * @param chnName：通道名
  * @param ecuName：ECU名称
  * @param msgsName：帧名缓冲区
@@ -518,7 +493,7 @@ SDEVICE_EXPORT int SDev_GetAllFrFrameNames(const char* chnName,
  * @param getOutputFrame：是否只读取发送帧名，true:值读取发送帧名，false:读取所有类型
  * @return
  */
-SDEVICE_EXPORT int SDev_GetAllFrFrameNamesInEcu(const char* chnName,
+DEBUS_EXPORT int  GetAllFrFrameNamesInEcu(const char* chnName,
                                                const char* ecuName,
                                           char msgsName[][120],
                                           int *number,
@@ -531,7 +506,7 @@ SDEVICE_EXPORT int SDev_GetAllFrFrameNamesInEcu(const char* chnName,
  * \param@in/out number: input the row number of the two-dimensional array,output the real signals's number.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int SDev_GetAllFrSignalNames(const char* chnName,
+DEBUS_EXPORT int  GetAllFrSignalNames(const char* chnName,
                                            char signalNames[][120],
                                            int *number);
 
@@ -543,7 +518,7 @@ SDEVICE_EXPORT int SDev_GetAllFrSignalNames(const char* chnName,
  * \param@in/out number: input the row number of the two-dimensional array,output the real signals's number.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int SDev_GetFrSignalsInFrame(const char* chnName,
+DEBUS_EXPORT int  GetFrSignalsInFrame(const char* chnName,
                                            const char* frameName,
                                            char signalNames[][120],
                                            int *length);
@@ -555,7 +530,7 @@ SDEVICE_EXPORT int SDev_GetFrSignalsInFrame(const char* chnName,
  * \param@in/out msgInfo: a pionter of a FibexFrameInfo to  put paramitor in it.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int SDev_GetFrFrameInfo(const char* chnName,
+DEBUS_EXPORT int  GetFrFrameInfo(const char* chnName,
                                       const char* frameName,
                                       FibexFrameInfo *msgInfo);
 /*!
@@ -565,7 +540,7 @@ SDEVICE_EXPORT int SDev_GetFrFrameInfo(const char* chnName,
  * \param@in/out signalInfo: a pionter of a FibexSignalInfo to  put paramitor in it.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int SDev_GetFrSignalInfo(const char* chnName,
+DEBUS_EXPORT int  GetFrSignalInfo(const char* chnName,
                                        const char* signalName,
                                        FibexSignalInfo *signalInfo);
 

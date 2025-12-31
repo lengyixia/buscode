@@ -1,5 +1,5 @@
-﻿#ifndef SDEV_TYPES_H
-#define SDEV_TYPES_H
+﻿#ifndef DEBUS_TYPES_H
+#define DEBUS_TYPES_H
 #include <vector>
 #include <cstring>
 #include <functional>
@@ -16,10 +16,10 @@
 #endif
 #endif
 
-#if defined(SDEVICE_LIBRARY)
-#  define SDEVICE_EXPORT Q_DECL_EXPORT
+#if defined(DEBUS_LIBRARY)
+#  define DEBUS_EXPORT Q_DECL_EXPORT
 #else
-#  define SDEVICE_EXPORT Q_DECL_IMPORT
+#  define DEBUS_EXPORT Q_DECL_IMPORT
 #endif
 
 #define IS_BIT_SET(data, bit)           (((data)>>(bit))&0x1)
@@ -58,7 +58,7 @@ enum ReturnCode{
     DRIVER_CONNECT_FAIL=                -4,             //连接IENGINE失败
     NO_MESSAGE_RECIEVED=                 -5,             //在读取消息时，在waittime时间内未收到任何消息
     DEVICE_NOT_SUPORT  =                 -6,             //下位机不支持此功能
-    LAUCH_SDEVICEMANAGER_FAIL =                 -7,             //下位机不支持此功能
+    LAUCH_DEBUSMANAGER_FAIL =                 -7,             //下位机不支持此功能
     INIT_SPDLOG_FAIL   =                 -8,             //
     NOT_ENOUGH_MSG_RECV_IN_TIME =        -9,             //在等待时间内没收取到足够的消息
 
@@ -248,7 +248,7 @@ enum ErrorCode:c_uint8_t{
 
 
 
-namespace SDevice {
+namespace DeBusDevice {
 
 //协议类型定义
 typedef enum BUSPROTOCOL:unsigned char
@@ -260,7 +260,7 @@ typedef enum BUSPROTOCOL:unsigned char
     BusOTHER=0xff
 }PROTOCOL_T;
 
-typedef enum SDeviceType:unsigned char{
+typedef enum DeviceType:unsigned char{
     BusSimulator=0,  //
     EthGateWay,//以太网网关
     UNKNOWNTYPE=0xff
@@ -412,7 +412,7 @@ enum FilterProtocol:c_uint8_t{
 };
 
 //消息过滤规则结构体
-struct SDevMessageFilter {
+struct tagMessageFilter {
     //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
     FilterDirection directionFilter;
 
@@ -841,11 +841,93 @@ public:
     uint8_t data[1];
 };
 
+enum FR_CONTROLLER_STATE{
+    HALT =0x0 ,  //停止
+    RUN,
+    WUP,
+    ALLOW_COLDSTART,
+    STARTUP
+};
 
 typedef std::shared_ptr<EthRawDataFromSomeip> PEthRawDataFromSomeIp;
 typedef std::function<void(const PEthRawDataFromSomeIp&&)> EthRawDataFromSomeipCallbackObj;
 typedef void (*EthRawDataFromSomeipCallback)(const EthRawDataFromSomeip*);
 
+/*!
+ *  Prototype of callback function for receiving detailed information of CAN messages,
+ *  used in situations where RxDataMessage structure is not suitable for receiving
+ * \param  see the paramitor notes
+ * \return none
+ * */
+/*!
+ *  Prototype of callback function for receiving detailed information of CAN messages,
+ *  used in situations where RxDataMessage structure is not suitable for receiving
+ * \param  see the paramitor notes
+ * \return none
+ * */
+typedef void (*CanRecvCallBack)(
+    c_uint8_t ,        /*flag：bit7：canfd indicator，
+                                                        bit6: brs indicator
+                                                        bit5：remote frame indicator ，
+                                                        bit0：tx/rx indicator
+                                                        */
+
+    c_uint32_t ,       /*id*/
+    c_uint8_t ,        /*data len*/
+    c_uint8_t* ,       /*data ptr*/
+    c_uint64_t,        /*time stamp*/
+    c_uint16_t,         /*error code */
+    c_int8_t* ,         /*msg name*/
+    c_int8_t*         /*channel name */
+    );
+
+/*!
+ *  Prototype of callback function for receiving detailed information of Fr messages,
+ *  used in situations where RxDataMessage structure is not suitable for receiving
+ * \param  see in the paramitor notes
+ * \return none
+ * */
+typedef void (*LinRecvCallBack)(
+    c_uint8_t /*option: bit0:tx/rx指示*/,
+    c_uint8_t /*id*/,
+    c_uint8_t /*dataLen*/,
+    c_uint8_t* /*data*/,
+    c_uint8_t /*checksum*/,
+    c_uint64_t,/*timestamp*/
+    c_uint16_t,/*errorcode*/
+    c_int8_t* ,/*msg name*/
+    c_int8_t*/*channel name*/
+    );
+
+/*!
+ *  Prototype of callback function for receiving detailed information of Fr messages,
+ *  used in situations where RxDataMessage structure is not suitable for receiving
+ * \param  see in the paramitor notes
+ * \return none
+ * */
+typedef void (*FrRecvCallBack)(
+    c_uint8_t,    /*option: bit0:tx/rx指示*/
+    c_uint16_t,     /*slotid*/
+    c_uint8_t,     /*offset*/
+    c_uint8_t,     /*repetition*/
+    c_uint8_t,     /*cyclecount*/
+    c_uint8_t,     /*dataLen*/
+    c_uint8_t*,    /*data*/
+    c_uint64_t,    /*timeStamp*/
+    c_uint16_t,     /*error code*/
+    c_int8_t* ,    /*msg name*/
+    c_int8_t*     /*chn name*/
+    );
+
+struct IpString{
+    char ip[128]={};
+};
+
+struct StaticARP{
+    char ip[255]={};
+    char mac[255]={};
+};
+
 }//namespace
 
-#endif // SDEV_TYPES_H
+#endif // DEBUS_TYPES_H

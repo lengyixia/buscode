@@ -1,42 +1,22 @@
-﻿#ifndef SDEV_CAN_H
-#define SDEV_CAN_H
+﻿#ifndef DEBUS_CAN_H
+#define DEBUS_CAN_H
 
-#include "SDev_Types.h"
-#include "SDev_Common.h"
+#include "Debus_Types.h"
+
 /*@author:
  *This file contains interfaces for CAN data transmission and CAN bus settings.
  *The interfaces in this file have undergone certain protocol checks.
  *If you use the interfaces in this file to operate the LIN interface, the function will return an error.
  *If you only need to develop a programme of the CAN bus,
  *using the interfaces in this file can basically meet your development needs.
- *Of course, you can also use interfaces in SDev_Common.h.
+ *Of course, you can also use interfaces in  Common.h.
  */
 
-using namespace SDevice;
+using namespace DeBusDevice;
 #ifdef __cplusplus
 extern "C" {
 #endif
-/*!
- *  Prototype of callback function for receiving detailed information of CAN messages,
- *  used in situations where RxDataMessage structure is not suitable for receiving
- * \param  see the paramitor notes
- * \return none
- * */
-typedef void (*CanRecvCallBack)(
-                            c_uint8_t ,        /*flag：bit7：canfd indicator，
-                                                        bit6: brs indicator
-                                                        bit5：remote frame indicator ，
-                                                        bit0：tx/rx indicator
-                                                        */
 
-                            c_uint32_t ,       /*id*/
-                            c_uint8_t ,        /*data len*/
-                            c_uint8_t* ,       /*data ptr*/
-                            c_uint64_t,        /*time stamp*/
-                            c_uint16_t,         /*error code */
-                            c_int8_t* ,         /*msg name*/
-                            c_int8_t*         /*channel name */
-                            );
 
 /*!
  *  Retrieve all  CAN interfaces of the current bus,
@@ -46,7 +26,7 @@ typedef void (*CanRecvCallBack)(
  * \param@in len: the size of the array.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetCanChns( c_int8_t *chns,
+DEBUS_EXPORT int   GetCanChns( c_int8_t *chns,
                                         c_uint16_t len);
 /*!
  *  Open a CAN chn
@@ -54,7 +34,7 @@ SDEVICE_EXPORT int  SDev_GetCanChns( c_int8_t *chns,
  * \param@in rxQueueSize：The port receives a buffer size of up to 20000 frames and a minimum of 1 frame
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_OpenCanChn(const c_int8_t *chnName,
+DEBUS_EXPORT int     OpenCanChn(const c_int8_t *chnName,
                                            c_uint16_t rxQueueSize);
 
 /*!
@@ -63,7 +43,7 @@ SDEVICE_EXPORT int    SDev_OpenCanChn(const c_int8_t *chnName,
  * \param@in enable：value to be set,0: Do not receive, 1: Receive
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_EnableRecvByCanChn(const c_int8_t *chnName,
+DEBUS_EXPORT int     EnableRecvByCanChn(const c_int8_t *chnName,
                                                  c_int8_t enable);
 
 /*!
@@ -71,16 +51,16 @@ SDEVICE_EXPORT int    SDev_EnableRecvByCanChn(const c_int8_t *chnName,
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_CloseCanChn(const c_int8_t *chnName);
+DEBUS_EXPORT int     CloseCanChn(const c_int8_t *chnName);
 
 
 /*!
  *  Set the CAN baud rate for this channel
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
- * \param@in baudrate：Baudrate, see CanBaudrate enumeration definition SDev_types.h file.
+ * \param@in baudrate：Baudrate, see CanBaudrate enumeration definition  types.h file.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SetCanBaudrate(const c_int8_t *chnName,
+DEBUS_EXPORT int     SetCanBaudrate(const c_int8_t *chnName,
                                                 c_uint64_t baudrate);
 
 /*!
@@ -89,7 +69,7 @@ SDEVICE_EXPORT int    SDev_SetCanBaudrate(const c_int8_t *chnName,
  * \param@in/out baudrate：user input a pointer of a c_uint64_t and function will put baudrate to it
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_GetCanBaudrate(const c_int8_t *chnName,
+DEBUS_EXPORT int     GetCanBaudrate(const c_int8_t *chnName,
                                                c_uint64_t* baudrate);
 
 /*!
@@ -98,7 +78,7 @@ SDEVICE_EXPORT int    SDev_GetCanBaudrate(const c_int8_t *chnName,
  * \param@in enable：value to be set,1：enable，0：diable
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_EnableCanBusloadCal(const c_int8_t *chnName,
+DEBUS_EXPORT int     EnableCanBusloadCal(const c_int8_t *chnName,
                                       c_uint8_t enable);
 
 /*!
@@ -107,7 +87,7 @@ SDEVICE_EXPORT int    SDev_EnableCanBusloadCal(const c_int8_t *chnName,
  * \param@in/out enable：user input a pointer of a c_uint8_t and function will put enable to it
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_GetCanBusloadCalState(const c_int8_t *chnName,
+DEBUS_EXPORT int     GetCanBusloadCalState(const c_int8_t *chnName,
                                       c_uint8_t* enable);
 
 /*!
@@ -118,7 +98,7 @@ SDEVICE_EXPORT int    SDev_GetCanBusloadCalState(const c_int8_t *chnName,
  * \param@in/out time：user input a pointer of a c_uint64_t and function will put time stamp to it.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_ReadCanBusLoad(const c_int8_t *chnName,
+DEBUS_EXPORT int     ReadCanBusLoad(const c_int8_t *chnName,
                                                c_uint16_t* percent,
                                                c_uint64_t* time);
 
@@ -128,7 +108,7 @@ SDEVICE_EXPORT int    SDev_ReadCanBusLoad(const c_int8_t *chnName,
  * \param@in obj: a callback pointer
  * \return none
  * */
-SDEVICE_EXPORT int    SDev_SetCanBusloadCallback(const c_int8_t *chnName,
+DEBUS_EXPORT int     SetCanBusloadCallback(const c_int8_t *chnName,
                                            BusLoadCallBack callback);
 
 /*!
@@ -136,7 +116,7 @@ SDEVICE_EXPORT int    SDev_SetCanBusloadCallback(const c_int8_t *chnName,
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_ClearCanBusloadCallback(const c_int8_t *chnName);
+DEBUS_EXPORT int     ClearCanBusloadCallback(const c_int8_t *chnName);
 
 
 /*!
@@ -149,7 +129,7 @@ SDEVICE_EXPORT int    SDev_ClearCanBusloadCallback(const c_int8_t *chnName);
  * \return Function execution result，see ReturnCode defined.
  * */
 
-SDEVICE_EXPORT int    SDev_ReadCanErrorStatistics(const c_int8_t *chnName,
+DEBUS_EXPORT int     ReadCanErrorStatistics(const c_int8_t *chnName,
                                             c_uint8_t* rxErrNumber,
                                             c_uint8_t* txErrNumber,
                                             c_uint32_t* lostNumber,
@@ -160,9 +140,9 @@ SDEVICE_EXPORT int    SDev_ReadCanErrorStatistics(const c_int8_t *chnName,
  * \param@in obj: a callback obj
  * \return none
  * */
-SDEVICE_EXPORT int    SDev_SetCanErrorCallback(const c_int8_t *chnName,
+DEBUS_EXPORT int     SetCanErrorCallback(const c_int8_t *chnName,
                                       BusErrorCallBack callback);
-SDEVICE_EXPORT int    SDev_ClearCanErrorCallback(const c_int8_t *chnName);
+DEBUS_EXPORT int     ClearCanErrorCallback(const c_int8_t *chnName);
 
 
 /*!
@@ -172,7 +152,7 @@ SDEVICE_EXPORT int    SDev_ClearCanErrorCallback(const c_int8_t *chnName);
  * \param@in/out brsEnable：Whether to enable brs, 1: enable, 0: disable
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_GetCanfdOption(const c_int8_t *chnName,
+DEBUS_EXPORT int     GetCanfdOption(const c_int8_t *chnName,
                                       c_uint8_t *enable,
                                       c_uint8_t *brsEnable
                                       );
@@ -183,7 +163,7 @@ SDEVICE_EXPORT int    SDev_GetCanfdOption(const c_int8_t *chnName,
  * \param@in brsEnable：Whether to enable brs, 1: enable, 0: disable
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SetCanfdOption(const c_int8_t *chnName,
+DEBUS_EXPORT int     SetCanfdOption(const c_int8_t *chnName,
                                       c_uint8_t enable,
                                       c_uint8_t brsEnable
                                       );
@@ -194,7 +174,7 @@ SDEVICE_EXPORT int    SDev_SetCanfdOption(const c_int8_t *chnName,
  * \param@in baudrate：data segment baudrate
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SetCanDataBaudrate(const c_int8_t *chnName,
+DEBUS_EXPORT int     SetCanDataBaudrate(const c_int8_t *chnName,
                                                    c_uint64_t baudrate);
 /*!
  *  Get data segment baudrate
@@ -202,7 +182,7 @@ SDEVICE_EXPORT int    SDev_SetCanDataBaudrate(const c_int8_t *chnName,
  * \param@in/out baudrate：data segment baudrate
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_GetCanDataBaudrate(const c_int8_t *chnName,
+DEBUS_EXPORT int     GetCanDataBaudrate(const c_int8_t *chnName,
                                                    c_uint64_t* baudrate);
 
 /*!
@@ -211,7 +191,7 @@ SDEVICE_EXPORT int    SDev_GetCanDataBaudrate(const c_int8_t *chnName,
  * \param@in mode：0：normal mode(default)，1：listen only mode
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SetCanWorkMode(const c_int8_t *chnName,
+DEBUS_EXPORT int     SetCanWorkMode(const c_int8_t *chnName,
                                                c_uint8_t mode  //0：normal mode，1：listen only mode
                                       );
 /*!
@@ -220,7 +200,7 @@ SDEVICE_EXPORT int    SDev_SetCanWorkMode(const c_int8_t *chnName,
  * \param@in/out mode：0：0：normal mode(default)，1：listen only mode
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_GetCanWorkMode(const c_int8_t *chnName,
+DEBUS_EXPORT int     GetCanWorkMode(const c_int8_t *chnName,
                                                c_uint8_t* mode  //0：normal mode，1：listen only mode
                                   );
 
@@ -230,7 +210,7 @@ SDEVICE_EXPORT int    SDev_GetCanWorkMode(const c_int8_t *chnName,
  * \param@in mode：0 turbo mode,1:fifo mode
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SetCanTxQueueType(const c_int8_t *chnName,
+DEBUS_EXPORT int     SetCanTxQueueType(const c_int8_t *chnName,
                                                   c_uint8_t mode);
 /*!
  *  Set the transceiver transmission mode for the CAN port
@@ -238,7 +218,7 @@ SDEVICE_EXPORT int    SDev_SetCanTxQueueType(const c_int8_t *chnName,
  * \param@in/out mode：0 turbo mode,1:fifo mode
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_GetCanTxQueueType(const c_int8_t *chnName,
+DEBUS_EXPORT int     GetCanTxQueueType(const c_int8_t *chnName,
                                                   c_uint8_t *mode);
 
 /*!
@@ -247,7 +227,7 @@ SDEVICE_EXPORT int    SDev_GetCanTxQueueType(const c_int8_t *chnName,
  * \param@in enable：0 disable,1:enable
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_EnableCanResistor(const c_int8_t *chnName,
+DEBUS_EXPORT int     EnableCanResistor(const c_int8_t *chnName,
                                                   c_uint8_t enable);
 /*!
  *  Obtain whether the CAN port is enabled with a 120 Ω terminal resistor
@@ -255,7 +235,7 @@ SDEVICE_EXPORT int    SDev_EnableCanResistor(const c_int8_t *chnName,
  * \param@in enable：0 disable,1:enable
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_GetCanResistorState(const c_int8_t *chnName,
+DEBUS_EXPORT int     GetCanResistorState(const c_int8_t *chnName,
                                                     c_uint8_t* enable
                                   );
 
@@ -267,7 +247,7 @@ SDEVICE_EXPORT int    SDev_GetCanResistorState(const c_int8_t *chnName,
  * \param@in isDataField：indicator if set the arbit paramit or datafield paramit(CANFD).
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SetCanSamplePoint(const c_int8_t *chnName,
+DEBUS_EXPORT int     SetCanSamplePoint(const c_int8_t *chnName,
                                             const SamplePoint* sample,
                                                   c_uint8_t option,
                                                   c_uint8_t isDataField
@@ -280,7 +260,7 @@ SDEVICE_EXPORT int    SDev_SetCanSamplePoint(const c_int8_t *chnName,
  * \param@in isDataField：indicator if get the arbit paramit or datafield paramit(CANFD).
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_GetCanSamplePoint(const c_int8_t *chnName,
+DEBUS_EXPORT int     GetCanSamplePoint(const c_int8_t *chnName,
                                                   c_uint8_t* option,
                                                   SamplePoint* sample,
                                                   c_uint8_t  isDataField
@@ -295,7 +275,7 @@ SDEVICE_EXPORT int    SDev_GetCanSamplePoint(const c_int8_t *chnName,
  * \param@in isDataField：indicator if set the arbit paramit or datafield paramit(CANFD).
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_GetCanSamplePointList(const c_int8_t *chnName,
+DEBUS_EXPORT int     GetCanSamplePointList(const c_int8_t *chnName,
                                          c_uint64_t rate,
                                          SamplePoint* sampleList,
                                          c_uint16_t* sampleListLen,
@@ -311,7 +291,7 @@ SDEVICE_EXPORT int    SDev_GetCanSamplePointList(const c_int8_t *chnName,
  * \param@in option：send option：bit7：canfd，bit6：brs
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SendCanDataMsg(const c_int8_t *chnName,
+DEBUS_EXPORT int     SendCanDataMsg(const c_int8_t *chnName,
                                                c_uint32_t id,
                                                c_uint8_t* data,
                                                c_uint8_t dataLen,
@@ -326,7 +306,7 @@ SDEVICE_EXPORT int    SDev_SendCanDataMsg(const c_int8_t *chnName,
  * \param@in useCanfd：if is CANFD
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SendCanRemoteMsg(const c_int8_t *chnName,
+DEBUS_EXPORT int     SendCanRemoteMsg(const c_int8_t *chnName,
                                                  c_uint32_t id,
                                                  c_uint8_t dlc,
                                                  c_uint8_t useCanfd=false
@@ -343,7 +323,7 @@ SDEVICE_EXPORT int    SDev_SendCanRemoteMsg(const c_int8_t *chnName,
  * \param@in maxWaitTime：max read time(ms)
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_RecvCanMsg(const c_int8_t *chnName,
+DEBUS_EXPORT int     RecvCanMsg(const c_int8_t *chnName,
                                            c_uint8_t* flag,
                                            c_uint32_t* id,
                                            c_uint8_t* data,
@@ -354,7 +334,7 @@ SDEVICE_EXPORT int    SDev_RecvCanMsg(const c_int8_t *chnName,
                                        );
 /// @date: 2025.01.14 change by mahg
 /// @brief:Add a paramit msgName,when load dbc,CAN output the msgName.
-SDEVICE_EXPORT int    SDev_RecvCanMsgExt(const c_int8_t *chnName,
+DEBUS_EXPORT int     RecvCanMsgExt(const c_int8_t *chnName,
                                               c_uint8_t* flag,
                                               c_uint32_t* id,
                                               c_uint8_t* data,
@@ -371,7 +351,7 @@ SDEVICE_EXPORT int    SDev_RecvCanMsgExt(const c_int8_t *chnName,
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_ClearCanRecvQueue(c_int8_t *chnName);
+DEBUS_EXPORT int     ClearCanRecvQueue(c_int8_t *chnName);
 
 /*!
  *  By registering callback functions to receive messages, the same port can only register one callback function at a time.
@@ -380,64 +360,64 @@ SDEVICE_EXPORT int    SDev_ClearCanRecvQueue(c_int8_t *chnName);
  * \param@in callback：A pointer of a callback.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SetCanRecvCallBack(c_int8_t *chnName,
+DEBUS_EXPORT int     SetCanRecvCallBack(c_int8_t *chnName,
                                               CanRecvCallBack callback);
 /*!
  *  Clear the receive callback function of a port
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_ClearCanRecvCallBack(c_int8_t *chnName);
+DEBUS_EXPORT int     ClearCanRecvCallBack(c_int8_t *chnName);
 
 //CAN DBC
 /*!
- * \brief SDev_LoadCanDbFile 加载解析dbc文件
+ * \brief  LoadCanDbFile 加载解析dbc文件
  * \param chnName CAN通道名，比如CAN1
  * \param dbcPath dbc 文件路径
  * \return Function execution result，see ReturnCode defined.
  */
-SDEVICE_EXPORT int SDev_LoadCanDbFile(const char* chnName,const char* databasePath);
+DEBUS_EXPORT int  LoadCanDbFile(const char* chnName,const char* databasePath);
 /*!
- * \brief SDev_UnloadCanDbFile 清空加载解析好的dbc文件
+ * \brief  UnloadCanDbFile 清空加载解析好的dbc文件
  * \param chnName CAN通道名，比如CAN1
  * \return Function execution result，see ReturnCode defined.
  */
-SDEVICE_EXPORT int SDev_UnloadCanDbFile(const char* chnName);
+DEBUS_EXPORT int  UnloadCanDbFile(const char* chnName);
 /*!
- * \brief SDev_GetCanEcuListInDb 获取dbc里的ECU名称列表，不同名称使用','隔开
+ * \brief  GetCanEcuListInDb 获取dbc里的ECU名称列表，不同名称使用','隔开
  * \param chnName CAN 通道名 CAN1
  * \param ecuName 缓冲区，名称
  * \param length 缓冲大小，单位字节
  * \return Function execution result，see ReturnCode defined.
  */
-SDEVICE_EXPORT int SDev_GetCanEcuListInDb(const char* chnName,
+DEBUS_EXPORT int  GetCanEcuListInDb(const char* chnName,
                                        char* ecuName,
                                        c_uint16_t length);
 /*!
- * \brief SDev_SetCanDbHandle 创建通道与DBC句柄的对应关系
+ * \brief  SetCanDbHandle 创建通道与DBC句柄的对应关系
  * \param chnName CAN 通道名 CAN1
  * \param handle DBC 句柄，与某个通道对应
  * \return Function execution result，see ReturnCode defined.
  */
-SDEVICE_EXPORT int SDev_SetCanDbHandle(const char* chnName,PDatabase handle,int handleType=0);
+DEBUS_EXPORT int  SetCanDbHandle(const char* chnName,PDatabase handle,int handleType=0);
 
 /*!
- * \brief SDev_GetCanDbHandle 通过通道名获取对应的句柄
+ * \brief  GetCanDbHandle 通过通道名获取对应的句柄
  * \param chnName CAN 通道名 CAN1
  * \param handle DBC 句柄，与某个通道对应
  * \return Function execution result，see ReturnCode defined.
  */
-SDEVICE_EXPORT int SDev_GetCanDbHandle(const char* chnName,PDatabase* handle,int* handleType);
+DEBUS_EXPORT int  GetCanDbHandle(const char* chnName,PDatabase* handle,int* handleType);
 
 /*!
- * \brief SDev_ChangeCanSignalRawValue 修改解析后内存中某个信号的值
+ * \brief  ChangeCanSignalRawValue 修改解析后内存中某个信号的值
  * \param chnName CAN 通道名 CAN1
  * \param frameName 帧名
  * \param signalName 信号名
  * \param rawValue 新值
  * \return
  */
-SDEVICE_EXPORT int SDev_ChangeCanSignalRawValue(const char* chnName,
+DEBUS_EXPORT int  ChangeCanSignalRawValue(const char* chnName,
                                               const char *frameName,
                                               const char *signalName,
                                               c_int64_t rawValue);
@@ -450,31 +430,31 @@ SDEVICE_EXPORT int SDev_ChangeCanSignalRawValue(const char* chnName,
  * \param@in phyNalue: the dest value to be set.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int   SDev_ChangeCanSignalPhyValue(const char* chnName,
+DEBUS_EXPORT int    ChangeCanSignalPhyValue(const char* chnName,
                                               const char *frameName,
                                               const char *signalName,
                                               double phyNalue);
 
 /*!
- * \brief SDev_SendCanFrame 使用dbc发送一帧消息
+ * \brief  SendCanFrame 使用dbc发送一帧消息
  * \param chnName CAN 通道名 CAN1
  * \param frameName 帧名
  * \param option 配置是否启用CAN FD和BRS
  * \return
  */
-SDEVICE_EXPORT int  SDev_SendCanFrame(const char* chnName,
+DEBUS_EXPORT int   SendCanFrame(const char* chnName,
                                         const char *frameName,
                                         c_uint8_t  option);
 
 /*!
- * \brief SDev_GetCanSignalRawValue 获取DBC中某个信号的值
+ * \brief  GetCanSignalRawValue 获取DBC中某个信号的值
  * \param chnName CAN 通道名 CAN1
  * \param frameName 帧名
  * \param signalName 信号名
  * \param rawValue 信号值
  * \return
  */
-SDEVICE_EXPORT int  SDev_GetCanSignalRawValue(const char* chnName,
+DEBUS_EXPORT int   GetCanSignalRawValue(const char* chnName,
                                            const char *frameName,
                                            const char *signalName,
                                            c_uint64_t* rawValue);
@@ -486,18 +466,18 @@ SDEVICE_EXPORT int  SDev_GetCanSignalRawValue(const char* chnName,
  * \param@in/out rawValue: a pionter to a double for putting phy value in it.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int  SDev_GetCanSignalPhyValue(const char* chnName,
+DEBUS_EXPORT int   GetCanSignalPhyValue(const char* chnName,
                                            const char *frameName,
                                            const char *signalName,
                                            double* phyValue);
 //获取物理值的字符串形式-暂未实现
-SDEVICE_EXPORT int  SDev_GetCanSignalPhyValueStr(const char* chnName,
+DEBUS_EXPORT int   GetCanSignalPhyValueStr(const char* chnName,
                                             const char *frameName,
                                             const char *signalName,
                                             char** phyValueStr);
 
 /*!
- * \brief SDev_GetCanSignalPhyValueFromRaw 将某个信号的原始值转换为物理值
+ * \brief  GetCanSignalPhyValueFromRaw 将某个信号的原始值转换为物理值
  * \param chnName CAN 通道名 CAN1
  * \param frameName 帧名
  * \param signalName 信号名
@@ -506,20 +486,20 @@ SDEVICE_EXPORT int  SDev_GetCanSignalPhyValueStr(const char* chnName,
  * \param phyValue 物理值
  * \return
  */
-SDEVICE_EXPORT int  SDev_GetCanSignalPhyValueFromRaw(const char* chnName,
+DEBUS_EXPORT int   GetCanSignalPhyValueFromRaw(const char* chnName,
                                                   const char *frameName,
                                                   const char *signalName,
                                                   const char* rawData,
                                                   c_uint16_t dataLen,
                                                   double* phyValue);
-SDEVICE_EXPORT int  SDev_GetCanSignalRawValueFromRaw(const char* chnName,
+DEBUS_EXPORT int   GetCanSignalRawValueFromRaw(const char* chnName,
                                                     const char *frameName,
                                                     const char *signalName,
                                                     const char* rawData,
                                                     c_uint16_t dataLen,
                                                     c_uint64_t* rawValue);
 /*!
- * \brief SDev_SetCanSignalPhyValueToFrameRaw 使用新的物理值更新某一帧消息中一个信号的值
+ * \brief  SetCanSignalPhyValueToFrameRaw 使用新的物理值更新某一帧消息中一个信号的值
  * \param chnName CAN 通道名 CAN1
  * \param rawData 原始值
  * \param dataLen 原始值字节数
@@ -528,14 +508,14 @@ SDEVICE_EXPORT int  SDev_GetCanSignalRawValueFromRaw(const char* chnName,
  * \param phyValue 新物理值
  * \return
  */
-SDEVICE_EXPORT int  SDev_SetCanSignalPhyValueToFrameRaw(const char* chnName,
+DEBUS_EXPORT int   SetCanSignalPhyValueToFrameRaw(const char* chnName,
                                                       c_uint8_t* rawData,
                                                       c_uint16_t dataLen,
                                                       const char *frameName,
                                                       const char *signalName,
                                                       double phyValue);
 /*!
- * \brief SDev_SetCanSignalRawValueToFrameRaw
+ * \brief  SetCanSignalRawValueToFrameRaw
  * \param chnName CAN 通道名 CAN1
  * \param rawData 原始值
  * \param dataLen 原始值字节数
@@ -544,7 +524,7 @@ SDEVICE_EXPORT int  SDev_SetCanSignalPhyValueToFrameRaw(const char* chnName,
  * \param rawValue 新原始值
  * \return
  */
-SDEVICE_EXPORT int  SDev_SetCanSignalRawValueToFrameRaw(const char* chnName,
+DEBUS_EXPORT int   SetCanSignalRawValueToFrameRaw(const char* chnName,
                                                       c_uint8_t* rawData,
                                                       c_uint16_t dataLen,
                                                       const char *frameName,
@@ -552,36 +532,36 @@ SDEVICE_EXPORT int  SDev_SetCanSignalRawValueToFrameRaw(const char* chnName,
                                                       c_uint64_t rawValue);
 
 /*!
- * \brief SDev_GetAllCanFrameNames 获取所有消息名称，使用','分隔
+ * \brief  GetAllCanFrameNames 获取所有消息名称，使用','分隔
  * \param chnName CAN 通道名 CAN1
  * \param msgsName 消息名缓存
  * \param number 消息数
  * \return
  */
-SDEVICE_EXPORT int SDev_GetAllCanFrameNames(const char* chnName,
+DEBUS_EXPORT int  GetAllCanFrameNames(const char* chnName,
                                           char msgsName[][120],
                                           int *number);
 
 /*!
- * \brief SDev_GetAllCanFrameNamesInEcu 获取某个ECU相关的所有消息名，使用','分隔
+ * \brief  GetAllCanFrameNamesInEcu 获取某个ECU相关的所有消息名，使用','分隔
  * \param chnName CAN 通道名 CAN1
  * \param ecuName ECU名称
  * \param msgsNames 消息名称缓冲区
  * \param number 消息帧数
  * \return
  */
-SDEVICE_EXPORT int SDev_GetAllCanFrameNamesInEcu(const char* chnName,
+DEBUS_EXPORT int  GetAllCanFrameNamesInEcu(const char* chnName,
                                                 const char* ecuName,
                                                 char msgsName[][120],
                                                 int *number);
 /*!
- * \brief SDev_GetAllCanSignalNames 获取一个dbc中所有信号的名称，使用','分隔
+ * \brief  GetAllCanSignalNames 获取一个dbc中所有信号的名称，使用','分隔
  * \param chnName CAN 通道名 CAN1
  * \param signalNames 信号名缓冲区
  * \param number 信号数目
  * \return
  */
-SDEVICE_EXPORT int SDev_GetAllCanSignalNames(const char* chnName,
+DEBUS_EXPORT int  GetAllCanSignalNames(const char* chnName,
                                            char signalNames[][120],
                                            int *number);
 
@@ -593,13 +573,13 @@ SDEVICE_EXPORT int SDev_GetAllCanSignalNames(const char* chnName,
  * \param@in/out number: input the row number of the two-dimensional array,output the real signals's number.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int SDev_GetCanSignalsInFrame(const char* chnName,
+DEBUS_EXPORT int  GetCanSignalsInFrame(const char* chnName,
                                            const char* frameName,
                                            char signalNames[][120],
                                            int *length);
 
 /*!
- * \brief SDev_SendCanFrameHasE2E 发送带有E2E校验的CAN Msg，由用户自定义的E2E函数来计算E2E,当内置的E2E计算方法无法满足需求时使用
+ * \brief  SendCanFrameHasE2E 发送带有E2E校验的CAN Msg，由用户自定义的E2E函数来计算E2E,当内置的E2E计算方法无法满足需求时使用
  * \param chnName CAN 通道名 CAN1
  * \param frameName 消息名
  * \param option 是否使用CAN FD和BRS
@@ -607,13 +587,13 @@ SDEVICE_EXPORT int SDev_GetCanSignalsInFrame(const char* chnName,
  * \param f 回调函数,用户传入的计算E2E的函数指针，SDK调用此函数计算E2E并填充数据
  * \return
  */
-SDEVICE_EXPORT int  SDev_SendCanFrameHasE2E(const char* chnName,
+DEBUS_EXPORT int   SendCanFrameHasE2E(const char* chnName,
                                     const char *frameName,
                                     c_uint8_t  option,
                                     int rollingCounter,
                                     updateE2eCallbackFunc f);
 /**
- * @brief SDev_MakeDataFromDb 从dbc帧中获取数据帧参数
+ * @brief  MakeDataFromDb 从dbc帧中获取数据帧参数
  * @param chnName CAN 通道名 CAN1
  * @param frameName 帧名
  * @param canId 帧ID
@@ -622,7 +602,7 @@ SDEVICE_EXPORT int  SDev_SendCanFrameHasE2E(const char* chnName,
  * @param realDataLen 实际填充到缓冲区的字节数
  * @return
  */
-SDEVICE_EXPORT int SDev_MakeDataFromDb(const char* chnName,
+DEBUS_EXPORT int  MakeDataFromDb(const char* chnName,
                                        const char* frameName,
                                        c_uint32_t* canId,
                                        c_uint8_t* data,
@@ -631,7 +611,7 @@ SDEVICE_EXPORT int SDev_MakeDataFromDb(const char* chnName,
                                        );
 
 /**
- * @brief SDev_SendCanDataHasE2E 使用用户自定义的回调函数计算e2e值，并发送
+ * @brief  SendCanDataHasE2E 使用用户自定义的回调函数计算e2e值，并发送
  * @param chnName 通道名
  * @param frameName 帧名
  * @param canId 帧ID
@@ -641,7 +621,7 @@ SDEVICE_EXPORT int SDev_MakeDataFromDb(const char* chnName,
  * @param f 用户定义的计算e2e值回调函数
  * @return
  */
-SDEVICE_EXPORT int  SDev_SendCanDataHasE2E(const char* chnName,
+DEBUS_EXPORT int   SendCanDataHasE2E(const char* chnName,
                                   const char* frameName,
                                   c_uint32_t canId,
                                   c_uint8_t  option,
@@ -655,29 +635,29 @@ SDEVICE_EXPORT int  SDev_SendCanDataHasE2E(const char* chnName,
 
 //添加用于计算E2E的参数
 /**
- * @brief SDev_AddCalcE2eOption
+ * @brief  AddCalcE2eOption
  * @param chnName：通道名
  * @param frameName：帧名
  * @param option：指明使用哪种方式计算e2e
  * @return
  */
-SDEVICE_EXPORT int  SDev_AddCalcE2eOption(const char* chnName,
+DEBUS_EXPORT int   AddCalcE2eOption(const char* chnName,
                                         const char* frameName,
                                         const CanE2EOption* option);
 /**
- * @brief SDev_SendCanFrameHasE2eExt：使用数据库发送有e2e的CAN帧
+ * @brief  SendCanFrameHasE2eExt：使用数据库发送有e2e的CAN帧
  * @param chnName：通道名
  * @param frameName：帧名
  * @param option：是否启用CANFD和BRS
  * @param rollingCounter：滚动计数器
  * @return
  */
-SDEVICE_EXPORT int  SDev_SendCanFrameHasE2eExt(const char* chnName,
+DEBUS_EXPORT int   SendCanFrameHasE2eExt(const char* chnName,
                                           const char *frameName,
                                           c_uint8_t  option,
                                           int rollingCounter);
 /**
- * @brief SDev_SendCanDataHasE2eExt：使用发送带有e2e的自定义CAN帧,需用户自行在data中添加e2e
+ * @brief  SendCanDataHasE2eExt：使用发送带有e2e的自定义CAN帧,需用户自行在data中添加e2e
  * @param chnName：通道名
  * @param frameName：帧名
  * @param canId：帧ID
@@ -687,7 +667,7 @@ SDEVICE_EXPORT int  SDev_SendCanFrameHasE2eExt(const char* chnName,
  * @param rollingCounter：滚动计数器
  * @return
  */
-SDEVICE_EXPORT int  SDev_SendCanDataHasE2eExt(const char* chnName,
+DEBUS_EXPORT int   SendCanDataHasE2eExt(const char* chnName,
                                          const char* frameName,
                                          c_uint32_t canId,
                                          c_uint8_t  option,
@@ -697,7 +677,7 @@ SDEVICE_EXPORT int  SDev_SendCanDataHasE2eExt(const char* chnName,
                                          );
 
 //for labview
-SDEVICE_EXPORT void  SDev_SetE2EOptionE2ESigName(
+DEBUS_EXPORT void   SetE2EOptionE2ESigName(
                                          CanE2EOption* option,
                                          const char* e2eSigName,
                                          const char* sigsToCalE2e,
@@ -712,9 +692,9 @@ SDEVICE_EXPORT void  SDev_SetE2EOptionE2ESigName(
  * \param@in enable ：1:enable,0:disable.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_EnableDoCanByChn(const c_int8_t *chnName,
+DEBUS_EXPORT int     EnableDoCanByChn(const c_int8_t *chnName,
                                         c_uint8_t enable);
-SDEVICE_EXPORT int    SDev_GetDoCanEnableState(const c_int8_t *chnName,
+DEBUS_EXPORT int     GetDoCanEnableState(const c_int8_t *chnName,
                                            c_uint8_t* enable);
 
 /*!
@@ -722,7 +702,7 @@ SDEVICE_EXPORT int    SDev_GetDoCanEnableState(const c_int8_t *chnName,
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_ClearDoCanConfig(const c_int8_t *chnName);
+DEBUS_EXPORT int     ClearDoCanConfig(const c_int8_t *chnName);
 
 
 /*!
@@ -732,11 +712,11 @@ SDEVICE_EXPORT int    SDev_ClearDoCanConfig(const c_int8_t *chnName);
  * \param@in dlc：one frame data len in CANFD,the value must be 8、12、16、20、24、32、48、64
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_EnableDoCanCanfd(const c_int8_t *chnName,
+DEBUS_EXPORT int     EnableDoCanCanfd(const c_int8_t *chnName,
                                         c_uint8_t enable,
                                         c_uint8_t dlc
                                         );
-SDEVICE_EXPORT int    SDev_GetDoCanCanfdState(const c_int8_t *chnName,
+DEBUS_EXPORT int     GetDoCanCanfdState(const c_int8_t *chnName,
                                           c_uint8_t* enable,
                                           c_uint8_t* dlc
                                           );
@@ -744,15 +724,15 @@ SDEVICE_EXPORT int    SDev_GetDoCanCanfdState(const c_int8_t *chnName,
 /*!
  *  Set req ID and resp ID
  * \param@in chnName: chn's name to operate,which is a string end with '\0'
- * \param@in reqId：the ID in use when SDevcie send DOCAN data.
- * \param@in resId：the ID in use when SDevice recieve DOCAN data.
+ * \param@in reqId：the ID in use when DeBusDevcie send DOCAN data.
+ * \param@in resId：the ID in use when DeBusDevcie recieve DOCAN data.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SetDoCanIds(const c_int8_t *chnName,
+DEBUS_EXPORT int     SetDoCanIds(const c_int8_t *chnName,
                                    c_uint32_t reqId, //请求的ID
                                    c_uint32_t resId  //应答的ID
                                    );
-SDEVICE_EXPORT int    SDev_GetDoCanIds(const c_int8_t *chnName,
+DEBUS_EXPORT int     GetDoCanIds(const c_int8_t *chnName,
                                    c_uint32_t* reqId, //请求的ID
                                    c_uint32_t* resId  //应答的ID
                                    );
@@ -761,15 +741,15 @@ SDEVICE_EXPORT int    SDev_GetDoCanIds(const c_int8_t *chnName,
 /*!
  *  Set req ext ID
  * \param@in chnName: chn's name to operate,which is a string end with '\0'
- * \param@in reqExtId：the ext ID in use when SDevice send DOCAN data.
+ * \param@in reqExtId：the ext ID in use when DeBusDevice send DOCAN data.
  * \param@in enable：1:use,0:not use.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SetDoCanReqExtId(const c_int8_t *chnName,
+DEBUS_EXPORT int     SetDoCanReqExtId(const c_int8_t *chnName,
                                         c_uint8_t reqExtId,
                                         c_uint8_t enable
                                         );
-SDEVICE_EXPORT int    SDev_GetDoCanReqExtId(const c_int8_t *chnName,
+DEBUS_EXPORT int     GetDoCanReqExtId(const c_int8_t *chnName,
                                         c_uint8_t* reqExtId,
                                         c_uint8_t* enable
                                         );
@@ -783,11 +763,11 @@ SDEVICE_EXPORT int    SDev_GetDoCanReqExtId(const c_int8_t *chnName,
  * \param@in enable：1:use,0:not use.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SetDoCanReqPadding(const c_int8_t *chnName,
+DEBUS_EXPORT int     SetDoCanReqPadding(const c_int8_t *chnName,
                                               c_uint8_t padding,
                                               c_uint8_t enable
                                               );
-SDEVICE_EXPORT int    SDev_GetDoCanReqPadding(const c_int8_t *chnName,
+DEBUS_EXPORT int     GetDoCanReqPadding(const c_int8_t *chnName,
                                               c_uint8_t* padding,
                                               c_uint8_t* enable
                                               );
@@ -795,15 +775,15 @@ SDEVICE_EXPORT int    SDev_GetDoCanReqPadding(const c_int8_t *chnName,
 /*!
  *  Set resp ext ID
  * \param@in chnName: chn's name to operate,which is a string end with '\0'
- * \param@in respExtId：the resp ext ID in use when SDevice recieve DOCAN data.
+ * \param@in respExtId：the resp ext ID in use when DeBusDevice recieve DOCAN data.
  * \param@in enable：1:use,0:not use.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SetDoCanRespExtId(const c_int8_t *chnName,
+DEBUS_EXPORT int     SetDoCanRespExtId(const c_int8_t *chnName,
                                          c_uint8_t respExtId,
                                          c_uint8_t enable
                                          );
-SDEVICE_EXPORT int    SDev_GetDoCanRespExtId(const c_int8_t *chnName,
+DEBUS_EXPORT int     GetDoCanRespExtId(const c_int8_t *chnName,
                                          c_uint8_t* respExtId,
                                          c_uint8_t* enable
                                          );
@@ -816,10 +796,10 @@ SDEVICE_EXPORT int    SDev_GetDoCanRespExtId(const c_int8_t *chnName,
  * \return Function execution result，see ReturnCode defined.
  * */
 [[deprecated("Users do not need to call this function in most situations!")]]
-SDEVICE_EXPORT int    SDev_SetDoCanFlowControlSTmin(const c_int8_t *chnName,
+DEBUS_EXPORT int     SetDoCanFlowControlSTmin(const c_int8_t *chnName,
                                                 c_uint8_t stmin
                                                 );
-SDEVICE_EXPORT int    SDev_GetDoCanFlowControlSTmin(const c_int8_t *chnName,
+DEBUS_EXPORT int     GetDoCanFlowControlSTmin(const c_int8_t *chnName,
                                                 c_uint8_t* stmin
                                                 );
 
@@ -832,10 +812,10 @@ SDEVICE_EXPORT int    SDev_GetDoCanFlowControlSTmin(const c_int8_t *chnName,
  * \return Function execution result，see ReturnCode defined.
  * */
 [[deprecated("Users do not need to call this function in most situations!")]]
-SDEVICE_EXPORT int    SDev_SetDoCanFlowControlBlockSize(const c_int8_t *chnName,
+DEBUS_EXPORT int     SetDoCanFlowControlBlockSize(const c_int8_t *chnName,
                                                     c_uint8_t blocksize
                                                     );
-SDEVICE_EXPORT int    SDev_GetDoCanFlowControlBlockSize(const c_int8_t *chnName,
+DEBUS_EXPORT int     GetDoCanFlowControlBlockSize(const c_int8_t *chnName,
                                                     c_uint8_t* blocksize
                                                     );
 /*!
@@ -845,26 +825,26 @@ SDEVICE_EXPORT int    SDev_GetDoCanFlowControlBlockSize(const c_int8_t *chnName,
  * \param@in enable：1:use,0:not use.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SetDoCanFlowControlPadding(const c_int8_t *chnName,
+DEBUS_EXPORT int     SetDoCanFlowControlPadding(const c_int8_t *chnName,
                                                       c_uint8_t padding,
                                                       c_uint8_t enable
                                                       );
-SDEVICE_EXPORT int    SDev_GetDoCanFlowControlPadding(const c_int8_t *chnName,
+DEBUS_EXPORT int     GetDoCanFlowControlPadding(const c_int8_t *chnName,
                                                       c_uint8_t* padding,
                                                       c_uint8_t* enable
                                                       );
 
-SDEVICE_EXPORT int    SDev_EnableDoCanByChn2(const c_int8_t *chnName,
+DEBUS_EXPORT int     EnableDoCanByChn2(const c_int8_t *chnName,
                                             c_uint8_t enable,
                                             c_uint8_t enableDoCanOnFd,
                                             c_uint8_t DocanfdDLC);
-SDEVICE_EXPORT int    SDev_SetDoCanExtId2(const c_int8_t *chnName,
+DEBUS_EXPORT int     SetDoCanExtId2(const c_int8_t *chnName,
                                          c_uint8_t enableReqExtId,
                                          c_uint8_t reqExtId,
                                          c_uint8_t enableRespExtId,
                                          c_uint8_t respExtId
                                          );
-SDEVICE_EXPORT int    SDev_SetDoCanPadding2(const c_int8_t *chnName,
+DEBUS_EXPORT int     SetDoCanPadding2(const c_int8_t *chnName,
                                            c_uint8_t enableReqPadding,
                                            c_uint8_t reqPadding,
                                            c_uint8_t enableFCPadding,
@@ -878,7 +858,7 @@ SDEVICE_EXPORT int    SDev_SetDoCanPadding2(const c_int8_t *chnName,
  * \param@in option：1:use brs when CANFD,0:not use.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_SendDoCanData(const c_int8_t *chnName,
+DEBUS_EXPORT int     SendDoCanData(const c_int8_t *chnName,
                                      c_uint8_t* data,  //诊断数据
                                      c_uint16_t dataLen, //诊断数据长度
                                      c_uint8_t option,  //选项：bit6：当使用canfd时是否使用brs
@@ -894,17 +874,17 @@ SDEVICE_EXPORT int    SDev_SendDoCanData(const c_int8_t *chnName,
  * \param@in option：1:use brs when CANFD,0:not use.
  * \return Function execution result，see ReturnCode defined.
  * */
-SDEVICE_EXPORT int    SDev_RecvDoCanData(const c_int8_t *chnName,
+DEBUS_EXPORT int     RecvDoCanData(const c_int8_t *chnName,
                                      c_uint8_t* data,  //数据
                                      c_uint16_t* dataLen, //数据长度
                                          c_uint16_t maxWaitTime //最长读取时间
                                          );
 /*!
- * \brief SDev_ClearDoCanRespBuffer 清除DOCAN 接收缓冲区的数据
+ * \brief  ClearDoCanRespBuffer 清除DOCAN 接收缓冲区的数据
  * \param chnName
  * \return
  */
-SDEVICE_EXPORT int    SDev_ClearDoCanRespBuffer(const c_int8_t *chnName
+DEBUS_EXPORT int     ClearDoCanRespBuffer(const c_int8_t *chnName
                                                 );
 
 /*!
@@ -913,7 +893,7 @@ SDEVICE_EXPORT int    SDev_ClearDoCanRespBuffer(const c_int8_t *chnName
      * \param@in obj: a callback pointer
      * \return Function execution result，see ReturnCode defined.
      * */
-SDEVICE_EXPORT int    SDev_SetRecvDoCanDataCallBack(const c_int8_t *chnName,
+DEBUS_EXPORT int     SetRecvDoCanDataCallBack(const c_int8_t *chnName,
                                                  DIAGRESPCALLBack callback
                                                  );
 
@@ -922,12 +902,12 @@ SDEVICE_EXPORT int    SDev_SetRecvDoCanDataCallBack(const c_int8_t *chnName,
      * \param@in devname: the dest device to operate
      * \return Function execution result，see ReturnCode defined.
      * */
-SDEVICE_EXPORT int    SDev_ClearRecvDoCanDataCallBack(const c_int8_t *chnName
+DEBUS_EXPORT int     ClearRecvDoCanDataCallBack(const c_int8_t *chnName
                                                    );
 
 
 /*!
- * \brief SDev_SendDoCanDataWaitResp:发送诊断请求并等待回复,函数内部处理0x78等问题
+ * \brief  SendDoCanDataWaitResp:发送诊断请求并等待回复,函数内部处理0x78等问题
  * \param chnName：通道名
  * \param data :request数据
  * \param dataLen ：request数据长度
@@ -941,7 +921,7 @@ SDEVICE_EXPORT int    SDev_ClearRecvDoCanDataCallBack(const c_int8_t *chnName
  * \param respDataLen 诊断回复的数据长度，输入用户分配的数组的大小，输出：时间的回复的数据的长度
  * \return
  */
-SDEVICE_EXPORT int    SDev_SendDoCanDataWaitResp(const c_int8_t *chnName,
+DEBUS_EXPORT int     SendDoCanDataWaitResp(const c_int8_t *chnName,
                                               c_uint8_t*  data,
                                               c_uint16_t  dataLen,
                                               c_uint8_t   option,  //选项：bit0：当使用canfd时是否使用brs
@@ -956,7 +936,7 @@ SDEVICE_EXPORT int    SDev_SendDoCanDataWaitResp(const c_int8_t *chnName,
 
 //DOCAN自动发送TesterPresent功能
 /*!
- * \brief SDev_StartDoCanAutoTesterPresent : 启动/停止 由SDK自动发送tester present功能，启动后当经过最长maxDelayTime时间没有发请求数据时，
+ * \brief  StartDoCanAutoTesterPresent : 启动/停止 由SDK自动发送tester present功能，启动后当经过最长maxDelayTime时间没有发请求数据时，
  * SDK会发一帧tester presnet
  * \param chnName：通道名
  * \param option ：bit6:是否使用brs
@@ -964,10 +944,10 @@ SDEVICE_EXPORT int    SDev_SendDoCanDataWaitResp(const c_int8_t *chnName,
  * \param respCallback :回调函数，用于接收tester present的回复，可以为nullptr
  * \return
  */
-SDEVICE_EXPORT int SDev_StartDoCanAutoTesterPresent(const c_int8_t *chnName,c_uint8_t option,c_uint32_t  maxDelayTime,DIAGRESPCALLBack respCallback);
-SDEVICE_EXPORT int SDev_StopDoCanAutoTesterPresent(const c_int8_t *chnName);
+DEBUS_EXPORT int  StartDoCanAutoTesterPresent(const c_int8_t *chnName,c_uint8_t option,c_uint32_t  maxDelayTime,DIAGRESPCALLBack respCallback);
+DEBUS_EXPORT int  StopDoCanAutoTesterPresent(const c_int8_t *chnName);
 #ifdef __cplusplus
 }
 #endif
 
-#endif // SDEV_CAN_H
+#endif // DEBUS_CAN_H
