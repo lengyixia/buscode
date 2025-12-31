@@ -1,4 +1,4 @@
-#ifndef TIMERCALLBACK_H
+﻿#ifndef TIMERCALLBACK_H
 #define TIMERCALLBACK_H
 
 #include <functional>
@@ -29,7 +29,7 @@ public:
         std::lock_guard<std::mutex> lock(timer_mutex);
         is_running = true;
         timer_future = std::async(std::launch::async, [this]() {
-            for (int i = 0; i < delay_in_seconds; ++i) {
+            for (uint32_t i = 0; i < delay_in_seconds; ++i) {
                 std::this_thread::sleep_for(std::chrono::milliseconds(1));
                 if (!is_running) {
                     return;

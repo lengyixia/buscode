@@ -1,8 +1,6 @@
 ﻿#ifndef WIZBUS_DOLIN_H
 #define WIZBUS_DOLIN_H
 #include "wizbus_types.h"
-#include "wizbus_message.h"
-typedef void (*DOLINRECVFUNC)(wb_uint8_t linId,wb_uint8_t nad,wb_uint8_t* data,wb_uint16_t datalen,int error);
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -12,10 +10,10 @@ extern "C" {
  * \param@in enable ：1:enable,0:disable.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int wbEnableDoLin(const wb_int8_t *chnName,
+DEBUS_EXPORT int wbEnableDoLin(const wb_int8_t *chnName,
                                          wb_uint8_t enable
                                         );
-WB_SHARED_EXPORT int wbGetDoLinEnableState(const wb_int8_t *chnName,
+DEBUS_EXPORT int wbGetDoLinEnableState(const wb_int8_t *chnName,
                                    wb_uint8_t* enable
                                    );
 
@@ -25,10 +23,10 @@ WB_SHARED_EXPORT int wbGetDoLinEnableState(const wb_int8_t *chnName,
  * \param@in enable ：1:slave mode,0:master mode(default).
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int wbSetDoLinMode(const wb_int8_t *chnName,
+DEBUS_EXPORT int wbSetDoLinMode(const wb_int8_t *chnName,
                                         wb_uint8_t mode
                                         );
-WB_SHARED_EXPORT int wbGetDoLinMode(const wb_int8_t *chnName,
+DEBUS_EXPORT int wbGetDoLinMode(const wb_int8_t *chnName,
                                     wb_uint8_t* mode
                                     );
 /*!
@@ -38,11 +36,11 @@ WB_SHARED_EXPORT int wbGetDoLinMode(const wb_int8_t *chnName,
  * \param@in enable：1:use,0:not use.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int wbSetDoLinPadding(const wb_int8_t *chnName,
+DEBUS_EXPORT int wbSetDoLinPadding(const wb_int8_t *chnName,
                                         wb_uint8_t enable,
                                         wb_uint8_t padding  //
                                         );
-WB_SHARED_EXPORT int wbGetDoLinPadding(const wb_int8_t *chnName,
+DEBUS_EXPORT int wbGetDoLinPadding(const wb_int8_t *chnName,
                                        wb_uint8_t* enable,
                                        wb_uint8_t* padding  //
                                        );
@@ -52,10 +50,10 @@ WB_SHARED_EXPORT int wbGetDoLinPadding(const wb_int8_t *chnName,
  * \param@in stValue：the stmin value to be set.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int wbSetDoLinStMin(const wb_int8_t *chnName,
+DEBUS_EXPORT int wbSetDoLinStMin(const wb_int8_t *chnName,
                                        wb_uint8_t stValue  //
                                        );
-WB_SHARED_EXPORT int wbGetDoLinStMin(const wb_int8_t *chnName,
+DEBUS_EXPORT int wbGetDoLinStMin(const wb_int8_t *chnName,
                                      wb_uint8_t* stValue  //
                                      );
 /*!
@@ -64,10 +62,10 @@ WB_SHARED_EXPORT int wbGetDoLinStMin(const wb_int8_t *chnName,
  * \param@in nadValue：the nad value to be set.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int wbSetDoLinMasterNad(const wb_int8_t *chnName,
+DEBUS_EXPORT int wbSetDoLinMasterNad(const wb_int8_t *chnName,
                                         wb_uint8_t nadValue
                                         );
-WB_SHARED_EXPORT int wbGetDoLinMasterNad(const wb_int8_t *chnName,
+DEBUS_EXPORT int wbGetDoLinMasterNad(const wb_int8_t *chnName,
                                          wb_uint8_t* nadValue
                                          );
 /*!
@@ -76,10 +74,10 @@ WB_SHARED_EXPORT int wbGetDoLinMasterNad(const wb_int8_t *chnName,
  * \param@in nadValue：the nad value to be set.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int wbSetDoLinSlaveNad(const wb_int8_t *chnName,
+DEBUS_EXPORT int wbSetDoLinSlaveNad(const wb_int8_t *chnName,
                                           wb_uint8_t nadValue  //
                                           );
-WB_SHARED_EXPORT int wbGetDoLinSlaveNad(const wb_int8_t *chnName,
+DEBUS_EXPORT int wbGetDoLinSlaveNad(const wb_int8_t *chnName,
                                         wb_uint8_t* nadValue  //
                                         );
 /*!
@@ -94,7 +92,7 @@ WB_SHARED_EXPORT int wbGetDoLinSlaveNad(const wb_int8_t *chnName,
  *
  * warnning: in master mode,please use wbSendDoLinDataWaitResp instead wbSendDoLinData
  * */
-WB_SHARED_EXPORT int wbSendDoLinData(const wb_int8_t *chnName,
+DEBUS_EXPORT int wbSendDoLinData(const wb_int8_t *chnName,
                                         wb_uint8_t*  data,
                                         wb_uint16_t  dataLen,
                                         wb_uint32_t  maxTime=1000
@@ -103,7 +101,7 @@ WB_SHARED_EXPORT int wbSendDoLinData(const wb_int8_t *chnName,
 /// @date: 2025.08.22 change by mahg
 /// @brief:DO LIN中有一种情形，需要master发送的NAD为7f，但是用配置的NAD收的情形
 /// warnning: in master mode,please use wbSendDoLinDataWaitResp instead wbSendDoLinDataWithOption
-WB_SHARED_EXPORT int wbSendDoLinDataWithOption(const wb_int8_t *chnName,
+DEBUS_EXPORT int wbSendDoLinDataWithOption(const wb_int8_t *chnName,
                                      wb_uint8_t*  data,
                                      wb_uint16_t  dataLen,
                                      wb_uint8_t   useNad7f=false,
@@ -121,14 +119,14 @@ WB_SHARED_EXPORT int wbSendDoLinDataWithOption(const wb_int8_t *chnName,
  *
  * warnning: in master mode,please use wbSendDoLinDataWaitResp instead wbRecvDoLinData
  * */
-WB_SHARED_EXPORT int wbRecvDoLinData(const wb_int8_t *chnName,
+DEBUS_EXPORT int wbRecvDoLinData(const wb_int8_t *chnName,
                                      wb_uint8_t* linId,
                                      wb_uint8_t* nad,
                                      wb_uint8_t* data,
                                      wb_uint16_t* dataLen,
                                      wb_uint16_t maxWaitTime //最长读取时间
                                      );
-WB_SHARED_EXPORT int wbClearDoLinRespBuffer(const wb_int8_t *chnName
+DEBUS_EXPORT int wbClearDoLinRespBuffer(const wb_int8_t *chnName
                                      );
 /*!
  *  Set the callback function for reading DOLIN data
@@ -136,19 +134,19 @@ WB_SHARED_EXPORT int wbClearDoLinRespBuffer(const wb_int8_t *chnName
  * \param@in obj: a callback function piont
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int wbSetRecvDoLinDataCallBack(const wb_int8_t *chnName,
-                                     DOLINRECVFUNC callback
+DEBUS_EXPORT int wbSetRecvDoLinDataCallBack(const wb_int8_t *chnName,
+                                     DIAGRESPCALLBack callback
                                      );
 /*!
  *  clear the callback function for reading DOLIN data
  * \param@in chnName: the dest device to operate
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int wbClearRecvDoLinDataCallBack(const wb_int8_t *chnName
+DEBUS_EXPORT int wbClearRecvDoLinDataCallBack(const wb_int8_t *chnName
                                                 );
 
 //发送诊断请求并等待回复
-WB_SHARED_EXPORT int wbSendDoLinDataWaitResp(const wb_int8_t *chnName,
+DEBUS_EXPORT int wbSendDoLinDataWaitResp(const wb_int8_t *chnName,
                                              wb_uint8_t*  data,
                                              wb_uint16_t  dataLen,        //数据长度
                                              wb_uint8_t   useNad7f,       //发送请求时，是否使用NAD 7f
@@ -165,14 +163,14 @@ WB_SHARED_EXPORT int wbSendDoLinDataWaitResp(const wb_int8_t *chnName,
 
 /// @date: 2025.11.10 change by mahg
 /// @brief:使用调度表来进行诊断，调度表通过wbCreateScheduleTable 函数进行创建
-WB_SHARED_EXPORT int wbAddDiagnosticReqToSchedule(const char* chnName,
+DEBUS_EXPORT int wbAddDiagnosticReqToSchedule(const char* chnName,
                                        const char* scheduleTableName,
                                        const char* diagName,
-                                       const wizbus::LinDiagScheduleTableMsg* diagMsg);
-WB_SHARED_EXPORT int wbRemoveDiagnosticReqFromSchedule(const char* chnName,
+                                       const LinDiagScheduleTableMsg* diagMsg);
+DEBUS_EXPORT int wbRemoveDiagnosticReqFromSchedule(const char* chnName,
                                                    const char* scheduleTableName,
                                                    const char* diagName);
-WB_SHARED_EXPORT int wbChangeDiagnosticReqDataInSchedule(const char* chnName,
+DEBUS_EXPORT int wbChangeDiagnosticReqDataInSchedule(const char* chnName,
                                                        const char* scheduleTableName,
                                                        const char* diagName,
                                                        const wb_uint8_t* data,

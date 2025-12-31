@@ -754,7 +754,7 @@ void SignalDisplayDialog::configTypeReferenceItem(QStandardItem *item, std::shar
     item->setToolTip(item->text());
     item->setData(QVariant::fromValue(cpp),RESTORE_CPPSTRUCT);
     item->setData(111,IDENTIFIER_ROLE);
-    item->setData('true', DIFFERENCE_ITEMTYPE);
+    item->setData("true", DIFFERENCE_ITEMTYPE);
 }
 
 void SignalDisplayDialog::constructPathInfo(QStandardItem *parentItem,QStandardItem *item,const QString &addString)

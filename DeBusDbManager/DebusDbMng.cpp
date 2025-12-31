@@ -1,4 +1,4 @@
-﻿#include "SDevDbMng.h"
+﻿#include "DebusDbMng.h"
 #include <QTextStream>
 #include <QDomDocument>
 #include <QFile>
@@ -188,7 +188,7 @@ std::vector<uint8_t> buildFlexRayCmdSetParam(quint8 category, quint8 id, quint64
 }
 
 
-int LoadFibexFile(const char *chnName, const char *fibexPath)
+int dbLoadFibexFile(const char *chnName, const char *fibexPath)
 {
     QString name(chnName);
     if(ChnFibexMap.contains(name))
@@ -203,7 +203,7 @@ int LoadFibexFile(const char *chnName, const char *fibexPath)
     return DATABASE_PARSE_FAIL;
 }
 
-int getChnCalcIdFunc(const char *chnName,std::function<void (int,MessageID &id, std::string &framename)>& func)
+int dbGetChnCalcIdFunc(const char *chnName,std::function<void (int,MessageID &id, std::string &framename)>& func)
 {
     QString name(chnName);
     if(!ChnFibexMap.contains(name))
@@ -212,13 +212,13 @@ int getChnCalcIdFunc(const char *chnName,std::function<void (int,MessageID &id, 
     return SUCCESS;
 }
 
-int UnloadFibexFile(const char *chnName)
+int dbUnloadFibexFile(const char *chnName)
 {
     ChnFibexMap.remove(QString(chnName)) ;
     return SUCCESS;
 }
 
-int GetFibexByChn(const char *chnName, PFibex *pfibex)
+int dbGetFibexByChn(const char *chnName, PFibex *pfibex)
 {
     if(!pfibex)
         return ERR_FUNCTION_WRONG_PARAMIT;
@@ -231,7 +231,7 @@ int GetFibexByChn(const char *chnName, PFibex *pfibex)
     return SUCCESS;
 }
 
-int GetFibexEcuList(const char *chnName, char *ecuName, c_uint16_t length)
+int dbGetFibexEcuList(const char *chnName, char *ecuName, c_uint16_t length)
 {
     QString name(chnName);
     if(!ChnFibexMap.contains(name))
@@ -246,7 +246,7 @@ int GetFibexEcuList(const char *chnName, char *ecuName, c_uint16_t length)
     return SUCCESS;
 }
 
-int ExportEcuParaToFile(const char *chnName, const char *ecuName, const char *filePath)
+int dbSaveEcuParaToFile(const char *chnName, const char *ecuName, const char *filePath)
 {
     QString name(chnName);
     if(!ChnFibexMap.contains(name))
@@ -563,12 +563,12 @@ int ExportEcuParaToFile(const char *chnName, const char *ecuName, const char *fi
     return SUCCESS;
 }
 
-int ImportEcuParaFromFile(const char *chnName, const char *filePath)
+int dbReadEcuParaFromFile(const char *chnName, const char *filePath)
 {
     return 0;
 }
 
-int mkSetFrProtocolParaCmd(const char *portname, const char *ecuname, c_uint8_t toSlave,std::vector<uByteArray>& cmdlist)
+int dbMkSetFrProtocolParaCmd(const char *portname, const char *ecuname, c_uint8_t toSlave,std::vector<uByteArray>& cmdlist)
 {
     QString name(portname);
     if(!ChnFibexMap.contains(name))
@@ -757,7 +757,7 @@ int mkSetFrProtocolParaCmd(const char *portname, const char *ecuname, c_uint8_t 
     return 0;
 }
 
-int ChangeFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_int64_t raw_Value)
+int dbSetFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_int64_t raw_Value)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -765,7 +765,7 @@ int ChangeFrSignalRawValue(const char *chnName, const char *frameName, const cha
     return pf->setSigRawValue(frameName,signalName,raw_Value);
 }
 
-int ChangeFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phy_Nalue)
+int dbSetFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phy_Nalue)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -773,7 +773,7 @@ int ChangeFrSignalPhyValue(const char *chnName, const char *frameName, const cha
     return pf->setSigPhyValue(frameName,signalName,phy_Nalue);
 }
 
-int mkStartSendFrFrameCmd(const char *chnName, const char *frameName, int index, c_uint8_t option, std::vector<uByteArray> &cmdList)
+int dbMkStartSendFrFrameCmd(const char *chnName, const char *frameName, int index, c_uint8_t option, std::vector<uByteArray> &cmdList)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -781,7 +781,7 @@ int mkStartSendFrFrameCmd(const char *chnName, const char *frameName, int index,
     return pf->mkSendFrameCmd(frameName,index,option,cmdList);
 }
 
-int GetFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_uint64_t *rawValue)
+int dbGetFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_uint64_t *rawValue)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -789,7 +789,7 @@ int GetFrSignalRawValue(const char *chnName, const char *frameName, const char *
     return pf->getSigRawValue(frameName,signalName,rawValue);
 }
 
-int GetFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
+int dbGetFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -797,7 +797,7 @@ int GetFrSignalPhyValue(const char *chnName, const char *frameName, const char *
     return pf->getSigPhyValue(frameName,signalName,phyValue);
 }
 
-int GetAllFrFrameNames(const char *chnName, char msgsName[][FRAMENAME_LEN], int *length)
+int dbGetAllFrFrameNames(const char *chnName, char msgsName[][FRAMENAME_LEN], int *length)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -815,7 +815,7 @@ int GetAllFrFrameNames(const char *chnName, char msgsName[][FRAMENAME_LEN], int 
     return SUCCESS;
 }
 
-int GetAllFrSignalNames(const char *chnName, char signalNames[][SIGNAME_LEN], int *length)
+int dbGetAllFrSignalNames(const char *chnName, char signalNames[][SIGNAME_LEN], int *length)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -834,7 +834,7 @@ int GetAllFrSignalNames(const char *chnName, char signalNames[][SIGNAME_LEN], in
     return SUCCESS;
 }
 
-int GetFrSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][SIGNAME_LEN], int *length)
+int dbGetFrSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][SIGNAME_LEN], int *length)
 {
     auto pf=ChnFibexMap.value(QString(chnName),nullptr);
     if(!pf)
@@ -856,7 +856,7 @@ int GetFrSignalsInFrame(const char *chnName, const char *frameName, char signalN
     return SUCCESS;
 }
 
-int GetFrFrameInfo(const char *chnName, const char *frameName, FibexFrameInfo *msgInfo)
+int dbGetFrFrameInfo(const char *chnName, const char *frameName, FibexFrameInfo *msgInfo)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -864,7 +864,7 @@ int GetFrFrameInfo(const char *chnName, const char *frameName, FibexFrameInfo *m
     return pf->getFrFrameInfo(frameName,msgInfo);
 }
 
-int GetFrSignalInfo(const char *chnName, const char *signalName, FibexSignalInfo *sigInfo)
+int dbGetFrSignalInfo(const char *chnName, const char *signalName, FibexSignalInfo *sigInfo)
 {
 
     auto pf=ChnFibexMap.value(QString(chnName));
@@ -873,7 +873,7 @@ int GetFrSignalInfo(const char *chnName, const char *signalName, FibexSignalInfo
     return pf->getFrSignalInfo(signalName,sigInfo);
 }
 
-int getMsgIdByName(const char *chnName, const char *frameName, MessageID &id)
+int dbGetMsgIdByName(const char *chnName, const char *frameName, MessageID &id)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -882,7 +882,7 @@ int getMsgIdByName(const char *chnName, const char *frameName, MessageID &id)
 }
 
 
-int getFrameRawData(const char *chnName, const char *frameName, uByteArray &data)
+int dbGetFrameRawData(const char *chnName, const char *frameName, uByteArray &data)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -890,7 +890,7 @@ int getFrameRawData(const char *chnName, const char *frameName, uByteArray &data
     return pf->generateData(frameName,data);
 }
 
-int SetFibexByChn(const char *chnName, PFibex pfibex)
+int dbSetFibexByChn(const char *chnName, PFibex pfibex)
 {
     QString name(chnName);
     if(ChnFibexMap.contains(name))
@@ -901,7 +901,7 @@ int SetFibexByChn(const char *chnName, PFibex pfibex)
     return SUCCESS;
 }
 
-int mkStartSendFrameDataCmd(const char *chnName,
+int dbMkStartSendFrameDataCmd(const char *chnName,
                           int slotid,
                           c_uint8_t offset,
                           c_uint8_t repetition,
@@ -921,7 +921,7 @@ int mkStartSendFrameDataCmd(const char *chnName,
     return pf->mkSendFrameCmd(key,index,option,data,cmdList);
 }
 
-int GetAllFrFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][FRAMENAME_LEN], int *number, bool isOutput)
+int dbGetAllFrFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][FRAMENAME_LEN], int *number, bool isOutput)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -942,7 +942,7 @@ int GetAllFrFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsN
     return SUCCESS;
 }
 
-int LoadDbcFile(const char *chnName, const char *dbcPath)
+int dbLoadDbcFile(const char *chnName, const char *dbcPath)
 {
     QString name(chnName);
     if(ChnDbcMap.contains(name))
@@ -957,7 +957,7 @@ int LoadDbcFile(const char *chnName, const char *dbcPath)
     return DATABASE_PARSE_FAIL;
 }
 
-int SetDbcByChn(const char *chnName, PDbc pdbc)
+int dbSetDbcByChn(const char *chnName, PDbc pdbc)
 {
     QString name(chnName);
     if(ChnDbcMap.contains(name))
@@ -968,13 +968,13 @@ int SetDbcByChn(const char *chnName, PDbc pdbc)
     return SUCCESS;
 }
 
-int UnloadDbcFile(const char *chnName)
+int dbUnloadDbcFile(const char *chnName)
 {
     ChnDbcMap.remove(QString(chnName));
     return SUCCESS;
 }
 
-int GetDbcByChn(const char *chnName, PDbc *pdbc)
+int dbGetDbcByChn(const char *chnName, PDbc *pdbc)
 {
     if(!pdbc)
         return ERR_FUNCTION_WRONG_PARAMIT;
@@ -988,7 +988,7 @@ int GetDbcByChn(const char *chnName, PDbc *pdbc)
 }
 
 
-int GetDbcEcuList(const char *chnName, char *ecuName, c_uint16_t length)
+int dbGetDbcEcuList(const char *chnName, char *ecuName, c_uint16_t length)
 {
     QString name(chnName);
     if(!ChnDbcMap.contains(name))
@@ -1005,7 +1005,7 @@ int GetDbcEcuList(const char *chnName, char *ecuName, c_uint16_t length)
 }
 
 
-int ChangeCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_int64_t rawValue)
+int dbChangeCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_int64_t rawValue)
 {
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
@@ -1013,7 +1013,7 @@ int ChangeCanSignalRawValue(const char *chnName, const char *frameName, const ch
     return pf->setSigRawValue(frameName,signalName,rawValue);
 }
 
-int ChangeCanSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phyNalue)
+int dbChangeCanSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phyNalue)
 {
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
@@ -1021,7 +1021,7 @@ int ChangeCanSignalPhyValue(const char *chnName, const char *frameName, const ch
     return pf->setSigPhyValue(frameName,signalName,phyNalue);
 }
 
-int GetCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_uint64_t *rawValue)
+int bdGetCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_uint64_t *rawValue)
 {
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
@@ -1030,7 +1030,7 @@ int GetCanSignalRawValue(const char *chnName, const char *frameName, const char 
 }
 
 
-int GetCanSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
+int dbGetCanSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
 {
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
@@ -1039,7 +1039,7 @@ int GetCanSignalPhyValue(const char *chnName, const char *frameName, const char 
 }
 
 
-int CalcCanSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const uint8_t *rawData, const uint16_t rawDataLen, double *phyValue)
+int dbCalcCanSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const uint8_t *rawData, const uint16_t rawDataLen, double *phyValue)
 {
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
@@ -1047,7 +1047,7 @@ int CalcCanSignalPhyValueFromRaw(const char *chnName, const char *frameName, con
     return pf->calSignalPhyValue(frameName,signalName,rawData,rawDataLen,*phyValue);
 }
 
-int GetAllCanFrameNames(const char *chnName, char msgsName[][120], int *number)
+int dbGetAllCanFrameNames(const char *chnName, char msgsName[][120], int *number)
 {
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
@@ -1071,7 +1071,7 @@ int GetAllCanFrameNames(const char *chnName, char msgsName[][120], int *number)
 
 }
 
-int GetAllCanFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][120], int *number)
+int dbGetAllCanFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][120], int *number)
 {
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
@@ -1097,7 +1097,7 @@ int GetAllCanFrameNamesInEcu(const char *chnName, const char *ecuName, char msgs
     return SUCCESS;
 }
 
-int GetAllCanSignalNames(const char *chnName, char signalNames[][120], int *number)
+int dbGetAllCanSignalNames(const char *chnName, char signalNames[][120], int *number)
 {
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
@@ -1121,7 +1121,7 @@ int GetAllCanSignalNames(const char *chnName, char signalNames[][120], int *numb
     return SUCCESS;
 }
 
-int GetCanSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][120], int *length)
+int dbGetCanSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][120], int *length)
 {
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
@@ -1148,7 +1148,7 @@ int GetCanSignalsInFrame(const char *chnName, const char *frameName, char signal
     return SUCCESS;
 }
 
-int getCanChnCalcIdFunc(const char *chnName, std::function<void (int, MessageID &, std::string &)> &func)
+int dbGetCanChnCalcIdFunc(const char *chnName, std::function<void (int, MessageID &, std::string &)> &func)
 {
     QString name(chnName);
     if(!ChnDbcMap.contains(name))
@@ -1157,7 +1157,7 @@ int getCanChnCalcIdFunc(const char *chnName, std::function<void (int, MessageID 
     return SUCCESS;
 }
 
-int MakeCanMsgByName(const char *chnName, const char *frameName, MessageID &id, uByteArray& data)
+int dbMakeCanMsgByName(const char *chnName, const char *frameName, MessageID &id, uByteArray& data)
 {
     QString name(chnName);
     if(!ChnDbcMap.contains(name))
@@ -1168,7 +1168,7 @@ int MakeCanMsgByName(const char *chnName, const char *frameName, MessageID &id, 
 
 
 
-int LoadLdfFile(const char *chnName, const char *ldfPath)
+int dbLoadLdfFile(const char *chnName, const char *ldfPath)
 {
     QString name(chnName);
     if(ChnLdfMap.contains(name))
@@ -1183,13 +1183,13 @@ int LoadLdfFile(const char *chnName, const char *ldfPath)
     return DATABASE_PARSE_FAIL;
 }
 
-int UnloadLdfFile(const char *chnName)
+int dbUnloadLdfFile(const char *chnName)
 {
     ChnLdfMap.remove(QString(chnName));
     return SUCCESS;
 }
 
-int GetLdfEcuList(const char *chnName, char *ecuName, c_uint16_t length)
+int dbGetLdfEcuList(const char *chnName, char *ecuName, c_uint16_t length)
 {
     QString name(chnName);
     if(!ChnLdfMap.contains(name))
@@ -1205,7 +1205,7 @@ int GetLdfEcuList(const char *chnName, char *ecuName, c_uint16_t length)
     return SUCCESS;
 }
 
-int SetLdfHandle(const char *chnName, PLdf handle)
+int dbSetLdfHandle(const char *chnName, PLdf handle)
 {
     QString name(chnName);
     if(ChnLdfMap.contains(name))
@@ -1216,7 +1216,7 @@ int SetLdfHandle(const char *chnName, PLdf handle)
     return SUCCESS;
 }
 
-int GetLdfHandle(const char *chnName, PLdf *handle)
+int dbGetLdfHandle(const char *chnName, PLdf *handle)
 {
     if(!handle)
         return ERR_FUNCTION_WRONG_PARAMIT;
@@ -1229,7 +1229,7 @@ int GetLdfHandle(const char *chnName, PLdf *handle)
     return SUCCESS;
 }
 
-int ChangeLinSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_int64_t rawValue)
+int dbChangeLinSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_int64_t rawValue)
 {
     auto pf=ChnLdfMap.value(QString(chnName));
     if(!pf)
@@ -1237,7 +1237,7 @@ int ChangeLinSignalRawValue(const char *chnName, const char *frameName, const ch
     return pf->setSigRawValue(frameName,signalName,rawValue);
 }
 
-int ChangeLinSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phyNalue)
+int dbChangeLinSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phyNalue)
 {
     auto pf=ChnLdfMap.value(QString(chnName));
     if(!pf)
@@ -1245,7 +1245,7 @@ int ChangeLinSignalPhyValue(const char *chnName, const char *frameName, const ch
     return pf->setSigPhyValue(frameName,signalName,phyNalue);
 }
 
-int GetLinSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_uint64_t *rawValue)
+int dbGetLinSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_uint64_t *rawValue)
 {
     auto pf=ChnLdfMap.value(QString(chnName));
     if(!pf)
@@ -1253,7 +1253,7 @@ int GetLinSignalRawValue(const char *chnName, const char *frameName, const char 
     return pf->getSignalRawValue(frameName,signalName,*rawValue);
 }
 
-int GetLinSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
+int dbGetLinSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
 {
     auto pf=ChnLdfMap.value(QString(chnName));
     if(!pf)
@@ -1261,7 +1261,7 @@ int GetLinSignalPhyValue(const char *chnName, const char *frameName, const char 
     return pf->getSignalPhyValue(frameName,signalName,*phyValue);
 }
 
-int GetLinSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName,
+int dbGetLinSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName,
                                 const uint8_t *rawData, uint16_t dataLen, double *phyValue)
 {
     auto pf=ChnLdfMap.value(QString(chnName));
@@ -1271,7 +1271,7 @@ int GetLinSignalPhyValueFromRaw(const char *chnName, const char *frameName, cons
     return ret;
 }
 
-int GetAllLinFrameNames(const char *chnName, char msgsName[][120], int *number)
+int dbGetAllLinFrameNames(const char *chnName, char msgsName[][120], int *number)
 {
     auto pf=ChnLdfMap.value(QString(chnName));
     if(!pf)
@@ -1294,7 +1294,7 @@ int GetAllLinFrameNames(const char *chnName, char msgsName[][120], int *number)
     return SUCCESS;
 }
 
-int GetAllLinFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][120], int *number)
+int dbGetAllLinFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][120], int *number)
 {
     auto pf=ChnLdfMap.value(QString(chnName));
     if(!pf)
@@ -1322,7 +1322,7 @@ int GetAllLinFrameNamesInEcu(const char *chnName, const char *ecuName, char msgs
     return SUCCESS;
 }
 
-int GetAllLinSignalNames(const char *chnName, char signalNames[][120], int *number)
+int dbGetAllLinSignalNames(const char *chnName, char signalNames[][120], int *number)
 {
     auto pf=ChnLdfMap.value(QString(chnName));
     if(!pf)
@@ -1346,7 +1346,7 @@ int GetAllLinSignalNames(const char *chnName, char signalNames[][120], int *numb
     return SUCCESS;
 }
 
-int GetLinSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][120], int *length)
+int dbGetLinSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][120], int *length)
 {
     auto pf=ChnLdfMap.value(QString(chnName));
     if(!pf)
@@ -1373,7 +1373,7 @@ int GetLinSignalsInFrame(const char *chnName, const char *frameName, char signal
     return SUCCESS;
 }
 
-int getLinChnCalcIdFunc(const char *chnName, std::function<void (int, MessageID &, std::string &)> &func)
+int dbGetLinChnCalcIdFunc(const char *chnName, std::function<void (int, MessageID &, std::string &)> &func)
 {
     QString name(chnName);
     if(!ChnLdfMap.contains(name))
@@ -1382,7 +1382,7 @@ int getLinChnCalcIdFunc(const char *chnName, std::function<void (int, MessageID 
     return SUCCESS;
 }
 
-int MakeLinMsgByName(const char *chnName, const char *frameName, MessageID &id, uByteArray &data)
+int dbMakeLinMsgByName(const char *chnName, const char *frameName, MessageID &id, uByteArray &data)
 {
     QString name(chnName);
     if(!ChnLdfMap.contains(name))
@@ -1390,7 +1390,7 @@ int MakeLinMsgByName(const char *chnName, const char *frameName, MessageID &id, 
     return  ChnLdfMap[name]->generateData(frameName,id.canId,data);
 }
 
-int CalcFrSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const uint8_t *rawData, const uint16_t rawDataLen, double *phyValue)
+int dbCalcFrSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const uint8_t *rawData, const uint16_t rawDataLen, double *phyValue)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -1398,7 +1398,7 @@ int CalcFrSignalPhyValueFromRaw(const char *chnName, const char *frameName, cons
     return pf->calSignalPhyValue(frameName,signalName,rawData,rawDataLen,*phyValue);
 }
 
-int SetCanSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
+int dbSetCanSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
 {
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
@@ -1406,7 +1406,7 @@ int SetCanSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint
     return pf->setSigPhyValueToFrameRaw(frameName,signalName,phyValue,rawData,dataLen);
 }
 
-int SetCanSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t phyValue)
+int dbSetCanSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t phyValue)
 {
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
@@ -1414,7 +1414,7 @@ int SetCanSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint
     return pf->setSigRawValueToFrameRaw(frameName,signalName,phyValue,rawData,dataLen);
 }
 
-int SetFrSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
+int dbSetFrSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -1422,7 +1422,7 @@ int SetFrSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint1
     return pf->setSigPhyValueToFrameRaw(frameName,signalName,phyValue,rawData,dataLen);
 }
 
-int SetFrSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t rawValue)
+int dbSetFrSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t rawValue)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -1430,7 +1430,7 @@ int SetFrSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint1
     return pf->setSigRawValueToFrameRaw(frameName,signalName,rawValue,rawData,dataLen);
 }
 
-int SetLinSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
+int dbSetLinSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
 {
     auto pf=ChnLdfMap.value(QString(chnName));
     if(!pf)
@@ -1439,7 +1439,7 @@ int SetLinSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint
     return ret;
 }
 
-int SetLinSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t rawValue)
+int dbSetLinSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t rawValue)
 {
     auto pf=ChnLdfMap.value(QString(chnName));
     if(!pf)
@@ -1450,7 +1450,7 @@ int SetLinSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint
 
 
 
-int setCalcE2eOption(const char *chnName, const char *frameName, const CanE2EOption *option)
+int dbSetCalcE2eOption(const char *chnName, const char *frameName, const CanE2EOption *option)
 {
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
@@ -1458,7 +1458,7 @@ int setCalcE2eOption(const char *chnName, const char *frameName, const CanE2EOpt
     return pf->setFrameE2eOption(QString(frameName),option);
 }
 
-int calCanE2eData(const char *chnName, const char *frameName, c_uint8_t *data, c_uint32_t dataLen, int rollingCounter)
+int dbCalCanE2eData(const char *chnName, const char *frameName, c_uint8_t *data, c_uint32_t dataLen, int rollingCounter)
 {
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
@@ -1466,7 +1466,7 @@ int calCanE2eData(const char *chnName, const char *frameName, c_uint8_t *data, c
     return pf->calcFrameE2eData(QString(frameName),rollingCounter,data,dataLen);
 }
 
-int GetLinSignalRawValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const uint8_t *rawData, uint16_t rawDataLen, c_uint64_t *rawValue)
+int dbGetLinSignalRawValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const uint8_t *rawData, uint16_t rawDataLen, c_uint64_t *rawValue)
 {
     auto pf=ChnLdfMap.value(QString(chnName));
     if(!pf)
@@ -1475,7 +1475,7 @@ int GetLinSignalRawValueFromRaw(const char *chnName, const char *frameName, cons
     return ret;
 }
 
-int CalcCanSignalRawValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const uint8_t *rawData, const uint16_t rawDataLen, c_uint64_t *rawValue)
+int dbCalcCanSignalRawValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const uint8_t *rawData, const uint16_t rawDataLen, c_uint64_t *rawValue)
 {
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
@@ -1483,7 +1483,7 @@ int CalcCanSignalRawValueFromRaw(const char *chnName, const char *frameName, con
     return pf->calSignalRawValue(frameName,signalName,rawData,rawDataLen,*rawValue);
 }
 
-int CalcFrSignalRawValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const uint8_t *rawData, const uint16_t rawDataLen, c_uint64_t *rawValue)
+int dbCalcFrSignalRawValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const uint8_t *rawData, const uint16_t rawDataLen, c_uint64_t *rawValue)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)

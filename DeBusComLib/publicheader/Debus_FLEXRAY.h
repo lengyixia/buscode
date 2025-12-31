@@ -5,36 +5,12 @@
 
 using namespace DeBusDevice;
 
-enum FR_CONTROLLER_STATE{
-    HALT =0x0 ,  //停止
-    RUN,
-    WUP,
-    ALLOW_COLDSTART,
-    STARTUP
-};
+
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-/*!
- *  Prototype of callback function for receiving detailed information of Fr messages,
- *  used in situations where RxDataMessage structure is not suitable for receiving
- * \param  see in the paramitor notes
- * \return none
- * */
-typedef void (*FrRecvCallBack)(
-                                    c_uint8_t,    /*option: bit0:tx/rx指示*/
-                                    c_uint16_t,     /*slotid*/
-                                    c_uint8_t,     /*offset*/
-                                    c_uint8_t,     /*repetition*/
-                                    c_uint8_t,     /*cyclecount*/
-                                    c_uint8_t,     /*dataLen*/
-                                    c_uint8_t*,    /*data*/
-                                    c_uint64_t,    /*timeStamp*/
-                                    c_uint16_t,     /*error code*/
-                                    c_int8_t* ,    /*msg name*/
-                                    c_int8_t*     /*chn name*/
-                                );
+
 /*!
  *  Retrieve all  FR interfaces of the current bus,
  *  and the list of channel names returned is a comma separated string, such as "fr1, fr2, fr3".
@@ -314,8 +290,7 @@ DEBUS_EXPORT int    GetFrProtocolParaInDb(const char* chnName,const char* ecuNam
  * \param@in filePath:  file to be import
  * \return Function execution result，see ReturnCode defined.
  * */
-DEBUS_EXPORT int    ImportEcuParaFromFile(const char* chnName,
-                                             const char* filePath);
+DEBUS_EXPORT int    ImportEcuParaFromFile(const char* filePath,Fr_ControllerParamit* para);
 
 /*!
  * set FR controller paramitor to DeBusDevice

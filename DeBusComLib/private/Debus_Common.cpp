@@ -380,7 +380,7 @@ int  GetProtocolByChnName(const c_int8_t *chnName, c_uint8_t *protocol)
  }
 }
 
-int  GetPortCommWithSDevManager(c_uint16_t *port, c_uint8_t *state)
+int  GetPortCommWithDeBusManager(c_uint16_t *port, c_uint8_t *state)
 {
  bool mstate=false;
  int ret=CommInstance->getConnectPortState(*port,mstate);
@@ -399,13 +399,13 @@ int  ClearChnsChangeCallBack()
  return CommInstance->clearPortInfoChangedCallback();
 }
 
-int  SetCommWithSDevManagerStateCallBack(CommStateCallBack callback)
+int  SetCommWithDeBusManagerStateCallBack(CommStateCallBack callback)
 {
  auto func=std::bind(callback,std::placeholders::_1);
  return CommInstance->setCommStateCallBack(func);
 }
 
-int  ClearCommWithSDevManagerStateCallBack()
+int  ClearCommWithDeBusManagerStateCallBack()
 {
  return CommInstance->clearCommStateCallBack();
 }
@@ -447,7 +447,7 @@ int  SetRecvFilterParamit(const c_int8_t *chnName,
      return Usermanager->addmessageFilter(name,NOT_CERTAIN,&filter);
 }
 
-int SDdev_SetFilterParaOfHandle(const C_HANDLE handle, BUSPROTOCOL pt, c_uint8_t direction, c_uint8_t filterType, c_uint8_t filterMode, MessageID *idList, c_uint32_t idLen, c_uint8_t protocol)
+int SetFilterParaOfHandle(const C_HANDLE handle, BUSPROTOCOL pt, c_uint8_t direction, c_uint8_t filterType, c_uint8_t filterMode, MessageID *idList, c_uint32_t idLen, c_uint8_t protocol)
 {
     auto p=getBusProtocol(pt);
     if(p==Proto_UNKNOWN)

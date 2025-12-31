@@ -841,10 +841,92 @@ public:
     uint8_t data[1];
 };
 
+enum FR_CONTROLLER_STATE{
+    HALT =0x0 ,  //停止
+    RUN,
+    WUP,
+    ALLOW_COLDSTART,
+    STARTUP
+};
 
 typedef std::shared_ptr<EthRawDataFromSomeip> PEthRawDataFromSomeIp;
 typedef std::function<void(const PEthRawDataFromSomeIp&&)> EthRawDataFromSomeipCallbackObj;
 typedef void (*EthRawDataFromSomeipCallback)(const EthRawDataFromSomeip*);
+
+/*!
+ *  Prototype of callback function for receiving detailed information of CAN messages,
+ *  used in situations where RxDataMessage structure is not suitable for receiving
+ * \param  see the paramitor notes
+ * \return none
+ * */
+/*!
+ *  Prototype of callback function for receiving detailed information of CAN messages,
+ *  used in situations where RxDataMessage structure is not suitable for receiving
+ * \param  see the paramitor notes
+ * \return none
+ * */
+typedef void (*CanRecvCallBack)(
+    c_uint8_t ,        /*flag：bit7：canfd indicator，
+                                                        bit6: brs indicator
+                                                        bit5：remote frame indicator ，
+                                                        bit0：tx/rx indicator
+                                                        */
+
+    c_uint32_t ,       /*id*/
+    c_uint8_t ,        /*data len*/
+    c_uint8_t* ,       /*data ptr*/
+    c_uint64_t,        /*time stamp*/
+    c_uint16_t,         /*error code */
+    c_int8_t* ,         /*msg name*/
+    c_int8_t*         /*channel name */
+    );
+
+/*!
+ *  Prototype of callback function for receiving detailed information of Fr messages,
+ *  used in situations where RxDataMessage structure is not suitable for receiving
+ * \param  see in the paramitor notes
+ * \return none
+ * */
+typedef void (*LinRecvCallBack)(
+    c_uint8_t /*option: bit0:tx/rx指示*/,
+    c_uint8_t /*id*/,
+    c_uint8_t /*dataLen*/,
+    c_uint8_t* /*data*/,
+    c_uint8_t /*checksum*/,
+    c_uint64_t,/*timestamp*/
+    c_uint16_t,/*errorcode*/
+    c_int8_t* ,/*msg name*/
+    c_int8_t*/*channel name*/
+    );
+
+/*!
+ *  Prototype of callback function for receiving detailed information of Fr messages,
+ *  used in situations where RxDataMessage structure is not suitable for receiving
+ * \param  see in the paramitor notes
+ * \return none
+ * */
+typedef void (*FrRecvCallBack)(
+    c_uint8_t,    /*option: bit0:tx/rx指示*/
+    c_uint16_t,     /*slotid*/
+    c_uint8_t,     /*offset*/
+    c_uint8_t,     /*repetition*/
+    c_uint8_t,     /*cyclecount*/
+    c_uint8_t,     /*dataLen*/
+    c_uint8_t*,    /*data*/
+    c_uint64_t,    /*timeStamp*/
+    c_uint16_t,     /*error code*/
+    c_int8_t* ,    /*msg name*/
+    c_int8_t*     /*chn name*/
+    );
+
+struct IpString{
+    char ip[128]={};
+};
+
+struct StaticARP{
+    char ip[255]={};
+    char mac[255]={};
+};
 
 }//namespace
 

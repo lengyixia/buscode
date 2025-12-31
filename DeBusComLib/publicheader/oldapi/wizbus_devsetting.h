@@ -1,13 +1,12 @@
-﻿#ifndef SDEV_DEVICESETTING_H
-#define SDEV_DEVICESETTING_H
-#include "SDev_Types.h"
+﻿#ifndef WIZBUS_DEVSETTING_H
+#define WIZBUS_DEVSETTING_H
+#include "wizbus_types.h"
 
 /*
  *The package includes interfaces for setting common parameters of Wizbus devices.
  *
  */
 
-using namespace SDevice;
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -16,29 +15,29 @@ extern "C" {
  *  Retrieve all devices connectting,
  *  and the list of port names returned is a comma separated string, such as "dev1,dev2".
  *  The application layer parses each device name
- * \param@in/out Chns: user input a pointer of a c_int8_t array and function will put the result \Chns here.
+ * \param@in/out Chns: user input a pointer of a wb_int8_t array and function will put the result \Chns here.
  * \param@in len: the size of the array.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int    SDev_GetDevNames(c_int8_t *nameList, c_uint16_t len);
+DEBUS_EXPORT int    wbGetDevNames(wb_int8_t *nameList, wb_uint16_t len);
 
 /*!
  *  Retrieve all avaliable chn of a device,
  *  and the list of port names returned is a comma separated string, such as "dev1,dev2".
  *  The application layer parses each device name
- * \param@in/out Chns: user input a pointer of a c_int8_t array and function will put the result \Chns here.
+ * \param@in/out Chns: user input a pointer of a wb_int8_t array and function will put the result \Chns here.
  * \param@in len: the size of the array.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int    SDev_GetChnsOfDev(const c_int8_t *devName, ChannelInfo* info, c_uint16_t*len);
+DEBUS_EXPORT int    wbGetChnsByDev(const wb_int8_t *devName, ChannelInfo* info, wb_uint16_t*len);
 /*!
  * Obtain the firmware version of the wizbus
  * \param@in devname: the device's name to be operate
- * \param@in/out version: user input a pointer of a c_int8_t array and function will put the result \version in it.
+ * \param@in/out version: user input a pointer of a wb_int8_t array and function will put the result \version in it.
  * \param@in len: the size of the array.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int    SDev_GetDevFirmware(const c_int8_t *devname, c_int8_t*version,c_uint16_t len);
+DEBUS_EXPORT int    wbGetDevFirmware(const wb_int8_t *devname, wb_int8_t*version,wb_uint16_t len);
 
 /**
  * @brief wbGetDevType
@@ -46,15 +45,15 @@ SDEVICE_EXPORT int    SDev_GetDevFirmware(const c_int8_t *devname, c_int8_t*vers
  * @param type   which is defined in TagDeviceType
  * @return
  */
-SDEVICE_EXPORT int    SDev_GetDevType(const c_int8_t *devname, c_int8_t*type);
+DEBUS_EXPORT int    wbGetDevType(const wb_int8_t *devname, wb_int8_t*type);
 
 /*!
  *  Set/Clear the callback function for detection device change
  * \param@in obj: a callback obj
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int    SDev_SetDevChangeCallBack(DevInfoCallBack cb);
-SDEVICE_EXPORT int    SDev_ClearDevChangeCallBack();
+DEBUS_EXPORT int    wbSetDevChangeCallBack(DevInfoCallBack cb);
+DEBUS_EXPORT int    wbClearDevChangeCallBack();
 
 /*!
  *  Send raw data to the lower computer in cmd format as a byte array, such as 0xaf, 0x80, 0xc5
@@ -63,9 +62,9 @@ SDEVICE_EXPORT int    SDev_ClearDevChangeCallBack();
  * \param@in len: byte array's size
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int    SDev_SendRawDataToDev(const c_int8_t *devName,
-                                        c_uint8_t* rawdata,
-                                        c_uint32_t len
+DEBUS_EXPORT int    wbSendRawDataToDev(const wb_int8_t *devName,
+                                        wb_uint8_t* rawdata,
+                                        wb_uint32_t len
                                         );
 /*!
  *  Send raw data to the lower computer in cmd format as a string, such as "af80c5"
@@ -74,8 +73,8 @@ SDEVICE_EXPORT int    SDev_SendRawDataToDev(const c_int8_t *devName,
  * \param@in len: byte array's size
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int    SDev_SendRawDataStrToDev(const c_int8_t *devName,
-                                                    c_uint8_t* rawdata
+DEBUS_EXPORT int    wbSendRawDataStrToDev(const wb_int8_t *devName,
+                                                    wb_uint8_t* rawdata
                                            );
 /*!
  *  Set/clear the callback function for reading device raw data
@@ -83,10 +82,10 @@ SDEVICE_EXPORT int    SDev_SendRawDataStrToDev(const c_int8_t *devName,
  * \param@in obj: a callback obj
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int    SDev_SetRecvDevRawDataCallBack(const c_int8_t *devName,
+DEBUS_EXPORT int    wbSetRecvDevRawDataCallBack(const wb_int8_t *devName,
                                                           DevRawDataCallBack cb
                                                  );
-SDEVICE_EXPORT int    SDev_ClearRecvDevRawDataCallBack(const c_int8_t *devName
+DEBUS_EXPORT int    wbClearRecvDevRawDataCallBack(const wb_int8_t *devName
                                                    );
 
 
@@ -100,12 +99,12 @@ SDEVICE_EXPORT int    SDev_ClearRecvDevRawDataCallBack(const c_int8_t *devName
  * \param@in maxWaitTime: max waiting for response's time
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int    SDev_SendCommandWaitResponse(const c_int8_t *devName,
-                                               const c_uint8_t* cmd,
-                                               c_uint32_t cmdLen,
-                                               c_uint8_t* resp,
-                                               c_uint32_t* respLen,
-                                               c_uint32_t maxWaitTime
+DEBUS_EXPORT int    wbSendCommandWaitResponse(const wb_int8_t *devName,
+                                               const wb_uint8_t* cmd,
+                                               wb_uint32_t cmdLen,
+                                               wb_uint8_t* resp,
+                                               wb_uint32_t* respLen,
+                                               wb_uint32_t maxWaitTime
                                                );
 
 
@@ -119,11 +118,11 @@ SDEVICE_EXPORT int    SDev_SendCommandWaitResponse(const c_int8_t *devName,
  * \param@in maxWaitTime: max waiting for response's time
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int    SDev_SendCommandStrWaitResponse(const c_int8_t *devName,
-                                                  const c_int8_t* cmd,
-                                                  c_uint8_t* resp,
-                                                  c_uint32_t* respLen,
-                                                  c_uint32_t maxWaitTime
+DEBUS_EXPORT int    wbSendCommandStrWaitResponse(const wb_int8_t *devName,
+                                                  const wb_int8_t* cmd,
+                                                  wb_uint8_t* resp,
+                                                  wb_uint32_t* respLen,
+                                                  wb_uint32_t maxWaitTime
                                                   );
 /*!
  *  Set the EmbeddedEmulation of a device.
@@ -131,7 +130,7 @@ SDEVICE_EXPORT int    SDev_SendCommandStrWaitResponse(const c_int8_t *devName,
  * \param@in enable: 1:enable,0:diable
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_EnableEmbeddedEmulation(const c_int8_t *devName,c_uint8_t enable);
+DEBUS_EXPORT int  wbEnableEmbeddedEmulation(const wb_int8_t *devName,wb_uint8_t enable);
 
 /*!
  *  Get the EmbeddedEmulation of a device.
@@ -139,7 +138,7 @@ SDEVICE_EXPORT int  SDev_EnableEmbeddedEmulation(const c_int8_t *devName,c_uint8
  * \param@in/out enable: 1:enable,0:diable
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_GetEmbeddedEmulationState(const c_int8_t *devName,c_uint8_t* enable);
+DEBUS_EXPORT int  wbGetEmbeddedEmulationState(const wb_int8_t *devName,wb_uint8_t* enable);
 
 /*!
  *  Get the sdcard CRC of a device.
@@ -148,14 +147,14 @@ SDEVICE_EXPORT int  SDev_GetEmbeddedEmulationState(const c_int8_t *devName,c_uin
  * \param@in/out leng: input the array size and output the real CRC size.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_GetSdCardCrc(const c_int8_t *devName,c_uint8_t* crc,c_uint8_t* len);
+DEBUS_EXPORT int  wbGetSdCardCrc(const wb_int8_t *devName,wb_uint8_t* crc,wb_uint8_t* len);
 
 /*!
  *  Reboot the device.
  * \param@in devName: the device's name to be operate
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_RebootDevice(const c_int8_t *devName);
+DEBUS_EXPORT int  wbRebootDevice(const wb_int8_t *devName);
 
 /*!
  *  Get the chn state of a device.
@@ -164,7 +163,7 @@ SDEVICE_EXPORT int  SDev_RebootDevice(const c_int8_t *devName);
  * \param@in/out len: input the array size and output the real state size.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_GetDevChnState(const c_int8_t *devName,c_uint8_t* state,c_uint8_t* len);
+DEBUS_EXPORT int  wbGetDevChnState(const wb_int8_t *devName,wb_uint8_t* state,wb_uint8_t* len);
 
 /*!
  *  enable/disable the trigger in in the device.
@@ -172,21 +171,21 @@ SDEVICE_EXPORT int  SDev_GetDevChnState(const c_int8_t *devName,c_uint8_t* state
  * \param@in enable: 0:disable,1:enable
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_SetTrggerInEnable(const c_int8_t *devName,c_uint8_t ifenable);
+DEBUS_EXPORT int  wbSetTrggerInEnable(const wb_int8_t *devName,wb_uint8_t ifenable);
 /*!
  *  get the trigger in enable state in device.
  * \param@in devName: the device's name to be operate
  * \param@in state: 0:disable,1:enable
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_GetTrggerInEnable(const c_int8_t *devName,c_uint8_t* state);
+DEBUS_EXPORT int  wbGetTrggerInEnable(const wb_int8_t *devName,wb_uint8_t* state);
 /*!
  *  read the trigger in state of the device.
  * \param@in devName: the device's name to be operate
  * \param@in/out state: bit0: trigger in 0 state,bit1: trigger in 1 state,...
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_ReadTriggerInState(const c_int8_t *devName,c_uint32_t* state);
+DEBUS_EXPORT int  wbReadTriggerInState(const wb_int8_t *devName,wb_uint32_t* state);
 
 /**
  * @brief wbSetTriggerInStateChangeCallback：注册/清除设备电平采集口状态改变时调用的回调函数
@@ -194,13 +193,13 @@ SDEVICE_EXPORT int  SDev_ReadTriggerInState(const c_int8_t *devName,c_uint32_t* 
  * @param cb：回调函数
  * @return
  */
-SDEVICE_EXPORT int  SDev_SetTriggerInStateChangeCallback(const c_int8_t *devName,DIInputCallBack cb);
-SDEVICE_EXPORT int  SDev_ClearTriggerInStateChangeCallback(const c_int8_t *devName);
+DEBUS_EXPORT int  wbSetTriggerInStateChangeCallback(const wb_int8_t *devName,DIInputCallBack cb);
+DEBUS_EXPORT int  wbClearTriggerInStateChangeCallback(const wb_int8_t *devName);
 /**
  * @brief wbClearAllTriggerInStateChangeCallback：清除所有电平改变回调函数
  * @return
  */
-SDEVICE_EXPORT int  SDev_ClearAllTriggerInStateChangeCallback();
+DEBUS_EXPORT int  wbClearAllTriggerInStateChangeCallback();
 
 /*!
  *  set the Mode of the trigger out port.
@@ -208,7 +207,7 @@ SDEVICE_EXPORT int  SDev_ClearAllTriggerInStateChangeCallback();
  * \param@in mode: 0: DO mode,1:PWM mode
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_SetTriggerOutMode(const c_int8_t *devName,c_uint8_t index,c_uint8_t mode);
+DEBUS_EXPORT int  wbSetTriggerOutMode(const wb_int8_t *devName,wb_uint8_t index,wb_uint8_t mode);
 
 /*!
  *  get the Mode of the trigger out port.
@@ -216,7 +215,7 @@ SDEVICE_EXPORT int  SDev_SetTriggerOutMode(const c_int8_t *devName,c_uint8_t ind
  * \param@in mode: 0: DO mode,1:PWM mode
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_GetTriggerOutMode(const c_int8_t *devName,c_uint8_t index,c_uint8_t* mode);
+DEBUS_EXPORT int  wbGetTriggerOutMode(const wb_int8_t *devName,wb_uint8_t index,wb_uint8_t* mode);
 
 /*!
  *  set the frequency of the PWM,when in PWM mode.
@@ -224,7 +223,7 @@ SDEVICE_EXPORT int  SDev_GetTriggerOutMode(const c_int8_t *devName,c_uint8_t ind
  * \param@in frequency: must be 1-10Khz
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_SetPwmFrequency(const c_int8_t *devName,c_uint8_t index,c_uint16_t frequency);
+DEBUS_EXPORT int  wbSetPwmFrequency(const wb_int8_t *devName,wb_uint8_t index,wb_uint16_t frequency);
 
 /*!
  *  get the frequency of the PWM,when in PWM mode.
@@ -232,7 +231,7 @@ SDEVICE_EXPORT int  SDev_SetPwmFrequency(const c_int8_t *devName,c_uint8_t index
  * \param@in/out frequency: must be 1-10Khz
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_GetPwmFrequency(const c_int8_t *devName,c_uint8_t index,c_uint16_t* frequency);
+DEBUS_EXPORT int  wbGetPwmFrequency(const wb_int8_t *devName,wb_uint8_t index,wb_uint16_t* frequency);
 
 /*!
  *  Set the duty radio of the PWM,when in PWM mode.
@@ -240,7 +239,7 @@ SDEVICE_EXPORT int  SDev_GetPwmFrequency(const c_int8_t *devName,c_uint8_t index
  * \param@in duty: must be 0-100
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_SetPwmDutyRadio(const c_int8_t *devName,c_uint8_t index,c_uint8_t duty);
+DEBUS_EXPORT int  wbSetPwmDutyRadio(const wb_int8_t *devName,wb_uint8_t index,wb_uint8_t duty);
 
 /*!
  *  Get the duty radio of the PWM,when in PWM mode.
@@ -248,7 +247,7 @@ SDEVICE_EXPORT int  SDev_SetPwmDutyRadio(const c_int8_t *devName,c_uint8_t index
  * \param@in duty: must be 0-100
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_GetPwmDutyRadio(const c_int8_t *devName,c_uint8_t index,c_uint8_t* duty);
+DEBUS_EXPORT int  wbGetPwmDutyRadio(const wb_int8_t *devName,wb_uint8_t index,wb_uint8_t* duty);
 
 /*!
  *  set the can msg to send when PWM pulse up or down.
@@ -259,10 +258,10 @@ SDEVICE_EXPORT int  SDev_GetPwmDutyRadio(const c_int8_t *devName,c_uint8_t index
  * \param@in canMsg: canMsg to be send.inneeded when option is 0.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_SetPwmTrgCanMsg(const c_int8_t *devName,
-                                              c_uint8_t index,
-                                              c_uint8_t option,
-                                              c_uint16_t delay=0,
+DEBUS_EXPORT int  wbSetPwmTrgCanMsg(const wb_int8_t *devName,
+                                              wb_uint8_t index,
+                                              wb_uint8_t option,
+                                              wb_uint16_t delay=0,
                                               const TxDataMessage* canMsg=nullptr);
 /*!
  *  get the can msg to send when PWM pulse up or down.
@@ -273,10 +272,10 @@ SDEVICE_EXPORT int  SDev_SetPwmTrgCanMsg(const c_int8_t *devName,
  * \param@in canMsg: canMsg to be send.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_GetPwmTrgCanMsg(const c_int8_t *devName,
-                                        c_uint8_t index,
-                                        c_uint8_t* option,
-                                        c_uint16_t* delay,
+DEBUS_EXPORT int  wbGetPwmTrgCanMsg(const wb_int8_t *devName,
+                                        wb_uint8_t index,
+                                        wb_uint8_t* option,
+                                        wb_uint16_t* delay,
                                         RxDataMessage* canMsg);
 
 /*!
@@ -285,8 +284,8 @@ SDEVICE_EXPORT int  SDev_GetPwmTrgCanMsg(const c_int8_t *devName,
  * \param@in state: 1: output,0 : no output,2:tonggle
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_TriggerOut(const c_int8_t *devName,c_uint8_t index,c_uint8_t state);
-SDEVICE_EXPORT int  SDev_GetTriggerOutState(const c_int8_t *devName,c_uint8_t index,c_uint8_t* state);
+DEBUS_EXPORT int  wbTriggerOut(const wb_int8_t *devName,wb_uint8_t index,wb_uint8_t state);
+DEBUS_EXPORT int  wbGetTriggerOutState(const wb_int8_t *devName,wb_uint8_t index,wb_uint8_t* state);
 /*!
  *  Get MAC address of a device.
  * \param@in devName: the device's name to be operate
@@ -294,7 +293,7 @@ SDEVICE_EXPORT int  SDev_GetTriggerOutState(const c_int8_t *devName,c_uint8_t in
  * \param@in/out len: input the array size and output the real addr size.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_GetMacAddr(const c_int8_t *devName,c_uint8_t* addr,c_uint8_t* len);
+DEBUS_EXPORT int  wbGetMacAddr(const wb_int8_t *devName,wb_uint8_t* addr,wb_uint8_t* len);
 
 /*!
  *  Get Model name of a device.
@@ -303,7 +302,7 @@ SDEVICE_EXPORT int  SDev_GetMacAddr(const c_int8_t *devName,c_uint8_t* addr,c_ui
  * \param@in/out len: input the array size and output the real modelName size.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_GetModelName(const c_int8_t *devName, c_uint8_t* modelName, c_uint8_t* len);
+DEBUS_EXPORT int  wbGetModelName(const wb_int8_t *devName, wb_uint8_t* modelName, wb_uint8_t* len);
 
 /*!
  *  Get Custom name of a device.
@@ -312,36 +311,36 @@ SDEVICE_EXPORT int  SDev_GetModelName(const c_int8_t *devName, c_uint8_t* modelN
  * \param@in/out len: input the array size and output the real customName size.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_GetCustomName(const c_int8_t *devName, c_uint8_t* customName, c_uint8_t* len);
+DEBUS_EXPORT int  wbGetCustomName(const wb_int8_t *devName, wb_uint8_t* customName, wb_uint8_t* len);
 
 /*!
  *  Get function list of a device from iEngine.
  * \param@in devName: the device's name to be operate
- * \param@in/out function: a pointer of c_uint32_t and function will put the result in it.
+ * \param@in/out function: a pointer of wb_uint32_t and function will put the result in it.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_GetDeviceFunction(const c_int8_t *devName, c_uint32_t* function);
+DEBUS_EXPORT int  wbGetDeviceFunction(const wb_int8_t *devName, wb_uint32_t* function);
 /*!
  *  Get function list of a device from slave.
  * \param@in devName: the device's name to be operate
- * \param@in/out function: a pointer of c_uint32_t and function will put the result in it.
+ * \param@in/out function: a pointer of wb_uint32_t and function will put the result in it.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_GetDeviceFunctionFromDevice(const c_int8_t *devName, c_uint32_t* function);
+DEBUS_EXPORT int  wbGetDeviceFunctionFromDevice(const wb_int8_t *devName, wb_uint32_t* function);
 
 /*!
  *  Tell the device to save config.
  * \param@in devName: the device's name to be operate
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_SaveUserConfig(const c_int8_t *devName);
+DEBUS_EXPORT int  wbSaveUserConfig(const wb_int8_t *devName);
 
 /*!
  *  Tell the device to restore to default.
  * \param@in devName: the device's name to be operate
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_RestoreToDefault(const c_int8_t *devName);
+DEBUS_EXPORT int  wbRestoreToDefault(const wb_int8_t *devName);
 
 /*!
  *  Get the IPv4 address of a device.
@@ -351,14 +350,14 @@ SDEVICE_EXPORT int  SDev_RestoreToDefault(const c_int8_t *devName);
  * \param@in/out gateway: a pointer of a interger and function will put the gateway in it.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_GetIpSettings(const c_int8_t *devName,
-                                     c_uint32_t* ip,
-                                     c_uint32_t* mask,
-                                     c_uint32_t* gateway
+DEBUS_EXPORT int  wbGetIpSettings(const wb_int8_t *devName,
+                                     wb_uint32_t* ip,
+                                     wb_uint32_t* mask,
+                                     wb_uint32_t* gateway
                                      );
 
-SDEVICE_EXPORT int  SDev_GetVlanSettings(const c_int8_t *devName,
-                                     c_uint16_t* vlanid
+DEBUS_EXPORT int  wbGetVlanSettings(const wb_int8_t *devName,
+                                     wb_uint16_t* vlanid
                                      );
 
 /*!
@@ -369,14 +368,14 @@ SDEVICE_EXPORT int  SDev_GetVlanSettings(const c_int8_t *devName,
  * \param@in gateway: gateway to be set.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_SetIpAddress(const c_int8_t *devName,
-                                    c_uint32_t ip,
-                                    c_uint32_t mask,
-                                    c_uint32_t gateway
+DEBUS_EXPORT int  wbSetIpAddress(const wb_int8_t *devName,
+                                    wb_uint32_t ip,
+                                    wb_uint32_t mask,
+                                    wb_uint32_t gateway
                                     );
 
-SDEVICE_EXPORT int  SDev_SetVlanSettings(const c_int8_t *devName,
-                                     c_uint16_t vlanid
+DEBUS_EXPORT int  wbSetVlanSettings(const wb_int8_t *devName,
+                                     wb_uint16_t vlanid
                                     );
 /**
  * @brief wbSetIPV6Address set theIPV6 addr of a gateway,only used On Module Gateway
@@ -385,14 +384,14 @@ SDEVICE_EXPORT int  SDev_SetVlanSettings(const c_int8_t *devName,
  * @param mask
  * @return Function execution result，see wizbus_error.h defined.
  */
-SDEVICE_EXPORT int SDev_SetIPV6Address(const c_int8_t *devName,
-                                        c_int8_t* ip,
-                                        c_int8_t mask
+DEBUS_EXPORT int wbSetIPV6Address(const wb_int8_t *devName,
+                                        wb_int8_t* ip,
+                                        wb_int8_t mask
                                       );
-SDEVICE_EXPORT int SDev_GetIPV6Address(const c_int8_t *devName,
-                                        c_int8_t* ip,
-                                        c_uint16_t len,
-                                        c_int8_t* mask
+DEBUS_EXPORT int wbGetIPV6Address(const wb_int8_t *devName,
+                                        wb_int8_t* ip,
+                                        wb_uint16_t len,
+                                        wb_int8_t* mask
                                       );
 /*!
  *  Get the UDP port of a device.
@@ -400,8 +399,8 @@ SDEVICE_EXPORT int SDev_GetIPV6Address(const c_int8_t *devName,
  * \param@in/out port: a pointer of a interger and function will put the ip in it.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_GetUdpPort(const c_int8_t *devName,
-                                  c_uint16_t* port
+DEBUS_EXPORT int  wbGetUdpPort(const wb_int8_t *devName,
+                                  wb_uint16_t* port
                                   );
 /*!
  *  Set the UDP port of a device.
@@ -409,8 +408,8 @@ SDEVICE_EXPORT int  SDev_GetUdpPort(const c_int8_t *devName,
  * \param@in port: port to be set.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_SetUdpPort(const c_int8_t *devName,
-                                  c_uint16_t port
+DEBUS_EXPORT int  wbSetUdpPort(const wb_int8_t *devName,
+                                  wb_uint16_t port
                                   );
 /*!
  *  Get/Set Lower Computer Time,Return yyyy.MM.dd hh:mm:ss format string, accurate to seconds
@@ -419,16 +418,16 @@ SDEVICE_EXPORT int  SDev_SetUdpPort(const c_int8_t *devName,
  * \param@in len: the byte array's len
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_GetDeviceTime(const c_int8_t *devName,
-                                     c_uint8_t* time,
-                                     c_uint8_t  len
+DEBUS_EXPORT int  wbGetDeviceTime(const wb_int8_t *devName,
+                                     wb_uint8_t* time,
+                                     wb_uint8_t  len
                                      );
 /*!
  *  Set the current system time to the device, accurate to microseconds
  * \param@in devName: the device's name to be operate
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_SetLocalTimeToDevice(const c_int8_t *devName
+DEBUS_EXPORT int  wbSetLocalTimeToDevice(const wb_int8_t *devName
                                             );
 
 /*!
@@ -437,8 +436,8 @@ SDEVICE_EXPORT int  SDev_SetLocalTimeToDevice(const c_int8_t *devName
  * \param@in time: input time string
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_SetUserTimeToDevice(const c_int8_t *devName,
-                                           c_int8_t* time
+DEBUS_EXPORT int  wbSetUserTimeToDevice(const wb_int8_t *devName,
+                                           wb_int8_t* time
                                            );
 
 /*!
@@ -447,7 +446,7 @@ SDEVICE_EXPORT int  SDev_SetUserTimeToDevice(const c_int8_t *devName,
  * \param@in enable: open/close
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_SetiEngineHighSpeedEnable(const c_int8_t *devName,
+DEBUS_EXPORT int  wbSetiEngineHighSpeedEnable(const wb_int8_t *devName,
                                            bool enable
                                            );
 
@@ -457,20 +456,20 @@ SDEVICE_EXPORT int  SDev_SetiEngineHighSpeedEnable(const c_int8_t *devName,
  * \param@in mode: defined in ENUM EthDevWorkMode
  * \return Function execution result，see wizbus_error.h defined.
  * */
-SDEVICE_EXPORT int  SDev_SetEthDeviceWorkMode(const c_int8_t *devName,
+DEBUS_EXPORT int  wbSetEthDeviceWorkMode(const wb_int8_t *devName,
                                              char mode
                                             );
 
-SDEVICE_EXPORT int  SDev_GetEthDeviceWorkMode(const c_int8_t *devName,
+DEBUS_EXPORT int  wbGetEthDeviceWorkMode(const wb_int8_t *devName,
                                             char* mode
                                             );
 
 
 //设置以太网网关的电脑口是否统计数据
-SDEVICE_EXPORT int SDev_SetEthCPortStatisticEnable(const c_int8_t *devName,c_int8_t enable);
-SDEVICE_EXPORT int SDev_GetEthCPortStatisticEnable(const c_int8_t *devName,c_int8_t *enable);
-SDEVICE_EXPORT int SDev_ReadEthCPortStatistic(const c_int8_t *devName,EthStaticsticData* staticticData,TIMESTAMP* time);
+DEBUS_EXPORT int wbSetEthCPortStatisticEnable(const wb_int8_t *devName,wb_int8_t enable);
+DEBUS_EXPORT int wbGetEthCPortStatisticEnable(const wb_int8_t *devName,wb_int8_t *enable);
+DEBUS_EXPORT int wbReadEthCPortStatistic(const wb_int8_t *devName,EthStaticsticData* staticticData,TIMESTAMP* time);
 #ifdef __cplusplus
 } // extern "C"
 #endif
-#endif // SDEV_DEVICESETTING_H
+#endif // WIZBUS_DEVSETTING_H

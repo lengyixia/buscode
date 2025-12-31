@@ -668,7 +668,7 @@ int  LoadLinDbFile(const char *chnName, const char *ldfPath)
         return NO_PORT_FOUND;
     typedef int(*FUNC)(const char*,const char*);
 
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("LoadLdfFile");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbLoadLdfFile");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,ldfPath);
@@ -676,7 +676,7 @@ int  LoadLinDbFile(const char *chnName, const char *ldfPath)
         return ret;
 
     typedef int(*FUNC2)(const char*,std::function<void (int,MessageID &,std::string &)>& func);
-    FUNC2 fun2=(FUNC2)Usermanager->getDatabaseFuncAddr("getLinChnCalcIdFunc");
+    FUNC2 fun2=(FUNC2)Usermanager->getDatabaseFuncAddr("dbGetLinChnCalcIdFunc");
     std::function<void (int,MessageID &id,std::string &framename)> funccallback=nullptr;
     if(!fun2)
         return GET_DLL_FUNC_ERROR;
@@ -689,7 +689,7 @@ int  LoadLinDbFile(const char *chnName, const char *ldfPath)
 int  UnloadLinDbFile(const char *chnName)
 {
     typedef int(*FUNC)(const char*);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("UnloadLdfFile");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbUnloadLdfFile");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     Usermanager->delIdCalcFunc(chnName);
@@ -700,7 +700,7 @@ int  UnloadLinDbFile(const char *chnName)
 int  GetLinEcuListInDb(const char *chnName, char *ecuName, c_uint16_t length)
 {
     typedef int(*FUNC)(const char *, char *, c_uint16_t );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetLdfEcuList");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetLdfEcuList");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,ecuName,length);
@@ -710,14 +710,14 @@ int  GetLinEcuListInDb(const char *chnName, char *ecuName, c_uint16_t length)
 int  SetLinDbHandle(const char *chnName, PDatabase handle,int type)
 {
     typedef int(*FUNC)(const char *,  PDatabase );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("SetLdfHandle");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbSetLdfHandle");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,handle);
     if(ret)
         return ret;
     typedef int(*FUNC2)(const char*,std::function<void (int,MessageID &,std::string &)>& func);
-    FUNC2 fun2=(FUNC2)Usermanager->getDatabaseFuncAddr("getLinChnCalcIdFunc");
+    FUNC2 fun2=(FUNC2)Usermanager->getDatabaseFuncAddr("dbGetLinChnCalcIdFunc");
     std::function<void (int,MessageID &id,std::string &framename)> funccallback=nullptr;
     if(!fun2)
         return GET_DLL_FUNC_ERROR;
@@ -730,7 +730,7 @@ int  SetLinDbHandle(const char *chnName, PDatabase handle,int type)
 int  GetLinDbHandle(const char *chnName, PDatabase *handle,int* type)
 {
     typedef int(*FUNC)(const char *, PDatabase* );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetLdfHandle");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetLdfHandle");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,handle);
@@ -740,7 +740,7 @@ int  GetLinDbHandle(const char *chnName, PDatabase *handle,int* type)
 int  ChangeLinSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_int64_t rawValue)
 {
     typedef int(*FUNC)(const char *, const char*,const char*,c_int64_t );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("ChangeLinSignalRawValue");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbChangeLinSignalRawValue");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,frameName,signalName,rawValue);
@@ -750,7 +750,7 @@ int  ChangeLinSignalRawValue(const char *chnName, const char *frameName, const c
 int  ChangeLinSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phyNalue)
 {
     typedef int(*FUNC)(const char *, const char*,const char*,double phyNalue );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("ChangeLinSignalPhyValue");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbChangeLinSignalPhyValue");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,frameName,signalName,phyNalue);
@@ -761,7 +761,7 @@ int  LinMasterSendFrameId(const char *chnName, const char *frameName)
 {
     typedef int(*FUNC)(const char *, const char*,MessageID& id,
                         uByteArray &data );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("MakeLinMsgByName");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbMakeLinMsgByName");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     MessageID id;
@@ -776,7 +776,7 @@ int  LinMasterSendFrame(const char *chnName, const char *frameName, c_uint8_t au
 {
     typedef int(*FUNC)(const char *, const char*,MessageID& id,
                         uByteArray &data );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("MakeLinMsgByName");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbMakeLinMsgByName");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     MessageID id;
@@ -795,7 +795,7 @@ int  LinSlaveSetFrame(const char *chnName, const char *frameName, c_uint8_t auto
 {
     typedef int(*FUNC)(const char *, const char*,MessageID& id,
                         uByteArray &data );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("MakeLinMsgByName");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbMakeLinMsgByName");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     MessageID id;
@@ -817,7 +817,7 @@ int  LinSlaveSetFrame(const char *chnName, const char *frameName, c_uint8_t auto
 int  GetLinSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_uint64_t *rawValue)
 {
     typedef int(*FUNC)(const char *, const char*,const char *signalName, c_uint64_t *rawValue );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetLinSignalRawValue");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetLinSignalRawValue");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,frameName,signalName,rawValue);
@@ -827,7 +827,7 @@ int  GetLinSignalRawValue(const char *chnName, const char *frameName, const char
 int  GetLinSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
 {
     typedef int(*FUNC)(const char *, const char*,const char *signalName, double *phyValue );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetLinSignalPhyValue");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetLinSignalPhyValue");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,frameName,signalName,phyValue);
@@ -837,7 +837,7 @@ int  GetLinSignalPhyValue(const char *chnName, const char *frameName, const char
 int  GetLinSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t rawDataLen, double *phyValue)
 {
     typedef int(*FUNC)(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, double *phyValue);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetLinSignalPhyValueFromRaw");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetLinSignalPhyValueFromRaw");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,frameName,signalName,rawData,rawDataLen,phyValue);
@@ -847,7 +847,7 @@ int  GetLinSignalPhyValueFromRaw(const char *chnName, const char *frameName, con
 int  GetAllLinFrameNames(const char *chnName, char msgsName[][120], int *number)
 {
     typedef int(*FUNC)(const char *chnName, char msgsName[][120], int *number);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetAllLinFrameNames");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetAllLinFrameNames");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,msgsName,number);
@@ -857,7 +857,7 @@ int  GetAllLinFrameNames(const char *chnName, char msgsName[][120], int *number)
 int  GetAllLinFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][120], int *number, bool getOutputFrame)
 {
     typedef int(*FUNC)(const char *chnName, const char *ecuName, char msgsName[][120], int *number);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetAllLinFrameNamesInEcu");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetAllLinFrameNamesInEcu");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,ecuName,msgsName,number);
@@ -867,7 +867,7 @@ int  GetAllLinFrameNamesInEcu(const char *chnName, const char *ecuName, char msg
 int  GetAllLinSignalNames(const char *chnName, char signalNames[][120], int *number)
 {
     typedef int(*FUNC)(const char *chnName, char signalNames[][120], int *number);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetAllLinSignalNames");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetAllLinSignalNames");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,signalNames,number);
@@ -877,7 +877,7 @@ int  GetAllLinSignalNames(const char *chnName, char signalNames[][120], int *num
 int  GetLinSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][120], int *length)
 {
     typedef int(*FUNC)(const char *chnName, const char *frameName, char signalNames[][120], int *number);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetLinSignalsInFrame");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetLinSignalsInFrame");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,frameName,signalNames,length);
@@ -895,7 +895,7 @@ int wbRecvMsgByLinHandleExt(const C_HANDLE handle, c_uint8_t *flag, c_uint8_t *i
         return ret;
     memcpy(timeInfo,&rxMess.m_timestamp,sizeof(c_uint64_t));
     strncpy(portName,rxMess.chnName,MAX_PORTNAME_LEN);
-    strcpy(msgName,rxMess.frameName);
+    strncpy(msgName,rxMess.frameName,120);
     *errCode=rxMess.m_errCode.errCodeRaw;
 
     *flag=rxMess.isTx?1:0;
@@ -925,7 +925,7 @@ int wbRecvMsgByLinHandleExt(const C_HANDLE handle, c_uint8_t *flag, c_uint8_t *i
 
 int  RecvLinMsgExt(const c_int8_t *chnName, c_uint8_t *flag, c_uint8_t *id,
                     c_uint8_t *data, c_uint8_t *dataLen, c_uint8_t *checkSum,
-                    c_uint64_t *timestamp, c_uint16_t *errorcode, c_int8_t msgName[], c_uint32_t maxWaitTime)
+                    c_uint64_t *timestamp, c_uint16_t *errorcode, c_int8_t* msgName, c_uint32_t maxWaitTime)
 {
     std::string port(chnName);
     RxDataMessage rxMess;
@@ -961,7 +961,7 @@ int  RecvLinMsgExt(const c_int8_t *chnName, c_uint8_t *flag, c_uint8_t *id,
 
     //LIN最后一字节数据为校验和
     memcpy(data,rxMess.data,dlc);
-    strcpy(msgName,rxMess.frameName);
+    strncpy(msgName,rxMess.frameName,120);
     return SUCCESS;
 }
 
@@ -969,7 +969,7 @@ int  LinSlaveDelFrame(const char *chnName, const char *frameName)
 {
     typedef int(*FUNC)(const char *, const char*,MessageID& id,
                         uByteArray &data );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("MakeLinMsgByName");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbMakeLinMsgByName");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     MessageID id;
@@ -999,7 +999,7 @@ int  CreateScheduleTable(const char *chnName, const char *scheduleTableName)
 int  SetLinSignalPhyValueToFrameRaw(const char *chnName, c_uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
 {
     typedef int(*FUNC)(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("SetLinSignalPhyValueToFrameRaw");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbSetLinSignalPhyValueToFrameRaw");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,rawData,dataLen,frameName,signalName,phyValue);
@@ -1009,7 +1009,7 @@ int  SetLinSignalPhyValueToFrameRaw(const char *chnName, c_uint8_t *rawData, c_u
 int  SetLinSignalRawValueToFrameRaw(const char *chnName, c_uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t rawValue)
 {
     typedef int(*FUNC)(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t phyValue);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("SetLinSignalRawValueToFrameRaw");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbSetLinSignalRawValueToFrameRaw");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,rawData,dataLen,frameName,signalName,rawValue);
@@ -1055,7 +1055,7 @@ int  AddScheduleLdfFrame(const char *chnName, const char *scheduleTableName, con
 
     typedef int(*FUNC)(const char *, const char*,MessageID& id,
                         uByteArray &data );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("MakeLinMsgByName");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbMakeLinMsgByName");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     MessageID id;
@@ -1097,7 +1097,7 @@ int  RemoveScheduleLdfFrame(const char *chnName, const char *scheduleTableName, 
 
     typedef int(*FUNC)(const char *, const char*,MessageID& id,
                         uByteArray &data );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("MakeLinMsgByName");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbMakeLinMsgByName");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     MessageID id;
@@ -1276,7 +1276,7 @@ int  StopDoLinAutoTesterPresent(const c_int8_t *chnName)
 int  GetLinSignalRawValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t rawDataLen, c_uint64_t *rawValue)
 {
     typedef int(*FUNC)(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, c_uint64_t *phyValue);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("GetLinSignalRawValueFromRaw");
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetLinSignalRawValueFromRaw");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,frameName,signalName,rawData,rawDataLen,rawValue);

@@ -25,6 +25,14 @@ SOURCES += \
     $$PWD/private/PortToUserManager/usermanager.cpp \
     $$PWD/private/encrypt/md5/md5.c \
     $$PWD/private/global/factoryglobal.cpp \
+    $$PWD/private/oldapi/wizbus_basic.cpp \
+    $$PWD/private/oldapi/wizbus_can.cpp \
+    $$PWD/private/oldapi/wizbus_devsetting.cpp \
+    $$PWD/private/oldapi/wizbus_docan.cpp \
+    $$PWD/private/oldapi/wizbus_dolin.cpp \
+    $$PWD/private/oldapi/wizbus_ethernet.cpp \
+    $$PWD/private/oldapi/wizbus_flexray.cpp \
+    $$PWD/private/oldapi/wizbus_lin.cpp \
     $$PWD/private/processmanager.cpp \
     $$PWD/private/CommiEngine/icommunication.cpp \
     $$PWD/private/utils.cpp \
@@ -59,7 +67,16 @@ HEADERS += \
     $$PWD/publicheader/Debus_ETHERNET.h \
     $$PWD/publicheader/Debus_FLEXRAY.h \
     $$PWD/publicheader/Debus_LIN.h \
-    $$PWD/publicheader/Debus_Types.h
+    $$PWD/publicheader/Debus_Types.h \
+    $$PWD/publicheader/oldapi/wizbus_basic.h \
+    $$PWD/publicheader/oldapi/wizbus_can.h \
+    $$PWD/publicheader/oldapi/wizbus_devsetting.h \
+    $$PWD/publicheader/oldapi/wizbus_docan.h \
+    $$PWD/publicheader/oldapi/wizbus_dolin.h \
+    $$PWD/publicheader/oldapi/wizbus_ethernet.h \
+    $$PWD/publicheader/oldapi/wizbus_flexray.h \
+    $$PWD/publicheader/oldapi/wizbus_lin.h \
+    $$PWD/publicheader/oldapi/wizbus_types.h
 
 win32{
     LIBS += -lws2_32 -lshell32
@@ -81,6 +98,7 @@ INCLUDEPATH += $$PWD/private
 INCLUDEPATH += $$PWD/private/CommiEngine
 INCLUDEPATH += $$PWD/private/CommVersionManager
 INCLUDEPATH += $$PWD/publicheader
+INCLUDEPATH += $$PWD/publicheader/oldapi
 INCLUDEPATH += $$PWD/private/PortToUserManager
 INCLUDEPATH += $$PWD/private/global
 INCLUDEPATH += $$PWD/third-party/include/binlog

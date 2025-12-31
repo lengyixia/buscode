@@ -62,7 +62,7 @@ DEBUS_EXPORT int     DebusLibExit();
  * \param@in/out state:  user input a pointer of a c_uint8_t and function will put the result \state here.1:connect,0:unconnect
  * \return Function execution result，see ReturnCode defined in  Type.h.
  * */
-DEBUS_EXPORT int     GetPortCommWithSDevManager(c_uint16_t *port,
+DEBUS_EXPORT int     GetPortCommWithDeBusManager(c_uint16_t *port,
                                                  c_uint8_t* state);
 
 /*!
@@ -70,14 +70,14 @@ DEBUS_EXPORT int     GetPortCommWithSDevManager(c_uint16_t *port,
  * \param@in cb:  a pointer of a callback
  * \return Function execution result，see ReturnCode defined in  Type.h.
  * */
-DEBUS_EXPORT int     SetCommWithSDevManagerStateCallBack(CommStateCallBack cb);
+DEBUS_EXPORT int     SetCommWithDeBusManagerStateCallBack(CommStateCallBack cb);
 
 /*!
  *  Clear the callback function called when the connection state of the engine changes.
  * \param none.
  * \return Function execution result，see ReturnCode defined in  Type.h.
  * */
-DEBUS_EXPORT int     ClearCommWithSDevManagerStateCallBack();
+DEBUS_EXPORT int     ClearCommWithDeBusManagerStateCallBack();
 
 /*!
  *  Set the logging level of the SDK.
@@ -505,7 +505,7 @@ DEBUS_EXPORT int     BindFilterToHandle(const C_HANDLE handle,
  * \param@in Expand the structure of wbMessage Filter, please refer to the description of wbMessage Filter for detailed functions
  * \return Function execution result，see ReturnCode defined in  Type.h.
  * */
-DEBUS_EXPORT int    SDdev_SetFilterParaOfHandle(const C_HANDLE handle,
+DEBUS_EXPORT int    SetFilterParaOfHandle(const C_HANDLE handle,
                                                 BUSPROTOCOL p,
                                                 c_uint8_t direction,
                                                 c_uint8_t filterType,

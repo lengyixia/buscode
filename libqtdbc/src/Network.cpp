@@ -70,10 +70,21 @@ void Network::getIsCanFd_Brs(unsigned int CANID, bool &isCanFd, bool &brs)
         return;
     }
 
-    auto iter2=attributeValues.find("BusType");
-    if(iter2!=attributeValues.end()){
-        auto &v=iter.value();
+    auto iter2=attributeDefaults.find("BusType");
+    if(iter2!=attributeDefaults.end()){
+        auto &v=iter2.value();
         if(v.stringValue.contains("FD",Qt::CaseInsensitive)){
+            isCanFd=true;
+            brs=true;
+            return;
+        }
+    }
+
+    auto msg=findMsgByID(CANID);
+    if(msg)
+    {
+        if(msg->frameSize>8) //帧长度>8
+        {
             isCanFd=true;
             brs=true;
             return;

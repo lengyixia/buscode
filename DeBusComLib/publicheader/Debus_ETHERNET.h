@@ -10,14 +10,6 @@ using namespace DeBusDevice;
 extern "C" {
 #endif
 
-struct IpString{
-    char ip[128]={};
-};
-
-struct StaticARP{
-    char ip[255]={};
-    char mac[255]={};
-};
 
 /**
  * @brief unCompressIpv6 字符串类型IPV6 IP转换成uByteArray类型

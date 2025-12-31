@@ -86,7 +86,7 @@ public:
      */
     QMap<QString, Attribute> attributeDefaults;
 
-    /** Attribute Values (BA) */
+    // /** Attribute Values (BA) */
     QMap<QString, Attribute> attributeValues; // for network
     // moved to Node (BU) for nodes
     // moved to Message (BO) for messages

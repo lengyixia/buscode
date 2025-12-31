@@ -46,7 +46,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObject2ToCanFrame(const VBLCANM
 
 std::shared_ptr<BusDataFrame> BlfLogParser::parseErrObjectToCanFrame(const VBLCANErrorFrameExt &canMsg)
 {
-    if(canMsg.mDLC>8) return nullptr;
+    if(canMsg.mDLC>15) return nullptr; //错误帧有可能长度>8
 
     auto frame = std::make_shared<BusDataFrame>();
     frame->vChnName = QString("CAN-%1").arg(static_cast<int>(canMsg.mChannel));

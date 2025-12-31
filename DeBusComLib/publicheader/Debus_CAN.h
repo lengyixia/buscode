@@ -16,27 +16,7 @@ using namespace DeBusDevice;
 #ifdef __cplusplus
 extern "C" {
 #endif
-/*!
- *  Prototype of callback function for receiving detailed information of CAN messages,
- *  used in situations where RxDataMessage structure is not suitable for receiving
- * \param  see the paramitor notes
- * \return none
- * */
-typedef void (*CanRecvCallBack)(
-                            c_uint8_t ,        /*flag：bit7：canfd indicator，
-                                                        bit6: brs indicator
-                                                        bit5：remote frame indicator ，
-                                                        bit0：tx/rx indicator
-                                                        */
 
-                            c_uint32_t ,       /*id*/
-                            c_uint8_t ,        /*data len*/
-                            c_uint8_t* ,       /*data ptr*/
-                            c_uint64_t,        /*time stamp*/
-                            c_uint16_t,         /*error code */
-                            c_int8_t* ,         /*msg name*/
-                            c_int8_t*         /*channel name */
-                            );
 
 /*!
  *  Retrieve all  CAN interfaces of the current bus,

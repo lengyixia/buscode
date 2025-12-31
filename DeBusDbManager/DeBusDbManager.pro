@@ -2,7 +2,7 @@ QT -= gui
 QT += xml
 
 TEMPLATE = lib
-DEFINES += SDEV_DATABASE_MANAGER_LIBRARY
+DEFINES += DEBUS_DATABASE_MANAGER_LIBRARY
 TARGET = DeBusDbManager
 
 CONFIG += c++17
@@ -18,7 +18,7 @@ INCLUDEPATH += $$PWD   \
                $$PWD/private \
 
 SOURCES += \
-    SDevDbMng.cpp \
+    DebusDbMng.cpp \
     private/CalcChecksum.cpp \
     private/dbcframes.cpp \
     private/fbframes.cpp \
@@ -31,7 +31,7 @@ HEADERS += \
     private/fbframes.h \
     private/ldfframes.h \
     private/utils.h \
-    publichead/SDevDbMng.h
+    publichead/DebusDbMng.h
 
 INCLUDEPATH += $$PWD/../libqtfibex/inc \
                $$PWD/../DeBusComLib/publicheader \

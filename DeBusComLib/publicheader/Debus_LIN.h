@@ -7,23 +7,7 @@ extern "C" {
 #endif
 using namespace DeBusDevice;
 
-/*!
- *  Prototype of callback function for receiving detailed information of Fr messages,
- *  used in situations where RxDataMessage structure is not suitable for receiving
- * \param  see in the paramitor notes
- * \return none
- * */
-typedef void (*LinRecvCallBack)(
-                            c_uint8_t /*option: bit0:tx/rx指示*/,
-                            c_uint8_t /*id*/,
-                            c_uint8_t /*dataLen*/,
-                            c_uint8_t* /*data*/,
-                            c_uint8_t /*checksum*/,
-                            c_uint64_t,/*timestamp*/
-                            c_uint16_t,/*errorcode*/
-                            c_int8_t* ,/*msg name*/
-                            c_int8_t*/*channel name*/
-                            );
+
 /*!
  *  Retrieve all LIN interfaces of the current bus,
  *  and the list of channel names returned is a comma separated string, such as "Lin1, Lin2, Lin3".

@@ -1,4 +1,4 @@
-#ifndef WIZBUS_DOCAN_H
+﻿#ifndef WIZBUS_DOCAN_H
 #define WIZBUS_DOCAN_H
 #include "wizbus_types.h"
 
@@ -9,7 +9,6 @@
  * The interface in this file is designed based on some parameters specified in the ISO 15765 protocol file
  */
 
-typedef void (*DOCANRECVFUNC)(const wb_uint8_t* data,wb_uint16_t datalen,int error);
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -20,9 +19,9 @@ extern "C" {
  * \param@in enable ：1:enable,0:disable.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbEnableDoCanByChn(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbEnableDoCanByChn(const wb_int8_t *chnName,
                                                  wb_uint8_t enable);
-WB_SHARED_EXPORT int    wbGetDoCanEnableState(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbGetDoCanEnableState(const wb_int8_t *chnName,
                                         wb_uint8_t* enable);
 
 /*!
@@ -30,7 +29,7 @@ WB_SHARED_EXPORT int    wbGetDoCanEnableState(const wb_int8_t *chnName,
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbClearDoCanConfig(const wb_int8_t *chnName);
+DEBUS_EXPORT int    wbClearDoCanConfig(const wb_int8_t *chnName);
 
 
 /*!
@@ -40,11 +39,11 @@ WB_SHARED_EXPORT int    wbClearDoCanConfig(const wb_int8_t *chnName);
  * \param@in dlc：one frame data len in CANFD,the value must be 8、12、16、20、24、32、48、64
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbEnableDoCanCanfd(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbEnableDoCanCanfd(const wb_int8_t *chnName,
                                            wb_uint8_t enable,
                                            wb_uint8_t dlc
                                            );
-WB_SHARED_EXPORT int    wbGetDoCanCanfdState(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbGetDoCanCanfdState(const wb_int8_t *chnName,
                                         wb_uint8_t* enable,
                                         wb_uint8_t* dlc
                                         );
@@ -56,11 +55,11 @@ WB_SHARED_EXPORT int    wbGetDoCanCanfdState(const wb_int8_t *chnName,
  * \param@in resId：the ID in use when Wizbus recieve DOCAN data.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbSetDoCanIds(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbSetDoCanIds(const wb_int8_t *chnName,
                                              wb_uint32_t reqId, //请求的ID
                                              wb_uint32_t resId  //应答的ID
                                             );
-WB_SHARED_EXPORT int    wbGetDoCanIds(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbGetDoCanIds(const wb_int8_t *chnName,
                                    wb_uint32_t* reqId, //请求的ID
                                    wb_uint32_t* resId  //应答的ID
                                    );
@@ -71,11 +70,11 @@ WB_SHARED_EXPORT int    wbGetDoCanIds(const wb_int8_t *chnName,
  * \param@in enable：1:use,0:not use.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbSetDoCanReqExtId(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbSetDoCanReqExtId(const wb_int8_t *chnName,
                                            wb_uint8_t reqExtId,
                                            wb_uint8_t enable
                                            );
-WB_SHARED_EXPORT int    wbGetDoCanReqExtId(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbGetDoCanReqExtId(const wb_int8_t *chnName,
                                         wb_uint8_t* reqExtId,
                                         wb_uint8_t* enable
                                         );
@@ -89,11 +88,11 @@ WB_SHARED_EXPORT int    wbGetDoCanReqExtId(const wb_int8_t *chnName,
  * \param@in enable：1:use,0:not use.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbSetDoCanReqPaddingData(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbSetDoCanReqPaddingData(const wb_int8_t *chnName,
                                                  wb_uint8_t padding,
                                                  wb_uint8_t enable
                                                  );
-WB_SHARED_EXPORT int    wbGetDoCanReqPaddingData(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbGetDoCanReqPaddingData(const wb_int8_t *chnName,
                                               wb_uint8_t* padding,
                                               wb_uint8_t* enable
                                               );
@@ -105,11 +104,11 @@ WB_SHARED_EXPORT int    wbGetDoCanReqPaddingData(const wb_int8_t *chnName,
  * \param@in enable：1:use,0:not use.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbSetDoCanRespExtId(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbSetDoCanRespExtId(const wb_int8_t *chnName,
                                            wb_uint8_t respExtId,
                                            wb_uint8_t enable
                                            );
-WB_SHARED_EXPORT int    wbGetDoCanRespExtId(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbGetDoCanRespExtId(const wb_int8_t *chnName,
                                          wb_uint8_t* respExtId,
                                          wb_uint8_t* enable
                                          );
@@ -121,10 +120,10 @@ WB_SHARED_EXPORT int    wbGetDoCanRespExtId(const wb_int8_t *chnName,
  * \param@in stmin：the stmin value to be set.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbSetDoCanFlowControlSTmin(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbSetDoCanFlowControlSTmin(const wb_int8_t *chnName,
                                                          wb_uint8_t stmin
                                                      );
-WB_SHARED_EXPORT int    wbGetDoCanFlowControlSTmin(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbGetDoCanFlowControlSTmin(const wb_int8_t *chnName,
                                                 wb_uint8_t* stmin
                                                 );
 
@@ -136,10 +135,10 @@ WB_SHARED_EXPORT int    wbGetDoCanFlowControlSTmin(const wb_int8_t *chnName,
  * \param@in blocksize：the blocksize value to be set.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbSetDoCanFlowControlBlockSize(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbSetDoCanFlowControlBlockSize(const wb_int8_t *chnName,
                                                              wb_uint8_t blocksize
                                                         );
-WB_SHARED_EXPORT int    wbGetDoCanFlowControlBlockSize(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbGetDoCanFlowControlBlockSize(const wb_int8_t *chnName,
                                                     wb_uint8_t* blocksize
                                                     );
 /*!
@@ -149,11 +148,11 @@ WB_SHARED_EXPORT int    wbGetDoCanFlowControlBlockSize(const wb_int8_t *chnName,
  * \param@in enable：1:use,0:not use.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbSetDoCanFlowControlPaddingData(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbSetDoCanFlowControlPaddingData(const wb_int8_t *chnName,
                                                            wb_uint8_t padding,
                                                            wb_uint8_t enable
                                                     );
-WB_SHARED_EXPORT int    wbGetDoCanFlowControlPaddingData(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbGetDoCanFlowControlPaddingData(const wb_int8_t *chnName,
                                                       wb_uint8_t* padding,
                                                       wb_uint8_t* enable
                                                       );
@@ -166,7 +165,7 @@ WB_SHARED_EXPORT int    wbGetDoCanFlowControlPaddingData(const wb_int8_t *chnNam
  * \param@in option：1:use brs when CANFD,0:not use.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbSendDoCanData(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbSendDoCanData(const wb_int8_t *chnName,
                                              wb_uint8_t* data,  //诊断数据
                                              wb_uint16_t dataLen, //诊断数据长度
                                              wb_uint8_t option,  //选项：bit0：当使用canfd时是否使用brs
@@ -182,12 +181,12 @@ WB_SHARED_EXPORT int    wbSendDoCanData(const wb_int8_t *chnName,
  * \param@in option：1:use brs when CANFD,0:not use.
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbRecvDoCanData(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbRecvDoCanData(const wb_int8_t *chnName,
                                         wb_uint8_t* data,  //数据
                                         wb_uint16_t* dataLen, //数据长度
                                         wb_uint16_t maxWaitTime //最长读取时间
                                         );
-WB_SHARED_EXPORT int    wbClearDoCanRespBuffer(const wb_int8_t *chnName
+DEBUS_EXPORT int    wbClearDoCanRespBuffer(const wb_int8_t *chnName
                                      );
 
 /*!
@@ -196,8 +195,8 @@ WB_SHARED_EXPORT int    wbClearDoCanRespBuffer(const wb_int8_t *chnName
  * \param@in obj: a callback pointer
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbSetRecvDoCanDataCallBack(const wb_int8_t *chnName,
-                                        DOCANRECVFUNC callback
+DEBUS_EXPORT int    wbSetRecvDoCanDataCallBack(const wb_int8_t *chnName,
+                                        DIAGRESPCALLBack callback
                                         );
 
 /*!
@@ -205,11 +204,11 @@ WB_SHARED_EXPORT int    wbSetRecvDoCanDataCallBack(const wb_int8_t *chnName,
  * \param@in devname: the dest device to operate
  * \return Function execution result，see wizbus_error.h defined.
  * */
-WB_SHARED_EXPORT int    wbClearRecvDoCanDataCallBack(const wb_int8_t *chnName
+DEBUS_EXPORT int    wbClearRecvDoCanDataCallBack(const wb_int8_t *chnName
                                                 );
 
 //发送诊断请求并等待回复
-WB_SHARED_EXPORT int    wbSendDoCanDataWaitResp(const wb_int8_t *chnName,
+DEBUS_EXPORT int    wbSendDoCanDataWaitResp(const wb_int8_t *chnName,
                                              wb_uint8_t*  data,
                                              wb_uint16_t  dataLen,
                                              wb_uint8_t   option,  //选项：bit0：当使用canfd时是否使用brs
