@@ -1,0 +1,346 @@
+﻿#include "Debus_Common.h"
+#include "Debus_FLEXRAY.h"
+#include <iostream>
+#include <thread>
+#include <string>
+#include <iomanip>
+#include <atomic>
+
+/*
+ * Demo功能：
+1.展示使用SDeviceLib发送数据中和自定义的FlexRay消息
+2.初始化库并启动驱动程序
+3.使能通道fr1
+4.fr1通道加载数据库
+5.设置主机节点和从机节点
+6.启动接收线程
+7.启动发送线程发送自定义消息和数据库中的消息
+8.发送完成后结束线程
+9.关闭端口，退出库
+
+运行条件：
+1.连接上鼎煜汽车仿真设备并打开SDeviceManager
+2.有可用的fr1通道（需要5282盒子)
+3.编译条件：C++11及以上
+*/
+
+using namespace std;
+atomic<bool> g_DemoFinished{false};//用于结束接收线程
+
+/**
+ * @brief changeFrameAllSignals 修改某一帧消息中的所有信号值
+ * @param channelName FR通道名
+ * @param frameName 帧名称
+ * @return 0=成功，其他=失败
+ */
+int changeFrameAllSignals(const char *channelName,const char *frameName)
+{
+    char signalsNameBuffer[500][120]{0};
+    int signalsNameBufferLen{500};
+    auto &&ret{GetFrSignalsInFrame(channelName,frameName,signalsNameBuffer,&signalsNameBufferLen)};
+    if(ret!=ReturnCode::SUCCESS)
+    {
+        cout<<"GetFrSignalsInFrame:"<<dec<<ret<<endl;
+        return ret;
+    }
+    if(signalsNameBufferLen>0)
+    {
+        c_int64_t newRawValue{1};
+        for(int i{0};i!=signalsNameBufferLen-1;++i)
+        {
+            cout<<string{signalsNameBuffer[i]}<<"++++++++++++++++++++++++++++++++++++++++"<<endl;
+            ret=ChangeFrSignalRawValue(channelName,frameName,signalsNameBuffer[i],newRawValue);
+            if(ret!=ReturnCode::SUCCESS)
+            {
+                cout<<string{signalsNameBuffer[i]}<<":"<<dec<<ret<<endl;
+                //return ret;
+            }
+        }
+    }
+    return ReturnCode::SUCCESS;
+}
+
+/**
+ * @brief printFrameAllSignalsRawValue 打印某一帧消息里所有信号的原始值
+ * @param channelName FR通道名
+ * @param frameName 帧名称
+ * @return 0=成功，其他=失败
+ */
+int printFrameAllSignalsRawValue(const char *channelName,const char *frameName)
+{
+    string frameNameStr{frameName};
+    if(frameNameStr.empty())
+        return -1;
+    char signalsNameBuffer[500][120]{0};
+    int signalsNameBufferLen{500};
+    auto &&ret{GetFrSignalsInFrame(channelName,frameName,signalsNameBuffer,&signalsNameBufferLen)};
+    if(ret!=ReturnCode::SUCCESS)
+    {
+        cout<<"GetFrSignalsInFrame:"<<dec<<ret<<endl;
+        return ret;
+    }
+    if(signalsNameBufferLen>0)
+    {
+        c_uint64_t signalRawValue{0};
+        for(int i{0};i!=signalsNameBufferLen-1;++i)
+        {
+            ret=GetFrSignalRawValue(channelName,frameName,signalsNameBuffer[i],&signalRawValue);
+            if(ret!=ReturnCode::SUCCESS)
+            {
+                cout<<"GetFrSignalRawValue:"<<dec<<ret<<endl;
+                continue;
+            }
+            cout<<string{signalsNameBuffer[i]}<<":"<<dec<<signalRawValue<<endl;
+        }
+    }
+    return ReturnCode::SUCCESS;
+}
+
+/**
+ * @brief recvData 接收消息线程（单个通道接收消息）
+ * @param channelName 通道名称
+ */
+void recvData(string channelName)
+{
+    //此处演示通过通道名接收FR数据，当有多个通道时，也可以通过handle接收多个通道的数据
+    c_uint8_t flag{0};//bit0: 为1表示发送，为0表示接收
+    c_uint16_t id{0};
+    c_uint8_t offset{0};
+    c_uint8_t repetition{0};
+    c_uint8_t cycleCount{0};
+    c_uint8_t data[100];//接收数据的缓冲区
+    c_uint8_t dataLen{100};//缓冲字节数
+    c_uint64_t timeStamp{0};//接收到消息时的时间戳
+    c_uint16_t errcode{0};//如果发生错误，则用于传出错误码
+    c_int8_t   msgName[120]{0};//接收到的消息在数据库中的名称
+    c_uint32_t maxWaitTime{1000};//接收消息时最长的等待时间
+    while(1)
+    {
+        if(g_DemoFinished)//如果已经发送完成，结束接收
+        {
+            break;
+        }
+        dataLen=100;//重置为缓冲区实际长度
+        //主动接收消息
+        auto &&ret{RecvFrMsg(channelName.data(),&flag,&id,&offset,&repetition,&cycleCount,data,&dataLen,&timeStamp,&errcode,msgName,maxWaitTime)};
+        if(ret==ReturnCode::NO_MESSAGE_RECIEVED)
+        {
+
+            continue;//未收到消息，则继续循环接收
+        }
+        if(ret!=ReturnCode::SUCCESS)
+        {
+            cout << "RecvFrMsg:" <<std::dec<<ret << endl;
+            break;//如果接收发生错误，结束接收
+        }
+        printFrameAllSignalsRawValue(channelName.c_str(),msgName);
+    }
+}
+
+/**
+ * @brief initLibAndStartSDeviceManager 初始化SDeviceManager库函数并启动SDeviceManager
+ * @return 0=成功，其他=失败
+ */
+int initLibAndStartSDeviceManager()
+{
+    //根据dll所在路径获取SDeviceManager路径，实际使用需根据SDeviceLib.dll和SDeviceManager相对路径改为SDeviceManager实际的目录
+    char SDeviceManagerPathBuffer[1000]{0};
+    c_uint16_t SDeviceManagerPathBufferLen{1000};
+    auto ret{getDebusDllPath(SDeviceManagerPathBuffer,SDeviceManagerPathBufferLen)};
+    if(ret!=ReturnCode::SUCCESS)
+    {
+        cout<<"getDllPath:"<<ret<<endl;
+        return ret;
+    }
+    std::string SDeviceManagerPath{SDeviceManagerPathBuffer};
+    SDeviceManagerPath.append("\\iEngine_Pro\\iEngine_Pro.exe");//SDeviceManager相对路径
+
+    bool hideSDeviceManagerGui{true};//以后台服务的形式启动SDeviceManager
+    ret = DebusLibInitExt(SDeviceManagerPath.c_str(),hideSDeviceManagerGui);//初始化库并启动驱动SDeviceManager，调用其他函数前必须先调用这个函数
+    if(ret!=ReturnCode::SUCCESS)
+    {
+        cout<<"LibInitExt:"<<ret<<endl;
+        return ret;
+    }
+    return ReturnCode::SUCCESS;
+}
+
+int openAndConfigureFrChannel(const char* channelName)
+{
+    c_uint16_t bufferSize{1000};//通道可缓存1000帧消息
+    auto ret{OpenFrChn(channelName,bufferSize)};//打开FlexRay通道,即使能该通道
+    if(ret)
+    {
+        cout << "OpenFrChn:" <<ret << endl;
+        return ret;
+    }
+
+    //通道加载数据库
+    //实际运行时需要替换路径，数据库在样例路径下
+    c_int8_t dllPathBuffer[500]{0};//缓冲区
+    c_uint16_t dllPathBufferLen{sizeof(dllPathBuffer)};//缓冲区长度
+    ret=getDebusDllPath(dllPathBuffer,dllPathBufferLen);//获取SDeviceLib.dll路径
+    if(ret!=ReturnCode::SUCCESS)
+    {
+        cout<<"getDllPath:"<<ret<<endl;
+        return ret;
+    }
+
+    string dllPath{dllPathBuffer};
+    auto fibexPath{dllPath+"\\..\\..\\..\\demodatabase\\FlexRayDataBase.xml"};//使用SDeviceLib.dll路径获取数据库路径
+
+    ret = LoadFrDbFile(channelName,fibexPath.c_str());//加载数据库文件
+    if(ret)
+    {
+        cout << "LoadFrDbFile:" <<ret << endl;
+        return ret;
+    }
+
+    //设置主机节点和从机节点参数
+    c_int8_t ecusNameBuffer[1000]{0};//缓冲区
+    c_uint16_t bufferLen{sizeof(ecusNameBuffer)};//缓冲区大小
+    ret = GetFrEcuListInDb(channelName,ecusNameBuffer,bufferLen);//获取数据库中的ECU名称
+    if(ret)
+    {
+        cout << "GetFrEcuListInDb:" <<ret << endl;
+        return ret;
+    }
+
+    string ecusNames{ecusNameBuffer};//向控制台打印ECU名称
+    cout<<"ecusNames:"<<ecusNames;
+
+    c_int8_t ecuName0[]{"CEM"};//假设解析出的数据库节点中有CEM和VGM两个冷启动节点
+    c_int8_t ecuName1[]{"VGM"};
+    c_uint8_t setToMasterNode{0};//0：设定主机参数，1：设定从机参数
+    //设定主从节点，唤醒flexray通道
+    ret = SetFrProtocolPara(channelName,ecuName0,setToMasterNode);
+    if(ret)
+    {
+        cout << "SetFrProtocolPara0:" <<ret << endl;
+        return ret;
+    }
+    c_uint8_t setToSlaveNode{1};//0：设定主机参数，1：设定从机参数
+    ret = SetFrProtocolPara(channelName,ecuName1,setToSlaveNode);
+    if(ret)
+    {
+        cout << "SetFrProtocolPara1:" <<ret << endl;
+        return ret;
+    }
+
+    char framesBuffer[1000][120]{0};//缓冲区
+    int framesBufferLen{1000};//缓冲区长度
+    bool onlyOutputFrame{true};//只获取发送帧名
+    ret=GetAllFrFrameNamesInEcu(channelName,ecuName0,framesBuffer,&framesBufferLen,onlyOutputFrame);
+    if(ret)
+    {
+        cout << "GetAllFrFrameNamesInEcu:" <<ret << endl;
+        return ret;
+    }
+    for(int i{0};i!=framesBufferLen;++i)
+    {
+        string frame{framesBuffer[i]};
+        cout<<"frame:"<<frame<<endl;
+    }
+    return ReturnCode::SUCCESS;
+}
+
+/**
+ * @brief exitDemo 退出应用
+ * @param channelNames FlexRay通道名称
+ */
+void exitDemo(const char *channelName)
+{
+    auto ret{CloseFrChn(channelName)};//关闭通道
+    cout<<"CloseFrChn:"<<std::dec<<ret<<endl;
+
+    ret=DebusLibExit();//清除连接、结束后台线程等
+    cout<<"LibExit:"<<std::dec<<ret<<endl;
+}
+
+void transmissionFrDbMessage(const string& channelName,const string& frameName)
+{   
+    //修改帧中信号值
+    auto ret=changeFrameAllSignals(channelName.c_str(),frameName.c_str());
+    //开始发送此帧数据，Fr设备会根据帧参数（slotid，base，repetition）周期性的发送此帧数据
+    ret=StartSendFrFrame(channelName.c_str(),frameName.c_str(),0);
+    cout << "SendFrFrame:" <<std::dec<<ret << endl;
+    //如果用户只想发送一次消息，调用下面的函数
+    SendFrFrameOnce(channelName.c_str(),frameName.c_str(),0);
+}
+
+std::thread startRecvFrMsgThread(const string& chnName){
+    auto f=[chnName]()
+    {
+        c_int8_t enableReceive{true};
+        auto ret{EnableRecvByFrChn(chnName.c_str(),enableReceive)};//启用根据该FLEXRAY通道名接收数据功能，默认为关闭，如果不启用，RecvMsg函数将读取不到该通道消息
+        if(ret)
+        {
+            return ;
+        }
+        recvData(chnName);
+    };
+
+    return std::thread(f);
+}
+
+int main()
+{
+    int ret{-1};//接口返回值，0为成功，其他请详细查阅Types.h
+    std::thread recvFrMsgThread;
+    //1.初始化库并启动驱动程序
+    ret=initLibAndStartSDeviceManager();
+    if(ret)
+    {
+        cout<<"启动SDeviceManager失败，请检查路径是否有误"<<endl;
+        return 1;
+    }
+
+    const c_int8_t *fr1="fr1";
+    //2.打开通道，打开数据库并根据数据库中的参数配置通道
+    //数据库可以是xml文件或 arxml文件，
+    //当使用arxml文件时，可能缺少一些必要的参数，导致fr配置失败，此时可以使用我司的仿真软件配置
+    ret=openAndConfigureFrChannel(fr1);
+    if(ret)
+    {
+        cout<<"openAndConfigureFrChannel:"<<ret<<endl;
+        exitDemo(fr1);
+        return 2;
+    }
+    //3.启动线程接收fr数据
+    recvFrMsgThread=startRecvFrMsgThread(fr1);
+    //4.修改数据库中信号值，并发送数据库中的消息。最多支持同时发送127条FR消息。
+    const c_int8_t *frameName="CemBackBoneFr02";//数据库中消息名称
+    transmissionFrDbMessage(fr1,frameName);
+    frameName="CemBackBoneFr03";
+    transmissionFrDbMessage(fr1,frameName);
+    frameName="CemBackBoneFr04";
+    transmissionFrDbMessage(fr1,frameName);
+    frameName="CemBackBoneFr05";
+    transmissionFrDbMessage(fr1,frameName);
+    frameName="CemBackBoneFr06";
+    transmissionFrDbMessage(fr1,frameName);
+    frameName="CemBackBoneFr07";
+    transmissionFrDbMessage(fr1,frameName);
+
+
+    //等待用户按下q按键结束程序
+    char buffer[128];
+    while(cin.getline(buffer,128))
+    {
+        if(std::string(buffer)=="q"||std::string(buffer)=="Q")
+            continue;
+    }
+    g_DemoFinished=true;
+    recvFrMsgThread.join();
+
+    //5.停止发送FR MSG
+    DelAllFrTimeTriggerMsg(fr1);
+
+    //6.关闭端口，退出库
+    exitDemo(fr1);
+
+    return 0;
+}
+
+
+
