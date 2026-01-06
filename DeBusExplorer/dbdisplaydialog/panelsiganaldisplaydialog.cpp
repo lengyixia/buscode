@@ -53,10 +53,10 @@ PanelSiganalDisplayDialog::PanelSiganalDisplayDialog(QWidget *parent)
     connect(&arxmlInfo, &ArxmlServiceInfo::arxmlFileUpdate, this, &DbDisplayDialog::onDatabaseUpdate);
 }
 
-SelectedResult PanelSiganalDisplayDialog::getAllSignalInfo(DbDisplayDialog::ChannelFlag flag)
+SelectedResult PanelSiganalDisplayDialog::getAllSignalInfo(SelectType type,DbDisplayDialog::ChannelFlag flag)
 {
     resetChnList(getProtocolChannels(flag));
-    return getAllResult();
+    return getAllResult(type);
 }
 
 SelectSignalGroupResult PanelSiganalDisplayDialog::getSignalGroupInfo(DbDisplayDialog::ChannelFlag flag)
@@ -65,10 +65,10 @@ SelectSignalGroupResult PanelSiganalDisplayDialog::getSignalGroupInfo(DbDisplayD
     return getSignalGroup();
 }
 
-SelectedResult PanelSiganalDisplayDialog::getAllSignalInfo(const Channel &chn)
+SelectedResult PanelSiganalDisplayDialog::getAllSignalInfo(const Channel &chn, SelectType type)
 {
     resetChnList(QList<Channel>()<<chn);
-    return getAllResult();
+    return getAllResult(type);
 }
 
 QStandardItem *PanelSiganalDisplayDialog::getSomeipItem(const QString &itemInfo)
@@ -379,9 +379,9 @@ void PanelSiganalDisplayDialog::fillsigGroupInfo(QMap<QString, QList<signalInfo>
     }
 }
 
-void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(SelectType type)
+void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(bool update, SelectType type)
 {
-    if(lastSelectType!=type)
+    if(lastSelectType!=type||update)
     {
       lastSelectType = type;
       QByteArray visal;
@@ -403,10 +403,11 @@ void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(SelectType type)
           visal.append((char)0).append((char)0).append((char)1);
           break;
       default:
+          qDebug()<<"invalid seletct type!";
           return;
           break;
       }
-
+      qDebug()<<"set!!!!!!!!!!!!";
       setSystemVarItemVisibility(visal);
       setMsgSignalItemVisibility(visal);
     }
@@ -611,8 +612,7 @@ StateMap PanelSiganalDisplayDialog::buildModels()
         m_model->appendRow(chnNameItem);
         createSomeIpMessageItem(chnNameItem);
     }
-    qDebug()<<"bbbbbbbbbbbb";
-    showEsPanelSiganelDisDialog(lastSelectType);
+
     return mp;
 }
 
@@ -1303,8 +1303,7 @@ void PanelSiganalDisplayDialog::setTypeReferenceItemType(QStandardItem *item, st
 
 void PanelSiganalDisplayDialog::updateItemVisable()
 {
-    qDebug()<<"aaaaaaaaaaaa";
-    showEsPanelSiganelDisDialog(lastSelectType);
+    showEsPanelSiganelDisDialog(false,lastSelectType);
 }
 
 void PanelSiganalDisplayDialog::setItemFlagsRecursively(QStandardItem *rootItem, signalType type, bool enableItem)
@@ -1375,8 +1374,9 @@ QStandardItem *PanelSiganalDisplayDialog::findItemByUserRoleData(QStandardItem *
     return nullptr;
 }
 
-SelectedResult PanelSiganalDisplayDialog::getAllResult()
+SelectedResult PanelSiganalDisplayDialog::getAllResult(SelectType type)
 {
+    currentUsedType=type;
     signalInfo sigInfo;
     if(exec() != QDialog::Accepted)
         return std::make_pair(false,sigInfo);

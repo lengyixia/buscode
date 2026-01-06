@@ -1,10 +1,11 @@
-#ifndef DBDISPLAYDIALOG_H
+﻿#ifndef DBDISPLAYDIALOG_H
 #define DBDISPLAYDIALOG_H
 
 #include <QDialog>
 #include "channel.h"
 #include "appsingleton.h"
 #include "databasemanager.h"
+#include "GlobalDefine.h"
 class QStandardItem;
 class QStandardItemModel;
 class QSortFilterProxyModel;
@@ -60,7 +61,8 @@ protected:
     QStandardItemModel *m_model;
     QSortFilterProxyModel *m_sortModel;
     QList<Channel> m_chnList;
-
+    virtual void showEsPanelSiganelDisDialog(bool update,SelectType type);
+    SelectType currentUsedType=selectInvalid;
 private:
     void clearFieldItemChilds(QStandardItem* item);
     virtual void expandSomeIpFieldItem(QStandardItem *fieldItem);

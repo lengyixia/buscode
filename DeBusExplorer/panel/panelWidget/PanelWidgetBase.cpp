@@ -721,7 +721,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
 
     if(selectSignalType != SelectType::selectInvalid)
     {
-        auto [ret,sig] = selectSymbolDialog.getAllSignalInfo(flag);
+        auto [ret,sig] = selectSymbolDialog.getAllSignalInfo(selectSignalType,flag);
                 if(!ret)
                 return;
                 if(m_ItemType== ItemType::MediaPlayer)

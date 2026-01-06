@@ -37,9 +37,9 @@ public:
     explicit PanelSiganalDisplayDialog(QWidget *parent = nullptr);
 
     //返回SignalInfo
-    SelectedResult getAllSignalInfo(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
+    SelectedResult getAllSignalInfo(SelectType type,DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
     SelectSignalGroupResult  getSignalGroupInfo(DbDisplayDialog::ChannelFlag flag = DbDisplayDialog::kAllFlag);
-    SelectedResult getAllSignalInfo(const Channel &chn);
+    SelectedResult getAllSignalInfo(const Channel &chn,SelectType type);
 
     QStandardItem *getSomeipItem(const QString &itemInfo);
 
@@ -54,7 +54,6 @@ public:
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:根据不同的组件的可见范围设置数据库的帧可见性
-    void showEsPanelSiganelDisDialog(SelectType type);
     void setSystemVarItemVisibility(const QByteArray& visibleArray/*三个元素，和SelectType值对应依次对应selectContinuous、selectDiscrete、selectString的可见性，当为selectAll时，全为1*/);
     void setMsgSignalItemVisibility(const QByteArray& visibleArray);
     // void setItemAndChildrenVisibility(QStandardItem *item, bool visible, signalType type);
@@ -67,6 +66,7 @@ public:
 
 protected:
     StateMap buildModels() override;
+    virtual void showEsPanelSiganelDisDialog(bool update,SelectType type)override;
 
 private:
     // CAN相关节点创建
@@ -92,7 +92,7 @@ private:
     QStandardItem* findItemByUserRoleData(QStandardItem *item, const QString &itemInfo);
     /// @date: 2024.08.23 change by jyq
     /// @brief:选择信号及信号组
-    SelectedResult getAllResult();
+    SelectedResult getAllResult(SelectType type);
     SelectSignalGroupResult getSignalGroup();
 
     SelectType lastSelectType=selectInvalid; //上一次想选择的类型，用于控制是否要刷新信号选择页面

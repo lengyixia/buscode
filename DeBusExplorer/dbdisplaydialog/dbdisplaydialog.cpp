@@ -63,9 +63,9 @@ void DbDisplayDialog::resetNeedUpdate()
 
 int DbDisplayDialog::exec()
 {
+    bool isNeedReFilter=false;
     if(m_needUpdate)
     {
-        qDebug()<<"hhhhhh";
         m_model->clear();
         m_sortModel->invalidate();
         ui->lineEdit->clear();
@@ -147,7 +147,9 @@ int DbDisplayDialog::exec()
         }
         ui->treeView->expandAll();
         m_needUpdate = false;
+        isNeedReFilter=true;
     }
+    showEsPanelSiganelDisDialog(isNeedReFilter,currentUsedType);
     return QDialog::exec();
 }
 
@@ -329,6 +331,11 @@ QStandardItem *DbDisplayDialog::createNodeItemAndSetParamit(const QString &text,
         displayItem->setToolTip(text);
     }
     return displayItem;
+}
+
+void DbDisplayDialog::showEsPanelSiganelDisDialog(bool update, SelectType type)
+{
+    return;
 }
 
 void DbDisplayDialog::clearFieldItemChilds(QStandardItem *item)
