@@ -20,7 +20,7 @@ VerticalTrackBar::VerticalTrackBar(QWidget *parent) : PanelWidgetBase(parent), u
     auto name=tr("VerticalTrackBar")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::VerticalTrackBar,signalType::signalContinuous,component::SendData);
+    setModuleType(ItemType::VerticalTrackBar,selectContinuous,component::SendData);
     ui->label->setCursor(Qt::ArrowCursor);
     ui->label_text->setCursor(Qt::ArrowCursor);
     ui->horizontalSlider1->setCursor(Qt::ArrowCursor);

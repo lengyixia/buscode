@@ -1,4 +1,4 @@
-#include "SysVar.h"
+﻿#include "SysVar.h"
 #include "bscore.h"
 #include "appsingleton.h"
 #include "PanelWidgetBase.h"
@@ -119,6 +119,8 @@ int SysVar::type()
 
 QString SysVar::typeStr()
 {
+    if(!m_discreteMapping.isEmpty())
+        return "TextTable";
     return m_varTypeToStrMapping.value(m_value.type());
 }
 

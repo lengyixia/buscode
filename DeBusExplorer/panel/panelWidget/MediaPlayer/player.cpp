@@ -1,4 +1,4 @@
-/****************************************************************************
+﻿/****************************************************************************
 **
 ** Copyright (C) 2017 The Qt Company Ltd.
 ** Contact: https://www.qt.io/licensing/
@@ -217,7 +217,7 @@ Player::Player(QWidget *parent)
     setText(name);
     setTextFont(QFont("等线", 12));
 
-    setModuleType(ItemType::MediaPlayer,signalType::signalAll,component::Display);
+    setModuleType(ItemType::MediaPlayer,selectAll,component::Display);
     m_enterBorderWidth=2;
     m_leaveBorderWidth=1;
     setMinimumWidth(50);

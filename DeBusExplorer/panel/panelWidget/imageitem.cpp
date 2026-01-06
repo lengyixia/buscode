@@ -1,4 +1,4 @@
-#include "imageitem.h"
+﻿#include "imageitem.h"
 #include "ui_imageitem.h"
 #include "projectmanager.h"
 #include "projectobject.h"
@@ -17,7 +17,7 @@ ImageItem::ImageItem(QWidget *parent) :
     auto name=tr("ImageItem")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::ImageItem,signalType::signalDiscrete,component::Display);
+    setModuleType(ItemType::ImageItem,selectDiscrete,component::Display);
 
     ui->label->setScaledContents(true);//保证比例
     ui->label->setCursor(Qt::ArrowCursor);

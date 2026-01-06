@@ -1,7 +1,7 @@
 ﻿#include "iopwm.h"
 #include "ui_iopwm.h"
 
-#include "Debus_Common_C++.h"
+#include "Debus_Common_CPP.h"
 #include "Debus_DeviceSetting.h"
 #include "hexeditdialog.h"
 #include "utils.h"

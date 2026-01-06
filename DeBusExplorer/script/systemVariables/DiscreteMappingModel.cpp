@@ -1,9 +1,9 @@
-#include "DiscreteMappingModel.h"
+﻿#include "DiscreteMappingModel.h"
 #include"lasaLog.h"
 #include<QColor>
 #include"bscore.h"
 
-DiscreteMappingModel::DiscreteMappingModel(QList<QPair<QString,double>> &discreteMapping,QObject *parent):
+DiscreteMappingModel::DiscreteMappingModel(QList<QPair<QString, int> > &discreteMapping, QObject *parent):
     QAbstractTableModel{parent},
     m_discreteMapping{&discreteMapping}
 {

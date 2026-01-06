@@ -1,4 +1,4 @@
-#ifndef PANELSIGANALDISPLAYDIALOG_H
+﻿#ifndef PANELSIGANALDISPLAYDIALOG_H
 #define PANELSIGANALDISPLAYDIALOG_H
 
 
@@ -54,12 +54,12 @@ public:
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:根据不同的组件的可见范围设置数据库的帧可见性
-    void showEsPanelSiganelDisDialog(signalType type);
-    void setItemsVisibility(int column, bool visible, signalType type);
-    void setItemAndChildrenVisibility(QStandardItem *item, bool visible, signalType type);
-    void setAllChildrenVisibility(QStandardItem *item, bool visible,signalType type);
+    void showEsPanelSiganelDisDialog(SelectType type);
+    void setSystemVarItemVisibility(const QByteArray& visibleArray/*三个元素，和SelectType值对应依次对应selectContinuous、selectDiscrete、selectString的可见性，当为selectAll时，全为1*/);
+    void setMsgSignalItemVisibility(const QByteArray& visibleArray);
+    // void setItemAndChildrenVisibility(QStandardItem *item, bool visible, signalType type);
+    // void setAllChildrenVisibility(QStandardItem *item, bool visible,signalType type);
     void setItemVisibilityFlags(QStandardItem *item, bool visible);
-    void setSysVarShowType(const SysVarType& showType);
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:计算数据库默认值的小数点位数
@@ -95,11 +95,11 @@ private:
     SelectedResult getAllResult();
     SelectSignalGroupResult getSignalGroup();
 
-    signalType m_type;
-    SysVarType m_sysVarShowType{SysVarType::All};
-    SysVarType m_fieldShowType{SysVarType::All};
+    SelectType lastSelectType=selectInvalid; //上一次想选择的类型，用于控制是否要刷新信号选择页面
+    // SysVarType m_fieldShowType{SysVarType::All};
     QStandardItem *m_sysVarRootItem{nullptr};
     QStandardItem *m_ethRootItem{nullptr};
+    void buildTree(const QString& items);
 
 };
 

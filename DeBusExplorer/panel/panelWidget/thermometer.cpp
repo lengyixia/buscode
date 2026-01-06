@@ -1,4 +1,4 @@
- #include "thermometer.h"
+﻿ #include "thermometer.h"
 #include "ui_thermometer.h"
 #include"rulertemp.h"
 #include "qdatetime.h"
@@ -15,7 +15,7 @@ Thermometer::Thermometer(QWidget *parent) :
     auto name=tr("Thermometer")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::Thermometer,signalType::signalAll,component::Display);
+    setModuleType(ItemType::Thermometer,selectContinuous,component::Display);
     //    ui->widget->setTitle(name);
 
     ui->widget->setCursor(Qt::ArrowCursor);

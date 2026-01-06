@@ -78,10 +78,10 @@ QString PanelWidgetBase::getSignalGroupVname()
     }
 }
 
-void PanelWidgetBase::setModuleType(ItemType type,signalType sigType,component comType)
+void PanelWidgetBase::setModuleType(ItemType type,SelectType sigType,component comType)
 {
     m_ItemType=type;
-    m_signalType=sigType;
+    selectSignalType=sigType;
     m_type = comType;
 }
 
@@ -445,7 +445,7 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
         m_textFont.setFamily(attri->getAttriValue("textFontFamily").toString());
     }
     setTextFont(m_textFont);
-    setModuleType(ItemType(attri->getAttriValue("itemType").toInt()),signalType(attri->getAttriValue("signalType").toInt()),
+    setModuleType(ItemType(attri->getAttriValue("itemType").toInt()),SelectType(attri->getAttriValue("signalType").toInt()),
                   component(attri->getAttriValue("comType").toInt()));
 
     if(m_ItemType != ItemType::GroupBox)
@@ -564,7 +564,7 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
     attri->setAttribute("textColor",m_textColor.rgb());
     attri->setAttribute("backgroundColor",m_backgroundColor.rgba());
     attri->setAttribute("itemType",(int)m_ItemType);
-    attri->setAttribute("signalType",(int)m_signalType);
+    attri->setAttribute("signalType",(int)selectSignalType);
     attri->setAttribute("comType",(int)m_type);
     if(!m_sig.m_fieldName.isEmpty())
     {
@@ -719,23 +719,7 @@ void PanelWidgetBase::openPanelSiganelSelect()
     flag = DbDisplayDialog::kAllFlag;
     auto &selectSymbolDialog{AppSingleton<PanelSiganalDisplayDialog>::instance()};
 
-    if(ItemType::TextEditor==m_ItemType)
-    {
-        selectSymbolDialog.setSysVarShowType(SysVarType::String);
-        selectSymbolDialog.showEsPanelSiganelDisDialog(m_signalType);
-    }
-    else if(ItemType::DisplayValue==m_ItemType)
-    {
-        selectSymbolDialog.setSysVarShowType(SysVarType::All);
-        selectSymbolDialog.showEsPanelSiganelDisDialog(m_signalType);
-    }
-    else
-    {
-        selectSymbolDialog.setSysVarShowType(SysVarType::Number);
-        selectSymbolDialog.showEsPanelSiganelDisDialog(m_signalType);
-    }
-
-    if(m_signalType != signalType::signalGroup)
+    if(selectSignalType != SelectType::selectInvalid)
     {
         auto [ret,sig] = selectSymbolDialog.getAllSignalInfo(flag);
                 if(!ret)
@@ -1663,8 +1647,10 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
     editor->editColor("TextColor",tr("Text Color"),m_textColor);
     editor->editFont("TextFont",tr("Text Font"),m_textFont);
 
+    if(selectSignalType == SelectType::selectInvalid)
+        return;
     //signal
-    if(m_signalType != signalType::signalGroup)
+    if(selectSignalType != SelectType::selectSignalGroup)
     {
 
         if(m_ItemType!= ItemType::TextEditor

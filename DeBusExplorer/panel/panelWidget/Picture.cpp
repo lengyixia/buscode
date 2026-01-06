@@ -1,4 +1,4 @@
-#include "Picture.h"
+﻿#include "Picture.h"
 #include "ui_Picture.h"
 #include <QMouseEvent>
 #include <QMenu>
@@ -22,7 +22,7 @@ Picture::Picture(QWidget *parent) :
     auto name=tr("Picture")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::Picture,signalType::noSiganl,component::nothing);
+    setModuleType(ItemType::Picture,selectInvalid,component::nothing);
 
     ui->label->setScaledContents(true);//保证比例
     ui->label->setCursor(Qt::ArrowCursor);

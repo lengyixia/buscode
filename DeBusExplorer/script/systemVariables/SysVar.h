@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include<QString>
 #include<QDebug>
 #include<QMetaType>
@@ -29,7 +29,7 @@ public:
     QVariant m_max{100};
     QString m_location{"Configuration"};
     QList<PanelWidgetBase*> m_displayComponentList;
-    QList<QPair<QString,double>> m_discreteMapping;
+    QList<QPair<QString,int>> m_discreteMapping;
 
 private:
     QVariant m_value{0.0};

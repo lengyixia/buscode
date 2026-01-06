@@ -25,7 +25,7 @@ RadioButton::RadioButton(QWidget *parent) :
     ui->label->setCursor(Qt::ArrowCursor);
     setTextFont(m_textFont);
     setModuleName(name);
-    setModuleType(ItemType::RadioButton,signalType::signalAll,component::SendData);
+    setModuleType(ItemType::RadioButton,selectContinuousAndDiscrete,component::SendData);
     ui->radioButton->installEventFilter(this);
     ui->label->installEventFilter(this);
     connect(ui->radioButton,&QRadioButton::clicked,this,[=](){

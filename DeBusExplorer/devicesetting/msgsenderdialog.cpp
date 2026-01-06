@@ -9,7 +9,7 @@
 
 #include "Debus_Types.h"
 #include "Debus_DeviceSetting.h"
-#include "Debus_Common_c++.h"
+#include "Debus_Common_CPP.h"
 
 MsgSenderDialog::MsgSenderDialog(QWidget *parent) :
     QDialog(parent),

@@ -1,4 +1,4 @@
-#include "ledbutton.h"
+﻿#include "ledbutton.h"
 #include "ui_ledbutton.h"
 #include "GlobalDefine.h"
 #include"globalconstants.h"
@@ -34,7 +34,7 @@ LEDButton::LEDButton(QWidget *parent) :
     auto name=tr("LED")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::LED,signalType::signalDiscrete,component::Display);
+    setModuleType(ItemType::LED,selectDiscrete,component::Display);
     m_label->setText(getText());
     m_label->setAlignment(Qt::AlignCenter);
 }

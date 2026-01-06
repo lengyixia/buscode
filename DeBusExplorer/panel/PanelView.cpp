@@ -410,7 +410,7 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
 void PanelView::processCachedData()
 {
     // 遍历 m_moduleList
-    for (PanelWidgetBase* item : m_moduleList)
+    for (PanelWidgetBase* item : std::as_const(m_moduleList))
     {
         //对mdiaplayer组件的特殊处理
         if(item->getItemType() == ItemType::MediaPlayer)
@@ -547,7 +547,7 @@ void PanelView::dragMoveEvent(QDragMoveEvent *event)
     bool locFlag = false;
     if(m_lastNewItem != nullptr)
     {
-        for(auto panel : this->m_moduleList)
+        for(auto& panel : this->m_moduleList)
         {
             if(panel->getItemType() == ItemType::ControlGroupBox)
             {
@@ -1577,13 +1577,13 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
             if(ret == ButtonValue::Yes){
                 QList<QFrame*> tmpSelectedFrames;
                 getCopyControlsFromSelectedFrames(selectedFrames, tmpSelectedFrames);
-                for(auto ele : tmpSelectedFrames)
+                for(auto& ele : std::as_const(tmpSelectedFrames))
                 {
                     if(static_cast<PanelWidgetBase*>(ele)->getItemType() == ItemType::ControlGroupBox)
                     {
                         QList<PanelWidgetBase*> panelList;
                         static_cast<ControlGroupBox*>(ele)->getPanelList(panelList);
-                        for(auto panel : panelList)
+                        for(auto& panel : std::as_const(panelList))
                         {
                             panel->destroyPanelWidget();
                         }

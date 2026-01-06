@@ -44,7 +44,7 @@ public:
     QColor getTextColor() const{return m_textColor;}
     QFont getTextFont() const{return m_textFont;}
     QColor getBackgroundColor() const{return m_backgroundColor;}
-
+    SelectType getSelectType()const{return selectSignalType;}
     int getWidth() const{return width();}
     int getHeight() const{return height();}
     const signalInfo& getSigInfo() const{return m_sig;}
@@ -128,7 +128,7 @@ private:
     QColor m_textColor=QColor(Qt::black);
 
     ItemType m_ItemType;
-    signalType m_signalType;
+    SelectType selectSignalType;
     component m_type;
     bool m_isFilterInstalled=false;
     bool m_isResize=false;
@@ -179,7 +179,7 @@ protected:
     virtual void addPropToEditor(PanelPropertyEditorDialog *mp_editor);
     virtual void updateAppearanceBySignal(const signalInfo &signal){Q_UNUSED(signal);}
     virtual void updateAppearanceBySysVar(){};
-    void setModuleType(ItemType type,signalType sigSelectType,component);
+    void setModuleType(ItemType type, SelectType sigSelectType, component);
     void enterEvent(QEvent *event) override;
     void leaveEvent(QEvent *event) override;
     virtual void customInstallFilter(bool install){Q_UNUSED(install);}

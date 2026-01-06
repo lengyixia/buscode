@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include"SysVar.h"
 #include<QAbstractTableModel>
 #include<QObject>
@@ -15,7 +15,7 @@ public:
         Name=0,
         Value
     };
-    explicit DiscreteMappingModel(QList<QPair<QString,double>> &discreteMapping,QObject *parent=nullptr);
+    explicit DiscreteMappingModel(QList<QPair<QString,int>> &discreteMapping,QObject *parent=nullptr);
     int rowCount(const QModelIndex &parent=QModelIndex{}) const override;
     int columnCount(const QModelIndex &parent=QModelIndex{}) const override;
     QVariant data(const QModelIndex &index,int role) const override;
@@ -27,6 +27,6 @@ public:
 
 
 private:
-    QList<QPair<QString,double>> *m_discreteMapping{nullptr};
+    QList<QPair<QString,int>> *m_discreteMapping{nullptr};
 
 };

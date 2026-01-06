@@ -69,19 +69,28 @@ struct sigInfo{
     QString value;
 };
 
+//用于标记一个信号（包含系统变量）的item类型
 enum signalType{
-  signalContinuous, //只显示模拟量
-  signalDiscrete,   //只显示离散量
-  signalGroup,      //groupbox专属
-  signalAll,   //模拟量，离散量都显示
-  noSiganl
+  signalContinuous, //模拟量
+  signalDiscrete,   //离散量
+  signalString, //字符串
+
+  NotSignalItem, //不是一个信号
 };
-enum class SysVarType
-{
-    All,
-    Number,
-    String
+
+//用于标记想选择哪种类型的信号
+enum SelectType{
+    selectContinuous, //选择模拟量信号
+    selectDiscrete,   //选择离散量信号
+    selectString, //选择字符串信号
+    selectContinuousAndDiscrete, //选择模拟量和离散量信号
+    selectAll,   //模拟量，离散量、字符串都显示
+    selectSignalGroup,   //期望选择信号组
+
+    selectInvalid =0xff
 };
+
+
 
 /// @date: 2024.08.23 change by jyq
 /// @brief:信号选择返回结构体

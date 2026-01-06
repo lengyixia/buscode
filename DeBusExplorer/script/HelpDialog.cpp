@@ -44,7 +44,7 @@ void HelpDialog::on_lineEditFilter_editingFinished()
 
 void HelpDialog::initUi()
 {
-    setWindowFlags(windowFlags()& ~Qt::WindowContextHelpButtonHint|Qt::WindowMinMaxButtonsHint);
+    setWindowFlags((windowFlags()& ~Qt::WindowContextHelpButtonHint)|Qt::WindowMinMaxButtonsHint);
 
     // 加载JSON文件
     QFile file(":/resource/PyFiles/help.json");

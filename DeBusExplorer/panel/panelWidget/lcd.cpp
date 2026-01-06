@@ -1,4 +1,4 @@
-#include "lcd.h"
+﻿#include "lcd.h"
 #include "ui_lcd.h"
 #include<QMouseEvent>
 #include<QMenu>
@@ -17,7 +17,7 @@ Lcd::Lcd(QWidget *parent) :
     auto name=tr("LCD")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::LCD,signalType::signalAll,component::Display);
+    setModuleType(ItemType::LCD,SelectType::selectContinuous,component::Display);
 
     ui->lcdNumber->setDigitCount(9);
     ui->label->setCursor(Qt::ArrowCursor);

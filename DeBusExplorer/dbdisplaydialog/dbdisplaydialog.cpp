@@ -40,7 +40,9 @@ DbDisplayDialog::DbDisplayDialog(QWidget *parent)
     ui->treeView->setUniformRowHeights(true);
 
     m_model = new QStandardItemModel(ui->treeView);
+    m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Tx Node")<<tr("Id")<<tr("Comment"));
     m_sortModel = new Utils::KRecursiveFilterProxyModel(this);
+
 
     connect(ui->okBtn,&QPushButton::clicked,this,&QDialog::accept);
     connect(ui->cancelBtn,&QPushButton::clicked,this,&QDialog::reject);
@@ -63,8 +65,9 @@ int DbDisplayDialog::exec()
 {
     if(m_needUpdate)
     {
+        qDebug()<<"hhhhhh";
         m_model->clear();
-        m_sortModel->clear();
+        m_sortModel->invalidate();
         ui->lineEdit->clear();
         auto ret=buildModels();
         if (AppSingleton<ArxmlServiceInfo>::instance().getFileListLoaded().isEmpty())

@@ -1,4 +1,4 @@
-#include "PanelPropertyEditorDialog.h"
+﻿#include "PanelPropertyEditorDialog.h"
 #include "ui_PanelPropertyEditorDialog.h"
 #include "dbdisplaydialog.h"
 #include "panelsiganaldisplaydialog.h"
@@ -121,7 +121,7 @@ void PanelPropertyEditorDialog::editInt(const QString &propName,
             if(changed>0)
             {
                 auto addBt=bt->getAddedBt();
-                for(auto bs:addBt)
+                for(auto& bs:addBt)
                 {
                     int row = ui->tableWidget->rowCount();
                     ui->tableWidget->insertRow(row);

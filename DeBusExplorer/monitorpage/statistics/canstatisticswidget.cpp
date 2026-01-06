@@ -7,7 +7,7 @@
 #include "busdataframe.h"
 
 #include "Debus_CAN.h"
-#include "Debus_Common_c++.h"
+#include "Debus_Common_CPP.h"
 #include <QDebug>
 #include <QTimer>
 #include <QCheckBox>

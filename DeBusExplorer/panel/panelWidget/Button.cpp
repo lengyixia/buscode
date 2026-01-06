@@ -14,7 +14,7 @@ Button::Button(QWidget *parent):PanelWidgetBase(parent),
     auto name=tr("Button")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::Button,signalType::signalAll,component::SendData);
+    setModuleType(ItemType::Button,selectContinuousAndDiscrete,component::SendData);
     ui->pushButton->installEventFilter(this);
     ui->pushButton->setMouseTracking(true);
     ui->frame->installEventFilter(this);

@@ -57,8 +57,8 @@ int main(int argc, char *argv[])
 
     QApplication a(argc, argv);
     //a.setStyle(QStyleFactory::create("fusion"));//影响QToolButton动画效果
-        qRegisterMetaType<SysVar>("SysVar");
-        qRegisterMetaType<SysVar*>("SysVar*");
+    qRegisterMetaType<SysVar>("SysVar");
+    qRegisterMetaType<SysVar*>("SysVar*");
     QString path=getConfigPath()+a.applicationName() + ".RPT";
     ExcHndlInit(path.toLatin1().data());//设置崩溃转储
 
@@ -82,7 +82,7 @@ int main(int argc, char *argv[])
     SettingsManager::instance()->setSettings(settings);
 
     int ret = 0;
-    {
+    { //确保窗口的析构函数已经调用，已经停止调用SDK的API
         MainWindow w;
         w.showMaximized();
         if (a.arguments().size() > 1)
@@ -92,6 +92,7 @@ int main(int argc, char *argv[])
         }
         ret = a.exec();
     }
+
     delete pMsgReciever;
 
     DebusLibExit();

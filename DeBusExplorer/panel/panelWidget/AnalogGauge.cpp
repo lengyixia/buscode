@@ -18,7 +18,7 @@ AnalogGauge::AnalogGauge(QWidget *parent) :
     auto name=tr("AnalogGauge")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::AnalogGauge,signalType::signalAll,component::Display);
+    setModuleType(ItemType::AnalogGauge,SelectType::selectContinuous,component::Display);
     ui->widget->setTitle(name);
 
     ui->widget->setCursor(Qt::ArrowCursor);

@@ -27,7 +27,7 @@
 #include "Debus_LIN.h"
 #include "Debus_FLEXRAY.h"
 #include "Debus_DeviceSetting.h"
-#include "Debus_Common_c++.h"
+#include "Debus_Common_CPP.h"
 #include "Debus_Types.h"
 #include "Debus_ETHERNET.h"
 #include "autosararxmllib.h"

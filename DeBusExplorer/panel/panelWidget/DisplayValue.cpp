@@ -1,4 +1,4 @@
-#include "DisplayValue.h"
+﻿#include "DisplayValue.h"
 #include "ui_DisplayValue.h"
 #include "lasaLog.h"
 #include"globalconstants.h"
@@ -16,7 +16,7 @@ DisplayValue::DisplayValue(QWidget *parent) :
     auto name=tr("TextDisplay")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText("Text Display");
-    setModuleType(ItemType::DisplayValue,signalType::signalAll,component::Display);
+    setModuleType(ItemType::DisplayValue,selectAll,component::Display);
     ui->label->setCursor(Qt::ArrowCursor);
     ui->label->setWordWrap(true);
     ui->label_text->setCursor(Qt::ArrowCursor);

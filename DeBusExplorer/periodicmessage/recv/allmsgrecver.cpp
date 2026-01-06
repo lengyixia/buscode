@@ -1,16 +1,16 @@
 ﻿#include "allmsgrecver.h"
-#include "periodicmsgreceiver.h"
 
 #include <QDebug>
 #include <QTimer>
-
-#include "Debus_Common_c++.h"
 #include "Debus_Common.h"
+#include "Debus_Common_CPP.h"
+
+
 
 AllMsgRecver::AllMsgRecver(QObject *parent)
     : QObject(parent)
 {
-    int ret = CreateRecvHandle(&m_handle,20000);
+    CreateRecvHandle(&m_handle,20000);
     m_recvTimer = new QTimer(this);
     connect(m_recvTimer,&QTimer::timeout,this,&AllMsgRecver::onRecvTimerTimeout);
     m_delayTimer = new QTimer(this);

@@ -12,7 +12,7 @@
 #include <QPushButton>
 
 #include "Debus_LIN.h"
-#include "Debus_Common_c++.h"
+#include "Debus_Common_CPP.h"
 
 LinStatisticsWidget::LinStatisticsWidget(QWidget *parent) :
     QWidget(parent),

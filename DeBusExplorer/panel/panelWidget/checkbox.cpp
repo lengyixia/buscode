@@ -14,7 +14,7 @@ CheckBox::CheckBox(QWidget *parent) :
     auto name=tr("CheckBox")+QString::number(sm_widgetCount);
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::CheckBox,signalType::signalAll,component::SendData);
+    setModuleType(ItemType::CheckBox,selectContinuousAndDiscrete,component::SendData);
     ui->checkBox->setCursor(Qt::ArrowCursor);
     ui->label->setCursor(Qt::ArrowCursor);
     connect(ui->checkBox,&QCheckBox::stateChanged,this,&CheckBox::CheckBoxState);

@@ -838,7 +838,7 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow(const QString &proPath)
         SomeipServerClientSettingWindow *simulationWindow{new SomeipServerClientSettingWindow};
         // 获取client信息
         auto clientInfo{windowInfo.second->getChild("ClientInstance")};
-        auto clientAttri{clientInfo->getChildren().toStdList()};
+        auto clientAttri{clientInfo->getChildren()};
         QList<RequiredInstanceInfoPair> clientList;
 
         for (auto instanceinfo: clientAttri)
@@ -869,8 +869,8 @@ void ProjectLoadHelper::loadSomeIpSimulationWindow(const QString &proPath)
 
         auto dataArray{serverInfo->getChild("DataInfo")};
         auto scriptArray{serverInfo->getChild("ScriptInfo")};
-        auto dataMap{dataArray->getChildren().toStdList()};
-        auto scriptMap{scriptArray->getChildren().toStdList()};
+        auto dataMap{dataArray->getChildren()};
+        auto scriptMap{scriptArray->getChildren()};
         QList<ServiceInstanceInfoPair> serviceDataList;
         for (auto servicedataInfo: dataMap)
         {

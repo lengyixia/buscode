@@ -1,4 +1,4 @@
-#include "groupbox.h"
+﻿#include "groupbox.h"
 #include "ui_groupbox.h"
 #include "panelsiganaldisplaydialog.h"
 int GroupBox::sm_widgetCount=-1;
@@ -22,7 +22,7 @@ GroupBox::GroupBox(QWidget *parent) :
     auto name=(tr("SignalGroup")+QString::number(sm_widgetCount));
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::GroupBox,signalType::signalGroup,component::SendData);
+    setModuleType(ItemType::GroupBox,selectSignalGroup,component::SendData);
     ui->label->setCursor(Qt::ArrowCursor);
     ui->scrollArea->setCursor(Qt::ArrowCursor);
 }

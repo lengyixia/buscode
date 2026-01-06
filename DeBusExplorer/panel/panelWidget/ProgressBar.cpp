@@ -16,7 +16,7 @@ ProgressBar::ProgressBar(QWidget *parent) :PanelWidgetBase(parent),
     setModuleName(name);
     setText(name);
 
-    setModuleType(ItemType::ProgressBar,signalType::signalAll,component::Display);
+    setModuleType(ItemType::ProgressBar,selectContinuous,component::Display);
     setOrientation(0);//defaul horizontal
     ui->progressBar->setCursor(Qt::ArrowCursor);
     ui->label->setCursor(Qt::ArrowCursor);

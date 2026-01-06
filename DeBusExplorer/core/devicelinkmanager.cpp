@@ -3,7 +3,7 @@
 #include "databasemanager.h"
 
 #include "Debus_Common.h"
-#include "Debus_Common_C++.h"
+#include "Debus_Common_CPP.h"
 #include "Debus_FLEXRAY.h"
 
 DeviceLinkManager::DeviceLinkManager(QObject *parent)

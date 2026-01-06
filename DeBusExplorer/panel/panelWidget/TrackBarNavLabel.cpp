@@ -1,6 +1,4 @@
-﻿#pragma execution_character_set("utf-8")
-
-#include "TrackBarNavLabel.h"
+﻿#include "TrackBarNavLabel.h"
 #include "qpainter.h"
 #include "qevent.h"
 #include "qdebug.h"

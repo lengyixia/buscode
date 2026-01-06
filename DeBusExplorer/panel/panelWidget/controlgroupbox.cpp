@@ -1,4 +1,4 @@
-#include "controlgroupbox.h"
+﻿#include "controlgroupbox.h"
 #include "ui_controlgroupbox.h"
 #include "PanelView.h"
 #include"lasaLog.h"
@@ -23,7 +23,7 @@ ControlGroupBox::ControlGroupBox(QWidget *parent) :
     auto name=tr("GroupBox")+QString::number(m_GroupBoxNumber);
     this->setModuleName(name);
     this->setText(name);
-    this->setModuleType(ItemType::ControlGroupBox,signalType::noSiganl,component::nothing);
+    this->setModuleType(ItemType::ControlGroupBox,selectInvalid,component::nothing);
     ui->label->setCursor(Qt::ArrowCursor);
     ui->widget->setCursor(Qt::ArrowCursor);
 }

@@ -4,7 +4,7 @@
 #include "appsingleton.h"
 #include "etharxmlserviceinfo.h"
 #include "pythonhandlercontrol.h"
-#include "Debus_Common_C++.h"
+#include "Debus_Common_CPP.h"
 #include "projectobject.h"
 #include "someiphelp.h"
 #include "someipinterfacesettingdialog.h"

@@ -9,7 +9,7 @@ SOURCES += \
     $$PWD/private/CommiEngine/ienginecommprotocol.cpp \
     $$PWD/private/Debus_CAN.cpp \
     $$PWD/private/Debus_Common.cpp \
-    $$PWD/private/Debus_Common_C++.cpp \
+    $$PWD/private/Debus_Common_CPP.cpp \
     $$PWD/private/Debus_DeviceSetting.cpp \
     $$PWD/private/Debus_ETHERNET.cpp \
     $$PWD/private/Debus_FLEXRAY.cpp \
@@ -62,7 +62,7 @@ HEADERS += \
     $$PWD/private/CommiEngine/icommunication.h \
     $$PWD/publicheader/Debus_CAN.h \
     $$PWD/publicheader/Debus_Common.h \
-    $$PWD/publicheader/Debus_Common_C++.h \
+    $$PWD/publicheader/Debus_Common_CPP.h \
     $$PWD/publicheader/Debus_DeviceSetting.h \
     $$PWD/publicheader/Debus_ETHERNET.h \
     $$PWD/publicheader/Debus_FLEXRAY.h \

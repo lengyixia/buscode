@@ -1,4 +1,4 @@
-#include "clock.h"
+﻿#include "clock.h"
 #include "ui_clock.h"
 #include"globalconstants.h"
 #include<QMouseEvent>
@@ -15,7 +15,7 @@ Clock::Clock(QWidget *parent) :
     auto name=(tr("Clock")+QString::number(sm_widgetCount));
     setModuleName(name);
     setText(name);
-    setModuleType(ItemType::Clock,signalType::noSiganl,component::Display);
+    setModuleType(ItemType::Clock,selectInvalid,component::Display);
 
     //初始化系统时间定时器
     setFormat("yyyy-MM-dd HH:mm:ss");

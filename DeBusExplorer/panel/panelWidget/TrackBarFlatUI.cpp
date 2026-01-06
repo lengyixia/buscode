@@ -1,6 +1,4 @@
-﻿#pragma execution_character_set("utf-8")
-
-#include "TrackBarFlatUI.h"
+﻿#include "TrackBarFlatUI.h"
 #include "qmutex.h"
 #include "qpushbutton.h"
 #include "qlineedit.h"
