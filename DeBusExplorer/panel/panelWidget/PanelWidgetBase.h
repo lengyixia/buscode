@@ -93,7 +93,7 @@ public:
     int getEnterBorderWidth() const;
 
     int getLeaveBorderWidth() const;
-
+    int getGroupboxLayoutType() const{ return m_groupboxLayoutType; }
 public slots:
     void setModuleName(const QString &moduleName);
     virtual void setText(const QString &text);
@@ -126,7 +126,6 @@ private:
     QString m_moduleName;
     QString m_text;
     QColor m_textColor=QColor(Qt::black);
-
     ItemType m_ItemType;
     SelectType selectSignalType;
     component m_type;
@@ -195,6 +194,7 @@ protected:
     PanelWidgetBase* p_BelongingGb = nullptr;
     QList<QFrame*> m_PanelList;
     QList<QPoint> m_PanelLoc;
+    int m_groupboxLayoutType = 0; // 0:无布局，1:垂直布局，2:水平布局
 
     double calculatePhysicalValueFromRawvalue(const unsigned long long rawvalue);
 

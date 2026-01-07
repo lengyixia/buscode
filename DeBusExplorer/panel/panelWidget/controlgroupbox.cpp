@@ -16,7 +16,6 @@ ControlGroupBox::ControlGroupBox(QWidget *parent) :
 {
     ui->setupUi(this);
     this->p_CenterWidget = ui->widget;
-
     m_GroupBoxNumber++;
     //ui->widget->setStyleSheet("#"+ui->widget->objectName()+tr("{background-color:rgb(%1,%2,%3); border: 1px solid gray;border-radius: 5px;}")
     //.arg(this->m_BkgColor.red()).arg(this->m_BkgColor.green()).arg(this->m_BkgColor.blue()));
@@ -75,9 +74,62 @@ void ControlGroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Settings"));
     editor->editColor("InnerBackgroundColor", "Inner Background Color", this->m_BkgColor);
+    editor->editStrList("LayoutType", "Layout Type", "Layout", typeList);
 
 }
 
+void ControlGroupBox::clearLayout(QLayout *layout, bool keepWidgets)
+{
+    if (layout == nullptr) {
+        return;
+    }
+
+    // 遍历布局中的所有项（控件/子布局/间隔符等）
+    QLayoutItem* item = nullptr;
+    while ((item = layout->takeAt(0)) != nullptr) {
+        // 处理子控件
+        if (QWidget* widget = item->widget()) {
+            if (!keepWidgets) {
+                widget->setParent(nullptr); // 解除父子关系
+                delete widget;              // 销毁控件
+            } else {
+                layout->removeWidget(widget); // 仅移除不销毁
+                widget->setParent(nullptr);   // 解除布局对控件的管理
+            }
+        }
+        // 递归处理子布局
+        else if (QLayout* childLayout = item->layout()) {
+            clearLayout(childLayout, keepWidgets); // 递归清除子布局
+            delete childLayout;                    // 销毁子布局
+        }
+        // 处理间隔符等其他项
+        delete item; // 销毁布局项
+    }
+    delete layout;
+    layout = nullptr;
+}
+
+QList<QWidget *> ControlGroupBox::getWidgetsFromLayout(QLayout *layout)
+{
+    QList<QWidget*> widgets;
+    if (layout == nullptr) return widgets;
+
+    // 仅读取布局项，用itemAt(i)遍历（不修改布局）
+    for (int i = 0; i < layout->count(); ++i) {
+        QLayoutItem* item = layout->itemAt(i);
+        if (!item) continue;
+
+        // 提取控件：仅记录，不修改父对象/布局项
+        if (QWidget* widget = item->widget()) {
+            widgets.append(widget);
+        }
+        // 递归处理嵌套布局：仅读取子布局控件，不销毁子布局
+        else if (QLayout* childLayout = item->layout()) {
+            widgets << getWidgetsFromLayout(childLayout);
+        }
+    }
+    return widgets;
+}
 void ControlGroupBox::paintEvent(QPaintEvent *event)
 {
     QPainter painter{this};
@@ -241,6 +293,159 @@ void ControlGroupBox::addAlignmentLine(const QPoint &startPoint, const QPoint &e
         m_drawHorizontalAlignmentLine=true;
     }
     this->update();
+}
+
+void ControlGroupBox::setGroupboxLayoutType(int type)
+{
+    switch (type) {
+    case 0:
+    {
+        switch (getGroupboxLayoutType()) {
+        case 0:
+            break;
+        case 1:
+        {
+            clearLayout(p_vboxLayout, true);
+            break;
+        }
+        case 2:
+        {
+            clearLayout(p_hboxLayout, true);
+            break;
+        }
+        }
+        break;
+    }
+    case 1:
+    {
+        switch (getGroupboxLayoutType()) {
+        case 0:
+        {
+            p_vboxLayout = new QVBoxLayout;
+            p_CenterWidget->setLayout(p_vboxLayout);
+            for (auto control: m_PanelList)
+            {
+                p_vboxLayout->addWidget(control);
+            }
+            m_PanelList.clear();
+            m_PanelLoc.clear();
+            break;
+        }
+        case 1:
+        {
+            break;
+        }
+        case 2:
+        {
+            QList<QWidget*> widgetList  = getWidgetsFromLayout(p_hboxLayout);
+            clearLayout(p_hboxLayout, true);
+            p_vboxLayout = new QVBoxLayout;
+            for (auto widget: widgetList)
+            {
+                p_vboxLayout->addWidget(widget);
+            }
+            p_CenterWidget->setLayout(p_vboxLayout);
+            break;
+        }
+        }
+        break;
+    }
+    case 2:
+    {
+        switch (getGroupboxLayoutType()) {
+        case 0:
+        {
+            p_hboxLayout = new QHBoxLayout;
+            p_CenterWidget->setLayout(p_hboxLayout);
+            for (auto control: m_PanelList)
+            {
+                p_hboxLayout->addWidget(control);
+            }
+            m_PanelList.clear();
+            m_PanelLoc.clear();
+            break;
+        }
+        case 1:
+        {
+
+            QList<QWidget*> widgetList = getWidgetsFromLayout(p_vboxLayout);
+            clearLayout(p_vboxLayout, true);
+            p_hboxLayout = new QHBoxLayout;
+            for (auto widget: widgetList)
+            {
+                p_hboxLayout->addWidget(widget);
+            }
+
+            p_CenterWidget->setLayout(p_hboxLayout);
+            break;
+        }
+        case 2:
+            break;
+        }
+        break;
+    }
+    }
+    m_groupboxLayoutType = type;
+}
+
+void ControlGroupBox::addModule(const QPoint &pos, PanelWidgetBase *control)
+{
+    if (getGroupboxLayoutType() == 0)
+        return;
+    else if (getGroupboxLayoutType() == 1)
+    {
+        if (p_vboxLayout)
+        {
+            int index = 0;
+            int minDis = INT_MAX;
+            auto widgetList = getWidgetsFromLayout(p_vboxLayout);
+            for (auto widget: widgetList)
+            {
+                auto posDis = widget->pos() - pos;
+                auto dis2 = posDis.x() * posDis.x() + posDis.y() * posDis.y();
+                if (dis2 < minDis)
+                {
+                    index = p_vboxLayout->indexOf(widget);
+                    minDis = dis2;
+                }
+            }
+            p_vboxLayout->insertWidget(index, control);
+        }
+    }
+    else if (getGroupboxLayoutType() == 2)
+    {
+        if (p_hboxLayout)
+        {
+            int index = 0;
+            int minDis = INT_MAX;
+            auto widgetList = getWidgetsFromLayout(p_hboxLayout);
+            for (auto widget: widgetList)
+            {
+                auto posDis = widget->pos() - pos;
+                auto dis2 = posDis.x() * posDis.x() + posDis.y() * posDis.y();
+                if (dis2 < minDis)
+                {
+                    index = p_hboxLayout->indexOf(widget);
+                    minDis = dis2;
+                }
+            }
+            p_hboxLayout->insertWidget(index, control);
+        }
+    }
+}
+
+void ControlGroupBox::removeModule(PanelWidgetBase *control)
+{
+    if (getGroupboxLayoutType() == 0)
+        return;
+    else if (getGroupboxLayoutType() == 1)
+    {
+        p_vboxLayout->removeWidget(control);
+    }
+    else if (getGroupboxLayoutType() == 2)
+    {
+        p_vboxLayout->removeWidget(control);
+    }
 }
 
 

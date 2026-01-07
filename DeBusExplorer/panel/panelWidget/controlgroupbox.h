@@ -15,7 +15,7 @@ class ControlGroupBox : public PanelWidgetBase
 {
     Q_OBJECT
     Q_PROPERTY(QColor InnerBackgroundColor READ getBackGroundColor WRITE setBackGroundColor)
-
+    Q_PROPERTY(int LayoutType READ getGroupboxLayoutType WRITE setGroupboxLayoutType MEMBER m_groupboxLayoutType)
 public:
     explicit ControlGroupBox(QWidget *parent = nullptr);
     ~ControlGroupBox();
@@ -39,7 +39,9 @@ public:
     QRect getWidgetRect();
     void clearAlignmentLine();
     void addAlignmentLine(const QPoint& startPoint,const QPoint& endPoint);
-
+    void setGroupboxLayoutType(int type);
+    void addModule(const QPoint& pos, PanelWidgetBase *control);
+    void removeModule(PanelWidgetBase *control);
 
 public slots:
     void setText(const QString &text) override;
@@ -49,11 +51,18 @@ public slots:
 
 private:
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
+    void clearLayout(QLayout* layout, bool keepWidgets = false);
+    QList<QWidget*> getWidgetsFromLayout(QLayout* layout);
+
+
 private:
+    QStringList typeList{"No Layout", "VboxLayout", "HboxLayout"};
     Ui::ControlGroupBox *ui;
 
     // 放置控件的区域
     // 默认为垂直布局
+    QHBoxLayout *p_hboxLayout;
+    QVBoxLayout *p_vboxLayout;
     // GroupBox编号
     static int m_GroupBoxNumber;
     QFont m_TitleFont;

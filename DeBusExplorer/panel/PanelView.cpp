@@ -533,17 +533,7 @@ void PanelView::dropEvent(QDropEvent *event)
         controlBox->clearAlignmentLine();
 
     }
-    QWidget::dropEvent(event);
 
-}
-
-void PanelView::dragMoveEvent(QDragMoveEvent *event)
-{
-    if (m_lastNewItem==nullptr)
-    {
-        return event->ignore();
-    }
-    m_lastNewItem->move(event->pos());
     bool locFlag = false;
     if(m_lastNewItem != nullptr)
     {
@@ -551,15 +541,27 @@ void PanelView::dragMoveEvent(QDragMoveEvent *event)
         {
             if(panel->getItemType() == ItemType::ControlGroupBox)
             {
-                QRect mainRect = getControlWidgetRect(panel);
-                QRect rect = m_lastNewItem->geometry();
-                if(mainRect.contains(rect))
+                if (panel->getGroupboxLayoutType() == 0)
                 {
-                    m_lastNewItem->setBelongingGb(panel);
-                    panel->extendPanelList(m_lastNewItem);
-                    locFlag = true;
-                    break;
+                    QRect mainRect = getControlWidgetRect(panel);
+                    QRect rect = m_lastNewItem->geometry();
+                    if(mainRect.contains(rect))
+                    {
+                        m_lastNewItem->setBelongingGb(panel);
+                        panel->extendPanelList(m_lastNewItem);
+                        locFlag = true;
+                        break;
+                    }
                 }
+                else
+                {
+                    auto controlBox = qobject_cast<ControlGroupBox*>(panel);
+                    if (controlBox)
+                    {
+                        controlBox->addModule(event->pos(), m_lastNewItem);
+                    }
+                }
+
             }
         }
         if(!locFlag)
@@ -571,6 +573,17 @@ void PanelView::dragMoveEvent(QDragMoveEvent *event)
             m_lastNewItem->setBelongingGb(nullptr);
         }
     }
+    QWidget::dropEvent(event);
+
+}
+
+void PanelView::dragMoveEvent(QDragMoveEvent *event)
+{
+    if (m_lastNewItem==nullptr)
+    {
+        return event->ignore();
+    }
+    m_lastNewItem->move(event->pos());
     event->acceptProposedAction();
     update();
 

@@ -1527,11 +1527,14 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     {
         if(this->getItemType() == ItemType::ControlGroupBox)
         {
-            if(m_PanelList.size() != 0)
+            if (getGroupboxLayoutType() == 0)
             {
-                for(int i = 0; i < m_PanelList.size(); i++)
+                if(m_PanelList.size() != 0)
                 {
-                    m_PanelList[i]->move(m_PanelLoc[i] + this->pos());
+                    for(int i = 0; i < m_PanelList.size(); i++)
+                    {
+                        m_PanelList[i]->move(m_PanelLoc[i] + this->pos());
+                    }
                 }
             }
         }
@@ -1575,10 +1578,22 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             m_isMousePress = true;
             if(this->getItemType() == ItemType::ControlGroupBox)
             {
-                m_PanelLoc.clear();
-                for(auto panel:this->m_PanelList)
+                if (this->getGroupboxLayoutType() == 0) // 当GroupBox内没有布局时，Press事件获取坐标，move时间根据获取的坐标差值对子部件进行移动
                 {
-                    m_PanelLoc.append(mapToGlobal(panel->pos()) - mapToGlobal(this->pos()));
+                    m_PanelLoc.clear();
+                    for(auto panel:this->m_PanelList)
+                    {
+                        m_PanelLoc.append(mapToGlobal(panel->pos()) - mapToGlobal(this->pos()));
+                    }
+                }
+            }
+            else
+            {
+                qDebug() << QString::fromStdString(this->parent()->metaObject()->className());
+                auto controlBox = qobject_cast<ControlGroupBox*>(this->parent());
+                if (controlBox)
+                {
+                    controlBox->removeModule(this);
                 }
             }
         }
@@ -1622,7 +1637,11 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
         }
     }
     auto view{dynamic_cast<PanelView*>(this->parentWidget())};
-    view->clearAlignmentLine();
+    if (view)
+    {
+        view->clearAlignmentLine();
+    }
+
     if(p_BelongingGb!=nullptr)
     {
         auto controlBox{dynamic_cast<ControlGroupBox*>(p_BelongingGb)};
