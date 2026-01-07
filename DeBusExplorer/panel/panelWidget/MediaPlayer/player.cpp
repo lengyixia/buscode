@@ -676,11 +676,11 @@ void Player::addPropToEditor(PanelPropertyEditorDialog *editor)
     if(!m_playSig.m_sigName.isEmpty())
     {
         editor->editStr("Channel",tr("Channel"),m_playSig.m_vname,true);
-        if(m_playSig.type == signalType::signalDiscrete&&(!m_playSig.m_valueList.isEmpty()))
+        if(m_playSig.type == ItemOfSignalType::signalDiscrete&&(!m_playSig.m_valueList.isEmpty()))
         {
             editor->showStrList("ValueList",tr("Value List"),m_playSig.m_valueList.at(0),m_playSig.m_valueList);
         }
-        if(m_playSig.type == signalType::signalContinuous)
+        if(m_playSig.type == ItemOfSignalType::signalContinuous)
         {
             editor->editStr("Unit",tr("Unit"),m_playSig.m_unit,true);
             editor->editStr("Minimum",tr("Minimum"),QString::number(m_playSig.m_minPhyValue,'f',6),true);
@@ -693,11 +693,11 @@ void Player::addPropToEditor(PanelPropertyEditorDialog *editor)
     if(!m_nextSig.m_sigName.isEmpty())
     {
         editor->editStr("Channel",tr("Channel"),m_nextSig.m_vname,true);
-        if(m_nextSig.type == signalType::signalDiscrete&&(!m_nextSig.m_valueList.isEmpty()))
+        if(m_nextSig.type == ItemOfSignalType::signalDiscrete&&(!m_nextSig.m_valueList.isEmpty()))
         {
             editor->showStrList("ValueList",tr("Value List"),m_nextSig.m_valueList.at(0),m_nextSig.m_valueList);
         }
-        if(m_nextSig.type == signalType::signalContinuous)
+        if(m_nextSig.type == ItemOfSignalType::signalContinuous)
         {
             editor->editStr("Unit",tr("Unit"),m_nextSig.m_unit,true);
             editor->editStr("Minimum",tr("Minimum"),QString::number(m_nextSig.m_minPhyValue,'f',6),true);
@@ -710,11 +710,11 @@ void Player::addPropToEditor(PanelPropertyEditorDialog *editor)
     if(!m_volumeSig.m_sigName.isEmpty())
     {
         editor->editStr("Channel",tr("Channel"),m_volumeSig.m_vname,true);
-        if(m_volumeSig.type == signalType::signalDiscrete&&(!m_volumeSig.m_valueList.isEmpty()))
+        if(m_volumeSig.type == ItemOfSignalType::signalDiscrete&&(!m_volumeSig.m_valueList.isEmpty()))
         {
             editor->showStrList("ValueList",tr("Value List"),m_volumeSig.m_valueList.at(0),m_volumeSig.m_valueList);
         }
-        if(m_volumeSig.type == signalType::signalContinuous)
+        if(m_volumeSig.type == ItemOfSignalType::signalContinuous)
         {
             editor->editStr("Unit",tr("Unit"),m_volumeSig.m_unit,true);
             editor->editStr("Minimum",tr("Minimum"),QString::number(m_volumeSig.m_minPhyValue,'f',6),true);

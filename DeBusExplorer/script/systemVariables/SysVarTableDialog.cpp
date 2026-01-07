@@ -1,7 +1,6 @@
-#include"SysVarTableDialog.h"
+﻿#include"SysVarTableDialog.h"
 #include"ui_SysVarTableDialog.h"
 #include"SysVarEditor.h"
-#include"lasaLog.h"
 #include"appsingleton.h"
 #include"bscore.h"
 #include<QMessageBox>

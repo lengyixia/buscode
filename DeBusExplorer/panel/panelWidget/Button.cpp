@@ -115,7 +115,7 @@ void Button::addPropToEditor(PanelPropertyEditorDialog *editor)
 {
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Setting"));
-    if(m_sig.type==signalType::signalDiscrete)
+    if(m_sig.type==ItemOfSignalType::signalDiscrete)
     {
         if(!m_sig.m_valueList.isEmpty())
         {
@@ -281,7 +281,7 @@ void Button::updateAppearanceBySignal(const signalInfo &signal)
     m_pressedValue=1;
     m_releasedValue=0;
     ButtonMap.clear();
-    if(m_sig.type==signalType::signalDiscrete)
+    if(m_sig.type==ItemOfSignalType::signalDiscrete)
     {
         for(int i =0;i<m_sig.m_valueList.size();i++)
         {

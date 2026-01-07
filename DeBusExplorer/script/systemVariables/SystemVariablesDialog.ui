@@ -15,7 +15,7 @@
   </property>
   <property name="windowIcon">
    <iconset resource="../../resource.qrc">
-    <normaloff>:/resource/mainwindow/systemVariable.svg</normaloff>:/resource/mainwindow/systemVariable.svg</iconset>
+    <normaloff>:/resource/images/mainwindow/systemVariable_.svg</normaloff>:/resource/images/mainwindow/systemVariable_.svg</iconset>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="spacing">
@@ -76,7 +76,7 @@
              <string>Niew</string>
             </property>
             <property name="icon">
-             <iconset resource="../../resource.qrc">
+             <iconset>
               <normaloff>:/resource/python/newVariable.svg</normaloff>:/resource/python/newVariable.svg</iconset>
             </property>
             <property name="autoRaise">
@@ -90,7 +90,7 @@
              <string>Edit</string>
             </property>
             <property name="icon">
-             <iconset resource="../../resource.qrc">
+             <iconset>
               <normaloff>:/resource/panelIcon/designerMode.svg</normaloff>:/resource/panelIcon/designerMode.svg</iconset>
             </property>
             <property name="autoRaise">
@@ -104,7 +104,7 @@
              <string>Delete</string>
             </property>
             <property name="icon">
-             <iconset resource="../../resource.qrc">
+             <iconset>
               <normaloff>:/resource/mainwindow/tb_clear.png</normaloff>:/resource/mainwindow/tb_clear.png</iconset>
             </property>
             <property name="autoRaise">

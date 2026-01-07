@@ -14,8 +14,8 @@
    <string>New System Variable</string>
   </property>
   <property name="windowIcon">
-   <iconset>
-    <normaloff>:/resource/panelIcon/newWorkSpace.svg</normaloff>:/resource/panelIcon/newWorkSpace.svg</iconset>
+   <iconset resource="../../resource.qrc">
+    <normaloff>:/resource/images/panelIcon/newWorkSpace.svg</normaloff>:/resource/images/panelIcon/newWorkSpace.svg</iconset>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>

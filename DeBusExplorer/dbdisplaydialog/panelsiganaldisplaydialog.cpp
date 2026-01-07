@@ -22,7 +22,7 @@ Q_DECLARE_METATYPE(std::shared_ptr<Cpp>)
 #define IDENTIFIER_ROLE Qt::UserRole + 1 // 该UserRole用于存储消息id
 #define SIGNAL_TYPE Qt::UserRole + 2 // 标识信号是连续量还是离散量还是字符串,存储signalType的值
 #define SIGNAL_PROTOCOL Qt::UserRole + 3 // 标识信号是CAN、LIN、Flexray、Ethernet或者系统变量
-// #define SYSTEMVARANDSOMEIP_TYPE Qt::UserRole + 4 // 标识系统变量为数值类型还是字符串类型
+#define SOMEIP_VALUETYPE Qt::UserRole + 4 // 标识一个ITEM中存储的someio元素的值类型
 #define SOMEIP_ITEMTYPE Qt::UserRole + 5 // 标识SOMEIP信号有关节点类型interface、instance、file
 #define RESTORE_FILENAME Qt::UserRole + 6 // 标识该节点通过枚举值存储Arxml文件名称
 #define RESTORE_INTERFACENAME Qt::UserRole + 7 // 标识该节点通过枚举值存储interface名称
@@ -31,7 +31,12 @@ Q_DECLARE_METATYPE(std::shared_ptr<Cpp>)
 
 enum SIGNALPROTOCOL_ENUM
 {
-    SYSTEMVAR=1, SOMEIP_STRING, SOMEIP_TYPEREFERENCE
+    SYSTEMVAR=1, CAN_FRM, LIN_FRM,FR_FRM,SOMEIP_FRM
+};
+
+enum  SOMEIP_ITEM_VALUETYPE{
+   SOMEIP_TYPEREFERENCE,SOMEIP_STRING
+
 };
 
 enum SOMEIP_ITEMTYPE_ENUM
@@ -94,13 +99,13 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
 
         if(sigInfo.m_valueList.size() < 2)
         {
-            sigInfo.type = signalType::signalContinuous;
+            sigInfo.type = ItemOfSignalType::signalContinuous;
             QString tmp = QString::number(defaultValue, 'f', 6);
             sigInfo.m_valueList.append(tmp);
         }
         else
         {
-            sigInfo.type = signalType::signalDiscrete;
+            sigInfo.type = ItemOfSignalType::signalDiscrete;
             sigInfo.defaultText = sig->getValueDescriptionText(defaultValue);
         }
     };
@@ -143,13 +148,13 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
             defaultValue=signal->convertRawToPhysical(0);
             if(!signal->isDiscrete())
             {
-                sigInfo.type = signalType::signalContinuous;
+                sigInfo.type = ItemOfSignalType::signalContinuous;
                 QString tmp=QString::number(defaultValue, 'f', 6);
                 sigInfo.m_valueList.append(tmp);
             }
             else
             {
-                sigInfo.type=signalType::signalDiscrete;
+                sigInfo.type=ItemOfSignalType::signalDiscrete;
                 sigInfo.defaultText=signal->getSignalDescriptionValue(defaultValue).data();
             }
             sigInfo.m_unit=signal->getUnit().data();
@@ -209,12 +214,12 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
             defaultValue=signal->convertRawToPhysical(0);
             if(signal->isDiscrete())
             {
-                sigInfo.type=signalType::signalDiscrete;
+                sigInfo.type=ItemOfSignalType::signalDiscrete;
                 sigInfo.defaultText=signal->getSignalDescriptionValue(defaultValue).data();
             }
             else
             {
-                sigInfo.type=signalType::signalContinuous;
+                sigInfo.type=ItemOfSignalType::signalContinuous;
                 QString tmp=QString::number(defaultValue, 'f', 6);
                 sigInfo.m_valueList.append(tmp);
             }
@@ -313,13 +318,13 @@ void PanelSiganalDisplayDialog::fillSomeIpFieldInfo(signalInfo &sigInfo, QStanda
     sigInfo.m_vname = "Eth";
     if(sigInfo.m_valueList.empty())
     {
-        sigInfo.type = signalType::signalContinuous;
+        sigInfo.type = ItemOfSignalType::signalContinuous;
         QString tmp = QString::number(sigInfo.defaultValue, 'f', 6);
         sigInfo.m_valueList.append(tmp);
     }
     else
     {
-        sigInfo.type = signalType::signalDiscrete;
+        sigInfo.type = ItemOfSignalType::signalDiscrete;
     }
 }
 
@@ -381,6 +386,7 @@ void PanelSiganalDisplayDialog::fillsigGroupInfo(QMap<QString, QList<signalInfo>
 
 void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(bool update, SelectType type)
 {
+    bool isSlectGroupItem=false;
     if(lastSelectType!=type||update)
     {
       lastSelectType = type;
@@ -388,9 +394,6 @@ void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(bool update, SelectT
       switch (lastSelectType) {
       case selectAll:
           visal.append(1).append(1).append(1);
-          break;
-      case selectSignalGroup:
-          visal.append((char)0).append((char)0).append((char)0);
           break;
       case selectContinuous:
           visal.append(1).append((char)0).append((char)0);
@@ -404,133 +407,103 @@ void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(bool update, SelectT
       case selectString:
           visal.append((char)0).append((char)0).append((char)1);
           break;
+      case selectSignalGroup:
+          isSlectGroupItem=true;
+          visal.append((char)0).append((char)0).append((char)0);
+          break;
       default:
           qDebug()<<"invalid seletct type!";
           return;
           break;
       }
-      qDebug()<<"set!!!!!!!!!!!!";
       setSystemVarItemVisibility(visal);
-      setMsgSignalItemVisibility(visal);
+      setMsgSignalItemVisibility(visal,isSlectGroupItem);
     }
  }
 
 void PanelSiganalDisplayDialog::setSystemVarItemVisibility(const QByteArray &visibleArray)
 {
-    auto sysvarroot=m_model->item(0, 0);
-    if(!sysvarroot)
+    auto proxyRow=m_sortModel->rowCount();
+    if(!proxyRow)
         return;
-    auto childCount=sysvarroot->rowCount();
-    for(int i=0;i<childCount;i++)
+    QModelIndex sysvarroot=m_sortModel->index(0, 0);
+    if(!sysvarroot.isValid())
+        return;
+    auto childRow=m_sortModel->rowCount(sysvarroot);
+    for(int i=0;i<childRow;i++)
     {
-        auto childItem=sysvarroot->child(i,0);
-        auto type=childItem->data(SIGNAL_TYPE).toInt();
-        setItemVisibilityFlags(childItem,visibleArray.at(type));
+        QModelIndex childindex=m_sortModel->index(i,0,sysvarroot);
+        auto index=m_sortModel->mapToSource(childindex);
+        auto item = m_model->itemFromIndex(index);
+        auto type=item->data(SIGNAL_TYPE).toInt();
+        setItemVisibilityFlags(item,visibleArray.at(type));
     }
 }
 
-void PanelSiganalDisplayDialog::setMsgSignalItemVisibility(const QByteArray &visibleArray)
+void PanelSiganalDisplayDialog::setMsgSignalItemVisibility(const QByteArray &visibleArray,
+                                                           bool isSelectGroupSignal)
 {
     //除了第一个为system var，其他都为通道的数据库信息
-    auto row=m_model->rowCount();
+    //不能直接操作model了，要操作代理的model
+    auto row=m_sortModel->rowCount();
+    if(!row)
+        return;
+    auto sysIndex=m_sortModel->index(0,0);
+    ui->treeView->setExpanded(sysIndex,!isSelectGroupSignal);
+
     for(int i=1;i<row;i++)
     {
-     auto chn=m_model->item(i, 0);
-     auto msg=chn->child(0,0);
-     auto sigGroup=chn->child(1,0); //signalGroup
-
-     auto msgCount= msg->rowCount();
-     for(auto j=0;j<msgCount;j++)
-     {
-         auto msgItem=msg->child(j,0);
-         auto sigCount=msgItem->rowCount();
-         for(auto s=0;s<sigCount;s++)
-         {
-             auto sigItem=msgItem->child(s,0);
-             auto sigType=sigItem->data(SIGNAL_TYPE).toInt();
-             setItemVisibilityFlags(sigItem,visibleArray.at(sigType));
-         }
-     }
-
-     auto groupCount= sigGroup->rowCount();
-     for(auto g=0;g<groupCount;g++)
-     {
-         auto gruop=sigGroup->child(g,0);
-         auto sigNum=gruop->rowCount();
-         for(auto gs=0;gs<sigNum;gs++)
-         {
-             auto gsigItem=gruop->child(gs,0);
-             auto sigType=gsigItem->data(SIGNAL_TYPE).toInt();
-             setItemVisibilityFlags(gsigItem,visibleArray.at(sigType));
-         }
-     }
-    }
-
-}
-
-// void PanelSiganalDisplayDialog::setItemsVisibility(int row1, bool visible, signalType type)
-// {
-//     for (int row = 0; row < m_model->rowCount(); ++row)//第一层：系统变量/总线
-//     {
-//         QStandardItem *item = m_model->item(row, 0)/*第二层：消息/信号组*/->child(row1,0)/*第三层消息名称/信号组名称*/;
-//         if (item)
-//         {
-//             //递归进行设置子项的可见性
-//             setItemAndChildrenVisibility(item, visible, type);
-//         }
-//     }
-// }
-
-/*
-void PanelSiganalDisplayDialog::setItemAndChildrenVisibility(QStandardItem *item, bool visible, signalType type)
-{
-    // 检查项的value2是否匹配 type
-    if (item->data(SIGNAL_TYPE) == type)
-    {
-        // 如果匹配，则设置标志
-        setItemVisibilityFlags(item, visible);
-
-        // 设置其所有子项的可见性
-        setAllChildrenVisibility(item, visible, type);
-    }
-    else
-    {
-        // 即使不匹配，也继续检查其子项
-        for (int i = 0; i < item->rowCount(); ++i)
+        auto chnIdex=m_sortModel->index(i,0);
+        auto msgIndex=m_sortModel->index(0,0,chnIdex);
+        auto sigGroupIndex=m_sortModel->index(1,0,chnIdex);
+        auto msgNum=m_sortModel->rowCount(msgIndex);
+        for(auto j=0;j<msgNum;j++)
         {
-            for (int j = 0; j < item->columnCount(); ++j)
+            auto chnMsg=m_sortModel->index(j,0,msgIndex);
+            auto sigNum=m_sortModel->rowCount(chnMsg);
+            for(auto s=0;s<sigNum;s++)
             {
-                QStandardItem *childItem = item->child(i, j);
-                if (childItem)
+                auto sigIndex=m_sortModel->index(s,0,chnMsg);
+                auto srcSigIndex=m_sortModel->mapToSource(sigIndex);
+                auto item = m_model->itemFromIndex(srcSigIndex);
+                auto type=item->data(SIGNAL_TYPE).toInt();
+                setItemVisibilityFlags(item,visibleArray.at(type));
+            }
+
+        }
+        ui->treeView->setExpanded(msgIndex,!isSelectGroupSignal);
+
+        auto groupNum=m_sortModel->rowCount(sigGroupIndex);
+        for(auto g=0;g<groupNum;g++){
+            auto groupIndex=m_sortModel->index(g,0,sigGroupIndex);
+            auto sigNum= m_sortModel->rowCount(groupIndex);
+            for(auto s=0;s<sigNum;s++)
+            {
+                auto sigIndex=m_sortModel->index(s,0,groupIndex);
+                auto srcSigIndex=m_sortModel->mapToSource(sigIndex);
+                auto item = m_model->itemFromIndex(srcSigIndex);
+                auto type=item->data(SIGNAL_TYPE).toInt();
+                if(isSelectGroupSignal)
                 {
-                    setItemAndChildrenVisibility(childItem, visible, type); // 递归检查子项
+                   setItemVisibilityFlags(item,true);
+                }
+                else
+                {
+                    setItemVisibilityFlags(item,visibleArray.at(type));
                 }
             }
-        }
-    }
-}
-*/
 
-/*
-void PanelSiganalDisplayDialog::setAllChildrenVisibility(QStandardItem *item, bool visible,signalType type)
-{
-    for (int i = 0; i < item->rowCount(); ++i)
-    {
-        for (int j = 0; j < item->columnCount(); ++j)
-        {
-            QStandardItem *childItem = item->child(i, j);
-            if (childItem)
-            {
-                setItemVisibilityFlags(childItem, visible);
-                setAllChildrenVisibility(childItem, visible, type); // 递归设置子项
-            }
         }
+        ui->treeView->setExpanded(sigGroupIndex,isSelectGroupSignal);
+
     }
+
 }
-*/
+
 
 void PanelSiganalDisplayDialog::setItemVisibilityFlags(QStandardItem *item, bool visible)
 {
+
     if (visible)
     {
         item->setFlags(item->flags() | Qt::ItemIsEnabled | Qt::ItemIsSelectable);
@@ -627,7 +600,7 @@ void PanelSiganalDisplayDialog::createCanMessageSigGroupItem(QStandardItem *chnN
     {
         auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(chnNameItem->text());
         QList<UserRolePair> userRoles;
-        userRoles.append({SIGNAL_TYPE, signalType::NotSignalItem});
+        userRoles.append({SIGNAL_TYPE, ItemOfSignalType::NotSignalItem});
         QStandardItem *messagesItem = createNodeItemAndSetParamit("Signal Groups", userRoles);
         chnNameItem->appendRow(messagesItem);
         auto canFrames = AutosarArxmlHandle->getAllCanFrames();
@@ -647,19 +620,20 @@ void PanelSiganalDisplayDialog::createCanMessageSigGroupItem(QStandardItem *chnN
                     {
                         userRoles.clear();
                         userRoles.append({IDENTIFIER_ROLE, canFrame->identifier});
+                        userRoles.append({SIGNAL_PROTOCOL, CAN_FRM});
                         QStandardItem *groupItem = createNodeItemAndSetParamit(signalGroup->name.data(), userRoles);
                         msgItem->appendRow(groupItem);
                         for(const auto &signal:signalGroup->containSignals)
                         {
                             if (signal->isDiscrete())
                             {
-                                userRoles.append({SIGNAL_TYPE, signalType::signalDiscrete});
+                                userRoles.append({SIGNAL_TYPE, ItemOfSignalType::signalDiscrete});
                                 QStandardItem *signalItem = createNodeItemAndSetParamit(signal->name.data(), userRoles);
                                 groupItem->appendRow(signalItem);
                             }
                             else
                             {
-                                userRoles.append({SIGNAL_TYPE, signalType::signalContinuous});
+                                userRoles.append({SIGNAL_TYPE, ItemOfSignalType::signalContinuous});
                                 QStandardItem *signalItem = createNodeItemAndSetParamit(signal->name.data(), userRoles);
                                 groupItem->appendRow(signalItem);
                             }
@@ -672,7 +646,7 @@ void PanelSiganalDisplayDialog::createCanMessageSigGroupItem(QStandardItem *chnN
     else
     {
         QList<UserRolePair> userRoles;
-        userRoles.append({SIGNAL_TYPE, signalType::NotSignalItem});
+        userRoles.append({SIGNAL_TYPE, ItemOfSignalType::NotSignalItem});
         auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
         QStandardItem *messagesItem = createNodeItemAndSetParamit("Signal Groups", userRoles);
         chnNameItem->appendRow(messagesItem);
@@ -687,6 +661,7 @@ void PanelSiganalDisplayDialog::createCanMessageSigGroupItem(QStandardItem *chnN
                 {
                     userRoles.clear();
                     userRoles.append({IDENTIFIER_ROLE, message->id});
+                    userRoles.append({SIGNAL_PROTOCOL, CAN_FRM});
                     QStandardItem *signalItem = createNodeItemAndSetParamit(sig.name, userRoles);
                     msgItem->appendRow(signalItem);
                     for(const auto &signal : sig.signal)
@@ -696,14 +671,14 @@ void PanelSiganalDisplayDialog::createCanMessageSigGroupItem(QStandardItem *chnN
                         if(!isDiscrete)
                         {
                             QList<UserRolePair> userRoles;
-                            userRoles.append({SIGNAL_TYPE, signalType::signalContinuous});
+                            userRoles.append({SIGNAL_TYPE, ItemOfSignalType::signalContinuous});
                             QStandardItem *signalItem = createNodeItemAndSetParamit(signal, userRoles);
                             signalItem->appendRow(signalItem);
                         }
                         else
                         {
                             QList<UserRolePair> userRoles;
-                            userRoles.append({SIGNAL_TYPE, signalType::signalDiscrete});
+                            userRoles.append({SIGNAL_TYPE, ItemOfSignalType::signalDiscrete});
                             QStandardItem *signalItem = createNodeItemAndSetParamit(signal, userRoles);
                             signalItem->appendRow(signalItem);
                         }
@@ -737,7 +712,8 @@ void PanelSiganalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)
                     {
                         QList<UserRolePair> userRoles;
                         userRoles.append({IDENTIFIER_ROLE, canFrame->identifier});
-                        userRoles.append({SIGNAL_TYPE, signalType::signalContinuous});
+                        userRoles.append({SIGNAL_PROTOCOL, CAN_FRM});
+                        userRoles.append({SIGNAL_TYPE, ItemOfSignalType::signalContinuous});
                         QStandardItem *signalItem = createNodeItemAndSetParamit(signal->name.data(), userRoles);
                         msgItem->appendRow(signalItem);
                     }
@@ -745,7 +721,8 @@ void PanelSiganalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)
                     {
                         QList<UserRolePair> userRoles;
                         userRoles.append({IDENTIFIER_ROLE, canFrame->identifier});
-                        userRoles.append({SIGNAL_TYPE, signalType::signalDiscrete});
+                        userRoles.append({SIGNAL_PROTOCOL, CAN_FRM});
+                        userRoles.append({SIGNAL_TYPE, ItemOfSignalType::signalDiscrete});
                         QStandardItem *signalItem = createNodeItemAndSetParamit(signal->name.data(), userRoles);
                         msgItem->appendRow(signalItem);
                     }
@@ -769,14 +746,16 @@ void PanelSiganalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)
                 {
                     QList<UserRolePair> userRoles;
                     userRoles.append({IDENTIFIER_ROLE, message->id});
-                    userRoles.append({SIGNAL_TYPE, signalType::signalContinuous});
+                    userRoles.append({SIGNAL_PROTOCOL, CAN_FRM});
+                    userRoles.append({SIGNAL_TYPE, ItemOfSignalType::signalContinuous});
                     QStandardItem *signalItem = createNodeItemAndSetParamit(sig->name, userRoles);
                     msgItem->appendRow(signalItem);
                 }else
                 {
                     QList<UserRolePair> userRoles;
                     userRoles.append({IDENTIFIER_ROLE, message->id});
-                    userRoles.append({SIGNAL_TYPE, signalType::signalDiscrete});
+                    userRoles.append({SIGNAL_PROTOCOL, CAN_FRM});
+                    userRoles.append({SIGNAL_TYPE, ItemOfSignalType::signalDiscrete});
                     QStandardItem *signalItem = createNodeItemAndSetParamit(sig->name, userRoles);
                     msgItem->appendRow(signalItem);
                 }
@@ -813,7 +792,8 @@ void PanelSiganalDisplayDialog::createFxrMessageSigGroupItem(QStandardItem *chnN
                     {
                         userRoles.append({IDENTIFIER_ROLE, QVariant::fromValue(FibexFrameKey(signal->belongFrame->slotId,signal->belongFrame->offset,signal->belongFrame->repetation))});
                     }
-                   userRoles.append({SIGNAL_TYPE, signalType::signalDiscrete});
+                   userRoles.append({SIGNAL_TYPE, ItemOfSignalType::signalDiscrete});
+                   userRoles.append({SIGNAL_PROTOCOL, FR_FRM});
                    QStandardItem *signalItem = createNodeItemAndSetParamit(signal->name.data(), userRoles);
                    msgItem->appendRow(signalItem);
                 }
@@ -824,8 +804,8 @@ void PanelSiganalDisplayDialog::createFxrMessageSigGroupItem(QStandardItem *chnN
                     {
                         userRoles.append({IDENTIFIER_ROLE, QVariant::fromValue(FibexFrameKey(signal->belongFrame->slotId,signal->belongFrame->offset,signal->belongFrame->repetation))});
                     }
-                    userRoles.append({IDENTIFIER_ROLE, QVariant()});
-                    userRoles.append({SIGNAL_TYPE, signalType::signalContinuous});
+                    userRoles.append({SIGNAL_PROTOCOL, FR_FRM});
+                    userRoles.append({SIGNAL_TYPE, ItemOfSignalType::signalContinuous});
                     QStandardItem *signalItem = createNodeItemAndSetParamit(signal->name.data(), userRoles);
                     msgItem->appendRow(signalItem);
                 }
@@ -847,6 +827,7 @@ void PanelSiganalDisplayDialog::createFxrMessageSigGroupItem(QStandardItem *chnN
                 for(const auto &sig : message->m_signals)
                 {
                     QList<UserRolePair> userRoles;
+                    userRoles.append({SIGNAL_PROTOCOL, FR_FRM});
                     auto infoPair = network->findSignalAndFrameByName(sig->name());
                     if (infoPair.first && infoPair.second)
                     {
@@ -854,13 +835,13 @@ void PanelSiganalDisplayDialog::createFxrMessageSigGroupItem(QStandardItem *chnN
                     }
                     if (sig->getValueDescriptionTextAll().size() < 2)
                     {
-                        userRoles.append({SIGNAL_TYPE, signalType::signalContinuous});
+                        userRoles.append({SIGNAL_TYPE, ItemOfSignalType::signalContinuous});
                         QStandardItem *signalItem=createNodeItemAndSetParamit(sig->name(), userRoles);
                         msgItem->appendRow(signalItem);
                     }
                     else
                     {
-                        userRoles.append({SIGNAL_TYPE, signalType::signalDiscrete});
+                        userRoles.append({SIGNAL_TYPE, ItemOfSignalType::signalDiscrete});
                         QStandardItem *signalItem=createNodeItemAndSetParamit(sig->name(), userRoles);
                         msgItem->appendRow(signalItem);
                     }
@@ -896,7 +877,9 @@ void PanelSiganalDisplayDialog::createFrxMessageItem(QStandardItem *chnNameItem)
                     {
                         QList<UserRolePair> userRoles;
                         userRoles.append({IDENTIFIER_ROLE, QVariant::fromValue(FibexFrameKey(flexrayFrame->slotId,flexrayFrame->offset,flexrayFrame->repetation))});
-                        userRoles.append({SIGNAL_TYPE, signalType::signalDiscrete});
+                        userRoles.append({SIGNAL_TYPE, ItemOfSignalType::signalDiscrete});
+                        userRoles.append({SIGNAL_PROTOCOL, FR_FRM});
+
                         QStandardItem *signalItem=createNodeItemAndSetParamit(signal->name.data(), userRoles);
                         msgItem->appendRow(signalItem);
                     }
@@ -904,7 +887,9 @@ void PanelSiganalDisplayDialog::createFrxMessageItem(QStandardItem *chnNameItem)
                     {
                         QList<UserRolePair> userRoles;
                         userRoles.append({IDENTIFIER_ROLE, QVariant::fromValue(FibexFrameKey(flexrayFrame->slotId,flexrayFrame->offset,flexrayFrame->repetation))});
-                        userRoles.append({SIGNAL_TYPE, signalType::signalContinuous});
+                        userRoles.append({SIGNAL_TYPE, ItemOfSignalType::signalContinuous});
+                        userRoles.append({SIGNAL_PROTOCOL, FR_FRM});
+
                         QStandardItem *signalItem=createNodeItemAndSetParamit(signal->name.data(), userRoles);
                         msgItem->appendRow(signalItem);
                     }
@@ -928,14 +913,18 @@ void PanelSiganalDisplayDialog::createFrxMessageItem(QStandardItem *chnNameItem)
                 {
                     QList<UserRolePair> userRoles;
                     userRoles.append({IDENTIFIER_ROLE, QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition))});
-                    userRoles.append({SIGNAL_TYPE, signalType::signalContinuous});
+                    userRoles.append({SIGNAL_TYPE, ItemOfSignalType::signalContinuous});
+                    userRoles.append({SIGNAL_PROTOCOL, FR_FRM});
+
                     QStandardItem *signalItem = createNodeItemAndSetParamit(sig->name(), userRoles);
                     msgItem->appendRow(signalItem);
                 }else
                 {
                     QList<UserRolePair> userRoles;
                     userRoles.append({IDENTIFIER_ROLE, QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition))});
-                    userRoles.append({SIGNAL_TYPE, signalType::signalDiscrete});
+                    userRoles.append({SIGNAL_TYPE, ItemOfSignalType::signalDiscrete});
+                    userRoles.append({SIGNAL_PROTOCOL, FR_FRM});
+
                     QStandardItem *signalItem = createNodeItemAndSetParamit(sig->name(), userRoles);
                     msgItem->appendRow(signalItem);
                 }
@@ -1078,7 +1067,8 @@ void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStanda
             {
                 userRoles.clear();
                 userRoles.append({RESTORE_ITEMPATH, tmoItemInfoStr});
-                userRoles.append({SIGNAL_PROTOCOL, SOMEIP_TYPEREFERENCE});
+                userRoles.append({SIGNAL_PROTOCOL, SOMEIP_FRM});
+                userRoles.append({SOMEIP_VALUETYPE,SOMEIP_TYPEREFERENCE});
                 userRoles.append({SIGNAL_TYPE, signalContinuous});
                 auto typeItem_1{createNodeItemAndSetParamit(QString("Item[%1]").arg(i), userRoles, true)};
                 auto typeItem_2{createNodeItemAndSetParamit(vectorEle->shortName.data())};
@@ -1107,7 +1097,8 @@ void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStanda
             {
                 userRoles.clear();
                 userRoles.append({SIGNAL_TYPE, signalString});
-                userRoles.append({SIGNAL_PROTOCOL, SOMEIP_STRING});
+                userRoles.append({SIGNAL_PROTOCOL, SOMEIP_FRM});
+                userRoles.append({SOMEIP_VALUETYPE, SOMEIP_STRING});
                 auto strItem{createNodeItemAndSetParamit(QString("Item[%1]").arg(i), userRoles, true)};
                 vectorEle2_1->appendRow(strItem);
                 break;
@@ -1340,17 +1331,17 @@ void PanelSiganalDisplayDialog::setTypeReferenceItemType(QStandardItem *item, st
     case Identical_Type:
     case Linear_Type:
     {
-        item->setData(signalType::signalContinuous, SIGNAL_TYPE); // 用作过滤
+        item->setData(ItemOfSignalType::signalContinuous, SIGNAL_TYPE); // 用作过滤
         break;
     }
     case TextTable_Type:
     {
-        item->setData(signalType::signalDiscrete, SIGNAL_TYPE);
+        item->setData(ItemOfSignalType::signalDiscrete, SIGNAL_TYPE);
         break;
     }
     default:
     {
-        item->setData(signalType::NotSignalItem, SIGNAL_TYPE);
+        item->setData(ItemOfSignalType::NotSignalItem, SIGNAL_TYPE);
         break;
     }
     }
@@ -1363,7 +1354,7 @@ void PanelSiganalDisplayDialog::updateItemVisable()
     showEsPanelSiganelDisDialog(false,lastSelectType);
 }
 
-void PanelSiganalDisplayDialog::setItemFlagsRecursively(QStandardItem *rootItem, signalType type, bool enableItem)
+void PanelSiganalDisplayDialog::setItemFlagsRecursively(QStandardItem *rootItem, ItemOfSignalType type, bool enableItem)
 {
     if (!rootItem) return;
 
@@ -1461,37 +1452,15 @@ SelectedResult PanelSiganalDisplayDialog::getAllResult(SelectType type)
             continue;
 
         auto itemtype{item->data(SIGNAL_PROTOCOL).toInt()};
-        switch (itemtype) {
+        switch ((SIGNALPROTOCOL_ENUM)itemtype) {
         case SYSTEMVAR:
         {
             sigInfo.m_sysVarName=item->text();
             return std::make_pair(true,sigInfo);
         }
-        case SOMEIP_TYPEREFERENCE:
-        {
-            fillSomeIpFieldInfo(sigInfo, item);
-            return std::make_pair(true,sigInfo);
-        }
-        case SOMEIP_STRING:
-        {
-            auto fieldItem{findFieldItem(item)};
-            if (!fieldItem)
-                continue;
-            auto fileName{fieldItem->data(RESTORE_FILENAME).toString()};
-            auto itemInfo{item->data(RESTORE_ITEMPATH).toString()};
-            sigInfo.m_itemInfo=itemInfo;
-            // 实例名称
-            sigInfo.m_instanceName=itemInfo.split('.').at(0);
-            // field名称
-            sigInfo.m_fieldName=fieldItem->text();
-            // 文件名称
-            sigInfo.m_fileName=fileName;
-            QStringList pathList{itemInfo.split('.')};
-            pathList.pop_front();
-            sigInfo.m_serviceId=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(sigInfo.m_fileName, sigInfo.m_instanceName)->serviceInterfaceId;
-            return std::make_pair(true,sigInfo);
-        }
-        default:
+        case CAN_FRM:
+        case LIN_FRM:
+        case FR_FRM:
         {
             QVariant var = item->data(IDENTIFIER_ROLE);
             if(!var.isValid())
@@ -1507,17 +1476,54 @@ SelectedResult PanelSiganalDisplayDialog::getAllResult(SelectType type)
             // 获取信号名称和ID
             signame = sourceIndexC0.data().toString();
             id = var.value<quint32>();
+            fillSignalInfo(sigInfo, vname, signame, id);
+            return std::make_pair(true,sigInfo);
             break;
         }
-        }
 
+        break;
+        case SOMEIP_FRM:
+        {
+            auto someipvaluetype{item->data(SOMEIP_VALUETYPE).toInt()};
+            switch ((SOMEIP_ITEM_VALUETYPE)someipvaluetype) {
+            case SOMEIP_TYPEREFERENCE:
+                fillSomeIpFieldInfo(sigInfo, item);
+                return std::make_pair(true,sigInfo);
+                break;
+            case SOMEIP_STRING:
+            {
+                auto fieldItem{findFieldItem(item)};
+                if (!fieldItem)
+                    continue;
+                auto fileName{fieldItem->data(RESTORE_FILENAME).toString()};
+                auto itemInfo{item->data(RESTORE_ITEMPATH).toString()};
+                sigInfo.m_itemInfo=itemInfo;
+                // 实例名称
+                sigInfo.m_instanceName=itemInfo.split('.').at(0);
+                // field名称
+                sigInfo.m_fieldName=fieldItem->text();
+                // 文件名称
+                sigInfo.m_fileName=fileName;
+                QStringList pathList{itemInfo.split('.')};
+                pathList.pop_front();
+                sigInfo.m_serviceId=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(sigInfo.m_fileName, sigInfo.m_instanceName)->serviceInterfaceId;
+                return std::make_pair(true,sigInfo);
+                break;
+            }
+            default:
+                break;
+            }
+
+        }
+        default:break;
+        }
     }
-    fillSignalInfo(sigInfo, vname, signame, id);
-    return std::make_pair(true,sigInfo);
+ return std::make_pair(false,sigInfo);
 }
 
 SelectSignalGroupResult PanelSiganalDisplayDialog::getSignalGroup()
 {
+    currentUsedType=selectSignalGroup;
     QMap<QString,QList<signalInfo>> sigInfoList;
     if(exec() != QDialog::Accepted)
         return std::make_pair(false,sigInfoList);
