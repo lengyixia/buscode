@@ -85,6 +85,7 @@ public:
     AutosarSignalPtr ubSignal;
     AutosarWeakPduPtr belongPdu;
     uint32_t mask;
+    AutosarFramePtr belongFrame;
     /**
      * @brief 从原始消息数据中解码出信号的原始值
      * @param msgData 原始消息数据指针
