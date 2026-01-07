@@ -368,6 +368,7 @@ void AutosarArxmlHandle::analysisCanModule()
                                                 signalPtr->startPosition=obtainSignal->startPosition;
                                                 signalPtr->packingByteOrder=obtainSignal->packingByteOrder;
                                                 signalPtr->belongPdu=pduPtr;
+                                                signalPtr->belongFrame = frame;
                                             }
                                         }
                                         pduPtr->containSignalGroups.push_back(signalGroupPtr);
