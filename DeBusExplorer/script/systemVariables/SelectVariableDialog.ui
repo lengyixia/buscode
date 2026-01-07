@@ -15,7 +15,7 @@
   </property>
   <property name="windowIcon">
    <iconset resource="../../resource.qrc">
-    <normaloff>:/resource/mainwindow/systemVariable.svg</normaloff>:/resource/mainwindow/systemVariable.svg</iconset>
+    <normaloff>:/resource/images/mainwindow/systemVariable_.svg</normaloff>:/resource/images/mainwindow/systemVariable_.svg</iconset>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>

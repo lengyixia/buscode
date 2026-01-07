@@ -18,7 +18,7 @@ TextEditor::TextEditor(QWidget *parent) :
     setText(name);
     ui->label->setStyleSheet("border:none;");
     ui->label->setWordWrap(true);
-    setModuleType(ItemType::TextEditor,selectString,component::Display);
+    setModuleType(ItemType::TextEditor,selectString,component::SendData);
     ui->textEdit->setStyleSheet("#"+ui->textEdit->objectName()+tr("{background-color:rgb(255,255,255);}"));
     ui->label->setCursor(Qt::ArrowCursor);
 }

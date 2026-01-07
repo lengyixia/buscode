@@ -115,6 +115,10 @@ void PanelWindow::initDockWidget()
     ui->treeWidget->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->dockWidget->setWindowTitle(tr("Toolbox"));
     //edit module
+    auto textEditor=new QTreeWidgetItem(QStringList()<<tr("Text Editor"),(int)ItemType::TextEditor);
+    textEditor->setIcon(0,QIcon(":/resource/images/panelIcon/texteditor.png"));
+    ui->treeWidget->topLevelItem(0)->insertChild(0,textEditor);
+
     auto comboBoxItem=new QTreeWidgetItem(QStringList()<<tr("Combo Box"),(int)ItemType::ComboBox);
     comboBoxItem->setIcon(0,QIcon(":/resource/images/panelIcon/combobox.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,comboBoxItem);
@@ -178,9 +182,7 @@ void PanelWindow::initDockWidget()
     clockcontrol->setIcon(0,QIcon(":/resource/images/panelIcon/clock.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,clockcontrol);
 
-    auto textEditor=new QTreeWidgetItem(QStringList()<<tr("Text Editor"),(int)ItemType::TextEditor);
-    textEditor->setIcon(0,QIcon(":/resource/images/panelIcon/texteditor.png"));
-    ui->treeWidget->topLevelItem(1)->insertChild(0,textEditor);
+
 
 
     auto imageItem=new QTreeWidgetItem(QStringList()<<tr("Image Item"),(int)ItemType::ImageItem);

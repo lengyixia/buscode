@@ -407,7 +407,6 @@ void PanelSiganalDisplayDialog::showEsPanelSiganelDisDialog(bool update, SelectT
           return;
           break;
       }
-      qDebug()<<"set!!!!!!!!!!!!";
       setSystemVarItemVisibility(visal);
       setMsgSignalItemVisibility(visal);
     }
