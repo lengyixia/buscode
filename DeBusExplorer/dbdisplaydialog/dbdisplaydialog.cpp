@@ -161,6 +161,7 @@ void DbDisplayDialog::onDatabaseUpdate()
 void DbDisplayDialog::on_lineEdit_textChanged(const QString &text)
 {
    m_sortModel->setFilterFixedString(text);
+    qDebug()<<"222222222222";
    ui->treeView->expandAll();
 }
 
@@ -193,6 +194,7 @@ void DbDisplayDialog::on_treeView_doubleClicked(const QModelIndex &index)
             clearFieldItemChilds(fieldItem);
             expandSomeIpFieldItem(fieldItem);
             updateItemVisable();
+            qDebug()<<"333333333333";
             ui->treeView->expandAll();
             return;
         }

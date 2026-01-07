@@ -719,7 +719,13 @@ void PanelWidgetBase::openPanelSiganelSelect()
     flag = DbDisplayDialog::kAllFlag;
     auto &selectSymbolDialog{AppSingleton<PanelSiganalDisplayDialog>::instance()};
 
-    if(selectSignalType != SelectType::selectInvalid)
+    switch (selectSignalType)
+    {
+    case selectContinuous:
+    case selectDiscrete:
+    case selectString:
+    case selectContinuousAndDiscrete:
+    case selectAll:
     {
         auto [ret,sig] = selectSymbolDialog.getAllSignalInfo(selectSignalType,flag);
                 if(!ret)
@@ -819,7 +825,9 @@ void PanelWidgetBase::openPanelSiganelSelect()
             m_editor->activateWindow();
         }
     }
-    else
+    break;
+
+    case selectSignalGroup:
     {
         if(!m_groupBox.isEmpty())
         {
@@ -834,6 +842,10 @@ void PanelWidgetBase::openPanelSiganelSelect()
             setText(m_groupBox.keys().first());
             addPropToEditor((PanelPropertyEditorDialog *)sender());
         }
+    }
+    break;
+    default:
+        break;
     }
 }
 
@@ -1692,7 +1704,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
         if(!m_sig.m_sigName.isEmpty())
         {
             editor->editStr("Channel",tr("Channel"),m_sig.m_vname,true);
-            if(m_sig.type == signalType::signalDiscrete)
+            if(m_sig.type == ItemOfSignalType::signalDiscrete)
             {
                 if(!m_sig.m_valueList.isEmpty())
                 {
@@ -1718,7 +1730,7 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
                     editor->editStr("Default",tr("Default"),QString::number(m_sig.defaultValue),true);
                 }
             }
-            if(m_sig.type == signalType::signalContinuous)
+            if(m_sig.type == ItemOfSignalType::signalContinuous)
             {
                 editor->editStr("Unit",tr("Unit"),m_sig.m_unit,true);
                 editor->editStr("Minimum",tr("Minimum"),QString::number(m_sig.m_minPhyValue,'f',6),true);
@@ -1730,13 +1742,13 @@ void PanelWidgetBase::addPropToEditor(PanelPropertyEditorDialog *editor)
         else if(!m_sig.m_fieldName.isEmpty())
         {
             editor->editStr("Channel",tr("Channel"),m_sig.m_vname,true);
-            if(m_sig.type == signalType::signalDiscrete&&(!m_sig.m_valueList.isEmpty()))
+            if(m_sig.type == ItemOfSignalType::signalDiscrete&&(!m_sig.m_valueList.isEmpty()))
             {
                 editor->showStrList("ValueList",tr("Value List"),m_sig.m_valueList.at(0),m_sig.m_valueList);
                 auto splitted{splitSignalValueList(m_sig.m_valueList)};
                 editor->editStr("Default",tr("Default"),splitted->value(qRound(m_sig.defaultValue)),true);
             }
-            if(m_sig.type == signalType::signalContinuous)
+            if(m_sig.type == ItemOfSignalType::signalContinuous)
             {
                 editor->editStr("Unit",tr("Unit"),m_sig.m_unit,true);
                 editor->editStr("Minimum",tr("Minimum"),QString::number(m_sig.m_minPhyValue,'f',6),true);

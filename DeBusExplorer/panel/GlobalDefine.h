@@ -70,33 +70,36 @@ struct sigInfo{
 };
 
 //用于标记一个信号（包含系统变量）的item类型
-enum signalType{
+enum ItemOfSignalType:uint8_t{
   signalContinuous, //模拟量
   signalDiscrete,   //离散量
   signalString, //字符串
 
-  NotSignalItem, //不是一个信号
+
+  NotSignalItem = 0xff, //不是一个信号
 };
 
+Q_DECLARE_FLAGS(TreeItemType, ItemOfSignalType);
+
 //用于标记想选择哪种类型的信号
-enum SelectType{
+enum SelectType:uint8_t{
     selectContinuous, //选择模拟量信号
     selectDiscrete,   //选择离散量信号
     selectString, //选择字符串信号
     selectContinuousAndDiscrete, //选择模拟量和离散量信号
     selectAll,   //模拟量，离散量、字符串都显示
+
     selectSignalGroup,   //期望选择信号组
 
     selectInvalid =0xff
 };
 
 
-
 /// @date: 2024.08.23 change by jyq
 /// @brief:信号选择返回结构体
 struct signalInfo
 {
-    signalType type; //1:离散量 0：模拟量
+    ItemOfSignalType type; //1:离散量 0：模拟量
     quint32 m_msgId;//QString m_frameName;
     QString m_vname;//通道名
     QString m_sigName;

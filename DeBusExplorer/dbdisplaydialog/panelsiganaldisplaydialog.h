@@ -55,7 +55,7 @@ public:
     /// @date: 2024.08.23 change by jyq
     /// @brief:根据不同的组件的可见范围设置数据库的帧可见性
     void setSystemVarItemVisibility(const QByteArray& visibleArray/*三个元素，和SelectType值对应依次对应selectContinuous、selectDiscrete、selectString的可见性，当为selectAll时，全为1*/);
-    void setMsgSignalItemVisibility(const QByteArray& visibleArray);
+    void setMsgSignalItemVisibility(const QByteArray& visibleArray, bool isSelectGroupSignal);
     // void setItemAndChildrenVisibility(QStandardItem *item, bool visible, signalType type);
     // void setAllChildrenVisibility(QStandardItem *item, bool visible,signalType type);
     void setItemVisibilityFlags(QStandardItem *item, bool visible);
@@ -88,7 +88,7 @@ private:
     void makeItemFieldInfo(QStandardItem *item, QStandardItem *parentItem, const QString &info);
     void setTypeReferenceItemType(QStandardItem *item, std::shared_ptr<Cpp> cpp);
     void updateItemVisable() override;
-    void setItemFlagsRecursively(QStandardItem* rootItem, signalType type, bool enableItem);
+    void setItemFlagsRecursively(QStandardItem* rootItem, ItemOfSignalType type, bool enableItem);
     QStandardItem* findItemByUserRoleData(QStandardItem *item, const QString &itemInfo);
     /// @date: 2024.08.23 change by jyq
     /// @brief:选择信号及信号组

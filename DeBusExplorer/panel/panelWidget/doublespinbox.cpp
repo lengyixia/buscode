@@ -240,7 +240,7 @@ void DoubleSpinBox::addPropToEditor(PanelPropertyEditorDialog *editor)
         editor->editDouble("MinimumValue",tr("Minimum Value"),m_sig.m_minPhyValue,m_SingleStep);
     }else
     {
-        if(m_sig.type == signalType::signalDiscrete)
+        if(m_sig.type == ItemOfSignalType::signalDiscrete)
         {
             m_SingleStep = m_SingleStep > 1 ? m_SingleStep : 1;
             auto factorDecimalPlaces = getDecimalPlaces(m_sig.defaultValue);
@@ -304,7 +304,7 @@ void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)
 
     if(!m_sig.m_sigName.isEmpty())
     {
-        if(m_sig.type == signalType::signalDiscrete)
+        if(m_sig.type == ItemOfSignalType::signalDiscrete)
         {
             m_SingleStep = m_SingleStep > 1 ? m_SingleStep : 1;
             auto factorDecimalPlaces = getDecimalPlaces(m_sig.defaultValue);
@@ -327,7 +327,7 @@ void DoubleSpinBox::updateAppearanceBySignal(const signalInfo &signal)
     }
     else if(!m_sig.m_fieldName.isEmpty())
     {
-        if(m_sig.type == signalType::signalDiscrete)
+        if(m_sig.type == ItemOfSignalType::signalDiscrete)
         {
             m_SingleStep = m_SingleStep > 1 ? m_SingleStep : 1;
             auto factorDecimalPlaces = getDecimalPlaces(m_sig.defaultValue);

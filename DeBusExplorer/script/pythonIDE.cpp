@@ -690,14 +690,14 @@ void pythonIDE::createCanMessagesItem(QStandardItem *chnNameItem)
                 QStandardItem *signalItem = new QStandardItem(sig->name);
                 signalItem->setData(msg->id,Qt::UserRole+1);
                 signalItem->setData(22,Qt::UserRole+20);
-                signalItem->setData(signalType::signalContinuous,Qt::UserRole+2);
+                signalItem->setData(ItemOfSignalType::signalContinuous,Qt::UserRole+2);
                 msgItem->appendRow(signalItem);
             }else
             {
                 QStandardItem *signalItem = new QStandardItem(sig->name);
                 signalItem->setData(msg->id, Qt::UserRole+1);
                 signalItem->setData(22,Qt::UserRole+20);
-                signalItem->setData(signalType::signalDiscrete,Qt::UserRole+2);
+                signalItem->setData(ItemOfSignalType::signalDiscrete,Qt::UserRole+2);
                 msgItem->appendRow(signalItem);
             }
         }
@@ -767,14 +767,14 @@ void pythonIDE::createFrxMessageItem(QStandardItem *chnNameItem)
                 QStandardItem *signalItem = new QStandardItem(sig->name());
                 signalItem->setData(25,Qt::UserRole+20);
                 signalItem->setData(QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition)),Qt::UserRole+1);
-                signalItem->setData(signalType::signalContinuous,Qt::UserRole+2);
+                signalItem->setData(ItemOfSignalType::signalContinuous,Qt::UserRole+2);
                 msgItem->appendRow(signalItem);
             }else
             {
                 QStandardItem *signalItem = new QStandardItem(sig->name());
                 signalItem->setData(25,Qt::UserRole+20);
                 signalItem->setData(QVariant::fromValue(FibexFrameKey(message->m_slotId, message->m_baseCycle, message->m_cycleRepetition)),Qt::UserRole+1);
-                signalItem->setData(signalType::signalDiscrete,Qt::UserRole+2);
+                signalItem->setData(ItemOfSignalType::signalDiscrete,Qt::UserRole+2);
                 msgItem->appendRow(signalItem);
             }
         }
@@ -799,7 +799,7 @@ void pythonIDE::createLinMessagesItem(QStandardItem *chnNameItem)
             QStandardItem *signalItem = new QStandardItem(sig.signal->name());
             signalItem->setData(msg->id(),Qt::UserRole+1);
             signalItem->setData(27,Qt::UserRole+20);
-            signalItem->setData(signalType::signalDiscrete,Qt::UserRole+2);
+            signalItem->setData(ItemOfSignalType::signalDiscrete,Qt::UserRole+2);
             msgItem->appendRow(signalItem);
         }
     }

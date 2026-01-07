@@ -127,7 +127,7 @@ void DisplayValue::loadCustomComponentPara(const QString &customComponentName)
 void DisplayValue::refreshSomeIpData()
 {
     double phyvalue{m_sig.m_cpp->getPhyValue().getValueNum()};
-    if(m_sig.type==signalType::signalDiscrete&&m_signalValueListMap!=nullptr)
+    if(m_sig.type==ItemOfSignalType::signalDiscrete&&m_signalValueListMap!=nullptr)
     {
         ui->label->setText(m_signalValueListMap->value((qRound(phyvalue))));
     }
@@ -221,7 +221,7 @@ void DisplayValue::updateAppearanceBySignal(const signalInfo &signal)
         ui->label_text->setText(signal.m_fieldName);
         emit someIpSigSendBand(m_sig.m_fileName,QString("%1-%2").arg(m_sig.m_serviceId).arg(m_sig.m_serviceInstanceId),m_sig.m_instanceName);
     }
-    if(m_sig.type==signalType::signalDiscrete)
+    if(m_sig.type==ItemOfSignalType::signalDiscrete)
     {
         m_signalValueListMap=splitSignalValueList(m_sig.m_valueList);
         if(m_signalValueListMap->contains(qRound(signal.defaultValue)))
@@ -256,7 +256,7 @@ void DisplayValue::addPropToEditor(PanelPropertyEditorDialog *editor)
 
 void DisplayValue::setvalue(const SigValueInfo &value)
 {
-    if(m_sig.type==signalType::signalDiscrete&&m_signalValueListMap!=nullptr)
+    if(m_sig.type==ItemOfSignalType::signalDiscrete&&m_signalValueListMap!=nullptr)
     {
         if(m_signalValueListMap->contains(qRound(value.phyValue)))
         {
