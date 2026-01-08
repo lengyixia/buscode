@@ -84,26 +84,45 @@ void ControlGroupBox::clearLayout(QLayout *layout, bool keepWidgets)
         return;
     }
 
-    // 遍历布局中的所有项（控件/子布局/间隔符等）
     QLayoutItem* item = nullptr;
     while ((item = layout->takeAt(0)) != nullptr) {
-        // 处理子控件
         if (QWidget* widget = item->widget()) {
             if (!keepWidgets) {
-                widget->setParent(nullptr); // 解除父子关系
-                delete widget;              // 销毁控件
+                widget->setParent(this->p_BelongPanelView);
+                delete widget;
             } else {
-                layout->removeWidget(widget); // 仅移除不销毁
-                widget->setParent(nullptr);   // 解除布局对控件的管理
+                layout->removeWidget(widget);
+                // 核心修改：保留父对象为PanelView，但校准位置到PanelView全局坐标
+                widget->setParent(this->p_BelongPanelView);
+
+                // 1. 把控件在GroupBox内的局部坐标转换为PanelView的全局坐标
+                QPoint localPosInGroupBox = widget->pos(); // 控件在GroupBox/ui->widget内的位置
+                QPoint groupBoxPosInPanelView = this->mapToParent(QPoint(0, 0)); // GroupBox在PanelView的位置
+                QPoint widgetPosInPanelView = groupBoxPosInPanelView + localPosInGroupBox + this->getBorderDifference();
+
+                // 2. 确保控件位置在PanelView可视区域内
+                if (this->p_BelongPanelView) {
+                    QRect panelViewRect = this->p_BelongPanelView->rect();
+                    // 限制左边界
+                    widgetPosInPanelView.setX(qMax(0, widgetPosInPanelView.x()));
+                    // 限制上边界
+                    widgetPosInPanelView.setY(qMax(0, widgetPosInPanelView.y()));
+                    // 限制右边界（不超出PanelView宽度）
+                    widgetPosInPanelView.setX(qMin(panelViewRect.width() - widget->width(), widgetPosInPanelView.x()));
+                    // 限制下边界（不超出PanelView高度）
+                    widgetPosInPanelView.setY(qMin(panelViewRect.height() - widget->height(), widgetPosInPanelView.y()));
+                }
+
+                // 3. 重置控件位置+确保显示
+                widget->move(widgetPosInPanelView);
+                widget->show();
+                widget->raise();
             }
+        } else if (QLayout* childLayout = item->layout()) {
+            clearLayout(childLayout, keepWidgets);
+            delete childLayout;
         }
-        // 递归处理子布局
-        else if (QLayout* childLayout = item->layout()) {
-            clearLayout(childLayout, keepWidgets); // 递归清除子布局
-            delete childLayout;                    // 销毁子布局
-        }
-        // 处理间隔符等其他项
-        delete item; // 销毁布局项
+        delete item;
     }
     delete layout;
     layout = nullptr;
@@ -297,6 +316,17 @@ void ControlGroupBox::addAlignmentLine(const QPoint &startPoint, const QPoint &e
 
 void ControlGroupBox::setGroupboxLayoutType(int type)
 {
+    // 临时保存布局内的控件列表（切无布局时用）
+    QList<QWidget*> layoutWidgets;
+    if (type == 0 && (getGroupboxLayoutType() == 1 || getGroupboxLayoutType() == 2)) {
+        // 先获取当前布局内的所有控件
+        if (getGroupboxLayoutType() == 1 && p_vboxLayout) {
+            layoutWidgets = getWidgetsFromLayout(p_vboxLayout);
+        } else if (getGroupboxLayoutType() == 2 && p_hboxLayout) {
+            layoutWidgets = getWidgetsFromLayout(p_hboxLayout);
+        }
+    }
+
     switch (type) {
     case 0:
     {
@@ -306,13 +336,36 @@ void ControlGroupBox::setGroupboxLayoutType(int type)
         case 1:
         {
             clearLayout(p_vboxLayout, true);
+            p_vboxLayout = nullptr; // 清空布局指针
             break;
         }
         case 2:
         {
             clearLayout(p_hboxLayout, true);
+            p_hboxLayout = nullptr; // 清空布局指针
             break;
         }
+        }
+        // 新增：切无布局后，将布局内的控件重新加入m_PanelList（保留管理关系）
+        if (!layoutWidgets.isEmpty()) {
+            m_PanelList.clear();
+            m_PanelLoc.clear();
+            for (auto widget : layoutWidgets) {
+                PanelWidgetBase* panel = dynamic_cast<PanelWidgetBase*>(widget);
+                if (panel) {
+                    // 1. 加入GroupBox的管理列表
+                    m_PanelList.append(panel);
+                    // 2. 记录控件相对于GroupBox的位置（用于后续移动GroupBox时联动）
+                    QPoint panelPosInPanelView = panel->pos();
+                    QPoint groupBoxPosInPanelView = this->mapToParent(QPoint(0, 0));
+                    m_PanelLoc.append(panelPosInPanelView - groupBoxPosInPanelView);
+                    // 3. 保留控件归属为当前GroupBox
+                    panel->setBelongingGb(this);
+                    // 4. 确保控件在PanelView内显示
+                    panel->show();
+                    panel->raise();
+                }
+            }
         }
         break;
     }
@@ -325,6 +378,9 @@ void ControlGroupBox::setGroupboxLayoutType(int type)
             p_CenterWidget->setLayout(p_vboxLayout);
             for (auto control: m_PanelList)
             {
+                // 从PanelView移回GroupBox的ui->widget，并加入垂直布局
+                control->setParent(this->p_CenterWidget);
+                control->move(0, 0); // 布局会自动管理位置，先重置
                 p_vboxLayout->addWidget(control);
             }
             m_PanelList.clear();
@@ -342,6 +398,7 @@ void ControlGroupBox::setGroupboxLayoutType(int type)
             p_vboxLayout = new QVBoxLayout;
             for (auto widget: widgetList)
             {
+                widget->setParent(this->p_CenterWidget);
                 p_vboxLayout->addWidget(widget);
             }
             p_CenterWidget->setLayout(p_vboxLayout);
@@ -359,6 +416,9 @@ void ControlGroupBox::setGroupboxLayoutType(int type)
             p_CenterWidget->setLayout(p_hboxLayout);
             for (auto control: m_PanelList)
             {
+                // 从PanelView移回GroupBox的ui->widget，并加入水平布局
+                control->setParent(this->p_CenterWidget);
+                control->move(0, 0); // 布局会自动管理位置，先重置
                 p_hboxLayout->addWidget(control);
             }
             m_PanelList.clear();
@@ -367,15 +427,14 @@ void ControlGroupBox::setGroupboxLayoutType(int type)
         }
         case 1:
         {
-
             QList<QWidget*> widgetList = getWidgetsFromLayout(p_vboxLayout);
             clearLayout(p_vboxLayout, true);
             p_hboxLayout = new QHBoxLayout;
             for (auto widget: widgetList)
             {
+                widget->setParent(this->p_CenterWidget);
                 p_hboxLayout->addWidget(widget);
             }
-
             p_CenterWidget->setLayout(p_hboxLayout);
             break;
         }
@@ -386,6 +445,11 @@ void ControlGroupBox::setGroupboxLayoutType(int type)
     }
     }
     m_groupboxLayoutType = type;
+    // 强制刷新GroupBox和PanelView绘制
+    this->update();
+    if (this->p_BelongPanelView) {
+        this->p_BelongPanelView->update();
+    }
 }
 
 void ControlGroupBox::addModule(const QPoint &pos, PanelWidgetBase *control)
@@ -438,14 +502,20 @@ void ControlGroupBox::removeModule(PanelWidgetBase *control)
 {
     if (getGroupboxLayoutType() == 0)
         return;
-    else if (getGroupboxLayoutType() == 1)
+    auto globalPoint = control->mapToGlobal(QPoint(0, 0));
+    if (getGroupboxLayoutType() == 1)
     {
         p_vboxLayout->removeWidget(control);
     }
     else if (getGroupboxLayoutType() == 2)
     {
-        p_vboxLayout->removeWidget(control);
+        p_hboxLayout->removeWidget(control);
     }
+    QPoint localPoint = p_BelongPanelView->mapFromGlobal(globalPoint);
+    control->move(localPoint);
+    control->setParent(p_BelongPanelView);
+    control->raise();
+    control->show();
 }
 
 

@@ -143,6 +143,7 @@ private:
     bool pressedRight{false};              //鼠标按下右侧
     bool pressedBottom{false};             //鼠标按下下侧
     bool m_isMousePress=false;
+    bool m_needRemove = false;
 
     QPoint m_mousePoint{0,0};//鼠标当前位置点
     int m_zValue{0};

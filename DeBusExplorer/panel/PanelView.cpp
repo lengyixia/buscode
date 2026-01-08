@@ -555,13 +555,18 @@ void PanelView::dropEvent(QDropEvent *event)
                 }
                 else
                 {
-                    auto controlBox = qobject_cast<ControlGroupBox*>(panel);
-                    if (controlBox)
+                    QRect mainRect = getControlWidgetRect(panel);
+                    QRect rect = m_lastNewItem->geometry();
+                    if(mainRect.contains(rect))
                     {
-                        controlBox->addModule(event->pos(), m_lastNewItem);
+                        auto controlBox = qobject_cast<ControlGroupBox*>(panel);
+                        if (controlBox)
+                        {
+                            m_lastNewItem->setBelongingGb(panel);
+                            controlBox->addModule(event->pos(), m_lastNewItem);
+                        }
                     }
                 }
-
             }
         }
         if(!locFlag)
