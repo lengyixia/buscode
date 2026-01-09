@@ -156,6 +156,16 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
                 this->deleteLater();
             }
         });
+        auto verticalAction = menu.addAction(QIcon(":/resource/images/mainwindow/deletewindow.png"),tr("Add Vertical Layout"),[&]()
+        {
+            setGroupboxLayoutType(1);
+        });
+        verticalAction->setChecked(getGroupboxLayoutType() == 1);
+        auto horizonlayoutAction = menu.addAction(QIcon(":/resource/images/mainwindow/deletewindow.png"),tr("Add Horizontal Layout"),[&]()
+        {
+            setGroupboxLayoutType(2);
+        });
+        horizonlayoutAction->setChecked(getGroupboxLayoutType() == 2);
     }
     else
     {
@@ -165,13 +175,25 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
             btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
             auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will delete the selected module. Please operate with caution."),btnNames);
             if(ret == ButtonValue::Yes){
-                auto groupbox = qobject_cast<ControlGroupBox*>(this);
-                if (groupbox)
+                if(this->getItemType() == ItemType::ControlGroupBox)
                 {
-                    groupbox->removeAllModule();
+                    auto groupbox = qobject_cast<ControlGroupBox*>(this);
+                    if (groupbox)
+                    {
+                        groupbox->removeAllModule();
+                        emit sigRemoveItem(this);
+                        this->deleteLater();
+                    }
+                }
+                else
+                {
+                    auto groupbox = qobject_cast<ControlGroupBox*>(this->getBelongingGb());
+                    if (groupbox && groupbox->getGroupboxLayoutType() != 0)
+                        groupbox->removeModule(this);
                     emit sigRemoveItem(this);
                     this->deleteLater();
                 }
+
             }
         });
     }
@@ -204,6 +226,11 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     int minZValue{0};
     for(auto &moduleItem:this->p_BelongPanelView->getAllModule())
     {
+        auto panelModule = qobject_cast<ControlGroupBox*>(moduleItem->getBelongingGb());
+        if (panelModule)
+        {
+            continue;
+        }
         auto curItemZValue{moduleItem->zValue()};
         if(curItemZValue>maxZValue)
         {
@@ -217,11 +244,16 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
 
     for(auto item:list)
     {
+        auto panelModule = qobject_cast<ControlGroupBox*>(item->getBelongingGb());
+        if (panelModule)
+        {
+            continue;
+        }
         if(item->zValue()>maxZValue)
         {
             maxZValue=item->zValue();
         }
-        QString actionText=tr("Put %1 To Front").arg(item->objectName());
+        QString actionText=tr("Put %1 To Front").arg(item->getText());
         menu.addAction(actionText,[=]()
         {
             item->raise();
@@ -232,11 +264,16 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
 
     for(auto item:list)
     {
+        auto panelModule = qobject_cast<ControlGroupBox*>(item->getBelongingGb());
+        if (panelModule)
+        {
+            continue;
+        }
         if(item->zValue()<maxZValue)
         {
             maxZValue=item->zValue();
         }
-        QString actionText=tr("Put %1 To Back").arg(item->objectName());
+        QString actionText=tr("Put %1 To Back").arg(item->getText());
         menu.addAction(actionText,[=]()
         {
             item->lower();

@@ -41,7 +41,7 @@ public:
     QRect getWidgetRect();
     void clearAlignmentLine();
     void addAlignmentLine(const QPoint& startPoint,const QPoint& endPoint);
-    void setGroupboxLayoutType(int type);
+    void setGroupboxLayoutType(int type) override;
     void addModule(const QPoint& pos, PanelWidgetBase *control);
     void removeModule(PanelWidgetBase *control);
     void removeAllModule();

@@ -689,6 +689,7 @@ void PanelView::dragLeaveEvent(QDragLeaveEvent *event)
     {
         if (m_lastNewItem->getItemType() == ItemType::ControlGroupBox)
         {
+            // 如果将拖入工作区的ControlBox控件重新拖入控件栏，先将其子节点析构，再将其析构
             auto groupbox = qobject_cast<ControlGroupBox*>(m_lastNewItem);
             if (groupbox)
             {
@@ -730,6 +731,7 @@ void PanelView::dropEvent(QDropEvent *event)
     {
         for(auto& panel : this->m_moduleList)
         {
+            // 便利区域内所有控件只有当前控件类型不是ControlBox并且区域内存在Controlbox，才调用Controlbox的addModule方法
             if(panel->getItemType() == ItemType::ControlGroupBox && m_lastNewItem->getItemType() != ItemType::ControlGroupBox)
             {
                 if (panel->getGroupboxLayoutType() == 0)

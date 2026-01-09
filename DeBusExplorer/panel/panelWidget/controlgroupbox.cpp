@@ -74,20 +74,6 @@ void ControlGroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Settings"));
     editor->editColor("InnerBackgroundColor", "Inner Background Color", this->m_BkgColor);
-    QString curValue;
-    if (getGroupboxLayoutType() == 0)
-    {
-        curValue = "No Layout";
-    }
-    else if (getGroupboxLayoutType() == 1)
-    {
-        curValue = "VboxLayout";
-    }
-    else if (getGroupboxLayoutType() == 2)
-    {
-        curValue = "HboxLayout";
-    }
-    editor->editStrList("LayoutType", "Layout Type", curValue, typeList);
     if (getGroupboxLayoutType() != 0)
         editor->editInt("LayoutMargin", "Left Margin", getLayoutMargin());
 }

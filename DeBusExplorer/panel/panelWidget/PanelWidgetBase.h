@@ -63,6 +63,7 @@ public:
     void recvSignalValue(const SigValueInfo &signal,const QString &signalName="");
 
     virtual void decreaseModuleCount(const int &subtrahend){Q_UNUSED(subtrahend);}
+    virtual void setGroupboxLayoutType(int type){Q_UNUSED(type)};
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:注册python回调函数
