@@ -149,10 +149,12 @@ class LEDButton;
 
 class LEDButton : public PanelWidgetBase
 {
+    QStringList typeList = {"Bottom", "Left"};
     Q_OBJECT
     Q_PROPERTY(int ShapeStyle READ gettLightShape WRITE setLightShape)
     Q_PROPERTY(int BorderShape READ getBorderShape WRITE setBorderShape)
     Q_PROPERTY(QColor LEDColor READ getLedColor WRITE setEDColor)
+    Q_PROPERTY(int Layouttype READ getLayoutType WRITE setLayoutType MEMBER layoutType)
 
 public:
     explicit LEDButton(QWidget *parent = 0);
@@ -169,8 +171,12 @@ public:
     void setvalue(const SigValueInfo&sigvalue) override;
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
-    void saveCustomComponentPara(const QString &customComponentName) override;
-    void loadCustomComponentPara(const QString &customComponentName) override;
+    void saveCustomComponentPara(const QString &customComponentName, const QString &parentModuleName) override;
+    void loadCustomComponentPara(const QString &customComponentName, const QString &parentModuleName) override;
+    void convertToVerticalLatout();
+    void convertToHorizontalLayout();
+    void setLayoutType(int type);
+    int getLayoutType();
 
     QColor getLedColor() const
     {
@@ -228,6 +234,9 @@ private:
     virtual void decreaseModuleCount(const int &subtrahend) override;
     virtual void refreshBySysVar() override;
     virtual void updateAppearanceBySysVar() override;
+    QHBoxLayout *p_hboxlayout = nullptr;
+    QVBoxLayout *p_vboxlayout = nullptr;
+    int layoutType = 0; // 1 为默认文字位于led下方， 2 为文字位于led左侧
 };
 
 

@@ -64,6 +64,10 @@ public:
                      const QString &displayValue,
                      const QString curValue,
                      const QStringList& valueList=QStringList());
+    void editStrList(const QString &propName,
+                     const QString &displayName,
+                     const QString curValue,
+                     const QStringList& valueList = QStringList());
 //    void editLineEdit(const QString &propName,
 //                      const QString &displayValue,
 //                      const int &value);//radiobutton专属

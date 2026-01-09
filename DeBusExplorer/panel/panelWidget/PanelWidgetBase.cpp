@@ -156,6 +156,16 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
                 this->deleteLater();
             }
         });
+        auto verticalAction = menu.addAction(QIcon(":/resource/images/mainwindow/deletewindow.png"),tr("Add Vertical Layout"),[&]()
+        {
+            setGroupboxLayoutType(1);
+        });
+        verticalAction->setChecked(getGroupboxLayoutType() == 1);
+        auto horizonlayoutAction = menu.addAction(QIcon(":/resource/images/mainwindow/deletewindow.png"),tr("Add Horizontal Layout"),[&]()
+        {
+            setGroupboxLayoutType(2);
+        });
+        horizonlayoutAction->setChecked(getGroupboxLayoutType() == 2);
     }
     else
     {
@@ -165,8 +175,25 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
             btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
             auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will delete the selected module. Please operate with caution."),btnNames);
             if(ret == ButtonValue::Yes){
-                emit sigRemoveItem(this);
-                this->deleteLater();
+                if(this->getItemType() == ItemType::ControlGroupBox)
+                {
+                    auto groupbox = qobject_cast<ControlGroupBox*>(this);
+                    if (groupbox)
+                    {
+                        groupbox->removeAllModule();
+                        emit sigRemoveItem(this);
+                        this->deleteLater();
+                    }
+                }
+                else
+                {
+                    auto groupbox = qobject_cast<ControlGroupBox*>(this->getBelongingGb());
+                    if (groupbox && groupbox->getGroupboxLayoutType() != 0)
+                        groupbox->removeModule(this);
+                    emit sigRemoveItem(this);
+                    this->deleteLater();
+                }
+
             }
         });
     }
@@ -199,6 +226,11 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     int minZValue{0};
     for(auto &moduleItem:this->p_BelongPanelView->getAllModule())
     {
+        auto panelModule = qobject_cast<ControlGroupBox*>(moduleItem->getBelongingGb());
+        if (panelModule)
+        {
+            continue;
+        }
         auto curItemZValue{moduleItem->zValue()};
         if(curItemZValue>maxZValue)
         {
@@ -212,11 +244,16 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
 
     for(auto item:list)
     {
+        auto panelModule = qobject_cast<ControlGroupBox*>(item->getBelongingGb());
+        if (panelModule)
+        {
+            continue;
+        }
         if(item->zValue()>maxZValue)
         {
             maxZValue=item->zValue();
         }
-        QString actionText=tr("Put %1 To Front").arg(item->objectName());
+        QString actionText=tr("Put %1 To Front").arg(item->getText());
         menu.addAction(actionText,[=]()
         {
             item->raise();
@@ -227,11 +264,16 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
 
     for(auto item:list)
     {
+        auto panelModule = qobject_cast<ControlGroupBox*>(item->getBelongingGb());
+        if (panelModule)
+        {
+            continue;
+        }
         if(item->zValue()<maxZValue)
         {
             maxZValue=item->zValue();
         }
-        QString actionText=tr("Put %1 To Back").arg(item->objectName());
+        QString actionText=tr("Put %1 To Back").arg(item->getText());
         menu.addAction(actionText,[=]()
         {
             item->lower();
@@ -269,7 +311,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
             }
             else
             {
-                saveCustomComponentPara(name);
+                saveCustomComponentPara(name, "");
                 emit sigReloadCustomComponent();
             }
         }while (isTheNameExist);
@@ -647,11 +689,15 @@ bool PanelWidgetBase::zValueLessThan(const PanelWidgetBase *left, const PanelWid
     return left->zValue()<right->zValue();
 }
 
-void PanelWidgetBase::saveCustomComponentPara(const QString &customComponentName)
+void PanelWidgetBase::saveCustomComponentPara(const QString &customComponentName, const QString &parentModuleName = "")
 {
     PanelWindow::sm_componentNameList.append(customComponentName);
     const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
+    if (parentModuleName != "")
+    {
+        settings.beginGroup(parentModuleName);
+    }
     settings.setValue("panelComponentList",PanelWindow::sm_componentNameList);
     settings.beginGroup(customComponentName);
     settings.setValue("width",this->width());
@@ -666,12 +712,20 @@ void PanelWidgetBase::saveCustomComponentPara(const QString &customComponentName
     settings.setValue("textFontBold",m_textFont.bold());
     settings.setValue("textFontFamily",m_textFont.family());
     settings.endGroup();
+    if (parentModuleName != "")
+    {
+        settings.endGroup();
+    }
 }
 
-void PanelWidgetBase::loadCustomComponentPara(const QString &customComponentName)
+void PanelWidgetBase::loadCustomComponentPara(const QString &customComponentName, const QString &parentModuleName = "")
 {
     const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
+    if (!parentModuleName.isEmpty())
+    {
+        settings.beginGroup(parentModuleName);
+    }
     auto componentList{settings.value("panelComponentList").toStringList()};
     if(!componentList.contains(customComponentName))
     {
@@ -693,6 +747,10 @@ void PanelWidgetBase::loadCustomComponentPara(const QString &customComponentName
     setEnterBorderWidth(settings.value("enterBorderWidth").toInt());
     setLeaveBorderWidth(settings.value("leaveBorderWidth").toInt());
     settings.endGroup();
+    if (!parentModuleName.isEmpty())
+    {
+        settings.endGroup();
+    }
     repaint();
 }
 
@@ -1046,6 +1104,21 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
     {
         if(this->getItemType() != ItemType::ControlGroupBox)
         {
+            if (m_needRemove)
+            {
+                auto controlbox = qobject_cast<ControlGroupBox *>(this->getBelongingGb());
+                if (controlbox)
+                {
+                    // ========== 修改：先保留鼠标捕获，再移除模块 ==========
+                    // 1. 先强制重新捕获鼠标（防止removeModule释放捕获）
+                    this->grabMouse();
+                    // 2. 执行移除操作（建议修改removeModule，避免内部执行hide/setParent(nullptr)）
+                    controlbox->removeModule(this);
+                    // 3. 确保控件可见（如果removeModule隐藏了控件）
+                    this->show();
+                }
+                m_needRemove = false;
+            }
             QList<PanelWidgetBase*> panelList;
             getAllOverlappingControls(panelList);
             bool flag = false;
@@ -1093,11 +1166,14 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
         }
         if(this->getItemType() == ItemType::ControlGroupBox)
         {
-            if(m_PanelList.size() != 0)
+            if (this->getGroupboxLayoutType() == 0)
             {
-                for(int i = 0; i < m_PanelList.size(); i++)
+                if(m_PanelList.size() != 0)
                 {
-                    m_PanelList[i]->move(m_PanelLoc[i] + mapToParent(pos)-lastPos);
+                    for(int i = 0; i < m_PanelList.size(); i++)
+                    {
+                        m_PanelList[i]->move(m_PanelLoc[i] + mapToParent(pos)-lastPos);
+                    }
                 }
             }
         }
@@ -1107,11 +1183,14 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
         if(this->mapToParent(this->rect().topLeft()).x() <= 0){
             if(this->getItemType() == ItemType::ControlGroupBox)
             {
-                if(m_PanelList.size() != 0)
+                if (this->getGroupboxLayoutType() == 0)
                 {
-                    for(int i = 0; i < m_PanelList.size(); i++)
+                    if(m_PanelList.size() != 0)
                     {
-                        m_PanelList[i]->move(m_PanelLoc[i] + QPoint(0, this->pos().y()));
+                        for(int i = 0; i < m_PanelList.size(); i++)
+                        {
+                            m_PanelList[i]->move(m_PanelLoc[i] + QPoint(0, this->pos().y()));
+                        }
                     }
                 }
             }
@@ -1120,11 +1199,14 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
         if(this->mapToParent(this->rect().bottomRight()).x() >= this->parentWidget()->rect().width()){
             if(this->getItemType() == ItemType::ControlGroupBox)
             {
-                if(m_PanelList.size() != 0)
+                if (this->getGroupboxLayoutType() == 0)
                 {
-                    for(int i = 0; i < m_PanelList.size(); i++)
+                    if(m_PanelList.size() != 0)
                     {
-                        m_PanelList[i]->move(m_PanelLoc[i] + QPoint(this->parentWidget()->rect().width() - this->width(), this->pos().y()));
+                        for(int i = 0; i < m_PanelList.size(); i++)
+                        {
+                            m_PanelList[i]->move(m_PanelLoc[i] + QPoint(this->parentWidget()->rect().width() - this->width(), this->pos().y()));
+                        }
                     }
                 }
             }
@@ -1133,11 +1215,14 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
         if(this->mapToParent(this->rect().topLeft()).y() <= 0){
             if(this->getItemType() == ItemType::ControlGroupBox)
             {
-                if(m_PanelList.size() != 0)
+                if (this->getGroupboxLayoutType() == 0)
                 {
-                    for(int i = 0; i < m_PanelList.size(); i++)
+                    if(m_PanelList.size() != 0)
                     {
-                        m_PanelList[i]->move(m_PanelLoc[i] + QPoint(this->pos().x(), 0));
+                        for(int i = 0; i < m_PanelList.size(); i++)
+                        {
+                            m_PanelList[i]->move(m_PanelLoc[i] + QPoint(this->pos().x(), 0));
+                        }
                     }
                 }
             }
@@ -1146,11 +1231,14 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
         if(this->mapToParent(this->rect().bottomRight()).y() >= this->parentWidget()->rect().height()){
             if(this->getItemType() == ItemType::ControlGroupBox)
             {
-                if(m_PanelList.size() != 0)
+                if (this->getGroupboxLayoutType() == 0)
                 {
-                    for(int i = 0; i < m_PanelList.size(); i++)
+                    if(m_PanelList.size() != 0)
                     {
-                        m_PanelList[i]->move(m_PanelLoc[i] + QPoint(this->pos().x(), this->parentWidget()->rect().height() - this->height()));
+                        for(int i = 0; i < m_PanelList.size(); i++)
+                        {
+                            m_PanelList[i]->move(m_PanelLoc[i] + QPoint(this->pos().x(), this->parentWidget()->rect().height() - this->height()));
+                        }
                     }
                 }
             }
@@ -1535,19 +1623,6 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
 
         }
     }
-    if(m_isMousePress)
-    {
-        if(this->getItemType() == ItemType::ControlGroupBox)
-        {
-            if(m_PanelList.size() != 0)
-            {
-                for(int i = 0; i < m_PanelList.size(); i++)
-                {
-                    m_PanelList[i]->move(m_PanelLoc[i] + this->pos());
-                }
-            }
-        }
-    }
     parentWidget()->repaint();
     event->accept();
     QFrame::mouseMoveEvent(event);
@@ -1558,7 +1633,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
 
     if(m_isUserMode)
         return;
-    //raise();//被点击的部件在在上层
+//    raise();//被点击的部件在在上层
     if (event->button() == Qt::LeftButton)
     {
         p_BelongPanelView->setLastClickControl(this);
@@ -1587,54 +1662,107 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
             m_isMousePress = true;
             if(this->getItemType() == ItemType::ControlGroupBox)
             {
-                m_PanelLoc.clear();
-                for(auto panel:this->m_PanelList)
+                if (this->getGroupboxLayoutType() == 0) // 当GroupBox内没有布局时，Press事件获取坐标，move时间根据获取的坐标差值对子部件进行移动
                 {
-                    m_PanelLoc.append(mapToGlobal(panel->pos()) - mapToGlobal(this->pos()));
+                    m_PanelLoc.clear();
+                    for(auto panel:this->m_PanelList)
+                    {
+                        m_PanelLoc.append(mapToGlobal(panel->pos()) - mapToGlobal(this->pos()));
+                    }
+                }
+            }
+            else
+            {
+                auto groupbox = qobject_cast<ControlGroupBox*>(getBelongingGb());
+                if (groupbox)
+                {
+                    if (groupbox->getGroupboxLayoutType() == 0)
+                        return;
+                    m_needRemove = true;
                 }
             }
         }
     }
 
-    //return QFrame::mousePressEvent(event);//不能写
+//    return QFrame::mousePressEvent(event);//不能写
 }
 
 void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
 {
+    if(m_isUserMode)
+        return;
     if (event->button() == Qt::LeftButton)
     {
+        m_needRemove = false;
+        this->releaseMouse();
         m_isMousePress = false;
         pressedRightBottom = false;
         pressedBottom = false;
         pressedRight = false;
         if(this->getItemType() == ItemType::ControlGroupBox)
         {
-            m_PanelLoc.clear();
-            m_PanelList.clear();
-            p_BelongPanelView->getFollowersInsideGroupBox(this);
-            if(this->m_PanelList.size() == 0)
+            if (this->getGroupboxLayoutType() == 0)
             {
-                return;
-            }
-            for(auto panel:this->m_PanelList)
-            {
-                m_PanelLoc.append(mapToGlobal(panel->pos()) - mapToGlobal(this->pos()));
-            }
-            int minZValue{0};
-            for(auto &moduleItem:this->m_PanelList)
-            {
-                auto curItemZValue{dynamic_cast<PanelWidgetBase*>(moduleItem)->zValue()};
-                if(curItemZValue<minZValue)
+                m_PanelLoc.clear();
+                m_PanelList.clear();
+                p_BelongPanelView->getFollowersInsideGroupBox(this);
+                if(this->m_PanelList.size() == 0)
                 {
-                    minZValue=curItemZValue;
+                    return;
+                }
+                for(auto panel:this->m_PanelList)
+                {
+                    m_PanelLoc.append(mapToGlobal(panel->pos()) - mapToGlobal(this->pos()));
+                }
+                int minZValue{0};
+                for(auto &moduleItem:this->m_PanelList)
+                {
+                    auto curItemZValue{dynamic_cast<PanelWidgetBase*>(moduleItem)->zValue()};
+                    if(curItemZValue<minZValue)
+                    {
+                        minZValue=curItemZValue;
+                    }
+                }
+                this->setZValue(minZValue - 1);
+                this->lower();
+            }
+            else
+            {
+                p_BelongPanelView->getFollowersInsideGroupBox(this);
+                auto controlBox = qobject_cast<ControlGroupBox*>(this);
+                for(auto panel:this->m_PanelList)
+                {
+                    auto widgetbase = qobject_cast<PanelWidgetBase*>(panel);
+                    if (widgetbase && widgetbase->getItemType() != ItemType::ControlGroupBox)
+                    {
+                        controlBox->addModule(panel->pos(), qobject_cast<PanelWidgetBase*>(panel));
+                    }
                 }
             }
-            this->setZValue(minZValue - 1);
-            this->lower();
+        }
+        else
+        {
+            QList<PanelWidgetBase *> overlappingControls;
+            getAllOverlappingControls(overlappingControls);
+            for (auto control: overlappingControls)
+            {
+                if (control != this && control->getItemType() == ItemType::ControlGroupBox)
+                {
+                    auto groupbox = qobject_cast<ControlGroupBox*>(control);
+                    if (groupbox)
+                    {
+                        groupbox->addModule(this->pos(), this);
+                    }
+                }
+            }
         }
     }
     auto view{dynamic_cast<PanelView*>(this->parentWidget())};
-    view->clearAlignmentLine();
+    if (view)
+    {
+        view->clearAlignmentLine();
+    }
+
     if(p_BelongingGb!=nullptr)
     {
         auto controlBox{dynamic_cast<ControlGroupBox*>(p_BelongingGb)};

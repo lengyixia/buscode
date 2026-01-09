@@ -695,6 +695,25 @@ void PanelPropertyEditorDialog::showStrList(const QString &propName, const QStri
     ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,comboBox);
 }
 
+void PanelPropertyEditorDialog::editStrList(const QString &propName, const QString &displayName, const QString curValue, const QStringList &valueList)
+{
+    ui->tableWidget->insertRow(ui->tableWidget->rowCount());
+    auto propItem=new QTableWidgetItem(curValue);
+    propItem->setData(Qt::UserRole,propName);
+    propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
+    propItem->setBackground(QBrush(QColor(230, 230, 230)));
+    ui->tableWidget->setItem(ui->tableWidget->rowCount()-1, 0, propItem);
+    auto comboBox=new QComboBox(ui->tableWidget);
+    comboBox->addItems(valueList);
+    comboBox->setCurrentText(curValue);
+    ui->tableWidget->setCellWidget(ui->tableWidget->rowCount()-1,1,comboBox);
+    connect(comboBox,QOverload<int>::of(&QComboBox::currentIndexChanged),[=](int curIndex)
+    {
+        mp_module->setProperty(propItem->data(Qt::UserRole).toString().remove(' ').toLatin1().data(),
+                               curIndex);
+    });
+}
+
 void PanelPropertyEditorDialog::insertSplitLine(const QString &lineName)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());

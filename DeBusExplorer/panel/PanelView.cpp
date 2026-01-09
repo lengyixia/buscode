@@ -407,6 +407,183 @@ PanelWidgetBase *PanelView::addModuleToScene(const int &moduleType)
 
 }
 
+PanelWidgetBase *PanelView::addModuleToSceneExt(const int &moduleType)
+{
+    switch (moduleType)
+    {
+    case (int)ItemType::ProgressBar:
+    {
+        auto item=new ProgressBar(this);
+        item->show();
+        initConnect(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::ControlGroupBox:
+    {
+        auto item=new ControlGroupBox(this);
+        item->show();
+        initConnect(item);
+        return item;
+        break;
+    }
+
+    case (int)ItemType::ComboBox:
+    {
+        auto item=new ComboBox(this);
+        item->show();
+        initConnect(item);
+        return item;
+        break;
+    }
+
+    case (int)ItemType::LED:
+    {
+        auto item=new LEDButton(this);
+        item->show();
+        initConnect(item);
+        return item;
+        break;
+    }
+
+    case (int)ItemType::GroupBox:
+    {
+        auto item=new GroupBox(this);
+        item->show();
+        initConnect(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::Picture:
+    {
+        auto item=new Picture(this);
+        item->show();
+        initConnect(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::ImageItem:
+    {
+        auto item=new ImageItem(this);
+        item->show();
+        initConnect(item);
+        return item;
+        break;
+    }
+
+    case (int)ItemType::Thermometer:
+    {
+        auto item=new Thermometer(this);
+        item->show();
+        initConnect(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::LCD:
+    {
+        auto item=new Lcd(this);
+        item->show();
+        initConnect(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::AnalogGauge:
+    {
+        auto item=new AnalogGauge(this);
+        item->show();
+        initConnect(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::DisplayValue:
+    {
+        auto item=new DisplayValue(this);
+        item->show();
+        initConnect(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::Clock:
+    {
+        auto item=new Clock(this);
+        item->show();
+        connect(item,&PanelWidgetBase::StartSendData,this, &PanelView::StartSendData);
+        initConnect(item);
+        return item;
+        break;
+    }
+
+    case (int)ItemType::CheckBox:
+    {
+        auto item=new CheckBox(this);
+        item->show();
+        initConnect(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::Button:
+    {
+        auto item=new Button(this);
+        item->show();
+        initConnect(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::RadioButton:
+    {
+        auto item=new RadioButton(this);
+        item->show();
+        initConnect(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::TextEditor:
+    {
+        auto item=new TextEditor(this);
+        item->show();
+        initConnect(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::SpinBox:
+    {
+        auto item=new DoubleSpinBox(this);
+        item->show();
+        initConnect(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::TrackBar:
+    {
+        auto item=new TrackBar(this);
+        item->show();
+        initConnect(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::VerticalTrackBar:
+    {
+        auto item=new VerticalTrackBar(this);
+        item->show();
+        initConnect(item);
+        return item;
+        break;
+    }
+    case (int)ItemType::MediaPlayer:
+    {
+        auto item=new Player(this);
+        item->show();
+        initConnect(item);
+        return item;
+        break;
+    }
+    default:
+    {
+        return nullptr;
+    }
+    }
+}
+
 void PanelView::processCachedData()
 {
     // 遍历 m_moduleList
@@ -491,7 +668,7 @@ void PanelView::dragEnterEvent(QDragEnterEvent *event)
     {
         setModuleZValue(item);
     }
-    m_lastNewItem->loadCustomComponentPara(dataList[1]);
+    m_lastNewItem->loadCustomComponentPara(dataList[1], "");
     setModuleZValue(item);
     if(item->getItemType()==ItemType::MediaPlayer)
     {
@@ -510,6 +687,21 @@ void PanelView::dragLeaveEvent(QDragLeaveEvent *event)
 {
     if(m_lastNewItem!=nullptr)
     {
+        if (m_lastNewItem->getItemType() == ItemType::ControlGroupBox)
+        {
+            // 如果将拖入工作区的ControlBox控件重新拖入控件栏，先将其子节点析构，再将其析构
+            auto groupbox = qobject_cast<ControlGroupBox*>(m_lastNewItem);
+            if (groupbox)
+            {
+                QList<PanelWidgetBase*> controlList;
+                groupbox->getPanelList(controlList);
+                for(auto panel : controlList)
+                {
+                    emit panel->sigRemoveItem(panel);
+                    panel->deleteLater();
+                }
+            }
+        }
         emit m_lastNewItem->sigRemoveItem(m_lastNewItem);
         m_lastNewItem->deleteLater();
     }
@@ -533,32 +725,41 @@ void PanelView::dropEvent(QDropEvent *event)
         controlBox->clearAlignmentLine();
 
     }
-    QWidget::dropEvent(event);
 
-}
-
-void PanelView::dragMoveEvent(QDragMoveEvent *event)
-{
-    if (m_lastNewItem==nullptr)
-    {
-        return event->ignore();
-    }
-    m_lastNewItem->move(event->pos());
     bool locFlag = false;
     if(m_lastNewItem != nullptr)
     {
         for(auto& panel : this->m_moduleList)
         {
-            if(panel->getItemType() == ItemType::ControlGroupBox)
+            // 便利区域内所有控件只有当前控件类型不是ControlBox并且区域内存在Controlbox，才调用Controlbox的addModule方法
+            if(panel->getItemType() == ItemType::ControlGroupBox && m_lastNewItem->getItemType() != ItemType::ControlGroupBox)
             {
-                QRect mainRect = getControlWidgetRect(panel);
-                QRect rect = m_lastNewItem->geometry();
-                if(mainRect.contains(rect))
+                if (panel->getGroupboxLayoutType() == 0)
                 {
-                    m_lastNewItem->setBelongingGb(panel);
-                    panel->extendPanelList(m_lastNewItem);
-                    locFlag = true;
-                    break;
+                    QRect mainRect = getControlWidgetRect(panel);
+                    QRect rect = m_lastNewItem->geometry();
+                    if(mainRect.contains(rect))
+                    {
+                        m_lastNewItem->setBelongingGb(panel);
+                        panel->extendPanelList(m_lastNewItem);
+                        locFlag = true;
+                        break;
+                    }
+                }
+                else
+                {
+                    QRect mainRect = getControlWidgetRect(panel);
+                    QRect rect = m_lastNewItem->geometry();
+                    if(mainRect.contains(rect))
+                    {
+                        auto controlBox = qobject_cast<ControlGroupBox*>(panel);
+                        if (controlBox)
+                        {
+                            m_lastNewItem->setBelongingGb(panel);
+                            controlBox->addModule(event->pos(), m_lastNewItem);
+                            locFlag = true;
+                        }
+                    }
                 }
             }
         }
@@ -571,6 +772,18 @@ void PanelView::dragMoveEvent(QDragMoveEvent *event)
             m_lastNewItem->setBelongingGb(nullptr);
         }
     }
+
+    QWidget::dropEvent(event);
+
+}
+
+void PanelView::dragMoveEvent(QDragMoveEvent *event)
+{
+    if (m_lastNewItem==nullptr)
+    {
+        return event->ignore();
+    }
+    m_lastNewItem->move(event->pos());
     event->acceptProposedAction();
     update();
 
@@ -1792,6 +2005,19 @@ void PanelView::getFollowersInsideGroupBox(PanelWidgetBase* control)
                 panel->setBelongingGb(control);
             }
             control->extendPanelList(panel);
+        }
+    }
+}
+
+void PanelView::getFollowersInsideGroupBoxExt(PanelWidgetBase *control, QList<PanelWidgetBase *> &widgetList)
+{
+    QRect mainRect = dynamic_cast<ControlGroupBox*>(control)->getWidgetRect();
+    for(auto panel:getModuleList())
+    {
+        QRect followerRect = panel->geometry();
+        if(mainRect.contains(followerRect) && panel->getItemType() != ItemType::ControlGroupBox && ((panel->getBelongingGb() == dynamic_cast<PanelWidgetBase*>(control)) || (panel->getBelongingGb() == nullptr)))
+        {
+            widgetList.append(panel);
         }
     }
 }

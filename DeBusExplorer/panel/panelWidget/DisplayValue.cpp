@@ -85,11 +85,16 @@ void DisplayValue::saveCfg(PAttriArray &attri)
     attri->setAttribute("rotationAngle",m_rotationAngle);
 }
 
-void DisplayValue::saveCustomComponentPara(const QString &customComponentName)
+void DisplayValue::saveCustomComponentPara(const QString &customComponentName, const QString &parentModuleName = "")
 {
-    PanelWidgetBase::saveCustomComponentPara(customComponentName);
+    PanelWidgetBase::saveCustomComponentPara(customComponentName, parentModuleName);
     const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
+    if (!parentModuleName.isEmpty())
+    {
+        settings.beginGroup(parentModuleName);
+    }
+    settings.beginGroup(parentModuleName);
     settings.beginGroup(customComponentName);
     settings.setValue("unitFontPointSize",ui->label_unit->font().pointSize());
     settings.setValue("unitFontBold",ui->label_unit->font().bold());
@@ -97,12 +102,20 @@ void DisplayValue::saveCustomComponentPara(const QString &customComponentName)
     settings.setValue("unitColor",m_unitColor.rgb());
     settings.setValue("textAlignment",(int)ui->label->alignment());
     settings.endGroup();
+    if (!parentModuleName.isEmpty())
+    {
+        settings.endGroup();
+    }
 }
 
-void DisplayValue::loadCustomComponentPara(const QString &customComponentName)
+void DisplayValue::loadCustomComponentPara(const QString &customComponentName, const QString &parentModuleName = "")
 {
     const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
+    if (!parentModuleName.isEmpty())
+    {
+        settings.beginGroup(parentModuleName);
+    }
     auto componentList{settings.value("panelComponentList").toStringList()};
     if(!componentList.contains(customComponentName))
     {
@@ -121,7 +134,11 @@ void DisplayValue::loadCustomComponentPara(const QString &customComponentName)
     setUnitColor(m_unitColor);
     ui->label->setAlignment((Qt::Alignment)settings.value("textAlignment").toInt());
     settings.endGroup();
-    PanelWidgetBase::loadCustomComponentPara(customComponentName);
+    if (!parentModuleName.isEmpty())
+    {
+        settings.endGroup();
+    }
+    PanelWidgetBase::loadCustomComponentPara(customComponentName, parentModuleName);
 }
 
 void DisplayValue::refreshSomeIpData()

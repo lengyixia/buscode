@@ -20,7 +20,7 @@ public:
     ~PanelView();
     const QList<PanelWidgetBase*>& getAllModule()const;
     PanelWidgetBase* addModuleToScene(const int &moduleType);
-
+    PanelWidgetBase* addModuleToSceneExt(const int &moduleType);
     /// @date: 2024.08.22 change by jyq
     /// @brief:发送信号和停止发送信号，其中包含对clock组件的特殊处理
     void startTimer(bool enable);
@@ -50,6 +50,7 @@ public:
     void destroySignalControlAssociation(QString sigName, PanelWidgetBase* panelWidget);
     QList<PanelWidgetBase*> getSignalControlAssociation(QString sigName);
     void getFollowersInsideGroupBox(PanelWidgetBase* control);
+    void getFollowersInsideGroupBoxExt(PanelWidgetBase* control, QList<PanelWidgetBase*>& widgetList);
     QRect getControlWidgetRect(PanelWidgetBase* control);
     void limitControlPos(PanelWidgetBase* control);
     void getCopyControlsFromSelectedFrames(const QList<QFrame*>&srcList,QList<QFrame*>& objList);

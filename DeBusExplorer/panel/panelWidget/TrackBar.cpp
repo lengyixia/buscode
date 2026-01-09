@@ -14,6 +14,7 @@
 int TrackBar::sm_widgetCount=-1;
 TrackBar::TrackBar(QWidget *parent) : PanelWidgetBase(parent), ui(new Ui::TrackBar)
 {
+    qDebug() << "TrackBar";
     ui->setupUi(this);
     this->initForm();
     ++sm_widgetCount;
@@ -136,21 +137,33 @@ void TrackBar::saveCfg(PAttriArray &attri)
     attri->setAttribute("curValue",ui->horizontalSlider1->value());
 }
 
-void TrackBar::saveCustomComponentPara(const QString &customComponentName)
+void TrackBar::saveCustomComponentPara(const QString &customComponentName, const QString &parentModuleName)
 {
-    PanelWidgetBase::saveCustomComponentPara(customComponentName);
+    PanelWidgetBase::saveCustomComponentPara(customComponentName, parentModuleName);
     const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
+    if (!parentModuleName.isEmpty())
+    {
+        settings.beginGroup(parentModuleName);
+    }
     settings.beginGroup(customComponentName);
     settings.setValue("orientation",m_orientation);
     settings.setValue("curValue",ui->horizontalSlider1->value());
     settings.endGroup();
+    if (!parentModuleName.isEmpty())
+    {
+        settings.endGroup();
+    }
 }
 
-void TrackBar::loadCustomComponentPara(const QString &customComponentName)
+void TrackBar::loadCustomComponentPara(const QString &customComponentName, const QString &parentModuleName)
 {
     const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
+    if (!parentModuleName.isEmpty())
+    {
+        settings.beginGroup(parentModuleName);
+    }
     auto componentList{settings.value("panelComponentList").toStringList()};
     if(!componentList.contains(customComponentName))
     {
@@ -170,8 +183,12 @@ void TrackBar::loadCustomComponentPara(const QString &customComponentName)
     }
     ui->horizontalSlider1->setValue(settings.value("curValue").toInt());
     settings.endGroup();
+    if (!parentModuleName.isEmpty())
+    {
+        settings.endGroup();
+    }
     repaint();
-    PanelWidgetBase::loadCustomComponentPara(customComponentName);
+    PanelWidgetBase::loadCustomComponentPara(customComponentName, parentModuleName);
 }
 
 void TrackBar::copyControl(PanelWidgetBase *control)

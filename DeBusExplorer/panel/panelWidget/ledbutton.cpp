@@ -20,12 +20,14 @@ LEDButton::LEDButton(QWidget *parent) :
     m_label = new QLabel;
     m_label->setCursor(Qt::ArrowCursor);
     m_light->setCursor(Qt::ArrowCursor);
-    ui->verticalLayout->addWidget(m_light);
-    ui->verticalLayout->addWidget(m_label);
-    ui->verticalLayout->setContentsMargins(0, 0, 0, 0); //左，上，右，下
-    ui->verticalLayout->setStretch(0,1);
-    ui->verticalLayout->setStretch(1,0);
-    ui->verticalLayout->setSpacing(4);
+    p_vboxlayout = new QVBoxLayout;
+    ui->widget->setLayout(p_vboxlayout);
+    p_vboxlayout->addWidget(m_light);
+    p_vboxlayout->addWidget(m_label);
+    p_vboxlayout->setContentsMargins(0, 0, 0, 0); //左，上，右，下
+    p_vboxlayout->setStretch(0,1);
+    p_vboxlayout->setStretch(1,0);
+    p_vboxlayout->setSpacing(4);
     m_label->setMaximumHeight(50);
     setTextFont(m_textFont);
     m_light->setRed();
@@ -142,6 +144,8 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
         editor->editEnum("ShapeStyle",tr("Shape Style"),tr("circle"),shape);
         editor->editEnum("BorderShape",tr("Border Shape"),tr("Border"),borderShape);
     }
+    QString showStr{layoutType == 0? "Bottom": "Left"};
+    editor->editStrList("Layout type", "LayoutType", showStr, typeList);
 }
 
 void LEDButton::setText(const QString &text)
@@ -224,11 +228,15 @@ void LEDButton::saveCfg(PAttriArray &attri)
     attri->setAttribute("BorderShape", m_BorderShape);
 }
 
-void LEDButton::saveCustomComponentPara(const QString &customComponentName)
+void LEDButton::saveCustomComponentPara(const QString &customComponentName, const QString &parentModuleName)
 {
-    PanelWidgetBase::saveCustomComponentPara(customComponentName);
+    PanelWidgetBase::saveCustomComponentPara(customComponentName, parentModuleName);
     const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
+    if (!parentModuleName.isEmpty())
+    {
+        settings.beginGroup(parentModuleName);
+    }
     settings.beginGroup(customComponentName);
     settings.setValue("LEDshape",gettLightShape());
     QVariant LEDValue = m_LEDColor;
@@ -242,12 +250,20 @@ void LEDButton::saveCustomComponentPara(const QString &customComponentName)
     settings.setValue("ColorList", colors);
     settings.setValue("BorderShape", m_BorderShape);
     settings.endGroup();
+    if (!parentModuleName.isEmpty())
+    {
+        settings.endGroup();
+    }
 }
 
-void LEDButton::loadCustomComponentPara(const QString &customComponentName)
+void LEDButton::loadCustomComponentPara(const QString &customComponentName, const QString &parentModuleName)
 {
     const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
+    if (!parentModuleName.isEmpty())
+    {
+        settings.beginGroup(parentModuleName);
+    }
     auto componentList{settings.value("panelComponentList").toStringList()};
     if(!componentList.contains(customComponentName))
     {
@@ -273,7 +289,90 @@ void LEDButton::loadCustomComponentPara(const QString &customComponentName)
     m_BorderShape=settings.value("BorderShape").toInt();
     setBorderShape(m_BorderShape);
     settings.endGroup();
-    PanelWidgetBase::loadCustomComponentPara(customComponentName);
+    if (!parentModuleName.isEmpty())
+    {
+        settings.endGroup();
+    }
+    PanelWidgetBase::loadCustomComponentPara(customComponentName, parentModuleName);
+}
+
+void LEDButton::convertToVerticalLatout()
+{
+    // 1. 清空原有布局中的控件（避免重复添加）
+        QLayoutItem *item = nullptr;
+        while ((item = p_hboxlayout->takeAt(0)) != nullptr) {
+            // 保留控件所有权，仅移除布局关联
+            delete item;
+        }
+        delete p_hboxlayout;
+        p_hboxlayout = nullptr;
+        p_vboxlayout = new QVBoxLayout;
+        ui->widget->setLayout(p_vboxlayout);
+        // 2. 重置布局属性为垂直样式
+        p_vboxlayout->setDirection(QVBoxLayout::TopToBottom); // 从上到下排列
+        p_vboxlayout->setContentsMargins(0, 0, 0, 0);         // 无内边距
+        p_vboxlayout->setSpacing(4);                          // 控件间距4px
+        p_vboxlayout->setStretch(0, 1);                       // LED占1份（拉伸）
+        p_vboxlayout->setStretch(1, 0);                       // 标签不拉伸
+
+        // 4. 重新添加控件到布局
+        p_vboxlayout->addWidget(m_light);  // 先加LED（上）
+        p_vboxlayout->addWidget(m_label);  // 再加标签（下）
+
+        // 5. 刷新布局和控件显示
+        p_vboxlayout->update();
+        this->updateGeometry();
+        this->repaint();
+}
+
+void LEDButton::convertToHorizontalLayout()
+{
+    // 1. 清空原有布局中的控件
+        QLayoutItem *item = nullptr;
+        while ((item = p_vboxlayout->takeAt(0)) != nullptr) {
+            delete item;
+        }
+        delete  p_vboxlayout;
+        p_vboxlayout = nullptr;
+        p_hboxlayout = new QHBoxLayout;
+        ui->widget->setLayout(p_hboxlayout);
+        // 2. 重置布局属性为水平样式
+        p_hboxlayout->setContentsMargins(0, 0, 0, 0);        // 无内边距
+        p_hboxlayout->setSpacing(4);                         // 控件间距4px
+        p_hboxlayout->setStretch(0, 1);                      // LED占1份（拉伸）
+        p_hboxlayout->setStretch(1, 0);                      // 标签不拉伸
+
+        // 4. 重新添加控件到布局
+        p_hboxlayout->addWidget(m_label);  // 先加LED（左）
+        p_hboxlayout->addWidget(m_light);  // 再加标签（右）
+
+        // 5. 刷新布局和控件显示
+        p_hboxlayout->update();
+        this->updateGeometry();
+        this->repaint();
+}
+
+void LEDButton::setLayoutType(int type)
+{
+    if (layoutType == type)
+        return;
+    layoutType = type;
+    switch (type) {
+    case 0:
+    {
+        convertToVerticalLatout();
+        break;
+    }
+    case 1:
+    {
+        convertToHorizontalLayout();
+    }
+    }
+}
+
+int LEDButton::getLayoutType()
+{
+    return layoutType;
 }
 
 void LEDButton::setItemColors(QString Colors)

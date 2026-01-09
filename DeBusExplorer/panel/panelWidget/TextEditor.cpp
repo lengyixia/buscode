@@ -100,11 +100,15 @@ QFont TextEditor::getContentTextFont() const
     return m_textFont;
 }
 
-void TextEditor::saveCustomComponentPara(const QString &customComponentName)
+void TextEditor::saveCustomComponentPara(const QString &customComponentName, const QString &parentModuleName)
 {
-    PanelWidgetBase::saveCustomComponentPara(customComponentName);
+    PanelWidgetBase::saveCustomComponentPara(customComponentName, parentModuleName);
     const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
+    if (!parentModuleName.isEmpty())
+    {
+        settings.beginGroup(parentModuleName);
+    }
     settings.beginGroup(customComponentName);
     settings.setValue("displayMode",m_displayMode);
     settings.setValue("contentFontPointSize",ui->textEdit->font().pointSize());
@@ -112,12 +116,20 @@ void TextEditor::saveCustomComponentPara(const QString &customComponentName)
     settings.setValue("contentFontFamily",ui->textEdit->font().family());
     settings.setValue("content",ui->textEdit->toPlainText());
     settings.endGroup();
+    if (!parentModuleName.isEmpty())
+    {
+        settings.endGroup();
+    }
 }
 
-void TextEditor::loadCustomComponentPara(const QString &customComponentName)
+void TextEditor::loadCustomComponentPara(const QString &customComponentName, const QString &parentModuleName)
 {
     const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
+    if (!parentModuleName.isEmpty())
+    {
+        settings.beginGroup(parentModuleName);
+    }
     auto componentList{settings.value("panelComponentList").toStringList()};
     if(!componentList.contains(customComponentName))
     {
@@ -133,7 +145,11 @@ void TextEditor::loadCustomComponentPara(const QString &customComponentName)
     ui->textEdit->setPlainText(settings.value("content").toString());
     ui->textEdit->setFont(font);
     settings.endGroup();
-    PanelWidgetBase::loadCustomComponentPara(customComponentName);
+    if (!parentModuleName.isEmpty())
+    {
+        settings.endGroup();
+    }
+    PanelWidgetBase::loadCustomComponentPara(customComponentName, parentModuleName);
 }
 
 void TextEditor::setWordWrap(const bool displayMode)
