@@ -1,4 +1,4 @@
-#include "iEngineCommprotocol.h"
+﻿#include "iEngineCommprotocol.h"
 #include <QtEndian>
 #include "userclientmanager.h"
 #include <string.h>
@@ -155,7 +155,7 @@ void UserCommProtocol::analysisDataFromUser(QByteArray& sorcedata,LPChMessage &r
             arr.remove(arr.size()-tailLeng,tailLeng);
             sorcedata.remove(0,willDataLeng);
             PChMessage msg;
-            if(Q_UNLIKELY(!USERMANAGER->tryGetMsg(msg)))
+            if(Q_UNLIKELY(!userClientMng->tryGetMsg(msg)))
                 msg.reset(new ChMessage());
 
             msg->data.swap(arr);
@@ -196,7 +196,7 @@ void UserCommProtocol::packedDataToUser(PChMessage &msg, QByteArray &dest)
     dest.append(0xbb);
 
     if(msg.use_count()==1)
-        USERMANAGER->tryPushMsg(msg);
+        userClientMng->tryPushMsg(msg);
 }
 
 void UserCommProtocol::packedSomeIpDataToUser(const QByteArray &SomeIpData, QByteArray &dest)

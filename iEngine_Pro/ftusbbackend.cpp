@@ -1,4 +1,4 @@
-#include "ftusbbackend.h"
+﻿#include "ftusbbackend.h"
 #include "ftusbbackend_p.h"
 #include "settingsmanager.h"
 #include "utils.h"
@@ -470,8 +470,8 @@ void FTUSBBackend::requestDeviceInfo()
     requestDevInfoTime=new QTimer(this);
     requestDevInfoTime->callOnTimeout(this,
                                       [&](){
-        if(m_parent->getDevPortListResult&&m_parent->getFiremVersionResult
-                &&m_parent->getDevnameResult)
+        if(m_parentDev->getDevPortListResult&&m_parentDev->getFiremVersionResult
+                &&m_parentDev->getDevnameResult)
         {
             requestDevInfoTime->stop();
             requestDevInfoTime->deleteLater();
@@ -479,11 +479,11 @@ void FTUSBBackend::requestDeviceInfo()
             return;
         }
 
-        if(!m_parent->getFiremVersionResult)
+        if(!m_parentDev->getFiremVersionResult)
             requestDeviceFirmWare();
-        if(!m_parent->getDevPortListResult)
+        if(!m_parentDev->getDevPortListResult)
             requestPowerList();
-        if(!m_parent->getDevnameResult)
+        if(!m_parentDev->getDevnameResult)
             requestDeviceName();
     });
     requestDeviceFirmWare();
@@ -549,7 +549,7 @@ void FTUSBBackend::procRXChar(const QByteArray &mrxBuffer, size_t start, size_t 
         {
             rmFFinByteArr(bef);//移除中间填充的 FF
             PChMessage pmsg;
-            if(Q_UNLIKELY(!USERMANAGER->tryGetMsg(pmsg)))
+            if(Q_UNLIKELY(!userClientMng->tryGetMsg(pmsg)))
                 pmsg.reset(new ChMessage("",std::move(bef)));
             else
                 pmsg->data=std::move(bef);
@@ -569,7 +569,7 @@ void FTUSBBackend::procRXChar(const QByteArray &mrxBuffer, size_t start, size_t 
    else
         left.clear();
    if(!list->isEmpty())
-        emit recievedFrameData(list);
+       m_parentDev->recDevData(list);
 }
 
 void FTUSBBackend::rmFFinByteArr(QByteArray &buffer)

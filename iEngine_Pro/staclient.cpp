@@ -1,4 +1,4 @@
-#include "staclient.h"
+﻿#include "staclient.h"
 #include "staclient_p.h"
 #include "QsLog.h"
 
@@ -123,9 +123,9 @@ void StaClientPrivate::_q_dataRecived()
     }
     if(!msgList->isEmpty()){
         if(q->workMode==StaClient::WizbusClient)
-            emit q->SendMessageToDev(q->myClientId,std::move(msgList));
+            devCommManager->UserSendMessageToDev(q->myClientId,std::move(msgList));
         else
-            emit q->recvSomeIpDataMsg(std::move(msgList));
+            userClientMng->sendSomeIpDataToWizbusSDK(std::move(msgList));
     }
 }
 
@@ -174,7 +174,7 @@ StaClient::~StaClient()
 void StaClient::getAllAvaPorts()
 {
     QByteArray arr;
-    QMetaObject::invokeMethod(CANConnManager::instance(),"getAllAvailblePorts",
+    QMetaObject::invokeMethod(devCommManager.get(),"getAllAvailblePorts",
                               Qt::BlockingQueuedConnection,
                               Q_ARG(QByteArray&,arr));
     sendPortListToUser(arr);
@@ -183,7 +183,7 @@ void StaClient::getAllAvaPorts()
 void StaClient::getAllDeviceNames()
 {
     QByteArray arr;
-    QMetaObject::invokeMethod(CANConnManager::instance(),"getAllDevice",
+    QMetaObject::invokeMethod(devCommManager.get(),"getAllDevice",
                               Qt::BlockingQueuedConnection,
                               Q_ARG(QByteArray&,arr));
     sendDeviceListToUser(arr);
@@ -337,7 +337,7 @@ void StaClient::sendSomeIpDataToWizbus(LPChMessage &msg)
     for(auto& msgdata:msg){
         UserCommProtocol::packedSomeIpDataToUser(msgdata->data,dataToTx);
         if(msgdata.use_count()==1)
-            UserClientManager::instance()->tryPushMsg(msgdata);
+            userClientMng->tryPushMsg(msgdata);
     }
     writeFrame(std::move(dataToTx));
 }

@@ -73,15 +73,11 @@ public:
 
 signals:
     void feedDogOverTime();
-    void recievedChannelMessage(qintptr,PLPChMessage channelMessage);
-    void recievedChannelSetMessage(qintptr,PChMessage chCmdMessage);
     void finishedWork();//工作结束信号
     void channelInfoChange(bool isPortChange,bool isBootLoader);
     void recieveUpdateUnswer(UPGRADESTEP,quint8);//执行更新时的信号
     void devCommError(int errocode,bool isTx); //下位机通信失败
     void recvDeviceErrorCode(const QString& name,const PChMessage& errcode);
-    //下位机主动上报的数据
-    void recvDeviceReportData(const QString& name,const PChMessage& data);
 public slots:
     int startWork();
     void pauseWork();
@@ -96,7 +92,7 @@ public slots:
     void updateValidPort(QStringList& list);
     void setEnable(bool b);
     void setHighSpeedEnable(bool enable);
-
+    void recDevData(PLPChMessage data);
 private:
     //重要字段，下位机名称，默认为连接的名称
     QString m_DeviceName;
@@ -107,6 +103,9 @@ private:
     int udpPort;
     //看门狗
     QTimer* dogTimer=nullptr;
+    /// @date: 2026.01.08 change by mahg
+    /// @brief:添加一个变量，防止频繁启动dogTimer，导致性能下降
+    std::atomic<bool> hasDataTravelling{false};
 
     //连接管理：发现设备时自动连接，中途可以手动关闭
     typedef QSharedPointer<CANConnection> PCanconect;
@@ -127,19 +126,16 @@ private:
     int allRecvFrames=0;
 #endif
     int devFunction=0;
-
-    TagDeviceType devType=UNKNOWN;
     DeviceRunState appState;
-
     /// @date: 2024.11.12 change by mahg
     /// @brief:funciton 采用加密算法，解密funciton
     int decryptyFunciton(const QByteArray& arr);
-
     int highSpeedEnableNum=0;
+    TagDeviceType devType=UNKNOWN;
 
 private slots:
     //下位机发送的数据
-    void recDevData(PLPChMessage data);
+
     void analisisCapabilityData(const QByteArray& data);//解析能力集数据
     void analisisUpgradeRespData(const QByteArray &data);
     void dealDevCommError(int errorcode,bool isTx);

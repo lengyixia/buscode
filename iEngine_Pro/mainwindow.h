@@ -1,4 +1,4 @@
-#ifndef MAINWINDOW_H
+﻿#ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
 #include <QMainWindow>
@@ -93,8 +93,6 @@ private:
     QMenu *m_contexMenu;
     QAction *m_multiFuncAction; //多功能动作
     QAction *m_enableAction;
-    CANConnManager *m_connMgr;
-    UserClientManager* m_userManager;
     StaServer *m_staServer;
 
     QStandardItemModel* model;

@@ -1,4 +1,4 @@
-
+﻿
 #include "xilinxusbbackend.h"
 #include "QsLog.h"
 #include <QCoreApplication>
@@ -343,7 +343,7 @@ void XilinxUsbBackend::stopAutoRead()
 
 void XilinxUsbBackend::requestDeviceInfo()
 {
-    if(m_parent->getDeviceRunState()==BootLoader)
+    if(m_parentDev->getDeviceRunState()==BootLoader)
     {
       requestDeviceFirmWare();
       return;
@@ -352,9 +352,9 @@ void XilinxUsbBackend::requestDeviceInfo()
     requestDevInfoTime=new QTimer(this);
     requestDevInfoTime->callOnTimeout(this,
                                       [&](){
-        if(m_parent->getDevnameResult&&m_parent->getFiremVersionResult)
+        if(m_parentDev->getDevnameResult&&m_parentDev->getFiremVersionResult)
         {
-            if(!m_parent->getDevPortListResult)
+            if(!m_parentDev->getDevPortListResult)
                 requestPowerList();
             else
             {
@@ -376,11 +376,11 @@ void XilinxUsbBackend::requestDeviceInfo()
             }
 
         }
-        if(!m_parent->getDevnameResult)
+        if(!m_parentDev->getDevnameResult)
             requestDeviceName();//获取设备名
-        if(!m_parent->getFiremVersionResult&&m_parent->getDevnameResult)
+        if(!m_parentDev->getFiremVersionResult&&m_parentDev->getDevnameResult)
             requestDeviceFirmWare();
-        if(!m_parent->getDevFunctionResult)
+        if(!m_parentDev->getDevFunctionResult)
             requestDeviceFunction();
     });
     requestDeviceName();//获取设备名

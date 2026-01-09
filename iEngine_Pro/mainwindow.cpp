@@ -99,9 +99,10 @@ MainWindow::MainWindow(QWidget *parent) :
     //初始化log
     readLogSettings();
     //初始化下位机管理类
-    m_connMgr = CANConnManager::instance();
+    devCommManager.reset(new CANConnManager());
     QThread *thread=new QThread;
-    m_connMgr->moveToThread(thread);
+    devCommManager->moveToThread(thread);
+    auto m_connMgr=devCommManager.get();
     connect(m_connMgr,&CANConnManager::willEndManager,thread,&QThread::quit);
     connect(thread,&QThread::finished,&QThread::deleteLater);
     thread->start();
@@ -110,15 +111,16 @@ MainWindow::MainWindow(QWidget *parent) :
     QMetaObject::invokeMethod(m_connMgr,"detectFtlUsb");
 
     //初始化上位机管理类
-    m_userManager=UserClientManager::instance();
+    userClientMng.reset(new UserClientManager());
     thread= new QThread;
-    m_userManager->moveToThread(thread);
+    userClientMng->moveToThread(thread);
+    auto m_userManager=userClientMng.get();
     connect(m_userManager,&UserClientManager::willFinishedManager,thread,&QThread::quit);
     connect(m_userManager, &UserClientManager::updateConnectInfoDialog, this, [this]() {
         if (m_dialog)
         {
             SocketInfoMap socketIdAndPort;
-            bool result=QMetaObject::invokeMethod(m_userManager,"getConnectInfo",
+            bool result=QMetaObject::invokeMethod(userClientMng.get(),"getConnectInfo",
                                       Qt::BlockingQueuedConnection,
                                       Q_ARG(SocketInfoMap&,socketIdAndPort)
                                       );
@@ -218,6 +220,8 @@ MainWindow::~MainWindow()
     //udev
     udev_unref(usbwatch);
 #endif
+    userClientMng.reset();
+    devCommManager.reset();
 }
 
 void MainWindow::tvCustomContextMenu(const QPoint &point)
@@ -600,7 +604,7 @@ bool MainWindow::nativeEvent(const QByteArray &eventType, void *message, long *r
                 }
                 if(type == DBT_DEVICEARRIVAL)
                 {
-                    QMetaObject::invokeMethod(m_connMgr,"detectXinlixUsb");
+                    QMetaObject::invokeMethod(devCommManager.get(),"detectXinlixUsb");
                     return true;
                 }
             }
@@ -668,14 +672,14 @@ void MainWindow::on_actionQuit_triggered()
         if(m_trayIcon)
             m_trayIcon->setVisible(false);
         //不再接受新连接
-        disconnect(m_staServer,&StaServer::newComingConnection,m_userManager,&UserClientManager::newClientConnect);
+        disconnect(m_staServer,&StaServer::newComingConnection,userClientMng.get(),&UserClientManager::newClientConnect);
         /// @date: 2023.12.01 change by mahg
         /// @brief:关闭服务器，防止SDK 瞬间又链接，导致回调函数调用2次
         m_staServer->close();
 
-        QMetaObject::invokeMethod(m_connMgr,"stopDetectUdp");
-        QMetaObject::invokeMethod(m_connMgr,"stopManager",Qt::BlockingQueuedConnection);
-        QMetaObject::invokeMethod(m_userManager,"finishWork");
+        QMetaObject::invokeMethod(devCommManager.get(),"stopDetectUdp");
+        QMetaObject::invokeMethod(devCommManager.get(),"stopManager",Qt::BlockingQueuedConnection);
+        QMetaObject::invokeMethod(userClientMng.get(),"finishWork");
         qApp->quit();
         break;
 
@@ -695,7 +699,7 @@ void MainWindow::on_actionConnect_Info_triggered()
         return;
     }
     SocketInfoMap socketIdAndPort;
-    bool result=QMetaObject::invokeMethod(m_userManager,"getConnectInfo",
+    bool result=QMetaObject::invokeMethod(userClientMng.get(),"getConnectInfo",
                               Qt::BlockingQueuedConnection,
                               Q_ARG(SocketInfoMap&,socketIdAndPort)
                               );
@@ -722,11 +726,11 @@ void MainWindow::on_actionSettings_triggered()
     using namespace QsLogging;
 
     int tcpport = m_staServer->serverPort();
-    int udpport=m_connMgr->getDevcieUdpPort();
+    int udpport=devCommManager->getDevcieUdpPort();
     SettingsDialog dialog(tcpport,udpport,logLevel,logDest,this);
 
     connect(&dialog,&SettingsDialog::userTcpPort,this,&MainWindow::setLocolTcpPort);
-    connect(&dialog,&SettingsDialog::setUdpPort,m_connMgr,&CANConnManager::setUdpDetectPort);
+    connect(&dialog,&SettingsDialog::setUdpPort,devCommManager.get(),&CANConnManager::setUdpDetectPort);
     connect(&dialog,&SettingsDialog::logConfigChanged,this,&MainWindow::setLogPara);
     dialog.exec();
 }
@@ -839,7 +843,7 @@ void MainWindow::refreshDisplay()
                 QBrush brush(Qt::white);
                 if(iter.value()[i].second)
                 {
-                    if(!UserClientManager::instance()->getPortListener(iter.value()[i].first).isEmpty())
+                    if(!userClientMng->getPortListener(iter.value()[i].first).isEmpty())
                         brush.setColor(Qt::green);
                 }
                 else
@@ -863,7 +867,7 @@ void MainWindow::setLocolTcpPort(int port)
         m_staServer->close();
         m_staServer->deleteLater();
         m_staServer=server;
-        connect(m_staServer,&StaServer::newComingConnection,m_userManager,&UserClientManager::newClientConnect);
+        connect(m_staServer,&StaServer::newComingConnection,userClientMng.get(),&UserClientManager::newClientConnect);
     }
     else
     {
@@ -930,7 +934,7 @@ void MainWindow::setLogPara(int level, int dest)
 
 void MainWindow::on_actionsync_device_Time_triggered()
 {
-    QMetaObject::invokeMethod(m_connMgr,"syncAllDevTime");
+    QMetaObject::invokeMethod(devCommManager.get(),"syncAllDevTime");
 
     QMessageBox::information(this,"info","Sync all device time success!");
 }

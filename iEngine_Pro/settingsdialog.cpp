@@ -1,4 +1,4 @@
-#include "settingsdialog.h"
+﻿#include "settingsdialog.h"
 #include "ui_settingsdialog.h"
 #include "settingsmanager.h"
 #include <QDir>
@@ -17,7 +17,7 @@ SettingsDialog::SettingsDialog(int tcpport, int udpport, int loglevel, int logde
     ui->asUi->setChecked(showWindow);
     ui->asService->setChecked(!showWindow);
 
-    ui->spinBox_3->setValue(CANConnManager::instance()->getUdpDetectSelfPort());
+    ui->spinBox_3->setValue(devCommManager->getUdpDetectSelfPort());
 }
 
 SettingsDialog::~SettingsDialog()
