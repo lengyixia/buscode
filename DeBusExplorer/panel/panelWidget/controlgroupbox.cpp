@@ -74,8 +74,22 @@ void ControlGroupBox::addPropToEditor(PanelPropertyEditorDialog *editor)
     PanelWidgetBase::addPropToEditor(editor);
     editor->insertSplitLine(tr("Module Settings"));
     editor->editColor("InnerBackgroundColor", "Inner Background Color", this->m_BkgColor);
-    editor->editStrList("LayoutType", "Layout Type", "Layout", typeList);
-
+    QString curValue;
+    if (getGroupboxLayoutType() == 0)
+    {
+        curValue = "No Layout";
+    }
+    else if (getGroupboxLayoutType() == 1)
+    {
+        curValue = "VboxLayout";
+    }
+    else if (getGroupboxLayoutType() == 2)
+    {
+        curValue = "HboxLayout";
+    }
+    editor->editStrList("LayoutType", "Layout Type", curValue, typeList);
+    if (getGroupboxLayoutType() != 0)
+        editor->editInt("LayoutMargin", "Left Margin", getLayoutMargin());
 }
 
 void ControlGroupBox::clearLayout(QLayout *layout, bool keepWidgets)
@@ -178,6 +192,10 @@ void ControlGroupBox::loadCfg(const PAttriArray &attri)
     PanelWidgetBase::loadCfg(attri);
     m_BkgColor.setRgba(attri->getAttriValue("InnerbkgColor").toUInt());
     m_ChildList = attri->getAttriValue("childList").toString().split(',');
+    auto layoutType = attri->getAttriValue("LayoutType").toInt();
+    setGroupboxLayoutType(layoutType);
+    auto leftMargin = attri->getAttriValue("LayoutMargin").toInt();
+    setLayoutMargin(leftMargin);
     update();
 }
 
@@ -191,22 +209,66 @@ void ControlGroupBox::saveCfg(PAttriArray &attri)
         childList.append(static_cast<PanelWidgetBase*>(panel)->getModuleName());
     }
     attri->setAttribute("childList",childList.join(','));
+    attri->setAttribute("LayoutType", getGroupboxLayoutType());
+    attri->setAttribute("LayoutMargin", getLayoutMargin());
 }
 
-void ControlGroupBox::saveCustomComponentPara(const QString &customComponentName)
+void ControlGroupBox::saveCustomComponentPara(const QString &customComponentName, const QString &parentModuleName = "")
 {
-    PanelWidgetBase::saveCustomComponentPara(customComponentName);
+    PanelWidgetBase::saveCustomComponentPara(customComponentName, parentModuleName);
     const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
+    if (!parentModuleName.isEmpty())
+    {
+        settings.beginGroup(parentModuleName);
+    }
     settings.beginGroup(customComponentName);
     settings.setValue("innerBackgroundColor",m_BkgColor.rgba());
+    settings.setValue("LayoutType", QString::number(getGroupboxLayoutType()));
+    settings.setValue("LayoutMargin", QString::number(getLayoutMargin()));
+    if (getGroupboxLayoutType() == 1 || getGroupboxLayoutType() == 2)
+    {
+        // ControlBox模板保存内部控件相关逻辑
+        // 获取当前布局内所有控件（包含的控件类型名称即可）
+        QStringList controlList;
+        QStringList locateList;
+        int index = 0;
+        for (auto innterpanel: m_PanelList)
+        {
+            auto panel = qobject_cast<PanelWidgetBase*>(innterpanel);
+            auto groupBoxPos = mapToGlobal(QPoint(0, 0));
+
+            if (panel)
+            {
+                QString subcustomComponentName = QString("%1_%2").arg(index++).arg((int)panel->getItemType());
+                panel->saveCustomComponentPara(subcustomComponentName, customComponentName);
+                auto controlPos = panel->mapToGlobal(QPoint(0, 0));
+                auto disPos = controlPos - groupBoxPos;
+                QString posStr = QString("%1.%2").arg(disPos.x()).arg(disPos.y());
+                locateList.append(posStr);
+                controlList.append(QString::number((int)panel->getItemType()));
+            }
+        }
+        if (locateList.size() != controlList.size())
+            return;
+        settings.setValue("innterControlList", controlList.join(","));
+        settings.setValue("innterControlPosList", locateList.join(","));
+    }
     settings.endGroup();
+    if (!parentModuleName.isEmpty())
+    {
+        settings.endGroup();
+    }
 }
 
-void ControlGroupBox::loadCustomComponentPara(const QString &customComponentName)
+void ControlGroupBox::loadCustomComponentPara(const QString &customComponentName, const QString &parentModuleName = "")
 {
     const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
+    if (!parentModuleName.isEmpty())
+    {
+        settings.beginGroup(parentModuleName);
+    }
     auto componentList{settings.value("panelComponentList").toStringList()};
     if(!componentList.contains(customComponentName))
     {
@@ -215,7 +277,46 @@ void ControlGroupBox::loadCustomComponentPara(const QString &customComponentName
     settings.beginGroup(customComponentName);
     //基本参数
     m_BkgColor.setRgba(settings.value("innerBackgroundColor").toUInt());
-    PanelWidgetBase::loadCustomComponentPara(customComponentName);
+    setGroupboxLayoutType(settings.value("layoutType").toString().toUInt());
+    setLayoutMargin(settings.value("LayoutMargin").toInt());
+    if (getGroupboxLayoutType() == 1 || getGroupboxLayoutType() == 2)
+    {
+        // 内部控件相关参数
+        auto controlStrList = settings.value("innterControlList").toString().split(",");
+        auto posStrList = settings.value("innterControlPosList").toString().split(",");
+        int index = 0;
+        for (auto controlStr: controlStrList)
+        {
+            int type = controlStr.toUInt();
+            QString subcustomComponentName = QString("%1_%2").arg(index).arg(type);
+            PanelWidgetBase *progressbar = p_BelongPanelView->addModuleToSceneExt(type);
+            progressbar->loadCustomComponentPara(subcustomComponentName, customComponentName);
+            auto posInfo = posStrList[index++];
+            auto posList = posInfo.split(".");
+            int x = 0, y = 0;
+            if (posList.size() == 2)
+            {
+                x = posList[0].toInt();
+                y = posList[0].toInt();
+            }
+            auto layoutType = getGroupboxLayoutType();
+            if (layoutType == 0)
+            {
+                progressbar->move(QPoint(x, y));
+            }
+            else
+            {
+                addModule(QPoint(x, y), progressbar);
+            }
+
+        }
+    }
+    settings.endGroup();
+    if (!parentModuleName.isEmpty())
+    {
+        settings.endGroup();
+    }
+    PanelWidgetBase::loadCustomComponentPara(customComponentName, parentModuleName);
 }
 
 void ControlGroupBox::getPanelList(QList<PanelWidgetBase *>& list)
@@ -260,8 +361,15 @@ void ControlGroupBox::initControlGroupBox()
     {
         if(m_ChildList.contains(panel->getModuleName()))
         {
-            m_PanelList.append(panel);
-            panel->setBelongingGb(this);
+            if (getGroupboxLayoutType() == 0)
+            {
+                m_PanelList.append(panel);
+                panel->setBelongingGb(this);
+            }
+            else
+            {
+                addModule(panel->pos(), panel);
+            }
         }
     }
 }
@@ -345,6 +453,7 @@ void ControlGroupBox::setGroupboxLayoutType(int type)
             p_hboxLayout = nullptr; // 清空布局指针
             break;
         }
+        m_layoutMargin = 0;
         }
         // 新增：切无布局后，将布局内的控件重新加入m_PanelList（保留管理关系）
         if (!layoutWidgets.isEmpty()) {
@@ -383,8 +492,6 @@ void ControlGroupBox::setGroupboxLayoutType(int type)
                 control->move(0, 0); // 布局会自动管理位置，先重置
                 p_vboxLayout->addWidget(control);
             }
-            m_PanelList.clear();
-            m_PanelLoc.clear();
             break;
         }
         case 1:
@@ -421,8 +528,6 @@ void ControlGroupBox::setGroupboxLayoutType(int type)
                 control->move(0, 0); // 布局会自动管理位置，先重置
                 p_hboxLayout->addWidget(control);
             }
-            m_PanelList.clear();
-            m_PanelLoc.clear();
             break;
         }
         case 1:
@@ -445,6 +550,7 @@ void ControlGroupBox::setGroupboxLayoutType(int type)
     }
     }
     m_groupboxLayoutType = type;
+    setLayoutMargin(getLayoutMargin());
     // 强制刷新GroupBox和PanelView绘制
     this->update();
     if (this->p_BelongPanelView) {
@@ -456,10 +562,15 @@ void ControlGroupBox::addModule(const QPoint &pos, PanelWidgetBase *control)
 {
     if (getGroupboxLayoutType() == 0)
         return;
-    else if (getGroupboxLayoutType() == 1)
+    control->setBelongingGb(this);
+    if (m_PanelList.indexOf(control) == -1)
+        m_PanelList.append(control);
+    if (getGroupboxLayoutType() == 1)
     {
         if (p_vboxLayout)
         {
+            if (p_vboxLayout->indexOf(control) != -1)
+                return;
             int index = 0;
             int minDis = INT_MAX;
             auto widgetList = getWidgetsFromLayout(p_vboxLayout);
@@ -480,6 +591,8 @@ void ControlGroupBox::addModule(const QPoint &pos, PanelWidgetBase *control)
     {
         if (p_hboxLayout)
         {
+            if (p_hboxLayout->indexOf(control) != -1)
+                return;
             int index = 0;
             int minDis = INT_MAX;
             auto widgetList = getWidgetsFromLayout(p_hboxLayout);
@@ -496,12 +609,15 @@ void ControlGroupBox::addModule(const QPoint &pos, PanelWidgetBase *control)
             p_hboxLayout->insertWidget(index, control);
         }
     }
+    control->show();
 }
 
 void ControlGroupBox::removeModule(PanelWidgetBase *control)
 {
     if (getGroupboxLayoutType() == 0)
         return;
+    control->setBelongingGb(nullptr);
+    m_PanelList.removeAll(control);
     auto globalPoint = control->mapToGlobal(QPoint(0, 0));
     if (getGroupboxLayoutType() == 1)
     {
@@ -516,6 +632,45 @@ void ControlGroupBox::removeModule(PanelWidgetBase *control)
     control->setParent(p_BelongPanelView);
     control->raise();
     control->show();
+}
+
+void ControlGroupBox::removeAllModule()
+{
+    for (auto panel: m_PanelList)
+    {
+        auto control = qobject_cast<PanelWidgetBase*>(panel);
+        if (control)
+        {
+            removeModule(control);
+        }
+    }
+
+}
+
+int ControlGroupBox::getLayoutMargin()
+{
+    return m_layoutMargin;
+}
+
+void ControlGroupBox::setLayoutMargin(int margin)
+{
+    m_layoutMargin =  margin;
+    if (getGroupboxLayoutType() == 0)
+        return;
+    else if (getGroupboxLayoutType() == 1)
+    {
+        if (p_vboxLayout)
+        {
+            p_vboxLayout->setContentsMargins(margin, 0, 0, 0);
+        }
+    }
+    else if (getGroupboxLayoutType() == 2)
+    {
+        if (p_hboxLayout)
+        {
+            p_hboxLayout->setContentsMargins(margin, 0, 0, 0);
+        }
+    }
 }
 
 

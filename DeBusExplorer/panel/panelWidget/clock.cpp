@@ -148,17 +148,25 @@ void Clock::copyControl(PanelWidgetBase *control)
     PanelWidgetBase::copyControl(control);
 }
 
-void Clock::saveCustomComponentPara(const QString &customComponentName)
+void Clock::saveCustomComponentPara(const QString &customComponentName, const QString &parentModuleName = "")
 {
-    PanelWidgetBase::saveCustomComponentPara(customComponentName);
+    PanelWidgetBase::saveCustomComponentPara(customComponentName, parentModuleName);
     const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
+    if (!parentModuleName.isEmpty())
+    {
+        settings.beginGroup(parentModuleName);
+    }
     settings.beginGroup(customComponentName);
     settings.setValue("clockMode",(int)clockType);
     settings.endGroup();
+    if (!parentModuleName.isEmpty())
+    {
+        settings.endGroup();
+    }
 }
 
-void Clock::loadCustomComponentPara(const QString &customComponentName)
+void Clock::loadCustomComponentPara(const QString &customComponentName, const QString &parentModuleName = "")
 {
     const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
@@ -173,7 +181,7 @@ void Clock::loadCustomComponentPara(const QString &customComponentName)
     clockType = static_cast<ClockType>(clockModeValue);
     setmode((int)clockType);
     settings.endGroup();
-    PanelWidgetBase::loadCustomComponentPara(customComponentName);
+    PanelWidgetBase::loadCustomComponentPara(customComponentName, parentModuleName);
 }
 
 bool Clock::getisHide() const

@@ -237,7 +237,7 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
             fillSignalDetails(sig, frame->m_slotId);
             sigInfo.m_baseCycle = frame->m_baseCycle;
             sigInfo.m_cycleRepetition = frame->m_cycleRepetition;
-            sigInfo.m_unit = sig->m_unit;
+            sigInfo.m_unit = sig->m_unit == "Unitless"? "": sig->m_unit;
             sigInfo.flexFrameName = frame->name();
             auto phy = sig->getSigCurPhyValue();
             sigInfo.defaultValue = phy;

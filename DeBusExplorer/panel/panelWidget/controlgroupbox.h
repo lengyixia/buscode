@@ -16,6 +16,8 @@ class ControlGroupBox : public PanelWidgetBase
     Q_OBJECT
     Q_PROPERTY(QColor InnerBackgroundColor READ getBackGroundColor WRITE setBackGroundColor)
     Q_PROPERTY(int LayoutType READ getGroupboxLayoutType WRITE setGroupboxLayoutType MEMBER m_groupboxLayoutType)
+    Q_PROPERTY(int LayoutMargin READ getLayoutMargin WRITE setLayoutMargin MEMBER m_layoutMargin)
+
 public:
     explicit ControlGroupBox(QWidget *parent = nullptr);
     ~ControlGroupBox();
@@ -25,8 +27,8 @@ public:
     void setCenterWidgetSize(const QSize& sz);
     void loadCfg(const PAttriArray &attri) override;
     void saveCfg(PAttriArray &attri) override;
-    void saveCustomComponentPara(const QString &customComponentName) override;
-    void loadCustomComponentPara(const QString &customComponentName) override;
+    void saveCustomComponentPara(const QString &customComponentName, const QString &parentModuleName) override;
+    void loadCustomComponentPara(const QString &customComponentName, const QString &parentModuleName) override;
     void getPanelList(QList<PanelWidgetBase*>& list);
     void getPanelLoc(QList<QPoint>& list);
     void setControlPanelList(QList<QFrame*> panelList);
@@ -42,12 +44,16 @@ public:
     void setGroupboxLayoutType(int type);
     void addModule(const QPoint& pos, PanelWidgetBase *control);
     void removeModule(PanelWidgetBase *control);
+    void removeAllModule();
+
 
 public slots:
     void setText(const QString &text) override;
     void setTextColor(const QColor &color) override;
     void setTextFont(const QFont& textFont) override;
     void setBackGroundColor(const QColor& bkgColor);
+    int getLayoutMargin();
+    void setLayoutMargin(int margin);
 
 private:
     void addPropToEditor(PanelPropertyEditorDialog *editor) override;
@@ -76,6 +82,7 @@ private:
     QPair<QPoint,QPoint> m_verticalAlignmentLine{{0,0},{0,0}};
     // 项目导入时使用
     QStringList m_ChildList;
+    int m_layoutMargin = 0;
 
 protected:
     void paintEvent(QPaintEvent *event) override;

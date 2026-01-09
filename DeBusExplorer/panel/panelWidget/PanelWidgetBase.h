@@ -81,8 +81,8 @@ public:
     virtual void copyControl(PanelWidgetBase* control);
     void extendPanelList(PanelWidgetBase* panel);
     void deletePanelList(PanelWidgetBase* panel);
-    virtual void saveCustomComponentPara(const QString &customComponentName);
-    virtual void loadCustomComponentPara(const QString &customComponentName);
+    virtual void saveCustomComponentPara(const QString &customComponentName, const QString &parentModuleName);
+    virtual void loadCustomComponentPara(const QString &customComponentName, const QString &parentModuleName);
     void destroyPanelWidget();
     //void setSysVar(SysVar *newSyaVar);
     static QList<PanelWidgetBase*> m_allPanelWidget;

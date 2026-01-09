@@ -207,23 +207,35 @@ void ProgressBar::copyControl(PanelWidgetBase *control)
     PanelWidgetBase::copyControl(control);
 }
 
-void ProgressBar::saveCustomComponentPara(const QString &customComponentName)
+void ProgressBar::saveCustomComponentPara(const QString &customComponentName, const QString &parentModuleName = "")
 {
-    PanelWidgetBase::saveCustomComponentPara(customComponentName);
+    PanelWidgetBase::saveCustomComponentPara(customComponentName, parentModuleName);
     const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
+    if (!parentModuleName.isEmpty())
+    {
+        settings.beginGroup(parentModuleName);
+    }
     settings.beginGroup(customComponentName);
     settings.setValue("orientation",m_orientation);
     settings.setValue("decimalPlace",m_decimalPlace);
     settings.setValue("indicatorColor",m_indicatorColor.rgb());
     settings.setValue("curValue",ui->progressBar->value());
     settings.endGroup();
+    if (!parentModuleName.isEmpty())
+    {
+        settings.endGroup();
+    }
 }
 
-void ProgressBar::loadCustomComponentPara(const QString &customComponentName)
+void ProgressBar::loadCustomComponentPara(const QString &customComponentName, const QString &parentModuleName = "")
 {
     const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
+    if (!parentModuleName.isEmpty())
+    {
+        settings.beginGroup(parentModuleName);
+    }
     auto componentList{settings.value("panelComponentList").toStringList()};
     if(!componentList.contains(customComponentName))
     {
@@ -237,7 +249,11 @@ void ProgressBar::loadCustomComponentPara(const QString &customComponentName)
     setIndicatorColor(m_indicatorColor);
     ui->progressBar->setValue(settings.value("curValue",60).toInt());
     settings.endGroup();
-    PanelWidgetBase::loadCustomComponentPara(customComponentName);
+    if (!parentModuleName.isEmpty())
+    {
+        settings.endGroup();
+    }
+    PanelWidgetBase::loadCustomComponentPara(customComponentName, parentModuleName);
 }
 
 void ProgressBar::refreshSomeIpData()

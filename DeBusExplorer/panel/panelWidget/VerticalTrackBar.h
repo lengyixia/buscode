@@ -19,8 +19,8 @@ public:
     void setTextFont(const QFont &font) override;
     virtual void loadCfg(const PAttriArray &attri) override;
     virtual void saveCfg(PAttriArray& attri) override;
-    void saveCustomComponentPara(const QString &customComponentName) override;
-    void loadCustomComponentPara(const QString &customComponentName) override;
+    void saveCustomComponentPara(const QString &customComponentName, const QString &parentModuleName) override;
+    void loadCustomComponentPara(const QString &customComponentName, const QString &parentModuleName) override;
     virtual void copyControl(PanelWidgetBase* control) override;
     void refreshSomeIpData() override;
 

@@ -27,8 +27,8 @@ public:
 //    virtual void setRunningMode(bool mode)override{};
     virtual void copyControl(PanelWidgetBase* control) override;
     QFont getContentTextFont() const;
-    void saveCustomComponentPara(const QString &customComponentName) override;
-    void loadCustomComponentPara(const QString &customComponentName) override;
+    void saveCustomComponentPara(const QString &customComponentName, const QString &parentModuleName) override;
+    void loadCustomComponentPara(const QString &customComponentName, const QString &parentModuleName) override;
 
     bool getAddMode() const;
 

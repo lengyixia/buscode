@@ -28,8 +28,8 @@ public:
     int getLowerRange(){return m_LowerRange;}
     int getUpperRange(){return m_UpperRange;}
     int getScaleAngle(){return m_scaleAngle;}
-    void saveCustomComponentPara(const QString &customComponentName) override;
-    void loadCustomComponentPara(const QString &customComponentName) override;
+    void saveCustomComponentPara(const QString &customComponentName, const QString &parentModuleName) override;
+    void loadCustomComponentPara(const QString &customComponentName, const QString &parentModuleName) override;
     void refreshSomeIpData() override;
 
 public slots:

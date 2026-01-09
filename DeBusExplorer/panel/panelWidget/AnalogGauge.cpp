@@ -227,23 +227,35 @@ void AnalogGauge::copyControl(PanelWidgetBase *control)
     PanelWidgetBase::copyControl(control);
 }
 
-void AnalogGauge::saveCustomComponentPara(const QString &customComponentName)
+void AnalogGauge::saveCustomComponentPara(const QString &customComponentName, const QString &parentModuleName = "")
 {
-    PanelWidgetBase::saveCustomComponentPara(customComponentName);
+    PanelWidgetBase::saveCustomComponentPara(customComponentName, parentModuleName);
     const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
+    if (!parentModuleName.isEmpty())
+    {
+        settings.beginGroup(parentModuleName);
+    }
     settings.beginGroup(customComponentName);
     settings.setValue("lowerRange",ui->widget->getLowerRange());
     settings.setValue("upperRange",ui->widget->getUpperRange());
     settings.setValue("scaleAngle",getScaleAngle());
     settings.setValue("indicatorColor",ui->widget->getPointerColor().rgb());
     settings.endGroup();
+    if (!parentModuleName.isEmpty())
+    {
+        settings.endGroup();
+    }
 }
 
-void AnalogGauge::loadCustomComponentPara(const QString &customComponentName)
+void AnalogGauge::loadCustomComponentPara(const QString &customComponentName, const QString &parentModuleName = "")
 {
     const QString fileName = QDir::homePath() + Constants::APP_CONFIG_PATH+Constants::CONFIG_FILENAME;
     QSettings settings{fileName,QSettings::IniFormat};
+    if (!parentModuleName.isEmpty())
+    {
+        settings.beginGroup(parentModuleName);
+    }
     auto componentList{settings.value("panelComponentList").toStringList()};
     if(!componentList.contains(customComponentName))
     {
@@ -258,7 +270,11 @@ void AnalogGauge::loadCustomComponentPara(const QString &customComponentName)
     tmp.setRgb(settings.value("indicatorColor").toInt());
     setIndicatorColor(tmp);
     settings.endGroup();
-    PanelWidgetBase::loadCustomComponentPara(customComponentName);
+    if (!parentModuleName.isEmpty())
+    {
+        settings.endGroup();
+    }
+    PanelWidgetBase::loadCustomComponentPara(customComponentName, parentModuleName);
 }
 
 void AnalogGauge::refreshSomeIpData()
