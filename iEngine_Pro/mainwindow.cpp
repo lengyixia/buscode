@@ -78,7 +78,7 @@ struct ITEMDATA{
 
 Q_DECLARE_METATYPE(ITEMDATA)
 
-extern bool showWindow;
+extern bool runAsUi;
 
 MainWindow::MainWindow(QWidget *parent) :
     QMainWindow(parent),
@@ -162,7 +162,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
     /// @date: 2025.04.27 change by mahg
     /// @brief: iengine 改为在后台运行，所以不需要系统托盘小图标
-    if(showWindow)
+    if(runAsUi)
         initializeTrayIcon();
     registerWinEvent();
 

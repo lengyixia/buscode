@@ -65,7 +65,8 @@ int main(int argc, char *argv[])
     //openBusEngine();
     registerAll();
     QString appPath=qApp->applicationDirPath()+"/"+ICITS_ENGINE_NAME;  //IENGINE 和businsight 放在同一个目录下
-    DebusLibInitExt(appPath.toUtf8().data(),true);
+    int ret=DebusLibInitExt(appPath.toUtf8().data(),true);
+    qDebug()<<"init ret:"<<ret;
     doIpInit();
     pMsgReciever=new PeriodicMsgReceiver(nullptr);
 
@@ -81,7 +82,7 @@ int main(int argc, char *argv[])
     a.installTranslator(&translator);
     SettingsManager::instance()->setSettings(settings);
 
-    int ret = 0;
+    ret = 0;
     { //确保窗口的析构函数已经调用，已经停止调用SDK的API
         MainWindow w;
         w.showMaximized();

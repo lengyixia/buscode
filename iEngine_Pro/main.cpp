@@ -1,9 +1,6 @@
 ﻿#include "qtsingleapplication.h"
 #include "mainwindow.h"
-#include "globalconstants.h"
 #include "settingsmanager.h"
-#include "app_version.h"
-#include "QsLog.h"
 #include "QsLogDest.h"
 #include "QsLogDestConsole.h"
 #include <QMessageBox>
@@ -17,7 +14,7 @@ extern "C" void ExcHndlInit(const char *pCrashFileName);
 using namespace QsLogging;
 
 #include <QMessageBox>
-bool showWindow=true;
+bool runAsUi=true;
 int main(int argc, char *argv[])
 {
 
@@ -32,21 +29,18 @@ int main(int argc, char *argv[])
     QtSingleApplication a("iEngine_Pro", argc, argv);
 
     QStringList argvList=QCoreApplication::arguments();
-    qDebug()<<"argvList:"<<argvList;
 
     //iengine启动逻辑：由配置文件决定iengine 的启动方式
     //再根据用户的启动参数确定此次是否显示页面
     QSettings settings(SettingsManager::getConfigFilePath(),QSettings::IniFormat);
-    showWindow = settings.value("LaunchMode",false).toBool();
-
+    runAsUi = settings.value("LaunchMode",false).toBool();
     bool startBySDK;
-    if(argvList.size()>=2&&argvList.at(1)=="-hide") //用户指定了启动方式，一般是由SDK启动的
+
+    if(argvList.size()>=2) //用户指定了启动参数，一般为-hide,这里不限制参数，只要有参数即可，一般是由SDK启动的
         startBySDK=true;
     else
         startBySDK=false;
-
     bool showThisTime=startBySDK?false:true;
-
     if (a.sendMessage(a.applicationFilePath(),showThisTime)) {    //iengine 已存在
         return -1;
     }
@@ -57,12 +51,15 @@ int main(int argc, char *argv[])
     MainWindow w;
     QObject::connect(&a, &QtSingleApplication::messageReceived, &w, &MainWindow::qsaMessageReceived);
     //iengine 之前不存在
-    if(startBySDK)
+    /// @date: 2026.01.12 change by mahg
+    /// @brief:逻辑：当为UI时，软件启动第一次显示，之后不显示，手动启动一直显示
+    /// 当为非UI时：软件启动总是不显示，手动启动一直显示
+    if(startBySDK)        
     {
-        if(showWindow)
-            w.show();
+        if(runAsUi)
+          w.show();
     }
-    else
+    else //手动启动
         w.show();
 
     int ret=a.exec();

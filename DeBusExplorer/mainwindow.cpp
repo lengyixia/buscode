@@ -2135,3 +2135,14 @@ void MainWindow::on_addShortCut_clicked()
     settings->setValue("short cut list", shortCutList.join(";"));
     settings->endGroup();
 }
+
+void MainWindow::on_openIengine_clicked()
+{
+    QString path=qApp->applicationDirPath()+"/"+"iEngine_Pro";
+#ifdef _WIN32
+    path.append(".exe");
+#endif
+
+    DebusLibInitExt(path.toUtf8().data(),false);
+}
+

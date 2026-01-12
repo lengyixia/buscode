@@ -166,5 +166,6 @@
         <file>resource/PyFiles/Jedi.py</file>
         <file>resource/PyFiles/PyLib.py</file>
         <file>resource/PyFiles/Python-3.8.api</file>
+        <file>resource/images/mainwindow/DrvLogoPng48x48.png</file>
     </qresource>
 </RCC>
