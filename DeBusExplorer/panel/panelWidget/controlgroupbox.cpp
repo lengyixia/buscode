@@ -212,34 +212,32 @@ void ControlGroupBox::saveCustomComponentPara(const QString &customComponentName
     settings.setValue("innerBackgroundColor",m_BkgColor.rgba());
     settings.setValue("LayoutType", QString::number(getGroupboxLayoutType()));
     settings.setValue("LayoutMargin", QString::number(getLayoutMargin()));
-    if (getGroupboxLayoutType() == 1 || getGroupboxLayoutType() == 2)
+    // ControlBox模板保存内部控件相关逻辑
+    // 获取当前布局内所有控件（包含的控件类型名称即可）
+    QStringList controlList;
+    QStringList locateList;
+    int index = 0;
+    for (auto innterpanel: m_PanelList)
     {
-        // ControlBox模板保存内部控件相关逻辑
-        // 获取当前布局内所有控件（包含的控件类型名称即可）
-        QStringList controlList;
-        QStringList locateList;
-        int index = 0;
-        for (auto innterpanel: m_PanelList)
-        {
-            auto panel = qobject_cast<PanelWidgetBase*>(innterpanel);
-            auto groupBoxPos = mapToGlobal(QPoint(0, 0));
+        auto panel = qobject_cast<PanelWidgetBase*>(innterpanel);
+        auto groupBoxPos = mapToGlobal(QPoint(0, 0));
 
-            if (panel)
-            {
-                QString subcustomComponentName = QString("%1_%2").arg(index++).arg((int)panel->getItemType());
-                panel->saveCustomComponentPara(subcustomComponentName, customComponentName);
-                auto controlPos = panel->mapToGlobal(QPoint(0, 0));
-                auto disPos = controlPos - groupBoxPos;
-                QString posStr = QString("%1.%2").arg(disPos.x()).arg(disPos.y());
-                locateList.append(posStr);
-                controlList.append(QString::number((int)panel->getItemType()));
-            }
+        if (panel)
+        {
+            QString subcustomComponentName = QString("%1_%2").arg(index++).arg((int)panel->getItemType());
+            panel->saveCustomComponentPara(subcustomComponentName, customComponentName);
+            auto controlPos = panel->mapToGlobal(QPoint(0, 0));
+            auto disPos = controlPos - groupBoxPos;
+            QString posStr = QString("%1.%2").arg(disPos.x()).arg(disPos.y());
+            qDebug() << posStr;
+            locateList.append(posStr);
+            controlList.append(QString::number((int)panel->getItemType()));
         }
-        if (locateList.size() != controlList.size())
-            return;
-        settings.setValue("innterControlList", controlList.join(","));
-        settings.setValue("innterControlPosList", locateList.join(","));
     }
+    if (locateList.size() != controlList.size())
+        return;
+    settings.setValue("innterControlList", controlList.join(","));
+    settings.setValue("innterControlPosList", locateList.join(","));
     settings.endGroup();
     if (!parentModuleName.isEmpty())
     {
@@ -265,37 +263,38 @@ void ControlGroupBox::loadCustomComponentPara(const QString &customComponentName
     m_BkgColor.setRgba(settings.value("innerBackgroundColor").toUInt());
     setGroupboxLayoutType(settings.value("layoutType").toString().toUInt());
     setLayoutMargin(settings.value("LayoutMargin").toInt());
-    if (getGroupboxLayoutType() == 1 || getGroupboxLayoutType() == 2)
+    // 内部控件相关参数
+    auto controlStrList = settings.value("innterControlList").toString().split(",");
+    auto posStrList = settings.value("innterControlPosList").toString().split(",");
+    int index = 0;
+    for (auto controlStr: controlStrList)
     {
-        // 内部控件相关参数
-        auto controlStrList = settings.value("innterControlList").toString().split(",");
-        auto posStrList = settings.value("innterControlPosList").toString().split(",");
-        int index = 0;
-        for (auto controlStr: controlStrList)
+        int type = controlStr.toUInt();
+        QString subcustomComponentName = QString("%1_%2").arg(index).arg(type);
+        PanelWidgetBase *progressbar = p_BelongPanelView->addModuleToSceneExt(type);
+        qDebug() << "progressbar" << progressbar;
+        progressbar->loadCustomComponentPara(subcustomComponentName, customComponentName);
+        auto posInfo = posStrList[index++];
+        auto posList = posInfo.split(".");
+        int x = 0, y = 0;
+        if (posList.size() == 2)
         {
-            int type = controlStr.toUInt();
-            QString subcustomComponentName = QString("%1_%2").arg(index).arg(type);
-            PanelWidgetBase *progressbar = p_BelongPanelView->addModuleToSceneExt(type);
-            progressbar->loadCustomComponentPara(subcustomComponentName, customComponentName);
-            auto posInfo = posStrList[index++];
-            auto posList = posInfo.split(".");
-            int x = 0, y = 0;
-            if (posList.size() == 2)
-            {
-                x = posList[0].toInt();
-                y = posList[0].toInt();
-            }
-            auto layoutType = getGroupboxLayoutType();
-            if (layoutType == 0)
-            {
-                progressbar->move(QPoint(x, y));
-            }
-            else
-            {
-                addModule(QPoint(x, y), progressbar);
-            }
-
+            x = posList[0].toInt();
+            y = posList[1].toInt();
         }
+        auto layoutType = getGroupboxLayoutType();
+        if (layoutType == 0)
+        {
+            progressbar->setBelongingGb(this);
+            m_PanelList.append(progressbar);
+            m_PanelLoc.append(QPoint(x, y));
+            qDebug() << QPoint(x, y);
+        }
+        else
+        {
+            addModule(QPoint(x, y), progressbar);
+        }
+
     }
     settings.endGroup();
     if (!parentModuleName.isEmpty())
@@ -336,6 +335,7 @@ void ControlGroupBox::copyControl(PanelWidgetBase *control)
     this->setTextFont(dynamic_cast<ControlGroupBox*>(control)->getTextFont());
     this->setBackgroundColor(dynamic_cast<ControlGroupBox*>(control)->getBackgroundColor());
     this->setBackGroundColor(dynamic_cast<ControlGroupBox*>(control)->getBackGroundColor());
+    this->setGroupboxLayoutType(dynamic_cast<ControlGroupBox*>(control)->getGroupboxLayoutType());
     PanelWidgetBase::copyControl(control);
 }
 
@@ -614,19 +614,23 @@ void ControlGroupBox::removeModule(PanelWidgetBase *control)
         p_hboxLayout->removeWidget(control);
     }
     QPoint localPoint = p_BelongPanelView->mapFromGlobal(globalPoint);
+        control->setParent(p_BelongPanelView);
     control->move(localPoint);
-    control->setParent(p_BelongPanelView);
+
     control->raise();
     control->show();
 }
 
 void ControlGroupBox::removeAllModule()
 {
-    for (auto panel: m_PanelList)
+    auto tmpPanelList{m_PanelList};
+    for (auto panel: tmpPanelList)
     {
         auto control = qobject_cast<PanelWidgetBase*>(panel);
         if (control)
         {
+            qDebug() << control;
+            control->setBelongingGb(nullptr);
             removeModule(control);
         }
     }
