@@ -174,14 +174,14 @@ private:
 
     void updateScrollBarRanges();
 
-    bool isDragging;
+    bool isDragging = false;
     bool isSelecting = false;
-    bool hasSelection;
-    bool isResizing;
+    bool hasSelection = false;
+    bool isResizing = false;
     QPoint dragStart;
     QPoint resizeStart;
     QPoint offset;
-    QRect dragRect;
+    QRect dragRect = QRect(QPoint(0, 0), QPoint(0, 0));
     QRect originalRect;
     Corner resizeCorner;
     QList<QFrame *> selectedFrames;

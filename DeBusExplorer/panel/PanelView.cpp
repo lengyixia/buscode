@@ -178,6 +178,7 @@ PanelView::PanelView(PanelWindow *pwindow,QWidget *parent):QWidget(parent),p_bel
             }
         }
     });
+    dragRect = QRect(0, 0, 0, 0);
 
     initShortCut();
 }

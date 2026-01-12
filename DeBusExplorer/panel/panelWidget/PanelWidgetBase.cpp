@@ -152,8 +152,13 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
             btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
             auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will Break up the groupbox. Please operate with caution."),btnNames);
             if(ret == ButtonValue::Yes){
-                emit sigRemoveItem(this);
-                this->deleteLater();
+                auto groupbox = qobject_cast<ControlGroupBox*>(this);
+                if (groupbox)
+                {
+                    groupbox->removeAllModule();
+                    emit sigRemoveItem(this);
+                    this->deleteLater();
+                }
             }
         });
         auto verticalAction = menu.addAction(QIcon(":/resource/images/mainwindow/deletewindow.png"),tr("Add Vertical Layout"),[&]()

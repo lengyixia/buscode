@@ -276,6 +276,7 @@ void ControlGroupBox::loadCustomComponentPara(const QString &customComponentName
             int type = controlStr.toUInt();
             QString subcustomComponentName = QString("%1_%2").arg(index).arg(type);
             PanelWidgetBase *progressbar = p_BelongPanelView->addModuleToSceneExt(type);
+            qDebug() << "progressbar" << progressbar;
             progressbar->loadCustomComponentPara(subcustomComponentName, customComponentName);
             auto posInfo = posStrList[index++];
             auto posList = posInfo.split(".");
@@ -614,19 +615,23 @@ void ControlGroupBox::removeModule(PanelWidgetBase *control)
         p_hboxLayout->removeWidget(control);
     }
     QPoint localPoint = p_BelongPanelView->mapFromGlobal(globalPoint);
+        control->setParent(p_BelongPanelView);
     control->move(localPoint);
-    control->setParent(p_BelongPanelView);
+
     control->raise();
     control->show();
 }
 
 void ControlGroupBox::removeAllModule()
 {
-    for (auto panel: m_PanelList)
+    auto tmpPanelList{m_PanelList};
+    for (auto panel: tmpPanelList)
     {
         auto control = qobject_cast<PanelWidgetBase*>(panel);
         if (control)
         {
+            qDebug() << control;
+            control->setBelongingGb(nullptr);
             removeModule(control);
         }
     }
