@@ -1921,29 +1921,49 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
                 }
                 if(ele->getItemType() == ItemType::ControlGroupBox)
                 {
-                    setControlLayBottom(ele);
-                    QList<PanelWidgetBase*> panelList;
-                    QList<QPoint> dxdyPos;
-                    QList<QFrame*> frameList;
-                    QList<QPoint> panelLoc;
-                    dynamic_cast<ControlGroupBox*>(ele)->getPanelLoc(panelLoc);
-                    dynamic_cast<ControlGroupBox*>(ele)->getPanelList(panelList);
-                    getControlGroupBoxdxdy(ele, panelList, dxdyPos);
-
-                    int index = 0;
-                    for(auto panel : panelList)
+                    if (ele->getGroupboxLayoutType() == 0)
                     {
-                        ItemType type = panel->getItemType();
-                        PanelWidgetBase* childControl = addModuleToScene(int(type));
-                        childControl->setBelongingGb(control);
-                        frameList.append(static_cast<QFrame*>(childControl));
-                        convertControlType(childControl, type);
-                        childControl->copyControl(panel);
-                        childControl->move(control->pos() + dxdyPos[index++]);
-                        childControl->show();
+                        setControlLayBottom(ele);
+                        QList<PanelWidgetBase*> panelList;
+                        QList<QPoint> dxdyPos;
+                        QList<QFrame*> frameList;
+                        QList<QPoint> panelLoc;
+                        dynamic_cast<ControlGroupBox*>(ele)->getPanelLoc(panelLoc);
+                        dynamic_cast<ControlGroupBox*>(ele)->getPanelList(panelList);
+                        getControlGroupBoxdxdy(ele, panelList, dxdyPos);
+
+                        int index = 0;
+                        for(auto panel : panelList)
+                        {
+                            ItemType type = panel->getItemType();
+                            PanelWidgetBase* childControl = addModuleToScene(int(type));
+                            childControl->setBelongingGb(control);
+                            frameList.append(static_cast<QFrame*>(childControl));
+                            convertControlType(childControl, type);
+                            childControl->copyControl(panel);
+                            childControl->move(control->pos() + dxdyPos[index++]);
+                            childControl->show();
+                        }
+                        dynamic_cast<ControlGroupBox*>(control)->setControlPanelList(frameList);
+                        dynamic_cast<ControlGroupBox*>(control)->setControlPanelLoc(panelLoc);
                     }
-                    dynamic_cast<ControlGroupBox*>(control)->setControlPanelList(frameList);
-                    dynamic_cast<ControlGroupBox*>(control)->setControlPanelLoc(panelLoc);
+                    else
+                    {
+                        auto controlBox = qobject_cast<ControlGroupBox*>(ele);
+                        auto objGroupBox = qobject_cast<ControlGroupBox*>(control);
+                        if (objGroupBox && controlBox)
+                        {
+                            QList<PanelWidgetBase*> panelList;
+                            controlBox->getPanelList(panelList);
+                            for (auto panel: panelList)
+                            {
+                                ItemType type = panel->getItemType();
+                                PanelWidgetBase* childControl = addModuleToScene(int(type));
+                                childControl->copyControl(panel);
+                                objGroupBox->addModule(panel->pos(), childControl);
+                            }
+                        }
+                    }
                 }
                 //防止按钮移出父窗口
                 limitControlPos(control);
@@ -2076,7 +2096,7 @@ QRect PanelView::getControlWidgetRect(PanelWidgetBase *control)
 void PanelView::limitControlPos(PanelWidgetBase *control)
 {
     if(control->mapToParent(control->rect().topLeft()).x() <= 0){
-        if(control->getItemType() == ItemType::ControlGroupBox)
+        if(control->getItemType() == ItemType::ControlGroupBox && control->getGroupboxLayoutType() == 0)
         {
             QList<PanelWidgetBase*> ppList;
             dynamic_cast<ControlGroupBox*>(control)->getPanelList(ppList);
@@ -2093,7 +2113,7 @@ void PanelView::limitControlPos(PanelWidgetBase *control)
         control->move(0, control->pos().y());
     }
     if(control->mapToParent(control->rect().bottomRight()).x() >= control->parentWidget()->rect().width()){
-        if(control->getItemType() == ItemType::ControlGroupBox)
+        if(control->getItemType() == ItemType::ControlGroupBox && control->getGroupboxLayoutType() == 0)
         {
             QList<PanelWidgetBase*> ppList;
             dynamic_cast<ControlGroupBox*>(control)->getPanelList(ppList);
@@ -2110,7 +2130,7 @@ void PanelView::limitControlPos(PanelWidgetBase *control)
         control->move(control->parentWidget()->rect().width() - control->width(), control->pos().y());
     }
     if(control->mapToParent(control->rect().topLeft()).y() <= 0){
-        if(control->getItemType() == ItemType::ControlGroupBox)
+        if(control->getItemType() == ItemType::ControlGroupBox && control->getGroupboxLayoutType() == 0)
         {
             QList<PanelWidgetBase*> ppList;
             dynamic_cast<ControlGroupBox*>(control)->getPanelList(ppList);
@@ -2127,7 +2147,7 @@ void PanelView::limitControlPos(PanelWidgetBase *control)
         control->move(control->pos().x(), 0);
     }
     if(control->mapToParent(control->rect().bottomRight()).y() >= control->parentWidget()->rect().height()){
-        if(control->getItemType() == ItemType::ControlGroupBox)
+        if(control->getItemType() == ItemType::ControlGroupBox && control->getGroupboxLayoutType() == 0)
         {
             QList<PanelWidgetBase*> ppList;
             dynamic_cast<ControlGroupBox*>(control)->getPanelList(ppList);
@@ -2509,28 +2529,48 @@ void PanelView::initShortCut()
             control->show();
             if(ele->getItemType() == ItemType::ControlGroupBox)
             {
-                setControlLayBottom(ele);
-                QList<PanelWidgetBase*> panelList;
-                QList<QPoint> dxdyPos;
-                QList<QFrame*> frameList;
-                QList<QPoint> panelLoc;
-                dynamic_cast<ControlGroupBox*>(ele)->getPanelLoc(panelLoc);
-                dynamic_cast<ControlGroupBox*>(ele)->getPanelList(panelList);
-                getControlGroupBoxdxdy(ele, panelList, dxdyPos);
-                int index = 0;
-                for(auto panel : panelList)
+                if (ele->getGroupboxLayoutType() == 0)
                 {
-                    ItemType type = panel->getItemType();
-                    PanelWidgetBase* childControl = addModuleToScene(int(type));
-                    childControl->setBelongingGb(control);
-                    frameList.append(dynamic_cast<QFrame*>(childControl));
-                    convertControlType(childControl, type);
-                    childControl->copyControl(panel);
-                    childControl->move(control->pos() + dxdyPos[index++]);
-                    childControl->show();
+                    setControlLayBottom(ele);
+                    QList<PanelWidgetBase*> panelList;
+                    QList<QPoint> dxdyPos;
+                    QList<QFrame*> frameList;
+                    QList<QPoint> panelLoc;
+                    dynamic_cast<ControlGroupBox*>(ele)->getPanelLoc(panelLoc);
+                    dynamic_cast<ControlGroupBox*>(ele)->getPanelList(panelList);
+                    getControlGroupBoxdxdy(ele, panelList, dxdyPos);
+                    int index = 0;
+                    for(auto panel : panelList)
+                    {
+                        ItemType type = panel->getItemType();
+                        PanelWidgetBase* childControl = addModuleToScene(int(type));
+                        childControl->setBelongingGb(control);
+                        frameList.append(dynamic_cast<QFrame*>(childControl));
+                        convertControlType(childControl, type);
+                        childControl->copyControl(panel);
+                        childControl->move(control->pos() + dxdyPos[index++]);
+                        childControl->show();
+                    }
+                    dynamic_cast<ControlGroupBox*>(control)->setControlPanelList(frameList);
+                    dynamic_cast<ControlGroupBox*>(control)->setControlPanelLoc(panelLoc);
                 }
-                dynamic_cast<ControlGroupBox*>(control)->setControlPanelList(frameList);
-                dynamic_cast<ControlGroupBox*>(control)->setControlPanelLoc(panelLoc);
+                else
+                {
+                    auto controlBox = qobject_cast<ControlGroupBox*>(ele);
+                    auto objGroupBox = qobject_cast<ControlGroupBox*>(control);
+                    if (objGroupBox && controlBox)
+                    {
+                        QList<PanelWidgetBase*> panelList;
+                        controlBox->getPanelList(panelList);
+                        for (auto panel: panelList)
+                        {
+                            ItemType type = panel->getItemType();
+                            PanelWidgetBase* childControl = addModuleToScene(int(type));
+                            childControl->copyControl(panel);
+                            objGroupBox->addModule(panel->pos(), childControl);
+                        }
+                    }
+                }
             }
             limitControlPos(control);
         }

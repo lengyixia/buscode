@@ -335,6 +335,7 @@ void ControlGroupBox::copyControl(PanelWidgetBase *control)
     this->setTextFont(dynamic_cast<ControlGroupBox*>(control)->getTextFont());
     this->setBackgroundColor(dynamic_cast<ControlGroupBox*>(control)->getBackgroundColor());
     this->setBackGroundColor(dynamic_cast<ControlGroupBox*>(control)->getBackGroundColor());
+    this->setGroupboxLayoutType(dynamic_cast<ControlGroupBox*>(control)->getGroupboxLayoutType());
     PanelWidgetBase::copyControl(control);
 }
 
