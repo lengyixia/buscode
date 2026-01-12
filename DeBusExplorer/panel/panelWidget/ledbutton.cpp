@@ -209,6 +209,7 @@ void LEDButton::loadCfg(const PAttriArray &attri)
     }
     m_BorderShape=attri->getAttriValue("BorderShape").toInt();
     setBorderShape(m_BorderShape);
+    setLayoutType(attri->getAttriValue("LayoutType").toInt());
     preSigName = m_sig.m_sigName;
 }
 
@@ -226,6 +227,7 @@ void LEDButton::saveCfg(PAttriArray &attri)
     QString colors=list.join(",");
     attri->setAttribute("ColorList", colors);
     attri->setAttribute("BorderShape", m_BorderShape);
+    attri->setAttribute("LayoutType", getLayoutType());
 }
 
 void LEDButton::saveCustomComponentPara(const QString &customComponentName, const QString &parentModuleName)
