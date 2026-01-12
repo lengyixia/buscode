@@ -698,7 +698,7 @@ void PanelPropertyEditorDialog::showStrList(const QString &propName, const QStri
 void PanelPropertyEditorDialog::editStrList(const QString &propName, const QString &displayName, const QString curValue, const QStringList &valueList)
 {
     ui->tableWidget->insertRow(ui->tableWidget->rowCount());
-    auto propItem=new QTableWidgetItem(curValue);
+    auto propItem=new QTableWidgetItem(displayName);
     propItem->setData(Qt::UserRole,propName);
     propItem->setFlags(propItem->flags() & ~Qt::ItemIsSelectable & ~Qt::ItemIsEditable);
     propItem->setBackground(QBrush(QColor(230, 230, 230)));
