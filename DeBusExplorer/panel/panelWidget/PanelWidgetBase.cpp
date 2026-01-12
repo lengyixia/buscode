@@ -161,15 +161,17 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
                 }
             }
         });
-        auto verticalAction = menu.addAction(QIcon(":/resource/images/mainwindow/deletewindow.png"),tr("Add Vertical Layout"),[&]()
+        auto verticalAction = menu.addAction(QIcon(":/resource/images/panelIcon/svg_vertical.svg"),tr("Add Vertical Layout"),[&]()
         {
             setGroupboxLayoutType(1);
         });
+        verticalAction->setCheckable(true);
         verticalAction->setChecked(getGroupboxLayoutType() == 1);
-        auto horizonlayoutAction = menu.addAction(QIcon(":/resource/images/mainwindow/deletewindow.png"),tr("Add Horizontal Layout"),[&]()
+        auto horizonlayoutAction = menu.addAction(QIcon(":/resource/images/panelIcon/svg_horizontal.svg"),tr("Add Horizontal Layout"),[&]()
         {
             setGroupboxLayoutType(2);
         });
+        horizonlayoutAction->setCheckable(true);
         horizonlayoutAction->setChecked(getGroupboxLayoutType() == 2);
     }
     else
@@ -1114,12 +1116,11 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                 auto controlbox = qobject_cast<ControlGroupBox *>(this->getBelongingGb());
                 if (controlbox)
                 {
-                    // ========== 修改：先保留鼠标捕获，再移除模块 ==========
-                    // 1. 先强制重新捕获鼠标（防止removeModule释放捕获）
+                    // 先强制重新捕获鼠标（防止removeModule释放捕获）
                     this->grabMouse();
-                    // 2. 执行移除操作（建议修改removeModule，避免内部执行hide/setParent(nullptr)）
+                    // 执行移除操
                     controlbox->removeModule(this);
-                    // 3. 确保控件可见（如果removeModule隐藏了控件）
+                    // 确保控件可见
                     this->show();
                 }
                 m_needRemove = false;
@@ -1177,6 +1178,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
                 {
                     for(int i = 0; i < m_PanelList.size(); i++)
                     {
+                        qDebug() << m_PanelLoc[i];
                         m_PanelList[i]->move(m_PanelLoc[i] + mapToParent(pos)-lastPos);
                     }
                 }

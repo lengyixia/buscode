@@ -681,6 +681,28 @@ void PanelView::dragEnterEvent(QDragEnterEvent *event)
         item->installEventFilter(this);
         event->acceptProposedAction();
     }
+    else
+    {
+        if (item->getGroupboxLayoutType() == 0)
+        {
+            auto controlBox = qobject_cast<ControlGroupBox*>(item);
+            if (controlBox)
+            {
+                QList<PanelWidgetBase *> panelList;
+                QList<QPoint> panelLoc;
+                controlBox->getPanelList(panelList);
+                controlBox->getPanelLoc(panelLoc);
+                if (panelList.size() != panelLoc.size())
+                {
+                    return;
+                }
+                for (int i = 0; i < panelList.size(); i++)
+                {
+                    panelList[i]->move(panelLoc[i] + QPoint(item->pos().x(), item->pos().y()));
+                }
+            }
+        }
+    }
     event->accept();
 }
 
@@ -1045,6 +1067,29 @@ void PanelView::dragMoveEvent(QDragMoveEvent *event)
             }
         }
     }
+    if (m_lastNewItem->getItemType() == ItemType::ControlGroupBox)
+    {
+        if (m_lastNewItem->getGroupboxLayoutType() == 0)
+        {
+            auto controlBox = qobject_cast<ControlGroupBox*>(m_lastNewItem);
+            if (controlBox)
+            {
+                QList<PanelWidgetBase *> panelList;
+                QList<QPoint> panelLoc;
+                controlBox->getPanelList(panelList);
+                controlBox->getPanelLoc(panelLoc);
+                if (panelList.size() != panelLoc.size())
+                {
+                    return;
+                }
+                for (int i = 0; i < panelList.size(); i++)
+                {
+                    panelList[i]->move(panelLoc[i] + QPoint(m_lastNewItem->pos().x(), m_lastNewItem->pos().y()));
+                }
+            }
+        }
+    }
+
     QWidget::dragMoveEvent(event);
 }
 
