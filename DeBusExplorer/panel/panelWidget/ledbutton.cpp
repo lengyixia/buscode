@@ -423,7 +423,7 @@ void LEDButton::copyControl(PanelWidgetBase *control)
     this->setTextColor(dynamic_cast<LEDButton*>(control)->getTextColor());
     this->setTextFont(dynamic_cast<LEDButton*>(control)->getTextFont());
     this->setBackgroundColor(dynamic_cast<LEDButton*>(control)->getBackgroundColor());
-
+    this->setLayoutType(dynamic_cast<LEDButton*>(control)->getLayoutType());
     this->setItemColors(dynamic_cast<LEDButton*>(control)->getItemColors());
     PanelWidgetBase::copyControl(control);
 }
