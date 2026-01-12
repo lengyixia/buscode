@@ -145,7 +145,7 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
         editor->editEnum("BorderShape",tr("Border Shape"),tr("Border"),borderShape);
     }
     QString showStr{layoutType == 0? "Bottom": "Left"};
-    editor->editStrList("Layout type", "LayoutType", showStr, typeList);
+    editor->editStrList("Layout type", "Layout Direction", showStr, typeList);
 }
 
 void LEDButton::setText(const QString &text)
@@ -310,16 +310,17 @@ void LEDButton::convertToVerticalLatout()
         p_hboxlayout = nullptr;
         p_vboxlayout = new QVBoxLayout;
         ui->widget->setLayout(p_vboxlayout);
-        // 2. 重置布局属性为垂直样式
+
+        p_vboxlayout->addWidget(m_light);  // 先加LED（上）
+        p_vboxlayout->addWidget(m_label);  // 再加标签（下）
+
         p_vboxlayout->setDirection(QVBoxLayout::TopToBottom); // 从上到下排列
         p_vboxlayout->setContentsMargins(0, 0, 0, 0);         // 无内边距
-        p_vboxlayout->setSpacing(4);                          // 控件间距4px
+        p_vboxlayout->setSpacing(1);                          // 控件间距4px
         p_vboxlayout->setStretch(0, 1);                       // LED占1份（拉伸）
         p_vboxlayout->setStretch(1, 0);                       // 标签不拉伸
 
-        // 4. 重新添加控件到布局
-        p_vboxlayout->addWidget(m_light);  // 先加LED（上）
-        p_vboxlayout->addWidget(m_label);  // 再加标签（下）
+
 
         // 5. 刷新布局和控件显示
         p_vboxlayout->update();
@@ -338,16 +339,14 @@ void LEDButton::convertToHorizontalLayout()
         p_vboxlayout = nullptr;
         p_hboxlayout = new QHBoxLayout;
         ui->widget->setLayout(p_hboxlayout);
-        // 2. 重置布局属性为水平样式
-        p_hboxlayout->setContentsMargins(0, 0, 0, 0);        // 无内边距
-        p_hboxlayout->setSpacing(4);                         // 控件间距4px
-        p_hboxlayout->setStretch(0, 1);                      // LED占1份（拉伸）
-        p_hboxlayout->setStretch(1, 0);                      // 标签不拉伸
 
-        // 4. 重新添加控件到布局
         p_hboxlayout->addWidget(m_label);  // 先加LED（左）
         p_hboxlayout->addWidget(m_light);  // 再加标签（右）
 
+        p_hboxlayout->setContentsMargins(0, 0, 0, 0);        // 无内边距
+        p_hboxlayout->setSpacing(1);                         // 控件间距4px
+        p_hboxlayout->setStretch(0, 0);                      // LED占1份（拉伸）
+        p_hboxlayout->setStretch(1, 1);                      // 标签不拉伸
         // 5. 刷新布局和控件显示
         p_hboxlayout->update();
         this->updateGeometry();
@@ -359,15 +358,24 @@ void LEDButton::setLayoutType(int type)
     if (layoutType == type)
         return;
     layoutType = type;
+    int width = this->getWidth();
+    int height = this->getHeight();
+    int max = width > height? width: height;
+    int min = width > height? height: width;
     switch (type) {
     case 0:
     {
         convertToVerticalLatout();
+        this->setWidth(min);
+        this->setHeight(max);
         break;
     }
     case 1:
     {
         convertToHorizontalLayout();
+        this->setWidth(max);
+        this->setHeight(min);
+        break;
     }
     }
 }
