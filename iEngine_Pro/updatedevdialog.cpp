@@ -1,4 +1,4 @@
-#include "updatedevdialog.h"
+﻿#include "updatedevdialog.h"
 #include "ui_updatedevdialog.h"
 #include <QFileDialog>
 #include <QFile>
@@ -463,7 +463,7 @@ void UpdateDevDialog::readAndAddMD5(const QString &str)
 
 void UpdateDevDialog::updateClientp(const QString &name)
 {
-    QMetaObject::invokeMethod(CANConnManager::instance(),"setUpdateDialogPointer",
+    QMetaObject::invokeMethod(devCommManager.get(),"setUpdateDialogPointer",
                               Qt::BlockingQueuedConnection,
                               Q_ARG(QString,name)
                               ,Q_ARG(CANCon::Connect_Type,m_ctype)

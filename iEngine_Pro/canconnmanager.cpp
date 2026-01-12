@@ -20,6 +20,8 @@
 #include "QsLog.h"
 #include "ftusbbackend.h"
 
+std::unique_ptr<CANConnManager> devCommManager{nullptr};
+
 CANConnManager::CANConnManager(QObject *parent)
     : QObject(parent),m_UdpDetectDeviceIpSocket(new QUdpSocket(this)),
     m_UdpDetectTimer(new QTimer(this))
@@ -180,7 +182,10 @@ void CANConnManager::removeFinishedDev()
     /// @brief:随着QList改为QMap，同步修改
 
     m_AllDevList.removeOne(cl);
-    m_AllDevMap.remove(key.getConnectKeyStr());
+    {
+        std::unique_lock<std::shared_mutex> lock(devMapMutex);
+        m_AllDevMap.remove(key.getConnectKeyStr());
+    }
     QLOG_INFO()<<QString("Device %1 been remove from devmanager！").arg(key.getConnectKeyStr());
     setDeviceEnable(key.getConnectName(),CANCon::Connect_Type::XILINX_ZYNQ_USB,true);
     //重新检测一次libusb
@@ -219,11 +224,9 @@ void CANConnManager::manageDev(const ConnectKey &deviceKey, QString wizverson)
         /// @date: 2024.07.15 change by mahg
         /// @brief:随着QList改为Qmap，同步修改
         m_AllDevList.append(newClinet);
+        std::unique_lock<std::shared_mutex> lock(devMapMutex);
         m_AllDevMap.insert(deviceKey.getConnectKeyStr(),newClinet);
     }
-    connect(newClinet,&DevClient::recievedChannelMessage,UserClientManager::instance(),&UserClientManager::recievedFrameFromDev);
-    connect(newClinet,&DevClient::recievedChannelSetMessage,UserClientManager::instance(),&UserClientManager::recieveCommnadAnswerFromDev);
-    connect(newClinet,&DevClient::recvDeviceReportData,UserClientManager::instance(),&UserClientManager::rxDevReportData);
     connect(newClinet,&DevClient::feedDogOverTime,this,&CANConnManager::deviceDogOverTime);
 
     //要在获取下位机能力列表之后发送此信号
@@ -241,7 +244,10 @@ void CANConnManager::manageDev(const ConnectKey &key, const QString& address, in
     auto dev=m_AllDevMap.value(key.getConnectKeyStr(),nullptr);
     if(dev)
     {
-        QMetaObject::invokeMethod(dev,"feedDog");
+        /// @date: 2026.01.08 change by mahg
+        /// @brief:改为原子变量，减少信号槽占用，防止设备或消息过多，导致信号槽阻塞
+        dev->feedDog();
+        // QMetaObject::invokeMethod(dev,"feedDog");
         return;
     }
     /// @date: 2024.08.07 change by mahg
@@ -265,13 +271,11 @@ void CANConnManager::manageDev(const ConnectKey &key, const QString& address, in
         /// @date: 2024.07.15 change by mahg
         /// @brief:随着QList改为Qmap，同步修改
         m_AllDevList.append(newClinet);
+        std::unique_lock<std::shared_mutex> lock(devMapMutex);
         m_AllDevMap.insert(key.getConnectKeyStr(),newClinet);
         QLOG_INFO()<<QString("[new UDP Device] udp device %1 is added").arg(key.getConnectName());
     }
     connect(newClinet,&DevClient::feedDogOverTime,this,&CANConnManager::deviceDogOverTime);
-    connect(newClinet,&DevClient::recievedChannelSetMessage,UserClientManager::instance(),&UserClientManager::recieveCommnadAnswerFromDev);
-    connect(newClinet,&DevClient::recievedChannelMessage,UserClientManager::instance(),&UserClientManager::recievedFrameFromDev);
-    connect(newClinet,&DevClient::recvDeviceReportData,UserClientManager::instance(),&UserClientManager::rxDevReportData);
     connect(newClinet,&DevClient::channelInfoChange,this,[=](bool b1,bool b2){
         refreshDev(b1,b2);
         allValidPort.clear();
@@ -295,15 +299,13 @@ void CANConnManager::manageDev(const ConnectKey& key, libusb_device *dev)
     connect(thread,&QThread::finished,thread,&QThread::deleteLater);
     {
         m_AllDevList.append(newClinet);
+        std::unique_lock<std::shared_mutex> lock(devMapMutex);
         m_AllDevMap.insert(key.getConnectKeyStr(),newClinet);
     }
     auto udpclient=getClientByDeviceKey({key.getConnectName(),CANCon::Connect_Type::NET_UDP});
     if(!udpclient.isNull())
        newClinet->setEnable(false);
     connect(newClinet,&DevClient::feedDogOverTime,this,&CANConnManager::deviceDogOverTime);
-    connect(newClinet,&DevClient::recievedChannelSetMessage,UserClientManager::instance(),&UserClientManager::recieveCommnadAnswerFromDev);
-    connect(newClinet,&DevClient::recievedChannelMessage,UserClientManager::instance(),&UserClientManager::recievedFrameFromDev);
-    connect(newClinet,&DevClient::recvDeviceReportData,UserClientManager::instance(),&UserClientManager::rxDevReportData);
     connect(newClinet,&DevClient::recvDeviceErrorCode,this,&CANConnManager::recvErrCode);
     connect(newClinet,&DevClient::channelInfoChange,this,[=](bool b1,bool b2){
         refreshDev(b1,b2);
@@ -530,14 +532,17 @@ void CANConnManager::stopManager()
 
 void CANConnManager::UserSendMessageToDev(qintptr userid,PLPChMessage list)
 {
-    for(auto& msg: *list)
     {
-        auto dev=m_AllDevMap.value(msg->name,nullptr);
-        if(dev)
-            dev->sendUserDataToDev(userid,msg->data);
+        std::shared_lock<std::shared_mutex> lock(devMapMutex);
+        for(auto& msg: *list)
+        {
+            auto dev=m_AllDevMap.value(msg->name,nullptr);
+            if(dev)
+                dev->sendUserDataToDev(userid,msg->data);
+        }
     }
     //把已经申请的内存放队列里，留着重复使用
-    USERMANAGER->tryPushMsgs(*list);
+    userClientMng->tryPushMsgs(*list);
 }
 
 void CANConnManager::setDeviceHighSpeedEnable(const QString &devName, bool enable)

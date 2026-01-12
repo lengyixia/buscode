@@ -1,13 +1,13 @@
-#ifndef USERCLIENTMANAGER_H
+﻿#ifndef USERCLIENTMANAGER_H
 #define USERCLIENTMANAGER_H
 
 #include <QObject>
-#include <QMutex>
 #include <staclient.h>
 #include "GlobalDefine.h"
 #include "canconnmanager.h"
 #include "iEngineCommprotocol.h"
 #include "concurrentqueue.h"
+#include <shared_mutex>
 
 using UserList=QList<qintptr>;
 typedef QMap<qintptr, QStringList> SocketInfoMap;
@@ -20,17 +20,6 @@ class UserClientManager : public QObject
 public:
     explicit UserClientManager(QObject *parent = nullptr);
     ~UserClientManager();
-    static UserClientManager *instance()
-    {
-        static QMutex mutex;
-        static QScopedPointer<UserClientManager> inst;
-        if (Q_UNLIKELY(!inst)) {
-            mutex.lock();
-            if (!inst) inst.reset(new UserClientManager());
-            mutex.unlock();
-        }
-        return inst.data();
-    }
 
     UserList getPortListener(const QString& port);
     bool tryGetMsg(PChMessage&);
@@ -48,6 +37,13 @@ public:
          MsgExiste.enqueue_bulk(std::make_move_iterator(msgs.begin()),msgs.size());
     }
     void getAllUser()const{}
+
+    //非槽函数，需要加锁保护数据安全
+    void rxDevReportData(const QString&, const PChMessage &data);
+    void recievedFrameFromDev(qintptr userid,PLPChMessage msg);
+    void recieveCommnadAnswerFromDev(qintptr userid,PChMessage msg);
+    void sendSomeIpDataToWizbusSDK(PLPChMessage msgs);
+
 signals:
     void willFinishedManager();
     void reFreshPortConnectState();
@@ -57,16 +53,16 @@ signals:
 public slots:
     void newClientConnect(qintptr socketDescriptor);
     void writeToSocketErr(qintptr id);
-    void recievedFrameFromDev(qintptr userid,PLPChMessage msg);
-    void recieveCommnadAnswerFromDev(qintptr userid,PChMessage msg);
     void finishWork();
     void addLinkPort(const QString&, qintptr client);
     void removeLinkPort(const QList<PortClient>);
-    void rxDevReportData(const QString&, const PChMessage &data);
     void getConnectInfo(SocketInfoMap& infomp);
-private:
 
+
+private:
+    std::shared_mutex userClientListPortect;//userClientList有些场景跨线程使用，且不在槽中，保护安全
     std::map<qintptr,StaClient*> userClientList;
+
     QMap<QString,UserList> PortLinkedInfo;
 
     moodycamel::ConcurrentQueue<PChMessage> MsgExiste; //已经动态申请的内存
@@ -74,8 +70,7 @@ private:
     std::vector<PChMessage> thowAwayMsg;
 private slots:
     void userClientDisconnect(qintptr id);
-    void sendSomeIpDataToWizbusSDK(PLPChMessage msgs);
 };
 
-#define USERMANAGER UserClientManager::instance()
+extern std::unique_ptr<UserClientManager> userClientMng;
 #endif // USERCLIENTMANAGER_H

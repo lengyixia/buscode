@@ -1,13 +1,13 @@
-#ifndef CANCONNMANAGER_H
+﻿#ifndef CANCONNMANAGER_H
 #define CANCONNMANAGER_H
 
 #include <QObject>
-#include <QMutex>
 #include "updatedevdialog.h"
 #include "GlobalDefine.h"
 #include "libusb.h"
 #include <QPointer>
 #include <QMap>
+#include <shared_mutex>
 
 class QNetworkDatagram;
 class QUdpSocket;
@@ -38,24 +38,15 @@ class CANConnManager : public QObject
     Q_OBJECT
     Q_DISABLE_COPY(CANConnManager)
 public:
-
-    static CANConnManager *instance()
-    {
-        static QMutex mutex;
-        static QScopedPointer<CANConnManager> inst;
-        if (Q_UNLIKELY(!inst)) {
-            mutex.lock();
-            if (!inst) inst.reset(new CANConnManager());
-            mutex.unlock();
-        }
-        return inst.data();
-    }
+    explicit CANConnManager(QObject *parent = nullptr);
     ~CANConnManager();
 
     int getDevcieUdpPort()const;
     QList<QPair<QString,DeviceIpAddrInfo>> getDevIpInfoList()const;
     quint16 getUdpDetectSelfPort()const{return m_UdpDetectDeviceIpPort;}
 
+    //有可能被其他线程直接调用，需加锁保护内部资源
+    void UserSendMessageToDev(qintptr, PLPChMessage);
 signals:
     void protocolPortChanged(PDeviceChannelInfo info);//通知界面更新
     void willEndManager();//即将结束管理
@@ -66,7 +57,7 @@ signals:
 public slots:
     void changeAliasName(const QString &keyNameStr,BusType ptype,quint16 channel,const QString& toAlias);//修改别名
     void stopManager();
-    void UserSendMessageToDev(qintptr, PLPChMessage);
+
     void setDeviceHighSpeedEnable(const QString& devName,bool enable);
     void getAllAvailblePorts(QByteArray &arr);
     void getAllDevice(QByteArray &arr);
@@ -82,10 +73,11 @@ public slots:
     void setUdpDetectPort(int port);
     void syncAllDevTime();
 private:
-    explicit CANConnManager(QObject *parent = nullptr);
     /// @date: 2024.07.15 change by mahg
     /// @brief:改为Map存储,提高多个设备时查询效率
     QList<DevClient *> m_AllDevList;
+
+    std::shared_mutex devMapMutex;
     QMap<QString,DevClient *> m_AllDevMap;
     //=====================
     QStringList allValidPort;
@@ -94,7 +86,6 @@ private:
     /// @brief:为了解决多个网卡可能出现IP地址冲突问题，使用单个UDP发送数据时，操作
     /// 系统可能会把消息路由到错误的网卡上，导致发现不了设备，改为根据网卡的IP个数创建UDP
     /// 每个UDP绑定不同的地址
-    // QUdpSocket *m_UdpDetectSocket = nullptr;
     QMap<QString,QUdpSocket*> m_UdpDetectSocketMap;
     //----------------------------------
     //用于侦探下位机的IP地址
@@ -133,5 +124,7 @@ private slots:
     void recvErrCode(const QString& name, const PChMessage &code);
 
 };
+
+extern std::unique_ptr<CANConnManager> devCommManager;
 
 #endif // CANCONNMANAGER_H

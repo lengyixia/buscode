@@ -9,13 +9,8 @@ CANConnection::CANConnection(const ConnectKey& ckey,  QObject *parent, int maxpa
     :QObject(parent),connectKey(ckey), m_Enable(1),dataToTxDev(10),maxPackSize(maxpacksize),
     m_sendPeriod(period),packedVersion(version)
 {
-    m_parent=qobject_cast<DevClient*>(parent);
-    // m_WriteTimer=new QTimer(this);
-    // m_WriteTimer->setInterval(period);
+    m_parentDev=qobject_cast<DevClient*>(parent);
 
-    // /// @date: 2024.09.05 change by mahg
-    // /// @brief:提高定时器精度
-    // m_WriteTimer->setTimerType(Qt::PreciseTimer);
 }
 
 CANConnection::~CANConnection()
@@ -118,7 +113,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
                         {
                             seperateLongData.append(data);
                             PChMessage pmsg;
-                            if(Q_UNLIKELY(!USERMANAGER->tryGetMsg(pmsg)))
+                            if(Q_UNLIKELY(!userClientMng->tryGetMsg(pmsg)))
                                 pmsg.reset(new ChMessage("",std::move(seperateLongData)));
                             else
                                 pmsg->data=std::move(seperateLongData);
@@ -141,7 +136,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
                 continue;
             }
             PChMessage pmsg;
-            if(Q_UNLIKELY(!USERMANAGER->tryGetMsg(pmsg)))
+            if(Q_UNLIKELY(!userClientMng->tryGetMsg(pmsg)))
                 pmsg.reset(new ChMessage("",std::move(data)));
             else
                 pmsg->data=std::move(data);
@@ -169,8 +164,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
     else
         left.clear();
     if(!list->isEmpty())
-       emit recievedFrameData(list);
-
+        m_parentDev->recDevData(list);
 }
 
 void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t dtleng, LPChMessage &ret, QByteArray& left)
@@ -232,7 +226,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t
                         {
                             seperateLongData.append(data);
                             PChMessage pmsg;
-                            if(Q_UNLIKELY(!USERMANAGER->tryGetMsg(pmsg)))
+                            if(Q_UNLIKELY(!userClientMng->tryGetMsg(pmsg)))
                                 pmsg.reset(new ChMessage("",std::move(seperateLongData)));
                             else
                                 pmsg->data=std::move(seperateLongData);
@@ -255,7 +249,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t
                 continue;
             }
             PChMessage pmsg;
-            if(Q_UNLIKELY(!USERMANAGER->tryGetMsg(pmsg)))
+            if(Q_UNLIKELY(!userClientMng->tryGetMsg(pmsg)))
                 pmsg.reset(new ChMessage("",std::move(data)));
             else
                 pmsg->data=std::move(data);
@@ -303,7 +297,7 @@ void CANConnection::requestPowerList()
 void CANConnection::requestDeviceFirmWare()
 {
     QByteArray arr("\xaf\x80");
-    if(m_parent->getDeviceRunState()==App)
+    if(m_parentDev->getDeviceRunState()==App)
         arr.append(0x92);
     else
         arr.append(0x91);

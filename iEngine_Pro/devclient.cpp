@@ -15,7 +15,6 @@ DevClient::DevClient(const ConnectKey &key, TagDeviceType maybeDevType, QObject*
         startWatchDog();
     //创建连接
     connection.reset(CANConnFactory::create(key,this));
-    connect(connection.data(),&CANConnection::recievedFrameData,this,&DevClient::recDevData);
     connect(connection.data(),&CANConnection::CommError,this,&DevClient::dealDevCommError);
 }
 
@@ -31,7 +30,6 @@ DevClient::DevClient(const ConnectKey &key, const QString &address, int port, Ta
         startWatchDog();
     //创建连接
     connection.reset(CANConnFactory::create(key,this,address,udpPort));
-    connect(connection.data(),&CANConnection::recievedFrameData,this,&DevClient::recDevData);
     connect(connection.data(),&CANConnection::CommError,this,&DevClient::dealDevCommError);
 }
 
@@ -43,7 +41,6 @@ DevClient::DevClient(const ConnectKey& key, libusb_device *dev, TagDeviceType ma
     else
         appState=BootLoader;
     connection.reset(CANConnFactory::creat(key,dev,this));
-    connect(connection.data(),&CANConnection::recievedFrameData,this,&DevClient::recDevData);
     connect(connection.data(),&CANConnection::CommError,this,&DevClient::dealDevCommError);
 }
 
@@ -120,8 +117,17 @@ void DevClient::startWatchDog()
     if(dogTimer)
         return;
     dogTimer=new QTimer(this);
-    dogTimer->start(2000);
-    connect(dogTimer,&QTimer::timeout,this,&DevClient::feedDogOverTime);
+    dogTimer->start(1000);
+    connect(dogTimer,&QTimer::timeout,this,
+            [this](){
+            if(hasDataTravelling){
+               hasDataTravelling=false;
+            }else
+            {
+                emit feedDogOverTime();
+            }
+
+    });
 }
 
 void DevClient::stopWatchDog()
@@ -136,10 +142,7 @@ void DevClient::stopWatchDog()
 
 void DevClient::feedDog()
 {
-    if(dogTimer)
-    {
-        dogTimer->start();
-    }
+    hasDataTravelling=true;
 }
 
 void DevClient::updateValidPort(QStringList &mlist)
@@ -300,14 +303,14 @@ int DevClient::checkUnswerFunction(qintptr userId, QByteArray head, QDateTime se
         {          
           rec->name=m_DeviceName;
           rec->isPortData=0;
-          emit recievedChannelSetMessage(userId,std::move(rec));
+          userClientMng->recieveCommnadAnswerFromDev(userId,std::move(rec));
           return 1;
         }
         else
         {
             rec->name=std::move(name);
             rec->isPortData=true;
-            emit recievedChannelSetMessage(userId,std::move(rec));
+            userClientMng->recieveCommnadAnswerFromDev(userId,std::move(rec));
             return 1;
         }
     }
@@ -504,7 +507,7 @@ void DevClient::recDevData(PLPChMessage list)
               /// @date: 2025.10.22 change by mahg
               /// @brief:修改：如果不是命令的回复，统一把数据上报给上位机，可能是下位机主动上传的数据
               if(!analysisCommandAnswer(dname,pmsg))
-                  emit recvDeviceReportData(m_DeviceName,pmsg);
+                  userClientMng->rxDevReportData(m_DeviceName,pmsg);
               continue;
           }
           case 0xe: //更新软件回复
@@ -527,7 +530,7 @@ void DevClient::recDevData(PLPChMessage list)
               {
                   if(!getPortIsValid(portname))
                       continue;
-                  auto list=USERMANAGER->getPortListener(portname);
+                  auto&& list=userClientMng->getPortListener(portname);
                   pmsg->isPortData=true;
                   pmsg->name=std::move(portname);
                   for(auto& li:list){
@@ -545,7 +548,7 @@ void DevClient::recDevData(PLPChMessage list)
         }
     }
     for(auto iter=msgList.begin();iter!=msgList.end();iter++){
-      emit recievedChannelMessage(iter.key(),iter.value());
+        userClientMng->recievedFrameFromDev(iter.key(),iter.value());
     }
 }
 

@@ -6,6 +6,8 @@
 constexpr int maxMsgExisteSize=21000;
 constexpr int deleteSize=1000;
 
+std::unique_ptr<UserClientManager> userClientMng{nullptr};
+
 UserClientManager::UserClientManager(QObject *parent)
     : QObject{parent}
 {
@@ -61,13 +63,13 @@ void UserClientManager::newClientConnect(qintptr socketDescriptor)
     connect(clinet,&StaClient::writeToSocketError,this,&UserClientManager::writeToSocketErr);
     connect(clinet,&StaClient::portAdded,this,&UserClientManager::addLinkPort);
     connect(clinet,&StaClient::portRemoved,this,&UserClientManager::removeLinkPort);
-    connect(clinet,&StaClient::SendMessageToDev,CANConnManager::instance(),&CANConnManager::UserSendMessageToDev);
-    connect(clinet,&StaClient::recvSomeIpDataMsg,this,&UserClientManager::sendSomeIpDataToWizbusSDK);
-    connect(clinet,&StaClient::signalSetHighSpeedMode,CANConnManager::instance(),&CANConnManager::setDeviceHighSpeedEnable);
+    connect(clinet,&StaClient::signalSetHighSpeedMode,devCommManager.get(),&CANConnManager::setDeviceHighSpeedEnable);
 
     connect(this,&UserClientManager::deviceChanged,clinet,&StaClient::freshDeviceInfo);
-
-    userClientList[socketDescriptor+ms]=clinet;
+    {
+        std::unique_lock<std::shared_mutex> lock(userClientListPortect);
+        userClientList[socketDescriptor+ms]=clinet;
+    }
     clinet->moveToThread(thread);
     thread->start();
     QTimer::singleShot(3000,clinet,&StaClient::freshDevWhenConnect);
@@ -78,17 +80,13 @@ void UserClientManager::writeToSocketErr(qintptr id)
 {
     /// @date: 2025.08.06 change by mahg
     /// @brief:改为使用map，防止生成空指针
-    // if(userClientList.find(id)==userClientList.end())
-    //     return;
-    // /// @date: 2025.08.06 change by mahg
-    // /// @brief:不知道这里为什么要用BlockingQueuedConnection
-    // // QMetaObject::invokeMethod(userClientList[id],"quit",Qt::BlockingQueuedConnection);
-    // QMetaObject::invokeMethod(userClientList[id],"quit");
-    // userClientList.erase(id);
 
     try{
         auto p=userClientList.at(id);
+        {
+        std::unique_lock<std::shared_mutex> lock(userClientListPortect);
         userClientList.erase(id);
+        }
         QMetaObject::invokeMethod(p,"quit");
     }
     catch(std::out_of_range){
@@ -100,6 +98,7 @@ void UserClientManager::writeToSocketErr(qintptr id)
 void UserClientManager::recievedFrameFromDev(qintptr userid, PLPChMessage msgList)
 {
     try{
+        std::shared_lock<std::shared_mutex> lock(userClientListPortect);
         auto p=userClientList.at(userid);
         if(p)
         {
@@ -118,6 +117,7 @@ void UserClientManager::recievedFrameFromDev(qintptr userid, PLPChMessage msgLis
 void UserClientManager::recieveCommnadAnswerFromDev(qintptr userid,PChMessage msg)
 {
     try{
+        std::shared_lock<std::shared_mutex> lock(userClientListPortect);
         auto  cl=userClientList.at(userid);
         if(cl)
             cl->sendFrameToUser(msg);
@@ -137,8 +137,8 @@ void UserClientManager::finishWork()
     for(;iter!=userClientList.end();)//在遍历中删除元素
     {
         QMetaObject::invokeMethod(iter->second,"quit",Qt::BlockingQueuedConnection);
-        userClientList.erase(iter++);
     }
+    userClientList.clear();
     emit willFinishedManager();
 }
 
@@ -166,6 +166,7 @@ void UserClientManager::rxDevReportData(const QString& devname, const PChMessage
 {
     data->name=devname;
     data->isPortData=false;
+    std::shared_lock<std::shared_mutex> lock(userClientListPortect);
    for(auto iter=userClientList.begin();iter!=userClientList.end();iter++)
    {
         if(iter->second)
@@ -178,8 +179,6 @@ void UserClientManager::getConnectInfo(SocketInfoMap& infomp)
 {
     for(auto &userClient:userClientList)
     {
-        /// @date: 2025.08.06 change by mahg
-        /// @brief:有些地方调用[],导致会生成一个null空指针
         if(!userClient.second)
             continue;
         qintptr socketId=userClient.first;
@@ -192,7 +191,10 @@ void UserClientManager::userClientDisconnect(qintptr id)
 {
     try{
         auto p=userClientList.at(id);
+        {
+        std::unique_lock<std::shared_mutex> lock(userClientListPortect);
         userClientList.erase(id);
+        }
         QMetaObject::invokeMethod(p,"quit");
     }
     catch(std::out_of_range){
@@ -202,6 +204,7 @@ void UserClientManager::userClientDisconnect(qintptr id)
 
 void UserClientManager::sendSomeIpDataToWizbusSDK(PLPChMessage msgs)
 {
+    std::shared_lock<std::shared_mutex> lock(userClientListPortect);
     for(auto&client:userClientList)
     {
         if(client.second&&client.second->getWorkMode()==StaClient::WizbusClient)

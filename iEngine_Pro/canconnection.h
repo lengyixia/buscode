@@ -1,4 +1,4 @@
-#ifndef CANCONNECTION_H
+﻿#ifndef CANCONNECTION_H
 #define CANCONNECTION_H
 
 #include <QObject>
@@ -38,7 +38,6 @@ public:
 
 signals:
     void readyToRead();
-    void recievedFrameData(PLPChMessage);
     void CommError(int errorcode,bool isTx);
     void revDevAlias(const QString& alias);
     void recDevFirmware(const QString& alias);
@@ -79,7 +78,7 @@ protected:
     std::atomic_char newUserDataCome=false;
     //----------------
 
-    DevClient* m_parent;
+    DevClient* m_parentDev;
 
 private:
     QByteArray seperateLongData;//含有分片包的数据缓存

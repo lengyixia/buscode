@@ -174,7 +174,7 @@ void UDPBackend::readPendingDatagrams()
         allRecvFrames+= list->size();
         qDebug()<<"all recvFrames:"<<allRecvFrames;
 #endif
-        emit recievedFrameData(list);
+        m_parentDev->recDevData(list);
     }
 }
 
@@ -272,7 +272,7 @@ void UDPBackend::requestDeviceName()
 
 void UDPBackend::requestDeviceInfo()
 {
-    if(m_parent->getDeviceRunState()==BootLoader)
+    if(m_parentDev->getDeviceRunState()==BootLoader)
     {
         requestDeviceFirmWare();
         return;
@@ -280,13 +280,13 @@ void UDPBackend::requestDeviceInfo()
     requestDevInfoTime=new QTimer(this);
     requestDevInfoTime->callOnTimeout(this,
                                       [&](){
-        if(!m_parent->getFiremVersionResult)
+        if(!m_parentDev->getFiremVersionResult)
             requestDeviceFirmWare();
-        if(!m_parent->getDevFunctionResult)
+        if(!m_parentDev->getDevFunctionResult)
             requestDeviceFunction();
-        if(m_parent->getFiremVersionResult)
+        if(m_parentDev->getFiremVersionResult)
         {
-            if(!m_parent->getDevPortListResult)
+            if(!m_parentDev->getDevPortListResult)
                 requestPowerList();
             else
             {

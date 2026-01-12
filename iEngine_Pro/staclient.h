@@ -1,4 +1,4 @@
-#ifndef STACLIENT_H
+﻿#ifndef STACLIENT_H
 #define STACLIENT_H
 
 #include <QTcpSocket>
@@ -58,9 +58,7 @@ signals:
     void finishWork();
     void portAdded(const QString& str,qintptr);
     void portRemoved(const QList<PortClient>&);
-    void SendMessageToDev(qintptr,PLPChMessage msg);
     void signalSetHighSpeedMode(const QString&,bool enable);
-    void recvSomeIpDataMsg(PLPChMessage msg);
 protected:
 
 private:
