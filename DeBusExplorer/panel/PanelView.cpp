@@ -2554,13 +2554,14 @@ void PanelView::initShortCut()
                     dynamic_cast<ControlGroupBox*>(ele)->getPanelLoc(panelLoc);
                     dynamic_cast<ControlGroupBox*>(ele)->getPanelList(panelList);
                     getControlGroupBoxdxdy(ele, panelList, dxdyPos);
+
                     int index = 0;
                     for(auto& panel : panelList)
                     {
                         ItemType type = panel->getItemType();
                         PanelWidgetBase* childControl = addModuleToScene(int(type));
                         childControl->setBelongingGb(control);
-                        frameList.append(dynamic_cast<QFrame*>(childControl));
+                        frameList.append(static_cast<QFrame*>(childControl));
                         convertControlType(childControl, type);
                         childControl->copyControl(panel);
                         childControl->move(control->pos() + dxdyPos[index++]);
@@ -2575,15 +2576,30 @@ void PanelView::initShortCut()
                     auto objGroupBox = qobject_cast<ControlGroupBox*>(control);
                     if (objGroupBox && controlBox)
                     {
+                                                        qDebug() << objGroupBox->mapToGlobal(QPoint(0, 0));
                         QList<PanelWidgetBase*> panelList;
                         controlBox->getPanelList(panelList);
+                        if (controlBox->getGroupboxLayoutType() == 1)
+                        {
+                            std::sort(panelList.begin(), panelList.end(), [=](PanelWidgetBase* a1, PanelWidgetBase *a2){
+                                return a1->mapToGlobal(QPoint(0,0)).y() < a2->mapToGlobal(QPoint(0,0)).y();
+                            });
+                        }
+                        if (controlBox->getGroupboxLayoutType() == 2)
+                        {
+                            std::sort(panelList.begin(), panelList.end(), [=](PanelWidgetBase* a1, PanelWidgetBase *a2){
+                                return a1->mapToGlobal(QPoint(0,0)).x() < a2->mapToGlobal(QPoint(0,0)).x();
+                            });
+                        }
+                        QList<PanelWidgetBase*> innerModuleList;
                         for (auto& panel: panelList)
                         {
                             ItemType type = panel->getItemType();
                             PanelWidgetBase* childControl = addModuleToScene(int(type));
                             childControl->copyControl(panel);
-                            objGroupBox->addModule(panel->mapToGlobal(QPoint(0, 0)), childControl);
+                            innerModuleList.append(childControl);
                         }
+                        objGroupBox->addModules(innerModuleList);
                     }
                 }
             }

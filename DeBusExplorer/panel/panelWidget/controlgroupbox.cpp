@@ -217,6 +217,19 @@ void ControlGroupBox::saveCustomComponentPara(const QString &customComponentName
     QStringList controlList;
     QStringList locateList;
     int index = 0;
+    if (getGroupboxLayoutType() == 1)
+    {
+        std::sort(m_PanelList.begin(), m_PanelList.end(), [](QFrame* p1, QFrame *p2){
+            return p1->mapToGlobal(QPoint(0, 0)).y() < p2->mapToGlobal(QPoint(0, 0)).y();
+        });
+    }
+    if (getGroupboxLayoutType() == 2)
+    {
+        std::sort(m_PanelList.begin(), m_PanelList.end(), [](QFrame* p1, QFrame *p2){
+            return p1->mapToGlobal(QPoint(0, 0)).x() < p2->mapToGlobal(QPoint(0, 0)).x();
+        });
+    }
+
     for (auto innterpanel: m_PanelList)
     {
         auto panel = qobject_cast<PanelWidgetBase*>(innterpanel);
@@ -267,6 +280,7 @@ void ControlGroupBox::loadCustomComponentPara(const QString &customComponentName
     auto controlStrList = settings.value("innterControlList").toString().split(",");
     auto posStrList = settings.value("innterControlPosList").toString().split(",");
     int index = 0;
+    QList<PanelWidgetBase*> innerModuleList;
     for (auto controlStr: controlStrList)
     {
         int type = controlStr.toUInt();
@@ -292,9 +306,14 @@ void ControlGroupBox::loadCustomComponentPara(const QString &customComponentName
         }
         else
         {
-            addModule(QPoint(x, y) + this->mapToGlobal(QPoint(0, 0)), progressbar);
+            innerModuleList.append(progressbar);
         }
 
+    }
+    if (getGroupboxLayoutType() != 0)
+
+    {
+        addModules(innerModuleList);
     }
     settings.endGroup();
     if (!parentModuleName.isEmpty())
