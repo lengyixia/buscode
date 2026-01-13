@@ -45,12 +45,12 @@ public:
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:根据选择的信号进行数据库查询信息，返回相应结构体
-    void fillSignalInfo(signalInfo &sigInfo,QString vname, QString signame, quint32 id);
+    void fillSignalInfo(signalInfo &sigInfo, const QString &vname, const QString &signame, quint32 id);
     void fillSomeIpFieldInfo(signalInfo &sigInfo, QStandardItem *item);
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:根据选择的信号组进行数据库查询信息，返回相应信号组list
-    void fillsigGroupInfo(QMap<QString,QList<signalInfo>> &sigGroup,QString groupName,QString vname, quint32 id);
+    void fillsigGroupInfo(QMap<QString,QList<signalInfo>> &sigGroup,const QString& groupName,const QString& vname, quint32 id);
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:根据不同的组件的可见范围设置数据库的帧可见性
@@ -59,6 +59,8 @@ public:
     // void setItemAndChildrenVisibility(QStandardItem *item, bool visible, signalType type);
     // void setAllChildrenVisibility(QStandardItem *item, bool visible,signalType type);
     void setItemVisibilityFlags(QStandardItem *item, bool visible);
+
+    void setSomeItemVisibilityFlags(const QModelIndex &item, const QByteArray &visibleArray);
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:计算数据库默认值的小数点位数
