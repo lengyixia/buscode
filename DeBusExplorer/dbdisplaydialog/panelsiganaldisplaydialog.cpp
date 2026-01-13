@@ -1067,9 +1067,6 @@ void PanelSiganalDisplayDialog::makeVectorItem(std::shared_ptr<Cpp> cpp, QStanda
             {
                 userRoles.clear();
                 userRoles.append({RESTORE_ITEMPATH, tmoItemInfoStr});
-                userRoles.append({SIGNAL_PROTOCOL, SOMEIP_FRM});
-                userRoles.append({SOMEIP_VALUETYPE,SOMEIP_TYPEREFERENCE});
-                userRoles.append({SIGNAL_TYPE, signalContinuous});
                 auto typeItem_1{createNodeItemAndSetParamit(QString("Item[%1]").arg(i), userRoles, true)};
                 auto typeItem_2{createNodeItemAndSetParamit(vectorEle->shortName.data())};
                 setTypeReferenceItemType(typeItem_1, vectorEle);
@@ -1155,8 +1152,6 @@ void PanelSiganalDisplayDialog::makeArrayItem(std::shared_ptr<Cpp> cpp, QStandar
         case TYPE_REFERENCE:
         {
             userRoles.append({RESTORE_ITEMPATH, tmoItemInfoStr});
-            userRoles.append({SIGNAL_PROTOCOL, SOMEIP_TYPEREFERENCE});
-            userRoles.append({SIGNAL_TYPE, signalContinuous});
             auto typeItem_1{createNodeItemAndSetParamit(QString("Item[%1]").arg(i), userRoles, true)};
             userRoles.clear();
             auto typeItem_2{createNodeItemAndSetParamit(eleCpp->shortName.data())};
@@ -1183,7 +1178,8 @@ void PanelSiganalDisplayDialog::makeArrayItem(std::shared_ptr<Cpp> cpp, QStandar
         }
         case STRING:
         {
-            userRoles.append({SIGNAL_PROTOCOL, SOMEIP_STRING});
+            userRoles.append({SIGNAL_PROTOCOL, SOMEIP_FRM});
+            userRoles.append({SOMEIP_VALUETYPE, SOMEIP_STRING});
             userRoles.append({SIGNAL_TYPE, signalString});
             auto strItem{createNodeItemAndSetParamit(QString("Item[%1]").arg(i), userRoles, true)};
             arrayEle2_1->appendRow(strItem);
@@ -1236,8 +1232,6 @@ void PanelSiganalDisplayDialog::makeStructureItem(std::shared_ptr<Cpp> cpp, QSta
         {
             userRoles.clear();
             userRoles.append({RESTORE_ITEMPATH, tmpItemInfoStr});
-            userRoles.append({SIGNAL_PROTOCOL, SOMEIP_TYPEREFERENCE});
-            userRoles.append({SIGNAL_TYPE, signalContinuous});
 
             auto typeItem_1{createNodeItemAndSetParamit(subEle->shortName.data(), userRoles, true)};
             setTypeReferenceItemType(typeItem_1, subEle);
@@ -1262,8 +1256,9 @@ void PanelSiganalDisplayDialog::makeStructureItem(std::shared_ptr<Cpp> cpp, QSta
         case STRING:
         {
             userRoles.clear();
+            userRoles.append({SIGNAL_PROTOCOL, SOMEIP_FRM});
+            userRoles.append({SOMEIP_VALUETYPE, SOMEIP_STRING});
             userRoles.append({SIGNAL_TYPE, signalString});
-            userRoles.append({SIGNAL_PROTOCOL, SOMEIP_STRING});
             auto strItem{createNodeItemAndSetParamit(subEle->shortName.data(), userRoles, true)};
             structItem_1->appendRow(strItem);
             break;
@@ -1286,7 +1281,8 @@ void PanelSiganalDisplayDialog::makeItemByCategory(std::shared_ptr<Cpp> cpp, QSt
     case TYPE_REFERENCE:
     {
         setTypeReferenceItemType(parentItem, cpp);
-        parentItem->setData(SOMEIP_TYPEREFERENCE, SIGNAL_PROTOCOL);
+        parentItem->setData(SOMEIP_FRM, SIGNAL_PROTOCOL);
+        parentItem->setData(SOMEIP_TYPEREFERENCE, SOMEIP_VALUETYPE);
         break;
     }
     case VECTOR:
@@ -1306,8 +1302,9 @@ void PanelSiganalDisplayDialog::makeItemByCategory(std::shared_ptr<Cpp> cpp, QSt
     }
     case STRING:
     {       
-        parentItem->setData(SIGNAL_TYPE, signalString);
-        parentItem->setData(SOMEIP_STRING, SIGNAL_PROTOCOL);
+        parentItem->setData(SOMEIP_FRM, SIGNAL_PROTOCOL);
+        parentItem->setData(SOMEIP_STRING, SOMEIP_VALUETYPE);
+        parentItem->setData(signalString, SIGNAL_TYPE);
     }
     default:
     {
@@ -1345,7 +1342,8 @@ void PanelSiganalDisplayDialog::setTypeReferenceItemType(QStandardItem *item, st
         break;
     }
     }
-    item->setData(SOMEIP_TYPEREFERENCE, SIGNAL_PROTOCOL);
+    item->setData(SOMEIP_FRM, SIGNAL_PROTOCOL);
+    item->setData(SOMEIP_TYPEREFERENCE, SOMEIP_VALUETYPE);
     item->setData(QVariant::fromValue(cpp), RESTORE_CPPSTRUCT);
 }
 
