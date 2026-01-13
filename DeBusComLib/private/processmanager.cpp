@@ -3,6 +3,8 @@
 
 #include <stdio.h>
 #include <thread>
+#include <iostream>
+#include <vector>
 
 using namespace std;
 
@@ -17,13 +19,14 @@ std::wstring Utf8ToWchar(const std::string& utf8Str) {
     if (len == 0) {
         return L"";
     }
-    std::wstring wstr(len, L'\0');
-    MultiByteToWideChar(CP_UTF8, 0, utf8Str.c_str(), -1, &wstr[0], len);
-    return wstr;
+    std::vector<WCHAR> buffer(len);
+    MultiByteToWideChar(CP_UTF8, 0, utf8Str.c_str(), -1, &buffer[0], len);
+    return std::wstring(buffer.data());
 }
 
-bool launch_DeBusManager(const char *iEnginePath,bool asService) {
-    bool res = false;
+bool launch_DeBusManager(const char *iEnginePath,bool asService)
+{
+    bool hasStart = false;
     HANDLE hToolHelp32Snapshot;
     hToolHelp32Snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     PROCESSENTRY32 pe = { sizeof(PROCESSENTRY32) };
@@ -36,7 +39,7 @@ bool launch_DeBusManager(const char *iEnginePath,bool asService) {
         des[len] = '\0';
         if (!strcmp(des, DevManagerName))
         {
-            res = true;
+            hasStart = true;
             free(des);
             break;
         }
@@ -44,54 +47,50 @@ bool launch_DeBusManager(const char *iEnginePath,bool asService) {
         isSuccess = Process32Next(hToolHelp32Snapshot, &pe);
     }
     CloseHandle(hToolHelp32Snapshot);
-    if (!res) {
-        STARTUPINFO si = { sizeof(si) };
-        PROCESS_INFORMATION pi;
-        std::string processName(iEnginePath);
-        si.dwFlags = STARTF_USESHOWWINDOW;	// 指定wShowWindow成员有效
-        si.wShowWindow = TRUE;			// 此成员设为TRUE的话则显示新建进程的主窗口，
-        /// @date: 2025.08.20 change by mahg
-        /// @brief:输入字符串改为UTF-8编码，以支持中文路径
-        // std::wstring wstr(processName.begin(),processName.end());
-        std::wstring wstr=Utf8ToWchar(processName);
-        if(wstr.empty()) //字符转化失败
-            return false;
-        if(!asService)
-        {
-            bool ret=::CreateProcess(wstr.c_str(),
-                                     NULL,
-                                     NULL,
-                                     NULL,
-                                     false,
-                                     DETACHED_PROCESS,
-                                     NULL,
-                                     NULL,
-                                     &si,
-                                     &pi
-                                     );
-            std::this_thread::sleep_for(std::chrono::milliseconds(2500));
-            return ret;
-        }
-        else{
-            std::wstring argv=L"-hide";
-            wstr=wstr+L" "+argv;
-            bool ret=::CreateProcess(NULL,
-                                     const_cast<LPWSTR>(wstr.c_str()),
-                                     NULL,
-                                     NULL,
-                                     false,
-                                     DETACHED_PROCESS,
-                                     NULL,
-                                     NULL,
-                                     &si,
-                                     &pi
-                                     );
 
+    STARTUPINFO si = { sizeof(si) };
+    PROCESS_INFORMATION pi;
+    std::string processName(iEnginePath);
+    si.dwFlags = STARTF_USESHOWWINDOW;	// 指定wShowWindow成员有效
+    si.wShowWindow = TRUE;			// 此成员设为TRUE的话则显示新建进程的主窗口，
+    std::wstring wstr=Utf8ToWchar(processName);
+    if(wstr.empty()) //字符转化失败
+        return false;
+    if(!asService)
+    {
+        bool ret=::CreateProcess(wstr.c_str(),
+                                   NULL,
+                                   NULL,
+                                   NULL,
+                                   false,
+                                   DETACHED_PROCESS,
+                                   NULL,
+                                   NULL,
+                                   &si,
+                                   &pi
+                                   );
+        if(!hasStart)//之前没启动过
             std::this_thread::sleep_for(std::chrono::milliseconds(2500));
-            return ret;
-        }
+        return ret;
     }
-    return res;
+    else{
+        //参数前必须有个空格
+        std::wstring argv=L" -hide";
+        bool ret=::CreateProcess(wstr.c_str(),
+                                   const_cast<LPWSTR>(argv.c_str()),
+                                   NULL,
+                                   NULL,
+                                   false,
+                                   DETACHED_PROCESS,
+                                   NULL,
+                                   NULL,
+                                   &si,
+                                   &pi
+                                   );
+        if(!hasStart)//之前没启动过
+            std::this_thread::sleep_for(std::chrono::milliseconds(2500));
+        return ret;
+    }
 }
 
 #elif defined(__linux__)
@@ -154,8 +153,8 @@ bool checkIengineRun()
 
 bool launch_DeBusManager(const char *iEnginePath,bool asService) {
 
-    if(checkIengineRun())
-        return true;
+    // if(checkIengineRun())
+    //     return true;
 
     pid_t pid = fork();
     switch(pid)

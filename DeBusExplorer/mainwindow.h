@@ -191,6 +191,8 @@ private slots:
 
     void on_addShortCut_clicked();
 
+    void on_openIengine_clicked();
+
 private:
     Ui::MainWindow *ui;
     QButtonGroup *m_leftBtnGroup = nullptr;

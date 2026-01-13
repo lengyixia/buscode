@@ -146,7 +146,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     });
     if(this->getItemType() == ItemType::ControlGroupBox)
     {
-        menu.addAction(QIcon(":/resource/images/mainwindow/deletewindow.png"),tr("Break up the GroupBox"),[&]()
+        menu.addAction(QIcon(":/resource/images/panelIcon/breakup.svg"),tr("Break up the GroupBox"),[&]()
         {
             ButtonNames btnNames;
             btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
@@ -161,13 +161,13 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
                 }
             }
         });
-        auto verticalAction = menu.addAction(QIcon(":/resource/images/panelIcon/svg_vertical.svg"),tr("Add Vertical Layout"),[&]()
+        auto verticalAction = menu.addAction(QIcon(":/resource/images/panelIcon/svg_horizontal.svg"),tr("Add Vertical Layout"),[&]()
         {
             setGroupboxLayoutType(1);
         });
         verticalAction->setCheckable(true);
         verticalAction->setChecked(getGroupboxLayoutType() == 1);
-        auto horizonlayoutAction = menu.addAction(QIcon(":/resource/images/panelIcon/svg_horizontal.svg"),tr("Add Horizontal Layout"),[&]()
+        auto horizonlayoutAction = menu.addAction(QIcon(":/resource/images/panelIcon/svg_vertical.svg"),tr("Add Horizontal Layout"),[&]()
         {
             setGroupboxLayoutType(2);
         });
@@ -176,7 +176,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     }
     else
     {
-        menu.addAction(QIcon(":/resource/mainwindow/tb_clear.png"),tr("Delete"),[&]()
+        menu.addAction(QIcon(":/resource/images/mainwindow/deletewindow.png"),tr("Delete"),[&]()
         {
             ButtonNames btnNames;
             btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
@@ -206,13 +206,13 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     }
     if(this->getItemType() == ItemType::ControlGroupBox)
     {
-        QAction *act = menu.addAction("Delete All");
+        QAction *act = menu.addAction(QIcon(":/resource/images/mainwindow/deletewindow.png"),"Delete All");
         connect(act, &QAction::triggered, [=](){
             ButtonNames btnNames;
             btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
             auto ret = AppMessageBox::information(this,tr("Please confirm deletion"),tr("This operation will delete the group box and all the controls it contains. Please operate with caution."),btnNames);
             if(ret == ButtonValue::Yes){
-                for(auto panel : this->m_PanelList)
+                for(auto& panel : this->m_PanelList)
                 {
                     emit sigRemoveItem(dynamic_cast<PanelWidgetBase*>(panel));
                     panel->deleteLater();
@@ -249,7 +249,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
         }
     }
 
-    for(auto item:list)
+    for(auto& item:list)
     {
         auto panelModule = qobject_cast<ControlGroupBox*>(item->getBelongingGb());
         if (panelModule)
@@ -261,7 +261,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
             maxZValue=item->zValue();
         }
         QString actionText=tr("Put %1 To Front").arg(item->getText());
-        menu.addAction(actionText,[=]()
+        menu.addAction(QIcon(":/resource/images/panelIcon/Put_up_24.svg"),actionText,[=]()
         {
             item->raise();
             item->setZValue(maxZValue+1);
@@ -269,7 +269,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
 
     }
 
-    for(auto item:list)
+    for(auto& item:list)
     {
         auto panelModule = qobject_cast<ControlGroupBox*>(item->getBelongingGb());
         if (panelModule)
@@ -281,19 +281,19 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
             maxZValue=item->zValue();
         }
         QString actionText=tr("Put %1 To Back").arg(item->getText());
-        menu.addAction(actionText,[=]()
+        menu.addAction(QIcon(":/resource/images/panelIcon/Put_down_24.svg"),actionText,[=]()
         {
             item->lower();
             item->setZValue(minZValue-1);
         });
     }
     //=========================
-    QAction* act = new QAction("Copy");
+    QAction* act = new QAction(QIcon(":/resource/images/panelIcon/copy.svg"),"Copy");
     menu.addAction(act);
     connect(act, &QAction::triggered, [=](){
         p_BelongPanelView->addCopyControls(this);
     });
-    menu.addAction(QIcon(":/resource/images/monitorpage/setting.png"),tr("Add to My Components List"),[&]()
+    menu.addAction(QIcon(":/resource/images/panelIcon/add_to_component.svg"),tr("Add to My Components List"),[&]()
     {
         QString name;
         bool isTheNameExist{false};

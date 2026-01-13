@@ -4,7 +4,7 @@
 #include <QDir>
 #include "canconnmanager.h"
 
-extern bool showWindow;
+extern bool runAsUi;
 SettingsDialog::SettingsDialog(int tcpport, int udpport, int loglevel, int logdest, QWidget *parent) :
     QDialog(parent),
     ui(new Ui::SettingsDialog)
@@ -14,8 +14,8 @@ SettingsDialog::SettingsDialog(int tcpport, int udpport, int loglevel, int logde
     ui->spinBox_2->setValue(udpport);
     ui->cbLogLevel->setCurrentIndex(loglevel);
     ui->cbLogOutput->setCurrentIndex(logdest);
-    ui->asUi->setChecked(showWindow);
-    ui->asService->setChecked(!showWindow);
+    ui->asUi->setChecked(runAsUi);
+    ui->asService->setChecked(!runAsUi);
 
     ui->spinBox_3->setValue(devCommManager->getUdpDetectSelfPort());
 }

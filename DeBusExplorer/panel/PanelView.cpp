@@ -1789,7 +1789,7 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
             return;
         }
         QMenu menu;
-        QAction* act = menu.addAction("Add to GroupBox");
+        QAction* act = menu.addAction(QIcon(":/resource/images/panelIcon/CreatGroupBox.svg"),"Create GroupBox");
         connect(act, &QAction::triggered, [=](){
             QList<QFrame*> tmpSelectedFrames;
             getCopyControlsFromSelectedFrames1(selectedFrames, tmpSelectedFrames);
@@ -1815,7 +1815,7 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
             gb->setZValue(minZValue - 1);
             gb->lower();
             gb->move(dragRect.topLeft() - borderDpos);
-            for(auto frame : tmpSelectedFrames)
+            for(auto& frame : tmpSelectedFrames)
             {
                 static_cast<PanelWidgetBase*>(frame)->setBelongingGb(gb);
                 panelLoc.append(frame->pos() - gb->pos());
@@ -1828,7 +1828,7 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
             dragRect = QRect();
             update();
         });
-        QAction* act1 = menu.addAction("Delete All");
+        QAction* act1 = menu.addAction(QIcon(":/resource/images/mainwindow/deletewindow.png"),"Delete All");
         connect(act1, &QAction::triggered, [=](){
             ButtonNames btnNames;
             btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
@@ -1858,7 +1858,7 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
 
         });
 
-        QAction* act2 = menu.addAction("Copy");
+        QAction* act2 = menu.addAction(QIcon(":/resource/images/panelIcon/copy.svg"),"Copy");
         connect(act2, &QAction::triggered, [=](){
             m_LastCopyControls.clear();
             m_LastCopyControlsdPos.clear();
@@ -1870,7 +1870,7 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
             }
             else
             {
-                for(auto ele : tmpSelectedFrames)
+                for(auto &ele : tmpSelectedFrames)
                 {
                     if(m_LastCopyControls.isEmpty())
                     {
@@ -1895,7 +1895,7 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
     if(!isClickOnChildWidget(pos))
     {
         QMenu menu;
-        QAction* act = menu.addAction("Paste");
+        QAction* act = menu.addAction(QIcon(":/resource/images/panelIcon/paste.svg"),"Paste");
         if(m_LastCopyControls.isEmpty())
         {
             act->setEnabled(false);
@@ -1903,7 +1903,7 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
         connect(act, &QAction::triggered, this, [=](){
             int index = 0;
             QPoint dxdy = QPoint(0, 0);
-            for(auto ele : m_LastCopyControls)
+            for(auto& ele : m_LastCopyControls)
             {
                 ItemType type = ele->getItemType();
                 PanelWidgetBase* control = addModuleToScene(int(type));
@@ -1933,7 +1933,7 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
                         getControlGroupBoxdxdy(ele, panelList, dxdyPos);
 
                         int index = 0;
-                        for(auto panel : panelList)
+                        for(auto& panel : panelList)
                         {
                             ItemType type = panel->getItemType();
                             PanelWidgetBase* childControl = addModuleToScene(int(type));
@@ -1955,7 +1955,7 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
                         {
                             QList<PanelWidgetBase*> panelList;
                             controlBox->getPanelList(panelList);
-                            for (auto panel: panelList)
+                            for (auto& panel: panelList)
                             {
                                 ItemType type = panel->getItemType();
                                 PanelWidgetBase* childControl = addModuleToScene(int(type));
@@ -1991,7 +1991,7 @@ QList<PanelWidgetBase *> PanelView::getModuleUnderCursor(const QPoint &p)
 {
     auto mpos=mapFromGlobal(p);
     QList<PanelWidgetBase*> moduleUnderCursor;
-    for(auto item:m_moduleList)
+    for(auto& item:m_moduleList)
     {
         auto pos=item->geometry();
         if(pos.contains(mpos))
@@ -2277,7 +2277,7 @@ void PanelView::initConnect(PanelWidgetBase *widget)
         {
             QList<PanelWidgetBase*> panelList;
             dynamic_cast<ControlGroupBox*>(item)->getPanelList(panelList);
-            for(auto panel : panelList)
+            for(auto& panel : panelList)
             {
                 panel->setBelongingGb(nullptr);
             }
@@ -2324,7 +2324,7 @@ void PanelView::handleSelection()
 {
     selectedFrames.clear();
 
-    for(auto item : m_moduleList)
+    for(auto& item : m_moduleList)
     {
         QRect itemGeometry = item->geometry();
 
@@ -2488,7 +2488,7 @@ void PanelView::initShortCut()
         {
             QList<QFrame*> tmpSelectedFrames;
             getCopyControlsFromSelectedFrames(selectedFrames, tmpSelectedFrames);
-            for(auto ele : tmpSelectedFrames)
+            for(auto& ele : tmpSelectedFrames)
             {
                 if(m_LastCopyControls.isEmpty())
                 {
@@ -2540,7 +2540,7 @@ void PanelView::initShortCut()
                     dynamic_cast<ControlGroupBox*>(ele)->getPanelList(panelList);
                     getControlGroupBoxdxdy(ele, panelList, dxdyPos);
                     int index = 0;
-                    for(auto panel : panelList)
+                    for(auto& panel : panelList)
                     {
                         ItemType type = panel->getItemType();
                         PanelWidgetBase* childControl = addModuleToScene(int(type));
@@ -2562,7 +2562,7 @@ void PanelView::initShortCut()
                     {
                         QList<PanelWidgetBase*> panelList;
                         controlBox->getPanelList(panelList);
-                        for (auto panel: panelList)
+                        for (auto& panel: panelList)
                         {
                             ItemType type = panel->getItemType();
                             PanelWidgetBase* childControl = addModuleToScene(int(type));
@@ -2719,7 +2719,7 @@ void PanelView::addNewControlGroupBox()
 void PanelView::copyControls()
 {
     m_LastCopyControls.clear();
-    for(auto ele : selectedFrames)
+    for(auto& ele : selectedFrames)
     {
         m_LastCopyControls.append(dynamic_cast<PanelWidgetBase*>(ele));
     }
@@ -2738,6 +2738,9 @@ void PanelView::setLastClickControl(PanelWidgetBase *control)
 
 void PanelView::onRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName, const QByteArray &bytes,int status)
 {
+    Q_UNUSED(method);
+    Q_UNUSED(bytes);
+    Q_UNUSED(status);
     // 遍历 m_moduleList
     for (PanelWidgetBase* item : m_moduleList)
     {
