@@ -779,7 +779,7 @@ void PanelView::dropEvent(QDropEvent *event)
                         if (controlBox)
                         {
                             m_lastNewItem->setBelongingGb(panel);
-                            controlBox->addModule(event->pos(), m_lastNewItem);
+                            controlBox->addModule(m_lastNewItem->mapToGlobal(QPoint(0,0)), m_lastNewItem);
                             locFlag = true;
                         }
                     }
@@ -1953,15 +1953,30 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
                         auto objGroupBox = qobject_cast<ControlGroupBox*>(control);
                         if (objGroupBox && controlBox)
                         {
+                                                            qDebug() << objGroupBox->mapToGlobal(QPoint(0, 0));
                             QList<PanelWidgetBase*> panelList;
                             controlBox->getPanelList(panelList);
+                            if (controlBox->getGroupboxLayoutType() == 1)
+                            {
+                                std::sort(panelList.begin(), panelList.end(), [=](PanelWidgetBase* a1, PanelWidgetBase *a2){
+                                    return a1->mapToGlobal(QPoint(0,0)).y() < a2->mapToGlobal(QPoint(0,0)).y();
+                                });
+                            }
+                            if (controlBox->getGroupboxLayoutType() == 2)
+                            {
+                                std::sort(panelList.begin(), panelList.end(), [=](PanelWidgetBase* a1, PanelWidgetBase *a2){
+                                    return a1->mapToGlobal(QPoint(0,0)).x() < a2->mapToGlobal(QPoint(0,0)).x();
+                                });
+                            }
+                            QList<PanelWidgetBase*> innerModuleList;
                             for (auto& panel: panelList)
                             {
                                 ItemType type = panel->getItemType();
                                 PanelWidgetBase* childControl = addModuleToScene(int(type));
                                 childControl->copyControl(panel);
-                                objGroupBox->addModule(panel->pos(), childControl);
+                                innerModuleList.append(childControl);
                             }
+                            objGroupBox->addModules(innerModuleList);
                         }
                     }
                 }
@@ -2567,7 +2582,7 @@ void PanelView::initShortCut()
                             ItemType type = panel->getItemType();
                             PanelWidgetBase* childControl = addModuleToScene(int(type));
                             childControl->copyControl(panel);
-                            objGroupBox->addModule(panel->pos(), childControl);
+                            objGroupBox->addModule(panel->mapToGlobal(QPoint(0, 0)), childControl);
                         }
                     }
                 }

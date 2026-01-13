@@ -292,7 +292,7 @@ void ControlGroupBox::loadCustomComponentPara(const QString &customComponentName
         }
         else
         {
-            addModule(QPoint(x, y), progressbar);
+            addModule(QPoint(x, y) + this->mapToGlobal(QPoint(0, 0)), progressbar);
         }
 
     }
@@ -354,7 +354,7 @@ void ControlGroupBox::initControlGroupBox()
             }
             else
             {
-                addModule(panel->pos(), panel);
+                addModule(panel->mapToGlobal(QPoint(0, 0)), panel);
             }
         }
     }
@@ -562,15 +562,14 @@ void ControlGroupBox::addModule(const QPoint &pos, PanelWidgetBase *control)
             auto widgetList = getWidgetsFromLayout(p_vboxLayout);
             for (auto widget: widgetList)
             {
-                auto posDis = widget->pos() - pos;
-                auto dis2 = posDis.x() * posDis.x() + posDis.y() * posDis.y();
-                if (dis2 < minDis)
+                auto posDis = qAbs(widget->mapToGlobal(QPoint(0, 0)).y() - pos.y());
+                if (posDis < minDis)
                 {
                     index = p_vboxLayout->indexOf(widget);
-                    minDis = dis2;
+                    minDis = posDis;
                 }
             }
-            p_vboxLayout->insertWidget(index, control);
+            p_vboxLayout->insertWidget(index + 1, control);
         }
     }
     else if (getGroupboxLayoutType() == 2)
@@ -584,18 +583,48 @@ void ControlGroupBox::addModule(const QPoint &pos, PanelWidgetBase *control)
             auto widgetList = getWidgetsFromLayout(p_hboxLayout);
             for (auto widget: widgetList)
             {
-                auto posDis = widget->pos() - pos;
-                auto dis2 = posDis.x() * posDis.x() + posDis.y() * posDis.y();
-                if (dis2 < minDis)
+                auto posDis = qAbs(widget->mapToGlobal(QPoint(0, 0)).x() - pos.x());
+                if (posDis < minDis)
                 {
                     index = p_hboxLayout->indexOf(widget);
-                    minDis = dis2;
+                    minDis = posDis;
                 }
             }
-            p_hboxLayout->insertWidget(index, control);
+            p_hboxLayout->insertWidget(index + 1, control);
         }
     }
     control->show();
+}
+
+void ControlGroupBox::addModules(QList<PanelWidgetBase *> controls)
+{
+    if (getGroupboxLayoutType() == 0)
+        return;
+    for (auto control: controls)
+    {
+        control->setBelongingGb(this);
+        if (m_PanelList.indexOf(control) == -1)
+            m_PanelList.append(control);
+        if (getGroupboxLayoutType() == 1)
+        {
+            if (p_vboxLayout)
+            {
+                if (p_vboxLayout->indexOf(control) != -1)
+                    return;
+                p_vboxLayout->addWidget(control);
+            }
+        }
+        else if (getGroupboxLayoutType() == 2)
+        {
+            if (p_hboxLayout)
+            {
+                if (p_hboxLayout->indexOf(control) != -1)
+                    return;
+                p_hboxLayout->addWidget(control);
+            }
+        }
+        control->show();
+    }
 }
 
 void ControlGroupBox::removeModule(PanelWidgetBase *control)

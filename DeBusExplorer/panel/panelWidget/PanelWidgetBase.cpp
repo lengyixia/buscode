@@ -1742,7 +1742,7 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
                     auto widgetbase = qobject_cast<PanelWidgetBase*>(panel);
                     if (widgetbase && widgetbase->getItemType() != ItemType::ControlGroupBox)
                     {
-                        controlBox->addModule(panel->pos(), qobject_cast<PanelWidgetBase*>(panel));
+                        controlBox->addModule(panel->mapToGlobal(QPoint(0, 0)), qobject_cast<PanelWidgetBase*>(panel));
                     }
                 }
             }
@@ -1758,7 +1758,7 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
                     auto groupbox = qobject_cast<ControlGroupBox*>(control);
                     if (groupbox)
                     {
-                        groupbox->addModule(this->pos(), this);
+                        groupbox->addModule(this->mapToGlobal(QPoint(0, 0)), this);
                     }
                 }
             }
