@@ -54,8 +54,8 @@ public:
     bool operator==(const PanelWidgetBase &item);
     virtual void loadCfg(const PAttriArray &attri);
     virtual void saveCfg(PAttriArray& attri);
-    ItemType getItemType(){return m_ItemType;}  //组件具体类型（led，tarck bar...）
-    component getComType(){return m_type;}      //组件类型（发送组件，显示组件）
+    ItemType getItemType()const{return m_ItemType;}  //组件具体类型（led，tarck bar...）
+    component getComType()const{return m_type;}      //组件类型（发送组件，显示组件）
 
     /// @date: 2024.08.23 change by jyq
     /// @brief:panelwiew接收总线数据，找到本组件绑定的信号后，通过

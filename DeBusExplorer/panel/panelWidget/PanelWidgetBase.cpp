@@ -205,7 +205,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     }
     if(this->getItemType() == ItemType::ControlGroupBox)
     {
-        QAction *act = menu.addAction(QIcon(":/resource/images/mainwindow/deletewindow.png"),"Delete All");
+        QAction *act = menu.addAction(QIcon(":/resource/images/mainwindow/deletewindow.png"),tr("Delete All"));
         connect(act, &QAction::triggered, [=](){
             ButtonNames btnNames;
             btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
@@ -287,7 +287,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
         });
     }
     //=========================
-    QAction* act = new QAction(QIcon(":/resource/images/panelIcon/copy.svg"),"Copy");
+    QAction* act = new QAction(QIcon(":/resource/images/panelIcon/copy.svg"),tr("Copy"));
     menu.addAction(act);
     connect(act, &QAction::triggered, [=](){
         p_BelongPanelView->addCopyControls(this);
@@ -521,7 +521,7 @@ void PanelWidgetBase::loadCfg(const PAttriArray &attri)
             QString propath=attri->getAttriValue("ProPath").toString();
             if(!QFileInfo(fileName).isFile())
             {
-                fileName=QString("%1/%2").arg(QFileInfo(propath).path()).arg(QFileInfo(fileName).fileName());
+                fileName=QString("%1/%2").arg(QFileInfo(propath).path(),QFileInfo(fileName).fileName());
             }
             auto interfacePtr=AppSingleton<ArxmlServiceInfo>::instance().getInterfaceByInsName(fileName,instanceName);
             if(interfacePtr==nullptr) return;
@@ -618,12 +618,13 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
             attri->setAttribute("fileName", m_sig.m_fileName);
         }
         auto roleinNetwork{SomeIpManager::Instance()->getInstanceRole(m_sig.m_fileName, m_sig.m_instanceName)};
-        FieldValue tmpValue;
+        FieldValue tmpValue{nullptr,0};
 
         if (roleinNetwork == Server)
         {
             SomeIpManager::Instance()->readServiceFieldValue(m_sig.m_serviceId, m_sig.m_fieldName.toStdString().data(), &tmpValue);
         }
+
         CharVector tmpData(tmpValue.value,tmpValue.value+tmpValue.len);
         QString dataStr = vectorToHexString(tmpData);
         attri->setAttribute("someipData", dataStr);
@@ -909,7 +910,7 @@ void PanelWidgetBase:: setFrameWidth(int width)
     {
         width=m_leaveBorderWidth;
     }
-    setStyleSheet(QString("#")+m_moduleName+tr("{border:%1px ").arg(width)+tr(" solid ")+color2rgb(DYColor,"rgb")+";background-color:"+color2rgb(m_backgroundColor,"rgba")+";}");
+    setStyleSheet(QString("#")+m_moduleName+QString("{border:%1px ").arg(width)+QString(" solid ")+color2rgb(DYColor,"rgb")+";background-color:"+color2rgb(m_backgroundColor,"rgba")+";}");
 }
 
 void PanelWidgetBase::resizeEditor(PanelPropertyEditorDialog *editor)
@@ -1117,7 +1118,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
             QList<PanelWidgetBase*> panelList;
             getAllOverlappingControls(panelList);
             bool flag = false;
-            for(auto panel : panelList)
+            for(auto & panel : panelList)
             {
                 if(panel->getItemType() == ItemType::ControlGroupBox)
                 {
@@ -1254,7 +1255,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
             if(childComponentList.length()>1&&(pressedRightBottom||pressedRight||pressedBottom))
             {
                 controlBox->clearAlignmentLine();
-                for(auto module:childComponentList)
+                for(auto &module:childComponentList)
                 {
                     if(module==this)
                     {
@@ -1313,7 +1314,7 @@ void PanelWidgetBase::mouseMoveEvent(QMouseEvent *event)
             else if(childComponentList.length()>1&&m_isMousePress)
             {
                 controlBox->clearAlignmentLine();
-                for(auto module:childComponentList)
+                for(auto& module:childComponentList)
                 {
                     if(module==this)
                     {
@@ -1661,7 +1662,7 @@ void PanelWidgetBase::mousePressEvent(QMouseEvent *event)
                 if (this->getGroupboxLayoutType() == 0) // 当GroupBox内没有布局时，Press事件获取坐标，move时间根据获取的坐标差值对子部件进行移动
                 {
                     m_PanelLoc.clear();
-                    for(auto panel:this->m_PanelList)
+                    for(auto const& panel:std::as_const(this->m_PanelList))
                     {
                         m_PanelLoc.append(mapToGlobal(panel->pos()) - mapToGlobal(this->pos()));
                     }
@@ -1706,7 +1707,7 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
                 {
                     return;
                 }
-                for(auto panel:this->m_PanelList)
+                for(auto& panel:this->m_PanelList)
                 {
                     m_PanelLoc.append(mapToGlobal(panel->pos()) - mapToGlobal(this->pos()));
                 }
@@ -1726,7 +1727,7 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
             {
                 p_BelongPanelView->getFollowersInsideGroupBox(this);
                 auto controlBox = qobject_cast<ControlGroupBox*>(this);
-                for(auto panel:this->m_PanelList)
+                for(auto& panel:std::as_const(this->m_PanelList))
                 {
                     auto widgetbase = qobject_cast<PanelWidgetBase*>(panel);
                     if (widgetbase && widgetbase->getItemType() != ItemType::ControlGroupBox)
@@ -1740,7 +1741,7 @@ void PanelWidgetBase::mouseReleaseEvent(QMouseEvent *event)
         {
             QList<PanelWidgetBase *> overlappingControls;
             getAllOverlappingControls(overlappingControls);
-            for (auto control: overlappingControls)
+            for(auto & control:std::as_const(overlappingControls))
             {
                 if (control != this && control->getItemType() == ItemType::ControlGroupBox)
                 {
