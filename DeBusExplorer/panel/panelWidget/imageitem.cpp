@@ -25,7 +25,7 @@ ImageItem::ImageItem(QWidget *parent) :
 
 void ImageItem::setText(const QString &text)
 {
-    PanelWidgetBase::setText(text);
+    m_text=text;
     ui->label->setText(text);
 }
 
@@ -45,7 +45,7 @@ void ImageItem::setTextColor(const QColor &color)
 void ImageItem::setTextFont(const QFont &font)
 {
     ui->label->setFont(font);
-    PanelWidgetBase::setTextFont(font);
+    m_textFont=font;
 }
 
 ImageItem::~ImageItem()

@@ -178,7 +178,7 @@ void DisplayValue::copyControl(PanelWidgetBase *control)
 
 void DisplayValue::setText(const QString &text)
 {
-    PanelWidgetBase::setText(text);
+    m_text=text;
     ui->label_text->setText(text);
 }
 
@@ -191,7 +191,7 @@ void DisplayValue::setTextColor(const QColor &color)
 
 void DisplayValue::setTextFont(const QFont &textFont)
 {
-    PanelWidgetBase::setTextFont(textFont);
+    m_textFont=textFont;
     ui->label_text->setFont(textFont);
     ui->label->setFont(textFont);
 }

@@ -45,7 +45,7 @@ QFont GroupBox::getTextFont() const
 void GroupBox::setTextFont(const QFont &font)
 {
     ui->label->setFont(font);
-    PanelWidgetBase::setTextFont(font);
+    m_textFont=font;
 }
 
 void GroupBox::updateAppearanceBySignal(const signalInfo &)
@@ -97,7 +97,7 @@ QMap<QString,QList<signalInfo>> GroupBox::getGroupBox()
 void GroupBox::setText(const QString &text)
 {
     ui->label->setText(text);
-    PanelWidgetBase::setText(text);
+    m_text=text;
 }
 
 void GroupBox::setTextColor(const QColor &color)

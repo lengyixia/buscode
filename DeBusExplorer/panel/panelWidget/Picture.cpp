@@ -34,7 +34,7 @@ Picture::Picture(QWidget *parent) :
 void Picture::setText(const QString &text)
 {
     ui->label->setText(text);
-    PanelWidgetBase::setText(text);
+    m_text=text;
 }
 
 void Picture::setTextColor(const QColor &color)
@@ -53,7 +53,7 @@ void Picture::setTextColor(const QColor &color)
 void Picture::setTextFont(const QFont &font)
 {
     ui->label->setFont(font);
-    PanelWidgetBase::setTextFont(font);
+    m_textFont=font;
 }
 
 void Picture::loadCfg(const PAttriArray &attri)

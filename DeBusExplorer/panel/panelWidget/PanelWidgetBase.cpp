@@ -41,7 +41,6 @@ PanelWidgetBase::PanelWidgetBase( QWidget *parent)
 
     m_textFont.setFamily("等线");
     m_textFont.setPointSize(12);
-    setTextFont(m_textFont);
     QTimer::singleShot(5,this,[&](){
         setFrameWidth(m_leaveBorderWidth);
         setTextColor(m_textColor);
@@ -428,20 +427,11 @@ void PanelWidgetBase::setModuleName(const QString &moduleName)
     m_moduleName=moduleName;
 }
 
-void PanelWidgetBase::setText(const QString &text)
-{
-    m_text=text;
-}
 
 void PanelWidgetBase::setBackgroundColor(const QColor &backgroundColor)
 {
     m_backgroundColor=backgroundColor;
     setFrameWidth(m_leaveBorderWidth);
-}
-
-void PanelWidgetBase::setTextFont(const QFont &font)
-{
-    m_textFont=font;
 }
 
 void PanelWidgetBase::setRunningMode(bool mode)
@@ -629,13 +619,12 @@ void PanelWidgetBase::saveCfg(PAttriArray &attri)
         }
         auto roleinNetwork{SomeIpManager::Instance()->getInstanceRole(m_sig.m_fileName, m_sig.m_instanceName)};
         FieldValue tmpValue;
-        CharVector tmpData;
+
         if (roleinNetwork == Server)
         {
             SomeIpManager::Instance()->readServiceFieldValue(m_sig.m_serviceId, m_sig.m_fieldName.toStdString().data(), &tmpValue);
         }
-        tmpData.resize(tmpValue.len);
-        memcpy(tmpData.data(), tmpValue.value, tmpData.size());
+        CharVector tmpData(tmpValue.value,tmpValue.value+tmpValue.len);
         QString dataStr = vectorToHexString(tmpData);
         attri->setAttribute("someipData", dataStr);
     }

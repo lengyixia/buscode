@@ -39,7 +39,7 @@ VerticalTrackBar::~VerticalTrackBar()
 void VerticalTrackBar::setText(const QString &text)
 {
     ui->label_text->setText(text);
-    PanelWidgetBase::setText(text);
+    m_text=text;
 }
 
 void VerticalTrackBar::setTextColor(const QColor &color)
@@ -62,7 +62,7 @@ void VerticalTrackBar::setTextColor(const QColor &color)
 void VerticalTrackBar::setTextFont(const QFont &font)
 {
     ui->label_text->setFont(font);
-    PanelWidgetBase::setTextFont(font);
+    m_textFont=font;
 }
 
 void VerticalTrackBar::loadCfg(const PAttriArray &attri)

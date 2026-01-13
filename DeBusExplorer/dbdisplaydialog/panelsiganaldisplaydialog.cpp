@@ -83,7 +83,7 @@ QStandardItem *PanelSiganalDisplayDialog::getSomeipItem(const QString &itemInfo)
     return findItemByUserRoleData(m_ethRootItem, itemInfo);
 }
 
-void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname, QString signame, quint32 id)
+void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,const QString& vname, const QString& signame, quint32 id)
 {
     double defaultValue = 0.0;
 
@@ -139,8 +139,8 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
                           int r1index{a.indexOf(']')};
                           int l2index{b.indexOf('[')};
                           int r2index{b.indexOf(']')};
-                          int index1{a.mid(l1index + 1, r1index - l1index - 1).toInt()};
-                          int index2{b.mid(l2index + 1, r2index - l2index - 1).toInt()};
+                          int index1{a.midRef(l1index + 1, r1index - l1index - 1).toInt()};
+                          int index2{b.midRef(l2index + 1, r2index - l2index - 1).toInt()};
                           return index1 < index2;
                       });
             sigInfo.m_minPhyValue=signal->minimumPhyValue();
@@ -205,8 +205,8 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,QString vname
                           int r1index{a.indexOf(']')};
                           int l2index{b.indexOf('[')};
                           int r2index{b.indexOf(']')};
-                          int index1{a.mid(l1index + 1, r1index - l1index - 1).toInt()};
-                          int index2{b.mid(l2index + 1, r2index - l2index - 1).toInt()};
+                          int index1{a.midRef(l1index + 1, r1index - l1index - 1).toInt()};
+                          int index2{b.midRef(l2index + 1, r2index - l2index - 1).toInt()};
                           return index1 < index2;
                       });
             sigInfo.m_minPhyValue=signal->minimumPhyValue();
@@ -328,7 +328,7 @@ void PanelSiganalDisplayDialog::fillSomeIpFieldInfo(signalInfo &sigInfo, QStanda
     }
 }
 
-void PanelSiganalDisplayDialog::fillsigGroupInfo(QMap<QString, QList<signalInfo> > &sigGroup,QString groupName ,QString vname, quint32 id)
+void PanelSiganalDisplayDialog::fillsigGroupInfo(QMap<QString, QList<signalInfo> > &sigGroup, const QString &groupName , const QString &vname, quint32 id)
 {
     if(vname.contains("CAN"))
     {
@@ -341,7 +341,7 @@ void PanelSiganalDisplayDialog::fillsigGroupInfo(QMap<QString, QList<signalInfo>
             return;
 
         signalInfo tmp;
-        for(auto signal : sig->signal)
+        for(const QString &signal : std::as_const(sig->signal))
         {
             fillSignalInfo(tmp,vname,signal,id);
             sigGroup[groupName].append(tmp);
@@ -362,7 +362,7 @@ void PanelSiganalDisplayDialog::fillsigGroupInfo(QMap<QString, QList<signalInfo>
         {
             if(signal->name()==groupName)
             {
-                for(const auto &message : signal->m_signals)
+                for(const auto &message : std::as_const(signal->m_signals))
                 {
                     fillSignalInfo(tmp,vname,message->name(),id);
                     sigGroup[groupName].append(tmp);
@@ -374,7 +374,7 @@ void PanelSiganalDisplayDialog::fillsigGroupInfo(QMap<QString, QList<signalInfo>
         {
             if(frame->name()==groupName)
             {
-                for(const auto &message : frame->m_signals)
+                for(const auto &message : std::as_const(frame->m_signals))
                 {
                     fillSignalInfo(tmp,vname,message->name(),id);
                     sigGroup[groupName].append(tmp);
@@ -466,13 +466,22 @@ void PanelSiganalDisplayDialog::setMsgSignalItemVisibility(const QByteArray &vis
                 auto sigIndex=m_sortModel->index(s,0,chnMsg);
                 auto srcSigIndex=m_sortModel->mapToSource(sigIndex);
                 auto item = m_model->itemFromIndex(srcSigIndex);
-                auto type=item->data(SIGNAL_TYPE).toInt();
-                setItemVisibilityFlags(item,visibleArray.at(type));
+                if(item->data(SIGNAL_PROTOCOL).toInt()!=SOMEIP_FRM)
+                {
+                    auto type=item->data(SIGNAL_TYPE).toInt();
+                    setItemVisibilityFlags(item,visibleArray.at(type));
+                }
+                else //对于someip，这一层为field
+                {
+                    setSomeItemVisibilityFlags(sigIndex,visibleArray);
+                }
             }
 
         }
         ui->treeView->setExpanded(msgIndex,!isSelectGroupSignal);
 
+        if(!sigGroupIndex.isValid()) //没有信号组
+            return;
         auto groupNum=m_sortModel->rowCount(sigGroupIndex);
         for(auto g=0;g<groupNum;g++){
             auto groupIndex=m_sortModel->index(g,0,sigGroupIndex);
@@ -495,15 +504,13 @@ void PanelSiganalDisplayDialog::setMsgSignalItemVisibility(const QByteArray &vis
 
         }
         ui->treeView->setExpanded(sigGroupIndex,isSelectGroupSignal);
-
     }
-
 }
 
 
 void PanelSiganalDisplayDialog::setItemVisibilityFlags(QStandardItem *item, bool visible)
 {
-
+    qDebug()<<item->text();
     if (visible)
     {
         item->setFlags(item->flags() | Qt::ItemIsEnabled | Qt::ItemIsSelectable);
@@ -511,6 +518,32 @@ void PanelSiganalDisplayDialog::setItemVisibilityFlags(QStandardItem *item, bool
     else
     {
         item->setFlags(item->flags() & ~Qt::ItemIsEnabled & ~Qt::ItemIsSelectable);
+    }
+}
+
+void PanelSiganalDisplayDialog::setSomeItemVisibilityFlags(const QModelIndex &index, const QByteArray &visibleArray)
+{
+    if(!index.isValid())
+        return;
+    auto childNum=m_sortModel->rowCount(index);
+    if(!childNum)//为叶子节点
+    {
+        auto srcSigIndex=m_sortModel->mapToSource(index);
+        auto item = m_model->itemFromIndex(srcSigIndex);
+        auto someipitemtype=item->data(SOMEIP_ITEMTYPE).toInt();
+        if(someipitemtype!=VECTORSIZE_ITEM) //不是设置VECTORSIZE的节点
+        {
+            auto type=item->data(SIGNAL_TYPE).toInt();
+            setItemVisibilityFlags(item,visibleArray.at(type));
+        }
+    }
+    else
+    {
+        for(auto i=0;i<childNum;i++)
+        {
+            auto subIndex=m_sortModel->index(i,0,index);
+            setSomeItemVisibilityFlags(subIndex,visibleArray);
+        }
     }
 }
 
@@ -549,7 +582,7 @@ StateMap PanelSiganalDisplayDialog::buildModels()
     createSysVarItems(m_sysVarRootItem);
     auto &dbObj = AppSingleton<DataBaseManager>::instance();
     m_model->setHorizontalHeaderLabels(QStringList()<<tr("Name")<<tr("Tx Node")<<tr("Id")<<tr("Comment"));
-    for(const auto &chn : m_chnList)
+    for(const auto &chn : std::as_const(m_chnList))
     {
         if(chn.type==ETHERNET)
         {
@@ -650,14 +683,14 @@ void PanelSiganalDisplayDialog::createCanMessageSigGroupItem(QStandardItem *chnN
         auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
         QStandardItem *messagesItem = createNodeItemAndSetParamit("Signal Groups", userRoles);
         chnNameItem->appendRow(messagesItem);
-        for(const auto &message : network->messages)
+        for(const auto &message : std::as_const(network->messages))
         {
             if(message->signalGroups.size() !=0 )
             {
                 QStandardItem *msgItem = createNodeItemAndSetParamit(message->name);
                 messagesItem->appendRow(msgItem);
                 messagesItem->setChild(msgItem->index().row(), 2, new QStandardItem(Utils::Base::formatHexNum(message->id)));
-                for(const auto &sig : message->signalGroups)
+                for(const auto &sig : std::as_const(message->signalGroups))
                 {
                     userRoles.clear();
                     userRoles.append({IDENTIFIER_ROLE, message->id});
@@ -735,12 +768,12 @@ void PanelSiganalDisplayDialog::createCanMessageItem(QStandardItem *chnNameItem)
         auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(chnNameItem->text());
         QStandardItem *messagesItem = createNodeItemAndSetParamit("Messages");
         chnNameItem->appendRow(messagesItem);
-        for(const auto &message : network->messages)
+        for(const auto &message : std::as_const(network->messages))
         {
             QStandardItem *msgItem = createNodeItemAndSetParamit(message->name);
             messagesItem->appendRow(msgItem);
             messagesItem->setChild(msgItem->index().row(), 2, new QStandardItem(Utils::Base::formatHexNum(message->id)));
-            for(const auto &sig : message->m_signals)
+            for(const auto &sig : std::as_const(message->m_signals))
             {
                 if(sig->getValueDescriptionTextAll().size() < 2)
                 {
@@ -1019,6 +1052,7 @@ void PanelSiganalDisplayDialog::expandSomeIpFieldItem(QStandardItem *fieldItem)
         return;
     auto cpptype{fieldInfo->Cpp};
     fieldItem->setData(FIELD_ITEM, SOMEIP_ITEMTYPE);
+    fieldItem->setData(SOMEIP_FRM, SIGNAL_PROTOCOL);
     makeItemByCategory(cpptype, fieldItem);
 }
 

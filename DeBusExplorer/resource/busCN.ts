@@ -17,34 +17,34 @@
         <translation>窗体</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/AnalogGauge.cpp" line="18"/>
+        <location filename="../panel/panelWidget/AnalogGauge.cpp" line="17"/>
         <source>AnalogGauge</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/AnalogGauge.cpp" line="114"/>
+        <location filename="../panel/panelWidget/AnalogGauge.cpp" line="113"/>
         <source>Module Setting</source>
         <translation>模块设置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/AnalogGauge.cpp" line="117"/>
-        <location filename="../panel/panelWidget/AnalogGauge.cpp" line="122"/>
+        <location filename="../panel/panelWidget/AnalogGauge.cpp" line="116"/>
+        <location filename="../panel/panelWidget/AnalogGauge.cpp" line="121"/>
         <source>Lower Range</source>
         <translation>低速档</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/AnalogGauge.cpp" line="118"/>
-        <location filename="../panel/panelWidget/AnalogGauge.cpp" line="123"/>
+        <location filename="../panel/panelWidget/AnalogGauge.cpp" line="117"/>
+        <location filename="../panel/panelWidget/AnalogGauge.cpp" line="122"/>
         <source>Upper Range</source>
         <translation>高速档</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/AnalogGauge.cpp" line="125"/>
+        <location filename="../panel/panelWidget/AnalogGauge.cpp" line="124"/>
         <source>Scale Angle</source>
         <translation>缩放角度</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/AnalogGauge.cpp" line="126"/>
+        <location filename="../panel/panelWidget/AnalogGauge.cpp" line="125"/>
         <source>Indicator Color</source>
         <translation>指示器颜色</translation>
     </message>
@@ -7576,22 +7576,22 @@ Error code:%1</source>
         <translation type="vanished">数据库加载</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="936"/>
+        <location filename="../mainwindow.ui" line="992"/>
         <source>Trace</source>
         <translation>消息监控</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1101"/>
+        <location filename="../mainwindow.ui" line="1157"/>
         <source>Statistics</source>
         <translation>数据统计</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1156"/>
+        <location filename="../mainwindow.ui" line="1212"/>
         <source>Logging</source>
         <translation>日志查看</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1046"/>
+        <location filename="../mainwindow.ui" line="1102"/>
         <source>Data</source>
         <translation>信号数据</translation>
     </message>
@@ -7616,7 +7616,7 @@ Setting   </source>
         <translation type="vanished">硬件设置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="991"/>
+        <location filename="../mainwindow.ui" line="1047"/>
         <source>Graphics</source>
         <translation>图表数据</translation>
     </message>
@@ -7629,12 +7629,12 @@ Setting   </source>
         <translation type="vanished">消息配置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1857"/>
+        <location filename="../mainwindow.ui" line="1913"/>
         <source>Panel</source>
         <translation>仿真面板</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1913"/>
+        <location filename="../mainwindow.ui" line="1969"/>
         <source>Replay</source>
         <translation>日志回放</translation>
     </message>
@@ -7691,7 +7691,7 @@ Mapping</source>
         <translation type="vanished">开始</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1988"/>
+        <location filename="../mainwindow.ui" line="2044"/>
         <source>Diagnostics</source>
         <translation>诊断</translation>
     </message>
@@ -7761,17 +7761,17 @@ Console</source>
         <translation type="vanished">LIN LDF工具</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1331"/>
+        <location filename="../mainwindow.ui" line="1387"/>
         <source>Log To CSV Convertor</source>
         <translation>Log转CSV工具</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1386"/>
+        <location filename="../mainwindow.ui" line="1442"/>
         <source>Car Config</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1616"/>
+        <location filename="../mainwindow.ui" line="1672"/>
         <source>Check New Version</source>
         <translation>检查更新</translation>
     </message>
@@ -7795,62 +7795,68 @@ Console</source>
         <translation>通信参数设置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1221"/>
+        <location filename="../mainwindow.ui" line="914"/>
+        <source>Open 
+DeBus Manager</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui" line="1277"/>
         <source>CAN DB Browser</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1276"/>
+        <location filename="../mainwindow.ui" line="1332"/>
         <source>LIN DB Browser</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1441"/>
+        <location filename="../mainwindow.ui" line="1497"/>
         <source> ECU Simulation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1506"/>
+        <location filename="../mainwindow.ui" line="1562"/>
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1745"/>
+        <location filename="../mainwindow.ui" line="1801"/>
         <source>ECU Node</source>
         <translation>ECU节点</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1801"/>
+        <location filename="../mainwindow.ui" line="1857"/>
         <source>Send Message</source>
         <translation>消息配置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="2062"/>
+        <location filename="../mainwindow.ui" line="2118"/>
         <source>Python IDE</source>
         <translation>Python编辑器</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="2117"/>
+        <location filename="../mainwindow.ui" line="2173"/>
         <source>Python Console</source>
         <translation>Python控制台</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="2172"/>
+        <location filename="../mainwindow.ui" line="2228"/>
         <source>System Variables</source>
         <translation>系统变量</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="2265"/>
+        <location filename="../mainwindow.ui" line="2321"/>
         <source>Start/Stop Project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="2304"/>
+        <location filename="../mainwindow.ui" line="2360"/>
         <source>Tile/Cascade window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="2608"/>
+        <location filename="../mainwindow.ui" line="2664"/>
         <source>History Projects</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7919,15 +7925,15 @@ Variables</source>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="479"/>
-        <location filename="../mainwindow.ui" line="2519"/>
+        <location filename="../mainwindow.ui" line="2575"/>
         <source>New Project</source>
         <translation>新建项目</translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="530"/>
-        <location filename="../mainwindow.ui" line="2551"/>
+        <location filename="../mainwindow.ui" line="2607"/>
         <location filename="../mainwindow.cpp" line="1362"/>
-        <location filename="../mainwindow.cpp" line="2099"/>
+        <location filename="../mainwindow.cpp" line="2101"/>
         <source>Open Project</source>
         <translation>打开项目</translation>
     </message>
@@ -7968,7 +7974,7 @@ Variables</source>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="365"/>
-        <location filename="../mainwindow.ui" line="1671"/>
+        <location filename="../mainwindow.ui" line="1727"/>
         <source>About</source>
         <translation>关于</translation>
     </message>
@@ -7989,7 +7995,7 @@ Variables</source>
         <translation type="vanished">CAN E2E设置</translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1561"/>
+        <location filename="../mainwindow.ui" line="1617"/>
         <source>Open Demo</source>
         <translation>打开范例</translation>
     </message>
@@ -7999,7 +8005,7 @@ Variables</source>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="804"/>
-        <location filename="../mainwindow.cpp" line="1998"/>
+        <location filename="../mainwindow.cpp" line="2000"/>
         <source>IO Controller</source>
         <translation>IO控制</translation>
     </message>
@@ -8373,12 +8379,12 @@ Variables</source>
         <translation>SOME/IP配置参数有误，请检查SOME/IP配置参数设置。</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="2091"/>
+        <location filename="../mainwindow.cpp" line="2093"/>
         <source>Information</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="2091"/>
+        <location filename="../mainwindow.cpp" line="2093"/>
         <source>Start ECU Simulation Failed.
 %1</source>
         <translation>启动UDS诊断ECU失败。%1</translation>
@@ -8445,7 +8451,7 @@ Variables</source>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="1362"/>
-        <location filename="../mainwindow.cpp" line="2099"/>
+        <location filename="../mainwindow.cpp" line="2101"/>
         <source>Project File(*.xml *.bip)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8914,12 +8920,12 @@ Variables</source>
 <context>
     <name>PanelView</name>
     <message>
-        <location filename="../panel/PanelView.cpp" line="1790"/>
+        <location filename="../panel/PanelView.cpp" line="1835"/>
         <source>Please confirm deletion</source>
         <translation type="unfinished">确认删除</translation>
     </message>
     <message>
-        <location filename="../panel/PanelView.cpp" line="1790"/>
+        <location filename="../panel/PanelView.cpp" line="1835"/>
         <source>This operation will delete all the controls in the selected area. Please operate with caution.</source>
         <translation>此操作会删除选中区域内的所有控件，请小心操作</translation>
     </message>
@@ -9010,34 +9016,34 @@ Variables</source>
 <context>
     <name>PanelWidgetBase</name>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="128"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="127"/>
         <source>Configure</source>
         <translation>配置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="149"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="148"/>
         <source>Break up the GroupBox</source>
         <translation>打破组布局</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="177"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="178"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="153"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="181"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="211"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="152"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="182"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="212"/>
         <source>Please confirm deletion</source>
         <translation>确认删除</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="153"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="152"/>
         <source>This operation will Break up the groupbox. Please operate with caution.</source>
         <translation>此操作将会拆分分组框。请谨慎操作。</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="164"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="163"/>
         <source>Add Vertical Layout</source>
         <translation>添加垂直布局</translation>
     </message>
@@ -9047,113 +9053,113 @@ Variables</source>
         <translation type="unfinished">添加水平布局</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="181"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="182"/>
         <source>This operation will delete the selected module. Please operate with caution.</source>
         <translation type="unfinished">此操作将会删除选中的组件，请谨慎操作。</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="211"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="212"/>
         <source>This operation will delete the group box and all the controls it contains. Please operate with caution.</source>
         <translation>此操作会删除该控件组以及其包含的所有控件，请谨慎操作</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="261"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="262"/>
         <source>Put %1 To Front</source>
         <translation>将%1放在前面</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="281"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="282"/>
         <source>Put %1 To Back</source>
         <translation>将%1放在后面</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="294"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="295"/>
         <source>Add to My Components List</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="302"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="303"/>
         <source>Custom Component Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="303"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="304"/>
         <source>Please enter a name of the component.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="304"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="305"/>
         <source>Component%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="314"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="315"/>
         <source>Information</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="314"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="315"/>
         <source>There are already a same name exists.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="921"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="912"/>
         <source>{border:%1px </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="921"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="912"/>
         <source> solid </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1783"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1775"/>
         <source>Basic Settings</source>
         <translation>基本设置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1784"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1776"/>
         <source>Module Name</source>
         <translation>模块名</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1785"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1777"/>
         <source>Width</source>
         <translation>宽度</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1786"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1778"/>
         <source>Height</source>
         <translation>高度</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1787"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1779"/>
         <source>Default Border Width</source>
         <translation>默认边框宽度</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1788"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1780"/>
         <source>Hover Border Width</source>
         <translation>悬浮边框宽度</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1789"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1781"/>
         <source>Background Color</source>
         <translation type="unfinished">背景颜色</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1806"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1826"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1798"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1818"/>
         <source>Symbol Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1801"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1805"/>
         <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1809"/>
         <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1813"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1817"/>
         <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1821"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1829"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1833"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1825"/>
         <source>Symbol</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9166,17 +9172,17 @@ Variables</source>
         <translation type="vanished">默认边框宽度</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1790"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1782"/>
         <source>Text</source>
         <translation>文本</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1791"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1783"/>
         <source>Text Color</source>
         <translation>文本色彩</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1792"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1784"/>
         <source>Text Font</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9189,65 +9195,65 @@ Variables</source>
         <translation type="vanished">信号</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1838"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1876"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1830"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1868"/>
         <source>Channel</source>
         <translation>通道</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1847"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1861"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1879"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1839"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1853"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1871"/>
         <source>Value List</source>
         <translation>值表</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1849"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1841"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1854"/>
         <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1862"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1870"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1881"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1888"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1900"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1873"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1880"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1892"/>
         <source>Default</source>
         <translation>默认值</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1867"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1885"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1859"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1877"/>
         <source>Unit</source>
         <translation>单位</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1868"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1886"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1897"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1860"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1878"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1889"/>
         <source>Minimum</source>
         <translation>最小值</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1869"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1887"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1898"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1861"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1879"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1890"/>
         <source>Maximum</source>
         <translation>最大值</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1894"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1886"/>
         <source>Type</source>
         <translation type="unfinished">类型</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1901"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1893"/>
         <source>Location</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1905"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1897"/>
         <source>Signal Group Setting</source>
         <translation>信号组设置</translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1907"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1899"/>
         <source>Signal Group</source>
         <translation>信号组</translation>
     </message>

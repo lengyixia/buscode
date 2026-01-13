@@ -1,6 +1,5 @@
 ﻿#include "AnalogGauge.h"
 #include "ui_AnalogGauge.h"
-#include"lasaLog.h"
 #include"globalconstants.h"
 #include<QDir>
 #include<QSettings>
@@ -38,7 +37,7 @@ QColor AnalogGauge::getIndicatorColor() const
 void AnalogGauge::setText(const QString &text)
 {
     ui->widget->setTitle(text);
-    PanelWidgetBase::setText(text);
+    m_text=text;
 }
 
 void AnalogGauge::setTextColor(const QColor &color)
@@ -53,7 +52,7 @@ void AnalogGauge::setTextFont(const QFont &font)
 {
     ui->widget->setTitleFont(font);
     ui->widget->update();
-    PanelWidgetBase::setTextFont(font);
+    m_textFont=font;
 }
 
 void AnalogGauge::loadCfg(const PAttriArray &attri)

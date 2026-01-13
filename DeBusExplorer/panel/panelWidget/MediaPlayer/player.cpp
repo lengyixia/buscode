@@ -330,7 +330,7 @@ void Player::setCustomAudioRole(const QString &role)
 
 void Player::setText(const QString &text)
 {
-    PanelWidgetBase::setText(text);
+    m_text=text;
     if(text.isEmpty())
     {
         m_labelText.hide();
@@ -359,7 +359,7 @@ void Player::setTextColor(const QColor &color)
 void Player::setTextFont(const QFont &font)
 {
     m_labelText.setFont(font);
-    PanelWidgetBase::setTextFont(font);
+    m_textFont=font;
 }
 
 void Player::loadCfg(const PAttriArray &attri)

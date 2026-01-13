@@ -33,7 +33,7 @@ Button::~Button()
 void Button::setText(const QString &text)
 {
     ui->pushButton->setText(text);
-    PanelWidgetBase::setText(text);
+    m_text=text;
 }
 
 void Button::setTextColor(const QColor &color)
@@ -51,7 +51,7 @@ void Button::setBackgroundColor(const QColor &backgroundColor)
 void Button::setTextFont(const QFont &font)
 {
     ui->pushButton->setFont(font);
-    PanelWidgetBase::setTextFont(font);
+    m_textFont=font;
 }
 
 QFont Button::getFont()

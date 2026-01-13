@@ -151,7 +151,7 @@ void LEDButton::addPropToEditor(PanelPropertyEditorDialog *editor)
 void LEDButton::setText(const QString &text)
 {
     m_label->setText(text);
-    PanelWidgetBase::setText(text);
+    m_text=text;
 }
 
 void LEDButton::setTextColor(const QColor &color)
@@ -164,7 +164,7 @@ void LEDButton::setTextColor(const QColor &color)
 void LEDButton::setTextFont(const QFont &font)
 {
     m_label->setFont(font);
-    PanelWidgetBase::setTextFont(font);
+    m_textFont=font;
 }
 
 int LEDButton::getBorderShape() const

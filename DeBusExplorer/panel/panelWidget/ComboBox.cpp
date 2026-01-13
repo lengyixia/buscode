@@ -28,7 +28,7 @@ ComboBox::ComboBox(QWidget *parent) :
 void ComboBox::setText(const QString &text)
 {
     ui->label->setText(text);
-    PanelWidgetBase::setText(text);
+    m_text=text;
 }
 
 void ComboBox::setTextColor(const QColor &color)
@@ -47,7 +47,7 @@ void ComboBox::setTextColor(const QColor &color)
 void ComboBox::setTextFont(const QFont &font)
 {
     ui->label->setFont(font);
-    PanelWidgetBase::setTextFont(font);
+    m_textFont=font;
 }
 
 ComboBox::~ComboBox()
