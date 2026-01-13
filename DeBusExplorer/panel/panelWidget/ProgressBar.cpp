@@ -35,7 +35,7 @@ ProgressBar::~ProgressBar()
 void ProgressBar::setText(const QString &text)
 {
     ui->label->setText(text);
-    PanelWidgetBase::setText(text);
+    m_text=text;
 }
 
 void ProgressBar::setTextColor(const QColor &color)
@@ -54,7 +54,7 @@ void ProgressBar::setTextColor(const QColor &color)
 void ProgressBar::setTextFont(const QFont &font)
 {
     ui->label->setFont(font);
-    PanelWidgetBase::setTextFont(font);
+    m_textFont=font;
 }
 
 

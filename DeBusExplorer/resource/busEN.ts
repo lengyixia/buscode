@@ -5496,22 +5496,22 @@ Error code:%1</source>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../mainwindow.ui" line="936"/>
+        <location filename="../mainwindow.ui" line="992"/>
         <source>Trace</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1101"/>
+        <location filename="../mainwindow.ui" line="1157"/>
         <source>Statistics</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1156"/>
+        <location filename="../mainwindow.ui" line="1212"/>
         <source>Logging</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1046"/>
+        <location filename="../mainwindow.ui" line="1102"/>
         <source>Data</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5552,67 +5552,73 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1331"/>
+        <location filename="../mainwindow.ui" line="914"/>
+        <source>Open 
+Device Manager</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.ui" line="1387"/>
         <source>Log To CSV Convertor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1386"/>
+        <location filename="../mainwindow.ui" line="1442"/>
         <source>Car Config</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1616"/>
+        <location filename="../mainwindow.ui" line="1672"/>
         <source>Check New Version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1745"/>
+        <location filename="../mainwindow.ui" line="1801"/>
         <source>ECU Node</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1801"/>
+        <location filename="../mainwindow.ui" line="1857"/>
         <source>Send Message</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1857"/>
+        <location filename="../mainwindow.ui" line="1913"/>
         <source>Panel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1913"/>
+        <location filename="../mainwindow.ui" line="1969"/>
         <source>Replay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="2062"/>
+        <location filename="../mainwindow.ui" line="2118"/>
         <source>Python IDE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="2117"/>
+        <location filename="../mainwindow.ui" line="2173"/>
         <source>Python Console</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="2172"/>
+        <location filename="../mainwindow.ui" line="2228"/>
         <source>System Variables</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="2265"/>
+        <location filename="../mainwindow.ui" line="2321"/>
         <source>Start/Stop Project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="2304"/>
+        <location filename="../mainwindow.ui" line="2360"/>
         <source>Tile/Cascade window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="2608"/>
+        <location filename="../mainwindow.ui" line="2664"/>
         <source>History Projects</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5637,7 +5643,7 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1506"/>
+        <location filename="../mainwindow.ui" line="1562"/>
         <source>Language</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5654,7 +5660,7 @@ Error code:%1</source>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="479"/>
-        <location filename="../mainwindow.ui" line="2519"/>
+        <location filename="../mainwindow.ui" line="2575"/>
         <source>New Project</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5669,33 +5675,33 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1221"/>
+        <location filename="../mainwindow.ui" line="1277"/>
         <source>CAN DB Browser</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1276"/>
+        <location filename="../mainwindow.ui" line="1332"/>
         <source>LIN DB Browser</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1441"/>
+        <location filename="../mainwindow.ui" line="1497"/>
         <source> ECU Simulation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1988"/>
+        <location filename="../mainwindow.ui" line="2044"/>
         <source>Diagnostics</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="991"/>
+        <location filename="../mainwindow.ui" line="1047"/>
         <source>Graphics</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="530"/>
-        <location filename="../mainwindow.ui" line="2551"/>
+        <location filename="../mainwindow.ui" line="2607"/>
         <location filename="../mainwindow.cpp" line="1362"/>
         <location filename="../mainwindow.cpp" line="2099"/>
         <source>Open Project</source>
@@ -5714,12 +5720,12 @@ Error code:%1</source>
     </message>
     <message>
         <location filename="../mainwindow.ui" line="365"/>
-        <location filename="../mainwindow.ui" line="1671"/>
+        <location filename="../mainwindow.ui" line="1727"/>
         <source>About</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mainwindow.ui" line="1561"/>
+        <location filename="../mainwindow.ui" line="1617"/>
         <source>Open Demo</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6419,12 +6425,12 @@ Error code:%1</source>
 <context>
     <name>PanelView</name>
     <message>
-        <location filename="../panel/PanelView.cpp" line="1790"/>
+        <location filename="../panel/PanelView.cpp" line="1835"/>
         <source>Please confirm deletion</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/PanelView.cpp" line="1790"/>
+        <location filename="../panel/PanelView.cpp" line="1835"/>
         <source>This operation will delete all the controls in the selected area. Please operate with caution.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6442,14 +6448,14 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="177"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="179"/>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="153"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="181"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="211"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="183"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="213"/>
         <source>Please confirm deletion</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6464,196 +6470,196 @@ Error code:%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="169"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="170"/>
         <source>Add Horizontal Layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="181"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="183"/>
         <source>This operation will delete the selected module. Please operate with caution.</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="211"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="213"/>
         <source>This operation will delete the group box and all the controls it contains. Please operate with caution.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="261"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="263"/>
         <source>Put %1 To Front</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="281"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="283"/>
         <source>Put %1 To Back</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="294"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="296"/>
         <source>Add to My Components List</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="302"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="304"/>
         <source>Custom Component Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="303"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="305"/>
         <source>Please enter a name of the component.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="304"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="306"/>
         <source>Component%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="314"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="316"/>
         <source>Information</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="314"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="316"/>
         <source>There are already a same name exists.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="921"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="923"/>
         <source>{border:%1px </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="921"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="923"/>
         <source> solid </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1783"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1786"/>
         <source>Basic Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1784"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1787"/>
         <source>Module Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1785"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1788"/>
         <source>Width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1786"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1789"/>
         <source>Height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1787"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1790"/>
         <source>Default Border Width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1788"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1791"/>
         <source>Hover Border Width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1789"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1792"/>
         <source>Background Color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1790"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1793"/>
         <source>Text</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1791"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1794"/>
         <source>Text Color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1792"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1795"/>
         <source>Text Font</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1806"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1826"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1809"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1829"/>
         <source>Symbol Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1809"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1813"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1817"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1821"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1829"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1833"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1812"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1816"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1820"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1824"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1832"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1836"/>
         <source>Symbol</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1838"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1876"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1841"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1879"/>
         <source>Channel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1847"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1861"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1879"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1850"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1864"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1882"/>
         <source>Value List</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1849"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1862"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1870"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1881"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1888"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1900"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1852"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1865"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1873"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1884"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1891"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1903"/>
         <source>Default</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1867"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1885"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1870"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1888"/>
         <source>Unit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1868"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1886"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1897"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1871"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1889"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1900"/>
         <source>Minimum</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1869"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1887"/>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1898"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1872"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1890"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1901"/>
         <source>Maximum</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1894"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1897"/>
         <source>Type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1901"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1904"/>
         <source>Location</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1905"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1908"/>
         <source>Signal Group Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1907"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="1910"/>
         <source>Signal Group</source>
         <translation type="unfinished"></translation>
     </message>

@@ -97,10 +97,10 @@ public:
     int getGroupboxLayoutType() const{ return m_groupboxLayoutType; }
 public slots:
     void setModuleName(const QString &moduleName);
-    virtual void setText(const QString &text);
+    virtual void setText(const QString &text)=0;
     virtual void setTextColor(const QColor &textColor){m_textColor = textColor;}
     virtual void setBackgroundColor(const QColor &backgroundColor);
-    virtual void setTextFont(const QFont &font);
+    virtual void setTextFont(const QFont &font)=0;
     void setWidth(const int &width){resize(width,height());}
     void setHeight(const int & height){resize(width(),height);}
     virtual void setvalue(const SigValueInfo &signal){Q_UNUSED(signal);}
@@ -122,7 +122,7 @@ private slots:
     void refreshEdit(){addPropToEditor((PanelPropertyEditorDialog *)sender());}
     virtual void colorChanged(const QString &, const QColor &){}
 
-private:
+protected:
     //property data
     QString m_moduleName;
     QString m_text;

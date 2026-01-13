@@ -912,7 +912,7 @@ border: none;
           </property>
           <property name="text">
            <string>Open 
-Device Manager</string>
+DeBus Manager</string>
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">

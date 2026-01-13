@@ -45,7 +45,7 @@ QColor ControlGroupBox::getBackGroundColor() const
 void ControlGroupBox::setText(const QString &text)
 {
     ui->label->setText(text);
-    PanelWidgetBase::setText(text);
+    m_text=text;
 }
 
 void ControlGroupBox::setTextColor(const QColor &color)
@@ -58,7 +58,7 @@ void ControlGroupBox::setTextColor(const QColor &color)
 void ControlGroupBox::setTextFont(const QFont& textFont)
 {
     ui->label->setFont(textFont);
-    PanelWidgetBase::setTextFont(textFont);
+    m_textFont=textFont;
 }
 
 void ControlGroupBox::setBackGroundColor(const QColor &bkgColor)

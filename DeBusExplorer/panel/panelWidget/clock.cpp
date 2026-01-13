@@ -47,7 +47,7 @@ Clock::Clock(QWidget *parent) :
 void Clock::setText(const QString &text)
 {
     ui->label->setText(text);
-    PanelWidgetBase::setText(text);
+    m_text=text;
 }
 
 void Clock::setTextColor(const QColor &color)
@@ -66,7 +66,7 @@ void Clock::setTextColor(const QColor &color)
 void Clock::setTextFont(const QFont &font)
 {
     ui->label->setFont(font);
-    PanelWidgetBase::setTextFont(font);
+    m_textFont=font;
 }
 
 void Clock::setTimingType(TimingType type)

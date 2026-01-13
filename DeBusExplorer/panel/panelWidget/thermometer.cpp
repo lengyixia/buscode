@@ -35,7 +35,7 @@ Thermometer::~Thermometer()
 void Thermometer::setText(const QString &text)
 {
     ui->label->setText(text);
-    PanelWidgetBase::setText(text);
+    m_text=text;
 }
 
 void Thermometer::setTextColor(const QColor &color)
@@ -54,7 +54,7 @@ void Thermometer::setTextColor(const QColor &color)
 void Thermometer::setTextFont(const QFont &font)
 {
     ui->label->setFont(font);
-    PanelWidgetBase::setTextFont(font);
+    m_textFont=font;
 }
 
 void Thermometer::copyControl(PanelWidgetBase *control)

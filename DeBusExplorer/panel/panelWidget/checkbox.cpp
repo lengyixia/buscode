@@ -24,7 +24,7 @@ CheckBox::CheckBox(QWidget *parent) :
 void CheckBox::setText(const QString &text)
 {
     ui->label->setText(text);
-    PanelWidgetBase::setText(text);
+    m_text=text;
 }
 
 void CheckBox::setTextColor(const QColor &color)
@@ -44,7 +44,7 @@ void CheckBox::setTextColor(const QColor &color)
 void CheckBox::setTextFont(const QFont &font)
 {
     ui->label->setFont(font);
-    PanelWidgetBase::setTextFont(font);
+    m_textFont=font;
 }
 
 void CheckBox::setcheckedValue(const int &checkedValue)

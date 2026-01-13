@@ -28,7 +28,7 @@ Lcd::Lcd(QWidget *parent) :
 void Lcd::setText(const QString &text)
 {
     ui->label->setText(text+" "+m_un);
-    PanelWidgetBase::setText(text/*+" "+m_un*/);
+    m_text=text;
 }
 
 void Lcd::setTextColor(const QColor &color)
@@ -47,7 +47,7 @@ void Lcd::setTextColor(const QColor &color)
 void Lcd::setTextFont(const QFont &font)
 {
     ui->label->setFont(font);
-    PanelWidgetBase::setTextFont(font);
+    m_textFont=font;
 }
 
 double Lcd::getpi()

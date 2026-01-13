@@ -132,7 +132,7 @@ RadioButton::RadioButton(QWidget *parent) :
 void RadioButton::setText(const QString &text)
 {
     ui->label->setText(text);
-    PanelWidgetBase::setText(text);
+    m_text=text;
 }
 
 void RadioButton::setTextColor(const QColor &color)
@@ -152,7 +152,7 @@ void RadioButton::setTextColor(const QColor &color)
 void RadioButton::setTextFont(const QFont &font)
 {
     ui->label->setFont(font);
-    PanelWidgetBase::setTextFont(font);
+    m_textFont=font;
 }
 
 void RadioButton::resetButtonStatus()

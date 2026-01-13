@@ -40,7 +40,7 @@ TrackBar::~TrackBar()
 void TrackBar::setText(const QString &text)
 {
     ui->label_text->setText(text);
-    PanelWidgetBase::setText(text);
+    m_text=text;
 }
 
 void TrackBar::setTextColor(const QColor &color)
@@ -63,7 +63,7 @@ void TrackBar::setTextColor(const QColor &color)
 void TrackBar::setTextFont(const QFont &font)
 {
     ui->label_text->setFont(font);
-    PanelWidgetBase::setTextFont(font);
+    m_textFont=font;
 }
 
 void TrackBar::setOrientation(int orientation)
