@@ -19,7 +19,6 @@ class ProjectObject : public QObject
 public:
     ProjectObject(QObject *parent = nullptr);
     ~ProjectObject() = default;
-
     void setProjectPath(const QString &path);
     QString getProjectPath();
     void addHistoryPath(const QString &path);

@@ -9047,10 +9047,11 @@ Variables</source>
     <message>
         <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="148"/>
         <source>Break up the GroupBox</source>
-        <translation>打破组布局</translation>
+        <translation>解散组</translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="178"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="208"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
@@ -9080,11 +9081,6 @@ Variables</source>
         <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="182"/>
         <source>This operation will delete the selected module. Please operate with caution.</source>
         <translation type="unfinished">此操作将会删除选中的组件，请谨慎操作。</translation>
-    </message>
-    <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="208"/>
-        <source>Delete All</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="212"/>

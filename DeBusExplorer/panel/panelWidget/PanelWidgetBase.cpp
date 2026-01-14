@@ -205,7 +205,7 @@ void PanelWidgetBase::contextMenuEvent(QContextMenuEvent *event)
     }
     if(this->getItemType() == ItemType::ControlGroupBox)
     {
-        QAction *act = menu.addAction(QIcon(":/resource/images/mainwindow/deletewindow.png"),tr("Delete All"));
+        QAction *act = menu.addAction(QIcon(":/resource/images/mainwindow/deletewindow.png"),tr("Delete"));
         connect(act, &QAction::triggered, [=](){
             ButtonNames btnNames;
             btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);

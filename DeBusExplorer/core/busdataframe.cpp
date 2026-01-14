@@ -55,6 +55,7 @@ BusDataFrame::BusDataFrame(const std::shared_ptr<RxDataMessage> &msg)
     absolutTime = impl.calAbsoluteTime(currentTime);
     relativeTime = impl.calRelativeTime(getFrameKey(),absolutTime);
     //去除lin的校验和
+
     if(rxMsg->protocol==BusLIN && rxMsg->dataLeng>=1)
     {
         --rxMsg->dataLeng;

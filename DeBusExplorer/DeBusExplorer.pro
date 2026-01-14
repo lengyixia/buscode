@@ -9,6 +9,15 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 CONFIG += c++17
 
+#版本控制
+MAJOR_VERSION = 2
+MINOR_VERSION = 0
+RELEASE_VERSION = 10
+DEFINES += APP_VERSION_MAJOR=$${MAJOR_VERSION}
+DEFINES += APP_VERSION_MINOR=$${MINOR_VERSION}
+DEFINES += APP_VERSION_RELEASE=$${RELEASE_VERSION}
+#-------------------------------
+DEFINES += MAKESYMBLEINFO
 # CONFIG += console
 # The following define makes your compiler emit warnings if you use
 # any Qt feature that has been marked deprecated (the exact warnings
@@ -787,11 +796,14 @@ QMAKE_POST_LINK += $$quote(copy /y \"$${TargetPy}\\*py\" \"$${fin_out_dir}\");
 }
 
 CONFIG(release, debug|release){
+
 #编译后把目标文件名称改为
 RENAMEFILENAME = "DeBus Explorer"
 RENAMEFILEFULLPATH=$${DEST_COPY_DIR}/$${RENAMEFILENAME}$${TARGETEXTNAME}
 mvsrcfile=$$replace(DESTFILEFULLPATH, /, \\)
 mvtargetfile=$$replace(RENAMEFILEFULLPATH, /, \\)
 QMAKE_POST_LINK += $$quote(&& move /Y \"$${mvsrcfile}\" \"$${mvtargetfile}\")
+
+
 }
 

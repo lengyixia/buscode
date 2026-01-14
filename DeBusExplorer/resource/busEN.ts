@@ -6468,6 +6468,7 @@ Error code:%1</source>
     </message>
     <message>
         <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="178"/>
+        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="208"/>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6497,11 +6498,6 @@ Error code:%1</source>
         <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="182"/>
         <source>This operation will delete the selected module. Please operate with caution.</source>
         <translation></translation>
-    </message>
-    <message>
-        <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="208"/>
-        <source>Delete All</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../panel/panelWidget/PanelWidgetBase.cpp" line="212"/>
