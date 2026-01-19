@@ -4,15 +4,15 @@
 #include "DebusVbfParser_global.h"
 #include "VbfStruct.h"
 
-#include <QMap>
+#include <map>
 
 class DEBUSVBFPARSER_EXPORT DebusVbfParser
 {
 public:
     DebusVbfParser();
-    int parseVbfFile(const QString &filePath, VbfInfo &vbfInfo);
+    int parseVbfFile(const string &filePath, VBF *vbfInfo);
 private:
-    QMap<QString/*filePath*/, VbfInfo/*parse result*/> m_vbfParseResults;
+    map<QString/*filePath*/, VBF*/*parse result*/> m_vbfParseResults;
 };
 
 #endif // DEBUSVBFPARSER_H

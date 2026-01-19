@@ -17,15 +17,25 @@ DEFINES += QT_DEPRECATED_WARNINGS
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
-    debusvbfparser.cpp
+    debusvbfparser.cpp \
+    lzss.cpp
 
 HEADERS += \
     DebusVbfParser_global.h \
     VbfStruct.h \
-    debusvbfparser.h
+    debusvbfparser.h \
+    lzss.h
+
+INCLUDEPATH += $$PWD/spdlog
 
 # Default rules for deployment.
 unix {
     target.path = /usr/lib
 }
 !isEmpty(target.path): INSTALLS += target
+
+include($$PWD/../common.pri)
+
+LIBS += -lws2_32 -lshell32
+
+
