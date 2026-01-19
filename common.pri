@@ -9,6 +9,9 @@ msvc*: {
     DEFINES+= _WINSOCKAPI_
 }
 
+#避免同时生成debug和release目录
+CONFIG -= debug_and_release
+
 cpubit=x64
 win32{
     contains(QT_ARCH,i386) {
