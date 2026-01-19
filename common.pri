@@ -43,7 +43,6 @@ unix{
 fin_out_dir =
 CONFIG(debug, debug|release) {
     fin_out_dir = $$out_dir/debug/bin
-    QMAKE_CXXFLAGS += -g
 } else {
     fin_out_dir = $$out_dir/release/bin
 }
@@ -153,5 +152,27 @@ DESTFILEFULLPATH=$${DEST_COPY_DIR}/$${FILENAME}
 message(destfilename:$$FILENAME)
 FILEFULLPATH = $$replace(FILEFULLPATH, /, \\)
 DEST_COPY_DIR = $$replace(DEST_COPY_DIR, /, \\)
-QMAKE_POST_LINK += $$quote(copy /y \"$${FILEFULLPATH}\" \"$${DEST_COPY_DIR}\");
+
+MSPACER =
+contains(DEFINES,MAKESYMBLEINFO){
+#编译release时保留符号表再剥离符号文件到独立的文件
+CONFIG += force_debug_info
+QMAKE_STRIP = echo
+# 3. 配置编译/链接参数：生成完整调试符号（GCC/Clang/MinGW）
+# 编译选项：-g/ -ggdb 生成完整调试符号，-O2 保留 Release 优化（可改为 -O0 调试用）
+QMAKE_CXXFLAGS_RELEASE += -g -ggdb -O2
+QMAKE_CFLAGS_RELEASE += -g -ggdb -O2  # 有 C 代码需加
+# 链接选项：必须加 -g，否则链接时会丢弃编译生成的符号
+QMAKE_LFLAGS_RELEASE += -g -ggdb
+
+MSPACER = &&
+#剥离调试信息为单独的文件
+QMAKE_POST_LINK += $$quote(objcopy --only-keep-debug $${FILEFULLPATH} $${DEST_COPY_DIR}/$${TARGET}$${MAJOR_VERSION}_$${MINOR_VERSION}_$${RELEASE_VERSION}.debug)
+#剥离调试信息
+QMAKE_POST_LINK += $$quote(&& objcopy --strip-debug \"$${FILEFULLPATH}\")
+#强制刷新缓存
+QMAKE_POST_LINK += $$quote(&& ping -n 2 127.0.0.1 > nul)
+}
+
+QMAKE_POST_LINK += $$quote($${MSPACER} copy /y \"$${FILEFULLPATH}\" \"$${DEST_COPY_DIR}\");
 }

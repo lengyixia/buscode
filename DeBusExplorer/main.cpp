@@ -59,10 +59,10 @@ int main(int argc, char *argv[])
     //a.setStyle(QStyleFactory::create("fusion"));//影响QToolButton动画效果
     qRegisterMetaType<SysVar>("SysVar");
     qRegisterMetaType<SysVar*>("SysVar*");
-    QString path=getConfigPath()+a.applicationName() + ".RPT";
+    QString path=getConfigPath()+"/"+a.applicationName() + ".RPT";
+    // QString path=getConfigPath()+"/"+"Debus Explorer" + ".RPT";
     ExcHndlInit(path.toLatin1().data());//设置崩溃转储
 
-    //openBusEngine();
     registerAll();
     QString appPath=qApp->applicationDirPath()+"/"+ICITS_ENGINE_NAME;  //IENGINE 和businsight 放在同一个目录下
     int ret=DebusLibInitExt(appPath.toUtf8().data(),true);

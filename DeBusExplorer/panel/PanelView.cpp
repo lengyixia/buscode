@@ -1789,7 +1789,7 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
             return;
         }
         QMenu menu;
-        QAction* act = menu.addAction(QIcon(":/resource/images/panelIcon/CreatGroupBox.svg"),"Create GroupBox");
+        QAction* act = menu.addAction(QIcon(":/resource/images/panelIcon/CreatGroupBox.svg"),tr("Create GroupBox"));
         connect(act, &QAction::triggered, [=](){
             QList<QFrame*> tmpSelectedFrames;
             getCopyControlsFromSelectedFrames1(selectedFrames, tmpSelectedFrames);
@@ -1828,7 +1828,7 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
             dragRect = QRect();
             update();
         });
-        QAction* act1 = menu.addAction(QIcon(":/resource/images/mainwindow/deletewindow.png"),"Delete All");
+        QAction* act1 = menu.addAction(QIcon(":/resource/images/mainwindow/deletewindow.png"),tr("Delete All"));
         connect(act1, &QAction::triggered, [=](){
             ButtonNames btnNames;
             btnNames<<qMakePair(QString("Yes"),ButtonValue::Yes)<<qMakePair(QString("Cancel"),ButtonValue::Cacel);
@@ -1858,7 +1858,7 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
 
         });
 
-        QAction* act2 = menu.addAction(QIcon(":/resource/images/panelIcon/copy.svg"),"Copy");
+        QAction* act2 = menu.addAction(QIcon(":/resource/images/panelIcon/copy.svg"),tr("Copy"));
         connect(act2, &QAction::triggered, [=](){
             m_LastCopyControls.clear();
             m_LastCopyControlsdPos.clear();
@@ -1895,7 +1895,7 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
     if(!isClickOnChildWidget(pos))
     {
         QMenu menu;
-        QAction* act = menu.addAction(QIcon(":/resource/images/panelIcon/paste.svg"),"Paste");
+        QAction* act = menu.addAction(QIcon(":/resource/images/panelIcon/paste.svg"),tr("Paste"));
         if(m_LastCopyControls.isEmpty())
         {
             act->setEnabled(false);

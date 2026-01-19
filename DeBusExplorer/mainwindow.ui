@@ -911,8 +911,7 @@ border: none;
            <string notr="true">border:none;</string>
           </property>
           <property name="text">
-           <string>Open 
-DeBus Manager</string>
+           <string>DeBus Manager</string>
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">

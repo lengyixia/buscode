@@ -2001,6 +2001,7 @@ void MainWindow::on_IOController_clicked()
     }
 
     iocontrol->showNormal();
+
 }
 
 

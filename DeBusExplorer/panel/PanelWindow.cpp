@@ -115,85 +115,85 @@ void PanelWindow::initDockWidget()
     ui->treeWidget->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->dockWidget->setWindowTitle(tr("Toolbox"));
     //edit module
-    auto textEditor=new QTreeWidgetItem(QStringList()<<tr("Text Editor"),(int)ItemType::TextEditor);
+    auto textEditor=new QTreeWidgetItem(QStringList()<<QString("Text Editor"),(int)ItemType::TextEditor);
     textEditor->setIcon(0,QIcon(":/resource/images/panelIcon/texteditor.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,textEditor);
 
-    auto comboBoxItem=new QTreeWidgetItem(QStringList()<<tr("Combo Box"),(int)ItemType::ComboBox);
+    auto comboBoxItem=new QTreeWidgetItem(QStringList()<<QString("Combo Box"),(int)ItemType::ComboBox);
     comboBoxItem->setIcon(0,QIcon(":/resource/images/panelIcon/combobox.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,comboBoxItem);
 
-    auto groupBoxItem = new QTreeWidgetItem(QStringList() << tr("Signal Group"),(int)ItemType::GroupBox);
+    auto groupBoxItem = new QTreeWidgetItem(QStringList() << QString("Signal Group"),(int)ItemType::GroupBox);
     groupBoxItem->setIcon(0,QIcon(":/resource/images/panelIcon/groupbox.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,groupBoxItem);
 
-    auto button=new QTreeWidgetItem(QStringList()<<tr("Button"),(int)ItemType::Button);
+    auto button=new QTreeWidgetItem(QStringList()<<QString("Button"),(int)ItemType::Button);
     button->setIcon(0,QIcon(":/resource/images/panelIcon/button.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,button);
 
-    auto spinbox=new QTreeWidgetItem(QStringList()<<tr("Spin Box"),(int)ItemType::SpinBox);
+    auto spinbox=new QTreeWidgetItem(QStringList()<<QString("Spin Box"),(int)ItemType::SpinBox);
     spinbox->setIcon(0,QIcon(":/resource/images/panelIcon/spinbox.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,spinbox);
 
-    auto checkbox=new QTreeWidgetItem(QStringList()<<tr("Check Box"),(int)ItemType::CheckBox);
+    auto checkbox=new QTreeWidgetItem(QStringList()<<QString("Check Box"),(int)ItemType::CheckBox);
     checkbox->setIcon(0,QIcon(":/resource/images/panelIcon/checkbox.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,checkbox);
 
-    auto radiobutton=new QTreeWidgetItem(QStringList()<<tr("Radio Button"),(int)ItemType::RadioButton);
+    auto radiobutton=new QTreeWidgetItem(QStringList()<<QString("Radio Button"),(int)ItemType::RadioButton);
     radiobutton->setIcon(0,QIcon(":/resource/images/panelIcon/radiobt.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,radiobutton);
 
-    auto trackBar = new QTreeWidgetItem(QStringList()<<tr("Track Bar"),(int)ItemType::TrackBar);
+    auto trackBar = new QTreeWidgetItem(QStringList()<<QString("Track Bar"),(int)ItemType::TrackBar);
     trackBar->setIcon(0,QIcon(":/resource/images/panelIcon/trackbar.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,trackBar);
 
-    auto verticakTrackBar = new QTreeWidgetItem(QStringList()<<tr("Vertical Track Bar"),(int)ItemType::VerticalTrackBar);
+    auto verticakTrackBar = new QTreeWidgetItem(QStringList()<<QString("Vertical Track Bar"),(int)ItemType::VerticalTrackBar);
     verticakTrackBar->setIcon(0,QIcon(":/resource/images/panelIcon/verticalTrackbar.png"));
     ui->treeWidget->topLevelItem(0)->insertChild(0,verticakTrackBar);
 
 
     //display only module
-    auto progressBarItem=new QTreeWidgetItem(QStringList()<<tr("Progress Bar"),(int)ItemType::ProgressBar);
+    auto progressBarItem=new QTreeWidgetItem(QStringList()<<QString("Progress Bar"),(int)ItemType::ProgressBar);
     progressBarItem->setIcon(0,QIcon(":/resource/images/panelIcon/progressbar.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,progressBarItem);
 
-    auto ledDisplay = new QTreeWidgetItem(QStringList() << tr("LED"),(int)ItemType::LED);
+    auto ledDisplay = new QTreeWidgetItem(QStringList() << QString("LED"),(int)ItemType::LED);
     ledDisplay->setIcon(0,QIcon(":/resource/images/panelIcon/ledLight.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,ledDisplay);
 
-    auto pictureDisplay=new QTreeWidgetItem(QStringList()<<tr("Picture"),(int)ItemType::Picture);
+    auto pictureDisplay=new QTreeWidgetItem(QStringList()<<QString("Picture"),(int)ItemType::Picture);
     pictureDisplay->setIcon(0,QIcon(":/resource/images/panelIcon/backgroundpicture.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,pictureDisplay);
 
 
-    auto lcdDisplay=new QTreeWidgetItem(QStringList()<<tr("LCD"),(int)ItemType::LCD);
+    auto lcdDisplay=new QTreeWidgetItem(QStringList()<<QString("LCD"),(int)ItemType::LCD);
     lcdDisplay->setIcon(0,QIcon(":/resource/images/panelIcon/LCDDisplay.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,lcdDisplay);
 
-    auto analogGauge=new QTreeWidgetItem(QStringList()<<tr("Analog Gauge"),(int)ItemType::AnalogGauge);
+    auto analogGauge=new QTreeWidgetItem(QStringList()<<QString("Analog Gauge"),(int)ItemType::AnalogGauge);
     analogGauge->setIcon(0,QIcon(":/resource/images/panelIcon/dashboard.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,analogGauge);
 
-    auto displayValue=new QTreeWidgetItem(QStringList()<<tr("Text Display"),(int)ItemType::DisplayValue);
+    auto displayValue=new QTreeWidgetItem(QStringList()<<QString("Text Display"),(int)ItemType::DisplayValue);
     displayValue->setIcon(0,QIcon(":/resource/images/panelIcon/statictext.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,displayValue);
 
-    auto clockcontrol=new QTreeWidgetItem(QStringList()<<tr("Clock"),(int)ItemType::Clock);
+    auto clockcontrol=new QTreeWidgetItem(QStringList()<<QString("Clock"),(int)ItemType::Clock);
     clockcontrol->setIcon(0,QIcon(":/resource/images/panelIcon/clock.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,clockcontrol);
 
 
 
 
-    auto imageItem=new QTreeWidgetItem(QStringList()<<tr("Image Item"),(int)ItemType::ImageItem);
+    auto imageItem=new QTreeWidgetItem(QStringList()<<QString("Image Item"),(int)ItemType::ImageItem);
     imageItem->setIcon(0,QIcon(":/resource/images/panelIcon/picturecut.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,imageItem);
 
-    auto thermometer=new QTreeWidgetItem(QStringList()<<tr("Thermometer"),(int)ItemType::Thermometer);
+    auto thermometer=new QTreeWidgetItem(QStringList()<<QString("Thermometer"),(int)ItemType::Thermometer);
     thermometer->setIcon(0,QIcon(":/resource/images/panelIcon/tempreture.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,thermometer);
 
-    auto mediaPlayer=new QTreeWidgetItem(QStringList()<<tr("Media Player"),(int)ItemType::MediaPlayer);
+    auto mediaPlayer=new QTreeWidgetItem(QStringList()<<QString("Media Player"),(int)ItemType::MediaPlayer);
     mediaPlayer->setIcon(0,QIcon(":/resource/images/panelIcon/mediaplayer.png"));
     ui->treeWidget->topLevelItem(1)->insertChild(0,mediaPlayer);
 
@@ -446,7 +446,7 @@ void PanelWindow::renameTab()
             return;
         }
 
-        for(auto const &item:m_viewInfoList)
+        for(auto const &item:std::as_const(m_viewInfoList))
         {
             if(item.m_viewName==name)
             {
@@ -457,8 +457,11 @@ void PanelWindow::renameTab()
         }
     }while (isTheNameExist) ;
     ui->tabWidget_main->setTabText(m_tabPressedIndex,name);
-    pressedViewInfo->mp_panelView->setWindowTitle(name);
-    pressedViewInfo->m_viewName=name;
+    if(pressedViewInfo)
+    {
+        pressedViewInfo->mp_panelView->setWindowTitle(name);
+        pressedViewInfo->m_viewName=name;
+    }
 }
 
 void PanelWindow::deleteTab()
@@ -503,7 +506,7 @@ void PanelWindow::onLoadCustomComponent()
     {
         return;
     }
-    for(auto const &componentName:sm_componentNameList)
+    for(auto const &componentName:std::as_const(sm_componentNameList))
     {
         settings.beginGroup(componentName);
         ItemType componentType{ItemType::ProgressBar};
