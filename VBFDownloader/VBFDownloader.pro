@@ -9,13 +9,16 @@ CONFIG += c++17
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    channelsettingdialog.cpp \
     main.cpp \
     mainwindow.cpp
 
 HEADERS += \
+    channelsettingdialog.h \
     mainwindow.h
 
 FORMS += \
+    channelsettingdialog.ui \
     mainwindow.ui
 
 
@@ -25,3 +28,8 @@ include(../common.pri)
 qnx: target.path = /tmp/$${TARGET}/bin
 else: unix:!android: target.path = /opt/$${TARGET}/bin
 !isEmpty(target.path): INSTALLS += target
+
+DISTFILES +=
+
+RESOURCES += \
+    Icon.qrc

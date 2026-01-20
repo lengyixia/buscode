@@ -1,0 +1,8 @@
+<RCC>
+    <qresource prefix="/">
+        <file>resource/DeleteFile.svg</file>
+        <file>resource/UpperFile.svg</file>
+        <file>resource/AddFile.svg</file>
+        <file>resource/ConfigParameter.svg</file>
+    </qresource>
+</RCC>
