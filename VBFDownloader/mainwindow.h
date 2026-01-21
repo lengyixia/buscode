@@ -2,6 +2,7 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QMap>
 
 #include "channelsettingdialog.h"
 #include "debusvbfparser.h"
@@ -60,23 +61,11 @@ private slots:
 
     void on_lineEdit_responseId_editingFinished();
 
-    void on_checkBox__useReqExtId_stateChanged(int arg1);
-
-    void on_lineEdit_reqExtId_editingFinished();
-
-    void on_checkBox_useRespExtId_stateChanged(int arg1);
-
-    void on_lineEdit_respExtId_editingFinished();
-
     void on_checkBox_useFlowControlPadding_stateChanged(int arg1);
 
     void on_checkBox_useTransmitFramePadding_stateChanged(int arg1);
 
     void on_lineEdit_transmitFramePadding_editingFinished();
-
-    void on_spinBox_stMin_valueChanged(int arg1);
-
-    void on_spinBox_blockSize_valueChanged(int arg1);
 
     void on_checkBox_useChannelSettings_stateChanged(int arg1);
 

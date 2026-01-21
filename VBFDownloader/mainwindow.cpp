@@ -27,11 +27,6 @@ void MainWindow::on_toolButton_addfile_clicked()
     VBF vbfInfo;
     DebusVbfParser parser;
     int ret = parser.parseVbfFile(vbfPath.toStdString(), &vbfInfo);
-    if (!ret)
-        m_vbfInfoMap.insert(vbfPath, vbfInfo)
-        else
-    if (!parser.parseVbfFile(vbfPath.toStdString(), &vbfInfo))
-    {
     ui->listWidget_filelist->addItem(vbfPath);
 }
 
@@ -95,26 +90,6 @@ void MainWindow::on_lineEdit_responseId_editingFinished()
     m_diagnoseParameter.requestId = ui->lineEdit_responseId->text().toUInt();
 }
 
-void MainWindow::on_checkBox__useReqExtId_stateChanged(int arg1)
-{
-    m_diagnoseParameter.useReqExtDd = arg1;
-}
-
-void MainWindow::on_lineEdit_reqExtId_editingFinished()
-{
-    m_diagnoseParameter.reqExtId = ui->lineEdit_reqExtId->text().toUInt();
-}
-
-void MainWindow::on_checkBox_useRespExtId_stateChanged(int arg1)
-{
-    m_diagnoseParameter.reqExtId = arg1;
-}
-
-void MainWindow::on_lineEdit_respExtId_editingFinished()
-{
-    m_diagnoseParameter.respExtId = ui->lineEdit_respExtId->text().toUInt();
-}
-
 void MainWindow::on_checkBox_useFlowControlPadding_stateChanged(int arg1)
 {
     m_diagnoseParameter.useFlowControlPadding = arg1;
@@ -130,16 +105,6 @@ void MainWindow::on_lineEdit_transmitFramePadding_editingFinished()
     m_diagnoseParameter.transmitFramePadding = ui->lineEdit_transmitFramePadding->text().toUInt();
 }
 
-void MainWindow::on_spinBox_stMin_valueChanged(int arg1)
-{
-    m_diagnoseParameter.stmin = arg1;
-}
-
-void MainWindow::on_spinBox_blockSize_valueChanged(int arg1)
-{
-    m_diagnoseParameter.blockSize = arg1;
-}
-
 void MainWindow::on_checkBox_useChannelSettings_stateChanged(int arg1)
 {
     m_useChannelSettings = arg1;
@@ -152,5 +117,4 @@ void MainWindow::on_lineEdit_flowControlPadding_editingFinished()
 
 void MainWindow::on_listWidget_filelist_itemClicked(QListWidgetItem *item)
 {
-    item->
 }
