@@ -3,6 +3,12 @@
 #include "Debus_CAN.h"
 #include <math.h>
 
+const QByteArray ProgrameSession{0x10,0x01};
+const QByteArray RequestSeed{0x27,0x01};
+const QByteArray SendKey{0x27,0x02};
+
+
+
 ECUDownloader::ECUDownloader(QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::ECUDownloader)
@@ -39,6 +45,23 @@ void ECUDownloader::startDownLoad()
 {
     OpenCanChn(ui->comboBox->currentText().toLatin1().data(),10000);
     setEcuParamit();
+
+    downLoadThread=std::thread([this](){
+        int ret=connectEcu();
+        if(ret)
+        {
+            emit runDownLoadStepInfo(QString("Connect Ecu Fail:%1!").arg(ret),ret);
+            return;
+        }
+        emit runDownLoadStepInfo("Connect Ecu Success!",0);
+        ret=beforeDownLoad();
+        if(ret)
+            return;
+        ret=downLoad();
+        if(ret)
+            return;
+        ret=afterDownLoad();
+    });
 
 }
 
@@ -105,4 +128,25 @@ void ECUDownloader::setEcuParamit()
     SetDoCanReqPadding(bytearr.data(),m_diagPara->transmitFramePadding,m_diagPara->useTransmitPadding);
     SetDoCanFlowControlPadding(bytearr.data(),m_diagPara->flowControlPadding,m_diagPara->useFlowControlPadding);
 
+}
+
+int ECUDownloader::connectEcu()
+{
+
+    return 0;
+}
+
+int ECUDownloader::beforeDownLoad()
+{
+    return 0;
+}
+
+int ECUDownloader::downLoad()
+{
+    return 0;
+}
+
+int ECUDownloader::afterDownLoad()
+{
+    return 0;
 }
