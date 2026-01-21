@@ -18,7 +18,7 @@
     <item>
      <layout class="QHBoxLayout" name="horizontalLayout_15">
       <item>
-       <widget class="QToolButton" name="toolButton_2">
+       <widget class="QToolButton" name="toolButton_openProject">
         <property name="minimumSize">
          <size>
           <width>32</width>
@@ -37,7 +37,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QToolButton" name="toolButton_3">
+       <widget class="QToolButton" name="toolButton_saveProject">
         <property name="minimumSize">
          <size>
           <width>32</width>

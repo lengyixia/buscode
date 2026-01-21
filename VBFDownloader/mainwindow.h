@@ -41,6 +41,16 @@ class MainWindow : public QMainWindow
 public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
+    void initToolButton();
+    void initOpenRecentMenu();
+    void checkSaveProject();
+    void loadVBFFile(const QString &vbfFiles);
+    void setUseChannelSettings(bool useChannelSettings);
+    void setDiagnoseParameter(const DIAGNOSE_PARAMETER& parameter);
+    void setChannelSettings(const CHANNEL_PARAMETER& parameter);
+
+public slots:
+    void openProject();
 
 private slots:
     void on_toolButton_addfile_clicked();
@@ -73,12 +83,23 @@ private slots:
 
     void on_listWidget_filelist_itemClicked(QListWidgetItem *item);
 
+    void on_toolButton_openProject_clicked();
+
+    void on_toolButton_saveProject_clicked();
+
+    void on_toolButton_clicked();
+
 private:
     Ui::MainWindow *ui;
     CHANNEL_PARAMETER m_channelParameter;
     DIAGNOSE_PARAMETER m_diagnoseParameter;
     bool m_useChannelSettings = false;
-    QMap<QString, VBF> m_vbfInfoMap;
+    QList<QPair<QString, VBF>> m_vbfInfoList;
+    QMenu *m_openMenu = nullptr;
+    QMenu *m_saveMenu = nullptr;
+    QMenu *m_openRecentMenu = nullptr;
+
+    bool getVBFInfoByName(const QString &vbfPath, VBF* vbfInfo);
 };
 
 #endif // MAINWINDOW_H

@@ -32,6 +32,60 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
+void MainWindow::initToolButton()
+{
+    m_openMenu = new QMenu(this);
+    m_saveMenu = new QMenu(this);
+    m_openRecentMenu = new QMenu(this);
+    initOpenRecentMenu();
+    m_openMenu->addMenu(m_openRecentMenu);
+    QAction *pAct = new QAction("Open In Other Path");
+    pAct->setIcon(QIcon(""));
+    connect(pAct, &QAction::triggered, this, &MainWindow::openProject);
+
+}
+
+void MainWindow::initOpenRecentMenu()
+{
+
+}
+
+void MainWindow::checkSaveProject()
+{
+
+}
+
+void MainWindow::openProject()
+{
+
+}
+
+void MainWindow::loadVBFFile(const QString &vbfPath)
+{
+    DebusVbfParser parser;
+    VBF vbfInfo;
+    int ret = parser.parseVbfFile(vbfPath.toStdString(), &vbfInfo);
+    if (!ret)
+    {
+        m_vbfInfoList.push_back({vbfPath, vbfInfo});
+    }
+}
+
+void MainWindow::setUseChannelSettings(bool useChannelSettings)
+{
+    m_useChannelSettings = useChannelSettings;
+}
+
+void MainWindow::setDiagnoseParameter(const DIAGNOSE_PARAMETER &parameter)
+{
+    m_diagnoseParameter = parameter;
+}
+
+void MainWindow::setChannelSettings(const CHANNEL_PARAMETER &parameter)
+{
+    m_channelParameter = parameter;
+}
+
 void MainWindow::on_toolButton_addfile_clicked()
 {
     QString vbfPath = QFileDialog::getOpenFileName(this, tr("Select VBF File"), "", "VBF文件 (*.vbf)");
@@ -41,7 +95,7 @@ void MainWindow::on_toolButton_addfile_clicked()
     int ret = parser.parseVbfFile(vbfPath.toStdString(), &vbfInfo);
     if (!ret)
     {
-        m_vbfInfoMap.insert(vbfPath, vbfInfo);
+        m_vbfInfoList.push_back({vbfPath, vbfInfo});
     }
     else
     {
@@ -138,9 +192,9 @@ void MainWindow::on_lineEdit_flowControlPadding_editingFinished()
 void MainWindow::on_listWidget_filelist_itemClicked(QListWidgetItem *item)
 {
     QString vbfPath = item->text();
-    if (m_vbfInfoMap.contains(vbfPath))
+    VBF vbfInfo;
+    if (getVBFInfoByName(vbfPath, &vbfInfo))
     {
-        VBF vbfInfo = m_vbfInfoMap[vbfPath];
         ui->lineEdit_description->setText(vbfInfo.description.data());
         ui->lineEdit_swPartNumber->setText(vbfInfo.swPartNumber.data());
         ui->lineEdit_swVersion->setText(vbfInfo.swVersion.data());
@@ -155,4 +209,32 @@ void MainWindow::on_listWidget_filelist_itemClicked(QListWidgetItem *item)
         ui->lineEdit_swSignature->setText(QByteArray(vbfInfo.swSignature.data(), vbfInfo.swSignature.size()));
         ui->lineEdit_fileCheckSum->setText(QString::number(vbfInfo.fileChecksum, 16));
     }
+}
+
+void MainWindow::on_toolButton_openProject_clicked()
+{
+
+}
+
+void MainWindow::on_toolButton_saveProject_clicked()
+{
+
+}
+
+void MainWindow::on_toolButton_clicked()
+{
+
+}
+
+bool MainWindow::getVBFInfoByName(const QString &vbfPath, VBF *vbfInfo)
+{
+    for (auto &vbfPair: m_vbfInfoList)
+    {
+        if (vbfPair.first == vbfPath)
+        {
+            *vbfInfo = vbfPair.second;
+            return true;
+        }
+    }
+    return false;
 }

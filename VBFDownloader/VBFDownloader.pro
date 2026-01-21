@@ -12,12 +12,14 @@ SOURCES += \
     channelsettingdialog.cpp \
     ecudownloader.cpp \
     main.cpp \
-    mainwindow.cpp
+    mainwindow.cpp \
+    projectloader.cpp
 
 HEADERS += \
     channelsettingdialog.h \
     ecudownloader.h \
-    mainwindow.h
+    mainwindow.h \
+    projectloader.h
 
 FORMS += \
     channelsettingdialog.ui \
