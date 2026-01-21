@@ -3,6 +3,8 @@
 
 #include "channelsettingdialog.h"
 #include "debusvbfparser.h"
+#include "projectloader.h"
+#include "projectsaver.h"
 
 #include <QFileDialog>
 #include <QMessageBox>
@@ -25,6 +27,9 @@ MainWindow::MainWindow(QWidget *parent)
             auto ecu=qobject_cast<ECUDownloader*>(w);
             ecu->setEcuName(QString("ECU_%1").arg(num++));
         }
+
+    m_projectLoader = new ProjectLoader(*this);
+    m_projectSaver = new ProjectSaver(*this);
 }
 
 MainWindow::~MainWindow()
@@ -84,6 +89,24 @@ void MainWindow::setDiagnoseParameter(const DIAGNOSE_PARAMETER &parameter)
 void MainWindow::setChannelSettings(const CHANNEL_PARAMETER &parameter)
 {
     m_channelParameter = parameter;
+}
+
+bool MainWindow::saveProject(bool isSaveAs)
+{
+    auto projectNameBeforeSave = m_projectLoader->getProjectPath();
+    if (projectNameBeforeSave.right(4) == ".dyVbf")
+    {
+        projectNameBeforeSave.chop(4);
+    }
+    if (projectNameBeforeSave.isEmpty())
+    {
+        projectNameBeforeSave = QString("%1/New Project.dyVbf").arg(QCoreApplication::applicationDirPath());
+    }
+
+    QString fileName = QFileDialog::getSaveFileName(this, "Save Project", projectNameBeforeSave, "(*.dyVbf)");
+    if (fileName.isEmpty())
+        return false;
+    return true;
 }
 
 void MainWindow::on_toolButton_addfile_clicked()

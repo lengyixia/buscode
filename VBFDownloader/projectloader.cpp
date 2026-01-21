@@ -9,6 +9,16 @@ void ProjectLoader::loadProject(const QString proPath)
     m_proPath = proPath;
 }
 
+void ProjectLoader::setProjectPath(const QString &proPath)
+{
+    m_proPath = proPath;
+}
+
+QString ProjectLoader::getProjectPath()
+{
+    return m_proPath;
+}
+
 void ProjectLoader::loadVBFFiles(QSettings &settings)
 {
     settings.beginGroup("VBF FILE");

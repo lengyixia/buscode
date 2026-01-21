@@ -8,6 +8,8 @@
 #include "debusvbfparser.h"
 
 class QListWidgetItem;
+class ProjectLoader;
+class ProjectSaver;
 
 struct DIAGNOSE_PARAMETER
 {
@@ -48,6 +50,7 @@ public:
     void setUseChannelSettings(bool useChannelSettings);
     void setDiagnoseParameter(const DIAGNOSE_PARAMETER& parameter);
     void setChannelSettings(const CHANNEL_PARAMETER& parameter);
+    bool saveProject(bool isSaveAs);
 
 public slots:
     void openProject();
@@ -100,6 +103,9 @@ private:
     QMenu *m_openRecentMenu = nullptr;
 
     bool getVBFInfoByName(const QString &vbfPath, VBF* vbfInfo);
+
+    ProjectLoader *m_projectLoader = nullptr;
+    ProjectSaver *m_projectSaver = nullptr;
 };
 
 #endif // MAINWINDOW_H
