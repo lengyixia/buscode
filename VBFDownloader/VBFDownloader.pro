@@ -10,15 +10,18 @@ CONFIG += c++17
 
 SOURCES += \
     channelsettingdialog.cpp \
+    ecudownloader.cpp \
     main.cpp \
     mainwindow.cpp
 
 HEADERS += \
     channelsettingdialog.h \
+    ecudownloader.h \
     mainwindow.h
 
 FORMS += \
     channelsettingdialog.ui \
+    ecudownloader.ui \
     mainwindow.ui
 
 
