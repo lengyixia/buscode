@@ -4,6 +4,9 @@
 #include <QMainWindow>
 
 #include "channelsettingdialog.h"
+#include "debusvbfparser.h"
+
+class QListWidgetItem;
 
 struct DIAGNOSE_PARAMETER
 {
@@ -79,11 +82,14 @@ private slots:
 
     void on_lineEdit_flowControlPadding_editingFinished();
 
+    void on_listWidget_filelist_itemClicked(QListWidgetItem *item);
+
 private:
     Ui::MainWindow *ui;
     CHANNEL_PARAMETER m_channelParameter;
     DIAGNOSE_PARAMETER m_diagnoseParameter;
     bool m_useChannelSettings = false;
+    QMap<QString, VBF> m_vbfInfoMap;
 };
 
 #endif // MAINWINDOW_H

@@ -136,8 +136,14 @@
                <widget class="QLabel" name="label_64">
                 <property name="minimumSize">
                  <size>
-                  <width>120</width>
+                  <width>140</width>
                   <height>0</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>140</width>
+                  <height>16777215</height>
                  </size>
                 </property>
                 <property name="font">
@@ -147,7 +153,7 @@
                  </font>
                 </property>
                 <property name="text">
-                 <string>sw_part_number:</string>
+                 <string>description:</string>
                 </property>
                </widget>
               </item>
@@ -178,8 +184,14 @@
                <widget class="QLabel" name="label_66">
                 <property name="minimumSize">
                  <size>
-                  <width>120</width>
+                  <width>140</width>
                   <height>0</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>140</width>
+                  <height>16777215</height>
                  </size>
                 </property>
                 <property name="font">
@@ -189,7 +201,7 @@
                  </font>
                 </property>
                 <property name="text">
-                 <string>sw_part_type</string>
+                 <string>sw_part_number:</string>
                 </property>
                </widget>
               </item>
@@ -220,8 +232,14 @@
                <widget class="QLabel" name="label_68">
                 <property name="minimumSize">
                  <size>
-                  <width>120</width>
+                  <width>140</width>
                   <height>0</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>140</width>
+                  <height>16777215</height>
                  </size>
                 </property>
                 <property name="font">
@@ -231,7 +249,7 @@
                  </font>
                 </property>
                 <property name="text">
-                 <string>network</string>
+                 <string>sw_version:</string>
                 </property>
                </widget>
               </item>
@@ -262,8 +280,14 @@
                <widget class="QLabel" name="label_70">
                 <property name="minimumSize">
                  <size>
-                  <width>120</width>
+                  <width>140</width>
                   <height>0</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>140</width>
+                  <height>16777215</height>
                  </size>
                 </property>
                 <property name="font">
@@ -273,7 +297,7 @@
                  </font>
                 </property>
                 <property name="text">
-                 <string>can_frame_format</string>
+                 <string>sw_part_type:</string>
                 </property>
                </widget>
               </item>
@@ -304,8 +328,14 @@
                <widget class="QLabel" name="label_72">
                 <property name="minimumSize">
                  <size>
-                  <width>120</width>
+                  <width>140</width>
                   <height>0</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>140</width>
+                  <height>16777215</height>
                  </size>
                 </property>
                 <property name="font">
@@ -315,7 +345,7 @@
                  </font>
                 </property>
                 <property name="text">
-                 <string>ecu_address</string>
+                 <string>sw_current_part_number:</string>
                 </property>
                </widget>
               </item>
@@ -346,8 +376,14 @@
                <widget class="QLabel" name="label_74">
                 <property name="minimumSize">
                  <size>
-                  <width>120</width>
+                  <width>140</width>
                   <height>0</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>140</width>
+                  <height>16777215</height>
                  </size>
                 </property>
                 <property name="font">
@@ -357,7 +393,7 @@
                  </font>
                 </property>
                 <property name="text">
-                 <string>sw_part_number:</string>
+                 <string>sw_current_version:</string>
                 </property>
                </widget>
               </item>
@@ -394,13 +430,13 @@
                <widget class="QLabel" name="label_65">
                 <property name="minimumSize">
                  <size>
-                  <width>120</width>
+                  <width>140</width>
                   <height>0</height>
                  </size>
                 </property>
                 <property name="maximumSize">
                  <size>
-                  <width>120</width>
+                  <width>140</width>
                   <height>16777215</height>
                  </size>
                 </property>
@@ -411,7 +447,7 @@
                  </font>
                 </property>
                 <property name="text">
-                 <string>sw_part_number:</string>
+                 <string>data_format_identifier:</string>
                 </property>
                </widget>
               </item>
@@ -442,13 +478,13 @@
                <widget class="QLabel" name="label_67">
                 <property name="minimumSize">
                  <size>
-                  <width>120</width>
+                  <width>140</width>
                   <height>0</height>
                  </size>
                 </property>
                 <property name="maximumSize">
                  <size>
-                  <width>120</width>
+                  <width>140</width>
                   <height>16777215</height>
                  </size>
                 </property>
@@ -459,7 +495,7 @@
                  </font>
                 </property>
                 <property name="text">
-                 <string>sw_part_type</string>
+                 <string>ecu_address:</string>
                 </property>
                </widget>
               </item>
@@ -490,13 +526,13 @@
                <widget class="QLabel" name="label_73">
                 <property name="minimumSize">
                  <size>
-                  <width>120</width>
+                  <width>140</width>
                   <height>0</height>
                  </size>
                 </property>
                 <property name="maximumSize">
                  <size>
-                  <width>120</width>
+                  <width>140</width>
                   <height>16777215</height>
                  </size>
                 </property>
@@ -507,7 +543,7 @@
                  </font>
                 </property>
                 <property name="text">
-                 <string>sw_part_type</string>
+                 <string>erase:</string>
                 </property>
                </widget>
               </item>
@@ -538,13 +574,13 @@
                <widget class="QLabel" name="label_75">
                 <property name="minimumSize">
                  <size>
-                  <width>120</width>
+                  <width>140</width>
                   <height>0</height>
                  </size>
                 </property>
                 <property name="maximumSize">
                  <size>
-                  <width>120</width>
+                  <width>140</width>
                   <height>16777215</height>
                  </size>
                 </property>
@@ -555,7 +591,7 @@
                  </font>
                 </property>
                 <property name="text">
-                 <string>network</string>
+                 <string>call:</string>
                 </property>
                </widget>
               </item>
@@ -586,13 +622,13 @@
                <widget class="QLabel" name="label_78">
                 <property name="minimumSize">
                  <size>
-                  <width>120</width>
+                  <width>140</width>
                   <height>0</height>
                  </size>
                 </property>
                 <property name="maximumSize">
                  <size>
-                  <width>120</width>
+                  <width>140</width>
                   <height>16777215</height>
                  </size>
                 </property>
@@ -603,7 +639,7 @@
                  </font>
                 </property>
                 <property name="text">
-                 <string>can_frame_format</string>
+                 <string>sw_signature:</string>
                 </property>
                </widget>
               </item>
@@ -634,13 +670,13 @@
                <widget class="QLabel" name="label_80">
                 <property name="minimumSize">
                  <size>
-                  <width>120</width>
+                  <width>140</width>
                   <height>0</height>
                  </size>
                 </property>
                 <property name="maximumSize">
                  <size>
-                  <width>120</width>
+                  <width>140</width>
                   <height>16777215</height>
                  </size>
                 </property>
@@ -651,7 +687,7 @@
                  </font>
                 </property>
                 <property name="text">
-                 <string>can_frame_format</string>
+                 <string>file_checksum:</string>
                 </property>
                </widget>
               </item>

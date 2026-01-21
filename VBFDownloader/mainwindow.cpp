@@ -2,6 +2,7 @@
 #include "ui_mainwindow.h"
 
 #include "channelsettingdialog.h"
+#include "debusvbfparser.h"
 
 #include <QFileDialog>
 
@@ -23,6 +24,14 @@ void MainWindow::on_toolButton_addfile_clicked()
 {
     QString vbfPath = QFileDialog::getOpenFileName(this, tr("Select VBF File"), "", "VBF文件 (*.vbf)");
     // vbf文件解析
+    VBF vbfInfo;
+    DebusVbfParser parser;
+    int ret = parser.parseVbfFile(vbfPath.toStdString(), &vbfInfo);
+    if (!ret)
+        m_vbfInfoMap.insert(vbfPath, vbfInfo)
+        else
+    if (!parser.parseVbfFile(vbfPath.toStdString(), &vbfInfo))
+    {
     ui->listWidget_filelist->addItem(vbfPath);
 }
 
@@ -139,4 +148,9 @@ void MainWindow::on_checkBox_useChannelSettings_stateChanged(int arg1)
 void MainWindow::on_lineEdit_flowControlPadding_editingFinished()
 {
     m_diagnoseParameter.flowControlPadding = ui->lineEdit_flowControlPadding->text().toUInt();
+}
+
+void MainWindow::on_listWidget_filelist_itemClicked(QListWidgetItem *item)
+{
+    item->
 }

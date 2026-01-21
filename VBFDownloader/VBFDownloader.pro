@@ -33,3 +33,8 @@ DISTFILES +=
 
 RESOURCES += \
     Icon.qrc
+
+LIBS += -L$$lib_out_dir \
+        -lDebusVbfParser
+
+INCLUDEPATH += $$PWD/../DebusVbfParser
