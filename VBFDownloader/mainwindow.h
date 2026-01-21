@@ -6,27 +6,11 @@
 
 #include "channelsettingdialog.h"
 #include "debusvbfparser.h"
+#include "globaldefine.h"
 
 class QListWidgetItem;
 
-struct DIAGNOSE_PARAMETER
-{
-    bool useCanFd = false;
-    bool enableBrs = false;
-    uint8_t maxCanFdDlc = 8;
-    uint8_t requestId = 0;
-    uint8_t responseId = 0;
-    bool useReqExtDd = false;
-    uint8_t reqExtId = 0;
-    bool useRespExtId = false;
-    uint8_t respExtId = 0;
-    bool useFlowControlPadding = false;
-    uint8_t flowControlPadding = 0;
-    bool useTransmitPadding = false;
-    uint8_t transmitFramePadding = 0;
-    uint8_t stmin = 0;
-    uint16_t blockSize = 0;
-};
+
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -72,6 +56,11 @@ private slots:
     void on_lineEdit_flowControlPadding_editingFinished();
 
     void on_listWidget_filelist_itemClicked(QListWidgetItem *item);
+
+    void on_toolButton_clicked();
+
+signals:
+    void canChannelChanged(const QStringList& list);
 
 private:
     Ui::MainWindow *ui;

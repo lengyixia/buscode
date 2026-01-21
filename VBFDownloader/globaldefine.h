@@ -1,0 +1,37 @@
+﻿#ifndef GLOBALDEFINE_H
+#define GLOBALDEFINE_H
+#include <stdint.h>
+#include <string>
+
+struct CHANNEL_PARAMETER
+{
+    bool enable;
+    bool useCanFd = false;
+    uint32_t aBaudrate = 0;
+    float aSamplePoint;
+    uint32_t bBaudrate = 0;
+    float bSamplePoint;
+};
+
+struct DIAGNOSE_PARAMETER
+{
+    bool useCanFd = false;
+    bool enableBrs = false;
+    uint8_t maxCanFdDlc = 8;
+    uint8_t requestId = 0;
+    uint8_t responseId = 0;
+    bool useReqExtDd = false;
+    uint8_t reqExtId = 0;
+    bool useRespExtId = false;
+    uint8_t respExtId = 0;
+    bool useFlowControlPadding = false;
+    uint8_t flowControlPadding = 0;
+    bool useTransmitPadding = false;
+    uint8_t transmitFramePadding = 0;
+    uint8_t stmin = 0;
+    uint16_t blockSize = 0;
+
+    std::string calcKeyDllPath;
+};
+
+#endif // GLOBALDEFINE_H
