@@ -12,7 +12,18 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
     setWindowTitle("VBFDownLoader");
-
+    auto l=ui->groupBox_4->layout();
+    auto layout=qobject_cast<QGridLayout*>(l);
+    auto c=layout->columnCount();
+    auto r=layout->rowCount();
+    int num=0;
+    for(int i=0;i<r;i++)
+        for(int j=0;j<c;j++)
+        {
+            auto w=layout->itemAtPosition(i,j)->widget();
+            auto ecu=qobject_cast<ECUDownloader*>(w);
+            ecu->setEcuName(QString("ECU_%1").arg(num++));
+        }
 }
 
 MainWindow::~MainWindow()

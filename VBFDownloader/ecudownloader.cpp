@@ -12,3 +12,8 @@ ECUDownloader::~ECUDownloader()
 {
     delete ui;
 }
+
+void ECUDownloader::setEcuName(const QString &name)
+{
+    ui->groupBox->setTitle(name);
+}

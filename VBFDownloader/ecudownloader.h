@@ -14,6 +14,7 @@ class ECUDownloader : public QWidget
 public:
     explicit ECUDownloader(QWidget *parent = nullptr);
     ~ECUDownloader();
+    void setEcuName(const QString& name);
 
 private:
     Ui::ECUDownloader *ui;
