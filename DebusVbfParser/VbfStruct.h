@@ -46,4 +46,16 @@ struct VBF {
     vector<DataBlock> dataBlocks; // 数据块（起始地址+长度）
 };
 
+enum RESULT
+{
+    SUCCESS,
+    OPENFILE_ERROR,
+    PARSEVERSION_ERROR,
+    PARSEHEADER_ERROR,
+    PARSECHECKSUM_ERROR,
+    CRC16_ERROR,
+    CRC32_ERROR,
+    UPPERLOAD_ERROR
+};
+
 #endif // VBFSTRUCT_H

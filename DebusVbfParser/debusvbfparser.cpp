@@ -38,15 +38,6 @@ static uint32_t crc32_finit(uint32_t crc)
     return ~crc;
 }
 
-static uint32_t crc32(const QByteArray & data)
-{
-    uint32_t crc = crc32_init();
-
-    crc = crc32_calc(crc, data);
-
-    return crc32_finit(crc);
-}
-
 //CRC-16/CCITT-FALSE
 static const uint16_t crc16_poly = 0x1021;
 static uint16_t crc16_init(void)
@@ -72,36 +63,23 @@ static uint16_t crc16_calc(uint16_t crc, const QByteArray & data)
     return crc;
 }
 
-static uint16_t crc16(const QByteArray & data)
-{
-    uint16_t crc = crc16_init();
-
-    crc = crc16_calc(crc, data);
-
-    return crc;
-}
-
 DebusVbfParser::DebusVbfParser()
 {
 }
 
 int DebusVbfParser::parseVbfFile(const string &filePath, VBF *vbfInfo)
 {
-    qInfo() << "Opening file " << filePath.data() << " ... ";
     QFile infile(filePath.data());
     if (!infile.open(QIODevice::ReadOnly)) {
-        qWarning() << "Can't open file " << filePath.data();
-        return false;
+        return OPENFILE_ERROR;
     }
-    qDebug() << "file size:" << infile.size();
 
     QByteArray h = infile.read(sizeof("vbf_version = 99.99;"));
     int offset = h.indexOf("vbf_version");
     // vbf_version为必选项，没有解析到证明文件有问题直接退出
     if (offset == -1) {
-        qWarning() << "can't find header 'vbf_version' in file";
         infile.close();
-        return false;
+        return PARSEVERSION_ERROR;
     }
 
     infile.seek(0);
@@ -112,9 +90,8 @@ int DebusVbfParser::parseVbfFile(const string &filePath, VBF *vbfInfo)
     if (offset < 0)
         offset = h.indexOf("header\n{");
     if (offset == -1) {
-        qWarning() << "can't find begin of header";
         infile.close();
-        return false;
+        return PARSEHEADER_ERROR;
     }
     offset += sizeof("header {");
     size_t left_braces = 1;
@@ -131,9 +108,8 @@ int DebusVbfParser::parseVbfFile(const string &filePath, VBF *vbfInfo)
     //qDebug().nospace() << "offset: 0x" << hex << offset << " left_braces:" << left_braces << " right_braces:" << right_braces;
 
     if (left_braces != right_braces) {
-        qWarning() << "can't find end of header";
         infile.close();
-        return false;
+        return PARSEHEADER_ERROR;
     }
 
     offset = h.indexOf("}", offset);
@@ -141,7 +117,6 @@ int DebusVbfParser::parseVbfFile(const string &filePath, VBF *vbfInfo)
         offset += 1;
 
     QByteArray headerData = h.left(offset);
-    qDebug() << "header:" << headerData;
 
     //parsing header
     QBuffer qbuf(&headerData);
@@ -174,9 +149,7 @@ int DebusVbfParser::parseVbfFile(const string &filePath, VBF *vbfInfo)
 
         QStringList list = line.split(QRegExp("[\r\n\t\",{} ]+"), QString::SkipEmptyParts);
 
-        qDebug() << line;
         line.clear();
-        qDebug() << list;
 
         //qDebug() << line << list.size();
         if (list.size() < 3)
@@ -232,11 +205,9 @@ int DebusVbfParser::parseVbfFile(const string &filePath, VBF *vbfInfo)
         }
     }
 
-    qDebug() << "file_checksum_offset:" << file_checksum_offset;
     if (file_checksum_offset == -1) {
-        qWarning() << "can't find checksum offset";
         infile.close();
-        return false;
+        return PARSECHECKSUM_ERROR;
     }
 
     qbuf.close();
@@ -259,12 +230,6 @@ int DebusVbfParser::parseVbfFile(const string &filePath, VBF *vbfInfo)
             break;
         crc32 = crc32_calc(crc32, QByteArray(_len, 4));
         dataBlock.length = qFromBigEndian<quint32>(_len);
-
-        quint64 pos = infile.pos();
-        quint64 rem = infile.size() - pos;
-
-        qDebug().nospace() << "block found at position:0x" << hex << pos << " with addr:0x" << hex << dataBlock.startAddress << " and len:0x" << hex << dataBlock.length;
-        qDebug().nospace() << "rest of file " << dec << rem << "(0x" << hex << rem <<")" << ", loading ...";
 
         dataBlock.data.reserve((dataBlock.length < BLOCK_LIMIT_SIZE) ? dataBlock.length : BLOCK_LIMIT_SIZE);
 
@@ -289,14 +254,12 @@ int DebusVbfParser::parseVbfFile(const string &filePath, VBF *vbfInfo)
         }
 
         if (dataBlock.length > BLOCK_LIMIT_SIZE)
-            qWarning() << "Only first 1GB will be loaded";
+            return UPPERLOAD_ERROR;
 
         if (vbfInfo->dataFormatId == 0x10) {
 
-            qDebug() << "uncompress block data ...";
             QByteArray udata = decode(QByteArray::fromRawData(dataBlock.data.data(), dataBlock.length));
             dataBlock.data = vector<char>(udata.constData(), udata.constData() + udata.size());
-            qDebug() << "block data was uncompessed from " << dataBlock.length << " to "<< udata.size() << " bytes";
             crc16 = crc16_init();
             crc16 = crc16_calc(crc16, QByteArray::fromRawData(dataBlock.data.data(), dataBlock.data.size()));
         }
@@ -307,13 +270,11 @@ int DebusVbfParser::parseVbfFile(const string &filePath, VBF *vbfInfo)
         crc32 = crc32_calc(crc32, QByteArray(_crc, 2));
         uint16_t _crc16 = qFromBigEndian<quint16>(_crc);
 
-        qDebug().nospace() << "block loaded with addr: 0x" << hex << dataBlock.startAddress << " len: 0x" << dataBlock.length << " data: 0x" << dataBlock.data.size() << " crc16: 0x" << _crc16 << "(0x" << crc16 << ")";
         if (_crc16 == crc16) {
             vbfInfo->dataBlocks.push_back(dataBlock);
         }
         else {
-
-            qWarning() << "mismatch crc16:" << hex << crc16 << "block crc:" << hex << _crc16;
+            return CRC16_ERROR;
         }
     }
 
@@ -322,13 +283,8 @@ int DebusVbfParser::parseVbfFile(const string &filePath, VBF *vbfInfo)
     crc32 = crc32_finit(crc32);
 
     if (crc32 != vbfInfo->fileChecksum) {
-
-        qWarning() << "mismatch crc32:" << hex << crc32 << "header crc:" << hex << vbfInfo->fileChecksum;
-        return false;
+        return CRC32_ERROR;
     }
-    qInfo() << "crc32 is OK";
 
-    qInfo() << "vbf with " << vbfInfo->dataBlocks.size() << " block(s) successfully loaded";
-
-    return true;
+    return SUCCESS;
 }

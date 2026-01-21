@@ -5,6 +5,7 @@
 #include "debusvbfparser.h"
 
 #include <QFileDialog>
+#include <QMessageBox>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -27,6 +28,14 @@ void MainWindow::on_toolButton_addfile_clicked()
     VBF vbfInfo;
     DebusVbfParser parser;
     int ret = parser.parseVbfFile(vbfPath.toStdString(), &vbfInfo);
+    if (!ret)
+    {
+        m_vbfInfoMap.insert(vbfPath, vbfInfo);
+    }
+    else
+    {
+        QMessageBox::information(this, tr("Warning"), tr("Parse VBF File Error!"));
+    }
     ui->listWidget_filelist->addItem(vbfPath);
 }
 
@@ -117,4 +126,22 @@ void MainWindow::on_lineEdit_flowControlPadding_editingFinished()
 
 void MainWindow::on_listWidget_filelist_itemClicked(QListWidgetItem *item)
 {
+    QString vbfPath = item->text();
+    if (m_vbfInfoMap.contains(vbfPath))
+    {
+        VBF vbfInfo = m_vbfInfoMap[vbfPath];
+        ui->lineEdit_description->setText(vbfInfo.description.data());
+        ui->lineEdit_swPartNumber->setText(vbfInfo.swPartNumber.data());
+        ui->lineEdit_swVersion->setText(vbfInfo.swVersion.data());
+        ui->lineEdit_swPartType->setText(vbfInfo.swPartType.data());
+        ui->lineEdit_swCurrentPathNumber->setText(vbfInfo.swCurrentPartNumber.data());
+        ui->lineEdit_swCurrentVersion->setText(vbfInfo.swCurrentVersion.data());
+        ui->lineEdit_swCurrentVersion->setText(vbfInfo.swCurrentVersion.data());
+        ui->lineEdit_swCurrentVersion->setText(vbfInfo.swCurrentVersion.data());
+        ui->lineEdit_dataFormatIdentifier->setText(QString::number(vbfInfo.dataFormatId));
+        ui->lineEdit_ecuAddress->setText("0x" + QString::number(vbfInfo.ecuAddress, 16));
+        ui->lineEdit_call->setText("0x" + QString::number(vbfInfo.callAddr, 16));
+        ui->lineEdit_swSignature->setText(QByteArray(vbfInfo.swSignature.data(), vbfInfo.swSignature.size()));
+        ui->lineEdit_fileCheckSum->setText(QString::number(vbfInfo.fileChecksum, 16));
+    }
 }

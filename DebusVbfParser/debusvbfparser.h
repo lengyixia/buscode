@@ -5,6 +5,7 @@
 #include "VbfStruct.h"
 
 #include <map>
+using namespace std;
 
 class DEBUSVBFPARSER_EXPORT DebusVbfParser
 {

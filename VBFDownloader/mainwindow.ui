@@ -159,7 +159,7 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QLineEdit" name="lineEdit">
+                 <widget class="QLineEdit" name="lineEdit_description">
                   <property name="maximumSize">
                    <size>
                     <width>125</width>
@@ -207,7 +207,7 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QLineEdit" name="lineEdit_3">
+                 <widget class="QLineEdit" name="lineEdit_swPartNumber">
                   <property name="maximumSize">
                    <size>
                     <width>125</width>
@@ -255,7 +255,7 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QLineEdit" name="lineEdit_4">
+                 <widget class="QLineEdit" name="lineEdit_swVersion">
                   <property name="maximumSize">
                    <size>
                     <width>125</width>
@@ -303,7 +303,7 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QLineEdit" name="lineEdit_5">
+                 <widget class="QLineEdit" name="lineEdit_swPartType">
                   <property name="maximumSize">
                    <size>
                     <width>125</width>
