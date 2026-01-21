@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1332</width>
+    <width>1600</width>
     <height>765</height>
    </rect>
   </property>
@@ -16,7 +16,81 @@
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="verticalLayout_8">
     <item>
-     <layout class="QHBoxLayout" name="horizontalLayout_11">
+     <layout class="QHBoxLayout" name="horizontalLayout_15">
+      <item>
+       <widget class="QToolButton" name="toolButton_2">
+        <property name="minimumSize">
+         <size>
+          <width>32</width>
+          <height>32</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>32</width>
+          <height>32</height>
+         </size>
+        </property>
+        <property name="text">
+         <string>...</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QToolButton" name="toolButton_3">
+        <property name="minimumSize">
+         <size>
+          <width>32</width>
+          <height>32</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>32</width>
+          <height>32</height>
+         </size>
+        </property>
+        <property name="text">
+         <string>...</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QToolButton" name="toolButton">
+        <property name="minimumSize">
+         <size>
+          <width>32</width>
+          <height>32</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>32</width>
+          <height>32</height>
+         </size>
+        </property>
+        <property name="text">
+         <string>...</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="horizontalSpacer_5">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>40</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="horizontalLayout_11" stretch="1,2">
       <item>
        <widget class="QGroupBox" name="groupBox">
         <property name="font">
@@ -351,7 +425,7 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QLineEdit" name="lineEdit_7">
+                 <widget class="QLineEdit" name="lineEdit_swCurrentPartNumber">
                   <property name="maximumSize">
                    <size>
                     <width>125</width>
@@ -399,7 +473,7 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QLineEdit" name="lineEdit_8">
+                 <widget class="QLineEdit" name="lineEdit_swCurrentVersion">
                   <property name="maximumSize">
                    <size>
                     <width>125</width>
@@ -453,7 +527,7 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QLineEdit" name="lineEdit_9">
+                 <widget class="QLineEdit" name="lineEdit_dataFormatIdentifier">
                   <property name="maximumSize">
                    <size>
                     <width>125</width>
@@ -501,7 +575,7 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QLineEdit" name="lineEdit_11">
+                 <widget class="QLineEdit" name="lineEdit_ecuAddress">
                   <property name="maximumSize">
                    <size>
                     <width>125</width>
@@ -549,7 +623,7 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QLineEdit" name="lineEdit_12">
+                 <widget class="QLineEdit" name="lineEdit_erase">
                   <property name="maximumSize">
                    <size>
                     <width>125</width>
@@ -597,7 +671,7 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QLineEdit" name="lineEdit_13">
+                 <widget class="QLineEdit" name="lineEdit_call">
                   <property name="maximumSize">
                    <size>
                     <width>125</width>
@@ -645,7 +719,7 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QLineEdit" name="lineEdit_14">
+                 <widget class="QLineEdit" name="lineEdit_swSignature">
                   <property name="maximumSize">
                    <size>
                     <width>125</width>
@@ -693,7 +767,7 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QLineEdit" name="lineEdit_16">
+                 <widget class="QLineEdit" name="lineEdit_fileCheckSum">
                   <property name="maximumSize">
                    <size>
                     <width>125</width>
@@ -724,9 +798,9 @@
      </layout>
     </item>
     <item>
-     <layout class="QHBoxLayout" name="horizontalLayout" stretch="1,1">
+     <layout class="QHBoxLayout" name="horizontalLayout_13" stretch="1,2">
       <item>
-       <layout class="QVBoxLayout" name="verticalLayout_3" stretch="1,2">
+       <layout class="QVBoxLayout" name="verticalLayout_7">
         <item>
          <widget class="QGroupBox" name="groupBox_2">
           <property name="font">
@@ -738,158 +812,9 @@
           <property name="title">
            <string>UDS Parameter Configuration</string>
           </property>
-          <layout class="QVBoxLayout" name="verticalLayout_7">
+          <layout class="QVBoxLayout" name="verticalLayout_3">
            <item>
-            <layout class="QHBoxLayout" name="horizontalLayout_7">
-             <property name="spacing">
-              <number>6</number>
-             </property>
-             <item>
-              <widget class="QCheckBox" name="checkBox_diagnoseOverFd">
-               <property name="minimumSize">
-                <size>
-                 <width>334</width>
-                 <height>0</height>
-                </size>
-               </property>
-               <property name="font">
-                <font>
-                 <weight>50</weight>
-                 <bold>false</bold>
-                </font>
-               </property>
-               <property name="text">
-                <string>Diagnostic Over CAN FD</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <layout class="QHBoxLayout" name="horizontalLayout_6">
-               <item>
-                <widget class="QLabel" name="label">
-                 <property name="font">
-                  <font>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                  </font>
-                 </property>
-                 <property name="text">
-                  <string>CAN FD DLC:</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QComboBox" name="comboBox_canFdDlc">
-                 <property name="font">
-                  <font>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                  </font>
-                 </property>
-                </widget>
-               </item>
-              </layout>
-             </item>
-             <item>
-              <spacer name="horizontalSpacer_13">
-               <property name="orientation">
-                <enum>Qt::Horizontal</enum>
-               </property>
-               <property name="sizeType">
-                <enum>QSizePolicy::Fixed</enum>
-               </property>
-               <property name="sizeHint" stdset="0">
-                <size>
-                 <width>40</width>
-                 <height>20</height>
-                </size>
-               </property>
-              </spacer>
-             </item>
-             <item>
-              <widget class="QCheckBox" name="checkBox_enableBrs">
-               <property name="font">
-                <font>
-                 <weight>50</weight>
-                 <bold>false</bold>
-                </font>
-               </property>
-               <property name="text">
-                <string>Enable BRS</string>
-               </property>
-              </widget>
-             </item>
-            </layout>
-           </item>
-           <item>
-            <layout class="QHBoxLayout" name="horizontalLayout_5">
-             <property name="spacing">
-              <number>0</number>
-             </property>
-             <item>
-              <layout class="QHBoxLayout" name="horizontalLayout_3">
-               <item>
-                <widget class="QLabel" name="label_2">
-                 <property name="minimumSize">
-                  <size>
-                   <width>157</width>
-                   <height>0</height>
-                  </size>
-                 </property>
-                 <property name="maximumSize">
-                  <size>
-                   <width>151</width>
-                   <height>16777215</height>
-                  </size>
-                 </property>
-                 <property name="font">
-                  <font>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                  </font>
-                 </property>
-                 <property name="text">
-                  <string>Request ID:</string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="QLineEdit" name="lineEdit_requestId">
-                 <property name="minimumSize">
-                  <size>
-                   <width>141</width>
-                   <height>0</height>
-                  </size>
-                 </property>
-                 <property name="maximumSize">
-                  <size>
-                   <width>141</width>
-                   <height>16777215</height>
-                  </size>
-                 </property>
-                 <property name="font">
-                  <font>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                  </font>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <spacer name="horizontalSpacer_6">
-                 <property name="orientation">
-                  <enum>Qt::Horizontal</enum>
-                 </property>
-                 <property name="sizeHint" stdset="0">
-                  <size>
-                   <width>40</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                </spacer>
-               </item>
-              </layout>
-             </item>
+            <layout class="QHBoxLayout" name="horizontalLayout">
              <item>
               <layout class="QHBoxLayout" name="horizontalLayout_4">
                <item>
@@ -921,13 +846,13 @@
                 <widget class="QLineEdit" name="lineEdit_responseId">
                  <property name="minimumSize">
                   <size>
-                   <width>141</width>
+                   <width>120</width>
                    <height>0</height>
                   </size>
                  </property>
                  <property name="maximumSize">
                   <size>
-                   <width>141</width>
+                   <width>120</width>
                    <height>16777215</height>
                   </size>
                  </property>
@@ -954,17 +879,78 @@
                </item>
               </layout>
              </item>
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_3">
+               <item>
+                <widget class="QLabel" name="label_2">
+                 <property name="minimumSize">
+                  <size>
+                   <width>91</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>91</width>
+                   <height>16777215</height>
+                  </size>
+                 </property>
+                 <property name="font">
+                  <font>
+                   <weight>50</weight>
+                   <bold>false</bold>
+                  </font>
+                 </property>
+                 <property name="text">
+                  <string>Request ID:</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLineEdit" name="lineEdit_requestId">
+                 <property name="minimumSize">
+                  <size>
+                   <width>120</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>120</width>
+                   <height>16777215</height>
+                  </size>
+                 </property>
+                 <property name="font">
+                  <font>
+                   <weight>50</weight>
+                   <bold>false</bold>
+                  </font>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <spacer name="horizontalSpacer_6">
+                 <property name="orientation">
+                  <enum>Qt::Horizontal</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>40</width>
+                   <height>20</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+              </layout>
+             </item>
             </layout>
            </item>
            <item>
-            <layout class="QHBoxLayout" name="horizontalLayout_14">
-             <property name="spacing">
-              <number>0</number>
-             </property>
+            <layout class="QHBoxLayout" name="horizontalLayout_5">
              <item>
-              <layout class="QHBoxLayout" name="horizontalLayout_8">
+              <layout class="QHBoxLayout" name="horizontalLayout_10">
                <item>
-                <widget class="QCheckBox" name="checkBox_useFlowControlPadding">
+                <widget class="QCheckBox" name="checkBox_useTransmitFramePadding">
                  <property name="minimumSize">
                   <size>
                    <width>157</width>
@@ -984,7 +970,71 @@
                   </font>
                  </property>
                  <property name="text">
-                  <string>Flow Control Padding:</string>
+                  <string>Frame Padding:</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLineEdit" name="lineEdit_transmitFramePadding">
+                 <property name="minimumSize">
+                  <size>
+                   <width>120</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>120</width>
+                   <height>16777215</height>
+                  </size>
+                 </property>
+                 <property name="font">
+                  <font>
+                   <weight>50</weight>
+                   <bold>false</bold>
+                  </font>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <spacer name="horizontalSpacer_4">
+                 <property name="orientation">
+                  <enum>Qt::Horizontal</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>40</width>
+                   <height>20</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_8">
+               <item>
+                <widget class="QCheckBox" name="checkBox_useFlowControlPadding">
+                 <property name="minimumSize">
+                  <size>
+                   <width>91</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>91</width>
+                   <height>16777215</height>
+                  </size>
+                 </property>
+                 <property name="font">
+                  <font>
+                   <weight>50</weight>
+                   <bold>false</bold>
+                  </font>
+                 </property>
+                 <property name="text">
+                  <string>FC Padding:</string>
                  </property>
                 </widget>
                </item>
@@ -992,13 +1042,13 @@
                 <widget class="QLineEdit" name="lineEdit_flowControlPadding">
                  <property name="minimumSize">
                   <size>
-                   <width>141</width>
+                   <width>120</width>
                    <height>0</height>
                   </size>
                  </property>
                  <property name="maximumSize">
                   <size>
-                   <width>141</width>
+                   <width>120</width>
                    <height>16777215</height>
                   </size>
                  </property>
@@ -1025,10 +1075,17 @@
                </item>
               </layout>
              </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_12">
              <item>
-              <layout class="QHBoxLayout" name="horizontalLayout_10">
+              <layout class="QHBoxLayout" name="horizontalLayout_7">
+               <property name="spacing">
+                <number>6</number>
+               </property>
                <item>
-                <widget class="QCheckBox" name="checkBox_useTransmitFramePadding">
+                <widget class="QCheckBox" name="checkBox_diagnoseOverFd">
                  <property name="minimumSize">
                   <size>
                    <width>157</width>
@@ -1037,7 +1094,7 @@
                  </property>
                  <property name="maximumSize">
                   <size>
-                   <width>151</width>
+                   <width>157</width>
                    <height>16777215</height>
                   </size>
                  </property>
@@ -1048,21 +1105,21 @@
                   </font>
                  </property>
                  <property name="text">
-                  <string>Transmit Frame Padding:</string>
+                  <string>Diagnostic Over CAN FD</string>
                  </property>
                 </widget>
                </item>
                <item>
-                <widget class="QLineEdit" name="lineEdit_transmitFramePadding">
+                <widget class="QComboBox" name="comboBox_canFdDlc">
                  <property name="minimumSize">
                   <size>
-                   <width>141</width>
+                   <width>120</width>
                    <height>0</height>
                   </size>
                  </property>
                  <property name="maximumSize">
                   <size>
-                   <width>141</width>
+                   <width>120</width>
                    <height>16777215</height>
                   </size>
                  </property>
@@ -1074,8 +1131,37 @@
                  </property>
                 </widget>
                </item>
+              </layout>
+             </item>
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_6">
                <item>
-                <spacer name="horizontalSpacer_4">
+                <widget class="QCheckBox" name="checkBox_enableBrs">
+                 <property name="minimumSize">
+                  <size>
+                   <width>91</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>91</width>
+                   <height>16777215</height>
+                  </size>
+                 </property>
+                 <property name="font">
+                  <font>
+                   <weight>50</weight>
+                   <bold>false</bold>
+                  </font>
+                 </property>
+                 <property name="text">
+                  <string>Enable BRS:</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <spacer name="horizontalSpacer_3">
                  <property name="orientation">
                   <enum>Qt::Horizontal</enum>
                  </property>
@@ -1167,11 +1253,23 @@
          <string>ECU Pending Download</string>
         </property>
         <layout class="QGridLayout" name="gridLayout_3">
+         <item row="3" column="1">
+          <widget class="ECUDownloader" name="widget_12" native="true"/>
+         </item>
+         <item row="2" column="2">
+          <widget class="ECUDownloader" name="widget_10" native="true"/>
+         </item>
+         <item row="3" column="2">
+          <widget class="ECUDownloader" name="widget_13" native="true"/>
+         </item>
          <item row="2" column="0">
           <widget class="ECUDownloader" name="widget_8" native="true"/>
          </item>
-         <item row="2" column="1">
-          <widget class="ECUDownloader" name="widget_9" native="true"/>
+         <item row="2" column="0">
+          <widget class="ECUDownloader" name="widget_8" native="true"/>
+         </item>
+         <item row="1" column="2">
+          <widget class="ECUDownloader" name="widget_7" native="true"/>
          </item>
          <item row="1" column="2">
           <widget class="ECUDownloader" name="widget_7" native="true"/>
@@ -1179,35 +1277,23 @@
          <item row="0" column="1">
           <widget class="ECUDownloader" name="widget_14" native="true"/>
          </item>
-         <item row="3" column="1">
-          <widget class="ECUDownloader" name="widget_12" native="true"/>
-         </item>
-         <item row="1" column="0">
-          <widget class="ECUDownloader" name="widget_5" native="true"/>
+         <item row="3" column="0">
+          <widget class="ECUDownloader" name="widget_11" native="true"/>
          </item>
          <item row="0" column="2">
           <widget class="ECUDownloader" name="widget_4" native="true"/>
          </item>
-         <item row="2" column="2">
-          <widget class="ECUDownloader" name="widget_10" native="true"/>
-         </item>
-         <item row="3" column="0">
-          <widget class="ECUDownloader" name="widget_11" native="true"/>
-         </item>
-         <item row="1" column="2">
-          <widget class="ECUDownloader" name="widget_7" native="true"/>
-         </item>
-         <item row="2" column="0">
-          <widget class="ECUDownloader" name="widget_8" native="true"/>
-         </item>
          <item row="1" column="1">
           <widget class="ECUDownloader" name="widget_6" native="true"/>
          </item>
-         <item row="3" column="2">
-          <widget class="ECUDownloader" name="widget_13" native="true"/>
+         <item row="1" column="0">
+          <widget class="ECUDownloader" name="widget_5" native="true"/>
          </item>
          <item row="0" column="0">
           <widget class="ECUDownloader" name="widget_3" native="true"/>
+         </item>
+         <item row="2" column="1">
+          <widget class="ECUDownloader" name="widget_9" native="true"/>
          </item>
         </layout>
        </widget>
@@ -1221,7 +1307,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>1332</width>
+     <width>1600</width>
      <height>22</height>
     </rect>
    </property>

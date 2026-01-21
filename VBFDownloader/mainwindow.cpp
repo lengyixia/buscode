@@ -145,7 +145,7 @@ void MainWindow::on_listWidget_filelist_itemClicked(QListWidgetItem *item)
         ui->lineEdit_swPartNumber->setText(vbfInfo.swPartNumber.data());
         ui->lineEdit_swVersion->setText(vbfInfo.swVersion.data());
         ui->lineEdit_swPartType->setText(vbfInfo.swPartType.data());
-        ui->lineEdit_swCurrentPathNumber->setText(vbfInfo.swCurrentPartNumber.data());
+        ui->lineEdit_swCurrentPartNumber->setText(vbfInfo.swCurrentPartNumber.data());
         ui->lineEdit_swCurrentVersion->setText(vbfInfo.swCurrentVersion.data());
         ui->lineEdit_swCurrentVersion->setText(vbfInfo.swCurrentVersion.data());
         ui->lineEdit_swCurrentVersion->setText(vbfInfo.swCurrentVersion.data());
