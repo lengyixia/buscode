@@ -8,21 +8,16 @@ class MainWindow;
 class ProjectLoader
 {
 public:
-    ProjectLoader(const ProjectLoader&) = delete;
-    ProjectLoader& operator=(const ProjectLoader&) = delete;
-    static ProjectLoader& getInstance(MainWindow& mainWindow)
-    {
-        static ProjectLoader instance(mainWindow);
-        return instance;
-    }
-    void loadProject(const QString proPath);
-
-private:
     explicit ProjectLoader(MainWindow& mainWindow)
         : m_mainWindow(mainWindow)
     {
 
     }
+    void loadProject(const QString proPath);
+    void setProjectPath(const QString &proPath);
+    QString getProjectPath();
+
+private:
     MainWindow &m_mainWindow;
     void loadVBFFiles(QSettings &settings);
     void loadUdsAndChannelParameter(QSettings &settings);

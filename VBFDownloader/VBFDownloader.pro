@@ -13,13 +13,16 @@ SOURCES += \
     ecudownloader.cpp \
     main.cpp \
     mainwindow.cpp \
-    projectloader.cpp
+    projectloader.cpp \
+    projectsaver.cpp
 
 HEADERS += \
     channelsettingdialog.h \
     ecudownloader.h \
+    projectloader.h \
+    projectsaver.h \
     globaldefine.h \
-    mainwindow.h
+    mainwindow.h \
     projectloader.h
 
 FORMS += \
