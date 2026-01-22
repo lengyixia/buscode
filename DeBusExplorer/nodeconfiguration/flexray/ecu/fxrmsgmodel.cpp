@@ -121,6 +121,7 @@ QVariant FxrMsgModel::data(const QModelIndex &index, int role) const
                 {
                     return "All_Channel";
                 }
+                break;
                 }
                 case FxrMsgColumn::Sync:
                 {

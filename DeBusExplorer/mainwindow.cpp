@@ -799,7 +799,6 @@ void MainWindow::openRecentProject(QAction *action)
     indicator->show();
     m_projectLoadHelper->makeModuleFromConfig(path);
     lastPath = QFileInfo(path).absolutePath();
-    qDebug() << "openRecentProject" << lastPath;
 }
 
 void MainWindow::newTraceWindow()
@@ -1659,7 +1658,6 @@ void MainWindow::openPorject(const QString &projectFileFullName)
     m_projectLoadHelper->makeModuleFromConfig(projectFileFullName);
     isOpenPro = false;
     lastPath = QFileInfo(projectFileFullName).absolutePath();
-    qDebug() << "openPorject" << lastPath;
 }
 
 QTabWidget *MainWindow::getTabWidget() const
