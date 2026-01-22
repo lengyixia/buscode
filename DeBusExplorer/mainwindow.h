@@ -253,5 +253,6 @@ private:
     SysVarTableDialog* m_sysVarTableDialog{nullptr};
     QProcess* m_udsEcuSimulationProcess{nullptr};
     QMap<QString, QToolButton*> m_shortCutMap;
+    QString lastPath;
 };
 #endif // MAINWINDOW_H

@@ -92,6 +92,8 @@ private:
 
     ProjectLoader *m_projectLoader = nullptr;
     ProjectSaver *m_projectSaver = nullptr;
+    // 记录最后一次使用Filedialog的路径
+    QString lastPath;
 };
 
 #endif // MAINWINDOW_H
