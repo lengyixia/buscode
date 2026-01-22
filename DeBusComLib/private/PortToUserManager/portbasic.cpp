@@ -306,13 +306,14 @@ int PortBasic::readDataMessages(RxDataMessage *msg, c_uint32_t *realnum, uint64_
                 msg[i].m_Id.flexrayId.slotId=((pdt->at(2)&0x7)<<8)+pdt->at(3);
                 if(msg[i].isTx)
                 {
-                    msg[i].option.FrOption.frOption= pdt->at(4);
+                    msg[i].option.FrOption.frOption= pdt->at(4)<<6;
                     msg[i].m_Id.flexrayId.offset=pdt->at(5);
                     msg[i].m_Id.flexrayId.repetition=pdt->at(6);
                     msg[i].option.FrOption.cycleCount=msg[i].m_Id.flexrayId.offset;
                 }
                 else
                 {
+                    msg[i].option.FrOption.frOption= pdt->at(4)<<6;
                     msg[i].option.FrOption.cycleCount=pdt->at(5);
                     msg[i].m_Id.flexrayId.offset=0;
                     msg[i].m_Id.flexrayId.repetition=0;
@@ -401,14 +402,14 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, c_uint32_t *realnum, uint64_t wa
 
                 if(msg->isTx)
                 {
-                    msg->option.FrOption.frOption= pdt->at(4);
+                    msg->option.FrOption.frOption= pdt->at(4)<<6;
                     msg->m_Id.flexrayId.offset=pdt->at(5);
                     msg->m_Id.flexrayId.repetition=pdt->at(6);
                     msg->option.FrOption.cycleCount=msg->m_Id.flexrayId.offset;
                 }
                 else
                 {
-
+                    msg->option.FrOption.frOption= pdt->at(4)<<6;
                     msg->option.FrOption.cycleCount=pdt->at(5);
                     msg->m_Id.flexrayId.offset=0;
                     msg->m_Id.flexrayId.repetition=0;
@@ -489,13 +490,14 @@ int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, c_uint32_t *realnum, 
                     msg[index].m_Id.flexrayId.slotId=((pdt->at(2)&0x7)<<8)+pdt->at(3);
                     if(msg[index].isTx)
                     {
-                        msg[index].option.FrOption.frOption= pdt->at(4);
+                        msg[index].option.FrOption.frOption= pdt->at(4)<<6;
                         msg[index].m_Id.flexrayId.offset=pdt->at(5);
                         msg[index].m_Id.flexrayId.repetition=pdt->at(6);
                         msg[index].option.FrOption.cycleCount=msg[index].m_Id.flexrayId.offset;
                     }
                     else
                     {
+                        msg[index].option.FrOption.frOption= pdt->at(4)<<6;
                         msg[index].option.FrOption.cycleCount=pdt->at(5);
                         msg[index].m_Id.flexrayId.offset=0;
                         msg[index].m_Id.flexrayId.repetition=0;
@@ -592,14 +594,14 @@ int PortBasic::readDataMessagesBlocked(PRxMsgVec &vec, c_uint32_t *realnum, uint
 
                     if(msg->isTx)
                     {
-                        msg->option.FrOption.frOption= pdt->at(4);
+                        msg->option.FrOption.frOption= pdt->at(4)<<6;
                         msg->m_Id.flexrayId.offset=pdt->at(5);
                         msg->m_Id.flexrayId.repetition=pdt->at(6);
                         msg->option.FrOption.cycleCount=msg->m_Id.flexrayId.offset;
                     }
                     else
-                    {
-
+                    {                      
+                        msg->option.FrOption.frOption= pdt->at(4)<<6;
                         msg->option.FrOption.cycleCount=pdt->at(5);
                         msg->m_Id.flexrayId.offset=0;
                         msg->m_Id.flexrayId.repetition=0;

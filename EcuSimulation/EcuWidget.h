@@ -2,7 +2,7 @@
 #define ECUWIDGET_H
 #define MAX_LOG_COUNT 5000
 #include"Debus_Types.h"
-#include"Debus_Common_C++.h"
+#include"Debus_Common_CPP.h"
 #include"CellEditorDialog.h"
 #include"DaqEvent.h"
 #include"DebusXcplib.h"
