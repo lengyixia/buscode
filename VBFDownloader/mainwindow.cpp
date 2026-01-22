@@ -5,9 +5,13 @@
 #include "debusvbfparser.h"
 #include "projectloader.h"
 #include "projectsaver.h"
+#include "Debus_CAN.h"
+#include "Debus_Common.h"
+#include "Debus_Common_CPP.h"
 
 #include <QFileDialog>
 #include <QMessageBox>
+#include <QTimer>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -15,21 +19,39 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
     setWindowTitle("VBFDownLoader");
-    auto l=ui->groupBox_4->layout();
+    auto l=ui->ecugroupbox->layout();
     auto layout=qobject_cast<QGridLayout*>(l);
     auto c=layout->columnCount();
     auto r=layout->rowCount();
     int num=0;
     for(int i=0;i<r;i++)
+    {
         for(int j=0;j<c;j++)
         {
             auto w=layout->itemAtPosition(i,j)->widget();
             auto ecu=qobject_cast<ECUDownloader*>(w);
             ecu->setEcuName(QString("ECU_%1").arg(num++));
+            connect(this,&MainWindow::canChannelChanged,ecu,&ECUDownloader::updateCanChannel);
+        }
+    }
+
+    auto f=[this](const char* chns){
+        QStringList list=QString(chns).split(",");
+        QStringList list2;
+        for(auto& chn: list)
+        {
+            c_uint8_t protok;
+            GetProtocolByChnName(chn.toLatin1().data(),&protok);
+            if(BusCAN==(BUSPROTOCOL)protok)
+                list2.append(std::move(chn));
         }
 
     m_projectLoader = new ProjectLoader(*this);
     m_projectSaver = new ProjectSaver(*this);
+        emit canChannelChanged(list2);
+    };
+
+    SetChnsChangeCallBackOBj(f);
 }
 
 MainWindow::~MainWindow()
@@ -130,7 +152,7 @@ void MainWindow::on_toolButton_addfile_clicked()
 void MainWindow::on_toolButton_deletefile_clicked()
 {
     auto selectItems = ui->listWidget_filelist->selectedItems();
-    for (auto item: selectItems)
+    for (auto& item: selectItems)
     {
         int row = ui->listWidget_filelist->row(item);
         QListWidgetItem* removedItem = ui->listWidget_filelist->takeItem(row);
@@ -234,17 +256,35 @@ void MainWindow::on_listWidget_filelist_itemClicked(QListWidgetItem *item)
     }
 }
 
+void MainWindow::on_toolButton_clicked()
+{
+    auto &&list=ui->ecugroupbox->findChildren<ECUDownloader*>();
+    QMap<QString,ECUDownloader*> downloaderMap;
+    for(auto& ecu:list)
+    {
+        if(!ecu->isEnable())
+            continue;
+        if(downloaderMap.contains(ecu->getCanChnName()))
+        {
+            QString str=QString("Critical,%1 and %2 used the same CAN channel!").arg(downloaderMap.value(ecu->getCanChnName())->getEcuName()
+                              ,ecu->getEcuName());
+            QMessageBox::critical(this,"Error",str);
+            return;
+        }
+        downloaderMap.insert(ecu->getCanChnName(),ecu);
+    }
+
+    foreach (auto ecu, downloaderMap) {
+        ecu->startDownLoad();
+    }
+}
+
 void MainWindow::on_toolButton_openProject_clicked()
 {
 
 }
 
 void MainWindow::on_toolButton_saveProject_clicked()
-{
-
-}
-
-void MainWindow::on_toolButton_clicked()
 {
 
 }

@@ -1,4 +1,4 @@
-#ifndef VBFSTRUCT_H
+﻿#ifndef VBFSTRUCT_H
 #define VBFSTRUCT_H
 
 #include <string>
@@ -48,7 +48,7 @@ struct VBF {
 
 enum RESULT
 {
-    SUCCESS,
+    PARSE_SUCCESS,
     OPENFILE_ERROR,
     PARSEVERSION_ERROR,
     PARSEHEADER_ERROR,

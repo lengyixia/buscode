@@ -19,9 +19,11 @@ SOURCES += \
 HEADERS += \
     channelsettingdialog.h \
     ecudownloader.h \
-    mainwindow.h \
     projectloader.h \
-    projectsaver.h
+    projectsaver.h \
+    globaldefine.h \
+    mainwindow.h \
+    projectloader.h
 
 FORMS += \
     channelsettingdialog.ui \
@@ -42,6 +44,8 @@ RESOURCES += \
     Icon.qrc
 
 LIBS += -L$$lib_out_dir \
-        -lDebusVbfParser
+        -lDebusVbfParser \
+        -lDeBusComLib
 
 INCLUDEPATH += $$PWD/../DebusVbfParser
+INCLUDEPATH += $$PWD/../DeBusComLib/publicheader

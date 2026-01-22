@@ -1,16 +1,9 @@
-#ifndef CHANNELSETTINGDIALOG_H
+﻿#ifndef CHANNELSETTINGDIALOG_H
 #define CHANNELSETTINGDIALOG_H
 
 #include <QDialog>
+#include "globaldefine.h"
 
-struct CHANNEL_PARAMETER
-{
-    bool useCanFd = false;
-    uint32_t aBaudrate = 0;
-    float aSamplePoint;
-    uint32_t bBaudrate = 0;
-    float bSamplePoint;
-};
 
 namespace Ui {
 class ChannelSettingDialog;
