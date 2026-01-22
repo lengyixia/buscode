@@ -341,7 +341,14 @@ struct LinMsgOption{
 };
 
 struct FlexrayMsgOption{
-    c_uint8_t frOption;
+    c_uint8_t frOption;//bit0：Startup Frame Indicator
+                       //bit1：Sync Frame Indicator
+                       //bit2：Null Frame Indicator: 0: Null Frame; 1: Data Frame
+                       //bit3：Payload Preamble Indicator
+                       //bit4：reseved
+                       //bit5：reseved
+                       //bit6：CHANNEL B
+                       //bit7：CHANNEL A
     c_uint8_t cycleCount;  //在接收flexray数据时用来存储 cyclecount
 };
 
@@ -906,7 +913,7 @@ typedef void (*LinRecvCallBack)(
  * \return none
  * */
 typedef void (*FrRecvCallBack)(
-    c_uint8_t,    /*option: bit0:tx/rx指示*/
+    c_uint8_t,    /*option: bit0:tx/rx指示，bit6:CHNNEL B指示，bit7 CHNNEL A指示*/
     c_uint16_t,     /*slotid*/
     c_uint8_t,     /*offset*/
     c_uint8_t,     /*repetition*/

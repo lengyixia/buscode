@@ -80,13 +80,21 @@ PortBasic::RecvResult PortBasic::recvDataMessage(const SPData &data, const std::
                 msg->m_Id.flexrayId.slotId=((data->at(2)&0x7)<<8)+data->at(3);
                 if(msg->isTx)
                 {
-                    msg->option.FrOption.frOption= data->at(4);
+                    /// @date: 2026.01.22 change by mahg
+                    /// @brief:添加解析FR AB通道功能
+                    // msg->option.FrOption.frOption= data->at(4);
+                    msg->option.FrOption.frOption= data->at(4)<<6;
+
                     msg->m_Id.flexrayId.offset=data->at(5);
                     msg->m_Id.flexrayId.repetition=data->at(6);
                     msg->option.FrOption.cycleCount=0;
                 }
                 else
                 {
+                    /// @date: 2026.01.22 change by mahg
+                    /// @brief:添加解析FR AB通道功能
+                    msg->option.FrOption.frOption=data->at(4)<<6;
+
                     msg->option.FrOption.cycleCount=data->at(5);
                     msg->m_Id.flexrayId.offset=0;
                     msg->m_Id.flexrayId.repetition=0;

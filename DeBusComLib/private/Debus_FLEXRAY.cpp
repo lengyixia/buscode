@@ -263,8 +263,16 @@ int  SetFrTimeTriggerMsg(const c_int8_t *chnName, c_uint8_t option, c_uint16_t s
     //- bit1: Channel A
     //- bit0: Channel B
     char fg=0;
-    SET_BIT(fg,2);
-    SET_BIT(fg,1);
+    SET_BIT(fg,2); //Time Triggered
+    /// @date: 2026.01.22 change by mahg
+    /// @brief:option中bit6，7字段控制哪个通道发送
+    if(option&0x80)
+        SET_BIT(fg,1);
+    if(option&0x40)
+        SET_BIT(fg,0);
+    //为了兼容以前的程序:在老程序中bit6，7没用，都为0，默认使用A通道发送
+    if((option&0xc0)==0)
+        SET_BIT(fg,1);
     cmd.emplace_back(fg);
     // BYTE[7]: Base Cycle
     cmd.emplace_back(offset);
@@ -654,7 +662,7 @@ int  SendFrFrameOnce(const char *chnName, const char *frameName, c_uint8_t optio
     ret=fun3(chnName,frameName,data);
     if(ret==SUCCESS)
     {
-        return  SendFrMsg(chnName,0x04,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition,data.data(),data.size());
+        return  SendFrMsg(chnName,option,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition,data.data(),data.size());
     }
     return ret;
 }

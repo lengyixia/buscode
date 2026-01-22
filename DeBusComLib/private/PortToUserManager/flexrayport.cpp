@@ -143,8 +143,18 @@ void FlexrayPort::packDataFrame(const TxDataMessage *message, uByteArray &dest)
     // - bit1: Channel A
     // - bit0: Channel B
 
-    c_uint8_t flag=0x02;
-    dest.emplace_back(flag);
+    /// @date: 2026.01.22 change by mahg
+    /// @brief:option中bit6，7字段控制哪个通道发送
+    c_uint8_t fg=0;
+    //bit2为0：代表发送1次
+    if(op&0x80)
+        SET_BIT(fg,1);
+    if(op&0x40)
+        SET_BIT(fg,0);
+    //为了兼容以前的程序:在老程序中bit6，7没用，都为0，默认使用A通道发送
+    if((op&0xc0)==0)
+        SET_BIT(fg,1);
+    dest.emplace_back(fg);
     dest.emplace_back(message->m_Id.flexrayId.offset);
     dest.emplace_back(message->m_Id.flexrayId.repetition);
     dest.insert(dest.end(),message->data,message->data+message->dataLen);

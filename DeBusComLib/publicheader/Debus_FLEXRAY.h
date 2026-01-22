@@ -186,7 +186,7 @@ DEBUS_EXPORT int     ClearFrRecvQueue(const c_int8_t *chnName);
  * \return Function execution result，see ReturnCode defined.
  * */
 DEBUS_EXPORT int     RecvFrMsg(const c_int8_t *chnName,
-                                       c_uint8_t* flag,
+                                       c_uint8_t* flag,//bit0:tx/rx标志，bit6：CHNNEL B标志，bit7：CHANNEL A标志
                                        c_uint16_t* id,
                                        c_uint8_t* offset,
                                        c_uint8_t* repetition,

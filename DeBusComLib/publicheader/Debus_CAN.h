@@ -922,7 +922,7 @@ DEBUS_EXPORT int     ClearRecvDoCanDataCallBack(const c_int8_t *chnName
  * \return
  */
 DEBUS_EXPORT int     SendDoCanDataWaitResp(const c_int8_t *chnName,
-                                              c_uint8_t*  data,
+                                           const c_uint8_t*  data,
                                               c_uint16_t  dataLen,
                                               c_uint8_t   option,  //选项：bit0：当使用canfd时是否使用brs
                                               c_uint32_t  maxSendReqTime, //ms
