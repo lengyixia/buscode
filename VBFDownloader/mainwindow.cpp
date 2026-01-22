@@ -94,7 +94,11 @@ void MainWindow::loadVBFFile(const QString &vbfPath)
     int ret = parser.parseVbfFile(vbfPath.toStdString(), &vbfInfo);
     if (!ret)
     {
-        m_vbfInfoList.push_back({vbfPath, vbfInfo});
+        m_vbfInfoList.push_back(VBFFileInfoToDownLoad());
+        auto& f=m_vbfInfoList.back();
+        f.fileName=vbfPath;
+        f.vbfInfo=vbfInfo;
+
     }
 }
 
@@ -293,9 +297,9 @@ bool MainWindow::getVBFInfoByName(const QString &vbfPath, VBF *vbfInfo)
 {
     for (auto &vbfPair: m_vbfInfoList)
     {
-        if (vbfPair.first == vbfPath)
+        if (vbfPair.fileName == vbfPath)
         {
-            *vbfInfo = vbfPair.second;
+            *vbfInfo = vbfPair.vbfInfo;
             return true;
         }
     }

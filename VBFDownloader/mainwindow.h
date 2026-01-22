@@ -5,7 +5,7 @@
 #include <QMap>
 
 #include "channelsettingdialog.h"
-#include "debusvbfparser.h"
+
 #include "globaldefine.h"
 
 class QListWidgetItem;
@@ -83,7 +83,7 @@ private:
     CHANNEL_PARAMETER m_channelParameter;
     DIAGNOSE_PARAMETER m_diagnoseParameter;
     bool m_useChannelSettings = false;
-    QList<QPair<QString, VBF>> m_vbfInfoList;
+    QList<VBFFileInfoToDownLoad> m_vbfInfoList;
     QMenu *m_openMenu = nullptr;
     QMenu *m_saveMenu = nullptr;
     QMenu *m_openRecentMenu = nullptr;

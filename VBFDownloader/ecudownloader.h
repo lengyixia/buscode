@@ -9,6 +9,11 @@ namespace Ui {
 class ECUDownloader;
 }
 
+enum class ParseRespResult{
+    ENTERSESSIONFAIL = -701, //否定应答
+    UNLOCKFAIL,
+};
+
 class ECUDownloader : public QWidget
 {
     Q_OBJECT
@@ -33,19 +38,18 @@ private:
     Ui::ECUDownloader *ui;
     CHANNEL_PARAMETER* m_chnPara;
     DIAGNOSE_PARAMETER* m_diagPara;
+    QByteArray chnNameArray;
 
     void setEcuParamit();
 
-
-    int connectEcu();
+    int enterDownLoadSession();
     int beforeDownLoad();
     int downLoad();
     int afterDownLoad();
 
-
+    int sendReqWaitResp(const QByteArray& req,QByteArray& resp);
+    int sendReqNoResp(const QByteArray& req);
     std::thread downLoadThread;
-
-
 };
 
 #endif // ECUDOWNLOADER_H

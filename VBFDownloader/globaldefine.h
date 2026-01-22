@@ -1,7 +1,8 @@
 ﻿#ifndef GLOBALDEFINE_H
 #define GLOBALDEFINE_H
 #include <stdint.h>
-#include <string>
+#include <QString>
+#include "debusvbfparser.h"
 
 struct CHANNEL_PARAMETER
 {
@@ -31,7 +32,31 @@ struct DIAGNOSE_PARAMETER
     uint8_t stmin = 0;
     uint16_t blockSize = 0;
 
-    std::string calcKeyDllPath;
+    QString calcKeyDllPath;
+    QString calcKeyVariant;
 };
+
+
+struct UserDefineService{
+    char serviceId; //服务Id
+    QByteArray reqdata;//服务数据
+    QByteArray checkedRespData; //需要检验的回复
+};
+
+struct VBFFileInfoToDownLoad{
+    QString fileName;
+    VBF vbfInfo;
+    std::vector<UserDefineService> ServiceBeforeDownload;
+    std::vector<UserDefineService> ServiceAfterDownload;
+};
+
+template<typename T>
+QByteArray Type2ByteArray(const T& t,bool changEndian)
+{
+    QByteArray ret((char*)&t,sizeof(T));
+    if(changEndian)
+        std::reverse(ret.begin(),ret.end());
+    return ret;
+}
 
 #endif // GLOBALDEFINE_H
