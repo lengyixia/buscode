@@ -230,7 +230,7 @@ void FxrConfigurationWidget::initMsgView(const Channel &chn, QList<FxrPeriodicMe
     ui->msgTableView->verticalHeader()->setMinimumWidth(24);
     ui->msgTableView->horizontalHeader()->setStretchLastSection(true);
     QVector<int> msgTableWidths = {
-        111,48,47,77,78,57,29,29,63,53,113,29,29,29,29,29,29,29,29,29,87
+        111,48,47,77,78,97,57,29,29,63,53,113,29,29,29,29,29,29,29,29,29,87
     };
     for(int i =0;i<msgTableWidths.size();++i)
     {
