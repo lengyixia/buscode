@@ -35,6 +35,9 @@ public:
     void setDiagnoseParameter(const DIAGNOSE_PARAMETER& parameter);
     void setChannelSettings(const CHANNEL_PARAMETER& parameter);
     bool saveProject(bool isSaveAs);
+    static const CHANNEL_PARAMETER& getChnParamiter(){return m_channelParameter;}
+    static const DIAGNOSE_PARAMETER& getDiagParamiter(){return m_diagnoseParameter;}
+    static const QList<VBFFileInfoToDownLoad>& getFileToDownLoad(){return m_vbfInfoList;}
 
 public slots:
     void openProject();
@@ -80,10 +83,9 @@ signals:
 
 private:
     Ui::MainWindow *ui;
-    CHANNEL_PARAMETER m_channelParameter;
-    DIAGNOSE_PARAMETER m_diagnoseParameter;
-    bool m_useChannelSettings = false;
-    QList<VBFFileInfoToDownLoad> m_vbfInfoList;
+    static CHANNEL_PARAMETER m_channelParameter;
+    static DIAGNOSE_PARAMETER m_diagnoseParameter;
+    static QList<VBFFileInfoToDownLoad> m_vbfInfoList;
     QMenu *m_openMenu = nullptr;
     QMenu *m_saveMenu = nullptr;
     QMenu *m_openRecentMenu = nullptr;

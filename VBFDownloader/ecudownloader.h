@@ -12,6 +12,9 @@ class ECUDownloader;
 enum class ParseRespResult{
     ENTERSESSIONFAIL = -701, //否定应答
     UNLOCKFAIL,
+    REQUESTDONLOAD_RESP_NRC,
+    TRANSTERDATA_RESP_NRC,
+    ENDTRANSFER_RESP_NRC
 };
 
 class ECUDownloader : public QWidget
@@ -26,8 +29,6 @@ public:
     bool isEnable()const;
     QString getCanChnName()const;
     void startDownLoad();
-    void setChnParamiter(CHANNEL_PARAMETER* chnPara);
-    void setDiagParamiter(DIAGNOSE_PARAMETER* diagPara);
 
 public slots:
     void updateCanChannel(const QStringList& list);
@@ -36,8 +37,6 @@ signals:
     void runDownLoadStepInfo(const QString& info,int ret);
 private:
     Ui::ECUDownloader *ui;
-    CHANNEL_PARAMETER* m_chnPara;
-    DIAGNOSE_PARAMETER* m_diagPara;
     QByteArray chnNameArray;
 
     void setEcuParamit();
@@ -47,7 +46,7 @@ private:
     int downLoad();
     int afterDownLoad();
 
-    int sendReqWaitResp(const QByteArray& req,QByteArray& resp);
+    int sendReqWaitResp(const QByteArray& req,QByteArray& resp,int maxWaitTimeNrc=5000);
     int sendReqNoResp(const QByteArray& req);
     std::thread downLoadThread;
 };

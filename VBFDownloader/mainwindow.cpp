@@ -12,6 +12,9 @@
 #include <QFileDialog>
 #include <QMessageBox>
 #include <QTimer>
+CHANNEL_PARAMETER MainWindow::m_channelParameter;
+DIAGNOSE_PARAMETER MainWindow::m_diagnoseParameter;
+QList<VBFFileInfoToDownLoad> MainWindow::m_vbfInfoList;
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -104,7 +107,7 @@ void MainWindow::loadVBFFile(const QString &vbfPath)
 
 void MainWindow::setUseChannelSettings(bool useChannelSettings)
 {
-    m_useChannelSettings = useChannelSettings;
+    m_channelParameter.enable = useChannelSettings;
 }
 
 void MainWindow::setDiagnoseParameter(const DIAGNOSE_PARAMETER &parameter)
@@ -230,7 +233,7 @@ void MainWindow::on_lineEdit_transmitFramePadding_editingFinished()
 
 void MainWindow::on_checkBox_useChannelSettings_stateChanged(int arg1)
 {
-    m_useChannelSettings = arg1;
+    m_channelParameter.enable = arg1;
 }
 
 void MainWindow::on_lineEdit_flowControlPadding_editingFinished()

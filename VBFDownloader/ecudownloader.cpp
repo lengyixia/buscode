@@ -3,10 +3,12 @@
 #include "Debus_CAN.h"
 #include "Debus_Common.h"
 #include <math.h>
-
+#include "mainwindow.h"
 const QByteArray ProgrameSession{0x10,0x02};
 const QByteArray RequestSeed{0x27,0x01};
 const QByteArray SendKey{0x27,0x02};
+const QByteArray EndTranster{0x37,0x00};
+
 
 
 
@@ -66,15 +68,7 @@ void ECUDownloader::startDownLoad()
 
 }
 
-void ECUDownloader::setChnParamiter(CHANNEL_PARAMETER *chnPara)
-{
-    m_chnPara=chnPara;
-}
 
-void ECUDownloader::setDiagParamiter(DIAGNOSE_PARAMETER *diagPara)
-{
-    m_diagPara=diagPara;
-}
 
 void ECUDownloader::updateCanChannel(const QStringList &list)
 {
@@ -89,14 +83,15 @@ void ECUDownloader::setEcuParamit()
     using namespace DeBusDevice;
     //设定CAN总线参数
     auto bytearr=ui->comboBox->currentText().toLatin1();
-    if(m_chnPara->enable){
+    auto& m_chnPara=MainWindow::getChnParamiter();
+    if(m_chnPara.enable){
         SamplePoint sampleList[127];
         c_uint16_t len=sizeof(sampleList)/sizeof(DeBusDevice::SamplePoint);
-        GetCanSamplePointList(bytearr.data(),m_chnPara->aBaudrate,sampleList,&len,false);
+        GetCanSamplePointList(bytearr.data(),m_chnPara.aBaudrate,sampleList,&len,false);
         float f=INFINITY;
         SamplePoint* useds=nullptr;
         for(int i=0;i<len;i++){
-            auto minus=abs(sampleList[i].sample-m_chnPara->aSamplePoint);
+            auto minus=abs(sampleList[i].sample-m_chnPara.aSamplePoint);
             if(minus<f)
             {
                 useds=&sampleList[i];
@@ -107,11 +102,11 @@ void ECUDownloader::setEcuParamit()
 
 
         len=sizeof(sampleList)/sizeof(DeBusDevice::SamplePoint);
-        GetCanSamplePointList(bytearr.data(),m_chnPara->aBaudrate,sampleList,&len,true);
+        GetCanSamplePointList(bytearr.data(),m_chnPara.aBaudrate,sampleList,&len,true);
         f=INFINITY;
         useds=nullptr;
         for(int i=0;i<len;i++){
-            auto minus=abs(sampleList[i].sample-m_chnPara->aSamplePoint);
+            auto minus=abs(sampleList[i].sample-m_chnPara.aSamplePoint);
             if(minus<f)
             {
                 useds=&sampleList[i];
@@ -123,11 +118,12 @@ void ECUDownloader::setEcuParamit()
     }
 
     //设定诊断参数
+    auto& m_diagPara=MainWindow::getDiagParamiter();
     EnableDoCanByChn(bytearr.data(),true);
-    SetDoCanIds(bytearr.data(),m_diagPara->requestId,m_diagPara->responseId);
-    EnableDoCanCanfd(bytearr.data(),m_diagPara->useCanFd,m_diagPara->maxCanFdDlc);
-    SetDoCanReqPadding(bytearr.data(),m_diagPara->transmitFramePadding,m_diagPara->useTransmitPadding);
-    SetDoCanFlowControlPadding(bytearr.data(),m_diagPara->flowControlPadding,m_diagPara->useFlowControlPadding);
+    SetDoCanIds(bytearr.data(),m_diagPara.requestId,m_diagPara.responseId);
+    EnableDoCanCanfd(bytearr.data(),m_diagPara.useCanFd,m_diagPara.maxCanFdDlc);
+    SetDoCanReqPadding(bytearr.data(),m_diagPara.transmitFramePadding,m_diagPara.useTransmitPadding);
+    SetDoCanFlowControlPadding(bytearr.data(),m_diagPara.flowControlPadding,m_diagPara.useFlowControlPadding);
 
 }
 
@@ -153,11 +149,12 @@ int ECUDownloader::enterDownLoadSession()
     c_int32_t calret;
     QByteArray key(128,'\0');
     c_uint16_t keysize;
-    ret=calcUdsKeyFromSeed(m_diagPara->calcKeyDllPath.toUtf8().data(),
+    auto& m_diagPara=MainWindow::getDiagParamiter();
+    ret=calcUdsKeyFromSeed(m_diagPara.calcKeyDllPath.toUtf8().data(),
                              (c_uint8_t*)resp.data(),
                              resp.size(),
                              2,
-                             m_diagPara->calcKeyVariant.toLatin1().data(),
+                             m_diagPara.calcKeyVariant.toLatin1().data(),
                              &calret,
                              (c_uint8_t*)key.data(),key.size(),&keysize
                              );
@@ -190,8 +187,80 @@ QByteArray makeRequestDownLoadData(char dataFormuaIdentifer,int startAddr,int da
     return arr;
 }
 
+int parseRequestDownLoadResp(const QByteArray& resp){ //返回值:一个连续传输的block最大长度
+     //第一个字节高四位为后面的有效字节长度
+   char identifier=(resp.at(1)>>4)&0xf;
+   int ret=0;
+    for(int i=0;i<identifier;i++)
+    {
+        int mid=resp.at(i+2);
+        ret+=(mid<<(identifier-1-i));
+    }
+    return ret;
+
+}
+QByteArray packSendDownloadData(QByteArray& src,int& lastBlock,int blockszie)
+{
+    auto left(src.left(blockszie));
+    src.remove(0,blockszie);
+    QByteArray ret;
+    ret.append(0x36);
+    ret.append(++lastBlock);
+    ret.append(left);
+    return ret;
+}
+QByteArray makdRoutingControlData(int routingId,int routingControltype,QByteArray& para)
+{
+    //routingControltype:1启动，2停止，3：请求结果
+    QByteArray ret;
+    ret.append(0x31);
+    ret.append(routingControltype);
+    ret.append(Type2ByteArray(routingId,true));//例程ID
+    ret.append(para);
+    return ret;
+}
+
 int ECUDownloader::downLoad()
 {
+    const auto& files=MainWindow::getFileToDownLoad();
+    QByteArray resp;
+    for(const auto& vbf:files)
+    {
+        auto& blocks=vbf.vbfInfo.dataBlocks;
+        for(const auto& b:blocks)
+        {
+            auto arr=makeRequestDownLoadData(0,b.startAddress,b.length);
+            int ret=sendReqWaitResp(arr,resp);
+            if(ret)
+                return ret;
+            if(resp.at(0)!=0x34)
+                return (int)ParseRespResult::REQUESTDONLOAD_RESP_NRC;
+
+            int blocksize=parseRequestDownLoadResp(resp);
+            QByteArray data=QByteArray(b.data.data(),b.data.size());
+            int currentBlockIndex=0;
+            //开始发送一个文件
+            while(!data.isEmpty())
+            {
+                auto dt=packSendDownloadData(data,currentBlockIndex,blocksize);
+                int ret=sendReqWaitResp(dt,resp);
+                if(ret)
+                    return ret;
+                if(resp.at(0)!=0x76)
+                    return (int)ParseRespResult::TRANSTERDATA_RESP_NRC;
+            }
+            //一个文件发送完毕：发送结束传输
+            ret=sendReqWaitResp(EndTranster,resp);
+            if(ret)
+                return ret;
+            if(resp.at(0)!=0x77)
+                return (int)ParseRespResult::ENDTRANSFER_RESP_NRC;
+
+            //执行计算CRC等例程
+
+        }
+    }
+    return 0;
 }
 
 int ECUDownloader::afterDownLoad()
@@ -199,19 +268,20 @@ int ECUDownloader::afterDownLoad()
     return 0;
 }
 
-int ECUDownloader::sendReqWaitResp(const QByteArray &req, QByteArray &resp)
+int ECUDownloader::sendReqWaitResp(const QByteArray &req, QByteArray &resp,int maxWaitTimeNrc)
 {
     c_uint8_t nrc78=0;
     c_uint16_t maxResp=4095;
     QByteArray willResp(maxResp,'\0');
+    auto& m_diagPara=MainWindow::getDiagParamiter();
     int ret= SendDoCanDataWaitResp(chnNameArray.data(),
                                     (const c_uint8_t*)req.data(),
                                     req.size(),
-                                    m_diagPara->enableBrs,
+                                    m_diagPara.enableBrs,
                                     5000,
                                     true,
-                                    5000,
-                                    5000,
+                                    2000,
+                                    maxWaitTimeNrc,
                                     &nrc78,
                                     (c_uint8_t*)willResp.data(),
                                     &maxResp);
@@ -224,10 +294,11 @@ int ECUDownloader::sendReqWaitResp(const QByteArray &req, QByteArray &resp)
 
 int ECUDownloader::sendReqNoResp(const QByteArray &req)
 {
+    auto& m_diagPara=MainWindow::getDiagParamiter();
     int ret= SendDoCanDataWaitResp(chnNameArray.data(),
                                     (const c_uint8_t*)req.data(),
                                     req.size(),
-                                    m_diagPara->enableBrs,
+                                    m_diagPara.enableBrs,
                                     5000,
                                     false,
                                     0,
@@ -237,3 +308,5 @@ int ECUDownloader::sendReqNoResp(const QByteArray &req)
                                     0);
     return ret;
 }
+
+
