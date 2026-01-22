@@ -65,7 +65,7 @@ QWidget *FxrMsgDelegate::createEditor(QWidget *parent, const QStyleOptionViewIte
     case FxrMsgColumn::FlexrayChannel:
     {
         QComboBox *cb = new QComboBox(parent);
-        QStringList fxrChnList = {"Channel_A", "Channel_B", "All_Channel"};
+        QStringList fxrChnList = {"Channel_A", "Channel_B", "Channel_AB"};
         cb->addItems(fxrChnList);
         editor = cb;
         break;

@@ -195,13 +195,13 @@ QString BusDataFrame::getFlexrayChannel()
 {
     if(rxMsg->protocol==BusFLEXRAY)
     {
-        if ((rxMsg->option.FrOption.frOption & 0x01) && (rxMsg->option.FrOption.frOption & 0x02))
+        if ((rxMsg->option.FrOption.frOption & 0x40) && (rxMsg->option.FrOption.frOption & 0x80))
         {
-            return "(All Channel)";
+            return "(AB)";
         }
-        if (rxMsg->option.FrOption.frOption & 0x02)
+        if (rxMsg->option.FrOption.frOption & 0x80)
             return "(A)";
-        if (rxMsg->option.FrOption.frOption & 0x01)
+        if (rxMsg->option.FrOption.frOption & 0x40)
             return "(B)";
     }
     return "";

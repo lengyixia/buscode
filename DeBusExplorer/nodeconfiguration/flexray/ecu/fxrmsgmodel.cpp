@@ -119,7 +119,7 @@ QVariant FxrMsgModel::data(const QModelIndex &index, int role) const
                 }
                 else if (channelType == 2)
                 {
-                    return "All_Channel";
+                    return "Channel_AB";
                 }
                 break;
                 }
@@ -296,7 +296,7 @@ bool FxrMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                 {
                     fxrMsg->setFlexrayChannel(1);
                 }
-                else if(flexrayChannelName == "All_Channel")
+                else if(flexrayChannelName == "Channel_AB")
                 {
                     fxrMsg->setFlexrayChannel(2);
                 }
