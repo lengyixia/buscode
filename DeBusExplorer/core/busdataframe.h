@@ -23,6 +23,7 @@ public:
     QString getInfo();
     bool isDiagnoseData();
     QString getFrameKey();
+    QString getFlexrayChannel();
     BUSPROTOCOL getProtocol()const;
     const QMap<QString, SigValueInfo> &getSigMap();
     const  QString& getFrameName();

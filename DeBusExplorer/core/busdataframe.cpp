@@ -191,6 +191,22 @@ QString BusDataFrame::getFrameKey()
     return "";
 }
 
+QString BusDataFrame::getFlexrayChannel()
+{
+    if(rxMsg->protocol==BusFLEXRAY)
+    {
+        if ((rxMsg->option.FrOption.frOption & 0x01) && (rxMsg->option.FrOption.frOption & 0x02))
+        {
+            return "(All Channel)";
+        }
+        if (rxMsg->option.FrOption.frOption & 0x02)
+            return "(A)";
+        if (rxMsg->option.FrOption.frOption & 0x01)
+            return "(B)";
+    }
+    return "";
+}
+
 BUSPROTOCOL BusDataFrame::getProtocol() const
 {
     return rxMsg->protocol;

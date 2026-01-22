@@ -56,6 +56,7 @@ FxrPeriodicMessage::FxrPeriodicMessage(const FxrPeriodicMessage &fpm)
     , m_txFlag(fpm.m_txFlag)
     , m_comment(fpm.m_comment)
     , m_active(fpm.m_active)
+    , m_channelType(fpm.m_channelType)
 {
     m_allFxrMsg.push_back(this);
 }
@@ -96,6 +97,11 @@ void FxrPeriodicMessage::setChnName(const QString &chnName)
     setEnable(false);
     m_chnName = chnName;
     setEnable(oldEnable);
+}
+
+void FxrPeriodicMessage::setFlexrayChannel(int type)
+{
+    m_channelType = type;
 }
 
 void FxrPeriodicMessage::setSync(quint8 sync)
@@ -191,6 +197,11 @@ void FxrPeriodicMessage::setActive(bool active)
     {
         if(m_enable) removeFromDev();
     }
+}
+
+int FxrPeriodicMessage::getChannelFlexrayChannel()
+{
+    return m_channelType;
 }
 
 void FxrPeriodicMessage::setDataFromDb(const QString &chnName,const FibexFrameKey &key)
@@ -330,6 +341,19 @@ void FxrPeriodicMessage::sendEventFrame()
     else if(m_sync==2) option = 0x01;
     if(!m_nf) option |= 0x04;
     if(m_pp) option |= 0x08;
+    if(m_channelType == 0)
+    {
+        option |= 0x80;
+    }
+    else if(m_channelType == 1)
+    {
+        option |= 0x40;
+    }
+    else if(m_channelType == 2)
+    {
+        option |= 0x80;
+        option |= 0x40;
+    }
 
     int ret = 0;
     ret = SendFrMsg(rChnName.toLatin1().data(),
@@ -352,6 +376,19 @@ void FxrPeriodicMessage::configureToDev()
     else if(m_sync==2) option = 0x1;
     if(!m_nf) option |= 0x4;
     if(m_pp) option |= 0x8;
+    if(m_channelType == 0)
+    {
+        option |= 0x80;
+    }
+    else if(m_channelType == 1)
+    {
+        option |= 0x40;
+    }
+    else if(m_channelType == 2)
+    {
+        option |= 0x80;
+        option |= 0x40;
+    }
 
     int ret = 0;
     ret = SetFrTimeTriggerMsg(rChnName.toLatin1().data(),

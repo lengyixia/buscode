@@ -6,7 +6,7 @@ class FibexFrameKey;
 
 enum class FxrMsgColumn
 {
-    Name,Id,Offset,Repetition,Channel,Sync,NF,PP,DataLen,Enable,TxFlag,
+    Name,Id,Offset,Repetition,Channel,FlexrayChannel,Sync,NF,PP,DataLen,Enable,TxFlag,
     Bit0,Bit1,Bit2,Bit3,Bit4,Bit5,Bit6,Bit7,
     Add,
     Comment,
@@ -29,6 +29,8 @@ public:
     void setOffset(quint8 offset);
     void setRepetition(quint8 repetition);
     void setChnName(const QString &chnName);
+    // 0: Channel A 1: Channel B 2: Channel A And B
+    void setFlexrayChannel(int type);
     void setSync(quint8 sync);
     void setNF(bool nf);
     void setPP(bool pp);
@@ -54,6 +56,7 @@ public:
     quint8 getTxFlag() { return m_txFlag; }
     QString getComment() { return m_comment; }
     bool isActive() { return m_active; }
+    int getChannelFlexrayChannel();
 
     void setDataFromDb(const QString &chnName,const FibexFrameKey &key);
     QString toString() const;
@@ -82,6 +85,8 @@ private:
     QString m_comment;
 
     bool m_active;          //所在节点是否激活
+    // 0: Channel A 1: Channel B 2: Channel A And B
+    int m_channelType = 0;
 };
 
 #endif // FXRPERIODICMESSAGE_H

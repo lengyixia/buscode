@@ -1405,7 +1405,7 @@ void  SetE2EOptionE2ESigName(CanE2EOption *option, const char *e2eSigName,
 
 
 int  SendDoCanDataWaitResp(const c_int8_t *chnName,
-                            c_uint8_t*  data,
+                            const c_uint8_t*  data,
                             c_uint16_t  dataLen,
                             c_uint8_t   option,
                             c_uint32_t  maxSendReqTime, //ms
