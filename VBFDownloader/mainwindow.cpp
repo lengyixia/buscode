@@ -53,7 +53,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_projectSaver = new ProjectSaver(*this);
         emit canChannelChanged(list2);
     };
-
+    lastPath = proje
     SetChnsChangeCallBackOBj(f);
 }
 

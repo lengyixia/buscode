@@ -76,7 +76,7 @@ QVariant TraceItem::data(int column)
             {
                 case 0: return "";
                 case 1: return m_dataFrame->getFrameName();
-                case 2: return m_dataFrame->vChnName;
+                case 2: return m_dataFrame->vChnName + m_dataFrame->getFlexrayChannel();
                 case 3:
                 {
                     if(isDiagnoseItem())

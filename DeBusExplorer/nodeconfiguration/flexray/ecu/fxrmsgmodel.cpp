@@ -26,7 +26,7 @@ int FxrMsgModel::rowCount(const QModelIndex &parent) const
 
 int FxrMsgModel::columnCount(const QModelIndex &parent) const
 {
-    return 21;
+    return 22;
 }
 
 QVariant FxrMsgModel::data(const QModelIndex &index, int role) const
@@ -105,6 +105,22 @@ QVariant FxrMsgModel::data(const QModelIndex &index, int role) const
                 {
                     return msgData->getChnName();
                     break;
+                }
+                case FxrMsgColumn::FlexrayChannel:
+                {
+                auto channelType = msgData->getChannelFlexrayChannel();
+                if (channelType == 0)
+                {
+                    return "Channel_A";
+                }
+                else if (channelType == 1)
+                {
+                    return "Channel_B";
+                }
+                else if (channelType == 2)
+                {
+                    return "All_Channel";
+                }
                 }
                 case FxrMsgColumn::Sync:
                 {
@@ -267,6 +283,25 @@ bool FxrMsgModel::setData(const QModelIndex &index, const QVariant &value, int r
                     emit dataChanged(index, index);
                     return true;
                     break;
+                }
+                case FxrMsgColumn::FlexrayChannel:
+                {
+                auto flexrayChannelName = value.toString();
+                if (flexrayChannelName == "Channel_A")
+                {
+                    fxrMsg->setFlexrayChannel(0);
+                }
+                else if (flexrayChannelName == "Channel_B")
+                {
+                    fxrMsg->setFlexrayChannel(1);
+                }
+                else if(flexrayChannelName == "All_Channel")
+                {
+                    fxrMsg->setFlexrayChannel(2);
+                }
+                emit dataChanged(index, index);
+                return true;
+                break;
                 }
                 case FxrMsgColumn::Sync:
                 {
@@ -443,6 +478,9 @@ void FxrMsgModel::fillHeaderModel(QStandardItemModel &headerModel)
     rootItem->appendColumn(l);
     l.clear();
     l.push_back(new QStandardItem(tr("Repetition")));
+    rootItem->appendColumn(l);
+    l.clear();
+    l.push_back(new QStandardItem(tr("Interface")));
     rootItem->appendColumn(l);
     l.clear();
     l.push_back(new QStandardItem(tr("Channel")));

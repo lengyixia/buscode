@@ -356,6 +356,8 @@ MainWindow::MainWindow(QWidget *parent)
 
     // 初始化快捷键
     initShortCuts();
+    // 将lastPath初始化为当前执行exe程序所在目录
+    lastPath = QCoreApplication::applicationDirPath();
 }
 
 /// @date: 2023-12-15  13:52 change by ly
@@ -796,6 +798,8 @@ void MainWindow::openRecentProject(QAction *action)
     indicator->move(xPos, yPos);
     indicator->show();
     m_projectLoadHelper->makeModuleFromConfig(path);
+    lastPath = QFileInfo(path).absolutePath();
+    qDebug() << "openRecentProject" << lastPath;
 }
 
 void MainWindow::newTraceWindow()
@@ -1359,7 +1363,7 @@ void MainWindow::openProject()
 {
     if(!AppSingleton<ProjectSaveHelper>::instance().checkSaveProject()) return;
     isOpenPro = true;
-    QString fileName = QFileDialog::getOpenFileName(this,tr("Open Project"),"./",tr("Project File(*.xml *.bip)"));
+    QString fileName = QFileDialog::getOpenFileName(this,tr("Open Project"),lastPath,tr("Project File(*.xml *.bip)"));
     openPorject(fileName);
     ui->stackedWidget_main->setCurrentIndex(WORKPAGE);
 }
@@ -1370,7 +1374,7 @@ void MainWindow::exportProject()
 {
     QString exeDir = QCoreApplication::applicationDirPath();
     QString name = isChinese ? "导出项目" : "Export Project";
-    QString dir = QFileDialog::getExistingDirectory(this,name,exeDir);
+    QString dir = QFileDialog::getExistingDirectory(this,name,lastPath);
     QString projectName;
     bool shouldContinue = true;
     if(dir.isEmpty()) return;
@@ -1453,6 +1457,7 @@ void MainWindow::exportProject()
             qWarning() << "Failed to copy image file:" << *it;
         }
     }
+    lastPath = dir;
 }
 
 
@@ -1616,8 +1621,9 @@ bool MainWindow::saveAsProject(const bool &isSaveAs)
     }
     if(dir.isEmpty()) dir = QString("%1/New Project.bip").arg(QCoreApplication::applicationDirPath());
 
-    QString fileName = QFileDialog::getSaveFileName(this,"Save Project",dir,"(*.bip)");
+    QString fileName = QFileDialog::getSaveFileName(this,"Save Project",lastPath,"(*.bip)");
     if(fileName.isEmpty()) return false;
+    lastPath = QFileInfo(fileName).absolutePath();
     AppSingleton<ProjectSaveHelper>::instance().saveProject(fileName,false,isSaveAs);
     if((!isSaveAs)&&projectNameBeforeSave.isEmpty())
     {
@@ -1652,6 +1658,8 @@ void MainWindow::openPorject(const QString &projectFileFullName)
     indicator->show();
     m_projectLoadHelper->makeModuleFromConfig(projectFileFullName);
     isOpenPro = false;
+    lastPath = QFileInfo(projectFileFullName).absolutePath();
+    qDebug() << "openPorject" << lastPath;
 }
 
 QTabWidget *MainWindow::getTabWidget() const
