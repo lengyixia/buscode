@@ -658,7 +658,15 @@ std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(const FibexFrameKey &key, int i
     //- bit0: Channel B
     char fg=0;
     SET_BIT(fg,2);
-    SET_BIT(fg,1);
+    /// @date: 2026.01.22 change by mahg
+    /// @brief:option中bit6，7字段控制哪个通道发送
+    if(option&0x80)
+        SET_BIT(fg,1);
+    if(option&0x40)
+        SET_BIT(fg,0);
+    //为了兼容以前的程序:在老程序中bit6，7没用，都为0，默认使用A通道发送
+    if((option&0xc0)==0)
+        SET_BIT(fg,1);
     cmd.emplace_back(fg);
     // BYTE[7]: Base Cycle
     cmd.emplace_back(key.m_baseCycle);
