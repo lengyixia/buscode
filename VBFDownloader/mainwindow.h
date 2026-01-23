@@ -97,6 +97,7 @@ private:
     QMenu *m_openRecentMenu = nullptr;
 
     bool getVBFInfoByName(const QString &vbfPath, VBF* vbfInfo);
+    void removeVBFInfoByName(const QString &vbfPath);
 
     ProjectLoader *m_projectLoader = nullptr;
     ProjectSaver *m_projectSaver = nullptr;

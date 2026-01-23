@@ -175,10 +175,31 @@ void MainWindow::on_toolButton_addfile_clicked()
 
 void MainWindow::on_toolButton_deletefile_clicked()
 {
+    auto selIndex = ui->treeWidget_fileList->currentIndex();
+    if (!selIndex.isValid())
+        return;
+    if (selIndex.data(ITEM_ROLE).toUInt() != FILE_ITEM)
+        return;
+    auto row = selIndex.row();
+    auto selItem = ui->treeWidget_fileList->takeTopLevelItem(row);
+    if (!selItem)
+        return;
+    removeVBFInfoByName(selItem->text(0));
 }
 
 void MainWindow::on_toolButton_upperfile_clicked()
 {
+    auto selIndex = ui->treeWidget_fileList->currentIndex();
+    if (!selIndex.isValid())
+        return;
+    if (selIndex.data(ITEM_ROLE).toUInt() != FILE_ITEM)
+        return;
+    auto row = selIndex.row();
+    if (row < 1)
+        return;
+    auto selItem = ui->treeWidget_fileList->takeTopLevelItem(row);
+    ui->treeWidget_fileList->insertTopLevelItem(row - 1, selItem);
+    ui->treeWidget_fileList->update();
 }
 
 void MainWindow::on_toolButton_channelsettings_clicked()
@@ -303,6 +324,20 @@ bool MainWindow::getVBFInfoByName(const QString &vbfPath, VBF *vbfInfo)
         }
     }
     return false;
+}
+
+void MainWindow::removeVBFInfoByName(const QString &vbfPath)
+{
+    int index = 0;
+    for (auto &vbfPair: m_vbfInfoList)
+    {
+        if (vbfPair.fileName == vbfPath)
+        {
+            m_vbfInfoList.removeAt(index);
+            break;
+            index ++;
+        }
+    }
 }
 
 void MainWindow::on_toolButton_flashingFileConfig_clicked()
