@@ -199,6 +199,7 @@ void MainWindow::on_toolButton_upperfile_clicked()
         return;
     auto selItem = ui->treeWidget_fileList->takeTopLevelItem(row);
     ui->treeWidget_fileList->insertTopLevelItem(row - 1, selItem);
+    m_vbfInfoList.swapItemsAt(row - 1, row);
     ui->treeWidget_fileList->update();
 }
 
