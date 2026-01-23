@@ -4,5 +4,6 @@
         <file>resource/UpperFile.svg</file>
         <file>resource/AddFile.svg</file>
         <file>resource/ConfigParameter.svg</file>
+        <file>resource/FileConfig.svg</file>
     </qresource>
 </RCC>
