@@ -14,7 +14,8 @@ enum class ParseRespResult{
     UNLOCKFAIL,
     REQUESTDONLOAD_RESP_NRC,
     TRANSTERDATA_RESP_NRC,
-    ENDTRANSFER_RESP_NRC
+    ENDTRANSFER_RESP_NRC,
+    RESP_NOT_MATCH_USERDEFINED,
 };
 
 class ECUDownloader : public QWidget

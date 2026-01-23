@@ -283,9 +283,11 @@ int ListenSendPort::startAutoTesterPresent(uint8_t option, uint32_t maxDelay, DE
     msg.dataLen=data.size();
     msg.option.CanOption.option=option;
     auto f=[this,msg,maxDelay,respCallbakc](){
-        while(isAutoTesterRunning)
+        for(;;)
         {
-            auto msNum=0;
+            if(!isAutoTesterRunning)
+                break;
+            uint32_t msNum=0;
             {
                 std::unique_lock <std::mutex> glolock(diagnoseMutex);
                 auto during=std::chrono::steady_clock::now()-lastSendReqTime;

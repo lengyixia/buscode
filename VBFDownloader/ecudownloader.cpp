@@ -226,6 +226,22 @@ int ECUDownloader::downLoad()
     QByteArray resp;
     for(const auto& vbf:files)
     {
+        //执行刷写一个文件前的用户自定义的服务
+        for(const auto& dt:vbf.ServiceBeforeDownload )
+        {
+            QByteArray req;
+            req.append(dt.serviceId).append(dt.reqdata);
+            QByteArray resp;
+            int ret=sendReqWaitResp(req,resp,15000);
+            if(ret)
+                return ret;
+            //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
+            if(!dt.reqdata.isEmpty())
+            {
+                if(!resp.contains(dt.reqdata))
+                    return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
+            }
+        }
         auto& blocks=vbf.vbfInfo.dataBlocks;
         for(const auto& b:blocks)
         {
@@ -257,7 +273,22 @@ int ECUDownloader::downLoad()
                 return (int)ParseRespResult::ENDTRANSFER_RESP_NRC;
 
             //执行计算CRC等例程
-
+        }
+        //执行刷写一个文件后的用户自定义的服务
+        for(const auto& dt:vbf.ServiceAfterDownload )
+        {
+            QByteArray req;
+            req.append(dt.serviceId).append(dt.reqdata);
+            QByteArray resp;
+            int ret=sendReqWaitResp(req,resp,15000);
+            if(ret)
+                return ret;
+            //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
+            if(!dt.reqdata.isEmpty())
+            {
+                if(!resp.contains(dt.reqdata))
+                    return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
+            }
         }
     }
     return 0;

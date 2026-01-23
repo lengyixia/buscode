@@ -553,7 +553,7 @@ void ICommunication::init()
 void ICommunication::SendData()
 {
     moodycamel::ConsumerToken ctok(dataToTxDev);
-    while(true)
+    for(;;)
     {
 
         if((dequeNum=dataToTxDev.try_dequeue_bulk(ctok,dataToTx.begin(),OneTimeSendCount))>0)

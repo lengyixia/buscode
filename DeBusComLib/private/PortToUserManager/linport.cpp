@@ -352,7 +352,7 @@ void LinPort::runSchedule()
 {
     std::mutex condiMutex; //给条件变量使用
     std::unique_lock<std::mutex> condiLock(condiMutex);
-    while(true)
+    for(;;)
     {
         bool allTableEmpty=false;
         std::unique_lock<std::mutex> lock(ScheduleMutex);
