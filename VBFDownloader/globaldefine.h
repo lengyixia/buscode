@@ -4,6 +4,8 @@
 #include <QString>
 #include "debusvbfparser.h"
 
+#include <QList>
+
 struct CHANNEL_PARAMETER
 {
     bool enable;
@@ -38,6 +40,7 @@ struct DIAGNOSE_PARAMETER
 
 
 struct UserDefineService{
+    QString serviceName;
     char serviceId; //服务Id
     QByteArray reqdata;//服务数据
     QByteArray checkedRespData; //需要检验的回复
@@ -46,8 +49,8 @@ struct UserDefineService{
 struct VBFFileInfoToDownLoad{
     QString fileName;
     VBF vbfInfo;
-    std::vector<UserDefineService> ServiceBeforeDownload;
-    std::vector<UserDefineService> ServiceAfterDownload;
+    QList<UserDefineService> ServiceBeforeDownload;
+    QList<UserDefineService> ServiceAfterDownload;
 };
 
 template<typename T>

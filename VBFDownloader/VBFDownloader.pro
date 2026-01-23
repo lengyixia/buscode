@@ -11,6 +11,7 @@ CONFIG += c++17
 SOURCES += \
     channelsettingdialog.cpp \
     ecudownloader.cpp \
+    flashingfileconfigdialog.cpp \
     main.cpp \
     mainwindow.cpp \
     projectloader.cpp \
@@ -19,6 +20,7 @@ SOURCES += \
 HEADERS += \
     channelsettingdialog.h \
     ecudownloader.h \
+    flashingfileconfigdialog.h \
     projectloader.h \
     projectsaver.h \
     globaldefine.h \
@@ -28,6 +30,7 @@ HEADERS += \
 FORMS += \
     channelsettingdialog.ui \
     ecudownloader.ui \
+    flashingfileconfigdialog.ui \
     mainwindow.ui
 
 

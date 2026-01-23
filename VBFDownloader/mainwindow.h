@@ -11,7 +11,7 @@
 class QListWidgetItem;
 class ProjectLoader;
 class ProjectSaver;
-
+class FlashingFileConfigDialog;
 
 
 QT_BEGIN_NAMESPACE
@@ -78,6 +78,8 @@ private slots:
     void on_toolButton_saveProject_clicked();
 
     void on_toolButton_clicked();
+    void on_toolButton_flashingFileConfig_clicked();
+
 signals:
     void canChannelChanged(const QStringList& list);
 
@@ -94,8 +96,7 @@ private:
 
     ProjectLoader *m_projectLoader = nullptr;
     ProjectSaver *m_projectSaver = nullptr;
-    // 记录最后一次使用Filedialog的路径
-    QString lastPath;
+    FlashingFileConfigDialog *m_flashFileDialog = nullptr;
 };
 
 #endif // MAINWINDOW_H

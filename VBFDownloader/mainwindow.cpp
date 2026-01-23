@@ -8,6 +8,7 @@
 #include "Debus_CAN.h"
 #include "Debus_Common.h"
 #include "Debus_Common_CPP.h"
+#include "flashingfileconfigdialog.h"
 
 #include <QFileDialog>
 #include <QMessageBox>
@@ -53,7 +54,6 @@ MainWindow::MainWindow(QWidget *parent)
     m_projectSaver = new ProjectSaver(*this);
         emit canChannelChanged(list2);
     };
-    lastPath = proje
     SetChnsChangeCallBackOBj(f);
 }
 
@@ -142,12 +142,13 @@ void MainWindow::on_toolButton_addfile_clicked()
 {
     QString vbfPath = QFileDialog::getOpenFileName(this, tr("Select VBF File"), "", "VBF文件 (*.vbf)");
     // vbf文件解析
-    VBF vbfInfo;
+    VBFFileInfoToDownLoad vbfInfo;
+    vbfInfo.fileName = vbfPath;
     DebusVbfParser parser;
-    int ret = parser.parseVbfFile(vbfPath.toStdString(), &vbfInfo);
+    int ret = parser.parseVbfFile(vbfPath.toStdString(), &vbfInfo.vbfInfo);
     if (!ret)
     {
-        m_vbfInfoList.push_back({vbfPath, vbfInfo});
+        m_vbfInfoList.push_back(vbfInfo);
     }
     else
     {
@@ -162,6 +163,7 @@ void MainWindow::on_toolButton_deletefile_clicked()
     for (auto& item: selectItems)
     {
         int row = ui->listWidget_filelist->row(item);
+        m_vbfInfoList.removeAt(row);
         QListWidgetItem* removedItem = ui->listWidget_filelist->takeItem(row);
         if (removedItem)
         {
@@ -181,6 +183,7 @@ void MainWindow::on_toolButton_upperfile_clicked()
     {
         QListWidgetItem* item = ui->listWidget_filelist->takeItem(row);
         ui->listWidget_filelist->insertItem(row - 1, item);
+        m_vbfInfoList.swapItemsAt(row, row - 1);
         item->setSelected(true);
     }
 }
@@ -307,4 +310,13 @@ bool MainWindow::getVBFInfoByName(const QString &vbfPath, VBF *vbfInfo)
         }
     }
     return false;
+}
+
+void MainWindow::on_toolButton_flashingFileConfig_clicked()
+{
+    auto selRow = ui->listWidget_filelist->currentRow();
+    if (selRow == -1 || selRow > m_vbfInfoList.size() - 1)
+        return;
+    FlashingFileConfigDialog dialog(m_vbfInfoList[selRow]);
+    dialog.exec();
 }
