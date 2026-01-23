@@ -286,5 +286,5 @@ int DebusVbfParser::parseVbfFile(const string &filePath, VBF *vbfInfo)
         return CRC32_ERROR;
     }
 
-    return SUCCESS;
+    return PARSE_SUCCESS;
 }

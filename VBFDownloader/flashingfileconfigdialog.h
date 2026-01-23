@@ -15,6 +15,7 @@ class FlashingFileConfigDialog : public QDialog
 
 public:
     explicit FlashingFileConfigDialog(VBFFileInfoToDownLoad &fileToDownLoadInfo, QWidget *parent = nullptr);
+    explicit FlashingFileConfigDialog(DataBlock &dataBlockToDownLoadInfo, QWidget *parent = nullptr);
     ~FlashingFileConfigDialog();
 
 private slots:
@@ -36,7 +37,8 @@ private slots:
 
 private:
     Ui::FlashingFileConfigDialog *ui;
-    VBFFileInfoToDownLoad& m_fileInfoToDownload;
+    VBFFileInfoToDownLoad* m_fileInfoToDownload = nullptr;
+    DataBlock* m_dataBlock = nullptr;
     void addServiceOnTablewidget(QTableWidget *widget, int widgetFlag);
     void delServiceOnTablewidget(QTableWidget *widget, int widgetFlag);
     void upperServiceOnTablewidget(QTableWidget *widget, int widgetFlag);
