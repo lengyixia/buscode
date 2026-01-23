@@ -178,7 +178,7 @@ void IEngineConnect::readTask()
     int	len, ret;
     fd_set fdread;
     struct timeval tv = {0, 1000*1}; //监视时间1ms
-    while(true) {
+    for(;;) {
         if(!readEnable)
         {
            break;
