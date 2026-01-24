@@ -8,14 +8,8 @@ class MainWindow;
 class ProjectLoader
 {
 public:
-    explicit ProjectLoader(MainWindow& mainWindow)
-        : m_mainWindow(mainWindow)
-    {
-
-    }
+    explicit ProjectLoader(MainWindow& mainWindow);
     void loadProject(const QString proPath);
-    void setProjectPath(const QString &proPath);
-    QString getProjectPath();
 
 private:
     MainWindow &m_mainWindow;
