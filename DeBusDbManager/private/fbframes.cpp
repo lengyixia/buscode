@@ -118,7 +118,7 @@ std::function<void (int,MessageID &, std::string &)> ChnFibex::getCalcIdFunc()
     return std::bind(&ChnFibex::CalcFrMesageId,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3);
 }
 
-int ChnFibex::calSignalRawValue(const QString &frameName, const QString &sigName, const uint8_t *data, uint16_t dataLen, uint64_t& ret)
+int ChnFibex::calSignalRawValue(const QString &frameName, const QString &sigName, const uint8_t *data, uint16_t dataLen, c_uint64_t &ret)
 {
     if(fibexFile)
     {
@@ -871,7 +871,7 @@ int ChnFibex::setSigPhyValue(const QString &frameName, const QString &sigName, d
     return OTHER_UNKNOWN_ERROR;
 }
 
-int ChnFibex::setSigRawValue(const QString &frameName, const QString &sigName, uint64_t rawValue)
+int ChnFibex::setSigRawValue(const QString &frameName, const QString &sigName, c_uint64_t rawValue)
 {
     if(fibexFile)
     {
@@ -920,7 +920,7 @@ int ChnFibex::getSigPhyValue(const QString &frameName, const QString &sigName, d
     return OTHER_UNKNOWN_ERROR;
 }
 
-int ChnFibex::getSigRawValue(const QString &frameName, const QString &sigName, uint64_t *value)
+int ChnFibex::getSigRawValue(const QString &frameName, const QString &sigName, c_uint64_t *value)
 {
     if(fibexFile)
     {

@@ -21,7 +21,7 @@ public://funcitons
      bool loadFibex(const char *fibexPath);
      std::function<void (int, MessageID &, std::string &)> getCalcIdFunc();
 
-     int calSignalRawValue(const QString& frameName, const QString& sigName, const uint8_t *data,uint16_t dataLen,uint64_t& ret);
+     int calSignalRawValue(const QString& frameName, const QString& sigName, const uint8_t *data,uint16_t dataLen,c_uint64_t& ret);
      int calSignalPhyValue(const QString& frameName, const QString& sigName, const uint8_t *data,uint16_t dataLen,double& ret);
      void setFibex(ASAM::FIBEX::File * file);
      void setAutosarArxmlHandle(AutosarArxmlHandle * file);
@@ -35,9 +35,9 @@ public://funcitons
      int setSigPhyValueToFrameRaw(const QString& frameName, const QString& sigName, double value,uint8_t *data,const uint16_t len);
      int setSigRawValueToFrameRaw(const QString& frameName, const QString& sigName, uint64_t value,uint8_t *data,const uint16_t len);
      int setSigPhyValue(const QString& frameName, const QString& sigName, double value);
-     int setSigRawValue(const QString& frameName, const QString& sigName, uint64_t value);
+     int setSigRawValue(const QString& frameName, const QString& sigName, c_uint64_t value);
      int getSigPhyValue(const QString& frameName, const QString& sigName, double* value);
-     int getSigRawValue(const QString& frameName, const QString& sigName, uint64_t* value);
+     int getSigRawValue(const QString& frameName, const QString& sigName, c_uint64_t *value);
      void getAllFrameNames(QStringList& list);
      void getAllFrameNamesInEcu(const QString& ecuname,QStringList& list,bool idOut);
      void getAllSignalNames(QStringList& list);

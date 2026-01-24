@@ -1173,7 +1173,7 @@ int exec(const char* cmd,std::string& result) {
         result += buffer;
     }
     pclose(pipe);
-    return result;
+    return 0;
 }
 
 #endif
@@ -1204,15 +1204,21 @@ bool UserManager::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResult &
         std::wstring exe32path=thisDllRunPath+L"\\exe32\\CalKeyFromSeed32.exe";
         std::wcout<<"exe32path:"<<exe32path<<std::endl;
 #elif __linux__
-        std::string binLogFilepath=thisDllRunPath+"/exe32/CalKeyFromSeed32";
-        std::cout<<"dll path:"<<binLogFilepath<<std::endl;
+        std::string exe32path=thisDllRunPath+"/exe32/CalKeyFromSeed32";
+        std::cout<<"dll path:"<<exe32path<<std::endl;
 #endif
 
     uByteArray paramit=uByteArray((c_uint8_t*)&seed,(c_uint8_t*)&seed+sizeof(tagCalSeedInfo));
     auto hexArr=vectorToHexString(paramit);
+#ifdef _WIN32
     wstring whexarr(hexArr.begin(),hexArr.end());
     exe32path += L" ";
     exe32path+=whexarr;
+#else
+    string whexarr(hexArr.begin(),hexArr.end());
+    exe32path += " ";
+    exe32path+=whexarr;
+#endif
     string exeCout;
     bool ret=false;
     if(exec(exe32path.c_str(),exeCout)==0)

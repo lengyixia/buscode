@@ -269,6 +269,7 @@ int wbRecvMsgBlockedByHandle(const WB_HANDLE handle, RxDataMessage *msg, wb_uint
     return RecvMsgBlockedByHandle(handle, msg, msgNum, maxWaitTime);
 }
 
+#ifdef _WIN32
 int wbCreatBlfLog(const wb_int8_t *filePath, BLF_FILE_HANDLE *fileHandle)
 {
     return CreatBlfLog(filePath, fileHandle);
@@ -288,3 +289,4 @@ int wbCloseBlfLog(BLF_FILE_HANDLE fileHandle)
 {
     return CloseBlfLog(fileHandle);
 }
+#endif
