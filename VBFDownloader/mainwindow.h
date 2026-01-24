@@ -84,6 +84,12 @@ private slots:
 
     void on_treeWidget_fileList_itemClicked(QTreeWidgetItem *item, int column);
 
+    void on_toolButton_start_clicked();
+
+    void on_toolButton_loaddllPath_clicked();
+
+    void on_lineEdit_variantkey_editingFinished();
+
 signals:
     void canChannelChanged(const QStringList& list);
 

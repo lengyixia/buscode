@@ -353,12 +353,14 @@ void FlashingFileConfigDialog::on_tableWidget_afterflashing_itemChanged(QTableWi
         }
         case 2:
         {
-            m_fileInfoToDownload->ServiceAfterDownload[row].reqdata = vector<char>(hexStringToByteArray(item->text()).begin(), hexStringToByteArray(item->text()).end());
+            QByteArray tmpArray = hexStringToByteArray(item->text());
+            m_fileInfoToDownload->ServiceAfterDownload[row].reqdata = vector<char>(tmpArray.begin(), tmpArray.end());
             break;
         }
         case 3:
         {
-            m_fileInfoToDownload->ServiceAfterDownload[row].checkedRespData = vector<char>(hexStringToByteArray(item->text()).begin(), hexStringToByteArray(item->text()).end());
+            QByteArray tmpArray = hexStringToByteArray(item->text());
+            m_fileInfoToDownload->ServiceAfterDownload[row].checkedRespData = vector<char>(tmpArray.begin(), tmpArray.end());
             break;
         }
         }
@@ -380,12 +382,14 @@ void FlashingFileConfigDialog::on_tableWidget_afterflashing_itemChanged(QTableWi
         }
         case 2:
         {
-            m_dataBlock->ServiceAfterDownload[row].reqdata = vector<char>(hexStringToByteArray(item->text()).begin(), hexStringToByteArray(item->text()).end());
+            QByteArray tmpArray = hexStringToByteArray(item->text());
+            m_dataBlock->ServiceAfterDownload[row].reqdata = vector<char>(tmpArray.begin(), tmpArray.end());
             break;
         }
         case 3:
         {
-            m_dataBlock->ServiceAfterDownload[row].checkedRespData = vector<char>(hexStringToByteArray(item->text()).begin(), hexStringToByteArray(item->text()).end());
+            QByteArray tmpArray = hexStringToByteArray(item->text());
+            m_dataBlock->ServiceAfterDownload[row].checkedRespData = vector<char>(tmpArray.begin(), tmpArray.end());
             break;
         }
         }
