@@ -55,15 +55,16 @@ LIBS += -L$$(ICONVLIB)\\$${cpubit} \
 }
 
 unix{
-
-LIBXM2INLCUDEPATH = /opt/libxml2/include/libxml2
+LIBXM2INLCUDEPATH = /opt/desktop/libxml2/include/libxml2
+LIBXML2LIBDIR= /opt/libxml2/lib
+contains(QT_ARCH,arm|arm64){
+LIBXML2LIBDIR= /opt/aarch64/libxml2/lib
+LIBXM2INLCUDEPATH = /opt/aarch64/libxml2/include/libxml2
+}
 
 INCLUDEPATH += $${LIBXM2INLCUDEPATH} \
 
-
-LIBXML2LIBDIR= /opt/libxml2/lib
 LIBS += -L$${LIBXML2LIBDIR} -lxml2
-
 
 }
 
