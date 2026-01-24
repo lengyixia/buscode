@@ -229,16 +229,17 @@ int ECUDownloader::downLoad()
         //执行刷写一个文件前的用户自定义的服务
         for(const auto& dt:vbf.ServiceBeforeDownload )
         {
-            QByteArray req;
-            req.append(dt.serviceId).append(dt.reqdata);
+            vector<char> req;
+            req.push_back(dt.serviceId);
+            req.insert(req.end(), dt.reqdata.begin(), dt.reqdata.end());
             QByteArray resp;
-            int ret=sendReqWaitResp(req,resp,15000);
+            int ret=sendReqWaitResp(QByteArray(req.data(), req.size()),resp,15000);
             if(ret)
                 return ret;
             //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
-            if(!dt.reqdata.isEmpty())
+            if(!dt.reqdata.empty())
             {
-                if(!resp.contains(dt.reqdata))
+                if(!resp.contains(QByteArray(dt.reqdata.data(), dt.reqdata.size())))
                     return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
             }
         }
@@ -277,16 +278,17 @@ int ECUDownloader::downLoad()
         //执行刷写一个文件后的用户自定义的服务
         for(const auto& dt:vbf.ServiceAfterDownload )
         {
-            QByteArray req;
-            req.append(dt.serviceId).append(dt.reqdata);
+            vector<char> req;
+            req.push_back(dt.serviceId);
+            req.insert(req.end(), dt.reqdata.begin(), dt.reqdata.end());
             QByteArray resp;
-            int ret=sendReqWaitResp(req,resp,15000);
+            int ret=sendReqWaitResp(QByteArray(req.data(), req.size()),resp,15000);
             if(ret)
                 return ret;
             //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
-            if(!dt.reqdata.isEmpty())
+            if(!dt.reqdata.empty())
             {
-                if(!resp.contains(dt.reqdata))
+                if(!resp.contains(QByteArray(dt.reqdata.data(), dt.reqdata.size())))
                     return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
             }
         }

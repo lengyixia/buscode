@@ -7,11 +7,13 @@
 #include "channelsettingdialog.h"
 
 #include "globaldefine.h"
+#include "VbfStruct.h"
 
 class QListWidgetItem;
 class ProjectLoader;
 class ProjectSaver;
 class FlashingFileConfigDialog;
+class QTreeWidgetItem;
 
 
 QT_BEGIN_NAMESPACE
@@ -71,7 +73,7 @@ private slots:
 
     void on_lineEdit_flowControlPadding_editingFinished();
 
-    void on_listWidget_filelist_itemClicked(QListWidgetItem *item);
+//    void on_listWidget_filelist_itemClicked(QListWidgetItem *item);
 
     void on_toolButton_openProject_clicked();
 
@@ -79,6 +81,8 @@ private slots:
 
     void on_toolButton_clicked();
     void on_toolButton_flashingFileConfig_clicked();
+
+    void on_treeWidget_fileList_itemClicked(QTreeWidgetItem *item, int column);
 
 signals:
     void canChannelChanged(const QStringList& list);
@@ -93,6 +97,7 @@ private:
     QMenu *m_openRecentMenu = nullptr;
 
     bool getVBFInfoByName(const QString &vbfPath, VBF* vbfInfo);
+    void removeVBFInfoByName(const QString &vbfPath);
 
     ProjectLoader *m_projectLoader = nullptr;
     ProjectSaver *m_projectSaver = nullptr;

@@ -5,6 +5,15 @@
 #include <vector>
 using namespace std;
 
+
+struct UserDefineService{
+    string serviceName;
+    char serviceId; //服务Id
+    vector<char> reqdata;//服务数据
+    vector<char> checkedRespData; //需要检验的回复
+};
+
+
 struct EraseBlock
 {
     uint32_t startAddress;
@@ -17,6 +26,8 @@ struct DataBlock
     uint32_t length;
     vector<char> data;
     uint16_t checksum;
+    vector<UserDefineService> ServiceBeforeDownload;
+    vector<UserDefineService> ServiceAfterDownload;
 };
 
 // VBF头字段结构体（覆盖所有必选/可选字段）

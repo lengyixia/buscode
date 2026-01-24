@@ -584,14 +584,19 @@
              </item>
             </layout>
            </item>
-           <item>
-            <layout class="QHBoxLayout" name="horizontalLayout_19">
-             <item>
-              <widget class="QListWidget" name="listWidget_filelist"/>
-             </item>
-            </layout>
-           </item>
           </layout>
+         </item>
+         <item>
+          <widget class="QTreeWidget" name="treeWidget_fileList">
+           <attribute name="headerVisible">
+            <bool>false</bool>
+           </attribute>
+           <column>
+            <property name="text">
+             <string notr="true">1</string>
+            </property>
+           </column>
+          </widget>
          </item>
         </layout>
        </widget>

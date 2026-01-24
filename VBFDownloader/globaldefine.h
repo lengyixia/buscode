@@ -38,14 +38,6 @@ struct DIAGNOSE_PARAMETER
     QString calcKeyVariant;
 };
 
-
-struct UserDefineService{
-    QString serviceName;
-    char serviceId; //服务Id
-    QByteArray reqdata;//服务数据
-    QByteArray checkedRespData; //需要检验的回复
-};
-
 struct VBFFileInfoToDownLoad{
     QString fileName;
     VBF vbfInfo;
