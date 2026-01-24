@@ -75,11 +75,6 @@ private slots:
 
 //    void on_listWidget_filelist_itemClicked(QListWidgetItem *item);
 
-    void on_toolButton_openProject_clicked();
-
-    void on_toolButton_saveProject_clicked();
-
-    void on_toolButton_clicked();
     void on_toolButton_flashingFileConfig_clicked();
 
     void on_treeWidget_fileList_itemClicked(QTreeWidgetItem *item, int column);

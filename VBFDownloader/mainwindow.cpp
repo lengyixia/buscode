@@ -282,38 +282,7 @@ void MainWindow::on_lineEdit_flowControlPadding_editingFinished()
 //    }
 //}
 
-void MainWindow::on_toolButton_clicked()
-{
-    auto &&list=ui->ecugroupbox->findChildren<ECUDownloader*>();
-    QMap<QString,ECUDownloader*> downloaderMap;
-    for(auto& ecu:list)
-    {
-        if(!ecu->isEnable())
-            continue;
-        if(downloaderMap.contains(ecu->getCanChnName()))
-        {
-            QString str=QString("Critical,%1 and %2 used the same CAN channel!").arg(downloaderMap.value(ecu->getCanChnName())->getEcuName()
-                              ,ecu->getEcuName());
-            QMessageBox::critical(this,"Error",str);
-            return;
-        }
-        downloaderMap.insert(ecu->getCanChnName(),ecu);
-    }
 
-    foreach (auto ecu, downloaderMap) {
-        ecu->startDownLoad();
-    }
-}
-
-void MainWindow::on_toolButton_openProject_clicked()
-{
-
-}
-
-void MainWindow::on_toolButton_saveProject_clicked()
-{
-
-}
 
 bool MainWindow::getVBFInfoByName(const QString &vbfPath, VBF *vbfInfo)
 {
@@ -390,14 +359,25 @@ void MainWindow::on_treeWidget_fileList_itemClicked(QTreeWidgetItem *item, int c
 
 void MainWindow::on_toolButton_start_clicked()
 {
-    ui->widget_3->startDownLoad();
-    ui->widget_4->startDownLoad();
-    ui->widget_5->startDownLoad();
-    ui->widget_6->startDownLoad();
-    ui->widget_7->startDownLoad();
-    ui->widget_11->startDownLoad();
-    ui->widget_12->startDownLoad();
-    ui->widget_14->startDownLoad();
+    auto &&list=ui->ecugroupbox->findChildren<ECUDownloader*>();
+    QMap<QString,ECUDownloader*> downloaderMap;
+    for(auto& ecu:list)
+    {
+        if(!ecu->isEnable())
+            continue;
+        if(downloaderMap.contains(ecu->getCanChnName()))
+        {
+            QString str=QString("Critical,%1 and %2 used the same CAN channel!").arg(downloaderMap.value(ecu->getCanChnName())->getEcuName()
+                                                                                       ,ecu->getEcuName());
+            QMessageBox::critical(this,"Error",str);
+            return;
+        }
+        downloaderMap.insert(ecu->getCanChnName(),ecu);
+    }
+
+    foreach (auto ecu, downloaderMap) {
+        ecu->startDownLoad();
+    }
 }
 
 void MainWindow::on_toolButton_loaddllPath_clicked()
