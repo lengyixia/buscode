@@ -4,10 +4,16 @@
 #include "Debus_Common.h"
 #include <math.h>
 #include "mainwindow.h"
-const QByteArray ProgrameSession{0x10,0x02};
-const QByteArray RequestSeed{0x27,0x01};
-const QByteArray SendKey{0x27,0x02};
-const QByteArray EndTranster{0x37,0x00};
+#include <QDebug>
+const char sessionData1[] = {0x10, 0x02};
+const char sessionData2[] = {0x27, 0x01};
+const char sessionData3[] = {0x27, 0x02};
+const char sessionData4[] = {0x37, 0x00};
+// fromRawData 不拷贝数据，仅引用，需保证原数组生命周期比 QByteArray 长
+const QByteArray ProgrameSession = QByteArray::fromRawData(sessionData1, 2);
+const QByteArray RequestSeed = QByteArray::fromRawData(sessionData2, 2);
+const QByteArray SendKey = QByteArray::fromRawData(sessionData3, 2);
+const QByteArray EndTranster = QByteArray::fromRawData(sessionData4, 2);
 
 
 
@@ -17,6 +23,8 @@ ECUDownloader::ECUDownloader(QWidget *parent)
     , ui(new Ui::ECUDownloader)
 {
     ui->setupUi(this);
+    ui->progressBar->setRange(0, 100);
+    ui->progressBar->setValue(0);
 }
 
 ECUDownloader::~ECUDownloader()
@@ -46,6 +54,9 @@ QString ECUDownloader::getCanChnName() const
 
 void ECUDownloader::startDownLoad()
 {
+    if (!isEnable())
+        return;
+    chnNameArray = ui->comboBox->currentText().toLatin1().data();
     OpenCanChn(ui->comboBox->currentText().toLatin1().data(),10000);
     setEcuParamit();
 
@@ -120,6 +131,7 @@ void ECUDownloader::setEcuParamit()
     //设定诊断参数
     auto& m_diagPara=MainWindow::getDiagParamiter();
     EnableDoCanByChn(bytearr.data(),true);
+    EnableRecvByChn(bytearr.data(), true);
     SetDoCanIds(bytearr.data(),m_diagPara.requestId,m_diagPara.responseId);
     EnableDoCanCanfd(bytearr.data(),m_diagPara.useCanFd,m_diagPara.maxCanFdDlc);
     SetDoCanReqPadding(bytearr.data(),m_diagPara.transmitFramePadding,m_diagPara.useTransmitPadding);
@@ -131,6 +143,7 @@ int ECUDownloader::enterDownLoadSession()
 {
     QByteArray resp;
     int ret=sendReqWaitResp(ProgrameSession,resp);
+    qDebug() << ProgrameSession.toHex();
     if(ret)
         return ret;
     if(resp.at(0)!=0x50)
@@ -194,7 +207,7 @@ int parseRequestDownLoadResp(const QByteArray& resp){ //返回值:一个连续�
     for(int i=0;i<identifier;i++)
     {
         int mid=resp.at(i+2);
-        ret+=(mid<<(identifier-1-i));
+        ret+=(mid<<(identifier-1-i) * 8);
     }
     return ret;
 
@@ -207,6 +220,7 @@ QByteArray packSendDownloadData(QByteArray& src,int& lastBlock,int blockszie)
     ret.append(0x36);
     ret.append(++lastBlock);
     ret.append(left);
+    qDebug() << "ret.size();" << ret.size();
     return ret;
 }
 QByteArray makdRoutingControlData(int routingId,int routingControltype,QByteArray& para)
@@ -237,23 +251,33 @@ int ECUDownloader::downLoad()
             if(ret)
                 return ret;
             //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
-            if(!dt.reqdata.empty())
+            if(!dt.checkedRespData.empty())
             {
-                if(!resp.contains(QByteArray(dt.reqdata.data(), dt.reqdata.size())))
+                if(!resp.contains(QByteArray(dt.checkedRespData.data(), dt.checkedRespData.size())))
                     return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
             }
         }
         auto& blocks=vbf.vbfInfo.dataBlocks;
+        unsigned long long totalSize = 0;
+        for (auto dataBlock: blocks)
+        {
+            totalSize += dataBlock.data.size();
+        }
+        unsigned long long usedSize = 0;
+        QMetaObject::invokeMethod(ui->progressBar, "setValue",
+                Qt::QueuedConnection,  // 排队到主线程执行
+                Q_ARG(int, usedSize));
         for(const auto& b:blocks)
         {
             auto arr=makeRequestDownLoadData(0,b.startAddress,b.length);
             int ret=sendReqWaitResp(arr,resp);
             if(ret)
                 return ret;
-            if(resp.at(0)!=0x34)
+            if(resp.at(0)!=0x74)
                 return (int)ParseRespResult::REQUESTDONLOAD_RESP_NRC;
-
             int blocksize=parseRequestDownLoadResp(resp);
+            // 除去id+sub id
+            blocksize -= 2;
             QByteArray data=QByteArray(b.data.data(),b.data.size());
             int currentBlockIndex=0;
             //开始发送一个文件
@@ -265,6 +289,11 @@ int ECUDownloader::downLoad()
                     return ret;
                 if(resp.at(0)!=0x76)
                     return (int)ParseRespResult::TRANSTERDATA_RESP_NRC;
+                usedSize += dt.size() - 2;
+                int jindu = (usedSize * 1.0) / (totalSize * 1.0) * 100;
+                QMetaObject::invokeMethod(ui->progressBar, "setValue",
+                        Qt::QueuedConnection,  // 排队到主线程执行
+                        Q_ARG(int, jindu));
             }
             //一个文件发送完毕：发送结束传输
             ret=sendReqWaitResp(EndTranster,resp);

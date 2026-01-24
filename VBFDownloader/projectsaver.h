@@ -1,6 +1,9 @@
 #ifndef PROJECTSAVER_H
 #define PROJECTSAVER_H
 
+#include <QString>
+#include <QSettings>
+
 class MainWindow;
 class ProjectSaver
 {
@@ -9,6 +12,8 @@ public:
 
 private:
     MainWindow& m_mainWindow;
+    void saveVBFFiles(QSettings &settings);
+    QString m_proPath;
 };
 
 #endif // PROJECTSAVER_H

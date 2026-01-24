@@ -149,6 +149,7 @@ bool MainWindow::saveProject(bool isSaveAs)
 void MainWindow::on_toolButton_addfile_clicked()
 {
     QString vbfPath = QFileDialog::getOpenFileName(this, tr("Select VBF File"), "", "VBF文件 (*.vbf)");
+    if (vbfPath.isEmpty()) return;
     // vbf文件解析
     VBFFileInfoToDownLoad vbfInfo;
     vbfInfo.fileName = vbfPath;
@@ -231,7 +232,7 @@ void MainWindow::on_lineEdit_requestId_editingFinished()
 
 void MainWindow::on_lineEdit_responseId_editingFinished()
 {
-    m_diagnoseParameter.requestId = ui->lineEdit_responseId->text().toUInt();
+    m_diagnoseParameter.responseId = ui->lineEdit_responseId->text().toUInt();
 }
 
 void MainWindow::on_checkBox_useFlowControlPadding_stateChanged(int arg1)
@@ -385,4 +386,28 @@ void MainWindow::on_treeWidget_fileList_itemClicked(QTreeWidgetItem *item, int c
         ui->lineEdit_swSignature->setText(QByteArray(vbfInfo.swSignature.data(), vbfInfo.swSignature.size()));
         ui->lineEdit_fileCheckSum->setText(QString::number(vbfInfo.fileChecksum, 16));
     }
+}
+
+void MainWindow::on_toolButton_start_clicked()
+{
+    ui->widget_3->startDownLoad();
+    ui->widget_4->startDownLoad();
+    ui->widget_5->startDownLoad();
+    ui->widget_6->startDownLoad();
+    ui->widget_7->startDownLoad();
+    ui->widget_11->startDownLoad();
+    ui->widget_12->startDownLoad();
+    ui->widget_14->startDownLoad();
+}
+
+void MainWindow::on_toolButton_loaddllPath_clicked()
+{
+    QString dllPath = QFileDialog::getOpenFileName(this);
+    ui->lineEdit_dllPath->setText(dllPath);
+    m_diagnoseParameter.calcKeyDllPath = dllPath;
+}
+
+void MainWindow::on_lineEdit_variantkey_editingFinished()
+{
+    m_diagnoseParameter.calcKeyVariant = ui->lineEdit_variantkey->text();
 }
