@@ -149,6 +149,7 @@ bool MainWindow::saveProject(bool isSaveAs)
 void MainWindow::on_toolButton_addfile_clicked()
 {
     QString vbfPath = QFileDialog::getOpenFileName(this, tr("Select VBF File"), "", "VBF文件 (*.vbf)");
+    if (vbfPath.isEmpty()) return;
     // vbf文件解析
     VBFFileInfoToDownLoad vbfInfo;
     vbfInfo.fileName = vbfPath;
