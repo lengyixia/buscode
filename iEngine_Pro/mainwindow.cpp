@@ -374,8 +374,8 @@ void MainWindow::registerWinEvent()
 
             qDebug()<<"dev Action:"<<QString(action)<<path<<type<<vid<<pid;
             if(action&&std::string(action)=="remove"){
-                QMetaObject::invokeMethod(m_connMgr,"detectXinlixUsb");
-                QMetaObject::invokeMethod(m_connMgr,"detectFtlUsb");
+                QMetaObject::invokeMethod(devCommManager.get(),"detectXinlixUsb");
+                QMetaObject::invokeMethod(devCommManager.get(),"detectFtlUsb");
                 return;
             }
             if(vid.isEmpty())
@@ -385,11 +385,11 @@ void MainWindow::registerWinEvent()
             uint16_t productid=pid.toUInt(nullptr,16);
             if(g_isWizbus4_Usb(vendorId,productid))
             {
-                QMetaObject::invokeMethod(m_connMgr,"detectXinlixUsb");
+                QMetaObject::invokeMethod(devCommManager.get(),"detectXinlixUsb");
                 return ;
             }
             if (g_isVendorSupport(vendorId)) {  //FDTI 公司USB
-                QMetaObject::invokeMethod(m_connMgr,"detectFtlUsb");
+                QMetaObject::invokeMethod(devCommManager.get(),"detectFtlUsb");
                 return ;
             }
         }

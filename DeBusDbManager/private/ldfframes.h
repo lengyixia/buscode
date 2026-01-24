@@ -16,7 +16,7 @@ public:
     ASAM::LDF::File* getLdf()const;
     void setLdf(ASAM::LDF::File* file);
 
-    int calSignalRawValue(const QString frameName, const QString sigName, const uint8_t *data,const uint16_t len,uint64_t& ret);
+    int calSignalRawValue(const QString frameName, const QString sigName, const uint8_t *data, const uint16_t len, c_uint64_t &ret);
     int calSignalPhyValue(const QString frameName, const QString sigName, const uint8_t *data,const uint16_t len,double& ret);
 
     int getSignalRawValue(const QString frameName, const QString sigName, c_uint64_t &ret);

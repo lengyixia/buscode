@@ -134,7 +134,7 @@ bool checkIengineRun()
                 // 移除换行符并打印进程名称
                 comm[strcspn(comm, "\n")] = 0;
                 // printf("PID: %s, Comm: %s\n", entry->d_name, comm);
-                if(string(comm)==string(iEngineName))
+                if(string(comm)==string(DevManagerName))
                 {
                   fclose(fp);
                     return true;

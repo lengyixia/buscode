@@ -38,7 +38,7 @@ void LdfFrames::setLdf(ASAM::LDF::File *file)
     isUserLdf=true;
 }
 
-int LdfFrames::calSignalRawValue(const QString frameName, const QString sigName, const uint8_t *data, const uint16_t len, uint64_t &ret)
+int LdfFrames::calSignalRawValue(const QString frameName, const QString sigName, const uint8_t *data, const uint16_t len, c_uint64_t &ret)
 {
     if(!ldfFile)
         return DATABASE_NOT_LOADED;

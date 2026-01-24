@@ -38,9 +38,11 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 
 include(../common.pri)
 
+INCLUDEPATH += $$PWD/../DeBusComLib/publicheader
+win32{
+
 INCLUDEPATH += $$(XML2_INCLUDE)
 INCLUDEPATH += $$(TMP_INCLUDE)
-INCLUDEPATH += $$PWD/../DeBusComLib/publicheader
 
 LIBS += -L$$(XML2_LIB)\\$${cpubit} \
         -llibxml2-16 \
@@ -50,8 +52,19 @@ LIBS += -L$$(GZLIB)\\$${cpubit} \
 
 LIBS += -L$$(ICONVLIB)\\$${cpubit} \
         -llibiconv-2
+}
+
+unix{
+
+LIBXM2INLCUDEPATH = /opt/libxml2/include/libxml2
+
+INCLUDEPATH += $${LIBXM2INLCUDEPATH} \
 
 
+LIBXML2LIBDIR= /opt/libxml2/lib
+LIBS += -L$${LIBXML2LIBDIR} -lxml2
 
+
+}
 
 

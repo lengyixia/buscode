@@ -94,7 +94,11 @@ public:
     ~AbstractFunction()
     {
         if (m_moduleHandle) {
+#ifdef _WIN32
             FreeLibrary(m_moduleHandle);
+#else
+            dlclose (m_moduleHandle);
+#endif
         }
     }
 
@@ -115,16 +119,25 @@ protected:
 private:
     void getProcAdress(const char *name)
     {
+#ifdef _WIN32
         m_moduleHandle = LoadLibraryA(m_moduleName);
+#else
+       m_moduleHandle=dlopen(m_moduleName, RTLD_NOW|RTLD_GLOBAL);
+#endif
         if (m_moduleHandle != nullptr) {
+#ifdef _WIN32
             auto p = reinterpret_cast<void *>(GetProcAddress(m_moduleHandle, name));
+#else
+            auto p = reinterpret_cast<void *>(dlsym(m_moduleHandle, name));
+#endif
             m_funcAdress = reinterpret_cast<Adress>(p);
         }
+
     }
 
     const char *m_moduleName;
     const char *m_funcName;
-    HMODULE m_moduleHandle{nullptr};
+    MODULE_HANDLE m_moduleHandle{nullptr};
 };
 
 template<typename ReturnType, typename... Args>

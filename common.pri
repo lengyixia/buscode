@@ -13,6 +13,9 @@ msvc*: {
 CONFIG -= debug_and_release
 
 cpubit=x64
+COPYCMD = copy
+COPYCMDOP = /y
+MKDIROP =
 win32{
     contains(QT_ARCH,i386) {
         cpubit=x86
@@ -31,6 +34,9 @@ win32{
 unix{
     CONFIG += plugin
     ARCH=desktop
+    COPYCMD=cp
+    COPYCMDOP = -f
+    MKDIROP = -p
     contains(QT_ARCH,arm|arm64){
         ARCH=arm
     }
@@ -67,6 +73,7 @@ dirver_out_dir = $$fin_out_dir
 mid_out_dir = $$out_dir/mid
 
 TARGETEXTNAME =
+TARGETPRIFIX =
 contains(TEMPLATE, app ) {
 win32{
 TARGETEXTNAME = .exe
@@ -77,6 +84,7 @@ win32{
 TARGETEXTNAME= .dll
 }else{
 TARGETEXTNAME= .so
+TARGETPRIFIX = lib
 }
 DESTDIR =  $$lib_out_dir
 }
@@ -143,18 +151,23 @@ defineTest(copy_file_to_deploy) {
 }
 
 DEST_COPY_DIR = $$PWD/../make-out/SimulyzerRelease/$${cpubit}
+unix{
+    DEST_COPY_DIR=/home/guang/LinuxQtPrograme/make-out/SimulyzerRelease/$${ARCH}/Qt$${QT_VERSION}$${cpubit}/
+}
 
 CONFIG(release, debug|release){
 ##在链接开始前先创建目标目录
-QMAKE_PRE_LINK += mkdir $$quote($$DEST_COPY_DIR) 2>nul &
+QMAKE_PRE_LINK += mkdir $${MKDIROP} $$quote($$DEST_COPY_DIR) 2>nul &
 message(DEST_COPY_DIR:$$DEST_COPY_DIR)
 # 编译后执行拷贝（或编译前，根据需求调整 QMAKE_PRE_LINK/QMAKE_POST_LINK）
-FILENAME=$${TARGET}$${TARGETEXTNAME}
+FILENAME=$${TARGETPRIFIX}$${TARGET}$${TARGETEXTNAME}
 FILEFULLPATH=$${fin_out_dir}/$${FILENAME}
 DESTFILEFULLPATH=$${DEST_COPY_DIR}/$${FILENAME}
 message(destfilename:$$FILENAME)
+win32{
 FILEFULLPATH = $$replace(FILEFULLPATH, /, \\)
 DEST_COPY_DIR = $$replace(DEST_COPY_DIR, /, \\)
+}
 
 MSPACER =
 contains(DEFINES,MAKESYMBLEINFO){
@@ -177,5 +190,5 @@ QMAKE_POST_LINK += $$quote(&& objcopy --strip-debug \"$${FILEFULLPATH}\")
 QMAKE_POST_LINK += $$quote(&& ping -n 2 127.0.0.1 > nul)
 }
 
-QMAKE_POST_LINK += $$quote($${MSPACER} copy /y \"$${FILEFULLPATH}\" \"$${DEST_COPY_DIR}\");
+QMAKE_POST_LINK += $$quote($${MSPACER} $${COPYCMD} $${COPYCMDOP} \"$${FILEFULLPATH}\" \"$${DEST_COPY_DIR}\");
 }
