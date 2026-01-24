@@ -13,6 +13,7 @@ public:
 private:
     MainWindow& m_mainWindow;
     void saveVBFFiles(QSettings &settings);
+    void saveUdsAndChannelParameter(QSettings &settings);
     QString m_proPath;
 };
 

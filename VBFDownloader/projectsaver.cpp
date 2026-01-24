@@ -1,5 +1,6 @@
 #include "projectsaver.h"
 #include "mainwindow.h"
+#include "ecudownloader.h"
 
 ProjectSaver::ProjectSaver(MainWindow &mainWindow)
         : m_mainWindow(mainWindow)
@@ -29,10 +30,49 @@ void ProjectSaver::saveVBFFiles(QSettings &settings)
         auto aServiceList = loadedVbf.ServiceAfterDownload;
         for (const auto &aService: aServiceList)
         {
-
+            settings.beginGroup(aService.serviceName.data());
+            settings.setValue("Service Id", aService.serviceId);
+            settings.setValue("reqdata", QByteArray(aService.reqdata.data(), aService.reqdata.size()).toHex());
+            settings.setValue("checkedRespData", QByteArray(aService.checkedRespData.data(), aService.checkedRespData.size()));
+            settings.endGroup();
         }
         settings.endGroup();
         settings.endGroup();
+    }
+    settings.endGroup();
+}
+
+void ProjectSaver::saveUdsAndChannelParameter(QSettings &settings)
+{
+    auto udsParameter = m_mainWindow.getDiagParamiter();
+    settings.beginGroup("UDSANDCHANNELPARAMETER");
+    settings.setValue("RequestId", udsParameter.requestId);
+    settings.setValue("ResponseId", udsParameter.responseId);
+    settings.setValue("UseFramePadding", udsParameter.useTransmitPadding);
+    settings.setValue("FramePadding", udsParameter.transmitFramePadding);
+    settings.setValue("UseFlowControlPadding", udsParameter.useFlowControlPadding);
+    settings.setValue("FlowControlPadding", udsParameter.flowControlPadding);
+    settings.setValue("UseCanFd", udsParameter.useCanFd);
+    settings.setValue("MaxDlc", udsParameter.maxCanFdDlc);
+    settings.setValue("EnableBrs", udsParameter.enableBrs);
+    settings.setValue("DllPath", udsParameter.calcKeyDllPath);
+    settings.setValue("variantKey", udsParameter.calcKeyVariant);
+    auto channelParameter = m_mainWindow.getChnParamiter();
+    settings.setValue("UseChannelSettings", channelParameter.enable);
+    settings.setValue("ABaudRate", channelParameter.aBaudrate);
+    settings.setValue("ASamplePoint", channelParameter.aSamplePoint);
+    settings.setValue("BBaudRate", channelParameter.bBaudrate);
+    settings.setValue("BSamplePoint", channelParameter.bSamplePoint);
+    settings.endGroup();
+}
+
+void ProjectSaver::saveEcuParameter(QSettings &settings)
+{
+    settings.beginGroup("EcuParameters");
+    auto ecuList = m_mainWindow.findChildren<ECUDownloader>();
+    for (auto &ecuWidget: ecuList)
+    {
+
     }
     settings.endGroup();
 }
