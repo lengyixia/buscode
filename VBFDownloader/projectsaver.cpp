@@ -8,6 +8,14 @@ ProjectSaver::ProjectSaver(MainWindow &mainWindow)
 
 }
 
+void ProjectSaver::saveProject(const QString &savePath)
+{
+    QSettings settings(savePath);
+    saveVBFFiles(settings);
+    saveUdsAndChannelParameter(settings);
+    saveEcuParameter(settings);
+}
+
 void ProjectSaver::saveVBFFiles(QSettings &settings)
 {
     settings.beginGroup("VBF FILE");
@@ -68,11 +76,15 @@ void ProjectSaver::saveUdsAndChannelParameter(QSettings &settings)
 
 void ProjectSaver::saveEcuParameter(QSettings &settings)
 {
-    settings.beginGroup("EcuParameters");
-    auto ecuList = m_mainWindow.findChildren<ECUDownloader>();
-    for (auto &ecuWidget: ecuList)
-    {
-
-    }
-    settings.endGroup();
+//    settings.beginGroup("EcuParameters");
+//    auto ecuList = m_mainWindow.findChildren<ECUDownloader>();
+//    int index = 0;
+//    for (auto &ecuWidget: ecuList)
+//    {
+//        settings.beginGroup(QString("Ecu%1").arg(index++));
+//        settings.setValue("IsEnable", ecuWidget.isEnable());
+//        settings.setValue("UseChannel", ecuWidget.getCanChnName());
+//        settings.endGroup();
+//    }
+//    settings.endGroup();
 }

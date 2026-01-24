@@ -9,11 +9,12 @@ class ProjectSaver
 {
 public:
     explicit ProjectSaver(MainWindow& mainWindow);
-
+    void saveProject(const QString &savePath);
 private:
     MainWindow& m_mainWindow;
     void saveVBFFiles(QSettings &settings);
     void saveUdsAndChannelParameter(QSettings &settings);
+    void saveEcuParameter(QSettings &settings);
     QString m_proPath;
 };
 

@@ -3,35 +3,31 @@
 #include <QFileInfo>
 #include "mainwindow.h"
 
+ProjectLoader::ProjectLoader(MainWindow &mainWindow) :m_mainWindow(mainWindow)
+{
+
+}
+
 void ProjectLoader::loadProject(const QString proPath)
 {
     QSettings settings(proPath);
     m_proPath = proPath;
 }
 
-void ProjectLoader::setProjectPath(const QString &proPath)
-{
-    m_proPath = proPath;
-}
-
-QString ProjectLoader::getProjectPath()
-{
-    return m_proPath;
-}
-
 void ProjectLoader::loadVBFFiles(QSettings &settings)
 {
-    settings.beginGroup("VBF FILE");
-    QStringList vbfList = settings.value("LoadVBFs").toStringList();
-    for (const auto &vbfFile: vbfList)
-    {
-        QString loadPath = vbfFile;
-        if (!QFileInfo(vbfFile).exists())
-        {
-            loadPath = QString("%1/%2").arg(QFileInfo(m_proPath).path()).arg(QFileInfo(vbfFile).fileName());
-        }
-        m_mainWindow.loadVBFFile(loadPath);
-    }
+//    settings.beginGroup("")
+//    settings.beginGroup("VBF FILE");
+//    QStringList vbfList = settings.value("LoadVBFs").toStringList();
+//    for (const auto &vbfFile: vbfList)
+//    {
+//        QString loadPath = vbfFile;
+//        if (!QFileInfo(vbfFile).exists())
+//        {
+//            loadPath = QString("%1/%2").arg(QFileInfo(m_proPath).path()).arg(QFileInfo(vbfFile).fileName());
+//        }
+//        m_mainWindow.loadVBFFile(loadPath);
+//    }
 }
 
 void ProjectLoader::loadUdsAndChannelParameter(QSettings &settings)

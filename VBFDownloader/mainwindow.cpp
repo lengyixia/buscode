@@ -130,7 +130,7 @@ void MainWindow::setChannelSettings(const CHANNEL_PARAMETER &parameter)
 
 bool MainWindow::saveProject(bool isSaveAs)
 {
-    auto projectNameBeforeSave = m_projectLoader->getProjectPath();
+    QString projectNameBeforeSave;
     if (projectNameBeforeSave.right(4) == ".dyVbf")
     {
         projectNameBeforeSave.chop(4);
