@@ -11,6 +11,13 @@ enum ITEM_TYPE {
     FILE_ITEM, BLOCK_ITEM
 };
 
+// vector<char> (16进制数据) 转 十六进制字符串(QString)
+static QString vectorCharHexToQString(const std::vector<char>& vec)
+{
+    QByteArray byteArr(vec.data(), static_cast<int>(vec.size()));
+    return byteArr.toHex().toUpper();
+}
+
 VbfFileManagerDialog::VbfFileManagerDialog(QList<VBFFileInfoToDownLoad> &vbfInfoList, QWidget *parent) :
     QDialog(parent),
     ui(new Ui::VbfFileManagerDialog),
@@ -137,4 +144,45 @@ void VbfFileManagerDialog::initParameter()
         ui->treeWidget_fileList->addTopLevelItem(fileItem);
     }
 
+}
+
+void VbfFileManagerDialog::flushUiByVbfFile(int row)
+{
+    if (row < m_vbfInfoList.size())
+    {
+        auto vbfInfo = m_vbfInfoList[row];
+        ui->lineEdit_ecuAddress->setText(QString("0x") + QString::number(vbfInfo.vbfInfo.ecuAddress, 16));
+        ui->lineEdit_swPartType->setText(vbfInfo.vbfInfo.swPartType.data());
+        ui->lineEdit_call->setText(QString("0x") + QString::number(vbfInfo.vbfInfo.callAddr, 16));
+        ui->lineEdit_swVersion->setText(vbfInfo.vbfInfo.swVersion.data());
+        ui->lineEdit_description->setText(vbfInfo.vbfInfo.description.data());
+        ui->lineEdit_swSignature->setText(QString("0x") + vectorCharHexToQString(vbfInfo.vbfInfo.swSignature));
+        ui->lineEdit_fileCheckSum->setText(QString("0x") + QString::number(vbfInfo.vbfInfo.fileChecksum, 16));
+        ui->lineEdit_swPartNumber->setText(vbfInfo.vbfInfo.swPartNumber.data());
+        ui->lineEdit_swCurrentVersion->setText(vbfInfo.vbfInfo.swCurrentVersion.data());
+        ui->lineEdit_swCurrentPartNumber->setText(vbfInfo.vbfInfo.swCurrentPartNumber.data());
+        ui->lineEdit_dataFormatIdentifier->setText(QString("0x") + QString::number(vbfInfo.vbfInfo.dataFormatId, 16));
+    }
+}
+
+void VbfFileManagerDialog::on_treeWidget_fileList_clicked(const QModelIndex &index)
+{
+    auto itemRole = index.data(ITEM_ROLE).toUInt();
+    if (itemRole == FILE_ITEM)
+    {
+        auto row = index.row();
+        flushUiByVbfFile(row);
+    }
+    else
+    {
+        auto parentIndex = index.parent();
+        if (!parentIndex.isValid())
+            return;
+        auto itemRole = parentIndex.data(ITEM_ROLE).toUInt();
+        if (itemRole == FILE_ITEM)
+        {
+            auto row = parentIndex.row();
+            flushUiByVbfFile(row);
+        }
+    }
 }
