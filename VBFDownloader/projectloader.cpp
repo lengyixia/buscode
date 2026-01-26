@@ -3,6 +3,8 @@
 #include <QFileInfo>
 #include "mainwindow.h"
 
+#include <QDebug>
+
 ProjectLoader::ProjectLoader(MainWindow &mainWindow) :m_mainWindow(mainWindow)
 {
 
@@ -10,8 +12,11 @@ ProjectLoader::ProjectLoader(MainWindow &mainWindow) :m_mainWindow(mainWindow)
 
 void ProjectLoader::loadProject(const QString proPath)
 {
-    QSettings settings(proPath);
+    qDebug() << proPath;
+    QSettings settings(proPath, QSettings::IniFormat);
     m_proPath = proPath;
+//    loadVBFFiles(settings);
+    loadUdsAndChannelParameter(settings);
 }
 
 void ProjectLoader::loadVBFFiles(QSettings &settings)
@@ -60,6 +65,7 @@ void ProjectLoader::loadVBFFiles(QSettings &settings)
             }
         }
         settings.endGroup();
+        settings.endGroup();
     }
     settings.endGroup();
 }
@@ -67,27 +73,25 @@ void ProjectLoader::loadVBFFiles(QSettings &settings)
 void ProjectLoader::loadUdsAndChannelParameter(QSettings &settings)
 {
     settings.beginGroup("UDSANDCHANNELPARAMETER");
-    DIAGNOSE_PARAMETER diagnoseParameter;
+    auto &diagnoseParameter = m_mainWindow.getDiagParamiter();
+    auto &channelParameter = m_mainWindow.getChnParamiter();
+    qDebug() << settings.allKeys().size();
+    qDebug() << settings.value("RequestId").toUInt();
     diagnoseParameter.requestId = settings.value("RequestId").toUInt();
     diagnoseParameter.responseId = settings.value("ResponseId").toUInt();
-    diagnoseParameter.useTransmitPadding = settings.value("useTransmitPadding").toBool();
+    diagnoseParameter.useTransmitPadding = settings.value("UseFramePadding").toBool();
     diagnoseParameter.transmitFramePadding = settings.value("FramePadding").toUInt();
     diagnoseParameter.useFlowControlPadding = settings.value("UseFlowControlPadding").toBool();
     diagnoseParameter.flowControlPadding = settings.value("FlowControlPadding").toUInt();
     diagnoseParameter.useCanFd = settings.value("UseCanFd").toBool();
     diagnoseParameter.maxCanFdDlc = settings.value("MaxDlc").toUInt();
-    diagnoseParameter.enableBrs = settings.value("EnableBrs").toUInt();
+    diagnoseParameter.enableBrs = settings.value("EnableBrs").toBool();
     diagnoseParameter.calcKeyDllPath = settings.value("DllPath").toString();
     diagnoseParameter.calcKeyVariant = settings.value("variantKey").toString();
-    diagnoseParameter.calcKeyVariant = settings.value("variantKey").toString();
-    CHANNEL_PARAMETER channelParameter;
     channelParameter.enable = settings.value("UseChannelSettings").toBool();
-    channelParameter.aBaudrate = settings.value("ABaudRate").toBool();
-    channelParameter.aSamplePoint = settings.value("ASamplePoint").toBool();
-    channelParameter.bBaudrate = settings.value("BBaudRate").toBool();
-    channelParameter.bSamplePoint = settings.value("BSamplePoint").toBool();
-    settings.setValue("ABaudRate", channelParameter.aBaudrate);
-    settings.setValue("ASamplePoint", channelParameter.aSamplePoint);
-    settings.setValue("BBaudRate", channelParameter.bBaudrate);
-    settings.setValue("BSamplePoint", channelParameter.bSamplePoint);
+    channelParameter.aBaudrate = settings.value("ABaudRate").toULongLong();
+    channelParameter.aSamplePoint = settings.value("ASamplePoint").toFloat();
+    channelParameter.bBaudrate = settings.value("BBaudRate").toULongLong();
+    channelParameter.bSamplePoint = settings.value("BSamplePoint").toFloat();
+    settings.endGroup();
 }

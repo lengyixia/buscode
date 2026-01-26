@@ -47,6 +47,7 @@ private:
     Ui::UdsChannelParameterSettingDialog *ui;
     CHANNEL_PARAMETER& m_channelParameter;
     DIAGNOSE_PARAMETER& m_udsParameter;
+    void initParameter();
 };
 
 #endif // UDSCHANNELPARAMETERSETTINGDIALOG_H

@@ -99,6 +99,7 @@ void MainWindow::initToolButton()
     QAction *pAct = new QAction("Open In Other Path");
     pAct->setIcon(QIcon(""));
     connect(pAct, &QAction::triggered, this, &MainWindow::openProject);
+    m_openMenu->addAction(pAct);
 
 }
 
@@ -114,7 +115,8 @@ void MainWindow::checkSaveProject()
 
 void MainWindow::openProject()
 {
-
+    QString loadPath = QFileDialog::getOpenFileName(this, tr("Open"));
+    m_projectLoader->loadProject(loadPath);
 }
 
 void MainWindow::loadVBFFile(const QString &vbfPath)
@@ -286,5 +288,6 @@ void MainWindow::on_toolButton_save_clicked()
 
 void MainWindow::on_toolButton_open_clicked()
 {
-
+    m_openMenu->move(ui->toolButton_open->mapToGlobal(QPoint(0,ui->toolButton_open->height())));
+    m_openMenu->exec();
 }

@@ -11,6 +11,7 @@ UdsChannelParameterSettingDialog::UdsChannelParameterSettingDialog(CHANNEL_PARAM
     m_udsParameter(udsParameter)
 {
     ui->setupUi(this);
+    initParameter();
 }
 
 UdsChannelParameterSettingDialog::~UdsChannelParameterSettingDialog()
@@ -70,8 +71,8 @@ void UdsChannelParameterSettingDialog::on_checkBox_useChannelSettings_stateChang
 
 void UdsChannelParameterSettingDialog::on_toolButton_channelsettings_clicked()
 {
-    ChannelSettingDialog dialog;
-    dialog.getChannelSettings(m_channelParameter);
+    ChannelSettingDialog dialog(m_channelParameter);
+    dialog.getChannelSettings();
 }
 
 void UdsChannelParameterSettingDialog::on_toolButton_loaddllPath_clicked()
@@ -85,3 +86,20 @@ void UdsChannelParameterSettingDialog::on_lineEdit_variantkey_editingFinished()
 {
     m_udsParameter.calcKeyVariant = ui->lineEdit_variantkey->text();
 }
+
+void UdsChannelParameterSettingDialog::initParameter()
+{
+    ui->lineEdit_requestId->setText(QString::number(m_udsParameter.requestId, 16));
+    ui->lineEdit_responseId->setText(QString::number(m_udsParameter.responseId, 16));
+    ui->checkBox_useTransmitFramePadding->setCheckState(m_udsParameter.useTransmitPadding? Qt::CheckState::Checked: Qt::CheckState::Unchecked);
+    ui->lineEdit_transmitFramePadding->setText(QString::number(m_udsParameter.transmitFramePadding, 16));
+    ui->checkBox_useFlowControlPadding->setCheckState(m_udsParameter.useFlowControlPadding? Qt::CheckState::Checked: Qt::CheckState::Unchecked);
+    ui->lineEdit_flowControlPadding->setText(QString::number(m_udsParameter.flowControlPadding, 16));
+    ui->checkBox_diagnoseOverFd->setCheckState(m_udsParameter.useCanFd? Qt::CheckState::Checked: Qt::CheckState::Unchecked);
+    ui->comboBox_canFdDlc->setCurrentText(QString::number(m_udsParameter.maxCanFdDlc));
+    ui->checkBox_enableBrs->setCheckState(m_udsParameter.enableBrs? Qt::CheckState::Checked: Qt::CheckState::Unchecked);
+    ui->checkBox_useChannelSettings->setCheckState(m_channelParameter.enable? Qt::CheckState::Checked: Qt::CheckState::Unchecked);
+    ui->lineEdit_dllPath->setText(m_udsParameter.calcKeyDllPath);
+    ui->lineEdit_variantkey->setText(m_udsParameter.calcKeyVariant);
+}
+

@@ -37,8 +37,8 @@ public:
     void setDiagnoseParameter(const DIAGNOSE_PARAMETER& parameter);
     void setChannelSettings(const CHANNEL_PARAMETER& parameter);
     bool saveProject(bool isSaveAs);
-    static const CHANNEL_PARAMETER& getChnParamiter(){return m_channelParameter;}
-    static const DIAGNOSE_PARAMETER& getDiagParamiter(){return m_diagnoseParameter;}
+    static CHANNEL_PARAMETER& getChnParamiter(){return m_channelParameter;}
+    static DIAGNOSE_PARAMETER& getDiagParamiter(){return m_diagnoseParameter;}
     static const QList<VBFFileInfoToDownLoad>& getFileToDownLoad(){return m_vbfInfoList;}
     void addServiceBeforeDownload(const QString& vbfPath, const UserDefineService& userdefineService);
     void addServiceAfterDownload(const QString& vbfPath, const UserDefineService& userdefineService);
