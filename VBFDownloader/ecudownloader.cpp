@@ -6,6 +6,7 @@
 #include "mainwindow.h"
 #include <QDebug>
 #include <QMessageBox>
+#include <QDir>
 
 const QByteArray ProgrameSession = QByteArrayLiteral("\x10\x02");
 const QByteArray RequestSeed = QByteArrayLiteral("\x27\x01");
@@ -88,6 +89,13 @@ QString ECUDownloader::getCanChnName() const
 
 void ECUDownloader::startDownLoad()
 {
+    usedLogDir=MainWindow::getDiagParamiter().logDir;
+    if(usedLogDir.isEmpty())
+        usedLogDir="D:/DyProrameLog/VBFDownLoaderLog";
+    QDir dir;
+    if(!dir.exists(usedLogDir))
+        dir.mkdir(usedLogDir);
+
     if (!isEnable())
         return;
     if(downLoadIsRunning)
@@ -470,10 +478,11 @@ int ECUDownloader::sendReqNoResp(const QByteArray &req)
 
 void ECUDownloader::writeLog(const QStringList &logData)
 {
+
     if(!lastLogDate.isValid())
     {
         lastLogDate=QDate::currentDate();
-        QString fileNm=MainWindow::getDiagParamiter().logDir+"/"+ui->groupBox->title()+"_"+lastLogDate.toString("yyyyMMdd")+".log";
+        QString fileNm=usedLogDir+"/"+ui->groupBox->title()+"_"+lastLogDate.toString("yyyyMMdd")+".log";
         logWriter=new LogWriter(fileNm);
     }
     else
@@ -485,13 +494,13 @@ void ECUDownloader::writeLog(const QStringList &logData)
                 logWriter->deleteLater();
             }
             lastLogDate=QDate::currentDate();
-            QString fileNm=MainWindow::getDiagParamiter().logDir+"/"+ui->groupBox->title()+"_"+lastLogDate.toString("yyyyMMdd")+".log";
+            QString fileNm=usedLogDir+"/"+ui->groupBox->title()+"_"+lastLogDate.toString("yyyyMMdd")+".log";
             logWriter=new LogWriter(fileNm);
         }
 
         if(!logWriter)
         {
-            QString fileNm=MainWindow::getDiagParamiter().logDir+"/"+ui->groupBox->title()+"_"+lastLogDate.toString("yyyyMMdd")+".log";
+            QString fileNm=usedLogDir+"/"+ui->groupBox->title()+"_"+lastLogDate.toString("yyyyMMdd")+".log";
             logWriter=new LogWriter(fileNm);
         }
     }

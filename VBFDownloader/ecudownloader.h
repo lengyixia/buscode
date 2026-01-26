@@ -61,6 +61,7 @@ private:
     int sendReqNoResp(const QByteArray& req);
     std::thread downLoadThread;
     LogWriter* logWriter=nullptr;
+    QString usedLogDir;
 
     static QMutex mutex; //保护canChnUsedList
     static QStringList canChnUsedList;
