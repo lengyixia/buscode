@@ -209,10 +209,6 @@ void MainWindow::on_toolButton__project_clicked()
     ui->stackedWidget->setCurrentIndex(0);
 }
 
-void MainWindow::on_toolButton_parameter_clicked()
-{
-    ui->stackedWidget->setCurrentIndex(1);
-}
 
 void MainWindow::on_toolButton_about_clicked()
 {
@@ -243,7 +239,7 @@ void MainWindow::on_toolButton_fileConfig_clicked()
     dialog.exec();
 }
 
-void MainWindow::on_startDwonLoad_clicked()
+void MainWindow::on_startAllEcu_clicked()
 {
     auto &&list=ui->ecugroupbox->findChildren<ECUDownloader*>();
     QMap<QString,ECUDownloader*> downloaderMap;
@@ -267,7 +263,7 @@ void MainWindow::on_startDwonLoad_clicked()
 }
 
 
-void MainWindow::on_startDwonLoad_2_clicked()
+void MainWindow::on_stopAllEcu_clicked()
 {
     QStringList list=ECUDownloader::getCurrentDownloadChn();
     if(list.isEmpty())

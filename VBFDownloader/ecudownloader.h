@@ -42,7 +42,7 @@ public slots:
     void updateCanChannel(const QStringList& list);
 
 signals:
-    void runDownLoadStepInfo(const QString& info,int ret);
+    void runDownLoadStepInfo(const QString& info,int runState,int ret);
 private slots:
     void on_pushButton_clicked();
 
@@ -68,7 +68,7 @@ private:
     void writeLog(const QStringList& logData);
     QDate lastLogDate;
 
-    void displayAndLog(const QString& str,int ret);
+    void displayAndLog(const QString& str, int state, int ret);
 };
 
 #endif // ECUDOWNLOADER_H
