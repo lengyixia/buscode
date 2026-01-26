@@ -189,6 +189,37 @@ void MainWindow::removeVBFInfoByName(const QString &vbfPath)
     }
 }
 
+void MainWindow::clearPrject()
+{
+    m_channelParameter.enable = false;
+    m_channelParameter.useCanFd = false;
+    m_channelParameter.aBaudrate = 0;
+    m_channelParameter.aSamplePoint = 0;
+    m_channelParameter.bBaudrate = 0;
+    m_channelParameter.bSamplePoint = 0;
+    m_diagnoseParameter.stmin = 0;
+    m_diagnoseParameter.logDir.clear();
+    m_diagnoseParameter.reqExtId = 0;
+    m_diagnoseParameter.useCanFd = false;
+    m_diagnoseParameter.blockSize = 0;
+    m_diagnoseParameter.enableBrs = false;
+    m_diagnoseParameter.requestId = 0;
+    m_diagnoseParameter.respExtId = 0;
+    m_diagnoseParameter.responseId = 0;
+    m_diagnoseParameter.loggingPath.clear();
+    m_diagnoseParameter.maxCanFdDlc = 0;
+    m_diagnoseParameter.useReqExtDd = false;
+    m_diagnoseParameter.useRespExtId = false;
+    m_diagnoseParameter.enableLogging = false;
+    m_diagnoseParameter.calcKeyDllPath.clear();
+    m_diagnoseParameter.calcKeyVariant.clear();
+    m_diagnoseParameter.flowControlPadding = 0;
+    m_diagnoseParameter.useTransmitPadding = false;
+    m_diagnoseParameter.transmitFramePadding = 0;
+    m_diagnoseParameter.useFlowControlPadding = false;
+    m_vbfInfoList.clear();
+}
+
 bool MainWindow::getFileToDownLoadByName(const QString &vbfPath, VBFFileInfoToDownLoad *&fileToDownLoad)
 {
     for (auto &vbfPair: m_vbfInfoList)

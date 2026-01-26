@@ -73,6 +73,8 @@ private:
     ProjectLoader *m_projectLoader = nullptr;
     ProjectSaver *m_projectSaver = nullptr;
     FlashingFileConfigDialog *m_flashFileDialog = nullptr;
+
+    void clearPrject();
 };
 
 #endif // MAINWINDOW_H

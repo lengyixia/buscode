@@ -321,7 +321,7 @@ border: none;
             </property>
             <property name="icon">
              <iconset resource="Icon.qrc">
-              <normaloff>:/resource/open_pro.svg</normaloff>:/resource/open_pro.svg</iconset>
+              <normaloff>:/resource/start.svg</normaloff>:/resource/start.svg</iconset>
             </property>
             <property name="iconSize">
              <size>
@@ -362,7 +362,7 @@ border: none;
             </property>
             <property name="icon">
              <iconset resource="Icon.qrc">
-              <normaloff>:/resource/open_pro.svg</normaloff>:/resource/open_pro.svg</iconset>
+              <normaloff>:/resource/stop.svg</normaloff>:/resource/stop.svg</iconset>
             </property>
             <property name="iconSize">
              <size>

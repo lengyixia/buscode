@@ -37,6 +37,8 @@ struct DIAGNOSE_PARAMETER
     QString logDir;
     QString calcKeyDllPath;
     QString calcKeyVariant;
+    bool enableLogging = false;
+    QString loggingPath;
 };
 
 struct VBFFileInfoToDownLoad{

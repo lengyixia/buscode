@@ -3,6 +3,7 @@
 
 #include <QFileDialog>
 #include "channelsettingdialog.h"
+#include <QDebug>
 
 UdsChannelParameterSettingDialog::UdsChannelParameterSettingDialog(CHANNEL_PARAMETER &channelParameter,  DIAGNOSE_PARAMETER &udsParameter, QWidget *parent) :
     QDialog(parent),
@@ -101,5 +102,19 @@ void UdsChannelParameterSettingDialog::initParameter()
     ui->checkBox_useChannelSettings->setCheckState(m_channelParameter.enable? Qt::CheckState::Checked: Qt::CheckState::Unchecked);
     ui->lineEdit_dllPath->setText(m_udsParameter.calcKeyDllPath);
     ui->lineEdit_variantkey->setText(m_udsParameter.calcKeyVariant);
+    ui->lineEdit_loggingPath->setText(m_udsParameter.loggingPath);
+    ui->checkBox_enableLogging->setCheckState(m_udsParameter.enableLogging? Qt::CheckState::Checked: Qt::CheckState::Unchecked);
 }
 
+
+void UdsChannelParameterSettingDialog::on_checkBox_enableLogging_stateChanged(int arg1)
+{
+    m_udsParameter.enableLogging = arg1;
+}
+
+void UdsChannelParameterSettingDialog::on_toolButton_configLoggingPath_clicked()
+{
+    QString loggingPath = QFileDialog::getExistingDirectory(this);
+    m_udsParameter.loggingPath = loggingPath;
+    ui->lineEdit_loggingPath->setText(m_udsParameter.loggingPath);
+}

@@ -43,6 +43,10 @@ private slots:
 
     void on_lineEdit_variantkey_editingFinished();
 
+    void on_checkBox_enableLogging_stateChanged(int arg1);
+
+    void on_toolButton_configLoggingPath_clicked();
+
 private:
     Ui::UdsChannelParameterSettingDialog *ui;
     CHANNEL_PARAMETER& m_channelParameter;

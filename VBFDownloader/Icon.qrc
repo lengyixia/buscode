@@ -8,5 +8,7 @@
         <file>resource/newProject.svg</file>
         <file>resource/open_pro.svg</file>
         <file>resource/save.svg</file>
+        <file>resource/start.svg</file>
+        <file>resource/stop.svg</file>
     </qresource>
 </RCC>

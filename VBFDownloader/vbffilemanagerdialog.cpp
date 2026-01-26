@@ -81,6 +81,8 @@ void VbfFileManagerDialog::on_toolButton_deletefile_clicked()
         if (itemRole == FILE_ITEM)
         {
             removeObjVbfFile(curItem->text(0));
+            ui->treeWidget_fileList->takeTopLevelItem(ui->treeWidget_fileList->indexOfTopLevelItem(curItem));
+            delete curItem;
         }
     }
 }
@@ -94,13 +96,16 @@ void VbfFileManagerDialog::on_toolButton_upperfile_clicked()
         if (itemRole == FILE_ITEM)
         {
             auto row = curIndex.row();
-            if (row > 1)
+            if (row > 0)
             {
-                auto upperItem = ui->treeWidget_fileList->takeTopLevelItem(row - 1);
-                if (upperItem)
+                QTreeWidgetItem* curItem = ui->treeWidget_fileList->takeTopLevelItem(row);
+                QTreeWidgetItem* upperItem = ui->treeWidget_fileList->takeTopLevelItem(row - 1);
+                if (curItem && upperItem)
                 {
-                    m_vbfInfoList.swapItemsAt(row - 1, row);
-                    ui->treeWidget_fileList->insertTopLevelItem(row - 1, upperItem);
+                   m_vbfInfoList.swapItemsAt(row - 1, row);
+                   ui->treeWidget_fileList->insertTopLevelItem(row - 1, curItem);
+                   ui->treeWidget_fileList->insertTopLevelItem(row, upperItem);
+                   ui->treeWidget_fileList->setCurrentItem(curItem);
                 }
             }
         }
