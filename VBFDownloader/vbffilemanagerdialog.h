@@ -26,9 +26,14 @@ private slots:
 
     void on_toolButton_flashingFileConfig_clicked();
 
+    void on_treeWidget_fileList_clicked(const QModelIndex &index);
+
 private:
     Ui::VbfFileManagerDialog *ui;
     QList<VBFFileInfoToDownLoad> &m_vbfInfoList;
+    void initParameter();
+
+    void flushUiByVbfFile(int row);
 };
 
 #endif // VBFFILEMANAGERDIALOG_H

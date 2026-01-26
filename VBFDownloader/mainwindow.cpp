@@ -78,30 +78,48 @@ MainWindow::~MainWindow()
 
 void MainWindow::initToolButton()
 {
-    m_openMenu = new QMenu(this);
     m_saveMenu = new QMenu(this);
-    QAction *saveAction = new QAction(tr("Save Project"));
-    connect(saveAction, &QAction::triggered, this, [=](){
-        if (m_projectSaver->getProjectPath().isEmpty())
+    QAction *pact = nullptr;
+    pact = new QAction(tr("Save Project"));
+    connect(pact, &QAction::triggered, this, [=](){
+        if (m_projectLoader->getLoadedProjectPath().isEmpty())
         {
              auto savePath = QFileDialog::getSaveFileName(this, tr("Save"), "", "Project Files (*.dyvbf)");
-             qDebug() << "savePath" << savePath;
              m_projectSaver->saveProject(savePath);
         }
         else
         {
-            m_projectSaver->saveProject(m_projectSaver->getProjectPath());
+            m_projectSaver->saveProject(m_projectLoader->getLoadedProjectPath());
         }
 
     });
-    m_saveMenu->addAction(saveAction);
-    m_openRecentMenu = new QMenu(this);
-    initOpenRecentMenu();
-    m_openMenu->addMenu(m_openRecentMenu);
-    QAction *pAct = new QAction("Open In Other Path");
-    pAct->setIcon(QIcon(""));
-    connect(pAct, &QAction::triggered, this, &MainWindow::openProject);
-    m_openMenu->addAction(pAct);
+    m_saveMenu->addAction(pact);
+    pact = new QAction(tr("Save As Other Project"));
+    connect(pact, &QAction::triggered, this, [=](){
+        auto savePath = QFileDialog::getSaveFileName(this, tr("Save"), "", "Project Files (*.dyvbf)");
+        m_projectSaver->saveProject(savePath);
+    });
+    m_saveMenu->addAction(pact);
+
+    m_openMenu = new QMenu(this);
+    pact = new QAction("Open In Other Path");
+    connect(pact, &QAction::triggered, this, [=](){
+        if (QMessageBox::question(this, tr("Question"), tr("Are you sure save the Project")) == QMessageBox::Yes)
+        {
+            if (m_projectLoader->getLoadedProjectPath().isEmpty())
+            {
+                 auto savePath = QFileDialog::getSaveFileName(this, tr("Save"), "", "Project Files (*.dyvbf)");
+                 m_projectSaver->saveProject(savePath);
+            }
+            else
+            {
+                m_projectSaver->saveProject(m_projectLoader->getLoadedProjectPath());
+            }
+        }
+        QString loadPath = QFileDialog::getOpenFileName(this, tr("Open"));
+        m_projectLoader->loadProject(loadPath);
+    });
+    m_openMenu->addAction(pact);
 
 }
 
@@ -115,12 +133,6 @@ void MainWindow::checkSaveProject()
 
 }
 
-void MainWindow::openProject()
-{
-    QString loadPath = QFileDialog::getOpenFileName(this, tr("Open"));
-    m_projectLoader->loadProject(loadPath);
-}
-
 void MainWindow::loadVBFFile(const QString &vbfPath)
 {
     DebusVbfParser parser;
@@ -132,7 +144,6 @@ void MainWindow::loadVBFFile(const QString &vbfPath)
         auto& f=m_vbfInfoList.back();
         f.fileName=vbfPath;
         f.vbfInfo=vbfInfo;
-
     }
 }
 
@@ -149,48 +160,6 @@ void MainWindow::setDiagnoseParameter(const DIAGNOSE_PARAMETER &parameter)
 void MainWindow::setChannelSettings(const CHANNEL_PARAMETER &parameter)
 {
     m_channelParameter = parameter;
-}
-
-bool MainWindow::saveProject(bool isSaveAs)
-{
-    QString projectNameBeforeSave;
-    if (projectNameBeforeSave.right(4) == ".dyVbf")
-    {
-        projectNameBeforeSave.chop(4);
-    }
-    if (projectNameBeforeSave.isEmpty())
-    {
-        projectNameBeforeSave = QString("%1/New Project.dyVbf").arg(QCoreApplication::applicationDirPath());
-    }
-
-    QString fileName = QFileDialog::getSaveFileName(this, "Save Project", projectNameBeforeSave, "(*.dyVbf)");
-    if (fileName.isEmpty())
-        return false;
-    return true;
-}
-
-void MainWindow::addServiceBeforeDownload(const QString& vbfPath, const UserDefineService &userdefineService)
-{
-    VBF *vbfInfo = nullptr;
-//    if (getVBFInfoByName(vbfPath, vbfInfo))
-//    {
-//        vbfInfo->
-//    }
-}
-
-void MainWindow::addServiceAfterDownload(const QString& vbfPath, const UserDefineService &userdefineService)
-{
-
-}
-
-void MainWindow::on_toolButton_openProject_clicked()
-{
-
-}
-
-void MainWindow::on_toolButton_saveProject_clicked()
-{
-
 }
 
 bool MainWindow::getVBFInfoByName(const QString &vbfPath, VBF *vbfInfo)
@@ -220,12 +189,7 @@ void MainWindow::removeVBFInfoByName(const QString &vbfPath)
     }
 }
 
-void MainWindow::initWorkArea()
-{
-
-}
-
-bool MainWindow::getFileToDownLoadByName(const QString &vbfPath, VBFFileInfoToDownLoad *fileToDownLoad)
+bool MainWindow::getFileToDownLoadByName(const QString &vbfPath, VBFFileInfoToDownLoad *&fileToDownLoad)
 {
     for (auto &vbfPair: m_vbfInfoList)
     {

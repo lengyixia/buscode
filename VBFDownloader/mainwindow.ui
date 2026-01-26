@@ -146,6 +146,12 @@ border: none;
               <height>16777215</height>
              </size>
             </property>
+            <property name="autoFillBackground">
+             <bool>false</bool>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">border:none;</string>
+            </property>
             <property name="text">
              <string>Open</string>
             </property>
@@ -158,6 +164,9 @@ border: none;
               <width>35</width>
               <height>35</height>
              </size>
+            </property>
+            <property name="autoExclusive">
+             <bool>true</bool>
             </property>
             <property name="toolButtonStyle">
              <enum>Qt::ToolButtonTextUnderIcon</enum>
@@ -178,6 +187,12 @@ border: none;
               <height>16777215</height>
              </size>
             </property>
+            <property name="autoFillBackground">
+             <bool>false</bool>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">border:none;</string>
+            </property>
             <property name="text">
              <string>Save</string>
             </property>
@@ -190,6 +205,9 @@ border: none;
               <width>35</width>
               <height>35</height>
              </size>
+            </property>
+            <property name="autoExclusive">
+             <bool>true</bool>
             </property>
             <property name="toolButtonStyle">
              <enum>Qt::ToolButtonTextUnderIcon</enum>
@@ -210,6 +228,12 @@ border: none;
               <height>16777215</height>
              </size>
             </property>
+            <property name="autoFillBackground">
+             <bool>false</bool>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">border:none;</string>
+            </property>
             <property name="text">
              <string>Transmit Setting</string>
             </property>
@@ -222,6 +246,9 @@ border: none;
               <width>35</width>
               <height>35</height>
              </size>
+            </property>
+            <property name="autoExclusive">
+             <bool>true</bool>
             </property>
             <property name="toolButtonStyle">
              <enum>Qt::ToolButtonTextUnderIcon</enum>
@@ -242,6 +269,12 @@ border: none;
               <height>16777215</height>
              </size>
             </property>
+            <property name="autoFillBackground">
+             <bool>false</bool>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">border:none;</string>
+            </property>
             <property name="text">
              <string>VBF File Setting</string>
             </property>
@@ -254,6 +287,9 @@ border: none;
               <width>35</width>
               <height>35</height>
              </size>
+            </property>
+            <property name="autoExclusive">
+             <bool>true</bool>
             </property>
             <property name="toolButtonStyle">
              <enum>Qt::ToolButtonTextUnderIcon</enum>
@@ -274,6 +310,12 @@ border: none;
               <height>16777215</height>
              </size>
             </property>
+            <property name="autoFillBackground">
+             <bool>false</bool>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">border:none;</string>
+            </property>
             <property name="text">
              <string>Start All</string>
             </property>
@@ -286,6 +328,9 @@ border: none;
               <width>35</width>
               <height>35</height>
              </size>
+            </property>
+            <property name="autoExclusive">
+             <bool>true</bool>
             </property>
             <property name="toolButtonStyle">
              <enum>Qt::ToolButtonTextUnderIcon</enum>
@@ -306,6 +351,12 @@ border: none;
               <height>16777215</height>
              </size>
             </property>
+            <property name="autoFillBackground">
+             <bool>false</bool>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">border:none;</string>
+            </property>
             <property name="text">
              <string>Stop All</string>
             </property>
@@ -318,6 +369,9 @@ border: none;
               <width>35</width>
               <height>35</height>
              </size>
+            </property>
+            <property name="autoExclusive">
+             <bool>true</bool>
             </property>
             <property name="toolButtonStyle">
              <enum>Qt::ToolButtonTextUnderIcon</enum>
@@ -370,6 +424,7 @@ border: none;
        <widget class="QGroupBox" name="ecugroupbox">
         <property name="font">
          <font>
+          <weight>75</weight>
           <bold>true</bold>
          </font>
         </property>
@@ -377,41 +432,41 @@ border: none;
          <string>ECU Pending Download</string>
         </property>
         <layout class="QGridLayout" name="gridLayout">
-         <item row="0" column="0">
-          <widget class="ECUDownloader" name="widget_3" native="true"/>
-         </item>
-         <item row="1" column="0">
-          <widget class="ECUDownloader" name="widget_5" native="true"/>
-         </item>
          <item row="1" column="2">
           <widget class="ECUDownloader" name="widget_7" native="true"/>
-         </item>
-         <item row="0" column="1">
-          <widget class="ECUDownloader" name="widget_14" native="true"/>
-         </item>
-         <item row="0" column="3">
-          <widget class="ECUDownloader" name="widget_11" native="true"/>
-         </item>
-         <item row="1" column="3">
-          <widget class="ECUDownloader" name="widget_12" native="true"/>
-         </item>
-         <item row="0" column="2">
-          <widget class="ECUDownloader" name="widget_4" native="true"/>
-         </item>
-         <item row="1" column="1">
-          <widget class="ECUDownloader" name="widget_6" native="true"/>
-         </item>
-         <item row="2" column="0">
-          <widget class="ECUDownloader" name="widget_2" native="true"/>
          </item>
          <item row="2" column="1">
           <widget class="ECUDownloader" name="widget_8" native="true"/>
          </item>
+         <item row="0" column="3">
+          <widget class="ECUDownloader" name="widget_11" native="true"/>
+         </item>
          <item row="2" column="2">
           <widget class="ECUDownloader" name="widget_9" native="true"/>
          </item>
+         <item row="1" column="0">
+          <widget class="ECUDownloader" name="widget_5" native="true"/>
+         </item>
+         <item row="0" column="2">
+          <widget class="ECUDownloader" name="widget_4" native="true"/>
+         </item>
+         <item row="0" column="1">
+          <widget class="ECUDownloader" name="widget_14" native="true"/>
+         </item>
+         <item row="1" column="1">
+          <widget class="ECUDownloader" name="widget_6" native="true"/>
+         </item>
          <item row="2" column="3">
           <widget class="ECUDownloader" name="widget_10" native="true"/>
+         </item>
+         <item row="1" column="3">
+          <widget class="ECUDownloader" name="widget_12" native="true"/>
+         </item>
+         <item row="2" column="0">
+          <widget class="ECUDownloader" name="widget_2" native="true"/>
+         </item>
+         <item row="0" column="0">
+          <widget class="ECUDownloader" name="widget_3" native="true"/>
          </item>
         </layout>
        </widget>
