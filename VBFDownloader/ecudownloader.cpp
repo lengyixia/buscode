@@ -22,6 +22,11 @@ ECUDownloader::ECUDownloader(QWidget *parent)
     ui->setupUi(this);
     ui->progressBar->setRange(0, 100);
     ui->progressBar->setValue(0);
+
+    connect(this,&ECUDownloader::runDownLoadStepInfo,this,[this](const QString& info,int ret)
+            {
+        ui->plainTextEdit->appendPlainText(info);
+    });
 }
 
 ECUDownloader::~ECUDownloader()
@@ -74,9 +79,9 @@ void ECUDownloader::startDownLoad()
     }
     OpenCanChn(chnNameArray.data(),10000);
     setEcuParamit();
-
+    ui->plainTextEdit->clear();
     downLoadThread=std::thread([this](){
-        QString str="**********start download*************";
+        QString str="***start download***";
         displayAndLog(str,0);
         int ret=enterDownLoadSession();    
         if(ret)
@@ -90,7 +95,7 @@ void ECUDownloader::startDownLoad()
         ret=beforeDownLoad();
         if(ret)
             {
-            str=QString("Run before download service fail,Abort!");
+            str=QString("Run before download service fail:%1,Abort!").arg(ret);
             displayAndLog(str,ret);
             goto END;
         }
@@ -99,7 +104,7 @@ void ECUDownloader::startDownLoad()
         ret=downLoad();
         if(ret)
             {
-            str=QString("Download data to device fail!");
+            str=QString("Download data to device fail:%1!").arg(ret);
             displayAndLog(str,ret);
             goto END;
         }
@@ -108,7 +113,7 @@ void ECUDownloader::startDownLoad()
         ret=afterDownLoad();
         if(ret)
             {
-            str=QString("Run services ater download fail!");
+            str=QString("Run services ater download fail:%1!").arg(ret);
             displayAndLog(str,ret);
             }
         str=QString("Run services ater download SUCCESS!");
@@ -124,7 +129,7 @@ void ECUDownloader::startDownLoad()
             QMutexLocker lock(&mutex);
             canChnUsedList.removeOne(QString(chnNameArray));
         }
-        str=QString("-------Download End----------");
+        str=QString("###Download End###");
         displayAndLog(str,ret);
 
         //在每次下载的末尾插入3个空行，方便分析

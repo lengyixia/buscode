@@ -43,7 +43,6 @@ public slots:
 
 signals:
     void runDownLoadStepInfo(const QString& info,int ret);
-    void downLoadFinished(const QStringList& leftChn);
 private slots:
     void on_pushButton_clicked();
 
