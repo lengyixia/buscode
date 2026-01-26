@@ -4,6 +4,9 @@
 #include <QWidget>
 #include <thread>
 #include "globaldefine.h"
+#include <QMutex>
+#include <logwriter.h>
+#include <QDate>
 
 namespace Ui {
 class ECUDownloader;
@@ -33,11 +36,14 @@ public:
     void startDownLoad();
     void stopDownLoad();
 
+    static QStringList getCurrentDownloadChn();
+
 public slots:
     void updateCanChannel(const QStringList& list);
 
 signals:
     void runDownLoadStepInfo(const QString& info,int ret);
+    void downLoadFinished(const QStringList& leftChn);
 private slots:
     void on_pushButton_clicked();
 
@@ -55,8 +61,15 @@ private:
     int sendReqWaitResp(const QByteArray& req,QByteArray& resp,int maxWaitTimeNrc=5000);
     int sendReqNoResp(const QByteArray& req);
     std::thread downLoadThread;
+    LogWriter* logWriter=nullptr;
 
+    static QMutex mutex; //保护canChnUsedList
     static QStringList canChnUsedList;
+
+    void writeLog(const QStringList& logData);
+    QDate lastLogDate;
+
+    void displayAndLog(const QString& str,int ret);
 };
 
 #endif // ECUDOWNLOADER_H

@@ -12,6 +12,7 @@ SOURCES += \
     channelsettingdialog.cpp \
     ecudownloader.cpp \
     flashingfileconfigdialog.cpp \
+    logwriter.cpp \
     main.cpp \
     mainwindow.cpp \
     projectloader.cpp \
@@ -23,6 +24,7 @@ HEADERS += \
     channelsettingdialog.h \
     ecudownloader.h \
     flashingfileconfigdialog.h \
+    logwriter.h \
     projectloader.h \
     projectsaver.h \
     globaldefine.h \

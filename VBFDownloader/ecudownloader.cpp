@@ -6,18 +6,14 @@
 #include "mainwindow.h"
 #include <QDebug>
 #include <QMessageBox>
-const char sessionData1[] = {0x10, 0x02};
-const char sessionData2[] = {0x27, 0x01};
-const char sessionData3[] = {0x27, 0x02};
-const char sessionData4[] = {0x37, 0x00};
-// fromRawData 不拷贝数据，仅引用，需保证原数组生命周期比 QByteArray 长
-const QByteArray ProgrameSession = QByteArray::fromRawData(sessionData1, 2);
-const QByteArray RequestSeed = QByteArray::fromRawData(sessionData2, 2);
-const QByteArray SendKey = QByteArray::fromRawData(sessionData3, 2);
-const QByteArray EndTranster = QByteArray::fromRawData(sessionData4, 2);
+
+const QByteArray ProgrameSession = QByteArrayLiteral("\x10\x02");
+const QByteArray RequestSeed = QByteArrayLiteral("\x27\x01");
+const QByteArray SendKey = QByteArrayLiteral("\x27\x02");
+const QByteArray EndTranster = QByteArrayLiteral("\x37\x00");
 
 QStringList ECUDownloader::canChnUsedList;
-
+QMutex ECUDownloader::mutex;
 
 ECUDownloader::ECUDownloader(QWidget *parent)
     : QWidget(parent)
@@ -31,6 +27,11 @@ ECUDownloader::ECUDownloader(QWidget *parent)
 ECUDownloader::~ECUDownloader()
 {
     delete ui;
+    if(logWriter)
+    {
+        delete logWriter;
+        logWriter=nullptr;
+    }
 }
 
 void ECUDownloader::setEcuName(const QString &name)
@@ -50,8 +51,11 @@ bool ECUDownloader::isEnable() const
 
 QString ECUDownloader::getCanChnName() const
 {
+    if(downLoadIsRunning)
+        return QString(chnNameArray);
     return ui->comboBox->currentText();
 }
+
 
 void ECUDownloader::startDownLoad()
 {
@@ -64,29 +68,51 @@ void ECUDownloader::startDownLoad()
     downLoadIsRunning=true;
     ui->pushButton->setText("Stop");
     chnNameArray = ui->comboBox->currentText().toLatin1().data();
-    canChnUsedList<<ui->comboBox->currentText();
-    OpenCanChn(ui->comboBox->currentText().toLatin1().data(),10000);
+    {
+        QMutexLocker lock(&mutex);
+        canChnUsedList<<QString(chnNameArray);
+    }
+    OpenCanChn(chnNameArray.data(),10000);
     setEcuParamit();
 
     downLoadThread=std::thread([this](){
-        int ret=enterDownLoadSession();
+        QString str="**********start download*************";
+        displayAndLog(str,0);
+        int ret=enterDownLoadSession();    
         if(ret)
         {
-            emit runDownLoadStepInfo(QString("Connect Ecu Fail:%1!").arg(ret),ret);
+            str=QString("Connect Ecu Fail:%1,Abort!").arg(ret);
+            displayAndLog(str,ret);
             goto END;
         }
-        emit runDownLoadStepInfo("Connect Ecu Success!",0);
+        str=QString("Connect Ecu Success!");
+        displayAndLog(str,ret);
         ret=beforeDownLoad();
         if(ret)
+            {
+            str=QString("Run before download service fail,Abort!");
+            displayAndLog(str,ret);
             goto END;
+        }
+        str=QString("Run before download service SUCCESS!");
+        displayAndLog(str,ret);
         ret=downLoad();
         if(ret)
+            {
+            str=QString("Download data to device fail!");
+            displayAndLog(str,ret);
             goto END;
+        }
+        str=QString("Download data to device SUCCESS!");
+        displayAndLog(str,ret);
         ret=afterDownLoad();
         if(ret)
             {
-
+            str=QString("Run services ater download fail!");
+            displayAndLog(str,ret);
             }
+        str=QString("Run services ater download SUCCESS!");
+        displayAndLog(str,ret);
 
     END:
         downLoadIsRunning=false;
@@ -94,7 +120,17 @@ void ECUDownloader::startDownLoad()
         QMetaObject::invokeMethod(this,[this](){
             ui->pushButton->setText("Start");
         });
-        canChnUsedList.removeOne(QString(chnNameArray));
+        {
+            QMutexLocker lock(&mutex);
+            canChnUsedList.removeOne(QString(chnNameArray));
+        }
+        str=QString("-------Download End----------");
+        displayAndLog(str,ret);
+
+        //在每次下载的末尾插入3个空行，方便分析
+        QStringList list;
+        list<<"\r\n"<<"\r\n"<<"\r\n";
+        writeLog(list);
     });
 
 }
@@ -103,6 +139,12 @@ void ECUDownloader::stopDownLoad()
 {
     userStopDownLoad=true;
 
+}
+
+QStringList ECUDownloader::getCurrentDownloadChn()
+{
+    QMutexLocker lock(&mutex);
+    return canChnUsedList;
 }
 
 
@@ -395,6 +437,46 @@ int ECUDownloader::sendReqNoResp(const QByteArray &req)
                                     nullptr,
                                     0);
     return ret;
+}
+
+void ECUDownloader::writeLog(const QStringList &logData)
+{
+    if(!lastLogDate.isValid())
+    {
+        lastLogDate=QDate::currentDate();
+        QString fileNm=MainWindow::getDiagParamiter().logDir+"/"+ui->groupBox->title()+"_"+lastLogDate.toString("yyyyMMdd")+".log";
+        logWriter=new LogWriter(fileNm);
+    }
+    else
+    {
+        if(lastLogDate!=QDate::currentDate()) //跨天了
+        {
+            if(logWriter)
+            {
+                logWriter->deleteLater();
+            }
+            lastLogDate=QDate::currentDate();
+            QString fileNm=MainWindow::getDiagParamiter().logDir+"/"+ui->groupBox->title()+"_"+lastLogDate.toString("yyyyMMdd")+".log";
+            logWriter=new LogWriter(fileNm);
+        }
+
+        if(!logWriter)
+        {
+            QString fileNm=MainWindow::getDiagParamiter().logDir+"/"+ui->groupBox->title()+"_"+lastLogDate.toString("yyyyMMdd")+".log";
+            logWriter=new LogWriter(fileNm);
+        }
+    }
+
+    logWriter->writeLog(logData);
+
+}
+
+void ECUDownloader::displayAndLog(const QString &str, int ret)
+{
+    QStringList list;
+    list<<QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")<<str;
+    writeLog(list);
+    emit runDownLoadStepInfo(str,ret);
 }
 
 

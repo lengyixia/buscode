@@ -34,6 +34,7 @@ struct DIAGNOSE_PARAMETER
     uint8_t stmin = 0;
     uint16_t blockSize = 0;
 
+    QString logDir;
     QString calcKeyDllPath;
     QString calcKeyVariant;
 };
