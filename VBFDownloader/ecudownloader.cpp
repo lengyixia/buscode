@@ -5,6 +5,7 @@
 #include <math.h>
 #include "mainwindow.h"
 #include <QDebug>
+#include <QMessageBox>
 const char sessionData1[] = {0x10, 0x02};
 const char sessionData2[] = {0x27, 0x01};
 const char sessionData3[] = {0x27, 0x02};
@@ -15,7 +16,7 @@ const QByteArray RequestSeed = QByteArray::fromRawData(sessionData2, 2);
 const QByteArray SendKey = QByteArray::fromRawData(sessionData3, 2);
 const QByteArray EndTranster = QByteArray::fromRawData(sessionData4, 2);
 
-
+QStringList ECUDownloader::canChnUsedList;
 
 
 ECUDownloader::ECUDownloader(QWidget *parent)
@@ -56,7 +57,14 @@ void ECUDownloader::startDownLoad()
 {
     if (!isEnable())
         return;
+    if(downLoadIsRunning)
+        return;
+    if(downLoadThread.joinable())
+        downLoadThread.join();
+    downLoadIsRunning=true;
+    ui->pushButton->setText("Stop");
     chnNameArray = ui->comboBox->currentText().toLatin1().data();
+    canChnUsedList<<ui->comboBox->currentText();
     OpenCanChn(ui->comboBox->currentText().toLatin1().data(),10000);
     setEcuParamit();
 
@@ -65,17 +73,35 @@ void ECUDownloader::startDownLoad()
         if(ret)
         {
             emit runDownLoadStepInfo(QString("Connect Ecu Fail:%1!").arg(ret),ret);
-            return;
+            goto END;
         }
         emit runDownLoadStepInfo("Connect Ecu Success!",0);
         ret=beforeDownLoad();
         if(ret)
-            return;
+            goto END;
         ret=downLoad();
         if(ret)
-            return;
+            goto END;
         ret=afterDownLoad();
+        if(ret)
+            {
+
+            }
+
+    END:
+        downLoadIsRunning=false;
+        userStopDownLoad=false;
+        QMetaObject::invokeMethod(this,[this](){
+            ui->pushButton->setText("Start");
+        });
+        canChnUsedList.removeOne(QString(chnNameArray));
     });
+
+}
+
+void ECUDownloader::stopDownLoad()
+{
+    userStopDownLoad=true;
 
 }
 
@@ -259,7 +285,7 @@ int ECUDownloader::downLoad()
         }
         auto& blocks=vbf.vbfInfo.dataBlocks;
         unsigned long long totalSize = 0;
-        for (auto dataBlock: blocks)
+        for (auto& dataBlock: blocks)
         {
             totalSize += dataBlock.data.size();
         }
@@ -371,4 +397,27 @@ int ECUDownloader::sendReqNoResp(const QByteArray &req)
     return ret;
 }
 
+
+
+void ECUDownloader::on_pushButton_clicked()
+{
+    if(!downLoadIsRunning)
+    {
+        if(canChnUsedList.contains(ui->comboBox->currentText()))
+        {
+            QMessageBox::critical(nullptr,"Error",QString("%1 has been used,please select another!").arg(ui->comboBox->currentText()));
+            return;
+        }
+        startDownLoad();
+    }
+    else
+    {
+        auto bt= QMessageBox::question(nullptr,"Info",QString("The download is running! Do you wan't to stop it?"));
+        if(bt!=QMessageBox::Yes)
+            return;
+        stopDownLoad();
+        if(downLoadThread.joinable())
+            downLoadThread.join();
+    }
+}
 

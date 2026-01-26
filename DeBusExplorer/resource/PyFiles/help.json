@@ -1,4 +1,4 @@
-{
+﻿{
 "book": {
 "tableOfContents": [
 {
@@ -94,8 +94,9 @@
 {
 "functionGroup": "UDS",
 "sections": [
-{ "functionName": "register_uds_service_process_function", "insertedCode": "def processUdsData(uds_data):
-    print(uds_data.toHex())
+{ "functionName": "register_uds_service_process_function", "insertedCode": "def processUdsData(uds_request,uds_response):
+    print(uds_request.toHex())
+    print(uds_response.toHex())
     return 'Diagnostic Window 1.Diagnostic Task 1.10_Diagnostic Session Control_3','3c3d'#指定下一个执行服务和相应数据，可不返回值，返回'false'中断服务组继续执行
 registerFuc(EventType.eUds, 'processUdsData','Diagnostic Window 1.Diagnostic Task 1.10_Diagnostic Session Control_1')" },
 { "functionName": "register_uds_service_recorder_function", "insertedCode": "

@@ -1,12 +1,13 @@
 TEMPLATE = lib
 CONFIG += libqtldf-buildlib
 
-include(libqtldf.pri)
-include($$PWD/../common.pri)
 
 QT -= gui
 
+include(libqtldf.pri)
+
 TARGET = $$LIB_NAME
+
 
 SOURCES += \
         $$LIB_SRCPATH/inc/LdfHandle.cpp \
@@ -35,6 +36,10 @@ HEADERS += \
         $$LIB_SRCPATH/inc/LdfConstants.h \
         $$LIB_SRCPATH/inc/MyUtility.h \
         $$LIB_SRCPATH/inc/LdfScheduleTable.h
+
+
+
+include($$PWD/../common.pri)
 
 #CONFIG += debug_and_release build_all
 CONFIG += skip_target_version_ext

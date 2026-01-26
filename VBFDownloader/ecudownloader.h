@@ -29,19 +29,24 @@ public:
     QString getEcuName()const;
     bool isEnable()const;
     QString getCanChnName()const;
+
     void startDownLoad();
+    void stopDownLoad();
 
 public slots:
     void updateCanChannel(const QStringList& list);
 
 signals:
     void runDownLoadStepInfo(const QString& info,int ret);
+private slots:
+    void on_pushButton_clicked();
+
 private:
     Ui::ECUDownloader *ui;
     QByteArray chnNameArray;
-
+    bool downLoadIsRunning=false;
+    bool userStopDownLoad=false;
     void setEcuParamit();
-
     int enterDownLoadSession();
     int beforeDownLoad();
     int downLoad();
@@ -50,6 +55,8 @@ private:
     int sendReqWaitResp(const QByteArray& req,QByteArray& resp,int maxWaitTimeNrc=5000);
     int sendReqNoResp(const QByteArray& req);
     std::thread downLoadThread;
+
+    static QStringList canChnUsedList;
 };
 
 #endif // ECUDOWNLOADER_H
