@@ -40,50 +40,25 @@ public:
     static const CHANNEL_PARAMETER& getChnParamiter(){return m_channelParameter;}
     static const DIAGNOSE_PARAMETER& getDiagParamiter(){return m_diagnoseParameter;}
     static const QList<VBFFileInfoToDownLoad>& getFileToDownLoad(){return m_vbfInfoList;}
+    void addServiceBeforeDownload(const QString& vbfPath, const UserDefineService& userdefineService);
+    void addServiceAfterDownload(const QString& vbfPath, const UserDefineService& userdefineService);
+    bool getFileToDownLoadByName(const QString &vbfPath, VBFFileInfoToDownLoad *fileToDownLoad);
 
 public slots:
     void openProject();
 
 private slots:
-    void on_toolButton_addfile_clicked();
-
-    void on_toolButton_deletefile_clicked();
-
-    void on_toolButton_upperfile_clicked();
-
-    void on_toolButton_channelsettings_clicked();
-
-    void on_checkBox_diagnoseOverFd_stateChanged(int arg1);
-
-    void on_comboBox_canFdDlc_currentIndexChanged(const QString &arg1);
-
-    void on_checkBox_enableBrs_stateChanged(int arg1);
-
-    void on_lineEdit_requestId_editingFinished();
-
-    void on_lineEdit_responseId_editingFinished();
-
-    void on_checkBox_useFlowControlPadding_stateChanged(int arg1);
-
-    void on_checkBox_useTransmitFramePadding_stateChanged(int arg1);
-
-    void on_lineEdit_transmitFramePadding_editingFinished();
-
-    void on_checkBox_useChannelSettings_stateChanged(int arg1);
-
-    void on_lineEdit_flowControlPadding_editingFinished();
-
-//    void on_listWidget_filelist_itemClicked(QListWidgetItem *item);
-
-    void on_toolButton_flashingFileConfig_clicked();
-
-    void on_treeWidget_fileList_itemClicked(QTreeWidgetItem *item, int column);
-
+    void on_toolButton_openProject_clicked();
+    void on_toolButton_saveProject_clicked();
     void on_toolButton_start_clicked();
+    void on_toolButton__project_clicked();
+    void on_toolButton_parameter_clicked();
+    void on_toolButton_about_clicked();
+    void on_toolButton_channelSetting_clicked();
 
-    void on_toolButton_loaddllPath_clicked();
+    void on_toolButton_save_clicked();
 
-    void on_lineEdit_variantkey_editingFinished();
+    void on_toolButton_open_clicked();
 
 signals:
     void canChannelChanged(const QStringList& list);
@@ -93,6 +68,7 @@ private:
     static CHANNEL_PARAMETER m_channelParameter;
     static DIAGNOSE_PARAMETER m_diagnoseParameter;
     static QList<VBFFileInfoToDownLoad> m_vbfInfoList;
+
     QMenu *m_openMenu = nullptr;
     QMenu *m_saveMenu = nullptr;
     QMenu *m_openRecentMenu = nullptr;
@@ -100,9 +76,11 @@ private:
     bool getVBFInfoByName(const QString &vbfPath, VBF* vbfInfo);
     void removeVBFInfoByName(const QString &vbfPath);
 
+
     ProjectLoader *m_projectLoader = nullptr;
     ProjectSaver *m_projectSaver = nullptr;
     FlashingFileConfigDialog *m_flashFileDialog = nullptr;
+    void initWorkArea();
 };
 
 #endif // MAINWINDOW_H

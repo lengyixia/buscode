@@ -10,6 +10,8 @@ class ProjectSaver
 public:
     explicit ProjectSaver(MainWindow& mainWindow);
     void saveProject(const QString &savePath);
+    QString getProjectPath();
+
 private:
     MainWindow& m_mainWindow;
     void saveVBFFiles(QSettings &settings);

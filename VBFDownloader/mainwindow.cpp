@@ -9,11 +9,14 @@
 #include "Debus_Common.h"
 #include "Debus_Common_CPP.h"
 #include "flashingfileconfigdialog.h"
+#include "udschannelparametersettingdialog.h"
 
 #include <QFileDialog>
 #include <QMessageBox>
 #include <QTimer>
 #include <QTreeWidgetItem>
+#include <QMenu>
+#include <QDebug>
 
 CHANNEL_PARAMETER MainWindow::m_channelParameter;
 DIAGNOSE_PARAMETER MainWindow::m_diagnoseParameter;
@@ -63,6 +66,7 @@ MainWindow::MainWindow(QWidget *parent)
         emit canChannelChanged(list2);
     };
     SetChnsChangeCallBackOBj(f);
+    initToolButton();
 }
 
 MainWindow::~MainWindow()
@@ -74,6 +78,21 @@ void MainWindow::initToolButton()
 {
     m_openMenu = new QMenu(this);
     m_saveMenu = new QMenu(this);
+    QAction *saveAction = new QAction(tr("Save Project"));
+    connect(saveAction, &QAction::triggered, this, [=](){
+        if (m_projectSaver->getProjectPath().isEmpty())
+        {
+             auto savePath = QFileDialog::getSaveFileName(this, tr("Save"), "", "Project Files (*.dyvbf)");
+             qDebug() << "savePath" << savePath;
+             m_projectSaver->saveProject(savePath);
+        }
+        else
+        {
+            m_projectSaver->saveProject(m_projectSaver->getProjectPath());
+        }
+
+    });
+    m_saveMenu->addAction(saveAction);
     m_openRecentMenu = new QMenu(this);
     initOpenRecentMenu();
     m_openMenu->addMenu(m_openRecentMenu);
@@ -146,143 +165,29 @@ bool MainWindow::saveProject(bool isSaveAs)
     return true;
 }
 
-void MainWindow::on_toolButton_addfile_clicked()
+void MainWindow::addServiceBeforeDownload(const QString& vbfPath, const UserDefineService &userdefineService)
 {
-    QString vbfPath = QFileDialog::getOpenFileName(this, tr("Select VBF File"), "", "VBF文件 (*.vbf)");
-    if (vbfPath.isEmpty()) return;
-    // vbf文件解析
-    VBFFileInfoToDownLoad vbfInfo;
-    vbfInfo.fileName = vbfPath;
-    DebusVbfParser parser;
-    int ret = parser.parseVbfFile(vbfPath.toStdString(), &vbfInfo.vbfInfo);
-    if (!ret)
-    {
-        m_vbfInfoList.push_back(vbfInfo);
-    }
-    else
-    {
-        QMessageBox::information(this, tr("Warning"), tr("Parse VBF File Error!"));
-    }
-    QTreeWidgetItem *fileItem = new QTreeWidgetItem(QStringList() << vbfPath);
-    fileItem->setData(0, ITEM_ROLE, FILE_ITEM);
-    for (const auto &datablock: vbfInfo.vbfInfo.dataBlocks)
-    {
-        QTreeWidgetItem *blockItem = new QTreeWidgetItem(QStringList() << QString::number(datablock.startAddress, 16));
-        blockItem->setData(0, ITEM_ROLE, BLOCK_ITEM);
-        fileItem->addChild(blockItem);
-    }
-    ui->treeWidget_fileList->addTopLevelItem(fileItem);
-}
-
-void MainWindow::on_toolButton_deletefile_clicked()
-{
-    auto selIndex = ui->treeWidget_fileList->currentIndex();
-    if (!selIndex.isValid())
-        return;
-    if (selIndex.data(ITEM_ROLE).toUInt() != FILE_ITEM)
-        return;
-    auto row = selIndex.row();
-    auto selItem = ui->treeWidget_fileList->takeTopLevelItem(row);
-    if (!selItem)
-        return;
-    removeVBFInfoByName(selItem->text(0));
-}
-
-void MainWindow::on_toolButton_upperfile_clicked()
-{
-    auto selIndex = ui->treeWidget_fileList->currentIndex();
-    if (!selIndex.isValid())
-        return;
-    if (selIndex.data(ITEM_ROLE).toUInt() != FILE_ITEM)
-        return;
-    auto row = selIndex.row();
-    if (row < 1)
-        return;
-    auto selItem = ui->treeWidget_fileList->takeTopLevelItem(row);
-    ui->treeWidget_fileList->insertTopLevelItem(row - 1, selItem);
-    m_vbfInfoList.swapItemsAt(row - 1, row);
-    ui->treeWidget_fileList->update();
-}
-
-void MainWindow::on_toolButton_channelsettings_clicked()
-{
-    ChannelSettingDialog chnSettingDialog;
-    chnSettingDialog.getChannelSettings(m_channelParameter);
-}
-
-void MainWindow::on_checkBox_diagnoseOverFd_stateChanged(int arg1)
-{
-    m_diagnoseParameter.useCanFd = arg1;
-}
-
-void MainWindow::on_comboBox_canFdDlc_currentIndexChanged(const QString &arg1)
-{
-    m_diagnoseParameter.maxCanFdDlc = arg1.toUInt();
-}
-
-void MainWindow::on_checkBox_enableBrs_stateChanged(int arg1)
-{
-    m_diagnoseParameter.enableBrs = arg1;
-}
-
-void MainWindow::on_lineEdit_requestId_editingFinished()
-{
-    m_diagnoseParameter.requestId = ui->lineEdit_requestId->text().toUInt();
-}
-
-void MainWindow::on_lineEdit_responseId_editingFinished()
-{
-    m_diagnoseParameter.responseId = ui->lineEdit_responseId->text().toUInt();
-}
-
-void MainWindow::on_checkBox_useFlowControlPadding_stateChanged(int arg1)
-{
-    m_diagnoseParameter.useFlowControlPadding = arg1;
-}
-
-void MainWindow::on_checkBox_useTransmitFramePadding_stateChanged(int arg1)
-{
-    m_diagnoseParameter.useTransmitPadding = arg1;
-}
-
-void MainWindow::on_lineEdit_transmitFramePadding_editingFinished()
-{
-    m_diagnoseParameter.transmitFramePadding = ui->lineEdit_transmitFramePadding->text().toUInt();
-}
-
-void MainWindow::on_checkBox_useChannelSettings_stateChanged(int arg1)
-{
-    m_channelParameter.enable = arg1;
-}
-
-void MainWindow::on_lineEdit_flowControlPadding_editingFinished()
-{
-    m_diagnoseParameter.flowControlPadding = ui->lineEdit_flowControlPadding->text().toUInt();
-}
-
-//void MainWindow::on_listWidget_filelist_itemClicked(QListWidgetItem *item)
-//{
-//    QString vbfPath = item->text();
-//    VBF vbfInfo;
-//    if (getVBFInfoByName(vbfPath, &vbfInfo))
+    VBF *vbfInfo = nullptr;
+//    if (getVBFInfoByName(vbfPath, vbfInfo))
 //    {
-//        ui->lineEdit_description->setText(vbfInfo.description.data());
-//        ui->lineEdit_swPartNumber->setText(vbfInfo.swPartNumber.data());
-//        ui->lineEdit_swVersion->setText(vbfInfo.swVersion.data());
-//        ui->lineEdit_swPartType->setText(vbfInfo.swPartType.data());
-//        ui->lineEdit_swCurrentPartNumber->setText(vbfInfo.swCurrentPartNumber.data());
-//        ui->lineEdit_swCurrentVersion->setText(vbfInfo.swCurrentVersion.data());
-//        ui->lineEdit_swCurrentVersion->setText(vbfInfo.swCurrentVersion.data());
-//        ui->lineEdit_swCurrentVersion->setText(vbfInfo.swCurrentVersion.data());
-//        ui->lineEdit_dataFormatIdentifier->setText(QString::number(vbfInfo.dataFormatId));
-//        ui->lineEdit_ecuAddress->setText("0x" + QString::number(vbfInfo.ecuAddress, 16));
-//        ui->lineEdit_call->setText("0x" + QString::number(vbfInfo.callAddr, 16));
-//        ui->lineEdit_swSignature->setText(QByteArray(vbfInfo.swSignature.data(), vbfInfo.swSignature.size()));
-//        ui->lineEdit_fileCheckSum->setText(QString::number(vbfInfo.fileChecksum, 16));
+//        vbfInfo->
 //    }
-//}
+}
 
+void MainWindow::addServiceAfterDownload(const QString& vbfPath, const UserDefineService &userdefineService)
+{
 
+}
+
+void MainWindow::on_toolButton_openProject_clicked()
+{
+
+}
+
+void MainWindow::on_toolButton_saveProject_clicked()
+{
+
+}
 
 bool MainWindow::getVBFInfoByName(const QString &vbfPath, VBF *vbfInfo)
 {
@@ -311,50 +216,22 @@ void MainWindow::removeVBFInfoByName(const QString &vbfPath)
     }
 }
 
-void MainWindow::on_toolButton_flashingFileConfig_clicked()
+void MainWindow::initWorkArea()
 {
-    auto selIndex = ui->treeWidget_fileList->currentIndex();
-    auto selRow = selIndex.row();
-    if (selRow == -1 || selRow > m_vbfInfoList.size() - 1)
-        return;
-    if (selIndex.data(ITEM_ROLE).toUInt() == FILE_ITEM)
-    {
-        FlashingFileConfigDialog dialog(m_vbfInfoList[selRow]);
-        dialog.exec();
-    }
-    else if (selIndex.data(ITEM_ROLE).toUInt() == BLOCK_ITEM)
-    {
-        auto fileRow = selIndex.parent().row();
-        FlashingFileConfigDialog dialog(m_vbfInfoList[fileRow].vbfInfo.dataBlocks[fileRow]);
-        dialog.exec();
-    }
+
 }
 
-void MainWindow::on_treeWidget_fileList_itemClicked(QTreeWidgetItem *item, int column)
+bool MainWindow::getFileToDownLoadByName(const QString &vbfPath, VBFFileInfoToDownLoad *fileToDownLoad)
 {
-    if (column > 0) return;
-    QString vbfPath;
-    if (item->data(0, ITEM_ROLE).toUInt() == FILE_ITEM)
-        vbfPath = item->text(0);
-    else if (item->data(0, ITEM_ROLE).toUInt() == BLOCK_ITEM)
-        vbfPath = item->parent()->text(0);
-    VBF vbfInfo;
-    if (getVBFInfoByName(vbfPath, &vbfInfo))
+    for (auto &vbfPair: m_vbfInfoList)
     {
-        ui->lineEdit_description->setText(vbfInfo.description.data());
-        ui->lineEdit_swPartNumber->setText(vbfInfo.swPartNumber.data());
-        ui->lineEdit_swVersion->setText(vbfInfo.swVersion.data());
-        ui->lineEdit_swPartType->setText(vbfInfo.swPartType.data());
-        ui->lineEdit_swCurrentPartNumber->setText(vbfInfo.swCurrentPartNumber.data());
-        ui->lineEdit_swCurrentVersion->setText(vbfInfo.swCurrentVersion.data());
-        ui->lineEdit_swCurrentVersion->setText(vbfInfo.swCurrentVersion.data());
-        ui->lineEdit_swCurrentVersion->setText(vbfInfo.swCurrentVersion.data());
-        ui->lineEdit_dataFormatIdentifier->setText(QString::number(vbfInfo.dataFormatId));
-        ui->lineEdit_ecuAddress->setText("0x" + QString::number(vbfInfo.ecuAddress, 16));
-        ui->lineEdit_call->setText("0x" + QString::number(vbfInfo.callAddr, 16));
-        ui->lineEdit_swSignature->setText(QByteArray(vbfInfo.swSignature.data(), vbfInfo.swSignature.size()));
-        ui->lineEdit_fileCheckSum->setText(QString::number(vbfInfo.fileChecksum, 16));
+        if (vbfPair.fileName == vbfPath)
+        {
+            fileToDownLoad = &vbfPair;
+            return true;
+        }
     }
+    return false;
 }
 
 void MainWindow::on_toolButton_start_clicked()
@@ -368,7 +245,7 @@ void MainWindow::on_toolButton_start_clicked()
         if(downloaderMap.contains(ecu->getCanChnName()))
         {
             QString str=QString("Critical,%1 and %2 used the same CAN channel!").arg(downloaderMap.value(ecu->getCanChnName())->getEcuName()
-                                                                                       ,ecu->getEcuName());
+                              ,ecu->getEcuName());
             QMessageBox::critical(this,"Error",str);
             return;
         }
@@ -380,14 +257,34 @@ void MainWindow::on_toolButton_start_clicked()
     }
 }
 
-void MainWindow::on_toolButton_loaddllPath_clicked()
+void MainWindow::on_toolButton__project_clicked()
 {
-    QString dllPath = QFileDialog::getOpenFileName(this);
-    ui->lineEdit_dllPath->setText(dllPath);
-    m_diagnoseParameter.calcKeyDllPath = dllPath;
+    ui->stackedWidget->setCurrentIndex(0);
 }
 
-void MainWindow::on_lineEdit_variantkey_editingFinished()
+void MainWindow::on_toolButton_parameter_clicked()
 {
-    m_diagnoseParameter.calcKeyVariant = ui->lineEdit_variantkey->text();
+    ui->stackedWidget->setCurrentIndex(1);
+}
+
+void MainWindow::on_toolButton_about_clicked()
+{
+    ui->stackedWidget->setCurrentIndex(2);
+}
+
+void MainWindow::on_toolButton_channelSetting_clicked()
+{
+    UdsChannelParameterSettingDialog dialog(m_channelParameter, m_diagnoseParameter, this);
+    dialog.exec();
+}
+
+void MainWindow::on_toolButton_save_clicked()
+{
+    m_saveMenu->move(ui->toolButton_save->mapToGlobal(QPoint(0,ui->toolButton_save->height())));
+    m_saveMenu->exec();
+}
+
+void MainWindow::on_toolButton_open_clicked()
+{
+
 }
