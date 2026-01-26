@@ -29,6 +29,7 @@ private slots:
 private:
     Ui::VbfFileManagerDialog *ui;
     QList<VBFFileInfoToDownLoad> &m_vbfInfoList;
+    void initParameter();
 };
 
 #endif // VBFFILEMANAGERDIALOG_H

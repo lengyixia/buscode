@@ -36,30 +36,19 @@ public:
     void setUseChannelSettings(bool useChannelSettings);
     void setDiagnoseParameter(const DIAGNOSE_PARAMETER& parameter);
     void setChannelSettings(const CHANNEL_PARAMETER& parameter);
-    bool saveProject(bool isSaveAs);
     static CHANNEL_PARAMETER& getChnParamiter(){return m_channelParameter;}
     static DIAGNOSE_PARAMETER& getDiagParamiter(){return m_diagnoseParameter;}
     static const QList<VBFFileInfoToDownLoad>& getFileToDownLoad(){return m_vbfInfoList;}
-    void addServiceBeforeDownload(const QString& vbfPath, const UserDefineService& userdefineService);
-    void addServiceAfterDownload(const QString& vbfPath, const UserDefineService& userdefineService);
-    bool getFileToDownLoadByName(const QString &vbfPath, VBFFileInfoToDownLoad *fileToDownLoad);
-
-public slots:
-    void openProject();
+    bool getFileToDownLoadByName(const QString &vbfPath, VBFFileInfoToDownLoad *&fileToDownLoad);
 
 private slots:
-    void on_toolButton_openProject_clicked();
-    void on_toolButton_saveProject_clicked();
     void on_toolButton_start_clicked();
     void on_toolButton__project_clicked();
     void on_toolButton_parameter_clicked();
     void on_toolButton_about_clicked();
     void on_toolButton_channelSetting_clicked();
-
     void on_toolButton_save_clicked();
-
     void on_toolButton_open_clicked();
-
     void on_toolButton_fileConfig_clicked();
 
 signals:
@@ -82,7 +71,6 @@ private:
     ProjectLoader *m_projectLoader = nullptr;
     ProjectSaver *m_projectSaver = nullptr;
     FlashingFileConfigDialog *m_flashFileDialog = nullptr;
-    void initWorkArea();
 };
 
 #endif // MAINWINDOW_H

@@ -17,6 +17,7 @@ VbfFileManagerDialog::VbfFileManagerDialog(QList<VBFFileInfoToDownLoad> &vbfInfo
     m_vbfInfoList(vbfInfoList)
 {
     ui->setupUi(this);
+    initParameter();
 }
 
 VbfFileManagerDialog::~VbfFileManagerDialog()
@@ -119,4 +120,21 @@ void VbfFileManagerDialog::on_toolButton_flashingFileConfig_clicked()
             }
         }
     }
+}
+
+void VbfFileManagerDialog::initParameter()
+{
+    for (const auto &vbfInfoToDownload: m_vbfInfoList)
+    {
+        QTreeWidgetItem *fileItem = new QTreeWidgetItem(QStringList() << vbfInfoToDownload.fileName);
+        fileItem->setData(0, ITEM_ROLE, FILE_ITEM);
+        for (const auto &datablock: vbfInfoToDownload.vbfInfo.dataBlocks)
+        {
+            QTreeWidgetItem *blockItem = new QTreeWidgetItem(QStringList() << QString::number(datablock.startAddress, 16) << QString::number(datablock.length) << QString::number(datablock.checksum, 16));
+            blockItem->setData(0, ITEM_ROLE, BLOCK_ITEM);
+            fileItem->addChild(blockItem);
+        }
+        ui->treeWidget_fileList->addTopLevelItem(fileItem);
+    }
+
 }

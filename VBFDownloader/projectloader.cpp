@@ -1,9 +1,16 @@
 #include "projectloader.h"
 #include <QSettings>
 #include <QFileInfo>
+
 #include "mainwindow.h"
 
-#include <QDebug>
+
+// 十六进制字符串(QString) 转 vector<char> (16进制数据)
+std::vector<char> qStringHexToVectorChar(const QString& hexStr)
+{
+    QByteArray byteArr = QByteArray::fromHex(hexStr.toUtf8());
+    return std::vector<char>(byteArr.data(), byteArr.data() + byteArr.size());
+}
 
 ProjectLoader::ProjectLoader(MainWindow &mainWindow) :m_mainWindow(mainWindow)
 {
@@ -12,57 +19,61 @@ ProjectLoader::ProjectLoader(MainWindow &mainWindow) :m_mainWindow(mainWindow)
 
 void ProjectLoader::loadProject(const QString proPath)
 {
-    qDebug() << proPath;
     QSettings settings(proPath, QSettings::IniFormat);
-    m_proPath = proPath;
-//    loadVBFFiles(settings);
+    loadVBFFiles(settings);
     loadUdsAndChannelParameter(settings);
+    m_proPath = proPath;
+}
+
+QString ProjectLoader::getLoadedProjectPath()
+{
+    return m_proPath;
 }
 
 void ProjectLoader::loadVBFFiles(QSettings &settings)
 {
-    settings.beginGroup("VBF FILE");
+    settings.beginGroup("VbfFileList");
     auto fileList = settings.childGroups();
     for (const auto &vbfFile: fileList)
     {
-        m_mainWindow.loadVBFFile(vbfFile);
-        VBFFileInfoToDownLoad *pvbfInfoToDownload = nullptr;
-
-        if (!m_mainWindow.getFileToDownLoadByName(vbfFile, pvbfInfoToDownload))
-            return;
         settings.beginGroup(vbfFile);
+        VBFFileInfoToDownLoad *pvbfInfoToDownload = nullptr;
+        QString vbfPath = settings.value("VbfPath").toString();
+        m_mainWindow.loadVBFFile(settings.value("VbfPath").toString());
+        if (!m_mainWindow.getFileToDownLoadByName(vbfPath, pvbfInfoToDownload))
+            return;
         settings.beginGroup("ServiceBeforeDownload");
         auto serviceList = settings.childGroups();
         for (const auto &serviceName: serviceList)
         {
+            settings.beginGroup(serviceName);
             UserDefineService userDefineService;
             userDefineService.serviceName = serviceName.toStdString();
-            userDefineService.serviceId = settings.value("Service Id").toUInt();
-            QByteArray reqByteArray = settings.value("reqdata").toByteArray();
-            userDefineService.reqdata = vector<char>(reqByteArray.begin(), reqByteArray.end());
-            QByteArray responseArray = settings.value("checkedRespData").toByteArray();
-            userDefineService.checkedRespData = vector<char>(responseArray.begin(), responseArray.end());
+            userDefineService.serviceId = settings.value("ServiceId").toUInt();
+            userDefineService.reqdata = qStringHexToVectorChar(settings.value("reqdata").toString());
+            userDefineService.checkedRespData = qStringHexToVectorChar(settings.value("checkedRespData").toString());
             if (pvbfInfoToDownload)
             {
                 pvbfInfoToDownload->ServiceBeforeDownload.append(userDefineService);
             }
+            settings.endGroup();
         }
         settings.endGroup();
         settings.beginGroup("ServiceAfterDownload");
         serviceList = settings.childGroups();
         for (const auto &serviceName: serviceList)
         {
+            settings.beginGroup(serviceName);
             UserDefineService userDefineService;
             userDefineService.serviceName = serviceName.toStdString();
-            userDefineService.serviceId = settings.value("Service Id").toUInt();
-            QByteArray reqByteArray = settings.value("reqdata").toByteArray();
-            userDefineService.reqdata = vector<char>(reqByteArray.begin(), reqByteArray.end());
-            QByteArray responseArray = settings.value("checkedRespData").toByteArray();
-            userDefineService.checkedRespData = vector<char>(responseArray.begin(), responseArray.end());
+            userDefineService.serviceId = settings.value("ServiceId").toUInt();
+            userDefineService.reqdata = qStringHexToVectorChar(settings.value("reqdata").toString());
+            userDefineService.checkedRespData = qStringHexToVectorChar(settings.value("checkedRespData").toString());
             if (pvbfInfoToDownload)
             {
                 pvbfInfoToDownload->ServiceAfterDownload.append(userDefineService);
             }
+            settings.endGroup();
         }
         settings.endGroup();
         settings.endGroup();
@@ -75,8 +86,6 @@ void ProjectLoader::loadUdsAndChannelParameter(QSettings &settings)
     settings.beginGroup("UDSANDCHANNELPARAMETER");
     auto &diagnoseParameter = m_mainWindow.getDiagParamiter();
     auto &channelParameter = m_mainWindow.getChnParamiter();
-    qDebug() << settings.allKeys().size();
-    qDebug() << settings.value("RequestId").toUInt();
     diagnoseParameter.requestId = settings.value("RequestId").toUInt();
     diagnoseParameter.responseId = settings.value("ResponseId").toUInt();
     diagnoseParameter.useTransmitPadding = settings.value("UseFramePadding").toBool();

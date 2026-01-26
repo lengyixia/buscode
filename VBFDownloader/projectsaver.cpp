@@ -2,6 +2,16 @@
 #include "mainwindow.h"
 #include "ecudownloader.h"
 
+#include <QDebug>
+
+// vector<char> (16进制数据) 转 十六进制字符串(QString)
+QString vectorCharHexToQString(const std::vector<char>& vec)
+{
+    QByteArray byteArr(vec.data(), static_cast<int>(vec.size()));
+    return byteArr.toHex().toUpper();
+}
+
+
 ProjectSaver::ProjectSaver(MainWindow &mainWindow)
         : m_mainWindow(mainWindow)
 {
@@ -11,32 +21,31 @@ ProjectSaver::ProjectSaver(MainWindow &mainWindow)
 void ProjectSaver::saveProject(const QString &savePath)
 {
     QSettings settings(savePath, QSettings::IniFormat);
+    settings.clear();
     saveVBFFiles(settings);
     saveUdsAndChannelParameter(settings);
     saveEcuParameter(settings);
     settings.sync();
 }
 
-QString ProjectSaver::getProjectPath()
-{
-    return m_proPath;
-}
-
 void ProjectSaver::saveVBFFiles(QSettings &settings)
 {
-    settings.beginGroup("VBF FILE");
+    settings.beginGroup("VbfFileList");
     auto loadedVbfList = m_mainWindow.getFileToDownLoad();
+    int index = 0;
     for (const auto &loadedVbf: loadedVbfList)
     {
-        settings.beginGroup(loadedVbf.fileName);
+        settings.beginGroup(QString("VbfFile%1").arg(index++));
+        settings.setValue("VbfPath", loadedVbf.fileName);
         settings.beginGroup("ServiceBeforeDownload");
         auto bServiceList = loadedVbf.ServiceBeforeDownload;
         for (const auto &bService: bServiceList)
         {
             settings.beginGroup(bService.serviceName.data());
-            settings.setValue("Service Id", bService.serviceId);
-            settings.setValue("reqdata", QByteArray(bService.reqdata.data(), bService.reqdata.size()).toHex());
-            settings.setValue("checkedRespData", QByteArray(bService.checkedRespData.data(), bService.checkedRespData.size()));
+            settings.setValue("ServiceId", bService.serviceId);
+            settings.setValue("reqdata", vectorCharHexToQString(bService.reqdata));
+            settings.setValue("checkedRespData", vectorCharHexToQString(bService.checkedRespData));
+            qDebug() << vectorCharHexToQString(bService.checkedRespData);
             settings.endGroup();
         }
         settings.endGroup();
@@ -45,9 +54,10 @@ void ProjectSaver::saveVBFFiles(QSettings &settings)
         for (const auto &aService: aServiceList)
         {
             settings.beginGroup(aService.serviceName.data());
-            settings.setValue("Service Id", aService.serviceId);
-            settings.setValue("reqdata", QByteArray(aService.reqdata.data(), aService.reqdata.size()).toHex());
-            settings.setValue("checkedRespData", QByteArray(aService.checkedRespData.data(), aService.checkedRespData.size()));
+            settings.setValue("ServiceId", aService.serviceId);
+            settings.setValue("reqdata", vectorCharHexToQString(aService.reqdata));
+            settings.setValue("checkedRespData", vectorCharHexToQString(aService.reqdata));
+            qDebug() << vectorCharHexToQString(aService.checkedRespData);
             settings.endGroup();
         }
         settings.endGroup();
