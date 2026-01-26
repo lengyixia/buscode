@@ -10,6 +10,7 @@
 #include "Debus_Common_CPP.h"
 #include "flashingfileconfigdialog.h"
 #include "udschannelparametersettingdialog.h"
+#include "vbffilemanagerdialog.h"
 
 #include <QFileDialog>
 #include <QMessageBox>
@@ -290,4 +291,10 @@ void MainWindow::on_toolButton_open_clicked()
 {
     m_openMenu->move(ui->toolButton_open->mapToGlobal(QPoint(0,ui->toolButton_open->height())));
     m_openMenu->exec();
+}
+
+void MainWindow::on_toolButton_fileConfig_clicked()
+{
+    VbfFileManagerDialog dialog(m_vbfInfoList);
+    dialog.exec();
 }

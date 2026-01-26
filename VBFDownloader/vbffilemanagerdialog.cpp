@@ -44,7 +44,7 @@ void VbfFileManagerDialog::on_toolButton_addfile_clicked()
 
     VBFFileInfoToDownLoad vbfInfoToDownLoad;
     DebusVbfParser parser;
-    if (parser.parseVbfFile(vbfPath.toStdString(), &vbfInfoToDownLoad.vbfInfo))
+    if (!parser.parseVbfFile(vbfPath.toStdString(), &vbfInfoToDownLoad.vbfInfo))
     {
         vbfInfoToDownLoad.fileName = vbfPath;
         m_vbfInfoList.push_back(vbfInfoToDownLoad);

@@ -60,6 +60,8 @@ private slots:
 
     void on_toolButton_open_clicked();
 
+    void on_toolButton_fileConfig_clicked();
+
 signals:
     void canChannelChanged(const QStringList& list);
 
