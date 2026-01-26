@@ -59,7 +59,7 @@
                 </font>
                </property>
                <property name="text">
-                <string>Response ID:</string>
+                <string>Request ID:</string>
                </property>
               </widget>
              </item>
@@ -121,12 +121,12 @@
                 </font>
                </property>
                <property name="text">
-                <string>Request ID:</string>
+                <string>Response ID:</string>
                </property>
               </widget>
              </item>
              <item>
-              <widget class="QLineEdit" name="lineEdit_requestId">
+              <widget class="QLineEdit" name="lineEdit_requestId_1">
                <property name="minimumSize">
                 <size>
                  <width>68</width>
@@ -187,7 +187,7 @@
                 </font>
                </property>
                <property name="text">
-                <string>Frame Padding:</string>
+                <string>Data Frame Padding:</string>
                </property>
               </widget>
              </item>
@@ -321,7 +321,7 @@
                 </font>
                </property>
                <property name="text">
-                <string>Diagnostic Over CAN FD</string>
+                <string>Diagnostic On CAN FD</string>
                </property>
               </widget>
              </item>
@@ -370,7 +370,7 @@
                 </font>
                </property>
                <property name="text">
-                <string>Enable BRS:</string>
+                <string>Enable BRS</string>
                </property>
               </widget>
              </item>
@@ -453,7 +453,7 @@
               </font>
              </property>
              <property name="text">
-              <string>Dll Path:</string>
+              <string>Calc key dll path:</string>
              </property>
             </widget>
            </item>
@@ -504,7 +504,7 @@
               </font>
              </property>
              <property name="text">
-              <string>Varinat key:</string>
+              <string>Variant key:</string>
              </property>
             </widget>
            </item>
