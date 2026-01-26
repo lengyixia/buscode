@@ -18,6 +18,7 @@
 #include <QTreeWidgetItem>
 #include <QMenu>
 #include <QDebug>
+#include <QCloseEvent>
 
 CHANNEL_PARAMETER MainWindow::m_channelParameter;
 DIAGNOSE_PARAMETER MainWindow::m_diagnoseParameter;
@@ -201,28 +202,7 @@ bool MainWindow::getFileToDownLoadByName(const QString &vbfPath, VBFFileInfoToDo
     return false;
 }
 
-void MainWindow::on_toolButton_start_clicked()
-{
-    auto &&list=ui->ecugroupbox->findChildren<ECUDownloader*>();
-    QMap<QString,ECUDownloader*> downloaderMap;
-    for(auto& ecu:list)
-    {
-        if(!ecu->isEnable())
-            continue;
-        if(downloaderMap.contains(ecu->getCanChnName()))
-        {
-            QString str=QString("Critical,%1 and %2 used the same CAN channel!").arg(downloaderMap.value(ecu->getCanChnName())->getEcuName()
-                              ,ecu->getEcuName());
-            QMessageBox::critical(this,"Error",str);
-            return;
-        }
-        downloaderMap.insert(ecu->getCanChnName(),ecu);
-    }
 
-    foreach (auto ecu, downloaderMap) {
-        ecu->startDownLoad();
-    }
-}
 
 void MainWindow::on_toolButton__project_clicked()
 {
@@ -262,3 +242,58 @@ void MainWindow::on_toolButton_fileConfig_clicked()
     VbfFileManagerDialog dialog(m_vbfInfoList);
     dialog.exec();
 }
+
+void MainWindow::on_startDwonLoad_clicked()
+{
+    auto &&list=ui->ecugroupbox->findChildren<ECUDownloader*>();
+    QMap<QString,ECUDownloader*> downloaderMap;
+    for(auto& ecu:list)
+    {
+        if(!ecu->isEnable())
+            continue;
+        if(downloaderMap.contains(ecu->getCanChnName()))
+        {
+            QString str=QString("Critical,%1 and %2 used the same CAN channel!").arg(downloaderMap.value(ecu->getCanChnName())->getEcuName()
+                                                                                       ,ecu->getEcuName());
+            QMessageBox::critical(this,"Error",str);
+            return;
+        }
+        downloaderMap.insert(ecu->getCanChnName(),ecu);
+    }
+
+    foreach (auto ecu, downloaderMap) {
+        ecu->startDownLoad();
+    }
+}
+
+
+void MainWindow::on_startDwonLoad_2_clicked()
+{
+    QStringList list=ECUDownloader::getCurrentDownloadChn();
+    if(list.isEmpty())
+        return;
+    auto bt=QMessageBox::question(this,"Info",QString("Some channels are downloading, are you sure to stop them?"));
+    if(bt!=QMessageBox::Yes)
+        return;
+    auto &&eculist=ui->ecugroupbox->findChildren<ECUDownloader*>();
+    foreach (auto ecu, eculist) {
+        ecu->stopDownLoad();
+    }
+
+}
+
+void MainWindow::closeEvent(QCloseEvent *e)
+{
+    QStringList list=ECUDownloader::getCurrentDownloadChn();
+    if(!list.isEmpty())
+    {
+        auto bt=QMessageBox::question(this,"Info",QString("Some channels are downloading, are you sure to stop them?"));
+        if(bt!=QMessageBox::Yes)
+        {
+            e->ignore();
+            return;
+        }
+    }
+    e->accept();
+}
+
