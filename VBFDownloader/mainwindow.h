@@ -43,14 +43,13 @@ public:
 
 private slots:
     void on_toolButton__project_clicked();
-    void on_toolButton_parameter_clicked();
     void on_toolButton_about_clicked();
     void on_toolButton_channelSetting_clicked();
     void on_toolButton_save_clicked();
     void on_toolButton_open_clicked();
     void on_toolButton_fileConfig_clicked();
-    void on_startDwonLoad_clicked();
-    void on_startDwonLoad_2_clicked();
+    void on_startAllEcu_clicked();
+    void on_stopAllEcu_clicked();
     void closeEvent(QCloseEvent* e)override;
 
 signals:

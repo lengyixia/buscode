@@ -22,6 +22,35 @@ ECUDownloader::ECUDownloader(QWidget *parent)
     ui->setupUi(this);
     ui->progressBar->setRange(0, 100);
     ui->progressBar->setValue(0);
+
+    auto style=ui->plainTextEdit->styleSheet();
+    connect(this,&ECUDownloader::runDownLoadStepInfo,this,[=](const QString& info,int state,int ret)
+            {
+        ui->plainTextEdit->appendPlainText(info);
+        if(ret)
+        {
+            QString style("background-color: rgb(255, 0, 0);");
+            ui->plainTextEdit->setStyleSheet(style);
+        }
+        else
+            {
+            if(state==0) //刚开始
+            {
+                ui->plainTextEdit->setStyleSheet(style);
+            }
+            else if(state==1) //正在下载
+            {
+                QString style("background-color: rgb(0, 255, 255);");
+                ui->plainTextEdit->setStyleSheet(style);
+            }
+            else if(state==2) //下载完成
+            {
+                QString style("background-color: rgb(0, 255, 0);");
+                ui->plainTextEdit->setStyleSheet(style);
+            }
+
+        }
+    });
 }
 
 ECUDownloader::~ECUDownloader()
@@ -74,45 +103,45 @@ void ECUDownloader::startDownLoad()
     }
     OpenCanChn(chnNameArray.data(),10000);
     setEcuParamit();
-
+    ui->plainTextEdit->clear();
     downLoadThread=std::thread([this](){
-        QString str="**********start download*************";
-        displayAndLog(str,0);
+        QString str="***start download***";
+        displayAndLog(str,0,0);
         int ret=enterDownLoadSession();    
         if(ret)
         {
             str=QString("Connect Ecu Fail:%1,Abort!").arg(ret);
-            displayAndLog(str,ret);
+            displayAndLog(str,0,ret);
             goto END;
         }
         str=QString("Connect Ecu Success!");
-        displayAndLog(str,ret);
+        displayAndLog(str,0,ret);
         ret=beforeDownLoad();
         if(ret)
             {
-            str=QString("Run before download service fail,Abort!");
-            displayAndLog(str,ret);
+            str=QString("Run before download service fail:%1,Abort!").arg(ret);
+            displayAndLog(str,0,ret);
             goto END;
         }
         str=QString("Run before download service SUCCESS!");
-        displayAndLog(str,ret);
+        displayAndLog(str,1,ret);
         ret=downLoad();
         if(ret)
             {
-            str=QString("Download data to device fail!");
-            displayAndLog(str,ret);
+            str=QString("Download data to device fail:%1!").arg(ret);
+            displayAndLog(str,1,ret);
             goto END;
         }
         str=QString("Download data to device SUCCESS!");
-        displayAndLog(str,ret);
+        displayAndLog(str,1,ret);
         ret=afterDownLoad();
         if(ret)
             {
-            str=QString("Run services ater download fail!");
-            displayAndLog(str,ret);
+            str=QString("Run services ater download fail:%1!").arg(ret);
+            displayAndLog(str,1,ret);
             }
         str=QString("Run services ater download SUCCESS!");
-        displayAndLog(str,ret);
+        displayAndLog(str,2,ret);
 
     END:
         downLoadIsRunning=false;
@@ -124,8 +153,8 @@ void ECUDownloader::startDownLoad()
             QMutexLocker lock(&mutex);
             canChnUsedList.removeOne(QString(chnNameArray));
         }
-        str=QString("-------Download End----------");
-        displayAndLog(str,ret);
+        str=QString("###Download End###");
+        displayAndLog(str,2,ret);
 
         //在每次下载的末尾插入3个空行，方便分析
         QStringList list;
@@ -471,12 +500,12 @@ void ECUDownloader::writeLog(const QStringList &logData)
 
 }
 
-void ECUDownloader::displayAndLog(const QString &str, int ret)
+void ECUDownloader::displayAndLog(const QString &str,int state, int ret)
 {
     QStringList list;
     list<<QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")<<str;
     writeLog(list);
-    emit runDownLoadStepInfo(str,ret);
+    emit runDownLoadStepInfo(str,state,ret);
 }
 
 
