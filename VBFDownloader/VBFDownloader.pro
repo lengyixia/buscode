@@ -15,7 +15,9 @@ SOURCES += \
     main.cpp \
     mainwindow.cpp \
     projectloader.cpp \
-    projectsaver.cpp
+    projectsaver.cpp \
+    udschannelparametersettingdialog.cpp \
+    vbffilemanagerdialog.cpp
 
 HEADERS += \
     channelsettingdialog.h \
@@ -25,13 +27,17 @@ HEADERS += \
     projectsaver.h \
     globaldefine.h \
     mainwindow.h \
-    projectloader.h
+    projectloader.h \
+    udschannelparametersettingdialog.h \
+    vbffilemanagerdialog.h
 
 FORMS += \
     channelsettingdialog.ui \
     ecudownloader.ui \
     flashingfileconfigdialog.ui \
-    mainwindow.ui
+    mainwindow.ui \
+    udschannelparametersettingdialog.ui \
+    vbffilemanagerdialog.ui
 
 
 include(../common.pri)

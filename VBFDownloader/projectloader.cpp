@@ -16,51 +16,78 @@ void ProjectLoader::loadProject(const QString proPath)
 
 void ProjectLoader::loadVBFFiles(QSettings &settings)
 {
-//    settings.beginGroup("")
-//    settings.beginGroup("VBF FILE");
-//    QStringList vbfList = settings.value("LoadVBFs").toStringList();
-//    for (const auto &vbfFile: vbfList)
-//    {
-//        QString loadPath = vbfFile;
-//        if (!QFileInfo(vbfFile).exists())
-//        {
-//            loadPath = QString("%1/%2").arg(QFileInfo(m_proPath).path()).arg(QFileInfo(vbfFile).fileName());
-//        }
-//        m_mainWindow.loadVBFFile(loadPath);
-//    }
+    settings.beginGroup("VBF FILE");
+    auto fileList = settings.childGroups();
+    for (const auto &vbfFile: fileList)
+    {
+        m_mainWindow.loadVBFFile(vbfFile);
+        VBFFileInfoToDownLoad *pvbfInfoToDownload = nullptr;
+
+        if (!m_mainWindow.getFileToDownLoadByName(vbfFile, pvbfInfoToDownload))
+            return;
+        settings.beginGroup(vbfFile);
+        settings.beginGroup("ServiceBeforeDownload");
+        auto serviceList = settings.childGroups();
+        for (const auto &serviceName: serviceList)
+        {
+            UserDefineService userDefineService;
+            userDefineService.serviceName = serviceName.toStdString();
+            userDefineService.serviceId = settings.value("Service Id").toUInt();
+            QByteArray reqByteArray = settings.value("reqdata").toByteArray();
+            userDefineService.reqdata = vector<char>(reqByteArray.begin(), reqByteArray.end());
+            QByteArray responseArray = settings.value("checkedRespData").toByteArray();
+            userDefineService.checkedRespData = vector<char>(responseArray.begin(), responseArray.end());
+            if (pvbfInfoToDownload)
+            {
+                pvbfInfoToDownload->ServiceBeforeDownload.append(userDefineService);
+            }
+        }
+        settings.endGroup();
+        settings.beginGroup("ServiceAfterDownload");
+        serviceList = settings.childGroups();
+        for (const auto &serviceName: serviceList)
+        {
+            UserDefineService userDefineService;
+            userDefineService.serviceName = serviceName.toStdString();
+            userDefineService.serviceId = settings.value("Service Id").toUInt();
+            QByteArray reqByteArray = settings.value("reqdata").toByteArray();
+            userDefineService.reqdata = vector<char>(reqByteArray.begin(), reqByteArray.end());
+            QByteArray responseArray = settings.value("checkedRespData").toByteArray();
+            userDefineService.checkedRespData = vector<char>(responseArray.begin(), responseArray.end());
+            if (pvbfInfoToDownload)
+            {
+                pvbfInfoToDownload->ServiceAfterDownload.append(userDefineService);
+            }
+        }
+        settings.endGroup();
+    }
+    settings.endGroup();
 }
 
 void ProjectLoader::loadUdsAndChannelParameter(QSettings &settings)
 {
     settings.beginGroup("UDSANDCHANNELPARAMETER");
-    uint32_t requestId = settings.value("RequestId").toUInt();
-    uint32_t responseId = settings.value("ResponseId").toUInt();
-    bool enableFpadding = settings.value("UseFpadding").toBool();
-    uint8_t framePadding = settings.value("FramePadding").toUInt();
-    bool enableFcPadding = settings.value("FCPadding").toUInt();
-    uint8_t fcPadding = settings.value("FcPadding").toUInt();
-    bool diagnoseByCanFd = settings.value("DiagnoseByCanFd").toBool();
-    uint8_t canFdDlc = settings.value("CanFdDlc").toUInt();
-    bool enableBrs = settings.value("EnableBrs").toBool();
-    bool useChannelSettings = settings.value("UseChannelSettings").toBool();
-    qulonglong abaudrate = settings.value("Abaudrate").toULongLong();
-    float asamplingPoint = settings.value("ASamplePoint").toFloat();
-    qulonglong bbaudrate = settings.value("Bbaudrate").toULongLong();
-    float bsamplingPoint = settings.value("BSamplePoint").toFloat();
     DIAGNOSE_PARAMETER diagnoseParameter;
-    diagnoseParameter.requestId = requestId;
-    diagnoseParameter.responseId = responseId;
-    diagnoseParameter.useTransmitPadding = enableFpadding;
-    diagnoseParameter.transmitFramePadding = framePadding;
-    diagnoseParameter.useFlowControlPadding = enableFcPadding;
-    diagnoseParameter.flowControlPadding = fcPadding;
-    diagnoseParameter.maxCanFdDlc = canFdDlc;
-    diagnoseParameter.enableBrs = enableBrs;
-    diagnoseParameter.useCanFd = diagnoseByCanFd;
+    diagnoseParameter.requestId = settings.value("RequestId").toUInt();
+    diagnoseParameter.responseId = settings.value("ResponseId").toUInt();
+    diagnoseParameter.useTransmitPadding = settings.value("useTransmitPadding").toBool();
+    diagnoseParameter.transmitFramePadding = settings.value("FramePadding").toUInt();
+    diagnoseParameter.useFlowControlPadding = settings.value("UseFlowControlPadding").toBool();
+    diagnoseParameter.flowControlPadding = settings.value("FlowControlPadding").toUInt();
+    diagnoseParameter.useCanFd = settings.value("UseCanFd").toBool();
+    diagnoseParameter.maxCanFdDlc = settings.value("MaxDlc").toUInt();
+    diagnoseParameter.enableBrs = settings.value("EnableBrs").toUInt();
+    diagnoseParameter.calcKeyDllPath = settings.value("DllPath").toString();
+    diagnoseParameter.calcKeyVariant = settings.value("variantKey").toString();
+    diagnoseParameter.calcKeyVariant = settings.value("variantKey").toString();
     CHANNEL_PARAMETER channelParameter;
-    channelParameter.aBaudrate = abaudrate;
-    channelParameter.aSamplePoint = asamplingPoint;
-    channelParameter.bBaudrate = bbaudrate;
-    channelParameter.bSamplePoint = bsamplingPoint;
-    m_mainWindow.setUseChannelSettings(useChannelSettings);
+    channelParameter.enable = settings.value("UseChannelSettings").toBool();
+    channelParameter.aBaudrate = settings.value("ABaudRate").toBool();
+    channelParameter.aSamplePoint = settings.value("ASamplePoint").toBool();
+    channelParameter.bBaudrate = settings.value("BBaudRate").toBool();
+    channelParameter.bSamplePoint = settings.value("BSamplePoint").toBool();
+    settings.setValue("ABaudRate", channelParameter.aBaudrate);
+    settings.setValue("ASamplePoint", channelParameter.aSamplePoint);
+    settings.setValue("BBaudRate", channelParameter.bBaudrate);
+    settings.setValue("BSamplePoint", channelParameter.bSamplePoint);
 }
