@@ -124,7 +124,7 @@ void VbfFileManagerDialog::on_toolButton_flashingFileConfig_clicked()
             if (itemRole == FILE_ITEM)
             {
                 auto row = leftIndex.row();
-                if ((m_vbfInfoList.size() - 1) > row)
+                if (m_vbfInfoList.size() > row)
                 {
                     FlashingFileConfigDialog dialog(m_vbfInfoList[row], this);
                     dialog.exec();
