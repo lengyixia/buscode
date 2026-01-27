@@ -98,6 +98,7 @@ void UdsChannelParameterSettingDialog::initParameter()
     ui->lineEdit_dllPath->setText(m_udsParameter.calcKeyDllPath);
     ui->lineEdit_variantkey->setText(m_udsParameter.calcKeyVariant);
     ui->lineEdit_loggingPath->setText(m_udsParameter.loggingPath);
+    ui->groupBox_4->setChecked(m_channelParameter.enable);
     QMap<unsigned long long, QString> baudrateMap = {
         { 50000, "50k"}, { 100000, "100k"}, { 125000, "125k"}, { 160000, "160k"},
         { 200000, "200k"}, { 250000, "250k"}, { 400000, "400k"}, { 500000, "500k"},
@@ -163,4 +164,10 @@ void UdsChannelParameterSettingDialog::on_comboBox_bBaudrate_currentIndexChanged
 void UdsChannelParameterSettingDialog::on_comboBox_bSamplingpoint_currentIndexChanged(const QString &arg1)
 {
     m_channelParameter.bSamplePoint = arg1.toFloat();
+}
+
+void UdsChannelParameterSettingDialog::on_groupBox_4_toggled(bool arg1)
+{
+    m_channelParameter.enable = arg1;
+    qDebug() << "arg1" << arg1;
 }

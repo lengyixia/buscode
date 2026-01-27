@@ -53,6 +53,8 @@ private slots:
 
     void on_comboBox_bSamplingpoint_currentIndexChanged(const QString &arg1);
 
+    void on_groupBox_4_toggled(bool arg1);
+
 private:
     Ui::UdsChannelParameterSettingDialog *ui;
     CHANNEL_PARAMETER& m_channelParameter;
