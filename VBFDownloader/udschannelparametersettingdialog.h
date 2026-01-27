@@ -37,8 +37,6 @@ private slots:
 
     void on_checkBox_useChannelSettings_stateChanged(int arg1);
 
-    void on_toolButton_channelsettings_clicked();
-
     void on_toolButton_loaddllPath_clicked();
 
     void on_lineEdit_variantkey_editingFinished();
@@ -46,6 +44,14 @@ private slots:
     void on_checkBox_enableLogging_stateChanged(int arg1);
 
     void on_toolButton_configLoggingPath_clicked();
+
+    void on_comboBox_aBaudrate_currentIndexChanged(const QString &arg1);
+
+    void on_comboBox_aSamplingpoint_currentIndexChanged(const QString &arg1);
+
+    void on_comboBox_bBaudrate_currentIndexChanged(const QString &arg1);
+
+    void on_comboBox_bSamplingpoint_currentIndexChanged(const QString &arg1);
 
 private:
     Ui::UdsChannelParameterSettingDialog *ui;

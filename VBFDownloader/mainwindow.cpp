@@ -1,7 +1,5 @@
 ﻿#include "mainwindow.h"
 #include "ui_mainwindow.h"
-
-#include "channelsettingdialog.h"
 #include "debusvbfparser.h"
 #include "projectloader.h"
 #include "projectsaver.h"

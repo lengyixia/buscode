@@ -4,8 +4,6 @@
 #include <QMainWindow>
 #include <QMap>
 
-#include "channelsettingdialog.h"
-
 #include "globaldefine.h"
 #include "VbfStruct.h"
 
