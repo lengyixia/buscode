@@ -357,10 +357,10 @@ int ECUDownloader::downLoad()
             req.insert(req.end(), dt.reqdata.begin(), dt.reqdata.end());
             QByteArray resp;
             int ret=sendReqWaitResp(QByteArray(req.data(), req.size()),resp,15000);
-            addUdsDataToDisplay(QByteArray::fromRawData(req.data(), req.size()).toHex().data(), resp.toHex().data(), 1, ret);
+            addUdsDataToDisplay(QByteArray::fromRawData(req.data(), req.size()).toHex().data(), resp.toHex().data(), 0, ret);
             if(ret)
             {
-                displayAndLog(QString("Run before download service fail:%1,Abort!").arg(ret),1,ret);
+                displayAndLog(QString("Run before download service fail:%1,Abort!").arg(ret),0,ret);
                 return ret;
             }
             //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
