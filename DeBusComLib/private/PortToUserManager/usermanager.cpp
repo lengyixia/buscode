@@ -1154,14 +1154,80 @@ typedef StlDllLoadByPath::StlFunction<uint8_t/*返回值：生成的密钥字节
 #ifdef _WIN32  // Windows平台
 #define pclose _pclose
 int exec(const WCHAR* cmd,std::string& result) {
-    FILE* pipe = _wpopen(cmd, L"r");
-    if (!pipe)
+    /// @date: 2026.01.27 change by mahg
+    /// @brief:通过_wpopen会弹出一个命令行窗口，改为API创建
+    // FILE* pipe = _wpopen(cmd, L"r");
+    // if (!pipe)
+    //     return -1;
+    // char buffer[128];
+    // while (fgets(buffer, sizeof(buffer), pipe)) {
+    //     result += buffer;
+    // }
+    // pclose(pipe);
+    // return 0;
+    // 1. 创建匿名管道（用于读取外部程序的输出）
+    HANDLE hReadPipe, hWritePipe;
+    SECURITY_ATTRIBUTES sa = {0};
+    sa.nLength = sizeof(SECURITY_ATTRIBUTES);
+    sa.bInheritHandle = TRUE; // 允许子进程继承句柄
+    sa.lpSecurityDescriptor = NULL;
+
+    //管道是单向通信
+    if (!CreatePipe(&hReadPipe, &hWritePipe, &sa, 0)) {
         return -1;
-    char buffer[128];
-    while (fgets(buffer, sizeof(buffer), pipe)) {
-        result += buffer;
     }
-    pclose(pipe);
+
+    // 2. 设置进程启动参数（核心：隐藏窗口）
+    STARTUPINFOW si = {0};
+    si.cb = sizeof(STARTUPINFOW);
+    si.dwFlags = STARTF_USESHOWWINDOW | STARTF_USESTDHANDLES;
+    si.wShowWindow = SW_HIDE; // 隐藏窗口（关键参数）
+
+    //把写管道的句柄给子程序
+    si.hStdOutput = hWritePipe; // 重定向标准输出到管道
+    si.hStdError = hWritePipe;  // 重定向标准错误到管道
+
+    PROCESS_INFORMATION pi = {0};
+
+
+    // 4. 创建进程（无窗口）
+    BOOL ret = CreateProcessW(
+        NULL,               // 程序路径（已包含在cmdLine中）
+        const_cast<LPWSTR>(cmd),         // 命令行
+        NULL,               // 进程安全属性
+        NULL,               // 线程安全属性
+        TRUE,               // 继承句柄
+        CREATE_NO_WINDOW,   // 额外标志：不创建控制台窗口
+        NULL,               // 环境变量
+        NULL,               // 当前目录
+        &si,                // 启动信息
+        &pi                 // 进程信息
+        );
+
+    if (!ret) {
+        CloseHandle(hReadPipe);
+        CloseHandle(hWritePipe);
+        return -2;
+        }
+
+    // 5. 关闭写管道（子进程结束后读取才会终止）
+    //我方要关闭写管道的句柄，管道是单向的
+    CloseHandle(hWritePipe);
+
+    // 6. 读取外部程序的输出
+    char buffer[256] = {0};
+    DWORD bytesRead = 0;
+    while (ReadFile(hReadPipe, buffer, sizeof(buffer)-1, &bytesRead, NULL) && bytesRead > 0) {
+        buffer[bytesRead] = '\0';
+        result+=buffer;
+        ZeroMemory(buffer, sizeof(buffer));
+    }
+    // 7. 等待进程结束，释放资源
+    WaitForSingleObject(pi.hProcess, INFINITE);
+    CloseHandle(pi.hProcess);
+    CloseHandle(pi.hThread);
+    CloseHandle(hReadPipe);
+
     return 0;
 }
 #elif __linux__
@@ -1273,9 +1339,9 @@ int UserManager::generateUDSkeyFromSeed(const string &dllPath, const uByteArray 
         memset(&info,0,sizeof(tagCalSeedInfo));
         info.iSeedArrSize=seed.size();
         memcpy(info.seed,seed.data(),seed.size());
-        strcpy(info.ipVariant,variant.c_str());
+        strncpy(info.ipVariant,variant.c_str(),128);
         info.iSecurityLevel=acctype;
-        strcpy(info.dllPath,dllPath.c_str());
+        strncpy(info.dllPath,dllPath.c_str(),512);
         tagCalKeyResult key;
         if(sendSeedCakKey32(info,key))
         {

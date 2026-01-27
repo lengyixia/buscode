@@ -138,6 +138,8 @@ void CanPort::recvDiagnoseMessage(const SPData &data)
     uByteArray arr(data->end()-8-2,data->end());
     if(isReqReturn) //
     {
+        // std::string dbug=m_portName+" Rx CMD Resp:";
+        // coutVectorData(*data,dbug);
             //处理下位机反馈        
         sendDiagnoseRet.store(arr.at(1),std::memory_order_release);
         diagnoseCv.notify_all();

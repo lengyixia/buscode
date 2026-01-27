@@ -54,6 +54,8 @@ DISTFILES +=
 RESOURCES += \
     Icon.qrc
 
+RC_ICONS=resource/ico/VBFDownload_ico.ico
+
 LIBS += -L$$lib_out_dir \
         -lDebusVbfParser \
         -lDeBusComLib
