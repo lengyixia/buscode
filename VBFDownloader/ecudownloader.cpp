@@ -351,6 +351,15 @@ int ECUDownloader::downLoad()
 {
     const auto& files=MainWindow::getFileToDownLoad();
     QByteArray resp;
+    unsigned long long totalSize = 0;
+    unsigned long long usedSize = 0;
+    for (const auto &vbfFile: files)
+    {
+        for (const auto &dataBlock: vbfFile.vbfInfo.dataBlocks)
+        {
+            totalSize += dataBlock.data.size();
+        }
+    }
     for(const auto& vbf:files)
     {
         //执行刷写一个文件前的用户自定义的服务
@@ -371,17 +380,30 @@ int ECUDownloader::downLoad()
             }
         }
         auto& blocks=vbf.vbfInfo.dataBlocks;
-        unsigned long long totalSize = 0;
-        for (auto& dataBlock: blocks)
-        {
-            totalSize += dataBlock.data.size();
-        }
-        unsigned long long usedSize = 0;
+
         QMetaObject::invokeMethod(ui->progressBar, "setValue",
                 Qt::QueuedConnection,  // 排队到主线程执行
                 Q_ARG(int, usedSize));
         for(const auto& b:blocks)
         {
+            // 在刷写一个block前执行用户自定义服务
+            vector<char> req;
+            for (const auto &userService: b.ServiceBeforeDownload)
+            {
+                req.clear();
+                req.push_back(userService.serviceId);
+                req.insert(req.end(), userService.reqdata.begin(), userService.reqdata.end());
+                QByteArray resp;
+                int ret=sendReqWaitResp(QByteArray(req.data(), req.size()),resp,15000);
+                if(ret)
+                    return ret;
+                //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
+                if(!userService.checkedRespData.empty())
+                {
+                    if(!resp.contains(QByteArray(userService.checkedRespData.data(), userService.checkedRespData.size())))
+                        return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
+                }
+            }
             auto arr=makeRequestDownLoadData(0,b.startAddress,b.length);
             int ret=sendReqWaitResp(arr,resp);
             if(ret)
@@ -416,6 +438,23 @@ int ECUDownloader::downLoad()
                 return (int)ParseRespResult::ENDTRANSFER_RESP_NRC;
 
             //执行计算CRC等例程
+
+            for (const auto &userService: b.ServiceAfterDownload)
+            {
+                req.clear();
+                req.push_back(userService.serviceId);
+                req.insert(req.end(), userService.reqdata.begin(), userService.reqdata.end());
+                QByteArray resp;
+                int ret=sendReqWaitResp(QByteArray(req.data(), req.size()),resp,15000);
+                if(ret)
+                    return ret;
+                //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
+                if(!userService.checkedRespData.empty())
+                {
+                    if(!resp.contains(QByteArray(userService.checkedRespData.data(), userService.checkedRespData.size())))
+                        return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
+                }
+            }
         }
         //执行刷写一个文件后的用户自定义的服务
         for(const auto& dt:vbf.ServiceAfterDownload )
@@ -454,7 +493,7 @@ int ECUDownloader::sendReqWaitResp(const QByteArray &req, QByteArray &resp,int m
                                     (const c_uint8_t*)req.data(),
                                     req.size(),
                                     m_diagPara.enableBrs,
-                                    10000,
+                                    150000,
                                     true,
                                     2000,
                                     maxWaitTimeNrc,
