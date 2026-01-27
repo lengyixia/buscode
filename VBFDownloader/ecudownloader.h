@@ -72,6 +72,7 @@ private:
     QDate lastLogDate;
 
     void displayAndLog(const QString& str, int state, int ret);
+    void addUdsDataToDisplay(const QString &requestData, const QString &responseData, int state, int ret);
 };
 
 #endif // ECUDOWNLOADER_H

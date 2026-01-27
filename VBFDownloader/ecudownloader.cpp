@@ -86,7 +86,6 @@ QString ECUDownloader::getCanChnName() const
     return ui->comboBox->currentText();
 }
 
-
 void ECUDownloader::startDownLoad()
 {
     usedLogDir=MainWindow::getDiagParamiter().logDir;
@@ -124,15 +123,6 @@ void ECUDownloader::startDownLoad()
         }
         str=QString("Connect Ecu Success!");
         displayAndLog(str,0,ret);
-        ret=beforeDownLoad();
-        if(ret)
-            {
-            str=QString("Run before download service fail:%1,Abort!").arg(ret);
-            displayAndLog(str,0,ret);
-            goto END;
-        }
-        str=QString("Run before download service SUCCESS!");
-        displayAndLog(str,1,ret);
         ret=downLoad();
         if(ret)
             {
@@ -142,14 +132,6 @@ void ECUDownloader::startDownLoad()
         }
         str=QString("Download data to device SUCCESS!");
         displayAndLog(str,1,ret);
-        ret=afterDownLoad();
-        if(ret)
-            {
-            str=QString("Run services ater download fail:%1!").arg(ret);
-            displayAndLog(str,1,ret);
-            }
-        str=QString("Run services ater download SUCCESS!");
-        displayAndLog(str,2,ret);
 
     END:
         downLoadIsRunning=false;
@@ -256,13 +238,14 @@ int ECUDownloader::enterDownLoadSession()
 {
     QByteArray resp;
     int ret=sendReqWaitResp(ProgrameSession,resp);
-    qDebug() << ProgrameSession.toHex();
+    addUdsDataToDisplay(ProgrameSession.data(), resp.data(), 0, ret);
     if(ret)
         return ret;
     if(resp.at(0)!=0x50)
         return (int)ParseRespResult::ENTERSESSIONFAIL;
     //解锁
     ret=sendReqWaitResp(RequestSeed,resp);
+    addUdsDataToDisplay(ProgrameSession.data(), resp.data(), 0, ret);
     if(ret)
         return ret;
     resp.remove(0,2); //移除6701
@@ -284,11 +267,13 @@ int ECUDownloader::enterDownLoadSession()
                              &calret,
                              (c_uint8_t*)key.data(),key.size(),&keysize
                              );
+    displayAndLog(QString("Calc Seed ... Seed: %1 Key: %2 ret: %3").arg(resp.toHex().data()).arg(key.toHex().data()).arg(ret), 0, ret);
     if(ret)
         return ret;
     key.resize(keysize);
     QByteArray unlockData=SendKey+key;
     ret=sendReqWaitResp(unlockData,resp);
+    addUdsDataToDisplay(ProgrameSession.data(), resp.data(), 0, ret);
     if(ret)
         return ret;
     if(resp.at(0)==0x67)
@@ -360,6 +345,8 @@ int ECUDownloader::downLoad()
             totalSize += dataBlock.data.size();
         }
     }
+    // 给用户展示此次刷程任务的总字节数
+    displayAndLog(QString("Total Size: %1").arg(totalSize), 1, 0);
     for(const auto& vbf:files)
     {
         //执行刷写一个文件前的用户自定义的服务
@@ -370,8 +357,12 @@ int ECUDownloader::downLoad()
             req.insert(req.end(), dt.reqdata.begin(), dt.reqdata.end());
             QByteArray resp;
             int ret=sendReqWaitResp(QByteArray(req.data(), req.size()),resp,15000);
+            addUdsDataToDisplay(QByteArray::fromRawData(req.data(), req.size()).toHex().data(), resp.toHex().data(), 1, ret);
             if(ret)
+            {
+                displayAndLog(QString("Run before download service fail:%1,Abort!").arg(ret),1,ret);
                 return ret;
+            }
             //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
             if(!dt.checkedRespData.empty())
             {
@@ -395,8 +386,12 @@ int ECUDownloader::downLoad()
                 req.insert(req.end(), userService.reqdata.begin(), userService.reqdata.end());
                 QByteArray resp;
                 int ret=sendReqWaitResp(QByteArray(req.data(), req.size()),resp,15000);
+                addUdsDataToDisplay(QByteArray::fromRawData(req.data(), req.size()).toHex().data(), resp.toHex().data(), 1, ret);
                 if(ret)
+                {
+                    displayAndLog(QString("Run before flush block service fail:%1,Abort!").arg(ret),1,ret);
                     return ret;
+                }
                 //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
                 if(!userService.checkedRespData.empty())
                 {
@@ -405,11 +400,17 @@ int ECUDownloader::downLoad()
                 }
             }
             auto arr=makeRequestDownLoadData(0,b.startAddress,b.length);
-            int ret=sendReqWaitResp(arr,resp);
+            int ret=sendReqWaitResp(arr,resp);          
             if(ret)
+            {
+                addUdsDataToDisplay(QByteArray::fromRawData(req.data(), req.size()).toHex().data(), resp.toHex().data(), 1, ret);
                 return ret;
+            }
             if(resp.at(0)!=0x74)
+            {
+                addUdsDataToDisplay(QByteArray::fromRawData(req.data(), req.size()).toHex().data(), resp.toHex().data(), 1, ret);
                 return (int)ParseRespResult::REQUESTDONLOAD_RESP_NRC;
+            }
             int blocksize=parseRequestDownLoadResp(resp);
             // 除去id+sub id
             blocksize -= 2;
@@ -420,6 +421,7 @@ int ECUDownloader::downLoad()
             {
                 auto dt=packSendDownloadData(data,currentBlockIndex,blocksize);
                 int ret=sendReqWaitResp(dt,resp);
+                addUdsDataToDisplay(QByteArray::fromRawData(dt.data(), dt.size()).toHex().data(), resp.toHex().data(), 1, ret);
                 if(ret)
                     return ret;
                 if(resp.at(0)!=0x76)
@@ -432,6 +434,7 @@ int ECUDownloader::downLoad()
             }
             //一个文件发送完毕：发送结束传输
             ret=sendReqWaitResp(EndTranster,resp);
+            addUdsDataToDisplay(EndTranster.toHex().data(), resp.toHex().data(), 1, ret);
             if(ret)
                 return ret;
             if(resp.at(0)!=0x77)
@@ -446,6 +449,7 @@ int ECUDownloader::downLoad()
                 req.insert(req.end(), userService.reqdata.begin(), userService.reqdata.end());
                 QByteArray resp;
                 int ret=sendReqWaitResp(QByteArray(req.data(), req.size()),resp,15000);
+                addUdsDataToDisplay(QByteArray(req.data(), req.size()).toHex().data(), resp.toHex().data(), 1, ret);
                 if(ret)
                     return ret;
                 //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
@@ -464,12 +468,12 @@ int ECUDownloader::downLoad()
             req.insert(req.end(), dt.reqdata.begin(), dt.reqdata.end());
             QByteArray resp;
             int ret=sendReqWaitResp(QByteArray(req.data(), req.size()),resp,15000);
+            addUdsDataToDisplay(QByteArray(req.data(), req.size()).toHex().data(), resp.toHex().data(), 2, ret);
             if(ret)
                 return ret;
             //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
             if(!dt.reqdata.empty())
             {
-                qDebug() << "QByteArray(dt.reqdata.data(), dt.reqdata.size())" << QByteArray(dt.reqdata.data(), dt.reqdata.size()).toHex().toStdString().data();
                 if(!resp.contains(QByteArray(dt.checkedRespData.data(), dt.checkedRespData.size())))
                     return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
             }
@@ -565,7 +569,10 @@ void ECUDownloader::displayAndLog(const QString &str,int state, int ret)
     emit runDownLoadStepInfo(str,state,ret);
 }
 
-
+void ECUDownloader::addUdsDataToDisplay(const QString &requestData, const QString &responseData, int state, int ret)
+{
+    displayAndLog(QString("requset data: %1  response data: %2 ret: %3").arg(requestData).arg(responseData).arg(ret), state, ret);
+}
 
 void ECUDownloader::on_pushButton_clicked()
 {
