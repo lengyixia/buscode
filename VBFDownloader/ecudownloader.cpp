@@ -184,7 +184,15 @@ QStringList ECUDownloader::getCurrentDownloadChn()
     return canChnUsedList;
 }
 
+void ECUDownloader::setEnable(bool enable)
+{
+    ui->groupBox->setChecked(enable);
+}
 
+void ECUDownloader::setUsingChannel(const QString channel)
+{
+    ui->comboBox->setCurrentText(channel);
+}
 
 void ECUDownloader::updateCanChannel(const QStringList &list)
 {
@@ -422,7 +430,8 @@ int ECUDownloader::downLoad()
             //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
             if(!dt.reqdata.empty())
             {
-                if(!resp.contains(QByteArray(dt.reqdata.data(), dt.reqdata.size())))
+                qDebug() << "QByteArray(dt.reqdata.data(), dt.reqdata.size())" << QByteArray(dt.reqdata.data(), dt.reqdata.size()).toHex().toStdString().data();
+                if(!resp.contains(QByteArray(dt.checkedRespData.data(), dt.checkedRespData.size())))
                     return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
             }
         }
@@ -445,7 +454,7 @@ int ECUDownloader::sendReqWaitResp(const QByteArray &req, QByteArray &resp,int m
                                     (const c_uint8_t*)req.data(),
                                     req.size(),
                                     m_diagPara.enableBrs,
-                                    5000,
+                                    10000,
                                     true,
                                     2000,
                                     maxWaitTimeNrc,
@@ -466,7 +475,7 @@ int ECUDownloader::sendReqNoResp(const QByteArray &req)
                                     (const c_uint8_t*)req.data(),
                                     req.size(),
                                     m_diagPara.enableBrs,
-                                    5000,
+                                    10000,
                                     false,
                                     0,
                                     0,

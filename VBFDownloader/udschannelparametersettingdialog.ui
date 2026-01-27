@@ -542,7 +542,14 @@
          </widget>
         </item>
         <item>
-         <widget class="QLineEdit" name="lineEdit_dllPath"/>
+         <widget class="QLineEdit" name="lineEdit_dllPath">
+          <property name="font">
+           <font>
+            <weight>50</weight>
+            <bold>false</bold>
+           </font>
+          </property>
+         </widget>
         </item>
         <item>
          <widget class="QToolButton" name="toolButton_loaddllPath">
@@ -594,7 +601,14 @@
          </widget>
         </item>
         <item>
-         <widget class="QLineEdit" name="lineEdit_variantkey"/>
+         <widget class="QLineEdit" name="lineEdit_variantkey">
+          <property name="font">
+           <font>
+            <weight>50</weight>
+            <bold>false</bold>
+           </font>
+          </property>
+         </widget>
         </item>
         <item>
          <spacer name="horizontalSpacer_5">
@@ -615,13 +629,26 @@
        <layout class="QHBoxLayout" name="horizontalLayout_2">
         <item>
          <widget class="QCheckBox" name="checkBox_enableLogging">
+          <property name="font">
+           <font>
+            <weight>50</weight>
+            <bold>false</bold>
+           </font>
+          </property>
           <property name="text">
            <string>Enable Log</string>
           </property>
          </widget>
         </item>
         <item>
-         <widget class="QLineEdit" name="lineEdit_loggingPath"/>
+         <widget class="QLineEdit" name="lineEdit_loggingPath">
+          <property name="font">
+           <font>
+            <weight>50</weight>
+            <bold>false</bold>
+           </font>
+          </property>
+         </widget>
         </item>
         <item>
          <widget class="QToolButton" name="toolButton_configLoggingPath">

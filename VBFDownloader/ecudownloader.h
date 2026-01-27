@@ -37,6 +37,8 @@ public:
     void stopDownLoad();
 
     static QStringList getCurrentDownloadChn();
+    void setEnable(bool enable);
+    void setUsingChannel(const QString channel);
 
 public slots:
     void updateCanChannel(const QStringList& list);
