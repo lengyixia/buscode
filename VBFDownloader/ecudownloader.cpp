@@ -418,7 +418,7 @@ int ECUDownloader::downLoad()
                 addUdsDataToDisplay(QByteArray::fromRawData(req.data(), req.size()).toHex().data(), resp.toHex().data(), 1, ret);
                 if(ret)
                 {
-                    displayAndLog(QString("%1 Run service %2 failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg("0x" + QString(b.startAddress, 16)), 0, ret);
+                    displayAndLog(QString("%1 Run service %2 failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(userService.serviceName.data()), 0, ret);
                     return ret;
                 }
                 //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
@@ -426,13 +426,12 @@ int ECUDownloader::downLoad()
                 {
                     if(!resp.contains(QByteArray(userService.checkedRespData.data(), userService.checkedRespData.size())))
                     {
-                        displayAndLog(QString("%1 %2 Failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg("0x" + QString(b.startAddress, 16)), 0, ret);
+                        displayAndLog(QString("%1 Run service %2 failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(userService.serviceName.data()), 0, ret);
                         return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
                     }
                 }
-                displayAndLog(QString("%1 %2 Success!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg("0x" + QString(b.startAddress, 16)), 0, ret);
+                displayAndLog(QString("%1 Run service %2 success!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(userService.serviceName.data()), 0, ret);
             }
-            displayAndLog(QString("Run Before Block %1 end!!!").arg("0x" + QString(b.startAddress, 16)), 0, 0);
             auto arr=makeRequestDownLoadData(0,b.startAddress,b.length);
             int ret=sendReqWaitResp(arr,resp);          
             if(ret)
@@ -471,7 +470,6 @@ int ECUDownloader::downLoad()
                 return (int)ParseRespResult::ENDTRANSFER_RESP_NRC;
 
             //执行计算CRC等例程
-            displayAndLog(QString("Run After Block %1 begin!!!").arg("0x" + QString(b.startAddress, 16)), 0, 0);
             for (const auto &userService: b.ServiceAfterDownload)
             {
                 req.clear();
@@ -481,7 +479,7 @@ int ECUDownloader::downLoad()
                 int ret=sendReqWaitResp(QByteArray(req.data(), req.size()),resp,15000);
                 if(ret)
                 {
-                    displayAndLog(QString("%1 %2 Failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg("0x" + QString(b.startAddress, 16)), 0, ret);
+                    displayAndLog(QString("%1 Run service %2 failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(userService.serviceName.data()), 0, ret);
                     return ret;
                 }
                 //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
@@ -489,15 +487,13 @@ int ECUDownloader::downLoad()
                 {
                     if(!resp.contains(QByteArray(userService.checkedRespData.data(), userService.checkedRespData.size())))
                     {
-                        displayAndLog(QString("%1 %2 Failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg("0x" + QString(b.startAddress, 16)), 0, ret);
+                        displayAndLog(QString("%1 Run service %2 failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(userService.serviceName.data()), 0, ret);
                         return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
                     }
                 }
-                displayAndLog(QString("%1 %2 Success!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg("0x" + QString(b.startAddress, 16)), 0, ret);
+                displayAndLog(QString("%1 Run service %2 failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(userService.serviceName.data()), 0, ret);
             }
-            displayAndLog(QString("Run After Block %1 end!!!").arg("0x" + QString(b.startAddress, 16)), 0, 0);
         }
-        displayAndLog(QString("Run After Service begin!!!"), 0, 0);
         //执行刷写一个文件后的用户自定义的服务
         for(const auto& dt:vbf.ServiceAfterDownload )
         {
@@ -508,7 +504,7 @@ int ECUDownloader::downLoad()
             int ret=sendReqWaitResp(QByteArray(req.data(), req.size()),resp,15000);
             if(ret)
             {
-                displayAndLog(QString("%1 %2 failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(dt.serviceName.data()), 0, ret);
+                displayAndLog(QString("%1 Run service %2 failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(dt.serviceName.data()), 0, ret);
                 return ret;
             }
             //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
@@ -516,13 +512,12 @@ int ECUDownloader::downLoad()
             {
                 if(!resp.contains(QByteArray(dt.checkedRespData.data(), dt.checkedRespData.size())))
                 {
-                    displayAndLog(QString("%1 %2 failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(dt.serviceName.data()), 0, ret);
+                    displayAndLog(QString("%1 Run service %2 failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(dt.serviceName.data()), 0, ret);
                     return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
                 }
             }
-            displayAndLog(QString("%1 %2 Success!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(dt.serviceName.data()), 0, ret);
+            displayAndLog(QString("%1 Run service %2 success!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(dt.serviceName.data()), 0, ret);
         }
-        displayAndLog(QString("Run After Service end!!!"), 0, 0);
     }
     return 0;
 }
