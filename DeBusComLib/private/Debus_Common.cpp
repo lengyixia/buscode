@@ -1064,7 +1064,7 @@ int  GetDeviceNameByChn(const c_int8_t *ChnName, c_int8_t *DevName, c_uint8_t de
     string name=std::get<2>(option).first;
     if(devNameLen<name.size()+1)
         return ERR_NO_ENOUGH_SPACE;
-    strcpy(DevName,name.c_str());
+    strncpy(DevName,name.c_str(),devNameLen);
     return SUCCESS;
 }
 
@@ -1073,7 +1073,7 @@ int getDebusDllPath(char *path, c_uint16_t len)
     string apath=GetDynamicLibraryPath();
     if(apath.size()+1>=len)
         return ERR_NO_ENOUGH_SPACE;
-    strcpy(path,apath.c_str());
+    strncpy(path,apath.c_str(),len);
     return SUCCESS;
 }
 

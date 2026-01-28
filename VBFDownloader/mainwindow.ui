@@ -254,7 +254,7 @@ border: none;
             </property>
             <property name="icon">
              <iconset resource="Icon.qrc">
-              <normaloff>:/resource/FileConfig.svg</normaloff>:/resource/FileConfig.svg</iconset>
+              <normaloff>:/resource/transmitsetting.svg</normaloff>:/resource/transmitsetting.svg</iconset>
             </property>
             <property name="iconSize">
              <size>
@@ -295,7 +295,7 @@ border: none;
             </property>
             <property name="icon">
              <iconset resource="Icon.qrc">
-              <normaloff>:/resource/open_pro.svg</normaloff>:/resource/open_pro.svg</iconset>
+              <normaloff>:/resource/VbfFileSetting.svg</normaloff>:/resource/VbfFileSetting.svg</iconset>
             </property>
             <property name="iconSize">
              <size>
@@ -443,7 +443,7 @@ border: none;
          </font>
         </property>
         <property name="title">
-         <string>ECU Pending Download</string>
+         <string>ECUs To Download</string>
         </property>
         <layout class="QGridLayout" name="gridLayout">
          <item row="1" column="2">

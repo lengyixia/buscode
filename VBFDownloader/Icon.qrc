@@ -11,5 +11,7 @@
         <file>resource/start.svg</file>
         <file>resource/stop.svg</file>
         <file>resource/selectFile.svg</file>
+        <file>resource/VbfFileSetting.svg</file>
+        <file>resource/transmitsetting.svg</file>
     </qresource>
 </RCC>

@@ -67,6 +67,9 @@ int ListenSendPort::sendDiagnoseDataWaitResp(const TxDataMessage *message,
     packSendDiagnoseData(message,*tx);
     std::unique_lock <std::mutex> glolock(diagnoseMutex);
     needDiagResp.store(needResp,std::memory_order_relaxed);
+
+    // std::string nms=m_portName+" TX REQ:";
+    // coutVectorData(*tx,nms);
     int ret=CommInstance->addDataToTxList(tx);
     //更新时间
     lastSendReqTime= std::chrono::steady_clock::now();
@@ -77,9 +80,11 @@ int ListenSendPort::sendDiagnoseDataWaitResp(const TxDataMessage *message,
         sendDiagnoseRet.store(ERR_DEVICE_RESPONSE_TIMEOUT,std::memory_order_release);
         RespIsRecv.store(IsWaitingForResp);
         unique_lock lock(recvDiagnoseDataMutex);
+
         diagnoseCv.wait_for(lock,std::chrono::milliseconds(maxSendReqTime));
         if(!needResp||sendDiagnoseRet.load(std::memory_order_acquire)!=SUCCESS)
         {
+            // cout<<"!!!!!!!!!!!!wait over time!"<<endl;
             recvNRC78=0;
             RespIsRecv.store(DoNotWaitForResp);
             needDiagResp.store(false,std::memory_order_relaxed);

@@ -65,6 +65,7 @@ void calKey(tagCalSeedInfo* info,tagCalKeyResult& key){
     dllFuncEx funcex(info->dllPath,funcNameex);
     funcex.resolveFunction();
     VKeyGenResultEx ret;
+
     if(funcex.adress())
     {
         ret = funcex(info->seed,info->iSeedArrSize,
@@ -96,25 +97,10 @@ void calKey(tagCalSeedInfo* info,tagCalKeyResult& key){
           return;
         }
     }
-    SPDLOG_DEBUG("cal key ret:ret = {},real key size={},key={}", ret,key.realkeySize,
+    SPDLOG_DEBUG("cal key ret:ret = {},real key size={},key={}",
+                 ret,
+                 key.realkeySize,
                  spdlog::to_hex(key.key,key.key+key.realkeySize));
-}
-
-string WCharToMByte(LPCWSTR lpcwszStr)
-{
-    string str;
-    DWORD dwMinSize = 0;
-    LPSTR lpszStr = NULL;
-    dwMinSize = WideCharToMultiByte(CP_OEMCP, NULL, lpcwszStr, -1, NULL, 0, NULL, FALSE);
-    if (0 == dwMinSize)
-    {
-        return FALSE;
-    }
-    lpszStr = new char[dwMinSize];
-    WideCharToMultiByte(CP_OEMCP, NULL, lpcwszStr, -1, lpszStr, dwMinSize, NULL, FALSE);
-    str = lpszStr;
-    delete[] lpszStr;
-    return str;
 }
 
 
@@ -197,7 +183,7 @@ void shutDownSpd(){
     spdlog::shutdown();
 }
 
-int main(int argc, char *argv[])
+int main()
 {
     initSpdLog(0);
     SPDLOG_DEBUG("Cal key start");

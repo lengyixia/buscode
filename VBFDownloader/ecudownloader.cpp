@@ -90,10 +90,13 @@ void ECUDownloader::startDownLoad()
 {
     usedLogDir=MainWindow::getDiagParamiter().logDir;
     if(usedLogDir.isEmpty())
-        usedLogDir="D:/DyProrameLog/VBFDownLoaderLog";
-    QDir dir;
-    if(!dir.exists(usedLogDir))
-        dir.mkdir(usedLogDir);
+        usedLogDir="D:/DyProgameLog/VBFDownLoaderLog";
+    QDir dir(usedLogDir);
+    if(!dir.exists())
+    {
+        int ret=dir.mkpath(usedLogDir);
+        qDebug()<<"mk ret:"<<ret;
+    }
 
     if (!isEnable())
         return;
@@ -318,7 +321,6 @@ QByteArray packSendDownloadData(QByteArray& src,int& lastBlock,int blockszie)
     ret.append(0x36);
     ret.append(++lastBlock);
     ret.append(left);
-    qDebug() << "ret.size();" << ret.size();
     return ret;
 }
 QByteArray makdRoutingControlData(int routingId,int routingControltype,QByteArray& para)
@@ -497,9 +499,9 @@ int ECUDownloader::sendReqWaitResp(const QByteArray &req, QByteArray &resp,int m
                                     (const c_uint8_t*)req.data(),
                                     req.size(),
                                     m_diagPara.enableBrs,
-                                    150000,
+                                    3000,
                                     true,
-                                    2000,
+                                    10000,
                                     maxWaitTimeNrc,
                                     &nrc78,
                                     (c_uint8_t*)willResp.data(),
