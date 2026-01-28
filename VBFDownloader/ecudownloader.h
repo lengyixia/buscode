@@ -64,6 +64,7 @@ private:
     std::thread downLoadThread;
     LogWriter* logWriter=nullptr;
     QString usedLogDir;
+    QString defaultStyle;
 
     static QMutex mutex; //保护canChnUsedList
     static QStringList canChnUsedList;

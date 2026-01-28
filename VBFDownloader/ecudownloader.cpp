@@ -23,8 +23,7 @@ ECUDownloader::ECUDownloader(QWidget *parent)
     ui->setupUi(this);
     ui->progressBar->setRange(0, 100);
     ui->progressBar->setValue(0);
-
-    auto style=ui->plainTextEdit->styleSheet();
+    defaultStyle=ui->plainTextEdit->styleSheet();
     connect(this,&ECUDownloader::runDownLoadStepInfo,this,[=](const QString& info,int state,int ret)
             {
         ui->plainTextEdit->appendPlainText(info);
@@ -37,7 +36,7 @@ ECUDownloader::ECUDownloader(QWidget *parent)
             {
             if(state==0) //刚开始
             {
-                ui->plainTextEdit->setStyleSheet(style);
+                ui->plainTextEdit->setStyleSheet(defaultStyle);
             }
             else if(state==1) //正在下载
             {
@@ -114,27 +113,32 @@ void ECUDownloader::startDownLoad()
     OpenCanChn(chnNameArray.data(),10000);
     setEcuParamit();
     ui->plainTextEdit->clear();
+    QString str="***start download***";
+    displayAndLog(str,0,0);
+    ui->progressBar->setValue(0);
     downLoadThread=std::thread([this](){
-        QString str="***start download***";
-        displayAndLog(str,0,0);
+
+        //加个延迟，防止界面一闪而过，用户不知道刷了没
+        QString displayStr;
+        std::this_thread::sleep_for(std::chrono::seconds(3));
         int ret=enterDownLoadSession();    
         if(ret)
         {
-            str=QString("Connect Ecu Fail:%1,Abort!").arg(ret);
-            displayAndLog(str,0,ret);
+            displayStr=QString("Connect Ecu Fail:%1,Abort!").arg(ret);
+            displayAndLog(displayStr,0,ret);
             goto END;
         }
-        str=QString("Connect Ecu Success!");
-        displayAndLog(str,0,ret);
+        displayStr=QString("Connect Ecu Success!");
+        displayAndLog(displayStr,0,ret);
         ret=downLoad();
         if(ret)
             {
-            str=QString("Download data to device fail:%1!").arg(ret);
-            displayAndLog(str,1,ret);
+            displayStr=QString("Download data to device fail:%1!").arg(ret);
+            displayAndLog(displayStr,1,ret);
             goto END;
         }
-        str=QString("Download data to device SUCCESS!");
-        displayAndLog(str,1,ret);
+        displayStr=QString("Download data to device SUCCESS!");
+        displayAndLog(displayStr,1,ret);
 
     END:
         downLoadIsRunning=false;
@@ -146,8 +150,8 @@ void ECUDownloader::startDownLoad()
             QMutexLocker lock(&mutex);
             canChnUsedList.removeOne(QString(chnNameArray));
         }
-        str=QString("###Download End###");
-        displayAndLog(str,2,ret);
+        displayStr=QString("###Download End###");
+        displayAndLog(displayStr,2,ret);
 
         //在每次下载的末尾插入3个空行，方便分析
         QStringList list;
@@ -613,7 +617,7 @@ void ECUDownloader::displayAndLog(const QString &str,int state, int ret)
 
 void ECUDownloader::addUdsDataToDisplay(const QString &requestData, const QString &responseData, int state, int ret)
 {
-    displayAndLog(QString("requset data: %1  response data: %2 ret: %3").arg(requestData).arg(responseData).arg(ret), state, ret);
+    displayAndLog(QString("requset data: %1  response data: %2 ret: %3").arg(requestData,responseData,QString::number(ret)), state, ret);
 }
 
 void ECUDownloader::on_pushButton_clicked()
