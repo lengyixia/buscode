@@ -243,6 +243,7 @@ void ECUDownloader::setEcuParamit()
 
 int ECUDownloader::enterDownLoadSession()
 {
+    // 进入编程会话
     QByteArray resp;
     int ret=sendReqWaitResp(ProgrameSession,resp);
     if(ret)
@@ -255,15 +256,15 @@ int ECUDownloader::enterDownLoadSession()
         displayAndLog(QString("Enter the programming session failed!!!"), 0, ret);
         return (int)ParseRespResult::ENTERSESSIONFAIL;
     }
-    displayAndLog(QString("Enter the programming session Success!!!"), 0, ret);
-    //解锁
+    displayAndLog(QString("Enter the programming session success!!!"), 0, ret);
+    // 请求种子
     ret=sendReqWaitResp(RequestSeed,resp);
     if(ret)
     {
         displayAndLog(QString("Seed request failed"), 0, ret);
         return ret;
     }
-    displayAndLog(QString("Seed request Success!!!"), 0, ret);
+    displayAndLog(QString("Seed request success!!!"), 0, ret);
     resp.remove(0,2); //移除6701
     //移除尾部的padding
     while(resp.back()=='\0')
@@ -288,8 +289,9 @@ int ECUDownloader::enterDownLoadSession()
         displayAndLog(QString("%1 Seed calculation failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
         return ret;
     }
-    displayAndLog(QString("%1 Seed calculation Success!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
+    displayAndLog(QString("%1 Seed calculation success!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
     key.resize(keysize);
+    // 发送计算出来的key请求解锁
     QByteArray unlockData=SendKey+key;
     ret=sendReqWaitResp(unlockData,resp);
     if(ret)
@@ -302,7 +304,7 @@ int ECUDownloader::enterDownLoadSession()
         displayAndLog(QString("%1 Unlocking failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
         return 0;
     }
-    displayAndLog(QString("%1 Unlocking Success!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
+    displayAndLog(QString("%1 Unlocking success!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
     return (int)ParseRespResult::UNLOCKFAIL;
 }
 
@@ -373,7 +375,6 @@ int ECUDownloader::downLoad()
     displayAndLog(QString("Total Size: %1").arg(totalSize), 1, 0);
     for(const auto& vbf:files)
     {
-        displayAndLog("Run Before Service Begin!!!", 0, 0);
         //执行刷写一个文件前的用户自定义的服务
         for(const auto& dt:vbf.ServiceBeforeDownload )
         {
@@ -384,7 +385,7 @@ int ECUDownloader::downLoad()
             int ret=sendReqWaitResp(QByteArray(req.data(), req.size()),resp,15000);
             if(ret)
             {
-                displayAndLog(QString("%1 %2 Failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(dt.serviceName.data()), 0, ret);
+                displayAndLog(QString("%1 Run service %2 failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(dt.serviceName.data()), 0, ret);
                 return ret;
             }
             //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
@@ -392,13 +393,12 @@ int ECUDownloader::downLoad()
             {
                 if(!resp.contains(QByteArray(dt.checkedRespData.data(), dt.checkedRespData.size())))
                 {
-                    displayAndLog(QString("%1 %2 Failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(dt.serviceName.data()), 0, ret);
+                    displayAndLog(QString("%1 Run service %2 failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(dt.serviceName.data()), 0, ret);
                     return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
                 }
             }
-            displayAndLog(QString("%1 %2 Success!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(dt.serviceName.data()), 0, ret);
+            displayAndLog(QString("%1 Run service %2 success!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(dt.serviceName.data()), 0, ret);
         }
-        displayAndLog("Run Before Service End!!!", 0, 0);
         auto& blocks=vbf.vbfInfo.dataBlocks;
 
         QMetaObject::invokeMethod(ui->progressBar, "setValue",
@@ -406,7 +406,6 @@ int ECUDownloader::downLoad()
                 Q_ARG(int, usedSize));
         for(const auto& b:blocks)
         {
-            displayAndLog(QString("Run Before Block %1 begin!!!").arg("0x" + QString(b.startAddress, 16)), 0, 0);
             // 在刷写一个block前执行用户自定义服务
             vector<char> req;
             for (const auto &userService: b.ServiceBeforeDownload)
@@ -419,7 +418,7 @@ int ECUDownloader::downLoad()
                 addUdsDataToDisplay(QByteArray::fromRawData(req.data(), req.size()).toHex().data(), resp.toHex().data(), 1, ret);
                 if(ret)
                 {
-                    displayAndLog(QString("%1 %2 Failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg("0x" + QString(b.startAddress, 16)), 0, ret);
+                    displayAndLog(QString("%1 Run service %2 failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg("0x" + QString(b.startAddress, 16)), 0, ret);
                     return ret;
                 }
                 //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
