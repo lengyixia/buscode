@@ -17,8 +17,19 @@ HEADERS += \
     debusvbfdownloaderlib.h \
     vbfdownloaderdefine.h
 
+include(../common.pri)
+
+LIBS += -L$$lib_out_dir \
+        -lDebusVbfParser \
+        -lDeBusComLib
+
+INCLUDEPATH += $$PWD/../DebusVbfParser
+INCLUDEPATH += $$PWD/../DeBusComLib/publicheader
+
 # Default rules for deployment.
 unix {
     target.path = /usr/lib
 }
 !isEmpty(target.path): INSTALLS += target
+
+DISTFILES +=

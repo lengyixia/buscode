@@ -215,6 +215,11 @@ void MainWindow::clearPrject()
     m_diagnoseParameter.useTransmitPadding = false;
     m_diagnoseParameter.transmitFramePadding = 0;
     m_diagnoseParameter.useFlowControlPadding = false;
+    auto &&eculist=ui->ecugroupbox->findChildren<ECUDownloader*>();
+    foreach (auto ecu, eculist) {
+        ecu->setEnable(false);
+        ecu->stopDownLoad();
+    }
     m_vbfInfoList.clear();
 
 }

@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>626</width>
-    <height>370</height>
+    <height>376</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -1152,6 +1152,9 @@
             <bold>false</bold>
            </font>
           </property>
+          <property name="readOnly">
+           <bool>true</bool>
+          </property>
          </widget>
         </item>
         <item>
@@ -1170,6 +1173,10 @@
           </property>
           <property name="text">
            <string>...</string>
+          </property>
+          <property name="icon">
+           <iconset resource="Icon.qrc">
+            <normaloff>:/resource/selectFile.svg</normaloff>:/resource/selectFile.svg</iconset>
           </property>
          </widget>
         </item>
@@ -1323,6 +1330,9 @@
             <bold>false</bold>
            </font>
           </property>
+          <property name="readOnly">
+           <bool>true</bool>
+          </property>
          </widget>
         </item>
         <item>
@@ -1341,6 +1351,10 @@
           </property>
           <property name="text">
            <string>...</string>
+          </property>
+          <property name="icon">
+           <iconset resource="Icon.qrc">
+            <normaloff>:/resource/selectFile.svg</normaloff>:/resource/selectFile.svg</iconset>
           </property>
          </widget>
         </item>
@@ -1374,7 +1388,9 @@
    </item>
   </layout>
  </widget>
- <resources/>
+ <resources>
+  <include location="Icon.qrc"/>
+ </resources>
  <connections>
   <connection>
    <sender>buttonBox</sender>

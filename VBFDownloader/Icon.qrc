@@ -10,5 +10,6 @@
         <file>resource/save.svg</file>
         <file>resource/start.svg</file>
         <file>resource/stop.svg</file>
+        <file>resource/selectFile.svg</file>
     </qresource>
 </RCC>

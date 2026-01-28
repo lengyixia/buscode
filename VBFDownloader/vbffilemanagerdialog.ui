@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>951</width>
+    <width>1084</width>
     <height>300</height>
    </rect>
   </property>
@@ -612,21 +612,12 @@
                 </widget>
                </item>
                <item>
-                <widget class="QLineEdit" name="lineEdit_erase">
-                 <property name="maximumSize">
-                  <size>
-                   <width>125</width>
-                   <height>16777215</height>
-                  </size>
-                 </property>
+                <widget class="QComboBox" name="comboBox_erase">
                  <property name="font">
                   <font>
                    <weight>50</weight>
                    <bold>false</bold>
                   </font>
-                 </property>
-                 <property name="readOnly">
-                  <bool>true</bool>
                  </property>
                 </widget>
                </item>

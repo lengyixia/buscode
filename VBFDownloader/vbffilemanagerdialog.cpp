@@ -25,6 +25,8 @@ VbfFileManagerDialog::VbfFileManagerDialog(QList<VBFFileInfoToDownLoad> &vbfInfo
 {
     ui->setupUi(this);
     initParameter();
+    setWindowTitle("Vbf File Manager");
+    setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
 }
 
 VbfFileManagerDialog::~VbfFileManagerDialog()
@@ -167,6 +169,11 @@ void VbfFileManagerDialog::flushUiByVbfFile(int row)
         ui->lineEdit_swCurrentVersion->setText(vbfInfo.vbfInfo.swCurrentVersion.data());
         ui->lineEdit_swCurrentPartNumber->setText(vbfInfo.vbfInfo.swCurrentPartNumber.data());
         ui->lineEdit_dataFormatIdentifier->setText(QString("0x") + QString::number(vbfInfo.vbfInfo.dataFormatId, 16));
+        ui->comboBox_erase->clear();
+        for (const auto &eraseBlock: vbfInfo.vbfInfo.eraseBlocks)
+        {
+            ui->comboBox_erase->addItem(QString("0x%1").arg(QString::number(eraseBlock.startAddress, 16)));
+        }
     }
 }
 
