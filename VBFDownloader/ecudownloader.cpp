@@ -241,7 +241,6 @@ int ECUDownloader::enterDownLoadSession()
 {
     QByteArray resp;
     int ret=sendReqWaitResp(ProgrameSession,resp);
-    addUdsDataToDisplay(ProgrameSession.data(), resp.data(), 0, ret);
     if(ret)
     {
         displayAndLog(QString("Enter the programming session failed!!!"), 0, ret);
@@ -252,7 +251,7 @@ int ECUDownloader::enterDownLoadSession()
         displayAndLog(QString("Enter the programming session failed!!!"), 0, ret);
         return (int)ParseRespResult::ENTERSESSIONFAIL;
     }
-    displayAndLog(QString("Enter the programming session succeeded!!!"), 0, ret);
+    displayAndLog(QString("Enter the programming session Success!!!"), 0, ret);
     //解锁
     ret=sendReqWaitResp(RequestSeed,resp);
     if(ret)
@@ -260,7 +259,7 @@ int ECUDownloader::enterDownLoadSession()
         displayAndLog(QString("Seed request failed"), 0, ret);
         return ret;
     }
-    displayAndLog(QString("Seed request succeeded!!!"), 0, ret);
+    displayAndLog(QString("Seed request Success!!!"), 0, ret);
     resp.remove(0,2); //移除6701
     //移除尾部的padding
     while(resp.back()=='\0')
@@ -285,7 +284,7 @@ int ECUDownloader::enterDownLoadSession()
         displayAndLog(QString("%1 Seed calculation failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
         return ret;
     }
-    displayAndLog(QString("%1 Seed calculation successed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
+    displayAndLog(QString("%1 Seed calculation Success!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
     key.resize(keysize);
     QByteArray unlockData=SendKey+key;
     ret=sendReqWaitResp(unlockData,resp);
@@ -299,7 +298,7 @@ int ECUDownloader::enterDownLoadSession()
         displayAndLog(QString("%1 Unlocking failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
         return 0;
     }
-    displayAndLog(QString("%1 Unlocking succeeded!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
+    displayAndLog(QString("%1 Unlocking Success!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
     return (int)ParseRespResult::UNLOCKFAIL;
 }
 
@@ -393,7 +392,7 @@ int ECUDownloader::downLoad()
                     return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
                 }
             }
-            displayAndLog(QString("%1 %2 succeeded!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(dt.serviceName.data()), 0, ret);
+            displayAndLog(QString("%1 %2 Success!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(dt.serviceName.data()), 0, ret);
         }
         displayAndLog("Run Before Service End!!!", 0, 0);
         auto& blocks=vbf.vbfInfo.dataBlocks;
@@ -428,7 +427,7 @@ int ECUDownloader::downLoad()
                         return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
                     }
                 }
-                displayAndLog(QString("%1 %2 success!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg("0x" + QString(b.startAddress, 16)), 0, ret);
+                displayAndLog(QString("%1 %2 Success!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg("0x" + QString(b.startAddress, 16)), 0, ret);
             }
             displayAndLog(QString("Run Before Block %1 end!!!").arg("0x" + QString(b.startAddress, 16)), 0, 0);
             auto arr=makeRequestDownLoadData(0,b.startAddress,b.length);
@@ -491,7 +490,7 @@ int ECUDownloader::downLoad()
                         return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
                     }
                 }
-                displayAndLog(QString("%1 %2 successed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg("0x" + QString(b.startAddress, 16)), 0, ret);
+                displayAndLog(QString("%1 %2 Success!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg("0x" + QString(b.startAddress, 16)), 0, ret);
             }
             displayAndLog(QString("Run After Block %1 end!!!").arg("0x" + QString(b.startAddress, 16)), 0, 0);
         }
@@ -518,7 +517,7 @@ int ECUDownloader::downLoad()
                     return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
                 }
             }
-            displayAndLog(QString("%1 %2 successed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(dt.serviceName.data()), 0, ret);
+            displayAndLog(QString("%1 %2 Success!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(dt.serviceName.data()), 0, ret);
         }
         displayAndLog(QString("Run After Service end!!!"), 0, 0);
     }
