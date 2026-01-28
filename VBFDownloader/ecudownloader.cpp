@@ -491,7 +491,7 @@ int ECUDownloader::downLoad()
                         return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
                     }
                 }
-                displayAndLog(QString("%1 Run service %2 failed!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(userService.serviceName.data()), 0, ret);
+                displayAndLog(QString("%1 Run service %2 success!!!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(userService.serviceName.data()), 0, ret);
             }
         }
         //执行刷写一个文件后的用户自定义的服务
