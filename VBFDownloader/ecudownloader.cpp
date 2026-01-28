@@ -84,7 +84,10 @@ QString ECUDownloader::getCanChnName() const
         return QString(chnNameArray);
     return ui->comboBox->currentText();
 }
-
+QString getCurentTimeStr()
+{
+    return QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss");
+}
 void ECUDownloader::startDownLoad()
 {
     usedLogDir=MainWindow::getDiagParamiter().logDir;
@@ -113,7 +116,7 @@ void ECUDownloader::startDownLoad()
     OpenCanChn(chnNameArray.data(),10000);
     setEcuParamit();
     ui->plainTextEdit->clear();
-    QString str="***start download***";
+    QString str="***Download Start***";
     displayAndLog(str,0,0);
     ui->progressBar->setValue(0);
     downLoadThread=std::thread([this](){
@@ -124,20 +127,20 @@ void ECUDownloader::startDownLoad()
         int ret=enterDownLoadSession();    
         if(ret)
         {
-            displayStr=QString("Connect Ecu Fail:%1,Abort!").arg(ret);
+            displayStr=QString("%1 Connect Ecu Fail:%2,Abort!").arg(getCurentTimeStr()).arg(ret);
             displayAndLog(displayStr,0,ret);
             goto END;
         }
-        displayStr=QString("Connect Ecu Success!");
+        displayStr=QString("%1 Connect Ecu Success!").arg(getCurentTimeStr());
         displayAndLog(displayStr,0,ret);
         ret=downLoad();
         if(ret)
             {
-            displayStr=QString("Download data to device fail:%1!").arg(ret);
+            displayStr=QString("%1 Download data to device fail:%2!").arg(getCurentTimeStr()).arg(ret);
             displayAndLog(displayStr,1,ret);
             goto END;
         }
-        displayStr=QString("Download data to device SUCCESS!");
+        displayStr=QString("%1 Download data to device SUCCESS!").arg(getCurentTimeStr());
         displayAndLog(displayStr,1,ret);
 
     END:
@@ -611,7 +614,7 @@ void ECUDownloader::writeLog(const QStringList &logData)
 void ECUDownloader::displayAndLog(const QString &str,int state, int ret)
 {
     QStringList list;
-    list<<QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")<<str;
+    list<<str;
     writeLog(list);
     emit runDownLoadStepInfo(str,state,ret);
 }
