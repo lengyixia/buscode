@@ -23,6 +23,7 @@ Makefile*
 *-build-*
 build-*
 build*
+Debug-*
 
 # QtCreator
 *.autosave

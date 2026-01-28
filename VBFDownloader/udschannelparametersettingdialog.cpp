@@ -1,4 +1,4 @@
-#include "udschannelparametersettingdialog.h"
+﻿#include "udschannelparametersettingdialog.h"
 #include "ui_udschannelparametersettingdialog.h"
 
 #include <QFileDialog>
@@ -67,10 +67,6 @@ void UdsChannelParameterSettingDialog::on_checkBox_enableBrs_stateChanged(int ar
     m_udsParameter.enableBrs = arg1;
 }
 
-void UdsChannelParameterSettingDialog::on_checkBox_useChannelSettings_stateChanged(int arg1)
-{
-    m_channelParameter.enable = arg1;
-}
 
 void UdsChannelParameterSettingDialog::on_toolButton_loaddllPath_clicked()
 {
@@ -115,12 +111,6 @@ void UdsChannelParameterSettingDialog::initParameter()
     }
     ui->comboBox_aSamplingpoint->setCurrentText(QString::number(m_channelParameter.aSamplePoint, 'f', 2));
     ui->comboBox_bSamplingpoint->setCurrentText(QString::number(m_channelParameter.bSamplePoint, 'f', 2));
-}
-
-
-void UdsChannelParameterSettingDialog::on_checkBox_enableLogging_stateChanged(int arg1)
-{
-    m_udsParameter.enableLogging = arg1;
 }
 
 void UdsChannelParameterSettingDialog::on_toolButton_configLoggingPath_clicked()

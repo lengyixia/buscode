@@ -1,4 +1,4 @@
-#ifndef UDSCHANNELPARAMETERSETTINGDIALOG_H
+﻿#ifndef UDSCHANNELPARAMETERSETTINGDIALOG_H
 #define UDSCHANNELPARAMETERSETTINGDIALOG_H
 
 #include <QDialog>
@@ -35,13 +35,11 @@ private slots:
 
     void on_checkBox_enableBrs_stateChanged(int arg1);
 
-    void on_checkBox_useChannelSettings_stateChanged(int arg1);
 
     void on_toolButton_loaddllPath_clicked();
 
     void on_lineEdit_variantkey_editingFinished();
 
-    void on_checkBox_enableLogging_stateChanged(int arg1);
 
     void on_toolButton_configLoggingPath_clicked();
 
