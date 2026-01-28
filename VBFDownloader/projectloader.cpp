@@ -3,6 +3,7 @@
 #include <QFileInfo>
 
 #include "mainwindow.h"
+#include "ecudownloader.h"
 
 
 // 十六进制字符串(QString) 转 vector<char> (16进制数据)
@@ -22,6 +23,7 @@ void ProjectLoader::loadProject(const QString proPath)
     QSettings settings(proPath, QSettings::IniFormat);
     loadVBFFiles(settings);
     loadUdsAndChannelParameter(settings);
+    loadEcuParameter(settings);
     m_proPath = proPath;
 }
 
@@ -97,10 +99,29 @@ void ProjectLoader::loadUdsAndChannelParameter(QSettings &settings)
     diagnoseParameter.enableBrs = settings.value("EnableBrs").toBool();
     diagnoseParameter.calcKeyDllPath = settings.value("DllPath").toString();
     diagnoseParameter.calcKeyVariant = settings.value("variantKey").toString();
+    diagnoseParameter.enableLogging = settings.value("EnableLogging").toBool();
+    diagnoseParameter.loggingPath = settings.value("LoggingPath").toString();
     channelParameter.enable = settings.value("UseChannelSettings").toBool();
     channelParameter.aBaudrate = settings.value("ABaudRate").toULongLong();
     channelParameter.aSamplePoint = settings.value("ASamplePoint").toFloat();
     channelParameter.bBaudrate = settings.value("BBaudRate").toULongLong();
     channelParameter.bSamplePoint = settings.value("BSamplePoint").toFloat();
+    settings.endGroup();
+}
+
+void ProjectLoader::loadEcuParameter(QSettings &settings)
+{
+    settings.beginGroup("EcuParameters");
+    auto ecuList = m_mainWindow.findChildren<ECUDownloader*>();
+    int index = 0;
+    for (auto &ecuWidget: ecuList)
+    {
+        settings.beginGroup(QString("Ecu%1").arg(index++));
+        auto isEnable = settings.value("IsEnable").toBool();
+        auto useChannel = settings.value("UseChannel").toString();
+        ecuWidget->setEnable(isEnable);
+        ecuWidget->setUsingChannel(useChannel);
+        settings.endGroup();
+    }
     settings.endGroup();
 }

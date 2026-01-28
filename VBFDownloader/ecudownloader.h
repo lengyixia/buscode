@@ -37,6 +37,8 @@ public:
     void stopDownLoad();
 
     static QStringList getCurrentDownloadChn();
+    void setEnable(bool enable);
+    void setUsingChannel(const QString channel);
 
 public slots:
     void updateCanChannel(const QStringList& list);
@@ -70,6 +72,7 @@ private:
     QDate lastLogDate;
 
     void displayAndLog(const QString& str, int state, int ret);
+    void addUdsDataToDisplay(const QString &requestData, const QString &responseData, int state, int ret);
 };
 
 #endif // ECUDOWNLOADER_H

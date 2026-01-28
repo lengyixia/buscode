@@ -81,6 +81,8 @@ void ProjectSaver::saveUdsAndChannelParameter(QSettings &settings)
     settings.setValue("EnableBrs", udsParameter.enableBrs);
     settings.setValue("DllPath", udsParameter.calcKeyDllPath);
     settings.setValue("variantKey", udsParameter.calcKeyVariant);
+    settings.setValue("EnableLogging", udsParameter.enableLogging);
+    settings.setValue("LoggingPath", udsParameter.loggingPath);
     auto channelParameter = m_mainWindow.getChnParamiter();
     settings.setValue("UseChannelSettings", channelParameter.enable);
     settings.setValue("ABaudRate", channelParameter.aBaudrate);

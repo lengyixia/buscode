@@ -218,6 +218,7 @@ void MainWindow::clearPrject()
     m_diagnoseParameter.transmitFramePadding = 0;
     m_diagnoseParameter.useFlowControlPadding = false;
     m_vbfInfoList.clear();
+
 }
 
 bool MainWindow::getFileToDownLoadByName(const QString &vbfPath, VBFFileInfoToDownLoad *&fileToDownLoad)
