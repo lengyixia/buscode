@@ -106,9 +106,11 @@ void ECUDownloader::startDownLoad()
         return;
     if(downLoadThread.joinable())
         downLoadThread.join();
-    downLoadIsRunning=true;
-    ui->pushButton->setText("Stop");
     chnNameArray = ui->comboBox->currentText().toLatin1().data();
+
+    downLoadIsRunning=true;   
+    ui->pushButton->setText("Stop");
+
     {
         QMutexLocker lock(&mutex);
         canChnUsedList<<QString(chnNameArray);
@@ -119,11 +121,12 @@ void ECUDownloader::startDownLoad()
     QString str="***Download Start***";
     displayAndLog(str,0,0);
     ui->progressBar->setValue(0);
+    StartDoCanAutoTesterPresent(chnNameArray.data(),0,1000,nullptr);
     downLoadThread=std::thread([this](){
 
         //加个延迟，防止界面一闪而过，用户不知道刷了没
         QString displayStr;
-        std::this_thread::sleep_for(std::chrono::seconds(3));
+        std::this_thread::sleep_for(std::chrono::seconds(10));
         int ret=enterDownLoadSession();    
         if(ret)
         {
@@ -260,7 +263,7 @@ int ECUDownloader::enterDownLoadSession()
         return (int)ParseRespResult::ENTERSESSIONFAIL;
     }
     displayAndLog(QString("%1 Enter Programming session SUCCESS!").arg(getCurentTimeStr()), 0, ret);
-    // 请求种子
+    // // 请求种子
     ret=sendReqWaitResp(RequestSeed,resp);
     if(ret)
     {
@@ -296,6 +299,7 @@ int ECUDownloader::enterDownLoadSession()
     key.resize(keysize);
     // 发送计算出来的key请求解锁
     QByteArray unlockData=SendKey+key;
+    // QByteArray unlockData = SendKey + QByteArrayLiteral("\xb5\xfb\xd3");
     ret=sendReqWaitResp(unlockData,resp);
     if(ret)
     {

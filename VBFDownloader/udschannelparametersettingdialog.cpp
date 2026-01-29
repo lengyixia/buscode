@@ -24,12 +24,12 @@ UdsChannelParameterSettingDialog::~UdsChannelParameterSettingDialog()
 
 void UdsChannelParameterSettingDialog::on_lineEdit_responseId_editingFinished()
 {
-    m_udsParameter.responseId = ui->lineEdit_responseId->text().toUInt();
+    m_udsParameter.responseId = ui->lineEdit_responseId->text().toUInt(nullptr, 16);
 }
 
 void UdsChannelParameterSettingDialog::on_lineEdit_requestId_editingFinished()
 {
-    m_udsParameter.requestId = ui->lineEdit_requestId->text().toUInt();
+    m_udsParameter.requestId = ui->lineEdit_requestId->text().toUInt(nullptr, 16);
 }
 
 void UdsChannelParameterSettingDialog::on_checkBox_useTransmitFramePadding_stateChanged(int arg1)
