@@ -53,6 +53,8 @@ private slots:
 
     void on_groupBox_4_toggled(bool arg1);
 
+    void on_checkBox_testerPresent_stateChanged(int arg1);
+
 private:
     Ui::UdsChannelParameterSettingDialog *ui;
     CHANNEL_PARAMETER& m_channelParameter;

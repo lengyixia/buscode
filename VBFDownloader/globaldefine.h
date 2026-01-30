@@ -21,8 +21,8 @@ struct DIAGNOSE_PARAMETER
     bool useCanFd = false;
     bool enableBrs = false;
     uint8_t maxCanFdDlc = 8;
-    uint8_t requestId = 0;
-    uint8_t responseId = 0;
+    uint16_t requestId = 0;
+    uint16_t responseId = 0;
     bool useReqExtDd = false;
     uint8_t reqExtId = 0;
     bool useRespExtId = false;

@@ -1,5 +1,5 @@
 ﻿#pragma once
-
+#include "version_auto.h"
 namespace Core {
 namespace Constants {
 

@@ -81,6 +81,22 @@ bool ActiveMessageModel::setData(const QModelIndex &index, const QVariant &value
         {
         switch (msgCol) {
         case ColumnType::Delay:
+            int delay = value.toString().toInt();
+            if (message->getMessageDelay())
+            {
+                message->setMessageDelay(delay);
+                emit dataChanged(index, index);
+            }
+            quint32 id = value.toString().toLongLong(nullptr,16);
+            if(message->getId() != id)
+            {
+                msgdata->setId(id);
+                emit dataChanged(index,index);
+            }
+            return true;
+        }
+
+        case ColumnType::Delay:
             return message->setMessageDelay(value.toUInt());
         case ColumnType::Period:
             return message->getMessagePeriod();

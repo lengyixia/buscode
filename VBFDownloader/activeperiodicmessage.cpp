@@ -74,3 +74,13 @@ int ActivePeriodicMessage::getDataLenght()
 {
     return m_dataLength;
 }
+
+void ActivePeriodicMessage::setData(const QByteArray &byteArray)
+{
+    m_byteArray = byteArray;
+}
+
+QByteArray ActivePeriodicMessage::getData()
+{
+    return m_byteArray;
+}
