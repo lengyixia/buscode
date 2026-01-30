@@ -88,7 +88,7 @@ QString getCurentTimeStr()
 }
 void ECUDownloader::startDownLoad()
 {
-    usedLogDir=MainWindow::getDiagParamiter().logDir;
+    usedLogDir=MainWindow::getProgrameSettings().logDir;
     if(usedLogDir.isEmpty())
         usedLogDir="D:/DyProgameLog/VBFDownLoaderLog";
     QDir dir(usedLogDir);
@@ -262,7 +262,11 @@ int ECUDownloader::enterDownLoadSession()
     }
     displayAndLog(QString("%1 Enter Programming session SUCCESS!").arg(getCurentTimeStr()), 0, ret);
     // // 请求种子
-    ret=sendReqWaitResp(RequestSeed,resp);
+    auto& para=MainWindow::getDiagParamiter().unlockParamiter;
+
+    QByteArray unlockReqarr;
+    unlockReqarr.append(0x27).append(para.unlockLevel);
+    ret=sendReqWaitResp(unlockReqarr,resp);
     if(ret)
     {
         displayAndLog(QString("%1 Req seed  FAIL!").arg(getCurentTimeStr()), 0, ret);
@@ -275,16 +279,21 @@ int ECUDownloader::enterDownLoadSession()
     {
         resp.chop(1);
     }
+    if(resp.isEmpty()) //已经解锁了（重复调用27 XX场景）
+        return 0;
+    QByteArray unlockData;
+    unlockData.append(0x27).append(para.unlockLevel+1);
+    if(para.calkKeyFromDll)
+    {
     //计算种子
     c_int32_t calret;
     QByteArray key(128,'\0');
     c_uint16_t keysize;
-    auto& m_diagPara=MainWindow::getDiagParamiter();
-    ret=calcUdsKeyFromSeed(m_diagPara.calcKeyDllPath.toUtf8().data(),
+    ret=calcUdsKeyFromSeed(para.calcKeyDllPath.toUtf8().data(),
                              (c_uint8_t*)resp.data(),
                              resp.size(),
-                             2,
-                             m_diagPara.calcKeyVariant.toLatin1().data(),
+                             para.unlockLevel,
+                             para.calcKeyVariant.toLatin1().data(),
                              &calret,
                              (c_uint8_t*)key.data(),key.size(),&keysize
                              );
@@ -295,9 +304,13 @@ int ECUDownloader::enterDownLoadSession()
     }
     displayAndLog(QString("%1 Seed calculation SUCCESS!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
     key.resize(keysize);
-    // 发送计算出来的key请求解锁
-    QByteArray unlockData=SendKey+key;
-    // QByteArray unlockData = SendKey + QByteArrayLiteral("\xb5\xfb\xd3");
+    unlockData.append(key);
+
+    }
+    else //用户指定了key，直接发送
+    {
+        unlockData.append(QByteArray::fromHex(para.userKey.toLatin1()));
+    }
     ret=sendReqWaitResp(unlockData,resp);
     if(ret)
     {

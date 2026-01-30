@@ -242,13 +242,13 @@ bool MainWindow::getFileToDownLoadByName(const QString &vbfPath, VBFFileInfoToDo
 
 void MainWindow::on_toolButton__project_clicked()
 {
-    ui->stackedWidget->setCurrentIndex(0);
+    ui->stackedWidget->setCurrentWidget(ui->projectPage);
 }
 
 
 void MainWindow::on_toolButton_about_clicked()
 {
-    ui->stackedWidget->setCurrentIndex(2);
+    ui->stackedWidget->setCurrentWidget(ui->aboutPage);
 }
 
 void MainWindow::on_toolButton_channelSetting_clicked()
