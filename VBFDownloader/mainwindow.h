@@ -34,8 +34,9 @@ public:
     void setUseChannelSettings(bool useChannelSettings);
     void setDiagnoseParameter(const DIAGNOSE_PARAMETER& parameter);
     void setChannelSettings(const CHANNEL_PARAMETER& parameter);
-    static CHANNEL_PARAMETER& getChnParamiter(){return m_channelParameter;}
-    static DIAGNOSE_PARAMETER& getDiagParamiter(){return m_diagnoseParameter;}
+    static const CHANNEL_PARAMETER& getChnParamiter(){return m_channelParameter;}
+    static const DIAGNOSE_PARAMETER& getDiagParamiter(){return m_diagnoseParameter;}
+    static const ProgrammeSettings& getProgrameSettings(){return programeSetting;}
     static const QList<VBFFileInfoToDownLoad>& getFileToDownLoad(){return m_vbfInfoList;}
     bool getFileToDownLoadByName(const QString &vbfPath, VBFFileInfoToDownLoad *&fileToDownLoad);
 
@@ -58,7 +59,7 @@ private:
     static CHANNEL_PARAMETER m_channelParameter;
     static DIAGNOSE_PARAMETER m_diagnoseParameter;
     static QList<VBFFileInfoToDownLoad> m_vbfInfoList;
-
+    static ProgrammeSettings programeSetting;
     QMenu *m_openMenu = nullptr;
     QMenu *m_saveMenu = nullptr;
     QMenu *m_openRecentMenu = nullptr;

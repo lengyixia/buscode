@@ -28,6 +28,10 @@ struct DataBlock
     uint16_t checksum;
     vector<UserDefineService> ServiceBeforeDownload;
     vector<UserDefineService> ServiceAfterDownload;
+
+    bool needErease;
+    bool needCalcCrc=true; //默认刷完都需要校验CRC
+    int crcRoutingRunTime=30000;//crc 校验最长时间，CRC计算比较慢，定义时间较短可能会导致我们诊断返回错误
 };
 
 // VBF头字段结构体（覆盖所有必选/可选字段）
