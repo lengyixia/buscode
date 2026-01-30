@@ -12,8 +12,6 @@ class DEBUSVBFPARSER_EXPORT DebusVbfParser
 public:
     DebusVbfParser();
     int parseVbfFile(const string &filePath, VBF *vbfInfo);
-private:
-    map<QString/*filePath*/, VBF*/*parse result*/> m_vbfParseResults;
 };
 
 #endif // DEBUSVBFPARSER_H

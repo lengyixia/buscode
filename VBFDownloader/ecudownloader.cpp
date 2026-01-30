@@ -242,6 +242,15 @@ void ECUDownloader::setEcuParamit()
     EnableDoCanCanfd(bytearr.data(),m_diagPara.useCanFd,m_diagPara.maxCanFdDlc);
     SetDoCanReqPadding(bytearr.data(),m_diagPara.transmitFramePadding,m_diagPara.useTransmitPadding);
     SetDoCanFlowControlPadding(bytearr.data(),m_diagPara.flowControlPadding,m_diagPara.useFlowControlPadding);
+    if (m_diagPara.enableTesterPresent)
+    {
+        c_uint8_t option = 0x0;
+        if (m_diagPara.enableBrs)
+        {
+            option |= 0x40;
+        }
+        StartDoCanAutoTesterPresent(bytearr, option, 1000, nullptr);
+    }
 
 }
 
@@ -404,7 +413,6 @@ int ECUDownloader::downLoad()
             if(ret)
             {
                 displayAndLog(QString("%1 Run service %2 FAIL!").arg(getCurentTimeStr(),QString::fromStdString(dt.serviceName)), 1, ret);
-
                 return ret;
             }
             //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
