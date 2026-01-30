@@ -21,6 +21,7 @@
 CHANNEL_PARAMETER MainWindow::m_channelParameter;
 DIAGNOSE_PARAMETER MainWindow::m_diagnoseParameter;
 QList<VBFFileInfoToDownLoad> MainWindow::m_vbfInfoList;
+ProgrammeSettings MainWindow::programeSetting;
 
 #define ITEM_ROLE Qt::UserRole + 1
 
@@ -38,7 +39,7 @@ MainWindow::MainWindow(QWidget *parent)
     auto layout=qobject_cast<QGridLayout*>(l);
     auto c=layout->columnCount();
     auto r=layout->rowCount();
-    int num=0;
+    int num=1;
     for(int i=0;i<r;i++)
     {
         for(int j=0;j<c;j++)

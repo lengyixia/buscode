@@ -48,6 +48,8 @@ signals:
 private slots:
     void on_pushButton_clicked();
 
+    void on_testConnect_clicked();
+
 private:
     Ui::ECUDownloader *ui;
     QByteArray chnNameArray;

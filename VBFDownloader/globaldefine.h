@@ -16,6 +16,23 @@ struct CHANNEL_PARAMETER
     float bSamplePoint;
 };
 
+struct UnlockParameter
+{
+    bool calkKeyFromDll;
+    QString calcKeyDllPath;
+    QString calcKeyVariant;
+
+    QString userKey;
+    char unlockLevel;
+};
+
+struct RoutingIds{
+    uint16_t eraeseId; //擦除的ID
+    uint16_t checkCrcId; //刷完block 校验的Id
+    //后续待添加
+
+};
+
 struct DIAGNOSE_PARAMETER
 {
     bool useCanFd = false;
@@ -33,13 +50,13 @@ struct DIAGNOSE_PARAMETER
     uint8_t transmitFramePadding = 0;
     uint8_t stmin = 0;
     uint16_t blockSize = 0;
-
     QString logDir;
-    QString calcKeyDllPath;
-    QString calcKeyVariant;
     bool enableLogging = false;
     QString loggingPath;
     bool enableTesterPresent = false;
+    UnlockParameter unlockParamiter;
+
+    RoutingIds  routingIdDef;
 };
 
 struct VBFFileInfoToDownLoad{
@@ -47,6 +64,10 @@ struct VBFFileInfoToDownLoad{
     VBF vbfInfo;
     QList<UserDefineService> ServiceBeforeDownload;
     QList<UserDefineService> ServiceAfterDownload;
+};
+
+struct ProgrammeSettings{
+    QString logDir; //日志目录
 };
 
 template<typename T>

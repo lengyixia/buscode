@@ -9,8 +9,6 @@
 #include <QDir>
 
 const QByteArray ProgrameSession = QByteArrayLiteral("\x10\x02");
-const QByteArray RequestSeed = QByteArrayLiteral("\x27\x01");
-const QByteArray SendKey = QByteArrayLiteral("\x27\x02");
 const QByteArray EndTranster = QByteArrayLiteral("\x37\x00");
 
 QStringList ECUDownloader::canChnUsedList;
@@ -107,7 +105,7 @@ void ECUDownloader::startDownLoad()
     if(downLoadThread.joinable())
         downLoadThread.join();
     chnNameArray = ui->comboBox->currentText().toLatin1().data();
-
+    ui->testConnect->setEnabled(false);
     downLoadIsRunning=true;   
     ui->pushButton->setText("Stop");
 
@@ -121,12 +119,11 @@ void ECUDownloader::startDownLoad()
     QString str="***Download Start***";
     displayAndLog(str,0,0);
     ui->progressBar->setValue(0);
-    StartDoCanAutoTesterPresent(chnNameArray.data(),0,1000,nullptr);
     downLoadThread=std::thread([this](){
 
         //加个延迟，防止界面一闪而过，用户不知道刷了没
         QString displayStr;
-        std::this_thread::sleep_for(std::chrono::seconds(10));
+        std::this_thread::sleep_for(std::chrono::seconds(3));
         int ret=enterDownLoadSession();    
         if(ret)
         {
@@ -151,6 +148,7 @@ void ECUDownloader::startDownLoad()
         userStopDownLoad=false;
         QMetaObject::invokeMethod(this,[this](){
             ui->pushButton->setText("Start");
+            ui->testConnect->setEnabled(true);
         });
         {
             QMutexLocker lock(&mutex);
@@ -671,5 +669,20 @@ void ECUDownloader::on_pushButton_clicked()
         if(downLoadThread.joinable())
             downLoadThread.join();
     }
+}
+
+
+void ECUDownloader::on_testConnect_clicked()
+{
+    int ret=enterDownLoadSession();
+    QString displayStr;
+    if(ret)
+    {
+        QString displayStr=QString("%1 Connect Ecu Fail:%2,Abort!").arg(getCurentTimeStr()).arg(ret);
+        displayAndLog(displayStr,0,ret);
+    }
+    displayStr=QString("%1 Connect Ecu Success!").arg(getCurentTimeStr());
+    displayAndLog(displayStr,0,0);
+
 }
 
