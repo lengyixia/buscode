@@ -50,10 +50,9 @@ struct DIAGNOSE_PARAMETER
     uint8_t transmitFramePadding = 0;
     uint8_t stmin = 0;
     uint16_t blockSize = 0;
-    QString logDir;
-    bool enableLogging = false;
-    QString loggingPath;
+
     bool enableTesterPresent = false;
+
     UnlockParameter unlockParamiter;
 
     RoutingIds  routingIdDef;

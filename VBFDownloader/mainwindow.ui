@@ -120,7 +120,7 @@ border: none;
        <string notr="true">background-color: rgb(220, 220, 220);</string>
       </property>
       <property name="currentIndex">
-       <number>0</number>
+       <number>1</number>
       </property>
       <widget class="QWidget" name="projectPage">
        <layout class="QHBoxLayout" name="horizontalLayout_2">
@@ -478,7 +478,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="Icon.qrc">
-            <normaloff>:/resource/open_pro.svg</normaloff>:/resource/open_pro.svg</iconset>
+            <normaloff>:/resource/programesetting.png</normaloff>:/resource/programesetting.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -519,7 +519,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="Icon.qrc">
-            <normaloff>:/resource/open_pro.svg</normaloff>:/resource/open_pro.svg</iconset>
+            <normaloff>:/resource/about.svg</normaloff>:/resource/about.svg</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -558,7 +558,6 @@ border: none;
        <widget class="QGroupBox" name="ecugroupbox">
         <property name="font">
          <font>
-          <weight>75</weight>
           <bold>true</bold>
          </font>
         </property>

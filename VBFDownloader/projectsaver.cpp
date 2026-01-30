@@ -1,4 +1,4 @@
-#include "projectsaver.h"
+﻿#include "projectsaver.h"
 #include "mainwindow.h"
 #include "ecudownloader.h"
 
@@ -68,8 +68,8 @@ void ProjectSaver::saveVBFFiles(QSettings &settings)
 
 void ProjectSaver::saveUdsAndChannelParameter(QSettings &settings)
 {
-    auto udsParameter = m_mainWindow.getDiagParamiter();
-    settings.beginGroup("UDSANDCHANNELPARAMETER");
+    auto& udsParameter = m_mainWindow.getDiagParamiter();
+    settings.beginGroup("UDSTransferSetting");
     settings.setValue("RequestId", udsParameter.requestId);
     settings.setValue("ResponseId", udsParameter.responseId);
     settings.setValue("UseFramePadding", udsParameter.useTransmitPadding);
@@ -79,8 +79,22 @@ void ProjectSaver::saveUdsAndChannelParameter(QSettings &settings)
     settings.setValue("UseCanFd", udsParameter.useCanFd);
     settings.setValue("MaxDlc", udsParameter.maxCanFdDlc);
     settings.setValue("EnableBrs", udsParameter.enableBrs);
-    settings.setValue("EnableLogging", udsParameter.enableLogging);
-    settings.setValue("LoggingPath", udsParameter.loggingPath);
+    settings.endGroup();
+
+    settings.beginGroup("UnlockParamiter");
+    settings.setValue("DllPath", udsParameter.unlockParamiter.calcKeyDllPath);
+    settings.setValue("variantKey", udsParameter.unlockParamiter.calcKeyVariant);
+    settings.setValue("keyType",udsParameter.unlockParamiter.calkKeyFromDll);
+    settings.setValue("unlockLevel",udsParameter.unlockParamiter.unlockLevel);
+    settings.setValue("userKey",udsParameter.unlockParamiter.userKey);
+    settings.endGroup();
+
+    settings.beginGroup("ProgrameSetting");
+    auto& proSet=m_mainWindow.getProgrameSettings();
+    settings.setValue("LoggingPath", proSet.logDir);
+    settings.endGroup();
+
+    settings.beginGroup("ChannelSetting");
     auto channelParameter = m_mainWindow.getChnParamiter();
     settings.setValue("UseChannelSettings", channelParameter.enable);
     settings.setValue("ABaudRate", channelParameter.aBaudrate);

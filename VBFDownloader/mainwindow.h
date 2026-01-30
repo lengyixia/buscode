@@ -35,11 +35,12 @@ public:
     void setUseChannelSettings(bool useChannelSettings);
     void setDiagnoseParameter(const DIAGNOSE_PARAMETER& parameter);
     void setChannelSettings(const CHANNEL_PARAMETER& parameter);
-    static  CHANNEL_PARAMETER& getChnParamiter(){return m_channelParameter;}
-    static  DIAGNOSE_PARAMETER& getDiagParamiter(){return m_diagnoseParameter;}
-    static  ProgrammeSettings& getProgrameSettings(){return programeSetting;}
-    static  QList<VBFFileInfoToDownLoad>& getFileToDownLoad(){return m_vbfInfoList;}
     bool getFileToDownLoadByName(const QString &vbfPath, VBFFileInfoToDownLoad *&fileToDownLoad);
+
+    static  CHANNEL_PARAMETER& getChnParamiter();
+    static  DIAGNOSE_PARAMETER& getDiagParamiter();
+    static  ProgrammeSettings& getProgrameSettings();
+    static  QList<VBFFileInfoToDownLoad>& getFileToDownLoad();
 
 private slots:
     void on_toolButton__project_clicked();
@@ -53,6 +54,9 @@ private slots:
     void closeEvent(QCloseEvent* e)override;
 
     void on_toolButton_ActiveMessageConfig_clicked();
+    void on_toolButton_open_2_clicked();
+
+    void on_toolButton_open_3_clicked();
 
 signals:
     void canChannelChanged(const QStringList& list);
