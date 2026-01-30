@@ -3,6 +3,7 @@
 #include "Debus_CAN.h"
 #include <QFileDialog>
 #include <QDebug>
+#include <QMessageBox>
 
 UdsChannelParameterSettingDialog::UdsChannelParameterSettingDialog(CHANNEL_PARAMETER &channelParameter,  DIAGNOSE_PARAMETER &udsParameter, QWidget *parent) :
     QDialog(parent),
@@ -12,9 +13,9 @@ UdsChannelParameterSettingDialog::UdsChannelParameterSettingDialog(CHANNEL_PARAM
 {
     ui->setupUi(this);
     initParameter();
-    ui->lineEdit_responseId_2->hide();
     setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
     setWindowTitle("UDS Parameter Configuration");
+
 }
 
 UdsChannelParameterSettingDialog::~UdsChannelParameterSettingDialog()
@@ -72,12 +73,12 @@ void UdsChannelParameterSettingDialog::on_toolButton_loaddllPath_clicked()
 {
     QString dllPath = QFileDialog::getOpenFileName(this);
     ui->lineEdit_dllPath->setText(dllPath);
-    m_udsParameter.calcKeyDllPath = dllPath;
+    m_udsParameter.unlockParamiter.calcKeyDllPath=dllPath;
 }
 
 void UdsChannelParameterSettingDialog::on_lineEdit_variantkey_editingFinished()
 {
-    m_udsParameter.calcKeyVariant = ui->lineEdit_variantkey->text();
+    m_udsParameter.unlockParamiter.calcKeyVariant=ui->lineEdit_variantkey->text();
 }
 
 void UdsChannelParameterSettingDialog::initParameter()
@@ -91,9 +92,6 @@ void UdsChannelParameterSettingDialog::initParameter()
     ui->checkBox_diagnoseOverFd->setCheckState(m_udsParameter.useCanFd? Qt::CheckState::Checked: Qt::CheckState::Unchecked);
     ui->comboBox_canFdDlc->setCurrentText(QString::number(m_udsParameter.maxCanFdDlc));
     ui->checkBox_enableBrs->setCheckState(m_udsParameter.enableBrs? Qt::CheckState::Checked: Qt::CheckState::Unchecked);
-    ui->lineEdit_dllPath->setText(m_udsParameter.calcKeyDllPath);
-    ui->lineEdit_variantkey->setText(m_udsParameter.calcKeyVariant);
-    ui->lineEdit_loggingPath->setText(m_udsParameter.loggingPath);
     ui->groupBox_4->setChecked(m_channelParameter.enable);
     QMap<unsigned long long, QString> baudrateMap = {
         { 50000, "50k"}, { 100000, "100k"}, { 125000, "125k"}, { 160000, "160k"},
@@ -111,14 +109,16 @@ void UdsChannelParameterSettingDialog::initParameter()
     }
     ui->comboBox_aSamplingpoint->setCurrentText(QString::number(m_channelParameter.aSamplePoint, 'f', 2));
     ui->comboBox_bSamplingpoint->setCurrentText(QString::number(m_channelParameter.bSamplePoint, 'f', 2));
+
+    ui->comboBox->setCurrentText(QString::number(m_udsParameter.unlockParamiter.unlockLevel));
+    ui->radioButton->setChecked(m_udsParameter.unlockParamiter.calkKeyFromDll);
+    ui->radioButton_2->setChecked(!m_udsParameter.unlockParamiter.calkKeyFromDll);
+    ui->lineEdit_dllPath->setText(m_udsParameter.unlockParamiter.calcKeyDllPath);
+    ui->lineEdit_variantkey->setText(m_udsParameter.unlockParamiter.calcKeyVariant);
+    ui->lineEdit->setText(m_udsParameter.unlockParamiter.userKey);
+
 }
 
-void UdsChannelParameterSettingDialog::on_toolButton_configLoggingPath_clicked()
-{
-    QString loggingPath = QFileDialog::getExistingDirectory(this);
-    m_udsParameter.loggingPath = loggingPath;
-    ui->lineEdit_loggingPath->setText(m_udsParameter.loggingPath);
-}
 
 void UdsChannelParameterSettingDialog::on_comboBox_aBaudrate_currentIndexChanged(const QString &arg1)
 {
@@ -166,3 +166,51 @@ void UdsChannelParameterSettingDialog::on_checkBox_testerPresent_stateChanged(in
 {
     m_udsParameter.enableTesterPresent = arg1;
 }
+
+void UdsChannelParameterSettingDialog::on_buttonBox_accepted()
+{
+    if(ui->radioButton->isChecked())
+    {
+        if(ui->lineEdit_dllPath->text().isEmpty())
+        {
+            QMessageBox::critical(this,"Error","The Calc key dll path not configured!");
+            return;
+        }
+    }
+
+    if(ui->radioButton_2->isChecked())
+    {
+        if(ui->lineEdit->text().isEmpty())
+        {
+            QMessageBox::critical(this,"Error","The user define key not configured!");
+            return;
+        }
+    }
+
+    accept();
+}
+
+
+void UdsChannelParameterSettingDialog::on_comboBox_currentTextChanged(const QString &arg1)
+{
+    m_udsParameter.unlockParamiter.unlockLevel=arg1.toInt();
+}
+
+
+void UdsChannelParameterSettingDialog::on_radioButton_clicked()
+{
+    m_udsParameter.unlockParamiter.calkKeyFromDll=true;
+}
+
+
+void UdsChannelParameterSettingDialog::on_radioButton_2_clicked()
+{
+    m_udsParameter.unlockParamiter.calkKeyFromDll=false;
+}
+
+
+void UdsChannelParameterSettingDialog::on_lineEdit_editingFinished()
+{
+    m_udsParameter.unlockParamiter.userKey=ui->lineEdit->text();
+}
+

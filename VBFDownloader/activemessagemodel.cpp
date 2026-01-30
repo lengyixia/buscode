@@ -81,35 +81,54 @@ bool ActiveMessageModel::setData(const QModelIndex &index, const QVariant &value
         {
         switch (msgCol) {
         case ColumnType::Delay:
+        {
             int delay = value.toString().toInt();
-            if (message->getMessageDelay())
-            {
-                message->setMessageDelay(delay);
-                emit dataChanged(index, index);
-            }
-            quint32 id = value.toString().toLongLong(nullptr,16);
-            if(message->getId() != id)
-            {
-                msgdata->setId(id);
-                emit dataChanged(index,index);
-            }
+            message->setMessageDelay(delay);
+            emit dataChanged(index, index);
             return true;
         }
-
-        case ColumnType::Delay:
-            return message->setMessageDelay(value.toUInt());
         case ColumnType::Period:
-            return message->getMessagePeriod();
+        {
+            int period = value.toString().toInt();
+            message->setMessagePeriod(period);
+            emit dataChanged(index, index);
+            return true;
+        }
         case ColumnType::FrameType:
-            return message->getFrameType();
+        {
+            int frameType = value.toString().toInt();
+            message->setFrameType(frameType);
+            emit dataChanged(index, index);
+            return true;
+        }
         case ColumnType::EnableBrs:
-            return message->isEnableBrs();
+        {
+            bool enableBrs = value.toBool();
+            message->enableBrs(enableBrs);
+            emit dataChanged(index, index);
+            return true;
+        }
         case ColumnType::MsgID:
-            return message->getMessageId();
+        {
+            int messageId = message->getMessageId();
+            message->setMessageId(messageId);
+            emit dataChanged(index, index);
+            return true;
+        }
         case ColumnType::Length:
-            return message->getDataLenght();
+        {
+            int length = value.toString().toInt();
+            message->setDataLength(length);
+            emit dataChanged(index, index);
+            return true;
+        }
         case ColumnType::Data:
-            return message->getData().toHex().toUpper();
+        {
+            QByteArray data = value.toByteArray();
+            message->setData(data);
+            emit dataChanged(index, index);
+            return true;
+        }
         default:
             break;
         }
@@ -118,18 +137,43 @@ bool ActiveMessageModel::setData(const QModelIndex &index, const QVariant &value
             switch (msgCol)
             {
             case ColumnType::Enable:
-                return message->isEnable();
+            {
+                bool enable = value.toBool();
+                message->setEnable(enable);
+                emit dataChanged(index, index);
+                return true;
+            }
             case ColumnType::EnableBrs:
-                return message->isEnableBrs();
+            {
+                bool enableBrs = value.toBool();
+                message->enableBrs(enableBrs);
+                emit dataChanged(index, index);
+                return true;
+            }
             default:
                 break;
             }
         }
     }
-    return QVariant();
+    }
+    return false;
 }
 
 QVariant ActiveMessageModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
+    if ((orientation == Qt::Vertical) && (role == Qt::DisplayRole)) {
+        return (section < m_activeMessageList.size() ? QString::number(section+1) : "");
+    }
 
+    return QAbstractItemModel::headerData(section, orientation, role);
+}
+
+void ActiveMessageModel::addNewRow(int row)
+{
+    if(row != m_activeMessageList.size()) return;
+
+    ActivePeriodicMessage *cpm = new ActivePeriodicMessage;
+    cpm->setEnable(false);
+    m_activeMessageList.append(cpm);
+    emit dataChanged(index(row,0,QModelIndex()),index(row,columnCount()-1,QModelIndex()));
 }

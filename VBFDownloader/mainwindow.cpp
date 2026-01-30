@@ -9,6 +9,7 @@
 #include "flashingfileconfigdialog.h"
 #include "udschannelparametersettingdialog.h"
 #include "vbffilemanagerdialog.h"
+#include "activemessageconfigdialog.h"
 
 #include <QFileDialog>
 #include <QMessageBox>
@@ -161,6 +162,14 @@ void MainWindow::setChannelSettings(const CHANNEL_PARAMETER &parameter)
     m_channelParameter = parameter;
 }
 
+CHANNEL_PARAMETER &MainWindow::getChnParamiter(){return m_channelParameter;}
+
+DIAGNOSE_PARAMETER &MainWindow::getDiagParamiter(){return m_diagnoseParameter;}
+
+ProgrammeSettings &MainWindow::getProgrameSettings(){return programeSetting;}
+
+QList<VBFFileInfoToDownLoad> &MainWindow::getFileToDownLoad(){return m_vbfInfoList;}
+
 bool MainWindow::getVBFInfoByName(const QString &vbfPath, VBF *vbfInfo)
 {
     for (auto &vbfPair: m_vbfInfoList)
@@ -197,7 +206,6 @@ void MainWindow::clearPrject()
     m_channelParameter.bBaudrate = 0;
     m_channelParameter.bSamplePoint = 0;
     m_diagnoseParameter.stmin = 0;
-    m_diagnoseParameter.logDir.clear();
     m_diagnoseParameter.reqExtId = 0;
     m_diagnoseParameter.useCanFd = false;
     m_diagnoseParameter.blockSize = 0;
@@ -205,13 +213,9 @@ void MainWindow::clearPrject()
     m_diagnoseParameter.requestId = 0;
     m_diagnoseParameter.respExtId = 0;
     m_diagnoseParameter.responseId = 0;
-    m_diagnoseParameter.loggingPath.clear();
     m_diagnoseParameter.maxCanFdDlc = 0;
     m_diagnoseParameter.useReqExtDd = false;
     m_diagnoseParameter.useRespExtId = false;
-    m_diagnoseParameter.enableLogging = false;
-    m_diagnoseParameter.calcKeyDllPath.clear();
-    m_diagnoseParameter.calcKeyVariant.clear();
     m_diagnoseParameter.flowControlPadding = 0;
     m_diagnoseParameter.useTransmitPadding = false;
     m_diagnoseParameter.transmitFramePadding = 0;
@@ -328,4 +332,5 @@ void MainWindow::closeEvent(QCloseEvent *e)
     }
     e->accept();
 }
+
 

@@ -17,6 +17,7 @@ SOURCES += \
     logwriter.cpp \
     main.cpp \
     mainwindow.cpp \
+    programesettingdialog.cpp \
     projectloader.cpp \
     projectsaver.cpp \
     udschannelparametersettingdialog.cpp \
@@ -29,6 +30,7 @@ HEADERS += \
     ecudownloader.h \
     flashingfileconfigdialog.h \
     logwriter.h \
+    programesettingdialog.h \
     projectloader.h \
     projectsaver.h \
     globaldefine.h \
@@ -42,6 +44,7 @@ FORMS += \
     ecudownloader.ui \
     flashingfileconfigdialog.ui \
     mainwindow.ui \
+    programesettingdialog.ui \
     udschannelparametersettingdialog.ui \
     vbffilemanagerdialog.ui
 
