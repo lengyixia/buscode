@@ -120,7 +120,7 @@ border: none;
        <string notr="true">background-color: rgb(220, 220, 220);</string>
       </property>
       <property name="currentIndex">
-       <number>1</number>
+       <number>0</number>
       </property>
       <widget class="QWidget" name="projectPage">
        <layout class="QHBoxLayout" name="horizontalLayout_2">
@@ -393,6 +393,47 @@ border: none;
             </property>
            </widget>
           </item>
+          <item>
+           <widget class="QToolButton" name="toolButton_ActiveMessageConfig">
+            <property name="minimumSize">
+             <size>
+              <width>130</width>
+              <height>0</height>
+             </size>
+            </property>
+            <property name="maximumSize">
+             <size>
+              <width>130</width>
+              <height>16777215</height>
+             </size>
+            </property>
+            <property name="autoFillBackground">
+             <bool>false</bool>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">border:none;</string>
+            </property>
+            <property name="text">
+             <string>Stop All</string>
+            </property>
+            <property name="icon">
+             <iconset resource="Icon.qrc">
+              <normaloff>:/resource/stop.svg</normaloff>:/resource/stop.svg</iconset>
+            </property>
+            <property name="iconSize">
+             <size>
+              <width>35</width>
+              <height>35</height>
+             </size>
+            </property>
+            <property name="autoExclusive">
+             <bool>true</bool>
+            </property>
+            <property name="toolButtonStyle">
+             <enum>Qt::ToolButtonTextUnderIcon</enum>
+            </property>
+           </widget>
+          </item>
          </layout>
         </item>
         <item>
@@ -517,6 +558,7 @@ border: none;
        <widget class="QGroupBox" name="ecugroupbox">
         <property name="font">
          <font>
+          <weight>75</weight>
           <bold>true</bold>
          </font>
         </property>

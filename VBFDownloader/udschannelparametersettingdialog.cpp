@@ -72,12 +72,11 @@ void UdsChannelParameterSettingDialog::on_toolButton_loaddllPath_clicked()
 {
     QString dllPath = QFileDialog::getOpenFileName(this);
     ui->lineEdit_dllPath->setText(dllPath);
-    m_udsParameter.calcKeyDllPath = dllPath;
 }
 
 void UdsChannelParameterSettingDialog::on_lineEdit_variantkey_editingFinished()
 {
-    m_udsParameter.calcKeyVariant = ui->lineEdit_variantkey->text();
+
 }
 
 void UdsChannelParameterSettingDialog::initParameter()
@@ -91,8 +90,6 @@ void UdsChannelParameterSettingDialog::initParameter()
     ui->checkBox_diagnoseOverFd->setCheckState(m_udsParameter.useCanFd? Qt::CheckState::Checked: Qt::CheckState::Unchecked);
     ui->comboBox_canFdDlc->setCurrentText(QString::number(m_udsParameter.maxCanFdDlc));
     ui->checkBox_enableBrs->setCheckState(m_udsParameter.enableBrs? Qt::CheckState::Checked: Qt::CheckState::Unchecked);
-    ui->lineEdit_dllPath->setText(m_udsParameter.calcKeyDllPath);
-    ui->lineEdit_variantkey->setText(m_udsParameter.calcKeyVariant);
     ui->lineEdit_loggingPath->setText(m_udsParameter.loggingPath);
     ui->groupBox_4->setChecked(m_channelParameter.enable);
     QMap<unsigned long long, QString> baudrateMap = {

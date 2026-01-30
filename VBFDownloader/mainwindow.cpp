@@ -9,6 +9,7 @@
 #include "flashingfileconfigdialog.h"
 #include "udschannelparametersettingdialog.h"
 #include "vbffilemanagerdialog.h"
+#include "activemessageconfigdialog.h"
 
 #include <QFileDialog>
 #include <QMessageBox>
@@ -210,8 +211,6 @@ void MainWindow::clearPrject()
     m_diagnoseParameter.useReqExtDd = false;
     m_diagnoseParameter.useRespExtId = false;
     m_diagnoseParameter.enableLogging = false;
-    m_diagnoseParameter.calcKeyDllPath.clear();
-    m_diagnoseParameter.calcKeyVariant.clear();
     m_diagnoseParameter.flowControlPadding = 0;
     m_diagnoseParameter.useTransmitPadding = false;
     m_diagnoseParameter.transmitFramePadding = 0;
@@ -329,3 +328,8 @@ void MainWindow::closeEvent(QCloseEvent *e)
     e->accept();
 }
 
+
+void MainWindow::on_toolButton_ActiveMessageConfig_clicked()
+{
+    ActiveMessageConfigDialog dialog;
+}

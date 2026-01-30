@@ -97,8 +97,6 @@ void ProjectLoader::loadUdsAndChannelParameter(QSettings &settings)
     diagnoseParameter.useCanFd = settings.value("UseCanFd").toBool();
     diagnoseParameter.maxCanFdDlc = settings.value("MaxDlc").toUInt();
     diagnoseParameter.enableBrs = settings.value("EnableBrs").toBool();
-    diagnoseParameter.calcKeyDllPath = settings.value("DllPath").toString();
-    diagnoseParameter.calcKeyVariant = settings.value("variantKey").toString();
     diagnoseParameter.enableLogging = settings.value("EnableLogging").toBool();
     diagnoseParameter.loggingPath = settings.value("LoggingPath").toString();
     channelParameter.enable = settings.value("UseChannelSettings").toBool();
