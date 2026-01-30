@@ -11,10 +11,13 @@ CONFIG += c++17
 SOURCES += \
     aboutdialog.cpp \
     activemessageconfigdialog.cpp \
-    activemessagemodel.cpp \
     activeperiodicmessage.cpp \
     ecudownloader.cpp \
     flashingfileconfigdialog.cpp \
+    hexeditdialog.cpp \
+    hexitemmodel.cpp \
+    hextableview.cpp \
+    hierarchicalheaderview.cpp \
     logwriter.cpp \
     main.cpp \
     mainwindow.cpp \
@@ -27,10 +30,13 @@ SOURCES += \
 HEADERS += \
     aboutdialog.h \
     activemessageconfigdialog.h \
-    activemessagemodel.h \
     activeperiodicmessage.h \
     ecudownloader.h \
     flashingfileconfigdialog.h \
+    hexeditdialog.h \
+    hexitemmodel.h \
+    hextableview.h \
+    hierarchicalheaderview.h \
     logwriter.h \
     programesettingdialog.h \
     projectloader.h \
@@ -46,6 +52,7 @@ FORMS += \
     activemessageconfigdialog.ui \
     ecudownloader.ui \
     flashingfileconfigdialog.ui \
+    hexeditdialog.ui \
     mainwindow.ui \
     programesettingdialog.ui \
     udschannelparametersettingdialog.ui \

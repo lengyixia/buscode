@@ -132,6 +132,23 @@ void VbfFileManagerDialog::on_toolButton_flashingFileConfig_clicked()
                     dialog.exec();
                 }
             }
+            else if(itemRole == BLOCK_ITEM)
+            {
+                auto fileIndex = leftIndex.parent();
+                if (fileIndex.isValid())
+                {
+                    auto fileRow = fileIndex.row();
+                    if (fileRow < m_vbfInfoList.size())
+                    {
+                        auto blockRow = leftIndex.row();
+                        if (blockRow < m_vbfInfoList[fileRow].vbfInfo.dataBlocks.size())
+                        {
+                            FlashingFileConfigDialog dialog(m_vbfInfoList[fileRow].vbfInfo.dataBlocks[blockRow], this);
+                            dialog.exec();
+                        }
+                    }
+                }
+            }
         }
     }
 }
