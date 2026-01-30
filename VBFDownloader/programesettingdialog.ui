@@ -152,34 +152,18 @@
  </resources>
  <connections>
   <connection>
-   <sender>pushButton</sender>
-   <signal>clicked()</signal>
-   <receiver>ProgrameSettingDialog</receiver>
-   <slot>accept()</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>276</x>
-     <y>276</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>39</x>
-     <y>222</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
    <sender>pushButton_2</sender>
    <signal>clicked()</signal>
    <receiver>ProgrameSettingDialog</receiver>
    <slot>reject()</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>365</x>
-     <y>281</y>
+     <x>342</x>
+     <y>276</y>
     </hint>
     <hint type="destinationlabel">
-     <x>342</x>
-     <y>225</y>
+     <x>127</x>
+     <y>212</y>
     </hint>
    </hints>
   </connection>

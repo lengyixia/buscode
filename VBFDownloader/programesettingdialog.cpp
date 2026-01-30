@@ -1,14 +1,32 @@
 ﻿#include "programesettingdialog.h"
 #include "ui_programesettingdialog.h"
+#include <QFileDialog>
 
-ProgrameSettingDialog::ProgrameSettingDialog(QWidget *parent)
+ProgrameSettingDialog::ProgrameSettingDialog(ProgrammeSettings &set,QWidget *parent)
     : QDialog(parent)
-    , ui(new Ui::ProgrameSettingDialog)
+    , ui(new Ui::ProgrameSettingDialog),prosettings(set)
 {
     ui->setupUi(this);
 }
+
 
 ProgrameSettingDialog::~ProgrameSettingDialog()
 {
     delete ui;
 }
+
+void ProgrameSettingDialog::on_pushButton_clicked()
+{
+    prosettings.logDir=ui->lineEdit_loggingPath->text();
+    accept();
+}
+
+
+void ProgrameSettingDialog::on_toolButton_configLoggingPath_clicked()
+{
+    ui->lineEdit_loggingPath->setText(QFileDialog::getExistingDirectory(this,
+                                                                           "Please select a dictory",
+                                                                           "",
+                                                                           QFileDialog::ShowDirsOnly));
+}
+

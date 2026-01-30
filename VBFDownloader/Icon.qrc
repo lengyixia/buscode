@@ -13,5 +13,7 @@
         <file>resource/selectFile.svg</file>
         <file>resource/VbfFileSetting.svg</file>
         <file>resource/transmitsetting.svg</file>
+        <file>resource/about.svg</file>
+        <file>resource/programesetting.png</file>
     </qresource>
 </RCC>

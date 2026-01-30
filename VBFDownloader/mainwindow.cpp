@@ -10,6 +10,8 @@
 #include "udschannelparametersettingdialog.h"
 #include "vbffilemanagerdialog.h"
 #include "activemessageconfigdialog.h"
+#include "programesettingdialog.h"
+#include "aboutdialog.h"
 
 #include <QFileDialog>
 #include <QMessageBox>
@@ -69,6 +71,7 @@ MainWindow::MainWindow(QWidget *parent)
     };
     SetChnsChangeCallBackOBj(f);
     initToolButton();
+    ui->stackedWidget->setCurrentWidget(ui->projectPage);
 }
 
 MainWindow::~MainWindow()
@@ -333,4 +336,18 @@ void MainWindow::closeEvent(QCloseEvent *e)
     e->accept();
 }
 
+
+
+void MainWindow::on_toolButton_open_2_clicked()
+{
+    ProgrameSettingDialog pdiag(programeSetting,this);
+    pdiag.exec();
+}
+
+
+void MainWindow::on_toolButton_open_3_clicked()
+{
+    AboutDialog abdiag(this);
+    abdiag.exec();
+}
 
