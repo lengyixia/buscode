@@ -1,4 +1,4 @@
-#include "projectloader.h"
+﻿#include "projectloader.h"
 #include <QSettings>
 #include <QFileInfo>
 
@@ -85,9 +85,8 @@ void ProjectLoader::loadVBFFiles(QSettings &settings)
 
 void ProjectLoader::loadUdsAndChannelParameter(QSettings &settings)
 {
-    settings.beginGroup("UDSANDCHANNELPARAMETER");
+    settings.beginGroup("UDSTransferSetting");
     auto &diagnoseParameter = m_mainWindow.getDiagParamiter();
-    auto &channelParameter = m_mainWindow.getChnParamiter();
     diagnoseParameter.requestId = settings.value("RequestId").toUInt();
     diagnoseParameter.responseId = settings.value("ResponseId").toUInt();
     diagnoseParameter.useTransmitPadding = settings.value("UseFramePadding").toBool();
@@ -97,10 +96,25 @@ void ProjectLoader::loadUdsAndChannelParameter(QSettings &settings)
     diagnoseParameter.useCanFd = settings.value("UseCanFd").toBool();
     diagnoseParameter.maxCanFdDlc = settings.value("MaxDlc").toUInt();
     diagnoseParameter.enableBrs = settings.value("EnableBrs").toBool();
-    diagnoseParameter.calcKeyDllPath = settings.value("DllPath").toString();
-    diagnoseParameter.calcKeyVariant = settings.value("variantKey").toString();
-    diagnoseParameter.enableLogging = settings.value("EnableLogging").toBool();
-    diagnoseParameter.loggingPath = settings.value("LoggingPath").toString();
+    settings.endGroup();
+
+    //unlock para
+    settings.beginGroup("UnlockParamiter");
+    diagnoseParameter.unlockParamiter.calkKeyFromDll = settings.value("keyType").toBool();
+    diagnoseParameter.unlockParamiter.calcKeyDllPath = settings.value("DllPath").toString();
+    diagnoseParameter.unlockParamiter.unlockLevel = settings.value("unlockLevel").toInt();
+    diagnoseParameter.unlockParamiter.userKey = settings.value("userKey").toString();
+    diagnoseParameter.unlockParamiter.calcKeyVariant = settings.value("variantKey").toString();
+    settings.endGroup();
+    //
+
+    settings.beginGroup("ProgrameSetting");
+    auto& proSet=m_mainWindow.getProgrameSettings();
+    proSet.logDir = settings.value("LoggingPath").toString();
+    settings.endGroup();
+
+    settings.beginGroup("ChannelSetting");
+    auto &channelParameter = m_mainWindow.getChnParamiter();
     channelParameter.enable = settings.value("UseChannelSettings").toBool();
     channelParameter.aBaudrate = settings.value("ABaudRate").toULongLong();
     channelParameter.aSamplePoint = settings.value("ASamplePoint").toFloat();
