@@ -5,6 +5,7 @@
 #include <vector>
 #include "VbfStruct.h"
 #include "vbfdownloaderdefine.h"
+#include "ecudownloader.h"
 
 class DebusVbfParser;
 using namespace std;
@@ -17,6 +18,9 @@ struct VbfFileToDownLoad
     vector<UserDefineService> afterFlush;
 };
 
+using EcuDownLoaderPtr = shared_ptr<EcuDownLoader>;
+using VbfFileToDownLoadPtr = std::shared_ptr<VbfFileToDownLoad>;
+
 class VbfDownLoaderManager
 {
 public:
@@ -24,12 +28,26 @@ public:
     // 加载VBF文件
     int loadVbfFile(const string &vbfPath, VbfDownloadLib::VBFFILEHANDLE* handle);
     int removeVbfFile(VbfDownloadLib::VBFFILEHANDLE handle);
+    int moveUpVbfFile(VbfDownloadLib::VBFFILEHANDLE handle);
     int addServiceBeforeFlush(VbfDownloadLib::VBFFILEHANDLE handle, const UserDefineService &userService);
     int addServiceAfterFlush(VbfDownloadLib::VBFFILEHANDLE handle, const UserDefineService &userService);
+    int addServiceBeforeBlock(VbfDownloadLib::VBFFILEHANDLE handle, uint16_t blockIndex, const UserDefineService &userService);
+    int addServiceAfterBlock(VbfDownloadLib::VBFFILEHANDLE handle, uint16_t blockIndex, const UserDefineService &userService);
+    int getVbfInfo(VbfDownloadLib::VBFFILEHANDLE handle, VbfDownloadLib::VbfFileInfo *vbfInfo);
+    int setTransParamiter(const VbfDownloadLib::DiagParamit *para);
+    static VbfDownloadLib::DiagParamit getDiagnoseParameter();
+    static vector<pair<VbfDownloadLib::VBFFILEHANDLE, VbfFileToDownLoadPtr>> getLoadedFiles();
+    int createEcuInstance(VbfDownloadLib::DOWNLOADINS *handle);
+    int removeEcuInstance(VbfDownloadLib::DOWNLOADINS handle);
+    int setDownLoadInsTransPort(VbfDownloadLib::DOWNLOADINS handle, VbfDownloadLib::TransProtocol protocol, const string &chnName);
+    int startDownLoad(VbfDownloadLib::DOWNLOADINS ins, VbfDownloadLib::downloadresultcb cb);
+    int stopDownLoad(VbfDownloadLib::DOWNLOADINS ins);
 
 private:
     std::shared_ptr<DebusVbfParser> m_vbfParser = nullptr;
-    vector<pair<VbfDownloadLib::VBFFILEHANDLE, VbfFileToDownLoad>> m_loadedVbfInfo;
+    static vector<pair<VbfDownloadLib::VBFFILEHANDLE, VbfFileToDownLoadPtr>> m_loadedVbfInfo;
+    static VbfDownloadLib::DiagParamit m_diagnoseParameter;
+    static vector<pair<VbfDownloadLib::DOWNLOADINS, EcuDownLoaderPtr>> m_configEcu;
 };
 
 extern std::shared_ptr<VbfDownLoaderManager> pVbfDownLoaderManager;

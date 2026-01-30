@@ -9,6 +9,9 @@ CONFIG += c++17
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    activemessageconfigdialog.cpp \
+    activemessagemodel.cpp \
+    activeperiodicmessage.cpp \
     ecudownloader.cpp \
     flashingfileconfigdialog.cpp \
     logwriter.cpp \
@@ -20,6 +23,9 @@ SOURCES += \
     vbffilemanagerdialog.cpp
 
 HEADERS += \
+    activemessageconfigdialog.h \
+    activemessagemodel.h \
+    activeperiodicmessage.h \
     ecudownloader.h \
     flashingfileconfigdialog.h \
     logwriter.h \
@@ -32,6 +38,7 @@ HEADERS += \
     vbffilemanagerdialog.h
 
 FORMS += \
+    activemessageconfigdialog.ui \
     ecudownloader.ui \
     flashingfileconfigdialog.ui \
     mainwindow.ui \

@@ -11,11 +11,13 @@ CONFIG += c++17
 
 SOURCES += \
     debusvbfdownloaderlib.cpp \
+    ecudownloader.cpp \
     vbfdownloadermanager.cpp
 
 HEADERS += \
     DebusVBFDownloaderLib_global.h \
     debusvbfdownloaderlib.h \
+    ecudownloader.h \
     vbfdownloaderdefine.h \
     vbfdownloadermanager.h
 

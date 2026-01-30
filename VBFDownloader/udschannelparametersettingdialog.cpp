@@ -1,6 +1,6 @@
 ﻿#include "udschannelparametersettingdialog.h"
 #include "ui_udschannelparametersettingdialog.h"
-
+#include "Debus_CAN.h"
 #include <QFileDialog>
 #include <QDebug>
 
@@ -160,4 +160,9 @@ void UdsChannelParameterSettingDialog::on_groupBox_4_toggled(bool arg1)
 {
     m_channelParameter.enable = arg1;
     qDebug() << "arg1" << arg1;
+}
+
+void UdsChannelParameterSettingDialog::on_checkBox_testerPresent_stateChanged(int arg1)
+{
+    m_udsParameter.enableTesterPresent = arg1;
 }

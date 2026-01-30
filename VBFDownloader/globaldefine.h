@@ -39,6 +39,7 @@ struct DIAGNOSE_PARAMETER
     QString calcKeyVariant;
     bool enableLogging = false;
     QString loggingPath;
+    bool enableTesterPresent = false;
 };
 
 struct VBFFileInfoToDownLoad{
