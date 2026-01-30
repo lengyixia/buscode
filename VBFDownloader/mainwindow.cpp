@@ -338,7 +338,7 @@ void MainWindow::closeEvent(QCloseEvent *e)
 
 void MainWindow::on_toolButton_ActiveMessageConfig_clicked()
 {
-    ActiveMessageConfigDialog dialog;
+    ActiveMessageConfigDialog dialog(m_activePeriodicMessageList);
     dialog.getActivePeriodicMessageList(m_activePeriodicMessageList);
 }
 

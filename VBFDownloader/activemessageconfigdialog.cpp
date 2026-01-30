@@ -38,12 +38,12 @@ static QCheckBox *getPackageCb(QWidget *w)
 }
 
 
-ActiveMessageConfigDialog::ActiveMessageConfigDialog(QWidget *parent) :
+ActiveMessageConfigDialog::ActiveMessageConfigDialog(const QList<ActivePeriodicMessage> &activePeriodicMessageList, QWidget *parent) :
     QDialog(parent),
     ui(new Ui::ActiveMessageConfigDialog)
 {
     ui->setupUi(this);
-    initActiveMessageConfigDialog();
+    initActiveMessageConfigDialog(activePeriodicMessageList);
 }
 
 ActiveMessageConfigDialog::~ActiveMessageConfigDialog()
@@ -59,19 +59,23 @@ void ActiveMessageConfigDialog::getActivePeriodicMessageList(QList<ActivePeriodi
         int row = ui->tableWidget_periodicMessage->rowCount();
         for (int i = 0; i < row; i++)
         {
-            auto checkBox_Enable = dynamic_cast<QCheckBox*>(ui->tableWidget_periodicMessage->cellWidget(row, 0));
-            auto lineEdit_Delay = dynamic_cast<QLineEdit*>(ui->tableWidget_periodicMessage->cellWidget(row, 1));
-            auto lineEdit_Period = dynamic_cast<QLineEdit*>(ui->tableWidget_periodicMessage->cellWidget(row, 1));
-            auto combox_FrameType = dynamic_cast<QComboBox*>(ui->tableWidget_periodicMessage->cellWidget(row, 1));
-            auto checkBox_Brs = dynamic_cast<QCheckBox*>(ui->tableWidget_periodicMessage->cellWidget(row, 0));
-            auto lineEdit_Id = dynamic_cast<QLineEdit*>(ui->tableWidget_periodicMessage->cellWidget(row, 0));
-            auto combox_Length = dynamic_cast<QComboBox*>(ui->tableWidget_periodicMessage->cellWidget(row, 1));
-            auto lineEdit_Data = dynamic_cast<QLineEdit*>(ui->tableWidget_periodicMessage->cellWidget(row, 1));
+            auto checkBox_Enable = dynamic_cast<QWidget*>(ui->tableWidget_periodicMessage->cellWidget(i, 0));
+            auto lineEdit_Delay = ui->tableWidget_periodicMessage->item(i, 1);
+            auto lineEdit_Period = ui->tableWidget_periodicMessage->item(i, 2);
+            auto combox_FrameType = dynamic_cast<QComboBox*>(ui->tableWidget_periodicMessage->cellWidget(i, 3));
+            auto checkBox_Brs = dynamic_cast<QWidget*>(ui->tableWidget_periodicMessage->cellWidget(i, 4));
+            auto lineEdit_Id = ui->tableWidget_periodicMessage->item(i, 5);
+            auto combox_Length = dynamic_cast<QComboBox*>(ui->tableWidget_periodicMessage->cellWidget(i, 6));
+            auto lineEdit_Data = ui->tableWidget_periodicMessage->item(i, 7);
             if (!checkBox_Enable || !lineEdit_Delay || !lineEdit_Period || !combox_FrameType || !checkBox_Brs || !lineEdit_Id
                     || !combox_Length || !lineEdit_Data)
                 continue;
             ActivePeriodicMessage activeMessage;
-            activeMessage.setEnable(checkBox_Enable->isChecked());
+            auto checkbox = getPackageCb(checkBox_Enable);
+            if (!checkbox)
+                continue;
+
+            activeMessage.setEnable(checkbox->isChecked());
             if (lineEdit_Delay->text().isEmpty())
                 continue;
             activeMessage.setMessageDelay(lineEdit_Delay->text().toInt());
@@ -79,10 +83,13 @@ void ActiveMessageConfigDialog::getActivePeriodicMessageList(QList<ActivePeriodi
                 continue;
             activeMessage.setMessagePeriod(lineEdit_Period->text().toInt());
             activeMessage.setFrameType(combox_FrameType->currentText() == "CAN FD");
-            activeMessage.enableBrs(checkBox_Brs->isChecked());
+            checkbox = getPackageCb(checkBox_Brs);
+            if (!checkbox)
+                continue;
+            activeMessage.enableBrs(checkbox->isChecked());
             if (lineEdit_Id->text().isEmpty())
                 continue;
-            activeMessage.setMessageId(lineEdit_Id->text().toInt());
+            activeMessage.setMessageId(lineEdit_Id->text().toInt(nullptr, 16));
             activeMessage.setDataLength(combox_Length->currentText().toInt());
             if (lineEdit_Data->text().isEmpty())
                 continue;
@@ -92,7 +99,7 @@ void ActiveMessageConfigDialog::getActivePeriodicMessageList(QList<ActivePeriodi
     }
 }
 
-void ActiveMessageConfigDialog::initActiveMessageConfigDialog()
+void ActiveMessageConfigDialog::initActiveMessageConfigDialog(const QList<ActivePeriodicMessage> &activePeriodicMessageList)
 {
     ui->tableWidget_periodicMessage->setStyleSheet("QHeaderView::section{background:#C6C6C6;}"
                                       "QTableCornerButton::section{background:#C6C6C6;}");
@@ -178,7 +185,36 @@ void ActiveMessageConfigDialog::initActiveMessageConfigDialog()
     }
 //     连接双击事件到槽函数
     connect(ui->tableWidget_periodicMessage, &QTableWidget::cellDoubleClicked, this, &ActiveMessageConfigDialog::handleCellDoubleClicked);
+    for (int i = 0; i < activePeriodicMessageList.size(); i++)
+    {
+        auto checkBox_Enable = dynamic_cast<QWidget*>(ui->tableWidget_periodicMessage->cellWidget(i, 0));
+        auto lineEdit_Delay = ui->tableWidget_periodicMessage->item(i, 1);
+        auto lineEdit_Period = ui->tableWidget_periodicMessage->item(i, 2);
+        auto combox_FrameType = dynamic_cast<QComboBox*>(ui->tableWidget_periodicMessage->cellWidget(i, 3));
+        auto checkBox_Brs = dynamic_cast<QWidget*>(ui->tableWidget_periodicMessage->cellWidget(i, 4));
+        auto lineEdit_Id = ui->tableWidget_periodicMessage->item(i, 5);
+        auto combox_Length = dynamic_cast<QComboBox*>(ui->tableWidget_periodicMessage->cellWidget(i, 6));
+        auto lineEdit_Data = ui->tableWidget_periodicMessage->item(i, 7);
+        if (!checkBox_Enable || !lineEdit_Delay || !lineEdit_Period || !combox_FrameType || !checkBox_Brs || !lineEdit_Id
+                || !combox_Length || !lineEdit_Data)
+            continue;
 
+        ActivePeriodicMessage activeMessage = activePeriodicMessageList[i];
+        auto checkbox = getPackageCb(checkBox_Enable);
+        if (!checkbox)
+            continue;
+        checkbox->setChecked(activeMessage.isEnable());
+        lineEdit_Delay->setText(QString::number(activeMessage.getMessageDelay()));
+        lineEdit_Period->setText(QString::number(activeMessage.getMessagePeriod()));
+        combox_FrameType->setCurrentIndex(activeMessage.getFrameType());
+        checkbox = getPackageCb(checkBox_Brs);
+        if (!checkbox)
+            continue;
+        checkbox->setChecked(activeMessage.isEnableBrs());
+        lineEdit_Id->setText(QString("0x%1").arg(QString::number(activeMessage.getMessageId(), 16)));
+        combox_Length->setCurrentText(QString::number(activeMessage.getDataLenght()));
+        lineEdit_Data->setText(activeMessage.getData());
+    }
 }
 
 void ActiveMessageConfigDialog::handleCellDoubleClicked(int row, int column)
