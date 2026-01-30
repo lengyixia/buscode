@@ -1237,7 +1237,8 @@ void DeviceConfig::initCycMsgPage()
         ui->tblPeriodicMsg->setColumnWidth(i, widths[i]);
     }
     // 通用的信号连接逻辑，减少重复代码 (jyq)
-    auto connectTypeCb = [](QComboBox *typeCb, QCheckBox *brsCb, QComboBox *dataLen, QTableWidgetItem *dataItem) {
+    auto connectTypeCb = [](QComboBox *typeCb, QCheckBox *brsCb, QComboBox *dataLen, QTableWidgetItem *dataItem)
+    {
         connect(brsCb,&QCheckBox::clicked,[typeCb,brsCb](){
             if(typeCb->currentText()=="CAN STD")
             {

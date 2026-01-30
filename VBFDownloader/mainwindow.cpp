@@ -10,6 +10,7 @@
 #include "udschannelparametersettingdialog.h"
 #include "vbffilemanagerdialog.h"
 #include "activemessageconfigdialog.h"
+#include "activeperiodicmessage.h"
 
 #include <QFileDialog>
 #include <QMessageBox>
@@ -331,5 +332,7 @@ void MainWindow::closeEvent(QCloseEvent *e)
 
 void MainWindow::on_toolButton_ActiveMessageConfig_clicked()
 {
-    ActiveMessageConfigDialog dialog;
+    ActiveMessageConfigDialog dialog(this);
+    dialog.getActivePeriodicMessageList(m_activePeriodicMessageList);
+
 }

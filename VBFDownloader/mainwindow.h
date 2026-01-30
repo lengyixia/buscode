@@ -12,6 +12,7 @@ class ProjectLoader;
 class ProjectSaver;
 class FlashingFileConfigDialog;
 class QTreeWidgetItem;
+class ActivePeriodicMessage;
 
 
 QT_BEGIN_NAMESPACE
@@ -51,6 +52,8 @@ private slots:
     void on_stopAllEcu_clicked();
     void closeEvent(QCloseEvent* e)override;
 
+    void on_toolButton_ActiveMessageConfig_clicked();
+
 signals:
     void canChannelChanged(const QStringList& list);
 
@@ -71,6 +74,7 @@ private:
     ProjectLoader *m_projectLoader = nullptr;
     ProjectSaver *m_projectSaver = nullptr;
     FlashingFileConfigDialog *m_flashFileDialog = nullptr;
+    QList<ActivePeriodicMessage> m_activePeriodicMessageList;
 
     void clearPrject();
 };
