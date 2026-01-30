@@ -100,9 +100,9 @@ void ProjectLoader::loadUdsAndChannelParameter(QSettings &settings)
 
     //unlock para
     settings.beginGroup("UnlockParamiter");
-    diagnoseParameter.unlockParamiter.calkKeyFromDll = settings.value("keyType").toBool();
+    diagnoseParameter.unlockParamiter.calkKeyFromDll = settings.value("keyType",true).toBool();
     diagnoseParameter.unlockParamiter.calcKeyDllPath = settings.value("DllPath").toString();
-    diagnoseParameter.unlockParamiter.unlockLevel = settings.value("unlockLevel").toInt();
+    diagnoseParameter.unlockParamiter.unlockLevel = settings.value("unlockLevel",1).toInt();
     diagnoseParameter.unlockParamiter.userKey = settings.value("userKey").toString();
     diagnoseParameter.unlockParamiter.calcKeyVariant = settings.value("variantKey").toString();
     settings.endGroup();

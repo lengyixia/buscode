@@ -18,16 +18,16 @@ struct CHANNEL_PARAMETER
 
 struct UnlockParameter
 {
-    bool calkKeyFromDll;
+    bool calkKeyFromDll=true;
     QString calcKeyDllPath;
     QString calcKeyVariant;
 
     QString userKey;
-    char unlockLevel;
+    char unlockLevel=1;
 };
 
 struct RoutingIds{
-    uint16_t eraeseId; //擦除的ID
+    uint16_t eraseId; //擦除的ID
     uint16_t checkCrcId; //刷完block 校验的Id
     //后续待添加
 

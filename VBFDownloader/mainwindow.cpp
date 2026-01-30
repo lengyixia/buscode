@@ -123,7 +123,6 @@ void MainWindow::initToolButton()
         m_projectLoader->loadProject(loadPath);
     });
     m_openMenu->addAction(pact);
-
 }
 
 void MainWindow::initOpenRecentMenu()
