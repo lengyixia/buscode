@@ -34,10 +34,10 @@ public:
     void setUseChannelSettings(bool useChannelSettings);
     void setDiagnoseParameter(const DIAGNOSE_PARAMETER& parameter);
     void setChannelSettings(const CHANNEL_PARAMETER& parameter);
-    static const CHANNEL_PARAMETER& getChnParamiter(){return m_channelParameter;}
-    static const DIAGNOSE_PARAMETER& getDiagParamiter(){return m_diagnoseParameter;}
-    static const ProgrammeSettings& getProgrameSettings(){return programeSetting;}
-    static const QList<VBFFileInfoToDownLoad>& getFileToDownLoad(){return m_vbfInfoList;}
+    static  CHANNEL_PARAMETER& getChnParamiter(){return m_channelParameter;}
+    static  DIAGNOSE_PARAMETER& getDiagParamiter(){return m_diagnoseParameter;}
+    static  ProgrammeSettings& getProgrameSettings(){return programeSetting;}
+    static  QList<VBFFileInfoToDownLoad>& getFileToDownLoad(){return m_vbfInfoList;}
     bool getFileToDownLoadByName(const QString &vbfPath, VBFFileInfoToDownLoad *&fileToDownLoad);
 
 private slots:
