@@ -271,6 +271,7 @@ void ECUDownloader::setEcuParamit()
             message.option.CanOption.option |= (0x1 << 6);
         }
         SetCycleMsgInHw(bytearr, index++, periodicMessage.getMessagePeriod(), periodicMessage.getMessageDelay(), &message);
+
     }
 }
 
