@@ -43,9 +43,9 @@ public:
     static  QList<VBFFileInfoToDownLoad>& getFileToDownLoad();
     static QList<ActivePeriodicMessage> &getActivePeriodicMessage();
 
-    static bool checkEraseRoutingIdValid();//检查
-    static bool checkCalcCrcRoutingIdValid();//检查
-    static bool checkActiveBooloaderRoutingIdValid();//检查
+    static bool checkEraseRoutineIdValid();//检查
+    static bool checkCalcCrcRoutineIdValid();//检查
+    static bool checkActiveBooloaderRoutineIdValid();//检查
 
 private slots:
     void on_toolButton__project_clicked();

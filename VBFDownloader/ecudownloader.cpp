@@ -418,13 +418,13 @@ QByteArray packSendDownloadData(QByteArray& src,int& lastBlock,int blockszie)
     ret.append(left);
     return ret;
 }
-QByteArray makeRoutingControlData(c_uint16_t routingId,int routingControltype,QByteArray& para)
+QByteArray makeRoutineControlData(c_uint16_t RoutineId,int RoutineControltype,QByteArray& para)
 {
-    //routingControltype:1启动，2停止，3：请求结果
+    //RoutineControltype:1启动，2停止，3：请求结果
     QByteArray ret;
     ret.append(0x31);
-    ret.append(routingControltype);
-    ret.append(Type2ByteArray(routingId,true));//例程ID
+    ret.append(RoutineControltype);
+    ret.append(Type2ByteArray(RoutineId,true));//例程ID
     ret.append(para);
     return ret;
 }
@@ -496,18 +496,18 @@ int ECUDownloader::downLoad()
             QByteArray para;
             para.append(Type2ByteArray(erase.startAddress,true));
             para.append(Type2ByteArray(erase.length,true));
-            auto erasearr=makeRoutingControlData(diagPara.routingIdDef.eraseId.id,
-                                                   diagPara.routingIdDef.eraseId.type,para);
+            auto erasearr=makeRoutineControlData(diagPara.RoutineIdDef.eraseId.id,
+                                                   diagPara.RoutineIdDef.eraseId.type,para);
             ret=sendReqWaitResp(erasearr,resp,15000);
             if(ret){
-                displayStr=QString("%1 Run routing Erase flash fail: %2!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),QString::number(ret));
+                displayStr=QString("%1 Run Routine Erase flash fail: %2!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),QString::number(ret));
                 displayAndLog(displayStr, 1, 0);
                 return ret;
             }
 
             if(resp.at(0)!=0x71)
             {
-                displayStr=QString("%1 Routing Erase flash NRC!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"));
+                displayStr=QString("%1 Routine Erase flash NRC!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"));
                 displayAndLog(displayStr, 1, 0);
                 return (int)ParseRespResult::ERASE_RESP_NRC;
             }
@@ -602,15 +602,15 @@ int ECUDownloader::downLoad()
 
             //如果用户定义了校验CRC的例程ID，则执行CRC校验
             // if(vfbInfo.swPartType!="SBL") //SBL,SSBL一般为二级引导程序，不知道需不需要校验CRC
-            if(diagPara.routingIdDef.checkCrcId.id>=0){
+            if(diagPara.RoutineIdDef.checkCrcId.id>=0){
                 QByteArray checkcrcpara;
                 checkcrcpara.append(Type2ByteArray(b.startAddress,true));
                 checkcrcpara.append(Type2ByteArray(b.length,true));
-                auto checkcrcdata=makeRoutingControlData(diagPara.routingIdDef.checkCrcId.id,diagPara.routingIdDef.checkCrcId.type,checkcrcpara);
+                auto checkcrcdata=makeRoutineControlData(diagPara.RoutineIdDef.checkCrcId.id,diagPara.RoutineIdDef.checkCrcId.type,checkcrcpara);
                 ret=sendReqWaitResp(checkcrcdata,resp);
                 if(ret)
                 {
-                    displayAndLog(QString("%1 Run calc CRC routing FAIL:%2!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),QString::number(ret)), 0, ret);
+                    displayAndLog(QString("%1 Run calc CRC Routine FAIL:%2!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),QString::number(ret)), 0, ret);
                     return ret;
                 }
 
@@ -653,11 +653,11 @@ int ECUDownloader::downLoad()
         if(vbf.vbfInfo.callAddr)
         {
             auto callAddrpara=Type2ByteArray(vbf.vbfInfo.callAddr,true);
-            auto runcalladdrdata=makeRoutingControlData(diagPara.routingIdDef.activeSecBootloaderId.id,diagPara.routingIdDef.activeSecBootloaderId.type,callAddrpara);
+            auto runcalladdrdata=makeRoutineControlData(diagPara.RoutineIdDef.activeSecBootloaderId.id,diagPara.RoutineIdDef.activeSecBootloaderId.type,callAddrpara);
             ret=sendReqWaitResp(runcalladdrdata,resp,15000);
             if(ret)
             {
-                displayStr=QString("%1 Run call active bootloader Routing Fail:%2!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),
+                displayStr=QString("%1 Run call active bootloader Routine Fail:%2!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),
                                                                        ret);
                 displayAndLog(displayStr, 1, ret);
                 return ret;
@@ -665,12 +665,12 @@ int ECUDownloader::downLoad()
 
             if(resp.at(0)!=0x71)
             {
-                displayStr=QString("%1 Run call active bootloader Routing NRC!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"));
+                displayStr=QString("%1 Run call active bootloader Routine NRC!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"));
                 displayAndLog(displayStr, 1, ret);
                 return (int)ParseRespResult::RUN_ACTIVE_BOOTLOADER_RESP_NRC;
             }
 
-            displayStr=QString("%1 Run call active bootloader Routing SUCCESS!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"));
+            displayStr=QString("%1 Run call active bootloader Routine SUCCESS!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"));
             displayAndLog(displayStr, 1, ret);
         }
 
@@ -805,19 +805,19 @@ void ECUDownloader::on_pushButton_clicked()
 {
     if(!downLoadIsRunning)
     {
-        bool erase=MainWindow::checkEraseRoutingIdValid();
+        bool erase=MainWindow::checkEraseRoutineIdValid();
         if(!erase)
         {
-            QString str=QString("Critical,Erase Routing Id not configured!"
-                                  "Please config Routing Id in Trasmit Setting Window!");
+            QString str=QString("Critical,Erase Routine Id not configured!"
+                                  "Please config Routine Id in Trasmit Setting Window!");
             QMessageBox::critical(nullptr,"Error",str);
             return;
         }
 
-        bool crc=MainWindow::checkCalcCrcRoutingIdValid();
+        bool crc=MainWindow::checkCalcCrcRoutineIdValid();
         if(!crc)
         {
-            QString str=QString("Warning! Calc Routing ID not configured,"
+            QString str=QString("Warning! Calc Routine ID not configured,"
                                   "programe will not check CRC after download! Continue?");
             auto bt=QMessageBox::question(nullptr,"Warning",str);
             if(bt!=QMessageBox::Yes)

@@ -106,10 +106,10 @@ void ProjectLoader::loadUdsAndChannelParameter(QSettings &settings)
     diagnoseParameter.unlockParamiter.calcKeyVariant = settings.value("variantKey").toString();
     settings.endGroup();
 
-    settings.beginGroup("RoutingId");
-    diagnoseParameter.routingIdDef.eraseId.id=settings.value("EraseID",-1).toInt();
-    diagnoseParameter.routingIdDef.checkCrcId.id=settings.value("CalcCrcId",-1).toInt();
-    diagnoseParameter.routingIdDef.activeSecBootloaderId.id=settings.value("activeSecBootloaderId",-1).toInt();
+    settings.beginGroup("RoutineId");
+    diagnoseParameter.RoutineIdDef.eraseId.id=settings.value("EraseID",-1).toInt();
+    diagnoseParameter.RoutineIdDef.checkCrcId.id=settings.value("CalcCrcId",-1).toInt();
+    diagnoseParameter.RoutineIdDef.activeSecBootloaderId.id=settings.value("activeSecBootloaderId",-1).toInt();
     settings.endGroup();
 
     settings.endGroup();
