@@ -1,6 +1,7 @@
 ﻿#include "projectsaver.h"
 #include "mainwindow.h"
 #include "ecudownloader.h"
+#include "activeperiodicmessage.h"
 
 #include <QDebug>
 
@@ -25,6 +26,7 @@ void ProjectSaver::saveProject(const QString &savePath)
     saveVBFFiles(settings);
     saveUdsAndChannelParameter(settings);
     saveEcuParameter(settings);
+    savePeriodicMessage(settings);
     settings.sync();
 }
 
@@ -114,6 +116,25 @@ void ProjectSaver::saveEcuParameter(QSettings &settings)
         settings.beginGroup(QString("Ecu%1").arg(index++));
         settings.setValue("IsEnable", ecuWidget->isEnable());
         settings.setValue("UseChannel", ecuWidget->getCanChnName());
+        settings.endGroup();
+    }
+    settings.endGroup();
+}
+
+void ProjectSaver::savePeriodicMessage(QSettings &settings)
+{
+    settings.beginGroup("PeriodicMessage");
+    auto &periodicMessage = MainWindow::getActivePeriodicMessage();
+    for (int i = 0; i < periodicMessage.size(); i++)
+    {
+        settings.beginGroup(QString("Row%1").arg(0));
+        settings.setValue("MessageId", periodicMessage[i].getMessageId());
+        settings.setValue("Delay", periodicMessage[i].getMessageDelay());
+        settings.setValue("Period", periodicMessage[i].getMessagePeriod());
+        settings.setValue("FrameType", periodicMessage[i].getFrameType());
+        settings.setValue("EnableBrs", periodicMessage[i].isEnableBrs());
+        settings.setValue("FrameLength", periodicMessage[i].getDataLenght());
+        settings.setValue("MessageData", periodicMessage[i].getData());
         settings.endGroup();
     }
     settings.endGroup();

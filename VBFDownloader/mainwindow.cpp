@@ -251,6 +251,11 @@ bool MainWindow::getFileToDownLoadByName(const QString &vbfPath, VBFFileInfoToDo
     return false;
 }
 
+void MainWindow::addPeriodicMessage(const QList<ActivePeriodicMessage> &periodicMessageList)
+{
+    m_activePeriodicMessageList = periodicMessageList;
+}
+
 
 
 void MainWindow::on_toolButton__project_clicked()

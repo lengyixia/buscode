@@ -36,7 +36,7 @@ public:
     void setDiagnoseParameter(const DIAGNOSE_PARAMETER& parameter);
     void setChannelSettings(const CHANNEL_PARAMETER& parameter);
     bool getFileToDownLoadByName(const QString &vbfPath, VBFFileInfoToDownLoad *&fileToDownLoad);
-
+    static void addPeriodicMessage(const QList<ActivePeriodicMessage> &periodicMessageList);
     static  CHANNEL_PARAMETER& getChnParamiter();
     static  DIAGNOSE_PARAMETER& getDiagParamiter();
     static  ProgrammeSettings& getProgrameSettings();
