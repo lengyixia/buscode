@@ -52,7 +52,7 @@ struct VBF {
     string swCurrentVersion;    // 差分升级基准版本
     uint8_t dataFormatId;        // 数据压缩/加密标识
     vector<EraseBlock> eraseBlocks; // 擦除块（起始地址+长度）
-    uint32_t callAddr;           // 调用地址（SBL/SSBL必选）
+    uint32_t callAddr=0;           // 调用地址（SBL/SSBL必选）
     uint32_t verificationStart;  // 签名验证起始地址
     uint32_t verificationLength; // 签名验证长度
     vector<char> swSignature;      // 软件签名（VBF2.5+）

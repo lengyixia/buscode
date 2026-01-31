@@ -18,19 +18,24 @@ struct CHANNEL_PARAMETER
 
 struct UnlockParameter
 {
-    bool calkKeyFromDll;
+    bool calkKeyFromDll=true;
     QString calcKeyDllPath;
     QString calcKeyVariant;
 
     QString userKey;
-    char unlockLevel;
+    char unlockLevel=1;
+};
+
+struct RoutingId{
+    int id =-1; //id
+    char type=0x01; //操作类型：1启动，2停止
 };
 
 struct RoutingIds{
-    uint16_t eraeseId; //擦除的ID
-    uint16_t checkCrcId; //刷完block 校验的Id
+    RoutingId eraseId; //擦除的ID，-1代表无效
+    RoutingId checkCrcId; //刷完block 校验的Id，-1代表无效
+    RoutingId activeSecBootloaderId; //激活二级引导程序的Id
     //后续待添加
-
 };
 
 struct DIAGNOSE_PARAMETER

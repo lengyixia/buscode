@@ -98,17 +98,21 @@ void ProjectLoader::loadUdsAndChannelParameter(QSettings &settings)
     diagnoseParameter.useCanFd = settings.value("UseCanFd").toBool();
     diagnoseParameter.maxCanFdDlc = settings.value("MaxDlc").toUInt();
     diagnoseParameter.enableBrs = settings.value("EnableBrs").toBool();
-    settings.endGroup();
-
-    //unlock para
     settings.beginGroup("UnlockParamiter");
-    diagnoseParameter.unlockParamiter.calkKeyFromDll = settings.value("keyType").toBool();
+    diagnoseParameter.unlockParamiter.calkKeyFromDll = settings.value("keyType",true).toBool();
     diagnoseParameter.unlockParamiter.calcKeyDllPath = settings.value("DllPath").toString();
-    diagnoseParameter.unlockParamiter.unlockLevel = settings.value("unlockLevel").toInt();
+    diagnoseParameter.unlockParamiter.unlockLevel = settings.value("unlockLevel",1).toInt();
     diagnoseParameter.unlockParamiter.userKey = settings.value("userKey").toString();
     diagnoseParameter.unlockParamiter.calcKeyVariant = settings.value("variantKey").toString();
     settings.endGroup();
-    //
+
+    settings.beginGroup("RoutingId");
+    diagnoseParameter.routingIdDef.eraseId.id=settings.value("EraseID",-1).toInt();
+    diagnoseParameter.routingIdDef.checkCrcId.id=settings.value("CalcCrcId",-1).toInt();
+    diagnoseParameter.routingIdDef.activeSecBootloaderId.id=settings.value("activeSecBootloaderId",-1).toInt();
+    settings.endGroup();
+
+    settings.endGroup();
 
     settings.beginGroup("ProgrameSetting");
     auto& proSet=m_mainWindow.getProgrameSettings();

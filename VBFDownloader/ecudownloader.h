@@ -15,9 +15,12 @@ class ECUDownloader;
 enum class ParseRespResult{
     ENTERSESSIONFAIL = -701, //否定应答
     UNLOCKFAIL,
+    ERASE_RESP_NRC,
     REQUESTDONLOAD_RESP_NRC,
     TRANSTERDATA_RESP_NRC,
     ENDTRANSFER_RESP_NRC,
+    CALC_CRC_RESP_NRC,
+    RUN_ACTIVE_BOOTLOADER_RESP_NRC,
     RESP_NOT_MATCH_USERDEFINED,
 };
 
@@ -56,6 +59,7 @@ private:
     bool downLoadIsRunning=false;
     bool userStopDownLoad=false;
     void setEcuParamit();
+    int enterDefaultSession();
     int enterDownLoadSession();
     int beforeDownLoad();
     int downLoad();
