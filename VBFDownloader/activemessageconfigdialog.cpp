@@ -161,7 +161,7 @@ void ActiveMessageConfigDialog::initActiveMessageConfigDialog(const QList<Active
         typeCb->addItems(QStringList() << "CAN STD" << "CAN FD");
 
         QComboBox *dataLen = new QComboBox;
-        dataLen->addItems(QStringList() << "0" << "1" << "2" << "3" << "4" << "5" << "6" << "7");
+        dataLen->addItems(QStringList() << "0" << "1" << "2" << "3" << "4" << "5" << "6" << "7" << "8");
 
         QCheckBox *brsCb = new QCheckBox;
         QTableWidgetItem *dataItem = new QTableWidgetItem;

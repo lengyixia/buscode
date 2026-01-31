@@ -33,7 +33,9 @@ private:
     vector<char> pack0x36SendData(vector<char>& resp, int& lastBlock, int blockSize);
     vector<char> makeRoutingControlData(uint16_t routingId, int routingControltype, vector<char>& para);
     void runCallBackFunc(int ret);
-
+    int enterDefaultSession();
+    int beforeDownLoad();
+    int afterDownLoad();
 };
 
 #endif // ECUDOWNLOADER_H

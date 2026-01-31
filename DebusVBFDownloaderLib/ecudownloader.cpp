@@ -154,21 +154,44 @@ int EcuDownLoader::enterDownLoadSession()
         return VbfDownloadLib::RESULT::ERROR_2701;
     // 获取请求的seed存储在responseData
     responseData.erase(responseData.begin(), responseData.begin() + 2);
+    while (responseData.back() == '\0') {
+        responseData.pop_back();
+    }
+    if(responseData.empty()) //已经解锁了（重复调用27 XX场景）
+        return VbfDownloadLib::RESULT::SUCCESS;
     c_int32_t calret;
     vector<char> key(128,'\0');
     c_uint16_t keysize;
     auto diagnoseParameter = VbfDownLoaderManager::getDiagnoseParameter();
-    ret = calcUdsKeyFromSeed(diagnoseParameter.calcKeyDllPath, (c_uint8_t*)responseData.data(), responseData.size(), 2, diagnoseParameter.variantKey, &calret, (c_uint8_t*)key.data(), key.size(), &keysize);
-    if (ret)
-        return VbfDownloadLib::RESULT::CALC_KEY_ERROR;
-    key.resize(keysize);
-    // 发送key请求解锁
     vector<char> reqData;
-    reqData.insert(reqData.end(), SendKey.begin(), SendKey.end());
-    reqData.insert(reqData.end(), key.begin(), key.end());
-    ret = sendReqWaitResp(reqData, responseData);
-    if (ret || (reqData.size() > 1 && reqData[0] != 0x67))
-        return VbfDownloadLib::RESULT::ERROR_2702;
+    reqData.push_back(0x27);
+    reqData.push_back(diagnoseParameter.unlockParameter.unlockLevel);
+    // 用戶指定key进行解锁
+    if (!diagnoseParameter.unlockParameter.calKeyFromDll)
+    {
+        vector<char> keyArray(diagnoseParameter.unlockParameter.userKey, diagnoseParameter.unlockParameter.userKey + diagnoseParameter.unlockParameter.userKeyLength);
+        reqData.insert(keyArray.end(), keyArray.begin(), keyArray.end());
+        vector<char> responseData;
+        int ret = sendReqWaitResp(keyArray, responseData);
+        if (ret)
+            return VbfDownloadLib::RESULT::UNLOCK_FAIL;
+    }
+    else
+    {
+        ret = calcUdsKeyFromSeed(diagnoseParameter.unlockParameter.calcKeyDllPath, (c_uint8_t*)responseData.data(), responseData.size(), 2, diagnoseParameter.unlockParameter.calcKeyVariant, &calret, (c_uint8_t*)key.data(), key.size(), &keysize);
+        if (ret)
+            return VbfDownloadLib::RESULT::CALC_KEY_ERROR;
+        vector<char> reqData;
+        reqData.insert(reqData.end(), SendKey.begin(), SendKey.end());
+        reqData.insert(reqData.end(), key.begin(), key.end());
+        ret = sendReqWaitResp(reqData, responseData);
+        if (ret || (reqData.size() > 1 && reqData[0] != 0x67))
+            return VbfDownloadLib::RESULT::ERROR_2702;
+        int ret = sendReqWaitResp(reqData, responseData);
+        if (ret)
+            return VbfDownloadLib::RESULT::UNLOCK_FAIL;
+
+    }
     return VbfDownloadLib::RESULT::SUCCESS;
 }
 
@@ -185,7 +208,9 @@ int EcuDownLoader::startDownLoad()
         // 执行每个文件刷写前用户自定义服务
         for (const auto &userDefineService: loadedFile.second->beforeFlush)
         {
-            vector<char> reqData = userDefineService.reqdata;
+            vector<char> reqData;
+            reqData.push_back(userDefineService.serviceId);
+            reqData.insert(reqData.end(), userDefineService.reqdata.begin(), userDefineService.reqdata.end());
             vector<char> respData;
             int ret = sendReqWaitResp(reqData, respData);
             if (ret || search(respData.begin(), respData.end(),
@@ -254,28 +279,8 @@ int EcuDownLoader::startDownLoad()
                 checkCrcPara.insert(checkCrcPara.end(), startAddress.begin(), startAddress.end());
                 checkCrcPara.insert(checkCrcPara.end(), length.begin(), length.end());
                 int ret = sendReqWaitResp(checkCrcPara, responseData);
-                if (ret)
-                {
-
-                }
-            }
-            if(diagPara.routingIdDef.checkCrcId.id>=0){
-                QByteArray checkcrcpara;
-                checkcrcpara.append(Type2ByteArray(b.startAddress,true));
-                checkcrcpara.append(Type2ByteArray(b.length,true));
-                auto checkcrcdata=makeRoutingControlData(diagPara.routingIdDef.checkCrcId.id,diagPara.routingIdDef.checkCrcId.type,checkcrcpara);
-                ret=sendReqWaitResp(checkcrcdata,resp);
-                if(ret)
-                {
-                    displayAndLog(QString("%1 Run calc CRC routing FAIL:%2!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),QString::number(ret)), 0, ret);
-                    return ret;
-                }
-
-                if(resp.at(0)!=0x71)
-                {
-                    displayAndLog(QString("%1 Run calc CRC resp NRC!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
-                    return (int)ParseRespResult::CALC_CRC_RESP_NRC;
-                }
+                if (ret || !checkCrcPara.size() || checkCrcPara[0] != 0x71)
+                    return VbfDownloadLib::RESULT::CALC_CRC32_FAIL;
             }
             // 在刷写一个block之后执行用户自定义服务
             for (const auto &userDefineService: dataBlock.ServiceAfterDownload)
@@ -289,6 +294,17 @@ int EcuDownLoader::startDownLoad()
             }
 
         }
+        if (loadedFile.second->vbfInfo.callAddr)
+        {
+            vector<char> callAddrPara;
+            convertBytesOrder(callAddrPara, loadedFile.second->vbfInfo.callAddr);
+            vector<char> runcalladdrdata = makeRoutingControlData(diagnosePara.routingIdDef.activeSecBootloaderId.id, diagnosePara.routingIdDef.activeSecBootloaderId.type, callAddrPara);
+            vector<char> responseData;
+            ret=sendReqWaitResp(runcalladdrdata, responseData, 15000);
+            if(ret || !responseData.size() || responseData[0] != 0x71)
+                return VbfDownloadLib::RESULT::CALL_FAIL;
+        }
+
         // 执行每个文件刷写后用户自定义服务
         for (const auto &userDefineService: loadedFile.second->afterFlush)
         {
@@ -379,4 +395,24 @@ void EcuDownLoader::runCallBackFunc(int ret)
     {
         callbackFunc(uint64_t(this), ret);
     }
+}
+
+int EcuDownLoader::enterDefaultSession()
+{
+    vector<char> responseData;
+    int ret = sendReqWaitResp(ProgrameSession, responseData);
+    return ret;
+}
+
+int EcuDownLoader::beforeDownLoad()
+{
+    int ret = enterDefaultSession(); //进入默认会话
+    return ret;
+}
+
+int EcuDownLoader::afterDownLoad()
+{
+    int ret = enterDefaultSession();// 从编程会话退回到默认会话
+    // 处理下载完的服务
+    return ret;
 }
