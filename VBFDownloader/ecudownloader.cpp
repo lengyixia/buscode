@@ -11,7 +11,7 @@
 
 const QByteArray DefaultSession = QByteArrayLiteral("\x10\x01");
 const QByteArray ProgrameSession = QByteArrayLiteral("\x10\x02");
-const QByteArray EndTranster = QByteArrayLiteral("\x37\x00");
+const QByteArray EndTranster = QByteArrayLiteral("\x37");
 
 QStringList ECUDownloader::canChnUsedList;
 QMutex ECUDownloader::mutex;
@@ -301,15 +301,15 @@ int ECUDownloader::enterDownLoadSession()
     int ret=sendReqWaitResp(ProgrameSession,resp);
     if(ret)
     {
-        displayAndLog(QString("%1 Enter Programming session FAIL!").arg(getCurentTimeStr()), 0, ret);
+        displayAndLog(QString("%1 Enter Programming session FAIL!").arg(getCurentTimeStr()), 1, ret);
         return ret;
     }
     if(resp.at(0)!=0x50)
     {
-        displayAndLog(QString("%1 Enter the programming NRC!").arg(getCurentTimeStr()), 0, ret);
+        displayAndLog(QString("%1 Enter the programming NRC!").arg(getCurentTimeStr()), 1, ret);
         return (int)ParseRespResult::ENTERSESSIONFAIL;
     }
-    displayAndLog(QString("%1 Enter Programming session SUCCESS!").arg(getCurentTimeStr()), 0, ret);
+    displayAndLog(QString("%1 Enter Programming session SUCCESS!").arg(getCurentTimeStr()), 1, ret);
     // // 请求种子
     auto& para=MainWindow::getDiagParamiter().unlockParamiter;
 
@@ -318,10 +318,10 @@ int ECUDownloader::enterDownLoadSession()
     ret=sendReqWaitResp(unlockReqarr,resp);
     if(ret)
     {
-        displayAndLog(QString("%1 Req seed  FAIL!").arg(getCurentTimeStr()), 0, ret);
+        displayAndLog(QString("%1 Req seed  FAIL!").arg(getCurentTimeStr()), 1, ret);
         return ret;
     }
-    displayAndLog(QString("%1 Req seed SUCCESS!!!").arg(getCurentTimeStr()), 0, ret);
+    displayAndLog(QString("%1 Req seed SUCCESS!!!").arg(getCurentTimeStr()), 1, ret);
     resp.remove(0,2); //移除6701
     //移除尾部的padding
     while(!resp.isEmpty()&&resp.back()=='\0')
@@ -348,10 +348,10 @@ int ECUDownloader::enterDownLoadSession()
                              );
     if(ret)
     {
-        displayAndLog(QString("%1 Seed calculation FAIL!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
+        displayAndLog(QString("%1 Seed calculation FAIL!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 1, ret);
         return ret;
     }
-    displayAndLog(QString("%1 Seed calculation SUCCESS!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
+    displayAndLog(QString("%1 Seed calculation SUCCESS!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 1, ret);
     key.resize(keysize);
     unlockData.append(key);
 
@@ -363,15 +363,15 @@ int ECUDownloader::enterDownLoadSession()
     ret=sendReqWaitResp(unlockData,resp);
     if(ret)
     {
-        displayAndLog(QString("%1 Unlocking FAIL!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
+        displayAndLog(QString("%1 Unlocking FAIL!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 1, ret);
         return ret;
     }
     if(resp.at(0)!=0x67)
     {
-        displayAndLog(QString("%1 Unlocking NRC!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
+        displayAndLog(QString("%1 Unlocking NRC!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 1, ret);
         return (int)ParseRespResult::UNLOCKFAIL;
     }
-    displayAndLog(QString("%1 Unlocking SUCCESS!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
+    displayAndLog(QString("%1 Unlocking SUCCESS!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 1, ret);
     return 0;
 }
 
@@ -460,11 +460,11 @@ int ECUDownloader::downLoad()
         if(ret)
         {
             displayStr=QString("%1 Enter Download Session Fail:%2,Abort!").arg(getCurentTimeStr()).arg(ret);
-            displayAndLog(displayStr,0,ret);
+            displayAndLog(displayStr,1,ret);
             return ret;
         }
         displayStr=QString("%1 Enter Download Session Success!").arg(getCurentTimeStr());
-        displayAndLog(displayStr,0,ret);
+        displayAndLog(displayStr,1,ret);
         //执行刷写一个文件前的用户自定义的服务
         for(const auto& dt:vbf.ServiceBeforeDownload )
         {

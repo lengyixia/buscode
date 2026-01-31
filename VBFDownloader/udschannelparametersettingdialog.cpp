@@ -124,6 +124,9 @@ void UdsChannelParameterSettingDialog::on_buttonBox_accepted()
         }
         m_udsParameter.RoutineIdDef.eraseFlashId.id=eraseId;
     }
+    else
+        m_udsParameter.RoutineIdDef.eraseFlashId.id=-1;
+
     str=ui->lineEdit_3->text();
     if(!str.isEmpty())
     {
@@ -135,6 +138,9 @@ void UdsChannelParameterSettingDialog::on_buttonBox_accepted()
         }
         m_udsParameter.RoutineIdDef.checkCrcId.id=calcCrcId;
     }
+    else
+        m_udsParameter.RoutineIdDef.checkCrcId.id=-1;
+
     str=ui->lineEdit_4->text();
     if(!str.isEmpty())
     {
@@ -146,6 +152,9 @@ void UdsChannelParameterSettingDialog::on_buttonBox_accepted()
         }
         m_udsParameter.RoutineIdDef.activeSecBootloaderId.id=calcCrcId;
     }
+    else
+        m_udsParameter.RoutineIdDef.activeSecBootloaderId.id=-1;
+
     str=ui->lineEdit_5->text();
     if(!str.isEmpty())
     {
@@ -157,6 +166,9 @@ void UdsChannelParameterSettingDialog::on_buttonBox_accepted()
         }
         m_udsParameter.RoutineIdDef.CheckValidApplicationId.id=calcCrcId;
     }
+    else
+        m_udsParameter.RoutineIdDef.CheckValidApplicationId.id=-1;
+
     str=ui->lineEdit_6->text();
     if(!str.isEmpty())
     {
@@ -168,6 +180,8 @@ void UdsChannelParameterSettingDialog::on_buttonBox_accepted()
         }
         m_udsParameter.RoutineIdDef.CheckProgrammingPreconditionsId.id=calcCrcId;
     }
+    else
+        m_udsParameter.RoutineIdDef.CheckProgrammingPreconditionsId.id=-1;
 
     m_udsParameter.responseId = ui->lineEdit_responseId->text().toUInt(nullptr, 16);
     m_udsParameter.requestId = ui->lineEdit_requestId->text().toUInt(nullptr, 16);
