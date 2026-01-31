@@ -31,6 +31,7 @@ private:
     vector<char> makeService0x34Data(char dataFormuaIdentifer, int startAddr, int dataLen);
     int parse0x34Response(const vector<char>& resp);
     vector<char> pack0x36SendData(vector<char>& resp, int& lastBlock, int blockSize);
+    vector<char> makeRoutingControlData(uint16_t routingId, int routingControltype, vector<char>& para);
     void runCallBackFunc(int ret);
 
 };

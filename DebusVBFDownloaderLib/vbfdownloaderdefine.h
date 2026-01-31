@@ -13,7 +13,7 @@ enum RESULT
 {
     SUCCESS, PARSE_VBF_ERROR, FIND_FILE_ERROR, LIB_INIT_ERROR, BLOCKINDEX_OUTOF_RANGE, OPENCHANNEL_ERROR,
     CONFIG_CHANNEL_ERROR, ERROR_1002, ERROR_2701, CALC_KEY_ERROR, ERROR_2702, USERSERVICE_ERROR, ERROR_36xx,
-    ERROR_0x34, FIND_ECU_ERROR, TOP_FILE_MOVE_UP_FORBIDDEN
+    ERROR_0x34, FIND_ECU_ERROR, TOP_FILE_MOVE_UP_FORBIDDEN, ENTER_PROGRAM_SESSION_FAIL, ERASE_FAIL
 };
 
 // 提供给用户，参数依次是 文件路径 文件信息 刷写前
@@ -50,6 +50,28 @@ struct UserTransParamit
     float dbitSamplePoint = 0.0;
 };
 
+struct UnlockParameter
+{
+    bool calKeyFromDll = true;
+    char *calcKeyDllPath = nullptr;
+    char *calcKeyVariant = nullptr;
+    char *userKey = nullptr;
+    char unlockLevel = 1;
+};
+
+struct RoutingId
+{
+    int id = -1; //id
+    char type = 0x01; //操作类型：1启动，2停止
+};
+
+struct RoutingIds{
+    RoutingId eraseId; //擦除的ID，-1代表无效
+    RoutingId checkCrcId; //刷完block 校验的Id，-1代表无效
+    RoutingId activeSecBootloaderId; //激活二级引导程序的Id
+    //后续待添加
+};
+
 struct DoCanPara
 {
     DoCanPara()
@@ -83,10 +105,10 @@ union TransPara
 };
 
 struct DiagParamit{
-    const char* calcKeyDllPath;
-    const char* loggingDir;
-    const char* variantKey;
     TransPara transPara;
+    bool enableTesterPresent = false;
+    UnlockParameter unlockParameter;
+    RoutingIds  routingIdDef;
 };
 
 struct ActiveMessage
