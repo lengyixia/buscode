@@ -79,12 +79,16 @@ void UdsChannelParameterSettingDialog::initParameter()
     ui->lineEdit_variantkey->setText(m_udsParameter.unlockParamiter.calcKeyVariant);
     ui->lineEdit->setText(m_udsParameter.unlockParamiter.userKey);
 
-    if(m_udsParameter.RoutineIdDef.eraseId.id>=0)
-        ui->lineEdit_2->setText(QString("%1").arg(m_udsParameter.RoutineIdDef.eraseId.id,4,16,QChar('0')));
+    if(m_udsParameter.RoutineIdDef.eraseFlashId.id>=0)
+        ui->lineEdit_2->setText(QString("%1").arg(m_udsParameter.RoutineIdDef.eraseFlashId.id,4,16,QChar('0')));
     if(m_udsParameter.RoutineIdDef.checkCrcId.id>=0)
         ui->lineEdit_3->setText(QString("%1").arg(m_udsParameter.RoutineIdDef.checkCrcId.id,4,16,QChar('0')));
     if(m_udsParameter.RoutineIdDef.activeSecBootloaderId.id>=0)
         ui->lineEdit_4->setText(QString("%1").arg(m_udsParameter.RoutineIdDef.activeSecBootloaderId.id,4,16,QChar('0')));
+    if(m_udsParameter.RoutineIdDef.CheckProgrammingPreconditionsId.id>=0)
+        ui->lineEdit_6->setText(QString("%1").arg(m_udsParameter.RoutineIdDef.CheckProgrammingPreconditionsId.id,4,16,QChar('0')));
+    if(m_udsParameter.RoutineIdDef.CheckValidApplicationId.id>=0)
+        ui->lineEdit_5->setText(QString("%1").arg(m_udsParameter.RoutineIdDef.CheckValidApplicationId.id,4,16,QChar('0')));
 }
 
 
@@ -115,10 +119,10 @@ void UdsChannelParameterSettingDialog::on_buttonBox_accepted()
         int eraseId=str.toUInt(&ok,16);
         if(!ok)
         {
-            QMessageBox::critical(this,"Error","The erase Routine ID is invalid!");
+            QMessageBox::critical(this,"Error","The erase flash ID is invalid!");
             return;
         }
-        m_udsParameter.RoutineIdDef.eraseId.id=eraseId;
+        m_udsParameter.RoutineIdDef.eraseFlashId.id=eraseId;
     }
     str=ui->lineEdit_3->text();
     if(!str.isEmpty())
@@ -141,6 +145,28 @@ void UdsChannelParameterSettingDialog::on_buttonBox_accepted()
             return;
         }
         m_udsParameter.RoutineIdDef.activeSecBootloaderId.id=calcCrcId;
+    }
+    str=ui->lineEdit_5->text();
+    if(!str.isEmpty())
+    {
+        int calcCrcId=str.toUInt(&ok,16);
+        if(!ok)
+        {
+            QMessageBox::critical(this,"Error","The Check Valid Application ID is invalid!");
+            return;
+        }
+        m_udsParameter.RoutineIdDef.CheckValidApplicationId.id=calcCrcId;
+    }
+    str=ui->lineEdit_6->text();
+    if(!str.isEmpty())
+    {
+        int calcCrcId=str.toUInt(&ok,16);
+        if(!ok)
+        {
+            QMessageBox::critical(this,"Error","The Check Programming Preconditions ID is invalid!");
+            return;
+        }
+        m_udsParameter.RoutineIdDef.CheckProgrammingPreconditionsId.id=calcCrcId;
     }
 
     m_udsParameter.responseId = ui->lineEdit_responseId->text().toUInt(nullptr, 16);

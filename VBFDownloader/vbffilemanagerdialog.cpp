@@ -67,7 +67,7 @@ void VbfFileManagerDialog::on_toolButton_addfile_clicked()
     fileItem->setData(0, ITEM_ROLE, FILE_ITEM);
     for (const auto &datablock: vbfInfoToDownLoad.vbfInfo.dataBlocks)
     {
-        QTreeWidgetItem *blockItem = new QTreeWidgetItem(QStringList() << QString::number(datablock.startAddress, 16) << QString::number(datablock.length) << QString::fromLatin1(datablock.checksum.data(), datablock.checksum.size()));
+        QTreeWidgetItem *blockItem = new QTreeWidgetItem(QStringList() << QString::number(datablock.startAddress, 16) << QString::number(datablock.length) << QString(QByteArray(datablock.checksum.data(),datablock.checksum.size()).toHex()));
         blockItem->setData(0, ITEM_ROLE, BLOCK_ITEM);
         fileItem->addChild(blockItem);
     }
@@ -161,7 +161,7 @@ void VbfFileManagerDialog::initParameter()
         fileItem->setData(0, ITEM_ROLE, FILE_ITEM);
         for (const auto &datablock: vbfInfoToDownload.vbfInfo.dataBlocks)
         {
-            QTreeWidgetItem *blockItem = new QTreeWidgetItem(QStringList() << QString::number(datablock.startAddress, 16) << QString::number(datablock.length) << QString::fromLatin1(datablock.checksum.data(), datablock.checksum.size()));
+            QTreeWidgetItem *blockItem = new QTreeWidgetItem(QStringList() << QString::number(datablock.startAddress, 16) << QString::number(datablock.length) << QString(QByteArray(datablock.checksum.data(),datablock.checksum.size()).toHex()));
             blockItem->setData(0, ITEM_ROLE, BLOCK_ITEM);
             fileItem->addChild(blockItem);
         }

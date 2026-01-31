@@ -324,7 +324,7 @@ int ECUDownloader::enterDownLoadSession()
     displayAndLog(QString("%1 Req seed SUCCESS!!!").arg(getCurentTimeStr()), 0, ret);
     resp.remove(0,2); //移除6701
     //移除尾部的padding
-    while(resp.back()=='\0')
+    while(!resp.isEmpty()&&resp.back()=='\0')
     {
         resp.chop(1);
     }
@@ -375,14 +375,7 @@ int ECUDownloader::enterDownLoadSession()
     return 0;
 }
 
-int ECUDownloader::beforeDownLoad()
-{
-    int ret =enterDefaultSession(); //进入默认会话
-    //做一些在默认会话下做的服务
 
-
-    return ret;
-}
 
 QByteArray makeRequestDownLoadData(char dataFormuaIdentifer,int startAddr,int dataLen)
 {
@@ -418,7 +411,7 @@ QByteArray packSendDownloadData(QByteArray& src,int& lastBlock,int blockszie)
     ret.append(left);
     return ret;
 }
-QByteArray makeRoutineControlData(c_uint16_t RoutineId,int RoutineControltype,QByteArray& para)
+QByteArray makeRoutineControlData(c_uint16_t RoutineId,int RoutineControltype,const QByteArray& para)
 {
     //RoutineControltype:1启动，2停止，3：请求结果
     QByteArray ret;
@@ -429,9 +422,22 @@ QByteArray makeRoutineControlData(c_uint16_t RoutineId,int RoutineControltype,QB
     return ret;
 }
 
+int ECUDownloader::beforeDownLoad()
+{
+    int ret =enterDefaultSession(); //进入默认会话
+    //做一些在默认会话下做的服务
+    auto& diagpara=MainWindow::getDiagParamiter();
+    if(diagpara.RoutineIdDef.CheckProgrammingPreconditionsId.id>=0) //编程条件检查
+    {
+        auto byarr=makeRoutineControlData(diagpara.RoutineIdDef.CheckProgrammingPreconditionsId.id,0x01,QByteArray());
+        QByteArray resp;
+        ret=sendReqWaitResp(byarr,resp,5000);
+    }
+
+    return ret;
+}
 int ECUDownloader::downLoad()
 {
-
     const auto& files=MainWindow::getFileToDownLoad();
     const auto& diagPara=MainWindow::getDiagParamiter();
     QByteArray resp;
@@ -496,8 +502,8 @@ int ECUDownloader::downLoad()
             QByteArray para;
             para.append(Type2ByteArray(erase.startAddress,true));
             para.append(Type2ByteArray(erase.length,true));
-            auto erasearr=makeRoutineControlData(diagPara.RoutineIdDef.eraseId.id,
-                                                   diagPara.RoutineIdDef.eraseId.type,para);
+            auto erasearr=makeRoutineControlData(diagPara.RoutineIdDef.eraseFlashId.id,
+                                                   diagPara.RoutineIdDef.eraseFlashId.type,para);
             ret=sendReqWaitResp(erasearr,resp,15000);
             if(ret){
                 displayStr=QString("%1 Run Routine Erase flash fail: %2!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),QString::number(ret));
@@ -520,6 +526,7 @@ int ECUDownloader::downLoad()
                 Q_ARG(int, usedSize));
         displayStr=QString("%1 Start dwonload %2!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),vbf.fileName);
         displayAndLog(displayStr, 1, 0);
+        int blockNumber=0;
         for(const auto& b:blocks)
         {
             // 在刷写一个block前执行用户自定义的block前服务
@@ -619,6 +626,20 @@ int ECUDownloader::downLoad()
                     displayAndLog(QString("%1 Run calc CRC resp NRC!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
                     return (int)ParseRespResult::CALC_CRC_RESP_NRC;
                 }
+
+                QByteArray blockCrc(b.checksum.data(),b.checksum.size());
+                auto respCrc=resp.right(2);
+                if(respCrc!=blockCrc)
+                {
+                    displayStr=QString("%1 File(%2) Block(%3) CRC Check FAIL!Block CRC:%4,Resp CRC:%5").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),
+                                                                                                              vbf.fileName,
+                                                                                                              QString::number(blockNumber),
+                                                                                                              QString(blockCrc.toHex()),
+                                                                                                              QString(respCrc.toHex()));
+                    displayAndLog(displayStr, 0, ret);
+                    return (int)ParseRespResult::CRC_RESP_NOT_EQUAL;
+
+                }
             }
 
             //执行单个block 下载完之后的例程
@@ -646,6 +667,7 @@ int ECUDownloader::downLoad()
                 }
                 displayAndLog(QString("%1 Run service %2 SUCCESS!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"), QString::fromStdString(userService.serviceName.data())), 1, ret);
             }
+            blockNumber++;
         }
         displayAndLog(QString("%1 Download  %2 SUCCESS!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"), vbf.fileName), 1, 0);
 
@@ -702,6 +724,31 @@ int ECUDownloader::downLoad()
         }
 
     }
+
+    //刷完之后执行有效性检查
+    if(diagPara.RoutineIdDef.CheckValidApplicationId.id>=0)
+    {
+        auto checkValidArr=makeRoutineControlData(diagPara.RoutineIdDef.CheckValidApplicationId.id,0x01,QByteArray());
+        QByteArray resp;
+        int ret=sendReqWaitResp(checkValidArr,resp,5000);
+        if(ret)
+        {
+            displayAndLog(QString("%1 Run Check Valid App Routine FAIL!:%2").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),QString::number(ret)), 1, ret);
+            return ret;
+        }
+        if(resp.at(0)!=0x71)
+        {
+            displayAndLog(QString("%1 Run Check Valid App Routine RESP NRC!:%2").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),QString(resp.toHex())), 1, ret);
+            return (int)ParseRespResult::RUN_CHECK_VALID_APP_RESP_NRC;
+        }
+
+        if(resp.at(resp.size()-1)!=0x2) //1:未就绪，2：就绪
+        {
+            displayAndLog(QString("%1 Run Check Valid App Routine RESP NOT AVALIABLE!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 1, ret);
+            return (int)ParseRespResult::RUN_CHECK_VALID_APP_RESP_NOT_AVALIABLE;
+        }
+    }
+
     return 0;
 }
 

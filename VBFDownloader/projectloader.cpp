@@ -107,9 +107,11 @@ void ProjectLoader::loadUdsAndChannelParameter(QSettings &settings)
     settings.endGroup();
 
     settings.beginGroup("RoutineId");
-    diagnoseParameter.RoutineIdDef.eraseId.id=settings.value("EraseID",-1).toInt();
+    diagnoseParameter.RoutineIdDef.eraseFlashId.id=settings.value("EraseFlashID",-1).toInt();
     diagnoseParameter.RoutineIdDef.checkCrcId.id=settings.value("CalcCrcId",-1).toInt();
     diagnoseParameter.RoutineIdDef.activeSecBootloaderId.id=settings.value("activeSecBootloaderId",-1).toInt();
+    diagnoseParameter.RoutineIdDef.CheckProgrammingPreconditionsId.id=settings.value("CheckProgrammingPreconditionsId",-1).toInt();
+    diagnoseParameter.RoutineIdDef.CheckValidApplicationId.id=settings.value("CheckValidApplicationId",-1).toInt();
     settings.endGroup();
 
     settings.endGroup();

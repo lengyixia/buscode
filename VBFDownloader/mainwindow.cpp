@@ -180,7 +180,7 @@ bool MainWindow::checkEraseRoutineIdValid()
     {
         if(!vbf.vbfInfo.eraseBlocks.empty())
         {
-            if(m_diagnoseParameter.RoutineIdDef.eraseId.id<0)
+            if(m_diagnoseParameter.RoutineIdDef.eraseFlashId.id<0)
                 return false;
         }
     }
