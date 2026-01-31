@@ -90,10 +90,10 @@ void ProjectSaver::saveUdsAndChannelParameter(QSettings &settings)
     settings.setValue("userKey",udsParameter.unlockParamiter.userKey);
     settings.endGroup();
 
-    settings.beginGroup("RoutingId");
-    settings.setValue("EraseID",udsParameter.routingIdDef.eraseId.id);
-    settings.setValue("CalcCrcId",udsParameter.routingIdDef.checkCrcId.id);
-    settings.setValue("activeSecBootloaderId",udsParameter.routingIdDef.activeSecBootloaderId.id);
+    settings.beginGroup("RoutineId");
+    settings.setValue("EraseID",udsParameter.RoutineIdDef.eraseId.id);
+    settings.setValue("CalcCrcId",udsParameter.RoutineIdDef.checkCrcId.id);
+    settings.setValue("activeSecBootloaderId",udsParameter.RoutineIdDef.activeSecBootloaderId.id);
     settings.endGroup();
 
     settings.endGroup();

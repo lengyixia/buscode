@@ -1509,7 +1509,7 @@
            </font>
           </property>
           <property name="text">
-           <string>Check CRC Routing ID:</string>
+           <string>Check CRC Routine ID:</string>
           </property>
          </widget>
         </item>
@@ -1568,7 +1568,7 @@
            </font>
           </property>
           <property name="text">
-           <string>Bootloader Routing ID:</string>
+           <string>Bootloader Routine ID:</string>
           </property>
          </widget>
         </item>

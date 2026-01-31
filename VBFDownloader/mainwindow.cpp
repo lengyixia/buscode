@@ -174,31 +174,31 @@ ProgrammeSettings &MainWindow::getProgrameSettings(){return programeSetting;}
 
 QList<VBFFileInfoToDownLoad> &MainWindow::getFileToDownLoad(){return m_vbfInfoList;}
 
-bool MainWindow::checkEraseRoutingIdValid()
+bool MainWindow::checkEraseRoutineIdValid()
 {
     for(const auto& vbf:std::as_const(m_vbfInfoList))//对于SBL标志的文件，没有定义擦除区，对于EXE和DATA类型的文件，定义了擦除区
     {
         if(!vbf.vbfInfo.eraseBlocks.empty())
         {
-            if(m_diagnoseParameter.routingIdDef.eraseId.id<0)
+            if(m_diagnoseParameter.RoutineIdDef.eraseId.id<0)
                 return false;
         }
     }
     return true;
 }
 
-bool MainWindow::checkCalcCrcRoutingIdValid()
+bool MainWindow::checkCalcCrcRoutineIdValid()
 {
-    return m_diagnoseParameter.routingIdDef.checkCrcId.id>=0;
+    return m_diagnoseParameter.RoutineIdDef.checkCrcId.id>=0;
 }
 
-bool MainWindow::checkActiveBooloaderRoutingIdValid()
+bool MainWindow::checkActiveBooloaderRoutineIdValid()
 {
     for(const auto& vbf:std::as_const(m_vbfInfoList))//对于SBL标志的文件，定义了二级引导程序，必须定义调用函数的ID
     {
         if(vbf.vbfInfo.callAddr>0)
         {
-            if(m_diagnoseParameter.routingIdDef.activeSecBootloaderId.id<0)
+            if(m_diagnoseParameter.RoutineIdDef.activeSecBootloaderId.id<0)
                 return false;
         }
     }
@@ -328,27 +328,27 @@ void MainWindow::on_toolButton_fileConfig_clicked()
 
 void MainWindow::on_startAllEcu_clicked()
 {
-    bool erase=checkEraseRoutingIdValid();
+    bool erase=checkEraseRoutineIdValid();
     if(!erase)
     {
-        QString str=QString("Critical,Erase Routing Id not configured!"
-                              "Please config Erase Routing Routing Id in Trasmit Setting Window!");
+        QString str=QString("Critical,Erase Routine Id not configured!"
+                              "Please config Erase Routine Routine Id in Trasmit Setting Window!");
         QMessageBox::critical(this,"Error",str);
         return;
     }
-    bool active=checkActiveBooloaderRoutingIdValid();
+    bool active=checkActiveBooloaderRoutineIdValid();
     if(!active)
     {
-        QString str=QString("Critical,Active bootloader Routing Id not configured!"
-                              "Please config Active bootloader Routing Id in Trasmit Setting Window!");
+        QString str=QString("Critical,Active bootloader Routine Id not configured!"
+                              "Please config Active bootloader Routine Id in Trasmit Setting Window!");
         QMessageBox::critical(this,"Error",str);
         return;
     }
 
-    bool crc=checkCalcCrcRoutingIdValid();
+    bool crc=checkCalcCrcRoutineIdValid();
     if(!crc)
     {
-        QString str=QString("Warning! Calc Routing ID not configured,"
+        QString str=QString("Warning! Calc Routine ID not configured,"
                               "programe will not check CRC after download! Continue?");
         auto bt=QMessageBox::question(this,"Warning",str);
         if(bt!=QMessageBox::Yes)

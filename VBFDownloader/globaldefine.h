@@ -26,15 +26,15 @@ struct UnlockParameter
     char unlockLevel=1;
 };
 
-struct RoutingId{
+struct RoutineId{
     int id =-1; //id
     char type=0x01; //操作类型：1启动，2停止
 };
 
-struct RoutingIds{
-    RoutingId eraseId; //擦除的ID，-1代表无效
-    RoutingId checkCrcId; //刷完block 校验的Id，-1代表无效
-    RoutingId activeSecBootloaderId; //激活二级引导程序的Id
+struct RoutineIds{
+    RoutineId eraseId; //擦除的ID，-1代表无效
+    RoutineId checkCrcId; //刷完block 校验的Id，-1代表无效
+    RoutineId activeSecBootloaderId; //激活二级引导程序的Id
     //后续待添加
 };
 
@@ -60,7 +60,7 @@ struct DIAGNOSE_PARAMETER
 
     UnlockParameter unlockParamiter;
 
-    RoutingIds  routingIdDef;
+    RoutineIds  RoutineIdDef;
 };
 
 struct VBFFileInfoToDownLoad{
