@@ -276,8 +276,8 @@ void ECUDownloader::setEcuParamit()
         {
             message.option.CanOption.option |= (0x1 << 6);
         }
-        SetCycleMsgInHw(bytearr, index++, periodicMessage.getMessagePeriod(), periodicMessage.getMessageDelay(), &message);
-
+        SetCycleMsgInHw(bytearr.data(), index, periodicMessage.getMessagePeriod(), periodicMessage.getMessageDelay(), &message);
+        EnableCycleMsgInHw(bytearr.data(),index++,true);
     }
 }
 
@@ -607,6 +607,8 @@ int ECUDownloader::downLoad()
                 return (int)ParseRespResult::ENDTRANSFER_RESP_NRC;
             }
 
+            displayAndLog(QString("%1 Download File(%2) block(%3) SUCCESS!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"), vbf.fileName,QString::number(blockNumber)), 1, ret);
+
             //如果用户定义了校验CRC的例程ID，则执行CRC校验
             // if(vfbInfo.swPartType!="SBL") //SBL,SSBL一般为二级引导程序，不知道需不需要校验CRC
             if(diagPara.RoutineIdDef.checkCrcId.id>=0){
@@ -680,7 +682,7 @@ int ECUDownloader::downLoad()
             if(ret)
             {
                 displayStr=QString("%1 Run call active bootloader Routine Fail:%2!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),
-                                                                       ret);
+                                                                       QString::number(ret));
                 displayAndLog(displayStr, 1, ret);
                 return ret;
             }
@@ -857,6 +859,15 @@ void ECUDownloader::on_pushButton_clicked()
         {
             QString str=QString("Critical,Erase Routine Id not configured!"
                                   "Please config Routine Id in Trasmit Setting Window!");
+            QMessageBox::critical(nullptr,"Error",str);
+            return;
+        }
+
+        bool active=MainWindow::checkActiveBooloaderRoutineIdValid();
+        if(!active)
+        {
+            QString str=QString("Critical,Active bootloader Routine Id not configured!"
+                                  "Please config Active bootloader Routine Id in Trasmit Setting Window!");
             QMessageBox::critical(nullptr,"Error",str);
             return;
         }
