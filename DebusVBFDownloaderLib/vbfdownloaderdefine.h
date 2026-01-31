@@ -13,7 +13,7 @@ enum RESULT
 {
     SUCCESS, PARSE_VBF_ERROR, FIND_FILE_ERROR, LIB_INIT_ERROR, BLOCKINDEX_OUTOF_RANGE, OPENCHANNEL_ERROR,
     CONFIG_CHANNEL_ERROR, ERROR_1002, ERROR_2701, CALC_KEY_ERROR, ERROR_2702, USERSERVICE_ERROR, ERROR_36xx,
-    ERROR_0x34, FIND_ECU_ERROR
+    ERROR_0x34, FIND_ECU_ERROR, TOP_FILE_MOVE_UP_FORBIDDEN
 };
 
 // 提供给用户，参数依次是 文件路径 文件信息 刷写前
@@ -87,6 +87,17 @@ struct DiagParamit{
     const char* loggingDir;
     const char* variantKey;
     TransPara transPara;
+};
+
+struct ActiveMessage
+{
+    int delay = 0;
+    int period = 0;
+    int type = 0; // 0 std 1 fd
+    uint8_t enableBrs = 0;
+    int messageId = 0;
+    char *data;
+    int length;
 };
 
 typedef void (*debugoutputcb)(DOWNLOADINS,const char*,int);

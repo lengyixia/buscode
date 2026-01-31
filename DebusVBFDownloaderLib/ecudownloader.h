@@ -27,10 +27,10 @@ private:
     int configChannelParameter();
     int enterDownLoadSession();
     int startDownLoad();
-    int sendReqWaitResp(const vector<uint8_t> &requsetData, vector<uint8_t> &responseData, int maxWaitTimeNrc = 5000);
-    vector<uint8_t> makeService0x34Data(char dataFormuaIdentifer, int startAddr, int dataLen);
-    int parse0x34Response(const vector<uint8_t>& resp);
-    vector<uint8_t> pack0x36SendData(vector<uint8_t>& resp, int& lastBlock, int blockSize);
+    int sendReqWaitResp(const vector<char> &requsetData, vector<char> &responseData, int maxWaitTimeNrc = 5000);
+    vector<char> makeService0x34Data(char dataFormuaIdentifer, int startAddr, int dataLen);
+    int parse0x34Response(const vector<char>& resp);
+    vector<char> pack0x36SendData(vector<char>& resp, int& lastBlock, int blockSize);
     void runCallBackFunc(int ret);
 
 };

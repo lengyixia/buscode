@@ -48,6 +48,7 @@ int VbfDownLoaderManager::moveUpVbfFile(VbfDownloadLib::VBFFILEHANDLE handle)
                 swap(m_loadedVbfInfo[i - 1], m_loadedVbfInfo[i]);
                 return VbfDownloadLib::RESULT::SUCCESS;
             }
+            return VbfDownloadLib::RESULT::TOP_FILE_MOVE_UP_FORBIDDEN;
         }
     }
     return VbfDownloadLib::RESULT::FIND_FILE_ERROR;
