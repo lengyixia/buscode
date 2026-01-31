@@ -55,6 +55,8 @@ int Q_DECL_EXPORT getDownLoadIns(VbfDownloadLib::DOWNLOADINS ins,int state,int p
 //取消下载
 int Q_DECL_EXPORT abortDownLoad(VbfDownloadLib::DOWNLOADINS ins);
 
+// 添加周期
+
 #ifdef __cplusplus
 }
 #endif

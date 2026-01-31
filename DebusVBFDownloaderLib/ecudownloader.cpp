@@ -4,12 +4,12 @@
 #include "Debus_Common.h"
 #include <cmath>
 
-const std::vector<uint8_t> ProgrameSession = {0x10, 0x02};
-const std::vector<uint8_t> RequestSeed = {0x27, 0x01};
-const std::vector<uint8_t> SendKey = {0x27, 0x02};
-const std::vector<uint8_t> EndTranster = {0x37, 0x00};
+const std::vector<char> ProgrameSession = {0x10, 0x02};
+const std::vector<char> RequestSeed = {0x27, 0x01};
+const std::vector<char> SendKey = {0x27, 0x02};
+const std::vector<char> EndTranster = {0x37, 0x00};
 
-void convertBytesOrder(vector<uint8_t>& bytes, int num)
+void convertBytesOrder(vector<char>& bytes, int num)
 {
     bytes.resize(4);
     memcpy(bytes.data(), &num, sizeof (num));
@@ -142,7 +142,7 @@ int EcuDownLoader::configChannelParameter()
 
 int EcuDownLoader::enterDownLoadSession()
 {
-    vector<uint8_t> responseData;
+    vector<char> responseData;
     // 1002
     int ret = sendReqWaitResp(ProgrameSession, responseData);
     if (ret || (responseData.size() > 1 && responseData.at(0) != 0x50))
@@ -155,15 +155,15 @@ int EcuDownLoader::enterDownLoadSession()
     // 获取请求的seed存储在responseData
     responseData.erase(responseData.begin(), responseData.begin() + 2);
     c_int32_t calret;
-    vector<uint8_t> key(128,'\0');
+    vector<char> key(128,'\0');
     c_uint16_t keysize;
     auto diagnoseParameter = VbfDownLoaderManager::getDiagnoseParameter();
-    ret = calcUdsKeyFromSeed(diagnoseParameter.calcKeyDllPath, responseData.data(), responseData.size(), 2, diagnoseParameter.variantKey, &calret, key.data(), key.size(), &keysize);
+    ret = calcUdsKeyFromSeed(diagnoseParameter.calcKeyDllPath, (c_uint8_t*)responseData.data(), responseData.size(), 2, diagnoseParameter.variantKey, &calret, (c_uint8_t*)key.data(), key.size(), &keysize);
     if (ret)
         return VbfDownloadLib::RESULT::CALC_KEY_ERROR;
     key.resize(keysize);
     // 发送key请求解锁
-    vector<uint8_t> reqData;
+    vector<char> reqData;
     reqData.insert(reqData.end(), SendKey.begin(), SendKey.end());
     reqData.insert(reqData.end(), key.begin(), key.end());
     ret = sendReqWaitResp(reqData, responseData);
@@ -180,8 +180,8 @@ int EcuDownLoader::startDownLoad()
         // 执行每个文件刷写前用户自定义服务
         for (const auto &userDefineService: loadedFile.second->beforeFlush)
         {
-            vector<uint8_t> reqData = userDefineService.reqdata;
-            vector<uint8_t> respData;
+            vector<char> reqData = userDefineService.reqdata;
+            vector<char> respData;
             int ret = sendReqWaitResp(reqData, respData);
             if (ret || search(respData.begin(), respData.end(),
                               userDefineService.checkedRespData.begin(), userDefineService.checkedRespData.end()) == respData.end())
@@ -193,8 +193,8 @@ int EcuDownLoader::startDownLoad()
             // 在刷写block之前执行用户自定义服务
             for (const auto &userDefineService: dataBlock.ServiceBeforeDownload)
             {
-                vector<uint8_t> reqData = userDefineService.reqdata;
-                vector<uint8_t> respData;
+                vector<char> reqData = userDefineService.reqdata;
+                vector<char> respData;
                 int ret = sendReqWaitResp(reqData, respData);
                 if (ret || search(respData.begin(), respData.end(),
                                   userDefineService.checkedRespData.begin(), userDefineService.checkedRespData.end()) == respData.end())
@@ -202,8 +202,8 @@ int EcuDownLoader::startDownLoad()
             }
             // 开始执行download操作
             // 34
-            vector<uint8_t> reqData = makeService0x34Data(0, dataBlock.startAddress, dataBlock.length);
-            vector<uint8_t> respData;
+            vector<char> reqData = makeService0x34Data(0, dataBlock.startAddress, dataBlock.length);
+            vector<char> respData;
             int ret = sendReqWaitResp(reqData, respData);
             if (ret || (respData.size() > 1 && respData[0] != 0x74))
                 return VbfDownloadLib::RESULT::ERROR_0x34;
@@ -211,11 +211,11 @@ int EcuDownLoader::startDownLoad()
             int blockSize = parse0x34Response(respData);
             // 除去 service id 与 subfunction id
             blockSize -= 2;
-            vector<uint8_t> blockData = dataBlock.data;
+            vector<char> blockData = dataBlock.data;
             int lastBlock = 0;
             while (blockData.size()) {
-                vector<uint8_t> respData;
-                vector<uint8_t> data_0x36 = pack0x36SendData(blockData, lastBlock, blockSize);
+                vector<char> respData;
+                vector<char> data_0x36 = pack0x36SendData(blockData, lastBlock, blockSize);
                 int ret = sendReqWaitResp(data_0x36, respData);
                 if (ret || !data_0x36.size() || data_0x36[0] != 0x76)
                     return VbfDownloadLib::RESULT::ERROR_36xx;
@@ -223,8 +223,8 @@ int EcuDownLoader::startDownLoad()
             // 在刷写一个block之后执行用户自定义服务
             for (const auto &userDefineService: dataBlock.ServiceAfterDownload)
             {
-                vector<uint8_t> reqData = userDefineService.reqdata;
-                vector<uint8_t> respData;
+                vector<char> reqData = userDefineService.reqdata;
+                vector<char> respData;
                 int ret = sendReqWaitResp(reqData, respData);
                 if (ret || search(respData.begin(), respData.end(),
                                   userDefineService.checkedRespData.begin(), userDefineService.checkedRespData.end()) == respData.end())
@@ -235,8 +235,8 @@ int EcuDownLoader::startDownLoad()
         // 执行每个文件刷写后用户自定义服务
         for (const auto &userDefineService: loadedFile.second->afterFlush)
         {
-            vector<uint8_t> reqData = userDefineService.reqdata;
-            vector<uint8_t> respData;
+            vector<char> reqData = userDefineService.reqdata;
+            vector<char> respData;
             int ret = sendReqWaitResp(reqData, respData);
             if (ret || search(respData.begin(), respData.end(),
                               userDefineService.checkedRespData.begin(), userDefineService.checkedRespData.end()) == respData.end())
@@ -247,14 +247,14 @@ int EcuDownLoader::startDownLoad()
     return VbfDownloadLib::RESULT::SUCCESS;
 }
 
-int EcuDownLoader::sendReqWaitResp(const vector<uint8_t> &requsetData, vector<uint8_t> &responseData, int maxWaitTimeNrc)
+int EcuDownLoader::sendReqWaitResp(const vector<char> &requsetData, vector<char> &responseData, int maxWaitTimeNrc)
 {
     auto diagnoseParameter = VbfDownLoaderManager::getDiagnoseParameter();
     c_uint8_t nrc78 = 0;
     c_uint16_t maxResp = 4095;
-    vector<uint8_t> respData('\0', maxResp);
-    int ret = SendDoCanDataWaitResp(m_channelName.data(), requsetData.data(), requsetData.size(), diagnoseParameter.transPara.docanPara.enableBrs,
-                                    3000, true, 10000, maxWaitTimeNrc, &nrc78, responseData.data(), &maxResp);
+    vector<char> respData('\0', maxResp);
+    int ret = SendDoCanDataWaitResp(m_channelName.data(), (c_uint8_t*)requsetData.data(), requsetData.size(), diagnoseParameter.transPara.docanPara.enableBrs,
+                                    3000, true, 10000, maxWaitTimeNrc, &nrc78, (c_uint8_t*)respData.data(), &maxResp);
     if(ret)
         return ret;
     respData.resize(maxResp);
@@ -262,13 +262,13 @@ int EcuDownLoader::sendReqWaitResp(const vector<uint8_t> &requsetData, vector<ui
     return 0;
 }
 
-vector<uint8_t> EcuDownLoader::makeService0x34Data(char dataFormuaIdentifer, int startAddr, int dataLen)
+vector<char> EcuDownLoader::makeService0x34Data(char dataFormuaIdentifer, int startAddr, int dataLen)
 {
-    vector<uint8_t> reqData;
+    vector<char> reqData;
     reqData.push_back(0x34);
     reqData.push_back(dataFormuaIdentifer);
-    vector<uint8_t> bytesArray1;
-    vector<uint8_t> bytesArray2;
+    vector<char> bytesArray1;
+    vector<char> bytesArray2;
     convertBytesOrder(bytesArray1, startAddr);
     convertBytesOrder(bytesArray1, dataLen);
     reqData.insert(reqData.end(), bytesArray1.begin(), bytesArray1.end());
@@ -276,7 +276,7 @@ vector<uint8_t> EcuDownLoader::makeService0x34Data(char dataFormuaIdentifer, int
     return reqData;
 }
 
-int EcuDownLoader::parse0x34Response(const vector<uint8_t> &resp)
+int EcuDownLoader::parse0x34Response(const vector<char> &resp)
 {
     char identifier = (resp.at(1) >> 4) & 0xf;
     int ret = 0;
@@ -288,9 +288,9 @@ int EcuDownLoader::parse0x34Response(const vector<uint8_t> &resp)
     return ret;
 }
 
-vector<uint8_t> EcuDownLoader::pack0x36SendData(vector<uint8_t> &resp, int& lastBlock, int blockSize)
+vector<char> EcuDownLoader::pack0x36SendData(vector<char> &resp, int& lastBlock, int blockSize)
 {
-    vector<uint8_t> blockData;
+    vector<char> blockData;
     blockData.push_back(0x36);
     blockData.push_back(lastBlock++);
     if ((int)resp.size() < blockSize)

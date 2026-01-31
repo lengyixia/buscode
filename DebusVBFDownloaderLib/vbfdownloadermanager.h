@@ -8,6 +8,7 @@
 #include "ecudownloader.h"
 
 class DebusVbfParser;
+class ActiveMessage;
 using namespace std;
 
 struct VbfFileToDownLoad
@@ -20,6 +21,7 @@ struct VbfFileToDownLoad
 
 using EcuDownLoaderPtr = shared_ptr<EcuDownLoader>;
 using VbfFileToDownLoadPtr = std::shared_ptr<VbfFileToDownLoad>;
+using ActiveMessagePtr = std::shared_ptr<ActiveMessage>;
 
 class VbfDownLoaderManager
 {
@@ -42,7 +44,6 @@ public:
     int setDownLoadInsTransPort(VbfDownloadLib::DOWNLOADINS handle, VbfDownloadLib::TransProtocol protocol, const string &chnName);
     int startDownLoad(VbfDownloadLib::DOWNLOADINS ins, VbfDownloadLib::downloadresultcb cb);
     int stopDownLoad(VbfDownloadLib::DOWNLOADINS ins);
-
 private:
     std::shared_ptr<DebusVbfParser> m_vbfParser = nullptr;
     static vector<pair<VbfDownloadLib::VBFFILEHANDLE, VbfFileToDownLoadPtr>> m_loadedVbfInfo;
