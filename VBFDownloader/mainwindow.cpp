@@ -25,6 +25,7 @@ CHANNEL_PARAMETER MainWindow::m_channelParameter;
 DIAGNOSE_PARAMETER MainWindow::m_diagnoseParameter;
 QList<VBFFileInfoToDownLoad> MainWindow::m_vbfInfoList;
 ProgrammeSettings MainWindow::programeSetting;
+QList<ActivePeriodicMessage> MainWindow::m_activePeriodicMessageList;
 
 #define ITEM_ROLE Qt::UserRole + 1
 
@@ -172,6 +173,11 @@ DIAGNOSE_PARAMETER &MainWindow::getDiagParamiter(){return m_diagnoseParameter;}
 ProgrammeSettings &MainWindow::getProgrameSettings(){return programeSetting;}
 
 QList<VBFFileInfoToDownLoad> &MainWindow::getFileToDownLoad(){return m_vbfInfoList;}
+
+QList<ActivePeriodicMessage> &MainWindow::getActivePeriodicMessage()
+{
+    return m_activePeriodicMessageList;
+}
 
 bool MainWindow::getVBFInfoByName(const QString &vbfPath, VBF *vbfInfo)
 {

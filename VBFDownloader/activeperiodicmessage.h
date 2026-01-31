@@ -8,24 +8,24 @@ class ActivePeriodicMessage
 public:
     ActivePeriodicMessage();
     void setEnable(bool enable);
-    bool isEnable();
+    bool isEnable() const;
     void setMessageDelay(int delay);
-    int getMessageDelay();
+    int getMessageDelay() const;
     void setMessagePeriod(int period);
-    int getMessagePeriod();
+    int getMessagePeriod() const;
     // 0 std 1 fd
     void setFrameType(int type);
-    int getFrameType();
+    int getFrameType() const;
     void enableBrs(bool enableBrs);
-    bool isEnableBrs();
+    bool isEnableBrs() const;
     void setMessageId(int messageId);
-    int getMessageId();
+    int getMessageId() const;
 
     void setDataLength(int length);
-    int getDataLenght();
+    int getDataLenght() const;
 
     void setData(const QByteArray &byteArray);
-    QByteArray getData();
+    QByteArray getData() const;
 
 private:
     bool m_isEnable = false;

@@ -4,6 +4,7 @@
 #include "Debus_Common.h"
 #include <math.h>
 #include "mainwindow.h"
+#include "activeperiodicmessage.h"
 #include <QDebug>
 #include <QMessageBox>
 #include <QDir>
@@ -252,6 +253,25 @@ void ECUDownloader::setEcuParamit()
         StartDoCanAutoTesterPresent(bytearr, option, 1000, nullptr);
     }
 
+    // 设定激活信息
+    auto &periodicMessageList = MainWindow::getActivePeriodicMessage();
+    int index = 0;
+    for (const auto &periodicMessage: periodicMessageList)
+    {
+        TxDataMessage message;
+        message.m_Id.canId = periodicMessage.getMessageId();
+        message.option.CanOption.option = 0;
+        if (periodicMessage.getFrameType() == 1)
+        {
+            message.option.CanOption.option |= (0x1 << 7);
+            message.option.CanOption.frameType = 0;
+        }
+        if (periodicMessage.isEnableBrs())
+        {
+            message.option.CanOption.option |= (0x1 << 6);
+        }
+        SetCycleMsgInHw(bytearr, index++, periodicMessage.getMessagePeriod(), periodicMessage.getMessageDelay(), &message);
+    }
 }
 
 int ECUDownloader::enterDownLoadSession()

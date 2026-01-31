@@ -41,6 +41,7 @@ public:
     static  DIAGNOSE_PARAMETER& getDiagParamiter();
     static  ProgrammeSettings& getProgrameSettings();
     static  QList<VBFFileInfoToDownLoad>& getFileToDownLoad();
+    static QList<ActivePeriodicMessage> &getActivePeriodicMessage();
 
 private slots:
     void on_toolButton__project_clicked();
@@ -67,6 +68,7 @@ private:
     static DIAGNOSE_PARAMETER m_diagnoseParameter;
     static QList<VBFFileInfoToDownLoad> m_vbfInfoList;
     static ProgrammeSettings programeSetting;
+    static QList<ActivePeriodicMessage> m_activePeriodicMessageList;
     QMenu *m_openMenu = nullptr;
     QMenu *m_saveMenu = nullptr;
     QMenu *m_openRecentMenu = nullptr;
@@ -78,7 +80,6 @@ private:
     ProjectLoader *m_projectLoader = nullptr;
     ProjectSaver *m_projectSaver = nullptr;
     FlashingFileConfigDialog *m_flashFileDialog = nullptr;
-    QList<ActivePeriodicMessage> m_activePeriodicMessageList;
 
     void clearPrject();
 };
