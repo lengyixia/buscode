@@ -1,4 +1,4 @@
-#include "vbffilemanagerdialog.h"
+﻿#include "vbffilemanagerdialog.h"
 #include "ui_vbffilemanagerdialog.h"
 
 #include <QFileDialog>
@@ -155,7 +155,7 @@ void VbfFileManagerDialog::on_toolButton_flashingFileConfig_clicked()
 
 void VbfFileManagerDialog::initParameter()
 {
-    for (const auto &vbfInfoToDownload: m_vbfInfoList)
+    for (const auto &vbfInfoToDownload: std::as_const(m_vbfInfoList))
     {
         QTreeWidgetItem *fileItem = new QTreeWidgetItem(QStringList() << vbfInfoToDownload.fileName);
         fileItem->setData(0, ITEM_ROLE, FILE_ITEM);

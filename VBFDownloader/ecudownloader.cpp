@@ -8,6 +8,7 @@
 #include <QMessageBox>
 #include <QDir>
 
+const QByteArray DefaultSession = QByteArrayLiteral("\x10\x01");
 const QByteArray ProgrameSession = QByteArrayLiteral("\x10\x02");
 const QByteArray EndTranster = QByteArrayLiteral("\x37\x00");
 
@@ -120,19 +121,16 @@ void ECUDownloader::startDownLoad()
     displayAndLog(str,0,0);
     ui->progressBar->setValue(0);
     downLoadThread=std::thread([this](){
-
-        //加个延迟，防止界面一闪而过，用户不知道刷了没
-        QString displayStr;
-        std::this_thread::sleep_for(std::chrono::seconds(3));
-        int ret=enterDownLoadSession();    
+        QString  displayStr;
+        int ret=beforeDownLoad();
         if(ret)
-        {
-            displayStr=QString("%1 Connect Ecu Fail:%2,Abort!").arg(getCurentTimeStr()).arg(ret);
-            displayAndLog(displayStr,0,ret);
+            {
+            displayStr=QString("%1 Run service before dwonload fail!:%2!").arg(getCurentTimeStr()).arg(ret);
+            displayAndLog(displayStr,1,ret);
             goto END;
-        }
-        displayStr=QString("%1 Connect Ecu Success!").arg(getCurentTimeStr());
-        displayAndLog(displayStr,0,ret);
+            }
+        //加个延迟，防止界面一闪而过，用户不知道刷了没
+        std::this_thread::sleep_for(std::chrono::seconds(3));
         ret=downLoad();
         if(ret)
             {
@@ -142,6 +140,14 @@ void ECUDownloader::startDownLoad()
         }
         displayStr=QString("%1 Download data to device SUCCESS!").arg(getCurentTimeStr());
         displayAndLog(displayStr,1,ret);
+
+        ret=afterDownLoad();
+        if(ret)
+        {
+            displayStr=QString("%1 Run service after dwonload fail!:%2!").arg(getCurentTimeStr()).arg(ret);
+            displayAndLog(displayStr,1,ret);
+            goto END;
+        }
 
     END:
         downLoadIsRunning=false;
@@ -254,6 +260,19 @@ void ECUDownloader::setEcuParamit()
 
 }
 
+int ECUDownloader::enterDefaultSession()
+{
+    // 进入默认会话
+    QByteArray resp;
+    int ret=sendReqWaitResp(ProgrameSession,resp);
+    if(ret)
+    {
+        displayAndLog(QString("%1 Enter Programming session FAIL!").arg(getCurentTimeStr()), 0, ret);
+        return ret;
+    }
+    return 0;
+}
+
 int ECUDownloader::enterDownLoadSession()
 {
     // 进入编程会话
@@ -337,7 +356,11 @@ int ECUDownloader::enterDownLoadSession()
 
 int ECUDownloader::beforeDownLoad()
 {
-    return 0;
+    int ret =enterDefaultSession(); //进入默认会话
+    //做一些在默认会话下做的服务
+
+
+    return ret;
 }
 
 QByteArray makeRequestDownLoadData(char dataFormuaIdentifer,int startAddr,int dataLen)
@@ -374,7 +397,7 @@ QByteArray packSendDownloadData(QByteArray& src,int& lastBlock,int blockszie)
     ret.append(left);
     return ret;
 }
-QByteArray makdRoutingControlData(int routingId,int routingControltype,QByteArray& para)
+QByteArray makeRoutingControlData(c_uint16_t routingId,int routingControltype,QByteArray& para)
 {
     //routingControltype:1启动，2停止，3：请求结果
     QByteArray ret;
@@ -387,7 +410,9 @@ QByteArray makdRoutingControlData(int routingId,int routingControltype,QByteArra
 
 int ECUDownloader::downLoad()
 {
+
     const auto& files=MainWindow::getFileToDownLoad();
+    const auto& diagPara=MainWindow::getDiagParamiter();
     QByteArray resp;
     unsigned long long totalSize = 0;
     unsigned long long usedSize = 0;
@@ -402,6 +427,17 @@ int ECUDownloader::downLoad()
     displayAndLog(QString("Total bytes to download: %1").arg(totalSize), 0, 0);
     for(const auto& vbf:files)
     {
+        //每次刷新文件前执行一次进入编程会话功能
+        QString displayStr;
+        int ret=enterDownLoadSession();
+        if(ret)
+        {
+            displayStr=QString("%1 Enter Download Session Fail:%2,Abort!").arg(getCurentTimeStr()).arg(ret);
+            displayAndLog(displayStr,0,ret);
+            return ret;
+        }
+        displayStr=QString("%1 Enter Download Session Success!").arg(getCurentTimeStr());
+        displayAndLog(displayStr,0,ret);
         //执行刷写一个文件前的用户自定义的服务
         for(const auto& dt:vbf.ServiceBeforeDownload )
         {
@@ -409,10 +445,11 @@ int ECUDownloader::downLoad()
             req.push_back(dt.serviceId);
             req.insert(req.end(), dt.reqdata.begin(), dt.reqdata.end());
             QByteArray resp;
-            int ret=sendReqWaitResp(QByteArray(req.data(), req.size()),resp,15000);
+            ret=sendReqWaitResp(QByteArray(req.data(), req.size()),resp,15000);
             if(ret)
             {
-                displayAndLog(QString("%1 Run service %2 FAIL!").arg(getCurentTimeStr(),QString::fromStdString(dt.serviceName)), 1, ret);
+                displayStr=QString("%1 Run service %2 FAIL!").arg(getCurentTimeStr(),QString::fromStdString(dt.serviceName));
+                displayAndLog(displayStr, 1, ret);
                 return ret;
             }
             //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
@@ -420,23 +457,51 @@ int ECUDownloader::downLoad()
             {
                 if(!resp.contains(QByteArray(dt.checkedRespData.data(), dt.checkedRespData.size())))
                 {
-                    displayAndLog(QString("%1 Service %2 resp not COMPARE!Compare data:%3,Resp data:%4").arg(getCurentTimeStr(),QString::fromStdString(dt.serviceName),
-                                                                                                             QString(QByteArray(dt.checkedRespData.data(), dt.checkedRespData.size()).toHex()),QString(resp.toHex())),
-                                  1, ret);
+                    displayStr=QString("%1 Service %2 resp not COMPARE!Compare data:%3,Resp data:%4").arg(getCurentTimeStr(),
+                                                                                                            QString::fromStdString(dt.serviceName),
+                                                                                                            QString(QByteArray(dt.checkedRespData.data(), dt.checkedRespData.size()).toHex()),
+                                                                                                            QString(resp.toHex()));
+                    displayAndLog(displayStr,1, ret);
                     return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
                 }
             }
-            displayAndLog(QString("%1 Run service %2 SUCCESS!").arg(getCurentTimeStr(),QString::fromStdString(dt.serviceName)), 1, ret);
+            displayStr=QString("%1 Run service %2 SUCCESS!").arg(getCurentTimeStr(),QString::fromStdString(dt.serviceName));
+            displayAndLog(displayStr, 1, ret);
         }
-        auto& blocks=vbf.vbfInfo.dataBlocks;
+        auto& vfbInfo=vbf.vbfInfo;
+        //下载前，如果文件定义了擦除区间，执行擦除例程
+        for(auto& erase:vfbInfo.eraseBlocks)
+        {
+            QByteArray para;
+            para.append(Type2ByteArray(erase.startAddress,true));
+            para.append(Type2ByteArray(erase.length,true));
+            auto erasearr=makeRoutingControlData(diagPara.routingIdDef.eraseId.id,
+                                                   diagPara.routingIdDef.eraseId.type,para);
+            ret=sendReqWaitResp(erasearr,resp,15000);
+            if(ret){
+                displayStr=QString("%1 Run routing Erase flash fail: %2!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),QString::number(ret));
+                displayAndLog(displayStr, 1, 0);
+                return ret;
+            }
+
+            if(resp.at(0)!=0x71)
+            {
+                displayStr=QString("%1 Routing Erase flash NRC!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"));
+                displayAndLog(displayStr, 1, 0);
+                return (int)ParseRespResult::ERASE_RESP_NRC;
+            }
+        }
+
+        auto& blocks=vfbInfo.dataBlocks;
 
         QMetaObject::invokeMethod(ui->progressBar, "setValue",
                 Qt::QueuedConnection,  // 排队到主线程执行
                 Q_ARG(int, usedSize));
-        displayAndLog(QString("%1 Start dwonload %2!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),vbf.fileName), 1, 0);
+        displayStr=QString("%1 Start dwonload %2!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),vbf.fileName);
+        displayAndLog(displayStr, 1, 0);
         for(const auto& b:blocks)
         {
-            // 在刷写一个block前执行用户自定义服务
+            // 在刷写一个block前执行用户自定义的block前服务
             vector<char> req;
             for (const auto &userService: b.ServiceBeforeDownload)
             {
@@ -444,10 +509,11 @@ int ECUDownloader::downLoad()
                 req.push_back(userService.serviceId);
                 req.insert(req.end(), userService.reqdata.begin(), userService.reqdata.end());
                 QByteArray resp;
-                int ret=sendReqWaitResp(QByteArray(req.data(), req.size()),resp,15000);
+                ret=sendReqWaitResp(QByteArray(req.data(), req.size()),resp,15000);
                 if(ret)
                 {
-                    displayAndLog(QString("%1 Run service %2 FAIL!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"), QString::fromStdString(userService.serviceName.data())), 1, ret);
+                    displayStr=QString("%1 Run user service %2 FAIL!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"), QString::fromStdString(userService.serviceName.data()));
+                    displayAndLog(displayStr, 1, ret);
                     return ret;
                 }
                 //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
@@ -455,15 +521,18 @@ int ECUDownloader::downLoad()
                 {
                     if(!resp.contains(QByteArray(userService.checkedRespData.data(), userService.checkedRespData.size())))
                     {
-                        displayAndLog(QString("%1 Service %2 resp not COMPARE!Compare data:%3,Resp data:%4").arg(getCurentTimeStr(),QString::fromStdString(userService.serviceName),
-                                                                                                                 QString(QByteArray(userService.checkedRespData.data(), userService.checkedRespData.size()).toHex()),QString(resp.toHex())),
-                                      1, ret);
+                        displayStr=QString("%1 Service %2 resp not COMPARE!Compare data:%3,Resp data:%4").arg(getCurentTimeStr(),
+                                                                                                                QString::fromStdString(userService.serviceName),
+                                                                                                                QString(QByteArray(userService.checkedRespData.data(), userService.checkedRespData.size()).toHex()),
+                                                                                                                QString(resp.toHex()));
+                        displayAndLog(displayStr,1, ret);
                         return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
                     }
                 }
-                displayAndLog(QString("%1 Run service %2 SUCCESS!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"), QString::fromStdString(userService.serviceName.data())), 1, ret);
+                displayStr=QString("%1 Run service %2 SUCCESS!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"), QString::fromStdString(userService.serviceName));
+                displayAndLog(displayStr, 1, ret);
             }
-
+            //发送请求下载
             auto arr=makeRequestDownLoadData(0,b.startAddress,b.length);
             int ret=sendReqWaitResp(arr,resp);          
             if(ret)
@@ -476,6 +545,7 @@ int ECUDownloader::downLoad()
                 displayAndLog(QString("%1 Req dwonload NRC!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
                 return (int)ParseRespResult::REQUESTDONLOAD_RESP_NRC;
             }
+
             int blocksize=parseRequestDownLoadResp(resp);
             // 除去id+sub id
             blocksize -= 2;
@@ -497,7 +567,7 @@ int ECUDownloader::downLoad()
                         Qt::QueuedConnection,  // 排队到主线程执行
                         Q_ARG(int, jindu));
             }
-            //一个文件发送完毕：发送结束传输
+            //一个block发送完毕：发送结束传输
             ret=sendReqWaitResp(EndTranster,resp);
             if(ret)
             {
@@ -509,14 +579,33 @@ int ECUDownloader::downLoad()
                 return (int)ParseRespResult::ENDTRANSFER_RESP_NRC;
             }
 
+            //如果用户定义了校验CRC的例程ID，则执行CRC校验
+            // if(vfbInfo.swPartType!="SBL") //SBL,SSBL一般为二级引导程序，不知道需不需要校验CRC
+            if(diagPara.routingIdDef.checkCrcId.id>=0){
+                QByteArray checkcrcpara;
+                checkcrcpara.append(Type2ByteArray(b.startAddress,true));
+                checkcrcpara.append(Type2ByteArray(b.length,true));
+                auto checkcrcdata=makeRoutingControlData(diagPara.routingIdDef.checkCrcId.id,diagPara.routingIdDef.checkCrcId.type,checkcrcpara);
+                ret=sendReqWaitResp(checkcrcdata,resp);
+                if(ret)
+                {
+                    displayAndLog(QString("%1 Run calc CRC routing FAIL:%2!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),QString::number(ret)), 0, ret);
+                    return ret;
+                }
 
-            //执行计算CRC等例程
+                if(resp.at(0)!=0x71)
+                {
+                    displayAndLog(QString("%1 Run calc CRC resp NRC!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
+                    return (int)ParseRespResult::CALC_CRC_RESP_NRC;
+                }
+            }
+
+            //执行单个block 下载完之后的例程
             for (const auto &userService: b.ServiceAfterDownload)
             {
                 req.clear();
                 req.push_back(userService.serviceId);
                 req.insert(req.end(), userService.reqdata.begin(), userService.reqdata.end());
-                QByteArray resp;
                 int ret=sendReqWaitResp(QByteArray(req.data(), req.size()),resp,15000);
                 if(ret)
                 {
@@ -539,6 +628,31 @@ int ECUDownloader::downLoad()
         }
         displayAndLog(QString("%1 Download  %2 SUCCESS!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"), vbf.fileName), 1, 0);
 
+        //如果一个文件中含有callinfo字段，则在刷写完毕后要执行
+        if(vbf.vbfInfo.callAddr)
+        {
+            auto callAddrpara=Type2ByteArray(vbf.vbfInfo.callAddr,true);
+            auto runcalladdrdata=makeRoutingControlData(diagPara.routingIdDef.activeSecBootloaderId.id,diagPara.routingIdDef.activeSecBootloaderId.type,callAddrpara);
+            ret=sendReqWaitResp(runcalladdrdata,resp,15000);
+            if(ret)
+            {
+                displayStr=QString("%1 Run call active bootloader Routing Fail:%2!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),
+                                                                       ret);
+                displayAndLog(displayStr, 1, ret);
+                return ret;
+            }
+
+            if(resp.at(0)!=0x71)
+            {
+                displayStr=QString("%1 Run call active bootloader Routing NRC!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"));
+                displayAndLog(displayStr, 1, ret);
+                return (int)ParseRespResult::RUN_ACTIVE_BOOTLOADER_RESP_NRC;
+            }
+
+            displayStr=QString("%1 Run call active bootloader Routing SUCCESS!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"));
+            displayAndLog(displayStr, 1, ret);
+        }
+
         //执行刷写一个文件后的用户自定义的服务
         for(const auto& dt:vbf.ServiceAfterDownload )
         {
@@ -549,7 +663,7 @@ int ECUDownloader::downLoad()
             int ret=sendReqWaitResp(QByteArray(req.data(), req.size()),resp,15000);
             if(ret)
             {
-                displayAndLog(QString("%1 Run service %2 FAIL!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"), QString::fromStdString(dt.serviceName.data())), 0, ret);
+                displayAndLog(QString("%1 Run user service %2 FAIL!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"), QString::fromStdString(dt.serviceName.data())), 0, ret);
                 return ret;
             }
             //这里比较对方回复的算法，需要设计不同的诊断回复的情形，目前就先判断包含，不够严谨
@@ -563,7 +677,7 @@ int ECUDownloader::downLoad()
                     return (int)ParseRespResult::RESP_NOT_MATCH_USERDEFINED;
                 }
             }
-            displayAndLog(QString("%1 Run service %2 SUCCESS!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"), QString::fromStdString(dt.serviceName)), 0, ret);
+            displayAndLog(QString("%1 Run user service %2 SUCCESS!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"), QString::fromStdString(dt.serviceName)), 0, ret);
         }
 
     }
@@ -572,7 +686,11 @@ int ECUDownloader::downLoad()
 
 int ECUDownloader::afterDownLoad()
 {
-    return 0;
+    int ret=enterDefaultSession(); //从编程会话退回到默认会话
+    //处理下载完的服务
+
+
+    return ret;
 }
 
 int ECUDownloader::sendReqWaitResp(const QByteArray &req, QByteArray &resp,int maxWaitTimeNrc)
@@ -666,6 +784,25 @@ void ECUDownloader::on_pushButton_clicked()
 {
     if(!downLoadIsRunning)
     {
+        bool erase=MainWindow::checkEraseRoutingIdValid();
+        if(!erase)
+        {
+            QString str=QString("Critical,Erase Routing Id not configured!"
+                                  "Please config Routing Id in Trasmit Setting Window!");
+            QMessageBox::critical(nullptr,"Error",str);
+            return;
+        }
+
+        bool crc=MainWindow::checkCalcCrcRoutingIdValid();
+        if(!crc)
+        {
+            QString str=QString("Warning! Calc Routing ID not configured,"
+                                  "programe will not check CRC after download! Continue?");
+            auto bt=QMessageBox::question(nullptr,"Warning",str);
+            if(bt!=QMessageBox::Yes)
+                return;
+        }
+
         if(canChnUsedList.contains(ui->comboBox->currentText()))
         {
             QMessageBox::critical(nullptr,"Error",QString("%1 has been used,please select another!").arg(ui->comboBox->currentText()));

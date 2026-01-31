@@ -79,8 +79,12 @@ void UdsChannelParameterSettingDialog::initParameter()
     ui->lineEdit_variantkey->setText(m_udsParameter.unlockParamiter.calcKeyVariant);
     ui->lineEdit->setText(m_udsParameter.unlockParamiter.userKey);
 
-    ui->lineEdit_2->setText(QString("%1").arg(m_udsParameter.routingIdDef.eraseId,4,16,QChar('0')));
-    ui->lineEdit_3->setText(QString("%1").arg(m_udsParameter.routingIdDef.checkCrcId,4,16,QChar('0')));
+    if(m_udsParameter.routingIdDef.eraseId.id>=0)
+        ui->lineEdit_2->setText(QString("%1").arg(m_udsParameter.routingIdDef.eraseId.id,4,16,QChar('0')));
+    if(m_udsParameter.routingIdDef.checkCrcId.id>=0)
+        ui->lineEdit_3->setText(QString("%1").arg(m_udsParameter.routingIdDef.checkCrcId.id,4,16,QChar('0')));
+    if(m_udsParameter.routingIdDef.activeSecBootloaderId.id>=0)
+        ui->lineEdit_4->setText(QString("%1").arg(m_udsParameter.routingIdDef.activeSecBootloaderId.id,4,16,QChar('0')));
 }
 
 
@@ -105,21 +109,39 @@ void UdsChannelParameterSettingDialog::on_buttonBox_accepted()
     }
 
     bool ok;
-    int eraseId=ui->lineEdit_2->text().toUInt(&ok,16);
-    if(!ok)
+    auto str=ui->lineEdit_2->text();
+    if(!str.isEmpty())
     {
-        QMessageBox::critical(this,"Error","The erase routing ID is invalid!");
-        return;
+        int eraseId=str.toUInt(&ok,16);
+        if(!ok)
+        {
+            QMessageBox::critical(this,"Error","The erase routing ID is invalid!");
+            return;
+        }
+        m_udsParameter.routingIdDef.eraseId.id=eraseId;
     }
-    m_udsParameter.routingIdDef.eraseId=eraseId;
-
-    int calcCrcId=ui->lineEdit_3->text().toUInt(&ok,16);
-    if(!ok)
+    str=ui->lineEdit_3->text();
+    if(!str.isEmpty())
     {
-        QMessageBox::critical(this,"Error","The calc CRC routing ID is invalid!");
-        return;
+        int calcCrcId=str.toUInt(&ok,16);
+        if(!ok)
+        {
+            QMessageBox::critical(this,"Error","The calc CRC routing ID is invalid!");
+            return;
+        }
+        m_udsParameter.routingIdDef.checkCrcId.id=calcCrcId;
     }
-    m_udsParameter.routingIdDef.checkCrcId=calcCrcId;
+    str=ui->lineEdit_4->text();
+    if(!str.isEmpty())
+    {
+        int calcCrcId=str.toUInt(&ok,16);
+        if(!ok)
+        {
+            QMessageBox::critical(this,"Error","The active bootloader routing ID is invalid!");
+            return;
+        }
+        m_udsParameter.routingIdDef.activeSecBootloaderId.id=calcCrcId;
+    }
 
     m_udsParameter.responseId = ui->lineEdit_responseId->text().toUInt(nullptr, 16);
     m_udsParameter.requestId = ui->lineEdit_requestId->text().toUInt(nullptr, 16);

@@ -79,7 +79,6 @@ void ProjectSaver::saveUdsAndChannelParameter(QSettings &settings)
     settings.setValue("UseCanFd", udsParameter.useCanFd);
     settings.setValue("MaxDlc", udsParameter.maxCanFdDlc);
     settings.setValue("EnableBrs", udsParameter.enableBrs);
-    settings.endGroup();
 
     settings.beginGroup("UnlockParamiter");
     settings.setValue("DllPath", udsParameter.unlockParamiter.calcKeyDllPath);
@@ -88,6 +87,16 @@ void ProjectSaver::saveUdsAndChannelParameter(QSettings &settings)
     settings.setValue("unlockLevel",udsParameter.unlockParamiter.unlockLevel);
     settings.setValue("userKey",udsParameter.unlockParamiter.userKey);
     settings.endGroup();
+
+    settings.beginGroup("RoutingId");
+    settings.setValue("EraseID",udsParameter.routingIdDef.eraseId.id);
+    settings.setValue("CalcCrcId",udsParameter.routingIdDef.checkCrcId.id);
+    settings.setValue("activeSecBootloaderId",udsParameter.routingIdDef.activeSecBootloaderId.id);
+    settings.endGroup();
+
+    settings.endGroup();
+
+
 
     settings.beginGroup("ProgrameSetting");
     auto& proSet=m_mainWindow.getProgrameSettings();
