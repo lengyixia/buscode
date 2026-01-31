@@ -25,7 +25,7 @@ struct DataBlock
     uint32_t startAddress;
     uint32_t length;
     vector<char> data;
-    uint16_t checksum;
+    vector<char> checksum;
     vector<UserDefineService> ServiceBeforeDownload;
     vector<UserDefineService> ServiceAfterDownload;
 

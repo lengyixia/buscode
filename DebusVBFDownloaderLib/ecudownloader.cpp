@@ -174,9 +174,14 @@ int EcuDownLoader::enterDownLoadSession()
 
 int EcuDownLoader::startDownLoad()
 {
+    auto diagnosePara = VbfDownLoaderManager::getDiagnoseParameter();
     auto loadedFiles = VbfDownLoaderManager::getLoadedFiles();
     for (const auto &loadedFile: loadedFiles)
     {
+        // 每次刷写文件前进入编程会话
+        int ret = enterDownLoadSession();
+        if(ret)
+            return VbfDownloadLib::RESULT::ENTER_PROGRAM_SESSION_FAIL;
         // 执行每个文件刷写前用户自定义服务
         for (const auto &userDefineService: loadedFile.second->beforeFlush)
         {
@@ -187,6 +192,23 @@ int EcuDownLoader::startDownLoad()
                               userDefineService.checkedRespData.begin(), userDefineService.checkedRespData.end()) == respData.end())
                 return VbfDownloadLib::RESULT::USERSERVICE_ERROR;
 
+        }
+        // 如果文件中定义了擦除区域，就对指定区域进行擦除操作
+        for(auto& erase: loadedFile.second->vbfInfo.eraseBlocks)
+        {
+            vector<char> startAddress;
+            vector<char> length;
+            convertBytesOrder(startAddress, erase.startAddress);
+            convertBytesOrder(length, erase.length);
+            vector<char> para;
+            vector<char> respData;
+            para.insert(para.end(), startAddress.begin(), startAddress.end());
+            para.insert(para.end(), length.begin(), length.end());
+            vector<char> eraseArr = makeRoutingControlData(diagnosePara.routingIdDef.eraseId.id,
+                                                           diagnosePara.routingIdDef.eraseId.type, para);
+            ret = sendReqWaitResp(eraseArr, respData, 15000);
+            if (ret || respData.size() < 1 || respData[0] != 0x71)
+                return VbfDownloadLib::RESULT::ERASE_FAIL;
         }
         for (const auto &dataBlock: loadedFile.second->vbfInfo.dataBlocks)
         {
@@ -219,6 +241,41 @@ int EcuDownLoader::startDownLoad()
                 int ret = sendReqWaitResp(data_0x36, respData);
                 if (ret || !data_0x36.size() || data_0x36[0] != 0x76)
                     return VbfDownloadLib::RESULT::ERROR_36xx;
+            }
+
+            if (diagnosePara.routingIdDef.checkCrcId.id >= 0)
+            {
+                vector<char> checkCrcPara;
+                vector<char> startAddress;
+                vector<char> length;
+                vector<char> responseData;
+                convertBytesOrder(startAddress, dataBlock.startAddress);
+                convertBytesOrder(length, dataBlock.length);
+                checkCrcPara.insert(checkCrcPara.end(), startAddress.begin(), startAddress.end());
+                checkCrcPara.insert(checkCrcPara.end(), length.begin(), length.end());
+                int ret = sendReqWaitResp(checkCrcPara, responseData);
+                if (ret)
+                {
+
+                }
+            }
+            if(diagPara.routingIdDef.checkCrcId.id>=0){
+                QByteArray checkcrcpara;
+                checkcrcpara.append(Type2ByteArray(b.startAddress,true));
+                checkcrcpara.append(Type2ByteArray(b.length,true));
+                auto checkcrcdata=makeRoutingControlData(diagPara.routingIdDef.checkCrcId.id,diagPara.routingIdDef.checkCrcId.type,checkcrcpara);
+                ret=sendReqWaitResp(checkcrcdata,resp);
+                if(ret)
+                {
+                    displayAndLog(QString("%1 Run calc CRC routing FAIL:%2!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),QString::number(ret)), 0, ret);
+                    return ret;
+                }
+
+                if(resp.at(0)!=0x71)
+                {
+                    displayAndLog(QString("%1 Run calc CRC resp NRC!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
+                    return (int)ParseRespResult::CALC_CRC_RESP_NRC;
+                }
             }
             // 在刷写一个block之后执行用户自定义服务
             for (const auto &userDefineService: dataBlock.ServiceAfterDownload)
@@ -301,6 +358,19 @@ vector<char> EcuDownLoader::pack0x36SendData(vector<char> &resp, int& lastBlock,
     }
     blockData.insert(blockData.end(), resp.begin(), resp.end());
     return blockData;
+}
+
+vector<char> EcuDownLoader::makeRoutingControlData(uint16_t routingId, int routingControltype, vector<char> &para)
+{
+    //routingControltype:1启动，2停止，3：请求结果
+    vector<char> ret;
+    ret.push_back(0x31);
+    ret.push_back(routingControltype);
+    vector<char> routingIdVec;
+    convertBytesOrder(routingIdVec, routingId);
+    ret.insert(ret.end(), routingIdVec.begin(), routingIdVec.end());
+    ret.insert(ret.end(), para.begin(), para.end());
+    return ret;
 }
 
 void EcuDownLoader::runCallBackFunc(int ret)

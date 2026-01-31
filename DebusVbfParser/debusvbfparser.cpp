@@ -269,6 +269,7 @@ int DebusVbfParser::parseVbfFile(const string &filePath, VBF *vbfInfo)
             break;
         crc32 = crc32_calc(crc32, QByteArray(_crc, 2));
         uint16_t _crc16 = qFromBigEndian<quint16>(_crc);
+        dataBlock.checksum = vector<char>(_crc, _crc + 2);
 
         if (_crc16 == crc16) {
             vbfInfo->dataBlocks.push_back(dataBlock);
