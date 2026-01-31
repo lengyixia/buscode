@@ -163,7 +163,7 @@ void ProjectLoader::loadPeriodicMessage(QSettings &settings)
         message.setFrameType(settings.value("FrameType").toInt());
         message.enableBrs(settings.value("EnableBrs").toBool());
         message.setDataLength(settings.value("FrameLength").toInt());
-        message.setData(settings.value("MessageData").toByteArray());
+        message.setData(QByteArray::fromHex(settings.value("MessageData").toString().toLatin1()));
         settings.endGroup();
         messageList.append(message);
     }

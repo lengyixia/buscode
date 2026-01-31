@@ -138,14 +138,14 @@ void ProjectSaver::savePeriodicMessage(QSettings &settings)
     auto &periodicMessage = MainWindow::getActivePeriodicMessage();
     for (int i = 0; i < periodicMessage.size(); i++)
     {
-        settings.beginGroup(QString("Row%1").arg(0));
+        settings.beginGroup(QString("Row%1").arg(i));
         settings.setValue("MessageId", periodicMessage[i].getMessageId());
         settings.setValue("Delay", periodicMessage[i].getMessageDelay());
         settings.setValue("Period", periodicMessage[i].getMessagePeriod());
         settings.setValue("FrameType", periodicMessage[i].getFrameType());
         settings.setValue("EnableBrs", periodicMessage[i].isEnableBrs());
         settings.setValue("FrameLength", periodicMessage[i].getDataLenght());
-        settings.setValue("MessageData", periodicMessage[i].getData());
+        settings.setValue("MessageData", QString::fromLatin1(periodicMessage[i].getData().toHex()));
         settings.endGroup();
     }
     settings.endGroup();

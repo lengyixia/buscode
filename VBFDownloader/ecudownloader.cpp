@@ -276,7 +276,13 @@ void ECUDownloader::setEcuParamit()
         {
             message.option.CanOption.option |= (0x1 << 6);
         }
-        SetCycleMsgInHw(bytearr.data(), index, periodicMessage.getMessagePeriod(), periodicMessage.getMessageDelay(), &message);
+        QByteArray array = periodicMessage.getData();
+        message.data = (c_uint8_t*)array.data();
+        message.dataLen = array.size();
+        qDebug() << periodicMessage.getData().toHex();
+        qDebug() << "message.dataLen" << message.dataLen;
+        int ret = SetCycleMsgInHw(bytearr.data(), index, periodicMessage.getMessagePeriod(), periodicMessage.getMessageDelay(), &message);
+        qDebug() << "ret" << ret;
         EnableCycleMsgInHw(bytearr.data(),index++,true);
     }
 }

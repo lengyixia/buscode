@@ -53,9 +53,9 @@ ActiveMessageConfigDialog::~ActiveMessageConfigDialog()
 
 void ActiveMessageConfigDialog::getActivePeriodicMessageList(QList<ActivePeriodicMessage> &activePeriodicMessageList)
 {
-    activePeriodicMessageList.clear();
     if (exec() == QDialog::Accepted)
     {
+        activePeriodicMessageList.clear();
         int row = ui->tableWidget_periodicMessage->rowCount();
         for (int i = 0; i < row; i++)
         {
@@ -87,7 +87,7 @@ void ActiveMessageConfigDialog::getActivePeriodicMessageList(QList<ActivePeriodi
             activeMessage.setDataLength(combox_Length->currentText().toInt());
             if (lineEdit_Data->text().isEmpty())
                 continue;
-            activeMessage.setData(lineEdit_Data->text().toLatin1());
+            activeMessage.setData(QByteArray::fromHex(lineEdit_Data->text().toLatin1()));
             activePeriodicMessageList.push_back(activeMessage);
         }
     }
@@ -202,13 +202,13 @@ void ActiveMessageConfigDialog::initActiveMessageConfigDialog(const QList<Active
         combox_FrameType->setCurrentIndex(activeMessage.getFrameType());
         checkBox_brs->setChecked(activeMessage.isEnableBrs());
         combox_Length->setCurrentText(QString::number(activeMessage.getDataLenght()));
-        lineEdit_Data->setText(activeMessage.getData());
+        lineEdit_Data->setText(activeMessage.getData().toHex());
     }
 }
 
 void ActiveMessageConfigDialog::handleCellDoubleClicked(int row, int column)
 {
-    if (column == 7)  // 检查是否双击了 dataItem 所在的列
+    if (column == 6)  // 检查是否双击了 dataItem 所在的列
     {
         QTableWidgetItem *dataItem = ui->tableWidget_periodicMessage->item(row, column);
         QComboBox *typeCb = dynamic_cast<QComboBox*>(ui->tableWidget_periodicMessage->cellWidget(row, 3));
@@ -219,7 +219,7 @@ void ActiveMessageConfigDialog::handleCellDoubleClicked(int row, int column)
             QByteArray byteArray = QByteArray::fromHex(dataItem->text().remove(' ').toUtf8());
             HexEditDialog dialog(&byteArray, isFd, this);
             connect(&dialog,&HexEditDialog::modelSourceArraySizeChanged,[=](int size){
-                QWidget *dataLenWidget{ui->tableWidget_periodicMessage->cellWidget(row,6)};
+                QWidget *dataLenWidget{ui->tableWidget_periodicMessage->cellWidget(row,5)};
                 if(dataLenWidget==nullptr) return;
                 QComboBox *combox{dynamic_cast<QComboBox*>(dataLenWidget)};
                 if(combox==nullptr) return;
