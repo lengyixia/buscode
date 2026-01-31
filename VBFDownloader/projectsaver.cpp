@@ -145,7 +145,7 @@ void ProjectSaver::savePeriodicMessage(QSettings &settings)
         settings.setValue("FrameType", periodicMessage[i].getFrameType());
         settings.setValue("EnableBrs", periodicMessage[i].isEnableBrs());
         settings.setValue("FrameLength", periodicMessage[i].getDataLenght());
-        settings.setValue("MessageData", periodicMessage[i].getData());
+        settings.setValue("MessageData", QString::fromLatin1(periodicMessage[i].getData()));
         settings.endGroup();
     }
     settings.endGroup();

@@ -2,6 +2,7 @@
 #define ACTIVEPERIODICMESSAGE_H
 
 #include <QByteArray>
+#include <QString>
 
 class ActivePeriodicMessage
 {
