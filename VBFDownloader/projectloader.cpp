@@ -4,6 +4,7 @@
 
 #include "mainwindow.h"
 #include "ecudownloader.h"
+#include "activeperiodicmessage.h"
 
 
 // 十六进制字符串(QString) 转 vector<char> (16进制数据)
@@ -24,6 +25,7 @@ void ProjectLoader::loadProject(const QString proPath)
     loadVBFFiles(settings);
     loadUdsAndChannelParameter(settings);
     loadEcuParameter(settings);
+    loadPeriodicMessage(settings);
     m_proPath = proPath;
 }
 
@@ -142,4 +144,27 @@ void ProjectLoader::loadEcuParameter(QSettings &settings)
         settings.endGroup();
     }
     settings.endGroup();
+}
+
+void ProjectLoader::loadPeriodicMessage(QSettings &settings)
+{
+    settings.beginGroup("PeriodicMessage");
+    auto childGroups = settings.childGroups();
+    QList<ActivePeriodicMessage> messageList;
+    for (const auto &childGroup: childGroups)
+    {
+        ActivePeriodicMessage message;
+        settings.beginGroup(childGroup);
+        message.setMessageId(settings.value("MessageId").toInt());
+        message.setMessageDelay(settings.value("Delay").toInt());
+        message.setMessagePeriod(settings.value("Period").toInt());
+        message.setFrameType(settings.value("FrameType").toInt());
+        message.enableBrs(settings.value("EnableBrs").toBool());
+        message.setDataLength(settings.value("FrameLength").toInt());
+        message.setData(settings.value("MessageData").toByteArray());
+        settings.endGroup();
+        messageList.append(message);
+    }
+    settings.endGroup();
+    MainWindow::addPeriodicMessage(messageList);
 }

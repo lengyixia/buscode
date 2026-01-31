@@ -53,7 +53,7 @@
      </attribute>
      <column>
       <property name="text">
-       <string>Enable</string>
+       <string>ID</string>
       </property>
       <property name="font">
        <font>
@@ -65,12 +65,6 @@
      <column>
       <property name="text">
        <string>Delay</string>
-      </property>
-      <property name="font">
-       <font>
-        <weight>50</weight>
-        <bold>false</bold>
-       </font>
       </property>
      </column>
      <column>
@@ -98,17 +92,6 @@
      <column>
       <property name="text">
        <string>Brs</string>
-      </property>
-      <property name="font">
-       <font>
-        <weight>50</weight>
-        <bold>false</bold>
-       </font>
-      </property>
-     </column>
-     <column>
-      <property name="text">
-       <string>ID</string>
       </property>
       <property name="font">
        <font>

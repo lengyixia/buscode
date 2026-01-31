@@ -25,6 +25,7 @@ CHANNEL_PARAMETER MainWindow::m_channelParameter;
 DIAGNOSE_PARAMETER MainWindow::m_diagnoseParameter;
 QList<VBFFileInfoToDownLoad> MainWindow::m_vbfInfoList;
 ProgrammeSettings MainWindow::programeSetting;
+QList<ActivePeriodicMessage> MainWindow::m_activePeriodicMessageList;
 
 #define ITEM_ROLE Qt::UserRole + 1
 
@@ -206,6 +207,11 @@ bool MainWindow::checkActiveBooloaderRoutingIdValid()
 
 
 
+QList<ActivePeriodicMessage> &MainWindow::getActivePeriodicMessage()
+{
+    return m_activePeriodicMessageList;
+}
+
 bool MainWindow::getVBFInfoByName(const QString &vbfPath, VBF *vbfInfo)
 {
     for (auto &vbfPair: m_vbfInfoList)
@@ -276,6 +282,11 @@ bool MainWindow::getFileToDownLoadByName(const QString &vbfPath, VBFFileInfoToDo
         }
     }
     return false;
+}
+
+void MainWindow::addPeriodicMessage(const QList<ActivePeriodicMessage> &periodicMessageList)
+{
+    m_activePeriodicMessageList = periodicMessageList;
 }
 
 
@@ -398,7 +409,7 @@ void MainWindow::closeEvent(QCloseEvent *e)
 
 void MainWindow::on_toolButton_ActiveMessageConfig_clicked()
 {
-    ActiveMessageConfigDialog dialog;
+    ActiveMessageConfigDialog dialog(m_activePeriodicMessageList);
     dialog.getActivePeriodicMessageList(m_activePeriodicMessageList);
 }
 

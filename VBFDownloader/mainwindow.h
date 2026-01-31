@@ -36,11 +36,12 @@ public:
     void setDiagnoseParameter(const DIAGNOSE_PARAMETER& parameter);
     void setChannelSettings(const CHANNEL_PARAMETER& parameter);
     bool getFileToDownLoadByName(const QString &vbfPath, VBFFileInfoToDownLoad *&fileToDownLoad);
-
+    static void addPeriodicMessage(const QList<ActivePeriodicMessage> &periodicMessageList);
     static  CHANNEL_PARAMETER& getChnParamiter();
     static  DIAGNOSE_PARAMETER& getDiagParamiter();
     static  ProgrammeSettings& getProgrameSettings();
     static  QList<VBFFileInfoToDownLoad>& getFileToDownLoad();
+    static QList<ActivePeriodicMessage> &getActivePeriodicMessage();
 
     static bool checkEraseRoutingIdValid();//检查
     static bool checkCalcCrcRoutingIdValid();//检查
@@ -71,6 +72,7 @@ private:
     static DIAGNOSE_PARAMETER m_diagnoseParameter;
     static QList<VBFFileInfoToDownLoad> m_vbfInfoList;
     static ProgrammeSettings programeSetting;
+    static QList<ActivePeriodicMessage> m_activePeriodicMessageList;
     QMenu *m_openMenu = nullptr;
     QMenu *m_saveMenu = nullptr;
     QMenu *m_openRecentMenu = nullptr;
@@ -82,7 +84,6 @@ private:
     ProjectLoader *m_projectLoader = nullptr;
     ProjectSaver *m_projectSaver = nullptr;
     FlashingFileConfigDialog *m_flashFileDialog = nullptr;
-    QList<ActivePeriodicMessage> m_activePeriodicMessageList;
 
     void clearPrject();
 };

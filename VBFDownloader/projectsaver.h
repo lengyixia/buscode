@@ -16,6 +16,7 @@ private:
     void saveVBFFiles(QSettings &settings);
     void saveUdsAndChannelParameter(QSettings &settings);
     void saveEcuParameter(QSettings &settings);
+    void savePeriodicMessage(QSettings &settings);
 };
 
 #endif // PROJECTSAVER_H

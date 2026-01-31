@@ -16,6 +16,7 @@ private:
     void loadVBFFiles(QSettings &settings);
     void loadUdsAndChannelParameter(QSettings &settings);
     void loadEcuParameter(QSettings &settings);
+    void loadPeriodicMessage(QSettings &settings);
     // 程序打开默认新项目时为空，点击save弹窗让用户选择要保存的路径，之后判断该字段不为空就直接保存上次设定的路径
     QString m_proPath;
 };
