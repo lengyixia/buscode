@@ -138,7 +138,7 @@ void ProjectSaver::savePeriodicMessage(QSettings &settings)
     auto &periodicMessage = MainWindow::getActivePeriodicMessage();
     for (int i = 0; i < periodicMessage.size(); i++)
     {
-        settings.beginGroup(QString("Row%1").arg(0));
+        settings.beginGroup(QString("Row%1").arg(i));
         settings.setValue("MessageId", periodicMessage[i].getMessageId());
         settings.setValue("Delay", periodicMessage[i].getMessageDelay());
         settings.setValue("Period", periodicMessage[i].getMessagePeriod());

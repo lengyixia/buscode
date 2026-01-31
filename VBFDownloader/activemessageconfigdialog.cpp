@@ -53,9 +53,9 @@ ActiveMessageConfigDialog::~ActiveMessageConfigDialog()
 
 void ActiveMessageConfigDialog::getActivePeriodicMessageList(QList<ActivePeriodicMessage> &activePeriodicMessageList)
 {
-    activePeriodicMessageList.clear();
     if (exec() == QDialog::Accepted)
     {
+        activePeriodicMessageList.clear();
         int row = ui->tableWidget_periodicMessage->rowCount();
         for (int i = 0; i < row; i++)
         {
