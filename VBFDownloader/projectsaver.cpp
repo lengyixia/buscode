@@ -91,9 +91,11 @@ void ProjectSaver::saveUdsAndChannelParameter(QSettings &settings)
     settings.endGroup();
 
     settings.beginGroup("RoutineId");
-    settings.setValue("EraseID",udsParameter.RoutineIdDef.eraseId.id);
+    settings.setValue("CheckProgrammingPreconditionsId",udsParameter.RoutineIdDef.CheckProgrammingPreconditionsId.id);
+    settings.setValue("EraseFlashID",udsParameter.RoutineIdDef.eraseFlashId.id);
     settings.setValue("CalcCrcId",udsParameter.RoutineIdDef.checkCrcId.id);
     settings.setValue("activeSecBootloaderId",udsParameter.RoutineIdDef.activeSecBootloaderId.id);
+    settings.setValue("CheckValidApplicationId",udsParameter.RoutineIdDef.CheckValidApplicationId.id);
     settings.endGroup();
 
     settings.endGroup();

@@ -32,10 +32,11 @@ struct RoutineId{
 };
 
 struct RoutineIds{
-    RoutineId eraseId; //擦除的ID，-1代表无效
+    RoutineId CheckProgrammingPreconditionsId; //编程条件检查，一般在进入编程会话前
+    RoutineId eraseFlashId; //擦除的ID，-1代表无效
     RoutineId checkCrcId; //刷完block 校验的Id，-1代表无效
     RoutineId activeSecBootloaderId; //激活二级引导程序的Id
-    //后续待添加
+    RoutineId CheckValidApplicationId; //程序有效性检查，一般在所有程序刷完之后
 };
 
 struct DIAGNOSE_PARAMETER

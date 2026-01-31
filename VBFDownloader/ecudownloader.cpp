@@ -375,14 +375,7 @@ int ECUDownloader::enterDownLoadSession()
     return 0;
 }
 
-int ECUDownloader::beforeDownLoad()
-{
-    int ret =enterDefaultSession(); //进入默认会话
-    //做一些在默认会话下做的服务
 
-
-    return ret;
-}
 
 QByteArray makeRequestDownLoadData(char dataFormuaIdentifer,int startAddr,int dataLen)
 {
@@ -418,7 +411,7 @@ QByteArray packSendDownloadData(QByteArray& src,int& lastBlock,int blockszie)
     ret.append(left);
     return ret;
 }
-QByteArray makeRoutineControlData(c_uint16_t RoutineId,int RoutineControltype,QByteArray& para)
+QByteArray makeRoutineControlData(c_uint16_t RoutineId,int RoutineControltype,const QByteArray& para)
 {
     //RoutineControltype:1启动，2停止，3：请求结果
     QByteArray ret;
@@ -429,9 +422,22 @@ QByteArray makeRoutineControlData(c_uint16_t RoutineId,int RoutineControltype,QB
     return ret;
 }
 
+int ECUDownloader::beforeDownLoad()
+{
+    int ret =enterDefaultSession(); //进入默认会话
+    //做一些在默认会话下做的服务
+    auto& diagpara=MainWindow::getDiagParamiter();
+    if(diagpara.RoutineIdDef.CheckProgrammingPreconditionsId.id>=0) //编程条件检查
+    {
+        auto byarr=makeRoutineControlData(diagpara.RoutineIdDef.CheckProgrammingPreconditionsId.id,0x01,QByteArray());
+        QByteArray resp;
+        ret=sendReqWaitResp(byarr,resp,5000);
+    }
+
+    return ret;
+}
 int ECUDownloader::downLoad()
 {
-
     const auto& files=MainWindow::getFileToDownLoad();
     const auto& diagPara=MainWindow::getDiagParamiter();
     QByteArray resp;
@@ -496,8 +502,8 @@ int ECUDownloader::downLoad()
             QByteArray para;
             para.append(Type2ByteArray(erase.startAddress,true));
             para.append(Type2ByteArray(erase.length,true));
-            auto erasearr=makeRoutineControlData(diagPara.RoutineIdDef.eraseId.id,
-                                                   diagPara.RoutineIdDef.eraseId.type,para);
+            auto erasearr=makeRoutineControlData(diagPara.RoutineIdDef.eraseFlashId.id,
+                                                   diagPara.RoutineIdDef.eraseFlashId.type,para);
             ret=sendReqWaitResp(erasearr,resp,15000);
             if(ret){
                 displayStr=QString("%1 Run Routine Erase flash fail: %2!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),QString::number(ret));
@@ -520,6 +526,7 @@ int ECUDownloader::downLoad()
                 Q_ARG(int, usedSize));
         displayStr=QString("%1 Start dwonload %2!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),vbf.fileName);
         displayAndLog(displayStr, 1, 0);
+        int blockNumber=0;
         for(const auto& b:blocks)
         {
             // 在刷写一个block前执行用户自定义的block前服务
@@ -619,6 +626,19 @@ int ECUDownloader::downLoad()
                     displayAndLog(QString("%1 Run calc CRC resp NRC!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")), 0, ret);
                     return (int)ParseRespResult::CALC_CRC_RESP_NRC;
                 }
+
+                while(resp.back()=='\0') //移除padding的0
+                {
+                    resp.chop(1);
+                }
+                // auto arr=Type2ByteArray(b.checksum,false);
+                // if(resp.right(2)!=arr)
+                // {
+                //     displayStr=QString("%1 File(%2) Block(%3) CRC Check FAIL!Block CRC:%4,Resp CRC:%5").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),
+                //                                     vbf.fileName,QString::number(blockNumber),);
+                //     displayAndLog(, 0, ret);
+
+                // }
             }
 
             //执行单个block 下载完之后的例程
@@ -646,6 +666,7 @@ int ECUDownloader::downLoad()
                 }
                 displayAndLog(QString("%1 Run service %2 SUCCESS!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"), QString::fromStdString(userService.serviceName.data())), 1, ret);
             }
+            blockNumber++;
         }
         displayAndLog(QString("%1 Download  %2 SUCCESS!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"), vbf.fileName), 1, 0);
 
@@ -702,6 +723,7 @@ int ECUDownloader::downLoad()
         }
 
     }
+
     return 0;
 }
 

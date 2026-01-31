@@ -15,5 +15,6 @@
         <file>resource/transmitsetting.svg</file>
         <file>resource/about.svg</file>
         <file>resource/programesetting.png</file>
+        <file>resource/service_WakeUpService.svg</file>
     </qresource>
 </RCC>
