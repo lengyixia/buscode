@@ -679,11 +679,12 @@ DEBUS_EXPORT int calcUdsKeyFromSeed(const char* dllPath,
                                         c_uint8_t* seed,
                                         c_uint16_t seedLen,
                                         c_uint32_t accType,
-                                        const char* variantData,
+                                        const char* iPvariantData, //变体标识
+                                        const char* iOptData, //扩展参数，可为字符串
                                         c_int32_t* calRet,
                                         c_uint8_t* keyBuffer,
                                         c_uint16_t keyBufferLen,
-                                        c_uint16_t* keyLen);
+                                        c_uint16_t* actrualkeyLen);
 
 #ifdef __cplusplus
 } // extern "C"

@@ -1645,12 +1645,22 @@ void parseErrorCodeToString(ErrorCode code, CodeString str)
     parseReturnCodeToString(int(code),str);
 }
 
-int calcUdsKeyFromSeed(const char *dllPath, c_uint8_t *seed, c_uint16_t seedLen, c_uint32_t accType, const char* variantData,c_int32_t *calRet, c_uint8_t *keyBuffer, c_uint16_t keyBufferLen, c_uint16_t *keyLen)
+int calcUdsKeyFromSeed(const char *dllPath,
+                       c_uint8_t *seed,
+                       c_uint16_t seedLen,
+                       c_uint32_t accType,
+                       const char* variantData,
+                       const char* iOptData, //扩展参数，可为字符串
+                       c_int32_t *calRet,
+                       c_uint8_t *keyBuffer,
+                       c_uint16_t keyBufferLen,
+                       c_uint16_t *keyLen)
 {
     string var=variantData?string(variantData):string();
+    string opt=iOptData?string(iOptData):string();
     uByteArray key(keyBuffer,keyBuffer+keyBufferLen);
     int ret= Usermanager->generateUDSkeyFromSeed(string(dllPath),uByteArray(seed,seed+seedLen)
-                                               ,accType,var,*calRet,key);
+                                               ,accType,var,opt,*calRet,key);
     *keyLen=key.size();
     memcpy(keyBuffer,key.data(),key.size());
     return ret;

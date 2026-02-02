@@ -38,7 +38,9 @@ struct tagCalSeedInfo
     uint8_t seed[64];
     uint32_t iSecurityLevel;
     char ipVariant[128];
+    char opt[128];
     char dllPath[512];
+    char reserved[1024];
 };
 
 struct tagCalKeyResult
@@ -50,9 +52,9 @@ struct tagCalKeyResult
 
     typedef Function<VKeyGenResultEx,const uint8_t*,unsigned int,const unsigned int,
     const char*,uint8_t*,unsigned int,unsigned int&> dllFuncEx;
+typedef Function<VKeyGenResultEx,const uint8_t*,unsigned int,const unsigned int,
+                 const char*,const char*,uint8_t*,unsigned int,unsigned int&> dllFuncExOpt;
 
-/// @date: 2025.11.11 change by mahg
-/// @brief:基础版密钥算法原型原来错误
     typedef Function<uint8_t/*返回值：生成的密钥字节数*/,const uint8_t*,int/*种子长度*/,
                 uint8_t*,int/*密钥缓存区长度*/> dllFunc;
 
@@ -76,29 +78,45 @@ void calKey(tagCalSeedInfo* info,tagCalKeyResult& key){
         const char* funcName="GenerateKey";
         dllFunc func(info->dllPath,funcName);
         func.resolveFunction();
-        if(func.adress()){
+        if(func.adress())
+        {
             int len=func(info->seed,info->iSeedArrSize,
-                 key.key,sizeof(key.key));
+                           key.key,sizeof(key.key));
             if(len<0)
             {
                 key.realkeySize=0;
                 key.calRet=KGRE_UnspecifiedError;
+                ret=KGRE_UnspecifiedError;
             }
             else
             {
-            key.realkeySize=len;
-            key.calRet=KGRE_Ok;
+                key.realkeySize=len;
+                key.calRet=KGRE_Ok;
+                ret=KGRE_Ok;
             }
         }
         else
         {
-          SPDLOG_DEBUG("Cal key fail,Function find fail!");
-          key.calRet=KGRE_FUNCTION_NOTFOUND;
-          return;
+            const char* funcName="GenerateKeyExOpt";
+            dllFuncExOpt funcopt(info->dllPath,funcName);
+            funcopt.resolveFunction();
+            if(funcopt.adress())
+            {
+                ret = funcopt(info->seed,info->iSeedArrSize,
+                             info->iSecurityLevel,info->ipVariant,info->opt,key.key,64,key.realkeySize);
+                key.calRet=ret;
+            }
+            else
+            {
+                SPDLOG_DEBUG("Cal key fail,Function find fail!");
+                key.calRet=KGRE_FUNCTION_NOTFOUND;
+                return;
+            }
+
         }
     }
     SPDLOG_DEBUG("cal key ret:ret = {},real key size={},key={}",
-                 ret,
+                 (int)ret,
                  key.realkeySize,
                  spdlog::to_hex(key.key,key.key+key.realkeySize));
 }

@@ -1135,7 +1135,9 @@ struct tagCalSeedInfo
     uint8_t seed[64];
     uint32_t iSecurityLevel;
     char ipVariant[128];
+    char iOpt[128];  //mahg新增加的
     char dllPath[512];
+    char reserved[1024]; //mahg新增加的，以防以后有新函数的新参数需增加
 };
 
 struct tagCalKeyResult
@@ -1145,10 +1147,13 @@ struct tagCalKeyResult
     uint8_t key[64];
 };
 
-typedef StlDllLoadByPath::StlFunction<VKeyGenResultEx,const uint8_t*,unsigned int,const unsigned int,
+typedef DebusLibFuncExec::StlFunction<VKeyGenResultEx,const uint8_t*,unsigned int,const unsigned int,
                  const char*,uint8_t*,unsigned int,unsigned int&> dllFuncEx;
 
-typedef StlDllLoadByPath::StlFunction<uint8_t/*返回值：生成的密钥字节数*/,const uint8_t*,int/*种子长度*/,
+typedef DebusLibFuncExec::StlFunction<int,const uint8_t*,unsigned int,const unsigned int,
+                                      const char*,const char*,uint8_t*,unsigned int,unsigned int&> dllFuncExOpt;
+
+typedef DebusLibFuncExec::StlFunction<uint8_t/*返回值：生成的密钥字节数*/,const uint8_t*,int/*种子长度*/,
                  uint8_t*,int/*密钥缓存区长度*/> dllFunc;
 
 #ifdef _WIN32  // Windows平台
@@ -1274,6 +1279,7 @@ bool UserManager::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResult &
         std::cout<<"dll path:"<<exe32path<<std::endl;
 #endif
 
+    //参数通过运行参数传入
     uByteArray paramit=uByteArray((c_uint8_t*)&seed,(c_uint8_t*)&seed+sizeof(tagCalSeedInfo));
     auto hexArr=vectorToHexString(paramit);
 #ifdef _WIN32
@@ -1296,42 +1302,57 @@ bool UserManager::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResult &
     return ret;
 }
 
-int UserManager::generateUDSkeyFromSeed(const string &dllPath, const uByteArray &seed, uint32_t acctype,const string& variant,int& dllRret,uByteArray &retKey)
+int UserManager::generateUDSkeyFromSeed(const string &dllPath, const uByteArray &seed, uint32_t acctype, const string& variant, const string &optData, int& dllRret, uByteArray &retKey)
 {
-    string  funName("GenerateKeyEx");
-    dllFuncEx funcex(dllPath.c_str(),funName.c_str());
-    funcex.resolveFunction();
 
-    const char* funcName="GenerateKey";
-    dllFunc func(dllPath.c_str(),funcName);
-    func.resolveFunction();
-
-    if(funcex.adress())
+    DebusLibFuncExec::LibraryLoader libloader(dllPath);
+    if(libloader.isLibAvaliable())
     {
-        uByteArray keyData(64, 0); //assume the size of the key equals size of seed
-        unsigned int oActualKeyArraySize = 0;
-        VKeyGenResultEx ret = funcex(reinterpret_cast<const unsigned char*>(seed.data()),seed.size(),acctype,variant.c_str(), (unsigned char*)keyData.data(), keyData.size(), oActualKeyArraySize);
-        dllRret=ret;
-        keyData.resize(oActualKeyArraySize);
-        retKey.swap(keyData);
-        return SUCCESS;
-    }
-    else if(func.adress())
-    {
-        uByteArray key(64,0);
-        int calret=func(seed.data(),seed.size(),
-             key.data(),key.size());
-        if(calret>0)
+        const char*  funName="GenerateKeyEx";
+        dllFuncEx funcex(funName,libloader);
+        if(funcex.adress())
         {
-            key.resize(calret);
-            retKey.swap(key);
+            uByteArray keyData(64, 0); //assume the size of the key equals size of seed
+            unsigned int oActualKeyArraySize = 0;
+            VKeyGenResultEx ret = funcex(reinterpret_cast<const unsigned char*>(seed.data()),seed.size(),acctype,variant.c_str(), (unsigned char*)keyData.data(), keyData.size(), oActualKeyArraySize);
+            dllRret=ret;
+            keyData.resize(oActualKeyArraySize);
+            retKey.swap(keyData);
             return SUCCESS;
         }
-        else
+
+        const char* funcName="GenerateKey";
+        dllFunc func(funcName,libloader);
+        if(func.adress())
         {
-            retKey.clear();
-            return   CAL_UDSKey_FAIL;
+            uByteArray key(64,0);
+            int calret=func(seed.data(),seed.size(),
+                              key.data(),key.size());
+            if(calret>0)
+            {
+                key.resize(calret);
+                retKey.swap(key);
+                return SUCCESS;
+            }
+            else
+            {
+                retKey.clear();
+                return   CAL_UDSKey_FAIL;
+            }
         }
+        const char*  funNameExOpt="GenerateKeyExOpt";
+        dllFuncExOpt funcExOpt(funNameExOpt,libloader);
+        if(funcExOpt.adress())
+        {
+            uByteArray keyData(64, 0); //assume the size of the key equals size of seed
+            unsigned int oActualKeyArraySize = 0;
+            int ret = funcExOpt(reinterpret_cast<const unsigned char*>(seed.data()),seed.size(),acctype,variant.c_str(),optData.c_str(), (unsigned char*)keyData.data(), keyData.size(), oActualKeyArraySize);
+            dllRret=ret;
+            keyData.resize(oActualKeyArraySize);
+            retKey.swap(keyData);
+            return SUCCESS;
+        }
+        return GET_DLL_FUNC_ERROR;
     }
     else //2个函数都没找到，可能是和当前架构不同的动态库
     {
@@ -1340,6 +1361,7 @@ int UserManager::generateUDSkeyFromSeed(const string &dllPath, const uByteArray 
         info.iSeedArrSize=seed.size();
         memcpy(info.seed,seed.data(),seed.size());
         strncpy(info.ipVariant,variant.c_str(),128);
+        strncpy(info.iOpt,optData.c_str(),128);
         info.iSecurityLevel=acctype;
         strncpy(info.dllPath,dllPath.c_str(),512);
         tagCalKeyResult key;

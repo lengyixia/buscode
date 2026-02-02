@@ -159,7 +159,7 @@ public:
    int readEthVPortStatisticData(const string& portname, EthStaticsticData* data, TIMESTAMP *tm);
 
    //UDS根据用户给的dll路径计算key
-   int generateUDSkeyFromSeed(const string& dllPath, const uByteArray& seed, uint32_t acctype, const string &variant, int &dllRret, uByteArray& key);
+   int generateUDSkeyFromSeed(const string& dllPath, const uByteArray& seed, uint32_t acctype, const string &variant,const string &optData, int &dllRret, uByteArray& key);
 private:
 
     //接收到的所有消息列表
