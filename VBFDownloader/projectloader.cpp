@@ -26,6 +26,7 @@ void ProjectLoader::loadProject(const QString proPath)
     loadUdsAndChannelParameter(settings);
     loadEcuParameter(settings);
     loadPeriodicMessage(settings);
+    loadFlushConfig(settings);
     m_proPath = proPath;
 }
 
@@ -169,4 +170,39 @@ void ProjectLoader::loadPeriodicMessage(QSettings &settings)
     }
     settings.endGroup();
     MainWindow::addPeriodicMessage(messageList);
+}
+
+void ProjectLoader::loadFlushConfig(QSettings &settings)
+{
+    auto &serviceBeforeAndAfterFlush = MainWindow::getServiceBeforeAndAfterFlush();
+    settings.beginGroup("FlushConfig");
+    settings.beginGroup("ServiceBeforeDownload");
+    auto childGroups = settings.childGroups();
+    for (auto childGroup: childGroups)
+    {
+        settings.beginGroup(childGroup);
+        UserDefineService service;
+        service.serviceName = childGroup.toStdString();
+        service.serviceId = settings.value("ServiceId").toUInt();
+        service.reqdata = qStringHexToVectorChar(settings.value("reqdata").toString());
+        service.checkedRespData = qStringHexToVectorChar(settings.value("checkedRespData").toString());
+        serviceBeforeAndAfterFlush.ServiceBeforeDownload.append(service);
+        settings.endGroup();
+    }
+    settings.endGroup();
+    settings.beginGroup("ServiceAfterDownload");
+    childGroups = settings.childGroups();
+    for (auto childGroup: childGroups)
+    {
+        settings.beginGroup(childGroup);
+        UserDefineService service;
+        service.serviceName = childGroup.toStdString();
+        service.serviceId = settings.value("ServiceId").toUInt();
+        service.reqdata = qStringHexToVectorChar(settings.value("reqdata").toString());
+        service.checkedRespData = qStringHexToVectorChar(settings.value("checkedRespData").toString());
+        serviceBeforeAndAfterFlush.ServiceAfterDownload.append(service);
+        settings.endGroup();
+    }
+    settings.endGroup();
+    settings.endGroup();
 }

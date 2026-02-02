@@ -8,7 +8,7 @@ QByteArray hexStringToByteArray(const QString &hexStr)
     QString cleanHex = hexStr.trimmed(); // 去除空格，统一转大写
 
     if (cleanHex.length() % 2 != 0) {;
-        return byteArray;
+        cleanHex.push_front('0');
     }
 
     // 每2个字符转换为1个字节
@@ -62,15 +62,98 @@ FlashingFileConfigDialog::FlashingFileConfigDialog(VBFFileInfoToDownLoad &fileTo
     setWindowTitle(m_fileInfoToDownload->fileName);
 }
 
-FlashingFileConfigDialog::FlashingFileConfigDialog(DataBlock &dataBlockToDownLoadInfo, QWidget *parent) :
+FlashingFileConfigDialog::FlashingFileConfigDialog(ServiceBeforeAndAfterFlush &serviceBeforeAndAfterFlush, QWidget *parent):
     QDialog(parent),
     ui(new Ui::FlashingFileConfigDialog),
-    m_dataBlock(&dataBlockToDownLoadInfo)
+    m_serviceBeforeAndAfterFlush(&serviceBeforeAndAfterFlush)
 {
     ui->setupUi(this);
     initTablewidgetBeforeFlashing();
     initTablewidgetAfterFlashing();
-    setWindowTitle(QString::number(m_dataBlock->startAddress, 16));
+}
+
+int FlashingFileConfigDialog::getFlashingConfig()
+{
+    if (exec() == QDialog::Accepted)
+    {
+        if (m_fileInfoToDownload)
+        {
+            m_fileInfoToDownload->ServiceAfterDownload.clear();
+            m_fileInfoToDownload->ServiceBeforeDownload.clear();
+            int rowCount = ui->tableWidget_afterflashing->rowCount();
+            for (int i = 0; i < rowCount; i++)
+            {
+                auto widget1 = ui->tableWidget_afterflashing->item(i, 0);
+                auto widget2 = ui->tableWidget_afterflashing->item(i, 1);
+                auto widget3 = ui->tableWidget_afterflashing->item(i, 2);
+                auto widget4 = ui->tableWidget_afterflashing->item(i, 3);
+                UserDefineService userService;
+                userService.serviceName = widget1->text().toStdString();
+                userService.serviceId = widget2->text().toUInt(nullptr, 16);
+                QByteArray tmpArray = hexStringToByteArray(widget3->text());
+                userService.reqdata = vector<char>(tmpArray.begin(), tmpArray.end());
+                tmpArray = hexStringToByteArray(widget4->text());
+                userService.checkedRespData = vector<char>(tmpArray.begin(), tmpArray.end());
+                m_fileInfoToDownload->ServiceAfterDownload.append(userService);
+            }
+
+            rowCount = ui->tableWidget_beforeflashing->rowCount();
+            for (int i = 0; i < rowCount; i++)
+            {
+                auto widget1 = ui->tableWidget_beforeflashing->item(i, 0);
+                auto widget2 = ui->tableWidget_beforeflashing->item(i, 1);
+                auto widget3 = ui->tableWidget_beforeflashing->item(i, 2);
+                auto widget4 = ui->tableWidget_beforeflashing->item(i, 3);
+                UserDefineService userService;
+                userService.serviceName = widget1->text().toStdString();
+                userService.serviceId = widget2->text().toUInt(nullptr, 16);
+                QByteArray tmpArray = hexStringToByteArray(widget3->text());
+                userService.reqdata = vector<char>(tmpArray.begin(), tmpArray.end());
+                tmpArray = hexStringToByteArray(widget4->text());
+                userService.checkedRespData = vector<char>(tmpArray.begin(), tmpArray.end());
+                m_fileInfoToDownload->ServiceBeforeDownload.append(userService);
+            }
+        }
+        if (m_serviceBeforeAndAfterFlush)
+        {
+            m_serviceBeforeAndAfterFlush->ServiceAfterDownload.clear();
+            m_serviceBeforeAndAfterFlush->ServiceBeforeDownload.clear();
+            int rowCount = ui->tableWidget_afterflashing->rowCount();
+            for (int i = 0; i < rowCount; i++)
+            {
+                auto widget1 = ui->tableWidget_afterflashing->item(i, 0);
+                auto widget2 = ui->tableWidget_afterflashing->item(i, 1);
+                auto widget3 = ui->tableWidget_afterflashing->item(i, 2);
+                auto widget4 = ui->tableWidget_afterflashing->item(i, 3);
+                UserDefineService userService;
+                userService.serviceName = widget1->text().toStdString();
+                userService.serviceId = widget2->text().toUInt(nullptr, 16);
+                QByteArray tmpArray = hexStringToByteArray(widget3->text());
+                userService.reqdata = vector<char>(tmpArray.begin(), tmpArray.end());
+                tmpArray = hexStringToByteArray(widget4->text());
+                userService.checkedRespData = vector<char>(tmpArray.begin(), tmpArray.end());
+                m_serviceBeforeAndAfterFlush->ServiceAfterDownload.append(userService);
+            }
+
+            rowCount = ui->tableWidget_beforeflashing->rowCount();
+            for (int i = 0; i < rowCount; i++)
+            {
+                auto widget1 = ui->tableWidget_beforeflashing->item(i, 0);
+                auto widget2 = ui->tableWidget_beforeflashing->item(i, 1);
+                auto widget3 = ui->tableWidget_beforeflashing->item(i, 2);
+                auto widget4 = ui->tableWidget_beforeflashing->item(i, 3);
+                UserDefineService userService;
+                userService.serviceName = widget1->text().toStdString();
+                userService.serviceId = widget2->text().toUInt(nullptr, 16);
+                QByteArray tmpArray = hexStringToByteArray(widget3->text());
+                userService.reqdata = vector<char>(tmpArray.begin(), tmpArray.end());
+                tmpArray = hexStringToByteArray(widget4->text());
+                userService.checkedRespData = vector<char>(tmpArray.begin(), tmpArray.end());
+                m_serviceBeforeAndAfterFlush->ServiceBeforeDownload.append(userService);
+            }
+        }
+    }
+    return 0;
 }
 
 FlashingFileConfigDialog::~FlashingFileConfigDialog()
@@ -80,35 +163,35 @@ FlashingFileConfigDialog::~FlashingFileConfigDialog()
 
 void FlashingFileConfigDialog::on_toolButton_bAddServiec_clicked()
 {
-    addServiceOnTablewidget(ui->tableWidget_beforeflashing, 0);
+    addServiceOnTablewidget(ui->tableWidget_beforeflashing);
 }
 
 void FlashingFileConfigDialog::on_toolButton_bDeleteService_clicked()
 {
-    delServiceOnTablewidget(ui->tableWidget_beforeflashing, 0);
+    delServiceOnTablewidget(ui->tableWidget_beforeflashing);
 }
 
 void FlashingFileConfigDialog::on_toolButton_bUpperService_clicked()
 {
-    upperServiceOnTablewidget(ui->tableWidget_beforeflashing, 0);
+    upperServiceOnTablewidget(ui->tableWidget_beforeflashing);
 }
 
 void FlashingFileConfigDialog::on_toolButton_aAddService_clicked()
 {
-    addServiceOnTablewidget(ui->tableWidget_afterflashing, 1);
+    addServiceOnTablewidget(ui->tableWidget_afterflashing);
 }
 
 void FlashingFileConfigDialog::on_toolButton_aDeleteService_clicked()
 {
-    delServiceOnTablewidget(ui->tableWidget_afterflashing, 1);
+    delServiceOnTablewidget(ui->tableWidget_afterflashing);
 }
 
 void FlashingFileConfigDialog::on_toolButton_aUpperService_clicked()
 {
-    upperServiceOnTablewidget(ui->tableWidget_beforeflashing, 1);
+    upperServiceOnTablewidget(ui->tableWidget_beforeflashing);
 }
 
-void FlashingFileConfigDialog::addServiceOnTablewidget(QTableWidget *widget, int widgetFlag)
+void FlashingFileConfigDialog::addServiceOnTablewidget(QTableWidget *widget)
 {
     auto row = widget->rowCount();
     widget->setRowCount(row + 1);
@@ -116,62 +199,17 @@ void FlashingFileConfigDialog::addServiceOnTablewidget(QTableWidget *widget, int
     widget->setItem(row, 1, new QTableWidgetItem(""));
     widget->setItem(row, 2, new QTableWidgetItem(""));
     widget->setItem(row, 3, new QTableWidgetItem(""));
-    UserDefineService serviceData;
-    if (widgetFlag == 0)
-    {
-        if (m_fileInfoToDownload)
-        {
-            m_fileInfoToDownload->ServiceBeforeDownload.append(serviceData);
-        }
-        if (m_dataBlock)
-        {
-            m_dataBlock->ServiceBeforeDownload.push_back(serviceData);
-        }
-    }
-    else
-    {
-        if (m_fileInfoToDownload)
-        {
-            m_fileInfoToDownload->ServiceAfterDownload.append(serviceData);
-        }
-        if (m_dataBlock)
-        {
-            m_dataBlock->ServiceAfterDownload.push_back(serviceData);
-        }
-    }
 }
 
-void FlashingFileConfigDialog::delServiceOnTablewidget(QTableWidget *widget, int widgetFlag)
+void FlashingFileConfigDialog::delServiceOnTablewidget(QTableWidget *widget)
 {
     auto selRows = widget->selectedItems();
     if (selRows.size() < 1) return;
     auto selRow = selRows[0]->row();
     widget->removeRow(selRow);
-    if (widgetFlag == 0)
-    {
-        if (m_fileInfoToDownload)
-        {
-            m_fileInfoToDownload->ServiceBeforeDownload.removeAt(selRow);
-        }
-        if (m_dataBlock)
-        {
-            m_dataBlock->ServiceBeforeDownload.erase(m_dataBlock->ServiceBeforeDownload.begin() + selRow);
-        }
-    }
-    else
-    {
-        if (m_fileInfoToDownload)
-        {
-            m_fileInfoToDownload->ServiceAfterDownload.removeAt(selRow);
-        }
-        if (m_dataBlock)
-        {
-            m_dataBlock->ServiceAfterDownload.erase(m_dataBlock->ServiceAfterDownload.begin() + selRow);
-        }
-    }
 }
 
-void FlashingFileConfigDialog::upperServiceOnTablewidget(QTableWidget *widget, int widgetFlag)
+void FlashingFileConfigDialog::upperServiceOnTablewidget(QTableWidget *widget)
 {
     widget->blockSignals(true);
     int currentRow = widget->currentRow();
@@ -186,28 +224,6 @@ void FlashingFileConfigDialog::upperServiceOnTablewidget(QTableWidget *widget, i
         widget->setItem(currentRow - 1, col, currentItem ? currentItem : new QTableWidgetItem(""));
     }
     widget->setCurrentCell(currentRow - 1, widget->currentColumn());
-    if (widgetFlag == 0)
-    {
-        if (m_fileInfoToDownload)
-        {
-            m_fileInfoToDownload->ServiceBeforeDownload.swapItemsAt(currentRow - 1, currentRow);
-        }
-        if (m_dataBlock)
-        {
-            std::swap(m_dataBlock->ServiceBeforeDownload[currentRow - 1], m_dataBlock->ServiceBeforeDownload[currentRow]);
-        }
-    }
-    else
-    {
-        if (m_fileInfoToDownload)
-        {
-            m_fileInfoToDownload->ServiceAfterDownload.swapItemsAt(currentRow - 1, currentRow);
-        }
-        if (m_dataBlock)
-        {
-            std::swap(m_dataBlock->ServiceAfterDownload[currentRow - 1], m_dataBlock->ServiceBeforeDownload[currentRow]);
-        }
-    }
     widget->blockSignals(false);
 }
 
@@ -225,19 +241,18 @@ void FlashingFileConfigDialog::initTablewidgetBeforeFlashing()
             ui->tableWidget_beforeflashing->setItem(row, 3, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceInfo.checkedRespData.data(), serviceInfo.checkedRespData.size()))));
         }
     }
-    if (m_dataBlock)
+    if (m_serviceBeforeAndAfterFlush)
     {
-        for (const auto &blockInfo: m_dataBlock->ServiceBeforeDownload)
+        for (const auto &serviceInfo: m_serviceBeforeAndAfterFlush->ServiceBeforeDownload)
         {
             auto row = ui->tableWidget_beforeflashing->rowCount();
             ui->tableWidget_beforeflashing->setRowCount(row + 1);
-            ui->tableWidget_beforeflashing->setItem(row, 0, new QTableWidgetItem(blockInfo.serviceName.data()));
-            ui->tableWidget_beforeflashing->setItem(row, 1, new QTableWidgetItem(QString::number(blockInfo.serviceId, 16)));
-            ui->tableWidget_beforeflashing->setItem(row, 2, new QTableWidgetItem(byteArrayToHexString(QByteArray(blockInfo.reqdata.data(), blockInfo.reqdata.size()))));
-            ui->tableWidget_beforeflashing->setItem(row, 3, new QTableWidgetItem(byteArrayToHexString(QByteArray(blockInfo.checkedRespData.data(), blockInfo.checkedRespData.size()))));
+            ui->tableWidget_beforeflashing->setItem(row, 0, new QTableWidgetItem(serviceInfo.serviceName.data()));
+            ui->tableWidget_beforeflashing->setItem(row, 1, new QTableWidgetItem(QString::number(serviceInfo.serviceId, 16)));
+            ui->tableWidget_beforeflashing->setItem(row, 2, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceInfo.reqdata.data(), serviceInfo.reqdata.size()))));
+            ui->tableWidget_beforeflashing->setItem(row, 3, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceInfo.checkedRespData.data(), serviceInfo.checkedRespData.size()))));
         }
     }
-
 }
 
 void FlashingFileConfigDialog::initTablewidgetAfterFlashing()
@@ -254,144 +269,16 @@ void FlashingFileConfigDialog::initTablewidgetAfterFlashing()
             ui->tableWidget_afterflashing->setItem(row, 3, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceInfo.checkedRespData.data(), serviceInfo.checkedRespData.size()))));
         }
     }
-    if (m_dataBlock)
+    if (m_serviceBeforeAndAfterFlush)
     {
-        for (const auto &blockInfo: m_dataBlock->ServiceAfterDownload)
+        for (const auto &serviceInfo: m_serviceBeforeAndAfterFlush->ServiceAfterDownload)
         {
             auto row = ui->tableWidget_afterflashing->rowCount();
             ui->tableWidget_afterflashing->setRowCount(row + 1);
-            ui->tableWidget_afterflashing->setItem(row, 0, new QTableWidgetItem(blockInfo.serviceName.data()));
-            ui->tableWidget_afterflashing->setItem(row, 1, new QTableWidgetItem(QString::number(blockInfo.serviceId, 16)));
-            ui->tableWidget_afterflashing->setItem(row, 2, new QTableWidgetItem(byteArrayToHexString(QByteArray(blockInfo.reqdata.data(), blockInfo.reqdata.size()))));
-            ui->tableWidget_afterflashing->setItem(row, 3, new QTableWidgetItem(byteArrayToHexString(QByteArray(blockInfo.checkedRespData.data(), blockInfo.checkedRespData.size()))));
-        }
-    }
-}
-
-void FlashingFileConfigDialog::on_tableWidget_beforeflashing_itemChanged(QTableWidgetItem *item)
-{
-    auto row = item->row();
-    auto col = item->column();
-    if (m_fileInfoToDownload)
-    {
-        if (row > (m_fileInfoToDownload->ServiceBeforeDownload.size() - 1) || col > 3)
-            return;
-        switch (col) {
-        case 0:
-        {
-            m_fileInfoToDownload->ServiceBeforeDownload[row].serviceName = item->text().toStdString();
-            break;
-        }
-        case 1:
-        {
-            m_fileInfoToDownload->ServiceBeforeDownload[row].serviceId = item->text().toUInt(nullptr, 16);
-            break;
-        }
-        case 2:
-        {
-            QByteArray tmpArray = hexStringToByteArray(item->text());
-            m_fileInfoToDownload->ServiceBeforeDownload[row].reqdata = vector<char>(tmpArray.begin(), tmpArray.end());
-            break;
-        }
-        case 3:
-        {
-            QByteArray tmpArray = hexStringToByteArray(item->text());
-            m_fileInfoToDownload->ServiceBeforeDownload[row].checkedRespData = vector<char>(tmpArray.begin(), tmpArray.end());
-            break;
-        }
-        }
-    }
-    if (m_dataBlock)
-    {
-        if (row > ((int)m_dataBlock->ServiceBeforeDownload.size() - 1) || col > 3)
-            return;
-        switch (col) {
-        case 0:
-        {
-            m_dataBlock->ServiceBeforeDownload[row].serviceName = item->text().toStdString();
-            break;
-        }
-        case 1:
-        {
-            m_dataBlock->ServiceBeforeDownload[row].serviceId = item->text().toUInt(nullptr, 16);
-            break;
-        }
-        case 2:
-        {
-            QByteArray tmpArray = hexStringToByteArray(item->text());
-            m_dataBlock->ServiceBeforeDownload[row].reqdata = vector<char>(tmpArray.begin(), tmpArray.end());
-            break;
-        }
-        case 3:
-        {
-            QByteArray tmpArray = hexStringToByteArray(item->text());
-            m_dataBlock->ServiceBeforeDownload[row].checkedRespData = vector<char>(tmpArray.begin(), tmpArray.end());
-            break;
-        }
-        }
-    }
-}
-
-void FlashingFileConfigDialog::on_tableWidget_afterflashing_itemChanged(QTableWidgetItem *item)
-{
-    auto row = item->row();
-    auto col = item->column();
-    if (m_fileInfoToDownload)
-    {
-        if (row > (m_fileInfoToDownload->ServiceAfterDownload.size() - 1) || col > 3)
-            return;
-        switch (col) {
-        case 0:
-        {
-            m_fileInfoToDownload->ServiceAfterDownload[row].serviceName = item->text().toStdString();
-            break;
-        }
-        case 1:
-        {
-            m_fileInfoToDownload->ServiceAfterDownload[row].serviceId = item->text().toUInt(nullptr, 16);
-            break;
-        }
-        case 2:
-        {
-            QByteArray tmpArray = hexStringToByteArray(item->text());
-            m_fileInfoToDownload->ServiceAfterDownload[row].reqdata = vector<char>(tmpArray.begin(), tmpArray.end());
-            break;
-        }
-        case 3:
-        {
-            QByteArray tmpArray = hexStringToByteArray(item->text());
-            m_fileInfoToDownload->ServiceAfterDownload[row].checkedRespData = vector<char>(tmpArray.begin(), tmpArray.end());
-            break;
-        }
-        }
-    }
-    if (m_dataBlock)
-    {
-        if (row > ((int)m_dataBlock->ServiceAfterDownload.size() - 1) || col > 3)
-            return;
-        switch (col) {
-        case 0:
-        {
-            m_dataBlock->ServiceAfterDownload[row].serviceName = item->text().toStdString();
-            break;
-        }
-        case 1:
-        {
-            m_dataBlock->ServiceAfterDownload[row].serviceId = item->text().toUInt(nullptr, 16);
-            break;
-        }
-        case 2:
-        {
-            QByteArray tmpArray = hexStringToByteArray(item->text());
-            m_dataBlock->ServiceAfterDownload[row].reqdata = vector<char>(tmpArray.begin(), tmpArray.end());
-            break;
-        }
-        case 3:
-        {
-            QByteArray tmpArray = hexStringToByteArray(item->text());
-            m_dataBlock->ServiceAfterDownload[row].checkedRespData = vector<char>(tmpArray.begin(), tmpArray.end());
-            break;
-        }
+            ui->tableWidget_afterflashing->setItem(row, 0, new QTableWidgetItem(serviceInfo.serviceName.data()));
+            ui->tableWidget_afterflashing->setItem(row, 1, new QTableWidgetItem(QString::number(serviceInfo.serviceId, 16)));
+            ui->tableWidget_afterflashing->setItem(row, 2, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceInfo.reqdata.data(), serviceInfo.reqdata.size()))));
+            ui->tableWidget_afterflashing->setItem(row, 3, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceInfo.checkedRespData.data(), serviceInfo.checkedRespData.size()))));
         }
     }
 }

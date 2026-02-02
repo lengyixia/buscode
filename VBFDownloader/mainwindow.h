@@ -42,7 +42,7 @@ public:
     static  ProgrammeSettings& getProgrameSettings();
     static  QList<VBFFileInfoToDownLoad>& getFileToDownLoad();
     static QList<ActivePeriodicMessage> &getActivePeriodicMessage();
-
+    static ServiceBeforeAndAfterFlush& getServiceBeforeAndAfterFlush();
     static bool checkEraseRoutineIdValid();//检查
     static bool checkCalcCrcRoutineIdValid();//检查
     static bool checkActiveBooloaderRoutineIdValid();//检查
@@ -57,11 +57,11 @@ private slots:
     void on_startAllEcu_clicked();
     void on_stopAllEcu_clicked();
     void closeEvent(QCloseEvent* e)override;
-
     void on_toolButton_ActiveMessageConfig_clicked();
     void on_toolButton_open_2_clicked();
-
     void on_toolButton_open_3_clicked();
+
+    void on_toolButton_configUserService_clicked();
 
 signals:
     void canChannelChanged(const QStringList& list);
@@ -73,9 +73,9 @@ private:
     static QList<VBFFileInfoToDownLoad> m_vbfInfoList;
     static ProgrammeSettings programeSetting;
     static QList<ActivePeriodicMessage> m_activePeriodicMessageList;
+    static ServiceBeforeAndAfterFlush serviceBeforeAndAfterFlush;
     QMenu *m_openMenu = nullptr;
     QMenu *m_saveMenu = nullptr;
-    QMenu *m_openRecentMenu = nullptr;
 
     bool getVBFInfoByName(const QString &vbfPath, VBF* vbfInfo);
     void removeVBFInfoByName(const QString &vbfPath);
@@ -83,7 +83,6 @@ private:
 
     ProjectLoader *m_projectLoader = nullptr;
     ProjectSaver *m_projectSaver = nullptr;
-    FlashingFileConfigDialog *m_flashFileDialog = nullptr;
 
     void clearPrject();
 };

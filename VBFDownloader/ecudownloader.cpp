@@ -439,7 +439,19 @@ int ECUDownloader::beforeDownLoad()
         QByteArray resp;
         ret=sendReqWaitResp(byarr,resp,5000);
     }
+    vector<char> req;
+    QByteArray responseData;
+    auto userDefineService = MainWindow::getServiceBeforeAndAfterFlush();
+    for (auto &service: userDefineService.ServiceBeforeDownload)
+    {
 
+        req.clear();
+        req.push_back(service.serviceId);
+        req.insert(req.end(), service.reqdata.begin(), service.reqdata.end());
+        ret = sendReqWaitResp(QByteArray(req.data(), req.size()), responseData);
+        if (ret || !responseData.size() || !responseData.contains(QByteArray(service.checkedRespData.data(), service.checkedRespData.size())))
+            return ret;
+    }
     return ret;
 }
 int ECUDownloader::downLoad()
@@ -764,8 +776,19 @@ int ECUDownloader::afterDownLoad()
 {
     int ret=enterDefaultSession(); //从编程会话退回到默认会话
     //处理下载完的服务
+    vector<char> req;
+    QByteArray responseData;
+    auto userDefineService = MainWindow::getServiceBeforeAndAfterFlush();
+    for (auto &service: userDefineService.ServiceAfterDownload)
+    {
 
-
+        req.clear();
+        req.push_back(service.serviceId);
+        req.insert(req.end(), service.reqdata.begin(), service.reqdata.end());
+        ret = sendReqWaitResp(QByteArray(req.data(), req.size()), responseData);
+        if (ret || !responseData.size() || !responseData.contains(QByteArray(service.checkedRespData.data(), service.checkedRespData.size())))
+            return ret;
+    }
     return ret;
 }
 

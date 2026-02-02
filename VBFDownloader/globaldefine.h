@@ -71,6 +71,12 @@ struct VBFFileInfoToDownLoad{
     QList<UserDefineService> ServiceAfterDownload;
 };
 
+struct ServiceBeforeAndAfterFlush
+{
+    QList<UserDefineService> ServiceBeforeDownload;
+    QList<UserDefineService> ServiceAfterDownload;
+};
+
 struct ProgrammeSettings{
     QString logDir; //日志目录
 };
