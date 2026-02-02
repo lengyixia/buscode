@@ -27,6 +27,7 @@ void ProjectSaver::saveProject(const QString &savePath)
     saveUdsAndChannelParameter(settings);
     saveEcuParameter(settings);
     savePeriodicMessage(settings);
+    saveFlushConfig(settings);
     settings.sync();
 }
 
@@ -58,7 +59,7 @@ void ProjectSaver::saveVBFFiles(QSettings &settings)
             settings.beginGroup(aService.serviceName.data());
             settings.setValue("ServiceId", aService.serviceId);
             settings.setValue("reqdata", vectorCharHexToQString(aService.reqdata));
-            settings.setValue("checkedRespData", vectorCharHexToQString(aService.reqdata));
+            settings.setValue("checkedRespData", vectorCharHexToQString(aService.checkedRespData));
             qDebug() << vectorCharHexToQString(aService.checkedRespData);
             settings.endGroup();
         }
@@ -148,5 +149,34 @@ void ProjectSaver::savePeriodicMessage(QSettings &settings)
         settings.setValue("MessageData", QString::fromLatin1(periodicMessage[i].getData().toHex()));
         settings.endGroup();
     }
+    settings.endGroup();
+}
+
+void ProjectSaver::saveFlushConfig(QSettings &settings)
+{
+    settings.beginGroup("FlushConfig");
+    settings.beginGroup("ServiceBeforeDownload");
+    auto serviceBeforeAndAfterFlush = MainWindow::getServiceBeforeAndAfterFlush();
+    for (const auto &bService: serviceBeforeAndAfterFlush.ServiceBeforeDownload)
+    {
+        settings.beginGroup(bService.serviceName.data());
+        settings.setValue("ServiceId", bService.serviceId);
+        settings.setValue("reqdata", vectorCharHexToQString(bService.reqdata));
+        settings.setValue("checkedRespData", vectorCharHexToQString(bService.checkedRespData));
+        qDebug() << vectorCharHexToQString(bService.checkedRespData);
+        settings.endGroup();
+    }
+    settings.endGroup();
+    settings.beginGroup("ServiceAfterDownload");
+    for (const auto &aService: serviceBeforeAndAfterFlush.ServiceAfterDownload)
+    {
+        settings.beginGroup(aService.serviceName.data());
+        settings.setValue("ServiceId", aService.serviceId);
+        settings.setValue("reqdata", vectorCharHexToQString(aService.reqdata));
+        settings.setValue("checkedRespData", vectorCharHexToQString(aService.checkedRespData));
+        qDebug() << vectorCharHexToQString(aService.checkedRespData);
+        settings.endGroup();
+    }
+    settings.endGroup();
     settings.endGroup();
 }

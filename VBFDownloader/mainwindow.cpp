@@ -26,6 +26,7 @@ DIAGNOSE_PARAMETER MainWindow::m_diagnoseParameter;
 QList<VBFFileInfoToDownLoad> MainWindow::m_vbfInfoList;
 ProgrammeSettings MainWindow::programeSetting;
 QList<ActivePeriodicMessage> MainWindow::m_activePeriodicMessageList;
+ServiceBeforeAndAfterFlush MainWindow::serviceBeforeAndAfterFlush;
 
 #define ITEM_ROLE Qt::UserRole + 1
 
@@ -120,6 +121,7 @@ void MainWindow::initToolButton()
                 m_projectSaver->saveProject(m_projectLoader->getLoadedProjectPath());
             }
         }
+        clearPrject();
         QString loadPath = QFileDialog::getOpenFileName(this, tr("Open"));
         m_projectLoader->loadProject(loadPath);
     });
@@ -212,6 +214,11 @@ QList<ActivePeriodicMessage> &MainWindow::getActivePeriodicMessage()
     return m_activePeriodicMessageList;
 }
 
+ServiceBeforeAndAfterFlush& MainWindow::getServiceBeforeAndAfterFlush()
+{
+    return serviceBeforeAndAfterFlush;
+}
+
 bool MainWindow::getVBFInfoByName(const QString &vbfPath, VBF *vbfInfo)
 {
     for (auto &vbfPair: m_vbfInfoList)
@@ -262,12 +269,22 @@ void MainWindow::clearPrject()
     m_diagnoseParameter.useTransmitPadding = false;
     m_diagnoseParameter.transmitFramePadding = 0;
     m_diagnoseParameter.useFlowControlPadding = false;
+    m_diagnoseParameter.enableTesterPresent = false;
+    m_diagnoseParameter.unlockParamiter.userKey.clear();
+    m_diagnoseParameter.unlockParamiter.unlockLevel = 0;
+    m_diagnoseParameter.unlockParamiter.calcKeyDllPath.clear();
+    m_diagnoseParameter.unlockParamiter.calcKeyVariant.clear();
+    m_diagnoseParameter.unlockParamiter.calkKeyFromDll = false;
+    programeSetting.logDir.clear();
     auto &&eculist=ui->ecugroupbox->findChildren<ECUDownloader*>();
     foreach (auto ecu, eculist) {
         ecu->setEnable(false);
         ecu->stopDownLoad();
     }
     m_vbfInfoList.clear();
+    m_activePeriodicMessageList.clear();
+    serviceBeforeAndAfterFlush.ServiceAfterDownload.clear();
+    serviceBeforeAndAfterFlush.ServiceBeforeDownload.clear();
 
 }
 
@@ -413,14 +430,11 @@ void MainWindow::on_toolButton_ActiveMessageConfig_clicked()
     dialog.getActivePeriodicMessageList(m_activePeriodicMessageList);
 }
 
-
-
 void MainWindow::on_toolButton_open_2_clicked()
 {
     ProgrameSettingDialog pdiag(programeSetting,this);
     pdiag.exec();
 }
-
 
 void MainWindow::on_toolButton_open_3_clicked()
 {
@@ -428,3 +442,8 @@ void MainWindow::on_toolButton_open_3_clicked()
     abdiag.exec();
 }
 
+void MainWindow::on_toolButton_configUserService_clicked()
+{
+    FlashingFileConfigDialog dialog(serviceBeforeAndAfterFlush);
+    dialog.getFlashingConfig();
+}

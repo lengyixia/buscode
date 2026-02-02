@@ -17,6 +17,7 @@ private:
     void saveUdsAndChannelParameter(QSettings &settings);
     void saveEcuParameter(QSettings &settings);
     void savePeriodicMessage(QSettings &settings);
+    void saveFlushConfig(QSettings &settings);
 };
 
 #endif // PROJECTSAVER_H
