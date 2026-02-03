@@ -91,7 +91,7 @@ struct DoCanPara
     bool enableFcPadding = false;
     uint8_t fcPadding = 0;
     bool diagnoseOnCanfd = false;
-    uint8_t dlc = 0;
+    uint8_t dlc = 8;
     bool enableBrs = false;
     bool useUserTransParamit = false;
     UserTransParamit userTransParamit;
@@ -99,7 +99,6 @@ struct DoCanPara
 
 union TransPara
 {
-    TransProtocol protocol;
     TransPara()
         : docanPara(DoCanPara())
     {
@@ -109,6 +108,7 @@ union TransPara
 };
 
 struct DiagParamit{
+    TransProtocol protocol;
     TransPara transPara;
     bool enableTesterPresent = false;
     UnlockParameter unlockParameter;
@@ -126,6 +126,7 @@ struct UnlockParameterCpp
 
 struct DiagParamitCpp
 {
+    TransProtocol protocol;
     TransPara transPara;
     bool enableTesterPresent = false;
     UnlockParameterCpp unlockParameter;

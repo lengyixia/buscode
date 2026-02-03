@@ -24,7 +24,7 @@ EcuDownLoader::EcuDownLoader()
 int EcuDownLoader::startDownloader(VbfDownloadLib::downloadresultcb cb)
 {
     callbackFunc = cb;
-    if (!m_isEnable || !m_isdownloadRunning)
+    if ((!m_isEnable) || m_isdownloadRunning)
     {
         runCallBackFunc(VbfDownloadLib::RESULT::SUCCESS);
         return VbfDownloadLib::RESULT::SUCCESS;
@@ -109,7 +109,7 @@ VbfDownloadLib::TransProtocol EcuDownLoader::getUsedProtocol()
 int EcuDownLoader::configChannelParameter()
 {
     auto diagnoseParameter = VbfDownLoaderManager::getDiagnoseParameter();
-    if (diagnoseParameter.transPara.protocol == VbfDownloadLib::TransProtocol::TransByDoCan)
+    if (diagnoseParameter.protocol == VbfDownloadLib::TransProtocol::TransByDoCan)
     {
         int ret = OpenCanChn(m_channelName.data(), 10000);
         if (ret)
@@ -163,6 +163,9 @@ int EcuDownLoader::configChannelParameter()
         if (ret)
             return VbfDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
         ret = SetDoCanIds(m_channelName.data(), diagnoseParameter.transPara.docanPara.requestId, diagnoseParameter.transPara.docanPara.responseId);
+        if (ret)
+            return VbfDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+        ret = SetCanfdOption(m_channelName.data(), true, diagnoseParameter.transPara.docanPara.enableBrs);
         if (ret)
             return VbfDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
         ret = EnableDoCanCanfd(m_channelName.data(), diagnoseParameter.transPara.docanPara.diagnoseOnCanfd, diagnoseParameter.transPara.docanPara.dlc);

@@ -115,7 +115,7 @@ void UdsChannelParameterSettingDialog::getTransmitParameter()
             }
             diagParamit.routingIdDef.CheckProgrammingPreconditionsId.id=calcCrcId;
         }
-
+        diagParamit.protocol = VbfDownloadLib::TransProtocol(0);
         diagParamit.transPara.docanPara.responseId = ui->lineEdit_responseId->text().toUInt(nullptr, 16);
         diagParamit.transPara.docanPara.requestId = ui->lineEdit_requestId->text().toUInt(nullptr, 16);
         diagParamit.transPara.docanPara.enableFPadding = ui->checkBox_useTransmitFramePadding->isChecked();

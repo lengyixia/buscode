@@ -239,6 +239,7 @@ int VbfDownLoaderManager::getVbfInfo(VbfDownloadLib::VBFFILEHANDLE handle, VbfDo
 int VbfDownLoaderManager::setTransParamiter(const VbfDownloadLib::DiagParamit *para)
 {
     m_diagnoseParameter.transPara = para->transPara;
+    m_diagnoseParameter.protocol = para->protocol;
     m_diagnoseParameter.unlockParameter.unlockLevel = para->unlockParameter.unlockLevel;
     m_diagnoseParameter.unlockParameter.userKey = vector<char>(para->unlockParameter.userKey, para->unlockParameter.userKey+ para->unlockParameter.userKeyLength);
     m_diagnoseParameter.unlockParameter.calKeyFromDll = para->unlockParameter.calKeyFromDll;
@@ -359,12 +360,12 @@ int VbfDownLoaderManager::setEnableEcu(VbfDownloadLib::DOWNLOADINS handle, bool 
 
 int VbfDownLoaderManager::setDownLoadInsTransPort(VbfDownloadLib::DOWNLOADINS handle, VbfDownloadLib::TransProtocol protocol, const string &chnName)
 {
-    m_diagnoseParameter.transPara.protocol = protocol;
+    m_diagnoseParameter.protocol = protocol;
     for (auto &ecuInstance: m_configEcu)
     {
         if (ecuInstance.first == handle)
         {
-            ecuInstance.second->setEcuName(chnName);
+            ecuInstance.second->setDownLoadInsTransPort(protocol, chnName);
             return VbfDownloadLib::RESULT::SUCCESS;
         }
     }
