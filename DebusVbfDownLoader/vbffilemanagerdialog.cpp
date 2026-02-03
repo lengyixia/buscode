@@ -5,6 +5,7 @@
 #include <QMessageBox>
 #include "flashingfileconfigdialog.h"
 #include "debusvbfdownloaderlib.h"
+#include "mainwindow.h"
 
 #define ITEM_ROLE Qt::UserRole + 1
 #define RESTORE_HANDLE Qt::UserRole + 2
@@ -20,9 +21,10 @@ static QString vectorCharHexToQString(const std::vector<char>& vec)
     return byteArr.toHex().toUpper();
 }
 
-VbfFileManagerDialog::VbfFileManagerDialog(QWidget *parent) :
+VbfFileManagerDialog::VbfFileManagerDialog(QList<QPair<QString, VbfDownloadLib::VBFFILEHANDLE>> &vbfPairList, QWidget *parent) :
     QDialog(parent),
-    ui(new Ui::VbfFileManagerDialog)
+    ui(new Ui::VbfFileManagerDialog),
+    m_vbfPairList(vbfPairList)
 {
     ui->setupUi(this);
     initParameter();
@@ -45,19 +47,19 @@ void VbfFileManagerDialog::on_toolButton_addfile_clicked()
     {
         QMessageBox::information(this, tr("Warning"), tr("Parse VBF File Error!"));
     }
-    QTreeWidgetItem *fileItem = new QTreeWidgetItem(QStringList() << vbfPath);
     VbfDownloadLib::VbfFileInfo vbfInfo;
+    ret = getVbfFileInfo(handle, &vbfInfo);
+    if (ret)
+        return;
+    m_vbfPairList.push_back({vbfPath, handle});
+    QTreeWidgetItem *fileItem = new QTreeWidgetItem(QStringList() << vbfPath);
     fileItem->setData(0, ITEM_ROLE, FILE_ITEM);
     fileItem->setData(0, RESTORE_HANDLE, handle);
-    ret = getVbfFileInfo(handle, &vbfInfo);
-    if (!ret)
+    for (const auto &dataBlock: vbfInfo.vbfInfo.dataBlocks)
     {
-        for (const auto &dataBlock: vbfInfo.vbfInfo.dataBlocks)
-        {
-            QTreeWidgetItem *blockItem = new QTreeWidgetItem(QStringList() << QString::number(dataBlock.startAddress, 16) << QString::number(dataBlock.length) << QString(QByteArray(dataBlock.checksum.data(),dataBlock.checksum.size()).toHex()));
-            blockItem->setData(0, ITEM_ROLE, BLOCK_ITEM);
-            fileItem->addChild(blockItem);
-        }
+        QTreeWidgetItem *blockItem = new QTreeWidgetItem(QStringList() << QString::number(dataBlock.startAddress, 16) << QString::number(dataBlock.length) << QString(QByteArray(dataBlock.checksum.data(),dataBlock.checksum.size()).toHex()));
+        blockItem->setData(0, ITEM_ROLE, BLOCK_ITEM);
+        fileItem->addChild(blockItem);
     }
     ui->treeWidget_fileList->addTopLevelItem(fileItem);
 }
@@ -72,6 +74,7 @@ void VbfFileManagerDialog::on_toolButton_deletefile_clicked()
         {
             VbfDownloadLib::VBFFILEHANDLE handle = curItem->data(0, RESTORE_HANDLE).toULongLong();
             closeVbfFile(handle);
+            MainWindow::removeVbfPair(curItem->text(0));
             ui->treeWidget_fileList->takeTopLevelItem(ui->treeWidget_fileList->indexOfTopLevelItem(curItem));
             delete curItem;
         }
@@ -95,6 +98,7 @@ void VbfFileManagerDialog::on_toolButton_upperfile_clicked()
                 {
                    VbfDownloadLib::VBFFILEHANDLE handle = curItem->data(0, RESTORE_HANDLE).toULongLong();
                    moveVbfFileUp(handle);
+                   MainWindow::moveVbfPairUp(curItem->text(0));
                    ui->treeWidget_fileList->insertTopLevelItem(row - 1, curItem);
                    ui->treeWidget_fileList->insertTopLevelItem(row, upperItem);
                    ui->treeWidget_fileList->setCurrentItem(curItem);
@@ -112,13 +116,9 @@ void VbfFileManagerDialog::on_toolButton_flashingFileConfig_clicked()
         auto itemRole = curIndex.data(ITEM_ROLE).toUInt();
         if (itemRole == FILE_ITEM)
         {
-            auto row = curIndex.row();
-            if (row > 0)
-            {
-                VbfDownloadLib::VBFFILEHANDLE handle = curIndex.data(RESTORE_HANDLE).toULongLong();
-                FlashingFileConfigDialog dialog(FlushConfigWidgetType::FileFlushConfigDialog, handle);
-                dialog.exec();
-            }
+            VbfDownloadLib::VBFFILEHANDLE handle = curIndex.data(RESTORE_HANDLE).toULongLong();
+            FlashingFileConfigDialog dialog(FlushConfigWidgetType::FileFlushConfigDialog, handle);
+            dialog.getFlashingConfig();
         }
     }
 }

@@ -41,12 +41,12 @@ static QCheckBox *getPackageCb(QWidget *w)
 }
 
 
-ActiveMessageConfigDialog::ActiveMessageConfigDialog(QWidget *parent) :
+ActiveMessageConfigDialog::ActiveMessageConfigDialog(const QList<ActivePeriodicMessage> &activePeriodicMessageList, QWidget *parent) :
     QDialog(parent),
     ui(new Ui::ActiveMessageConfigDialog)
 {
     ui->setupUi(this);
-    initActiveMessageConfigDialog();
+    initActiveMessageConfigDialog(activePeriodicMessageList);
 }
 
 ActiveMessageConfigDialog::~ActiveMessageConfigDialog()
@@ -96,9 +96,9 @@ void ActiveMessageConfigDialog::getActivePeriodicMessageList(QList<ActivePeriodi
     }
 }
 
-void ActiveMessageConfigDialog::initActiveMessageConfigDialog()
+void ActiveMessageConfigDialog::initActiveMessageConfigDialog(const QList<ActivePeriodicMessage> &activePeriodicMessageList)
 {
-    ui->groupBox->setChecked(MainWindow::enableActiveMessage? true: false);
+    ui->groupBox->setChecked(MainWindow::isEnableActiveMessage()? true: false);
     ui->tableWidget_periodicMessage->setStyleSheet("QHeaderView::section{background:#C6C6C6;}"
                                       "QTableCornerButton::section{background:#C6C6C6;}");
     ui->tableWidget_periodicMessage->setRowCount(kCycMsgMaxRow);
@@ -238,4 +238,9 @@ void ActiveMessageConfigDialog::handleCellDoubleClicked(int row, int column)
             }
         }
     }
+}
+
+void ActiveMessageConfigDialog::on_groupBox_toggled(bool arg1)
+{
+    MainWindow::enableActiveMessage(arg1);
 }

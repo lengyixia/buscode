@@ -15,11 +15,11 @@ class UdsChannelParameterSettingDialog : public QDialog
 public:
     explicit UdsChannelParameterSettingDialog(QWidget *parent = nullptr);
     ~UdsChannelParameterSettingDialog();
+    void getTransmitParameter();
 
 private slots:
 
     void on_toolButton_loaddllPath_clicked();
-
     void on_buttonBox_accepted();
 
 

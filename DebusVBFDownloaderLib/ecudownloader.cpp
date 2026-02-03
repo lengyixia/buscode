@@ -80,6 +80,32 @@ void EcuDownLoader::setEcuName(const string &ecuName)
     m_ecuName = ecuName;
 }
 
+void EcuDownLoader::enableEcu(bool enable)
+{
+    m_isEnable = enable;
+}
+
+string EcuDownLoader::getEcuName()
+{
+    return m_ecuName;
+}
+
+bool EcuDownLoader::isEnable()
+{
+    return m_isEnable;
+}
+
+void EcuDownLoader::setDownLoadInsTransPort(VbfDownloadLib::TransProtocol protocol, const string &chnName)
+{
+    m_protocol = protocol;
+    m_channelName = chnName;
+}
+
+VbfDownloadLib::TransProtocol EcuDownLoader::getUsedProtocol()
+{
+    return m_protocol;
+}
+
 int EcuDownLoader::configChannelParameter()
 {
     auto diagnoseParameter = VbfDownLoaderManager::getDiagnoseParameter();
@@ -181,16 +207,15 @@ int EcuDownLoader::enterDownLoadSession()
     // 用戶指定key进行解锁
     if (!diagnoseParameter.unlockParameter.calKeyFromDll)
     {
-        vector<char> keyArray(diagnoseParameter.unlockParameter.userKey, diagnoseParameter.unlockParameter.userKey + diagnoseParameter.unlockParameter.userKeyLength);
-        reqData.insert(keyArray.end(), keyArray.begin(), keyArray.end());
+        reqData.insert(reqData.end(), diagnoseParameter.unlockParameter.userKey.begin(), diagnoseParameter.unlockParameter.userKey.end());
         vector<char> responseData;
-        int ret = sendReqWaitResp(keyArray, responseData);
+        int ret = sendReqWaitResp(reqData, responseData);
         if (ret)
             return VbfDownloadLib::RESULT::UNLOCK_FAIL;
     }
     else
     {
-        ret = calcUdsKeyFromSeed(diagnoseParameter.unlockParameter.calcKeyDllPath, (c_uint8_t*)responseData.data(), responseData.size(), 2, diagnoseParameter.unlockParameter.calcKeyVariant, &calret, (c_uint8_t*)key.data(), key.size(), &keysize);
+        ret = calcUdsKeyFromSeed(diagnoseParameter.unlockParameter.calcKeyDllPath.data(), (c_uint8_t*)responseData.data(), responseData.size(), 2, diagnoseParameter.unlockParameter.calcKeyVariant.data(), &calret, (c_uint8_t*)key.data(), key.size(), &keysize);
         if (ret)
             return VbfDownloadLib::RESULT::CALC_KEY_ERROR;
         vector<char> reqData;

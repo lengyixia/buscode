@@ -15,6 +15,11 @@ public:
     int startDownloader(VbfDownloadLib::downloadresultcb cb);
     int stopDownloader();
     void setEcuName(const string &ecuName);
+    void enableEcu(bool enable);
+    string getEcuName();
+    bool isEnable();
+    void setDownLoadInsTransPort(VbfDownloadLib::TransProtocol protocol, const string &chnName);
+    VbfDownloadLib::TransProtocol getUsedProtocol();
 
 private:
     string m_ecuName;
@@ -23,6 +28,7 @@ private:
     bool m_isdownloadRunning = false;
     thread m_downLoadThread;
     VbfDownloadLib::downloadresultcb callbackFunc;
+    VbfDownloadLib::TransProtocol m_protocol;
 
     int configChannelParameter();
     int enterDownLoadSession();

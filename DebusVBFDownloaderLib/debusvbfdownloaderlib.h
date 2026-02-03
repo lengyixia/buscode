@@ -65,11 +65,26 @@ int Q_DECL_EXPORT getTransParameter(VbfDownloadLib::DiagParamit* para);
 //可以创建多个刷程实例
 int Q_DECL_EXPORT creatDownLoadIns(VbfDownloadLib::DOWNLOADINS* ins);
 
+int Q_DECL_EXPORT setEcuName(VbfDownloadLib::DOWNLOADINS ins, const char *ecuName);
+
+int Q_DECL_EXPORT setEnableEcu(VbfDownloadLib::DOWNLOADINS ins, bool enable);
+
+int Q_DECL_EXPORT getEcuEnable(VbfDownloadLib::DOWNLOADINS ins, bool *enable);
+
+int Q_DECL_EXPORT getEcuName(VbfDownloadLib::DOWNLOADINS ins, char *ecuName, int bufferLength);
+
 int Q_DECL_EXPORT removeDownLoadIns(VbfDownloadLib::DOWNLOADINS ins);
+
+int Q_DECL_EXPORT checkEraseRoutineIdValid();
+
+int Q_DECL_EXPORT checkCalcCrcRoutineIdValid();//检查
+
+int Q_DECL_EXPORT checkActiveBooloaderRoutineIdValid();
 
 // protocol为CAN时，为CAN端口，如果使用Doip协议，为ip地址
 int Q_DECL_EXPORT setDownLoadInsTransPort(VbfDownloadLib::DOWNLOADINS ins, VbfDownloadLib::TransProtocol protocol, const char* chn);
 
+int Q_DECL_EXPORT getDownLoadInsTransPort(VbfDownloadLib::DOWNLOADINS ins, VbfDownloadLib::TransProtocol *protocol, char* chn, int bufferLen);
 //注册一个回调函数，用于接收下载过程中的一些信息
 int Q_DECL_EXPORT setInsDebugOutput(VbfDownloadLib::debugoutputcb cb);
 

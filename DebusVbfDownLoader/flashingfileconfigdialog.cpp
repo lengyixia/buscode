@@ -4,6 +4,7 @@
 #include "debusvbfdownloaderlib.h"
 #include "vbfdownloaderdefine.h"
 #include "mainwindow.h"
+#include <QDebug>
 
 // 手动将16进制字符串转为QByteArray
 QByteArray hexStringToByteArray(const QString &hexStr)
@@ -70,7 +71,6 @@ FlashingFileConfigDialog::FlashingFileConfigDialog(FlushConfigWidgetType widgetT
         setWindowTitle("FileFlushConfig");
     }
     initTablewidget();
-    initTablewidget();
 }
 
 int FlashingFileConfigDialog::getFlashingConfig()
@@ -130,7 +130,7 @@ int FlashingFileConfigDialog::getFlashingConfig()
                 auto widget4 = ui->tableWidget_beforeflashing->item(i, 3);
                 QByteArray tmpArray = hexStringToByteArray(widget3->text());
                 QByteArray tmpArray1 = hexStringToByteArray(widget4->text());
-                addUserServiceBeforeFileFlush(m_handle, widget1->text().toUtf8().data(), widget2->text().toUInt(nullptr, 16), tmpArray.data(), tmpArray.size(), tmpArray1.data(), tmpArray1.size());
+                qDebug() << addUserServiceBeforeFileFlush(m_handle, widget1->text().toUtf8().data(), widget2->text().toUInt(nullptr, 16), tmpArray.data(), tmpArray.size(), tmpArray1.data(), tmpArray1.size());
             }
         }
     }

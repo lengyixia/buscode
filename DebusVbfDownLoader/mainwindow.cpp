@@ -23,7 +23,7 @@
 
 QList<ActivePeriodicMessage> MainWindow::m_activeMessageList;
 QList<QPair<QString, VbfDownloadLib::VBFFILEHANDLE>> MainWindow::m_handleList;
-bool MainWindow::enableActiveMessage = false;
+bool MainWindow::m_enableActiveMessage = false;
 
 #define ITEM_ROLE Qt::UserRole + 1
 
@@ -49,6 +49,7 @@ MainWindow::MainWindow(QWidget *parent)
             auto w=layout->itemAtPosition(i,j)->widget();
             auto ecu=qobject_cast<ECUDownloader*>(w);
             ecu->setEcuName(QString("ECU_%1").arg(num++));
+            connect(this,&MainWindow::canChannelChanged,ecu,&ECUDownloader::updateCanChannel);
         }
     }
 
@@ -106,9 +107,118 @@ QList<ActivePeriodicMessage> &MainWindow::getActivePeriodicMessageList()
     return m_activeMessageList;
 }
 
+void MainWindow::removeVbfPair(const QString &vbfPath)
+{
+    int row = -1;
+    for (int i = 0; i < m_handleList.size(); i++)
+    {
+        if (m_handleList[i].first == vbfPath)
+        {
+            row = i;
+            break;
+        }
+    }
+    m_handleList.removeAt(row);
+}
+
+void MainWindow::moveVbfPairUp(const QString &vbfPath)
+{
+    int row = -1;
+    for (int i = 0; i < m_handleList.size(); i++)
+    {
+        if (m_handleList[i].first == vbfPath)
+        {
+            row = i;
+            break;
+        }
+    }
+    if (row > 0)
+    {
+        m_handleList.swapItemsAt(row, row - 1);
+    }
+}
+
+void MainWindow::enableActiveMessage(bool state)
+{
+    m_enableActiveMessage = state;
+}
+
+bool MainWindow::isEnableActiveMessage()
+{
+    return m_enableActiveMessage;
+}
+
 
 void MainWindow::on_toolButton_fileConfig_clicked()
 {
-    VbfFileManagerDialog dialog;
+    VbfFileManagerDialog dialog(m_handleList);
     dialog.exec();
+}
+
+void MainWindow::on_toolButton_configUserService_clicked()
+{
+    FlashingFileConfigDialog dialog(FlushConfigWidgetType::FlushConfigDialog);
+    dialog.getFlashingConfig();
+}
+
+void MainWindow::on_toolButton_channelSetting_clicked()
+{
+    UdsChannelParameterSettingDialog dialog;
+    dialog.getTransmitParameter();
+}
+
+void MainWindow::on_toolButton_ActiveMessageConfig_clicked()
+{
+    ActiveMessageConfigDialog dialog(m_activeMessageList);
+    dialog.getActivePeriodicMessageList(m_activeMessageList);
+}
+
+void MainWindow::on_startAllEcu_clicked()
+{
+    int ret = checkEraseRoutineIdValid();
+    if (ret)
+    {
+        QString str=QString("Critical,Erase Routine Id not configured!"
+                              "Please config Erase Routine Routine Id in Trasmit Setting Window!");
+        QMessageBox::critical(this,"Error",str);
+        return;
+    }
+    ret = checkActiveBooloaderRoutineIdValid();
+    if (ret)
+    {
+        QString str=QString("Critical,Active bootloader Routine Id not configured!"
+                              "Please config Active bootloader Routine Id in Trasmit Setting Window!");
+        QMessageBox::critical(this,"Error",str);
+        return;
+    }
+    ret = checkCalcCrcRoutineIdValid();
+    if (ret)
+    {
+        QString str=QString("Warning! Calc Routine ID not configured,"
+                              "programe will not check CRC after download! Continue?");
+        auto bt=QMessageBox::question(this,"Warning",str);
+        if(bt!=QMessageBox::Yes)
+            return;
+    }
+
+
+    auto &&list=ui->ecugroupbox->findChildren<ECUDownloader*>();
+    QMap<QString,ECUDownloader*> downloaderMap;
+    for(auto& ecu:list)
+    {
+        if(!ecu->isEnable())
+            continue;
+        if(downloaderMap.contains(ecu->getUsedChannelName()))
+        {
+            QString str=QString("Critical,%1 and %2 used the same CAN channel!").arg(downloaderMap.value(ecu->getUsedChannelName())->getEcuName()
+                                                                                       ,ecu->getUsedChannelName());
+            QMessageBox::critical(this,"Error",str);
+            return;
+        }
+        downloaderMap.insert(ecu->getUsedChannelName(),ecu);
+    }
+
+    foreach (auto ecu, downloaderMap) {
+        ecu->startDownLoad();
+    }
 }

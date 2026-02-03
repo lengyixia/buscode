@@ -54,18 +54,27 @@ public:
     int setTransParamiter(const VbfDownloadLib::DiagParamit *para);
     int getTransParameter(VbfDownloadLib::DiagParamit *para);
 
-    static VbfDownloadLib::DiagParamit getDiagnoseParameter();
+    static VbfDownloadLib::DiagParamitCpp getDiagnoseParameter();
     static VbfDownloadLib::UserServiceInFlush getUserServiceInFlush();
     static vector<pair<VbfDownloadLib::VBFFILEHANDLE, VbfFileToDownLoadPtr>> getLoadedFiles();
     int createEcuInstance(VbfDownloadLib::DOWNLOADINS *handle);
     int removeEcuInstance(VbfDownloadLib::DOWNLOADINS handle);
+    int setEcuName(VbfDownloadLib::DOWNLOADINS handle, const string &ecuName);
+    int getEcuName(VbfDownloadLib::DOWNLOADINS handle, char *ecuName, int bufferLength);
+    int setEnableEcu(VbfDownloadLib::DOWNLOADINS handle, bool enable);
     int setDownLoadInsTransPort(VbfDownloadLib::DOWNLOADINS handle, VbfDownloadLib::TransProtocol protocol, const string &chnName);
     int startDownLoad(VbfDownloadLib::DOWNLOADINS ins, VbfDownloadLib::downloadresultcb cb);
     int stopDownLoad(VbfDownloadLib::DOWNLOADINS ins);
+    int checkEraseRoutineIdValid();
+    int checkCalcCrcRoutineIdValid();
+    int checkActiveBooloaderRoutineIdValid();
+    int getEcuEnable(VbfDownloadLib::DOWNLOADINS handle, bool *enable);
+    int getDownLoadInsTransPort(VbfDownloadLib::DOWNLOADINS ins, VbfDownloadLib::TransProtocol *protocol, char *chn, int bufferLen);
+
 private:
     std::shared_ptr<DebusVbfParser> m_vbfParser = nullptr;
     static vector<pair<VbfDownloadLib::VBFFILEHANDLE, VbfFileToDownLoadPtr>> m_loadedVbfInfo;
-    static VbfDownloadLib::DiagParamit m_diagnoseParameter;
+    static VbfDownloadLib::DiagParamitCpp m_diagnoseParameter;
     static vector<pair<VbfDownloadLib::DOWNLOADINS, EcuDownLoaderPtr>> m_configEcu;
     static VbfDownloadLib::UserServiceInFlush userServiceInfo;
 };

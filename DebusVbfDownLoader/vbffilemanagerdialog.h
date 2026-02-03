@@ -16,7 +16,7 @@ class VbfFileManagerDialog : public QDialog
     Q_OBJECT
 
 public:
-    explicit VbfFileManagerDialog(QWidget *parent = nullptr);
+    explicit VbfFileManagerDialog(QList<QPair<QString, VbfDownloadLib::VBFFILEHANDLE>> &vbfPairList, QWidget *parent = nullptr);
     ~VbfFileManagerDialog();
 
 private slots:
@@ -30,6 +30,7 @@ private slots:
 private:
     Ui::VbfFileManagerDialog *ui;
     void initParameter();
+    QList<QPair<QString, VbfDownloadLib::VBFFILEHANDLE>> &m_vbfPairList;
 };
 
 #endif // VBFFILEMANAGERDIALOG_H

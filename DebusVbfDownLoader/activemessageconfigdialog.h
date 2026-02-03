@@ -16,19 +16,21 @@ class ActiveMessageConfigDialog : public QDialog
     Q_OBJECT
 
 public:
-    explicit ActiveMessageConfigDialog(QWidget *parent = nullptr);
+    explicit ActiveMessageConfigDialog(const QList<ActivePeriodicMessage> &activePeriodicMessageList, QWidget *parent = nullptr);
     ~ActiveMessageConfigDialog();
     void getActivePeriodicMessageList(QList<ActivePeriodicMessage> &activePeriodicMessageList);
 
 private slots:
     void handleCellDoubleClicked(int row, int column);
 
+    void on_groupBox_toggled(bool arg1);
+
 private:
     Ui::ActiveMessageConfigDialog *ui;
     ActiveMessageModel *m_model = nullptr;
 
 
-    void initActiveMessageConfigDialog();
+    void initActiveMessageConfigDialog(const QList<ActivePeriodicMessage> &activePeriodicMessageList);
 };
 
 #endif // ACTIVEMESSAGECONFIGDIALOG_H

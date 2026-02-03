@@ -32,9 +32,16 @@ public:
     explicit ECUDownloader(QWidget *parent = nullptr);
     ~ECUDownloader();
     void setEcuName(const QString &ecuName);
+    QString getEcuName();
+    void startDownLoad();
+    bool isEnable();
+    QString getUsedChannelName();
 
 signals:
     void runDownLoadStepInfo(const QString& info,int runState,int ret);
+
+public slots:
+    void updateCanChannel(const QStringList& list);
 
 private slots:
     void on_comboBox_currentIndexChanged(const QString &arg1);
@@ -42,6 +49,8 @@ private slots:
     void on_testConnect_clicked();
 
     void on_pushButton_clicked();
+
+    void on_groupBox_toggled(bool arg1);
 
 private:
     Ui::ECUDownloader *ui;

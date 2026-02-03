@@ -66,6 +66,47 @@ ECUDownloader::~ECUDownloader()
 void ECUDownloader::setEcuName(const QString &ecuName)
 {
     ui->groupBox->setWindowTitle(ecuName);
+    ::setEcuName(m_instance, ecuName.toStdString().data());
+}
+
+QString ECUDownloader::getEcuName()
+{
+    char buffer[1024] = {0};
+    if (!::getEcuName(m_instance, buffer, 1024))
+        return QString(buffer);
+    return "";
+}
+
+void ECUDownloader::startDownLoad()
+{
+    ::startDownLoad(m_instance, nullptr);
+}
+
+bool ECUDownloader::isEnable()
+{
+    bool enable;
+    if (!::getEcuEnable(m_instance, &enable))
+        return enable;
+    return false;
+}
+
+QString ECUDownloader::getUsedChannelName()
+{
+    VbfDownloadLib::TransProtocol protocol;
+    QString chnName('\0', 255);
+    if (!::getDownLoadInsTransPort(m_instance, &protocol, chnName.toStdString().data(), chnName.size()))
+    {
+        return chnName;
+    }
+    return "";
+}
+
+void ECUDownloader::updateCanChannel(const QStringList &list)
+{
+    auto string=ui->comboBox->currentText();
+    ui->comboBox->clear();
+    ui->comboBox->addItems(list);
+    ui->comboBox->setCurrentText(string);
 }
 
 void ECUDownloader::on_comboBox_currentIndexChanged(const QString &arg1)
@@ -80,5 +121,10 @@ void ECUDownloader::on_testConnect_clicked()
 
 void ECUDownloader::on_pushButton_clicked()
 {
-    startDownLoad(m_instance, nullptr);
+    ::startDownLoad(m_instance, nullptr);
+}
+
+void ECUDownloader::on_groupBox_toggled(bool arg1)
+{
+    ::setEnableEcu(m_instance, arg1);
 }
