@@ -41,13 +41,25 @@ int EcuDownLoader::startDownloader(VbfDownloadLib::downloadresultcb cb)
     }
     m_downLoadThread = thread([this](){
         this_thread::sleep_for(std::chrono::seconds(3));
-        int ret = enterDownLoadSession();
+        int ret = beforeDownLoad();
+        if (ret)
+        {
+            runCallBackFunc(ret);
+            return ret;
+        }
+        ret = enterDownLoadSession();
         if (ret)
         {
             runCallBackFunc(ret);
             return ret;
         }
         ret = startDownLoad();
+        if (ret)
+        {
+            runCallBackFunc(ret);
+            return ret;
+        }
+        ret = afterDownLoad();
         if (ret)
         {
             runCallBackFunc(ret);
@@ -229,8 +241,8 @@ int EcuDownLoader::startDownLoad()
             vector<char> respData;
             para.insert(para.end(), startAddress.begin(), startAddress.end());
             para.insert(para.end(), length.begin(), length.end());
-            vector<char> eraseArr = makeRoutingControlData(diagnosePara.routingIdDef.eraseId.id,
-                                                           diagnosePara.routingIdDef.eraseId.type, para);
+            vector<char> eraseArr = makeRoutingControlData(diagnosePara.routingIdDef.eraseFlashId.id,
+                                                           diagnosePara.routingIdDef.eraseFlashId.type, para);
             ret = sendReqWaitResp(eraseArr, respData, 15000);
             if (ret || respData.size() < 1 || respData[0] != 0x71)
                 return VbfDownloadLib::RESULT::ERASE_FAIL;
@@ -407,6 +419,30 @@ int EcuDownLoader::enterDefaultSession()
 int EcuDownLoader::beforeDownLoad()
 {
     int ret = enterDefaultSession(); //进入默认会话
+    // 做一些在默认会话下做的服务
+    auto diagPara = VbfDownLoaderManager::getDiagnoseParameter();
+    if (diagPara.routingIdDef.CheckProgrammingPreconditionsId.id >= 0) //编程条件检查
+    {
+        auto tmpVec = vector<char>();
+        auto byarr = makeRoutingControlData(diagPara.routingIdDef.CheckProgrammingPreconditionsId.id, 0x01, tmpVec);
+        vector<char> resp;
+        ret = sendReqWaitResp(byarr, resp, 5000);
+    }
+    // 执行刷写流程执行前用户自定义服务
+    vector<char> req;
+    vector<char> responseData;
+    auto userDefineService = VbfDownLoaderManager::getUserServiceInFlush();
+    for (auto &service: userDefineService.serviceBeforeFlush)
+    {
+
+        req.clear();
+        req.push_back(service.serviceId);
+        req.insert(req.end(), service.reqdata.begin(), service.reqdata.end());
+        ret = sendReqWaitResp(req, responseData);
+        if (ret || !responseData.size() || search(responseData.begin(), responseData.end(),
+                                                  service.checkedRespData.begin(), service.checkedRespData.end()) == responseData.end())
+            return ret;
+    }
     return ret;
 }
 
@@ -414,5 +450,19 @@ int EcuDownLoader::afterDownLoad()
 {
     int ret = enterDefaultSession();// 从编程会话退回到默认会话
     // 处理下载完的服务
+    // 执行刷写流程执行完之后用户自定义服务
+    vector<char> req;
+    vector<char> responseData;
+    auto userDefineService = VbfDownLoaderManager::getUserServiceInFlush();
+    for (auto &service: userDefineService.serviceAfterFlush)
+    {
+        req.clear();
+        req.push_back(service.serviceId);
+        req.insert(req.end(), service.reqdata.begin(), service.reqdata.end());
+        ret = sendReqWaitResp(req, responseData);
+        if (ret || !responseData.size() || search(responseData.begin(), responseData.end(),
+                                                  service.checkedRespData.begin(), service.checkedRespData.end()) == responseData.end())
+            return ret;
+    }
     return ret;
 }

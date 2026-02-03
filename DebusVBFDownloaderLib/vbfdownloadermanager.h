@@ -27,17 +27,35 @@ class VbfDownLoaderManager
 {
 public:
     VbfDownLoaderManager();
+
     // 加载VBF文件
     int loadVbfFile(const string &vbfPath, VbfDownloadLib::VBFFILEHANDLE* handle);
     int removeVbfFile(VbfDownloadLib::VBFFILEHANDLE handle);
     int moveUpVbfFile(VbfDownloadLib::VBFFILEHANDLE handle);
-    int addServiceBeforeFlush(VbfDownloadLib::VBFFILEHANDLE handle, const UserDefineService &userService);
-    int addServiceAfterFlush(VbfDownloadLib::VBFFILEHANDLE handle, const UserDefineService &userService);
-    int addServiceBeforeBlock(VbfDownloadLib::VBFFILEHANDLE handle, uint16_t blockIndex, const UserDefineService &userService);
-    int addServiceAfterBlock(VbfDownloadLib::VBFFILEHANDLE handle, uint16_t blockIndex, const UserDefineService &userService);
+
+    int addServiceBeforeFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, const UserDefineService &userService);
+    int clearServiceBeforeFileFlush(VbfDownloadLib::VBFFILEHANDLE handle);
+    int getUserServiceBeforeFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, UserDefineService *buffer, int length, int *realLength);
+
+    int addServiceAfterFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, const UserDefineService &userService);
+    int clearServiceAfterFileFlush(VbfDownloadLib::VBFFILEHANDLE handle);
+    int getUserServiceAfterFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, UserDefineService *buffer, int length, int *realLength);
+
+
+    int addServiceAfterFlush(const UserDefineService &userService);
+    int clearUserServiceAfterFlush();
+    int getUserServiceAfterFlush(UserDefineService *buffer, int length, int *realLength);
+
+    int addServiceBeforeFlush(const UserDefineService &userService);
+    int clearUserServiceBeforeFlush();
+    int getUserServiceBeforeFlush(UserDefineService *buffer, int length, int *realLength);
+
     int getVbfInfo(VbfDownloadLib::VBFFILEHANDLE handle, VbfDownloadLib::VbfFileInfo *vbfInfo);
     int setTransParamiter(const VbfDownloadLib::DiagParamit *para);
+    int getTransParameter(VbfDownloadLib::DiagParamit *para);
+
     static VbfDownloadLib::DiagParamit getDiagnoseParameter();
+    static VbfDownloadLib::UserServiceInFlush getUserServiceInFlush();
     static vector<pair<VbfDownloadLib::VBFFILEHANDLE, VbfFileToDownLoadPtr>> getLoadedFiles();
     int createEcuInstance(VbfDownloadLib::DOWNLOADINS *handle);
     int removeEcuInstance(VbfDownloadLib::DOWNLOADINS handle);
@@ -49,6 +67,7 @@ private:
     static vector<pair<VbfDownloadLib::VBFFILEHANDLE, VbfFileToDownLoadPtr>> m_loadedVbfInfo;
     static VbfDownloadLib::DiagParamit m_diagnoseParameter;
     static vector<pair<VbfDownloadLib::DOWNLOADINS, EcuDownLoaderPtr>> m_configEcu;
+    static VbfDownloadLib::UserServiceInFlush userServiceInfo;
 };
 
 extern std::shared_ptr<VbfDownLoaderManager> pVbfDownLoaderManager;

@@ -2,6 +2,7 @@
 
 #include "debusvbfparser.h"
 #include "vbfdownloadermanager.h"
+std::shared_ptr<VbfDownLoaderManager> pVbfDownLoaderManager=nullptr;
 
 int vbfDownloadLibInit()
 {
@@ -32,50 +33,6 @@ int getVbfFileInfo(VbfDownloadLib::VBFFILEHANDLE handle, VbfDownloadLib::VbfFile
     if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
     int ret = pVbfDownLoaderManager->getVbfInfo(handle, VbfFileInfo);
     return ret;
-}
-
-int addServiceBeforeDownload(VbfDownloadLib::VBFFILEHANDLE handle, const char *name, char serviceId, char *data, uint32_t datalen, char *respectResp, uint32_t respectRespLen)
-{
-    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
-    UserDefineService userDefineService;
-    userDefineService.serviceName = string(name);
-    userDefineService.reqdata = vector<char>(data, data + datalen);
-    userDefineService.checkedRespData = vector<char>(respectResp, respectResp + respectRespLen);
-    userDefineService.serviceId = serviceId;
-    return pVbfDownLoaderManager->addServiceBeforeFlush(handle, userDefineService);
-}
-
-int addServiceAfterDownload(VbfDownloadLib::VBFFILEHANDLE handle, const char *name, char serviceId, char *data, uint32_t datalen, char *respectResp, uint32_t respectRespLen)
-{
-    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
-    UserDefineService userDefineService;
-    userDefineService.serviceName = string(name);
-    userDefineService.reqdata = vector<char>(data, data + datalen);
-    userDefineService.checkedRespData = vector<char>(respectResp, respectResp + respectRespLen);
-    userDefineService.serviceId = serviceId;
-    return pVbfDownLoaderManager->addServiceAfterFlush(handle, userDefineService);
-}
-
-int addServiceBeforeBlockDownload(VbfDownloadLib::VBFFILEHANDLE handle, uint16_t blockIndex, const char *name, char serviceId, char *data, uint32_t datalen, char *respectResp, uint32_t respectRespLen)
-{
-    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
-    UserDefineService userDefineService;
-    userDefineService.serviceName = string(name);
-    userDefineService.reqdata = vector<char>(data, data + datalen);
-    userDefineService.checkedRespData = vector<char>(respectResp, respectResp + respectRespLen);
-    userDefineService.serviceId = serviceId;
-    return pVbfDownLoaderManager->addServiceBeforeBlock(handle, blockIndex, userDefineService);
-}
-
-int addServiceAfterBlockDownload(VbfDownloadLib::VBFFILEHANDLE handle, uint16_t blockIndex, const char *name, char serviceId, char *data, uint32_t datalen, char *respectResp, uint32_t respectRespLen)
-{
-    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
-    UserDefineService userDefineService;
-    userDefineService.serviceName = string(name);
-    userDefineService.reqdata = vector<char>(data, data + datalen);
-    userDefineService.checkedRespData = vector<char>(respectResp, respectResp + respectRespLen);
-    userDefineService.serviceId = serviceId;
-    return pVbfDownLoaderManager->addServiceAfterBlock(handle, blockIndex, userDefineService);
 }
 
 int setTransParamiter(const VbfDownloadLib::DiagParamit *para)
@@ -117,4 +74,102 @@ int abortDownLoad(VbfDownloadLib::DOWNLOADINS ins)
 {
     if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
     return pVbfDownLoaderManager->stopDownLoad(ins);
+}
+
+int addUserServiceBeforeFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, const char *name, char serviceId, char *data, uint32_t dataLen, char *respectResp, uint32_t respectRespLen)
+{
+    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
+    UserDefineService userDefineService;
+    userDefineService.serviceName = string(name);
+    userDefineService.reqdata = vector<char>(data, data + dataLen);
+    userDefineService.checkedRespData = vector<char>(respectResp, respectResp + respectRespLen);
+    userDefineService.serviceId = serviceId;
+    return pVbfDownLoaderManager->addServiceBeforeFileFlush(handle, userDefineService);
+}
+
+int addUserServiceAfterFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, const char *name, char serviceId, char *data, uint32_t dataLen, char *respectResp, uint32_t respectRespLen)
+{
+    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
+    UserDefineService userDefineService;
+    userDefineService.serviceName = string(name);
+    userDefineService.reqdata = vector<char>(data, data + dataLen);
+    userDefineService.checkedRespData = vector<char>(respectResp, respectResp + respectRespLen);
+    userDefineService.serviceId = serviceId;
+    return pVbfDownLoaderManager->addServiceAfterFileFlush(handle, userDefineService);
+}
+
+int addUserServiceBeforeFlush(const char *name, char serviceId, char *data, uint32_t dataLen, char *respectResp, uint32_t respectRespLen)
+{
+    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
+    UserDefineService userDefineService;
+    userDefineService.serviceName = string(name);
+    userDefineService.reqdata = vector<char>(data, data + dataLen);
+    userDefineService.checkedRespData = vector<char>(respectResp, respectResp + respectRespLen);
+    userDefineService.serviceId = serviceId;
+    return pVbfDownLoaderManager->addServiceBeforeFlush(userDefineService);
+}
+
+int addUserServiceAfterFlush(const char *name, char serviceId, char *data, uint32_t dataLen, char *respectResp, uint32_t respectRespLen)
+{
+    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
+    UserDefineService userDefineService;
+    userDefineService.serviceName = string(name);
+    userDefineService.reqdata = vector<char>(data, data + dataLen);
+    userDefineService.checkedRespData = vector<char>(respectResp, respectResp + respectRespLen);
+    userDefineService.serviceId = serviceId;
+    return pVbfDownLoaderManager->addServiceAfterFlush(userDefineService);
+}
+
+int getUserServiceBeforeFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, UserDefineService *buffer, int length, int *realLength)
+{
+    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->getUserServiceBeforeFileFlush(handle, buffer, length, realLength);
+}
+
+int clearUserServiceBeforeFileFlush(VbfDownloadLib::VBFFILEHANDLE handle)
+{
+    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->clearServiceBeforeFileFlush(handle);
+}
+
+int clearUserServiceAfterFileFlush(VbfDownloadLib::VBFFILEHANDLE handle)
+{
+    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->clearServiceAfterFileFlush(handle);
+}
+
+int getUserServiceAfterFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, UserDefineService *buffer, int length, int *realLength)
+{
+    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->getUserServiceAfterFileFlush(handle, buffer, length, realLength);
+}
+
+int clearUserServiceAfterFlush()
+{
+    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->clearUserServiceAfterFlush();
+}
+
+int getUserServiceAfterFlush(UserDefineService *buffer, int length, int *realLength)
+{
+    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->getUserServiceAfterFlush(buffer, length, realLength);
+}
+
+int clearUserServiceBeforeFlush()
+{
+    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->clearUserServiceBeforeFlush();
+}
+
+int getUserServiceBeforeFlush(UserDefineService *buffer, int length, int *realLength)
+{
+    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->getUserServiceAfterFlush(buffer, length, realLength);
+}
+
+int getTransParameter(VbfDownloadLib::DiagParamit *para)
+{
+    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->getTransParameter(para);
 }

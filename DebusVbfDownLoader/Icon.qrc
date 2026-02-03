@@ -1,0 +1,20 @@
+<RCC>
+    <qresource prefix="/">
+        <file>resource/DeleteFile.svg</file>
+        <file>resource/UpperFile.svg</file>
+        <file>resource/AddFile.svg</file>
+        <file>resource/ConfigParameter.svg</file>
+        <file>resource/FileConfig.svg</file>
+        <file>resource/newProject.svg</file>
+        <file>resource/open_pro.svg</file>
+        <file>resource/save.svg</file>
+        <file>resource/start.svg</file>
+        <file>resource/stop.svg</file>
+        <file>resource/selectFile.svg</file>
+        <file>resource/VbfFileSetting.svg</file>
+        <file>resource/transmitsetting.svg</file>
+        <file>resource/about.svg</file>
+        <file>resource/programesetting.png</file>
+        <file>resource/service_WakeUpService.svg</file>
+    </qresource>
+</RCC>

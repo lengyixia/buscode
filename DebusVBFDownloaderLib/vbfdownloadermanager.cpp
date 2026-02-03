@@ -7,6 +7,7 @@
 vector<pair<VbfDownloadLib::VBFFILEHANDLE, VbfFileToDownLoadPtr>> VbfDownLoaderManager::m_loadedVbfInfo;
 VbfDownloadLib::DiagParamit VbfDownLoaderManager::m_diagnoseParameter;
 vector<pair<VbfDownloadLib::DOWNLOADINS, EcuDownLoaderPtr>> VbfDownLoaderManager::m_configEcu;
+VbfDownloadLib::UserServiceInFlush VbfDownLoaderManager::userServiceInfo;
 
 VbfDownLoaderManager::VbfDownLoaderManager()
 {
@@ -54,7 +55,7 @@ int VbfDownLoaderManager::moveUpVbfFile(VbfDownloadLib::VBFFILEHANDLE handle)
     return VbfDownloadLib::RESULT::FIND_FILE_ERROR;
 }
 
-int VbfDownLoaderManager::addServiceBeforeFlush(VbfDownloadLib::VBFFILEHANDLE handle, const UserDefineService &userService)
+int VbfDownLoaderManager::addServiceAfterFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, const UserDefineService &userService)
 {
     for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
     {
@@ -67,47 +68,115 @@ int VbfDownLoaderManager::addServiceBeforeFlush(VbfDownloadLib::VBFFILEHANDLE ha
     return VbfDownloadLib::RESULT::FIND_FILE_ERROR;
 }
 
-int VbfDownLoaderManager::addServiceAfterFlush(VbfDownloadLib::VBFFILEHANDLE handle, const UserDefineService &userService)
+int VbfDownLoaderManager::addServiceBeforeFlush(const UserDefineService &userService)
+{
+    userServiceInfo.serviceBeforeFlush.push_back(userService);
+    return VbfDownloadLib::RESULT::SUCCESS;
+}
+
+int VbfDownLoaderManager::addServiceAfterFlush(const UserDefineService &userService)
+{
+    userServiceInfo.serviceAfterFlush.push_back(userService);
+    return VbfDownloadLib::RESULT::SUCCESS;
+}
+
+int VbfDownLoaderManager::clearServiceBeforeFileFlush(VbfDownloadLib::VBFFILEHANDLE handle)
+{
+    for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
+    {
+        if (it->first == handle)
+        {
+            it->second->beforeFlush.clear();
+            return VbfDownloadLib::RESULT::SUCCESS;
+        }
+    }
+    return VbfDownloadLib::RESULT::FIND_FILE_ERROR;
+}
+
+int VbfDownLoaderManager::getUserServiceBeforeFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, UserDefineService *buffer, int length, int *realLength)
+{
+    for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
+    {
+        if (it->first == handle)
+        {
+            if (length < (int)it->second->beforeFlush.size())
+            {
+                return VbfDownloadLib::RESULT::NOENOUGH_SPACE;
+            }
+            memcpy(buffer, it->second->beforeFlush.data(), it->second->beforeFlush.size());
+            *realLength = it->second->beforeFlush.size();
+            return VbfDownloadLib::RESULT::SUCCESS;
+        }
+    }
+    return VbfDownloadLib::RESULT::FIND_FILE_ERROR;
+}
+
+int VbfDownLoaderManager::clearServiceAfterFileFlush(VbfDownloadLib::VBFFILEHANDLE handle)
+{
+    for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
+    {
+        if (it->first == handle)
+        {
+            it->second->afterFlush.clear();
+            return VbfDownloadLib::RESULT::SUCCESS;
+        }
+    }
+    return VbfDownloadLib::RESULT::FIND_FILE_ERROR;
+}
+
+int VbfDownLoaderManager::getUserServiceAfterFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, UserDefineService *buffer, int length, int *realLength)
+{
+    for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
+    {
+        if (it->first == handle)
+        {
+            if (length < (int)it->second->afterFlush.size())
+            {
+                return VbfDownloadLib::RESULT::NOENOUGH_SPACE;
+            }
+            memcpy(buffer, it->second->afterFlush.data(), it->second->afterFlush.size());
+            *realLength = it->second->afterFlush.size();
+            return VbfDownloadLib::RESULT::SUCCESS;
+        }
+    }
+    return VbfDownloadLib::RESULT::FIND_FILE_ERROR;
+}
+
+int VbfDownLoaderManager::clearUserServiceAfterFlush()
+{
+    userServiceInfo.serviceAfterFlush.clear();
+    return VbfDownloadLib::RESULT::SUCCESS;
+}
+
+int VbfDownLoaderManager::getUserServiceAfterFlush(UserDefineService *buffer, int length, int *realLength)
+{
+    if (length < (int)userServiceInfo.serviceAfterFlush.size())
+        return VbfDownloadLib::RESULT::NOENOUGH_SPACE;
+    memcpy(buffer, userServiceInfo.serviceAfterFlush.data(), userServiceInfo.serviceAfterFlush.size());
+    return VbfDownloadLib::RESULT::SUCCESS;
+}
+
+int VbfDownLoaderManager::clearUserServiceBeforeFlush()
+{
+    userServiceInfo.serviceBeforeFlush.clear();
+    return VbfDownloadLib::RESULT::SUCCESS;
+}
+
+int VbfDownLoaderManager::getUserServiceBeforeFlush(UserDefineService *buffer, int length, int *realLength)
+{
+    if (length < (int)userServiceInfo.serviceBeforeFlush.size())
+        return VbfDownloadLib::RESULT::NOENOUGH_SPACE;
+    memcpy(buffer, userServiceInfo.serviceBeforeFlush.data(), userServiceInfo.serviceBeforeFlush.size());
+    return VbfDownloadLib::RESULT::SUCCESS;
+}
+
+int VbfDownLoaderManager::addServiceBeforeFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, const UserDefineService &userService)
 {
     for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
     {
         if (it->first == handle)
         {
             it->second->afterFlush.push_back(userService);
-            return VbfDownloadLib::RESULT::SUCCESS;
-        }
-    }
-    return VbfDownloadLib::RESULT::FIND_FILE_ERROR;
-}
-
-int VbfDownLoaderManager::addServiceBeforeBlock(VbfDownloadLib::VBFFILEHANDLE handle, uint16_t blockIndex, const UserDefineService &userService)
-{
-    for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
-    {
-        if (it->first == handle)
-        {
-            if (((int)it->second->vbfInfo.dataBlocks.size() - 1) < blockIndex)
-            {
-                return VbfDownloadLib::RESULT::BLOCKINDEX_OUTOF_RANGE;
-            }
-            it->second->vbfInfo.dataBlocks[blockIndex].ServiceBeforeDownload.push_back(userService);
-            return VbfDownloadLib::RESULT::SUCCESS;
-        }
-    }
-    return VbfDownloadLib::RESULT::FIND_FILE_ERROR;
-}
-
-int VbfDownLoaderManager::addServiceAfterBlock(VbfDownloadLib::VBFFILEHANDLE handle, uint16_t blockIndex, const UserDefineService &userService)
-{
-    for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
-    {
-        if (it->first == handle)
-        {
-            if (((int)it->second->vbfInfo.dataBlocks.size() - 1) < blockIndex)
-            {
-                return VbfDownloadLib::RESULT::BLOCKINDEX_OUTOF_RANGE;
-            }
-            it->second->vbfInfo.dataBlocks[blockIndex].ServiceAfterDownload.push_back(userService);
             return VbfDownloadLib::RESULT::SUCCESS;
         }
     }
@@ -138,9 +207,20 @@ int VbfDownLoaderManager::setTransParamiter(const VbfDownloadLib::DiagParamit *p
     return VbfDownloadLib::RESULT::SUCCESS;
 }
 
+int VbfDownLoaderManager::getTransParameter(VbfDownloadLib::DiagParamit *para)
+{
+    *para = m_diagnoseParameter;
+    return VbfDownloadLib::RESULT::SUCCESS;
+}
+
 VbfDownloadLib::DiagParamit VbfDownLoaderManager::getDiagnoseParameter()
 {
     return m_diagnoseParameter;
+}
+
+VbfDownloadLib::UserServiceInFlush VbfDownLoaderManager::getUserServiceInFlush()
+{
+    return userServiceInfo;
 }
 
 vector<pair<VbfDownloadLib::VBFFILEHANDLE, VbfFileToDownLoadPtr> > VbfDownLoaderManager::getLoadedFiles()

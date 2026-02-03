@@ -10,7 +10,7 @@ extern "C" {
 #endif
 
 
-std::shared_ptr<VbfDownLoaderManager> pVbfDownLoaderManager=nullptr;
+
 
 int Q_DECL_EXPORT vbfDownloadLibInit();
 //可以打开多个文件，如果没移动文件时，按照打开的顺序刷写
@@ -24,16 +24,43 @@ int Q_DECL_EXPORT moveVbfFileUp(VbfDownloadLib::VBFFILEHANDLE handle);
 
 int Q_DECL_EXPORT getVbfFileInfo(VbfDownloadLib::VBFFILEHANDLE handle, VbfDownloadLib::VbfFileInfo *VbfFileInfo);
 
-//添加一个文件或一个文件的一个block刷写前后需要执行的用户的命令
-int Q_DECL_EXPORT addServiceBeforeDownload(VbfDownloadLib::VBFFILEHANDLE handle, const char* name, char serviceId, char* data, uint32_t datalen, char* respectResp, uint32_t respectRespLen);
+// 文件刷写前要执行用户自定义服务
+int Q_DECL_EXPORT addUserServiceBeforeFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, const char *name, char serviceId, char *data, uint32_t dataLen, char *respectResp, uint32_t respectRespLen);
 
-int Q_DECL_EXPORT addServiceAfterDownload(VbfDownloadLib::VBFFILEHANDLE handle, const char* name, char serviceId, char* data, uint32_t datalen, char* respectResp, uint32_t respectRespLen);
+// 清除文件刷写前要执行用户自定义服务
+int Q_DECL_EXPORT clearUserServiceBeforeFileFlush(VbfDownloadLib::VBFFILEHANDLE handle);
 
-int Q_DECL_EXPORT addServiceBeforeBlockDownload(VbfDownloadLib::VBFFILEHANDLE handle, uint16_t blockIndex, const char* name, char serviceId, char* data, uint32_t datalen, char* respectResp, uint32_t respectRespLen);
+// 查询文件刷写前要执行用户自定义服务
+int Q_DECL_EXPORT getUserServiceBeforeFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, UserDefineService *buffer, int length, int *realLength);
 
-int Q_DECL_EXPORT addServiceAfterBlockDownload(VbfDownloadLib::VBFFILEHANDLE handle, uint16_t blockIndex, const char* name, char serviceId, char* data, uint32_t datalen, char* respectResp, uint32_t respectRespLen);
+// 文件刷写后要执行用户自定义服务
+int Q_DECL_EXPORT addUserServiceAfterFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, const char *name, char serviceId, char *data, uint32_t dataLen, char *respectResp, uint32_t respectRespLen);
 
+// 清除文件刷写后要执行用户自定义服务
+int Q_DECL_EXPORT clearUserServiceAfterFileFlush(VbfDownloadLib::VBFFILEHANDLE handle);
+
+// 查询文件刷写后要执行用户自定义服务
+int Q_DECL_EXPORT getUserServiceAfterFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, UserDefineService *buffer, int length, int *realLength);
+
+// 刷写流程执行前要执行的用户自定义服务
+int Q_DECL_EXPORT addUserServiceBeforeFlush(const char *name, char serviceId, char *data, uint32_t dataLen, char *respectResp, uint32_t respectRespLen);
+
+// 清除刷写流程执行前要执行的用户自定义服务
+int Q_DECL_EXPORT clearUserServiceBeforeFlush();
+
+// 查询刷写流程执行前要执行的用户自定义服务
+int Q_DECL_EXPORT getUserServiceBeforeFlush(UserDefineService *buffer, int length, int *realLength);
+
+// 刷写流程执行后要执行的用户自定义服务
+int Q_DECL_EXPORT addUserServiceAfterFlush(const char *name, char serviceId, char *data, uint32_t dataLen, char *respectResp, uint32_t respectRespLen);
+
+// 清除刷写流程执行后要执行的用户自定义服务
+int Q_DECL_EXPORT clearUserServiceAfterFlush();
+
+// 查询刷写流程执行后要执行的用户自定义服务
+int Q_DECL_EXPORT getUserServiceAfterFlush(UserDefineService *buffer, int length, int *realLength);
 int Q_DECL_EXPORT setTransParamiter(const VbfDownloadLib::DiagParamit* para);
+int Q_DECL_EXPORT getTransParameter(VbfDownloadLib::DiagParamit* para);
 
 //可以创建多个刷程实例
 int Q_DECL_EXPORT creatDownLoadIns(VbfDownloadLib::DOWNLOADINS* ins);
