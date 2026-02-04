@@ -48,7 +48,7 @@ MainWindow::MainWindow(QWidget *parent)
         {
             auto w=layout->itemAtPosition(i,j)->widget();
             auto ecu=qobject_cast<ECUDownloader*>(w);
-            ecu->setEcuName(QString("ECU_%1").arg(num++));
+            ecu->setDownloadTaskName(QString("ECU_%1").arg(num++));
             connect(this,&MainWindow::canChannelChanged,ecu,&ECUDownloader::updateCanChannel);
         }
     }
@@ -206,11 +206,11 @@ void MainWindow::on_startAllEcu_clicked()
     QMap<QString,ECUDownloader*> downloaderMap;
     for(auto& ecu:list)
     {
-        if(!ecu->isEnable())
+        if (!ecu->isDownloadTaskEnable())
             continue;
         if(downloaderMap.contains(ecu->getUsedChannelName()))
         {
-            QString str=QString("Critical,%1 and %2 used the same CAN channel!").arg(downloaderMap.value(ecu->getUsedChannelName())->getEcuName()
+            QString str = QString("Critical,%1 and %2 used the same CAN channel!").arg(downloaderMap.value(ecu->getUsedChannelName())->getDownloadTaskName()
                                                                                        ,ecu->getUsedChannelName());
             QMessageBox::critical(this,"Error",str);
             return;
@@ -219,6 +219,6 @@ void MainWindow::on_startAllEcu_clicked()
     }
 
     foreach (auto ecu, downloaderMap) {
-        ecu->startDownLoad();
+        ecu->startDownloadTask();
     }
 }

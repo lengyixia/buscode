@@ -365,13 +365,13 @@ int EcuDownLoader::sendReqWaitResp(const vector<char> &requsetData, vector<char>
     auto diagnoseParameter = VbfDownLoaderManager::getDiagnoseParameter();
     c_uint8_t nrc78 = 0;
     c_uint16_t maxResp = 4095;
-    vector<char> respData('\0', maxResp);
+    char respData[4095];
     int ret = SendDoCanDataWaitResp(m_channelName.data(), (c_uint8_t*)requsetData.data(), requsetData.size(), diagnoseParameter.transPara.docanPara.enableBrs,
-                                    3000, true, 10000, maxWaitTimeNrc, &nrc78, (c_uint8_t*)respData.data(), &maxResp);
+                                    3000, true, 10000, maxWaitTimeNrc, &nrc78, (c_uint8_t*)respData, &maxResp);
     if(ret)
         return ret;
-    respData.resize(maxResp);
-    responseData.swap(respData);
+    responseData.clear();
+    responseData.insert(responseData.end(), respData, respData + maxResp);
     return 0;
 }
 

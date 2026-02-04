@@ -31,8 +31,7 @@ int moveVbfFileUp(VbfDownloadLib::VBFFILEHANDLE handle)
 int getVbfFileInfo(VbfDownloadLib::VBFFILEHANDLE handle, VbfDownloadLib::VbfFileInfo *VbfFileInfo)
 {
     if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
-    int ret = pVbfDownLoaderManager->getVbfInfo(handle, VbfFileInfo);
-    return ret;
+    return pVbfDownLoaderManager->getVbfInfo(handle, VbfFileInfo);
 }
 
 int setTransParamiter(const VbfDownloadLib::DiagParamit *para)
@@ -41,39 +40,22 @@ int setTransParamiter(const VbfDownloadLib::DiagParamit *para)
     return pVbfDownLoaderManager->setTransParamiter(para);
 }
 
-int creatDownLoadIns(VbfDownloadLib::DOWNLOADINS *ins)
+int createDownloadTask(VbfDownloadLib::DOWNLOADINS *ins)
 {
     if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
     return pVbfDownLoaderManager->createEcuInstance(ins);
 }
 
-int removeDownLoadIns(VbfDownloadLib::DOWNLOADINS ins)
+int destoryDownloadTask(VbfDownloadLib::DOWNLOADINS ins)
 {
     if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
     return pVbfDownLoaderManager->removeEcuInstance(ins);
 }
 
-int setDownLoadInsTransPort(VbfDownloadLib::DOWNLOADINS ins, VbfDownloadLib::TransProtocol protocol, const char *chn)
+int setTransportParams(VbfDownloadLib::DOWNLOADINS ins, VbfDownloadLib::TransProtocol protocol, const char *chn)
 {
     if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->setDownLoadInsTransPort(ins, protocol, chn);
-}
-
-int startDownLoad(VbfDownloadLib::DOWNLOADINS ins, VbfDownloadLib::downloadresultcb cb)
-{
-    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->startDownLoad(ins, cb);
-}
-
-int getDownLoadIns(VbfDownloadLib::DOWNLOADINS ins, int state, int progress)
-{
-
-}
-
-int abortDownLoad(VbfDownloadLib::DOWNLOADINS ins)
-{
-    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->stopDownLoad(ins);
+    return pVbfDownLoaderManager->setTransportParams(ins, protocol, chn);
 }
 
 int addUserServiceBeforeFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, const char *name, char serviceId, char *data, uint32_t dataLen, char *respectResp, uint32_t respectRespLen)
@@ -174,24 +156,6 @@ int getTransParameter(VbfDownloadLib::DiagParamit *para)
     return pVbfDownLoaderManager->getTransParameter(para);
 }
 
-int setEcuName(VbfDownloadLib::DOWNLOADINS ins, const char *ecuName)
-{
-    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->setEcuName(ins, ecuName);
-}
-
-int getEcuName(VbfDownloadLib::DOWNLOADINS ins, char *ecuName, int bufferLength)
-{
-    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->getEcuName(ins, ecuName, bufferLength);
-}
-
-int setEnableEcu(VbfDownloadLib::DOWNLOADINS ins, bool enable)
-{
-    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->setEnableEcu(ins, enable);
-}
-
 int checkEraseRoutineIdValid()
 {
     if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
@@ -210,14 +174,61 @@ int checkActiveBooloaderRoutineIdValid()
     return pVbfDownLoaderManager->checkActiveBooloaderRoutineIdValid();
 }
 
-int getEcuEnable(VbfDownloadLib::DOWNLOADINS ins, bool *enable)
+int getTransportParams(VbfDownloadLib::DOWNLOADINS ins, VbfDownloadLib::TransProtocol *protocol, char *chn, int bufferLen)
 {
-    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->getEcuEnable(ins, enable);
+    if (!pVbfDownLoaderManager)
+        return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->getTransportParams(ins, protocol, chn, bufferLen);
 }
 
-int getDownLoadInsTransPort(VbfDownloadLib::DOWNLOADINS ins, VbfDownloadLib::TransProtocol *protocol, char *chn, int bufferLen)
+int setDownloadTaskName(VbfDownloadLib::DOWNLOADINS ins, const char *ecuName)
 {
-    if (!pVbfDownLoaderManager) return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->getDownLoadInsTransPort(ins, protocol, chn, bufferLen);
+    if (!pVbfDownLoaderManager)
+        return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->setEcuName(ins, ecuName);
+}
+
+int setDownloadTaskEnable(VbfDownloadLib::DOWNLOADINS ins, bool enable)
+{
+    if (!pVbfDownLoaderManager)
+        return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->setEcuState(ins, enable);
+}
+
+int getDownloadTaskEnable(VbfDownloadLib::DOWNLOADINS ins, bool *enable)
+{
+    if (!pVbfDownLoaderManager)
+        return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->getEcuState(ins, enable);
+}
+
+int getDownloadTaskName(VbfDownloadLib::DOWNLOADINS ins, char *ecuName, int bufferLength)
+{
+    if (!pVbfDownLoaderManager)
+        return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->getEcuName(ins, ecuName, bufferLength);
+}
+
+int setDownloadTaskDebugOutput(VbfDownloadLib::debugoutputcb cb)
+{
+
+}
+
+int startDownLoadTask(VbfDownloadLib::DOWNLOADINS ins, VbfDownloadLib::downloadresultcb cb)
+{
+    if (!pVbfDownLoaderManager)
+        return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->startDownLoad(ins, cb);
+}
+
+int getDownloadTaskRunState(VbfDownloadLib::DOWNLOADINS ins, int state, int progress)
+{
+
+}
+
+int stopDownLoadTask(VbfDownloadLib::DOWNLOADINS ins)
+{
+    if (!pVbfDownLoaderManager)
+        return VbfDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->stopDownLoad(ins);
 }

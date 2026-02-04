@@ -51,7 +51,7 @@ ECUDownloader::ECUDownloader(QWidget *parent)
 
         }
     });
-    int ret = creatDownLoadIns(&m_instance);
+    int ret = createDownloadTask(&m_instance);
     if (ret)
     {
         // 在窗口打印提示信息，实例化ECU失败
@@ -63,42 +63,45 @@ ECUDownloader::~ECUDownloader()
     delete ui;
 }
 
-void ECUDownloader::setEcuName(const QString &ecuName)
+void ECUDownloader::setDownloadTaskName(const QString &taskName)
 {
-    ui->groupBox->setWindowTitle(ecuName);
-    ::setEcuName(m_instance, ecuName.toStdString().data());
+    ui->groupBox->setWindowTitle(taskName);
+    ::setDownloadTaskName(m_instance, taskName.toStdString().data());
 }
 
-QString ECUDownloader::getEcuName()
+QString ECUDownloader::getDownloadTaskName()
 {
+    QString result;
     char buffer[1024] = {0};
-    if (!::getEcuName(m_instance, buffer, 1024))
-        return QString(buffer);
-    return "";
+    int ret = ::getDownloadTaskName(m_instance, buffer, 1024);
+    if (!ret)
+        result = buffer;
+    return result;
 }
 
-void ECUDownloader::startDownLoad()
+void ECUDownloader::startDownloadTask()
 {
-    ::startDownLoad(m_instance, nullptr);
+    ::startDownLoadTask(m_instance, nullptr);
 }
 
-bool ECUDownloader::isEnable()
+bool ECUDownloader::isDownloadTaskEnable()
 {
     bool enable;
-    if (!::getEcuEnable(m_instance, &enable))
+    if (!::getDownloadTaskEnable(m_instance, &enable))
         return enable;
     return false;
 }
 
 QString ECUDownloader::getUsedChannelName()
 {
+    QString result;
     VbfDownloadLib::TransProtocol protocol;
-    QString chnName('\0', 255);
-    if (!::getDownLoadInsTransPort(m_instance, &protocol, chnName.toStdString().data(), chnName.size()))
+    char channelName[255];
+    if (!::getTransportParams(m_instance, &protocol, channelName, 255));
     {
-        return chnName;
+        result = channelName;
     }
-    return "";
+    return result;
 }
 
 void ECUDownloader::updateCanChannel(const QStringList &list)
@@ -111,7 +114,7 @@ void ECUDownloader::updateCanChannel(const QStringList &list)
 
 void ECUDownloader::on_comboBox_currentIndexChanged(const QString &arg1)
 {
-    setDownLoadInsTransPort(m_instance, VbfDownloadLib::TransProtocol::TransByDoCan, arg1.toStdString().data());
+    setTransportParams(m_instance, VbfDownloadLib::TransProtocol::TransByDoCan, arg1.toStdString().data());
 }
 
 void ECUDownloader::on_testConnect_clicked()
@@ -121,10 +124,10 @@ void ECUDownloader::on_testConnect_clicked()
 
 void ECUDownloader::on_pushButton_clicked()
 {
-    ::startDownLoad(m_instance, nullptr);
+    ::startDownLoadTask(m_instance, nullptr);
 }
 
 void ECUDownloader::on_groupBox_toggled(bool arg1)
 {
-    ::setEnableEcu(m_instance, arg1);
+    ::setDownloadTaskEnable(m_instance, arg1);
 }

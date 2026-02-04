@@ -345,7 +345,7 @@ int VbfDownLoaderManager::getEcuName(VbfDownloadLib::DOWNLOADINS handle, char *e
     return VbfDownloadLib::RESULT::FIND_ECU_ERROR;
 }
 
-int VbfDownLoaderManager::setEnableEcu(VbfDownloadLib::DOWNLOADINS handle, bool enable)
+int VbfDownLoaderManager::setEcuState(VbfDownloadLib::DOWNLOADINS handle, bool enable)
 {
     for (auto it = m_configEcu.begin(); it != m_configEcu.end(); it++)
     {
@@ -358,14 +358,14 @@ int VbfDownLoaderManager::setEnableEcu(VbfDownloadLib::DOWNLOADINS handle, bool 
     return VbfDownloadLib::RESULT::FIND_ECU_ERROR;
 }
 
-int VbfDownLoaderManager::setDownLoadInsTransPort(VbfDownloadLib::DOWNLOADINS handle, VbfDownloadLib::TransProtocol protocol, const string &chnName)
+int VbfDownLoaderManager::setTransportParams(VbfDownloadLib::DOWNLOADINS handle, VbfDownloadLib::TransProtocol protocol, const string &portName)
 {
     m_diagnoseParameter.protocol = protocol;
     for (auto &ecuInstance: m_configEcu)
     {
         if (ecuInstance.first == handle)
         {
-            ecuInstance.second->setDownLoadInsTransPort(protocol, chnName);
+            ecuInstance.second->setDownLoadInsTransPort(protocol, portName);
             return VbfDownloadLib::RESULT::SUCCESS;
         }
     }
@@ -430,7 +430,7 @@ int VbfDownLoaderManager::checkActiveBooloaderRoutineIdValid()
     return VbfDownloadLib::RESULT::SUCCESS;
 }
 
-int VbfDownLoaderManager::getEcuEnable(VbfDownloadLib::DOWNLOADINS handle, bool *enable)
+int VbfDownLoaderManager::getEcuState(VbfDownloadLib::DOWNLOADINS handle, bool *enable)
 {
     for (const auto &configEcu: m_configEcu)
     {
@@ -444,7 +444,7 @@ int VbfDownLoaderManager::getEcuEnable(VbfDownloadLib::DOWNLOADINS handle, bool 
     return VbfDownloadLib::RESULT::FIND_ECU_ERROR;
 }
 
-int VbfDownLoaderManager::getDownLoadInsTransPort(VbfDownloadLib::DOWNLOADINS ins, VbfDownloadLib::TransProtocol *protocol, char *chn, int bufferLen)
+int VbfDownLoaderManager::getTransportParams(VbfDownloadLib::DOWNLOADINS ins, VbfDownloadLib::TransProtocol *protocol, char *buffer, int bufferLen)
 {
     for (const auto &configEcu: m_configEcu)
     {
@@ -456,7 +456,7 @@ int VbfDownLoaderManager::getDownLoadInsTransPort(VbfDownloadLib::DOWNLOADINS in
                 return VbfDownloadLib::RESULT::NOENOUGH_SPACE;
             }
             *protocol = configEcu.second->getUsedProtocol();
-            memcpy(chn, ecuName.data(), ecuName.size());
+            memcpy(buffer, ecuName.data(), ecuName.size());
             return VbfDownloadLib::RESULT::SUCCESS;
         }
     }

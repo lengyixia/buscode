@@ -41,14 +41,10 @@ enum DownLoadState{
 };
 struct UserTransParamit
 {
-    UserTransParamit()
-        : abitBaudrate(0), abitSamplePoint(0.0), dbitBaudrate(0), dbitSamplePoint(0.0)
-    {
-    }
-    int abitBaudrate = 0;
-    float abitSamplePoint = 0.0;
-    int dbitBaudrate = 0;
-    float dbitSamplePoint = 0.0;
+    int abitBaudrate;
+    float abitSamplePoint;
+    int dbitBaudrate;
+    float dbitSamplePoint;
 };
 
 struct UnlockParameter
@@ -78,33 +74,31 @@ struct RoutingIds{
 
 struct DoCanPara
 {
-    DoCanPara()
-        : requestId(0), responseId(0), enableFPadding(false), framePadding(0),
-          enableFcPadding(false), fcPadding(0), diagnoseOnCanfd(false), dlc(0),
-          enableBrs(false), useUserTransParamit(false), userTransParamit(UserTransParamit())
-    {
-    }
-    uint8_t requestId = 0;
-    uint8_t responseId = 0;
-    bool enableFPadding = false;
-    uint8_t framePadding = 0;
-    bool enableFcPadding = false;
-    uint8_t fcPadding = 0;
-    bool diagnoseOnCanfd = false;
-    uint8_t dlc = 8;
-    bool enableBrs = false;
-    bool useUserTransParamit = false;
+    uint8_t requestId;
+    uint8_t responseId;
+    bool enableFPadding;
+    uint8_t framePadding;
+    bool enableFcPadding;
+    uint8_t fcPadding;
+    bool diagnoseOnCanfd;
+    uint8_t dlc;
+    bool enableBrs;
+    bool useUserTransParamit;
     UserTransParamit userTransParamit;
+};
+
+struct DoIpPara{
+    uint8_t routineActiveLvel;
+    uint8_t interfaceIp[128];
+    uint8_t ecuIpAddress[128];
+    uint16_t sourceAddr;
+    uint16_t targetAddr;
 };
 
 union TransPara
 {
-    TransPara()
-        : docanPara(DoCanPara())
-    {
-
-    }
     DoCanPara docanPara;
+    DoIpPara dopIpPara;
 };
 
 struct DiagParamit{

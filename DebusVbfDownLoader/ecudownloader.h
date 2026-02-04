@@ -31,10 +31,10 @@ class ECUDownloader : public QWidget
 public:
     explicit ECUDownloader(QWidget *parent = nullptr);
     ~ECUDownloader();
-    void setEcuName(const QString &ecuName);
-    QString getEcuName();
-    void startDownLoad();
-    bool isEnable();
+    void setDownloadTaskName(const QString &taskName);
+    QString getDownloadTaskName();
+    void startDownloadTask();
+    bool isDownloadTaskEnable();
     QString getUsedChannelName();
 
 signals:
