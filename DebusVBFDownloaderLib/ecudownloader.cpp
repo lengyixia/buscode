@@ -221,16 +221,13 @@ int EcuDownLoader::enterDownLoadSession()
         ret = calcUdsKeyFromSeed(diagnoseParameter.unlockParameter.calcKeyDllPath.data(), (c_uint8_t*)responseData.data(), responseData.size(), 2, diagnoseParameter.unlockParameter.calcKeyVariant.data(), &calret, (c_uint8_t*)key.data(), key.size(), &keysize);
         if (ret)
             return VbfDownloadLib::RESULT::CALC_KEY_ERROR;
+        key.resize(keysize);
         vector<char> reqData;
         reqData.insert(reqData.end(), SendKey.begin(), SendKey.end());
         reqData.insert(reqData.end(), key.begin(), key.end());
         ret = sendReqWaitResp(reqData, responseData);
-        if (ret || (reqData.size() > 1 && reqData[0] != 0x67))
+        if (ret || !responseData.size() || responseData[0] != 0x67)
             return VbfDownloadLib::RESULT::ERROR_2702;
-        int ret = sendReqWaitResp(reqData, responseData);
-        if (ret)
-            return VbfDownloadLib::RESULT::UNLOCK_FAIL;
-
     }
     return VbfDownloadLib::RESULT::SUCCESS;
 }
@@ -289,7 +286,7 @@ int EcuDownLoader::startDownLoad()
             }
             // 开始执行download操作
             // 34
-            vector<char> reqData = makeService0x34Data(0, dataBlock.startAddress, dataBlock.length);
+            vector<char> reqData = makeService0x34Data(0x44, dataBlock.startAddress, dataBlock.length);
             vector<char> respData;
             int ret = sendReqWaitResp(reqData, respData);
             if (ret || (respData.size() > 1 && respData[0] != 0x74))
@@ -383,7 +380,7 @@ vector<char> EcuDownLoader::makeService0x34Data(char dataFormuaIdentifer, int st
     vector<char> bytesArray1;
     vector<char> bytesArray2;
     convertBytesOrder(bytesArray1, startAddr);
-    convertBytesOrder(bytesArray1, dataLen);
+    convertBytesOrder(bytesArray2, dataLen);
     reqData.insert(reqData.end(), bytesArray1.begin(), bytesArray1.end());
     reqData.insert(reqData.end(), bytesArray2.begin(), bytesArray2.end());
     return reqData;
