@@ -274,6 +274,7 @@ void MainWindow::clearPrject()
     m_diagnoseParameter.unlockParamiter.unlockLevel = 0;
     m_diagnoseParameter.unlockParamiter.calcKeyDllPath.clear();
     m_diagnoseParameter.unlockParamiter.calcKeyVariant.clear();
+    m_diagnoseParameter.unlockParamiter.calcKeyOption.clear();
     m_diagnoseParameter.unlockParamiter.calkKeyFromDll = false;
     programeSetting.logDir.clear();
     auto &&eculist=ui->ecugroupbox->findChildren<ECUDownloader*>();

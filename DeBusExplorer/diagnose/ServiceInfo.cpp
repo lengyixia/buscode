@@ -246,48 +246,33 @@ VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed,QByteArray& retKey
 {
     QByteArrayList infoList=userDefineData2.split(';');
     uint accType=infoList[0].toUInt();
-    QString funName("GenerateKeyEx");
-    dllFunc func(infoList[4].data(),funName.toLatin1().data());
-    func.resolveFunction();
-
     QByteArray variant=QByteArray::fromHex(infoList[6]);
     if(variant.isEmpty())
     {
         variant=QByteArray::fromHex("3C8FECA1B9C69ABB2D6D778FCBF1F679");
     }
-    if(!func.adress())
-    {
-        tagCalSeedInfo info;
+    /// @date: 2026.02.02 change by mahg
+    /// @brief:改为直接调用SDK接口计算
+    c_int32_t calcRet;
+    c_uint8_t keyBuffer[128];
+    c_uint16_t realKeyLen=0;
+    int ret=calcUdsKeyFromSeed(infoList[4].data(),
+                                 (c_uint8_t*)seed.data(),
+                                 seed.size(),
+                                 accType,
+                                 variant.data(),
+                                 variant.data(), //需要换成Opt
+                                 &calcRet,
+                                 keyBuffer,
+                                 128,
+                                 &realKeyLen
+                                 );
+    if(ret)
+        return VKeyGenResultEx(ret);
+    retKey=QByteArray((char*)keyBuffer,realKeyLen);
+    return KGRE_Ok;
 
-        memset(&info,0,sizeof(tagCalSeedInfo));
-        info.iSeedArrSize=seed.size();
-        memcpy(info.seed,seed.data(),seed.size());
-        memcpy(info.ipVariant,variant.data(),variant.size());
-        info.iSecurityLevel=accType;
-        strcpy(info.dllPath,infoList[4].data());
 
-        tagCalKeyResult key;
-        if(m_window->sendSeedCakKey32(info,key))
-        {
-            if(key.calRet==KGRE_Ok)
-            {
-                retKey.clear();
-                retKey.append((char*)key.key,key.realkeySize);
-                return KGRE_Ok;
-            }
-            else
-                return KGRE_CalKeyByteExe32Fail;
-        }
-        return KGRE_OPEN_32EXEFAIL;
-    }
-
-    QByteArray keyData(64, 0); //assume the size of the key equals size of seed
-    unsigned int oActualKeyArraySize = 0;
-    VKeyGenResultEx ret = func(reinterpret_cast<const unsigned char*>(seed.data()),seed.size(),accType,variant.data(), (unsigned char*)keyData.data(), keyData.size(), oActualKeyArraySize);
-    keyData=keyData.left(oActualKeyArraySize);
-    retKey.clear();
-    retKey.append(keyData);
-    return ret;
 }
 
 void ModelItem::startDiagnose(int protocol,const QString &namestr,int option,DiagnoseScriptPara &scriptPara,const QString pythonScriptData)

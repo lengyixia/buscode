@@ -329,11 +329,6 @@ int ECUDownloader::enterDownLoadSession()
     }
     displayAndLog(QString("%1 Req seed SUCCESS!!!").arg(getCurentTimeStr()), 1, ret);
     resp.remove(0,2); //移除6701
-    //移除尾部的padding
-    while(!resp.isEmpty()&&resp.back()=='\0')
-    {
-        resp.chop(1);
-    }
     if(resp.isEmpty()) //已经解锁了（重复调用27 XX场景）
         return 0;
     QByteArray unlockData;
@@ -349,6 +344,7 @@ int ECUDownloader::enterDownLoadSession()
                              resp.size(),
                              para.unlockLevel,
                              para.calcKeyVariant.toLatin1().data(),
+                             para.calcKeyOption.toLatin1().data(),
                              &calret,
                              (c_uint8_t*)key.data(),key.size(),&keysize
                              );

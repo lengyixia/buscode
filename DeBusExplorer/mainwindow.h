@@ -193,6 +193,8 @@ private slots:
 
     void on_openIengine_clicked();
 
+    void on_udsDownloader_clicked();
+
 private:
     Ui::MainWindow *ui;
     QButtonGroup *m_leftBtnGroup = nullptr;

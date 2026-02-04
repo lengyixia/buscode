@@ -127,7 +127,6 @@ private:
     };
      QUdpSocket m_udpSocket;
      QPointer<QTcpSocket> m_tcpSocket{nullptr};
-     //QPointer<QTcpSocket> m_tcpSocket0{nullptr};
      QTcpServer m_tcpServer;
      enum class FrameType:quint16
      {
@@ -174,11 +173,10 @@ private slots:
     void on_pushButton_addNewCanResponse_clicked();//在界面上添加一行响应
     void on_tableWidget_canData_customContextMenuRequested(const QPoint &pos);//右击编辑表格弹出菜单
     void on_tableWidget_canData_cellChanged(int row, int column);//编辑表格后自动更新hash
-    void on_pushButton_clearRecv_clicked();
     void onLoadResponseFromFile();//从文件加载response
     void on_pushButton_clearLinRecv_clicked();
-    void on_pushButton_apply_clicked();//can 应用按钮，所有设置点击应用后才会写到下位机
-    void on_pushButton_linApply_clicked();
+    void applySettings();//can 应用按钮，所有设置点击应用后才会写到下位机
+    void linApplySetting();
     void on_CanfdcheckboxClicked();//canfd使能
     void onUdpReadyRead();
     void onTcpReadyRead();
@@ -189,19 +187,18 @@ private slots:
     void onlineResponse(const QByteArray& frame);
     void diagnosticResponse(const QByteArray& frame);
     void onNewConnection();
-    void on_pushButton_clearIpRecv_clicked();
-    void on_pushButton_listen_clicked();
+    void activeSimulyzer();
     void on_lineEdit_sourceAddress_editingFinished();
     void on_lineEdit_targetAddress_editingFinished();
     void on_lineEdit_furtherAction_editingFinished();
     void on_lineEdit_eid_editingFinished();
     void on_lineEdit_gid_editingFinished();
     void on_pushButton_addNewCanResponse_2_clicked();
-    void on_pushButton_apply_2_clicked();
+    void apply_2();
     void on_pushButton_clearLinRecv_4_clicked();
     void on_tableWidget_CalibrationcanData_cellChanged(int row, int column);//编辑表格后更新
     void on_tableWidget_CalibrationcanData_customContextMenuRequested(const QPoint &pos);//右击菜单
-    void on_tableWidget_CalibrationcanData_cellDoubleClicke(int row, int column);
+    void CalibrationcanDataTablecellDoubleClicke(int row, int column);
     void onGetNewCtoDiagData(const QString &requestData);//往表中写
     void sendCtoResponseData(const QString& resp);//回复
 
@@ -275,7 +272,6 @@ private slots:
     void on_comboBoxCurEcu_currentIndexChanged(const QString &arg1);
     void on_pushButtonDeleteSelectedCtoRow_clicked();
     void on_pushButtonDeleteSelectedUdsRow_clicked();
-    void on_tabWidget_0_currentChanged(int index);
     void on_checkBox_extdID_stateChanged(int arg1);
     void on_checkBox_respExtdID_stateChanged(int arg1);
     void on_checkBox_canPadding_stateChanged(int arg1);

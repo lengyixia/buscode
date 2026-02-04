@@ -134,7 +134,6 @@ EcuWidget::EcuWidget(QWidget *parent)
 
 EcuWidget::~EcuWidget()
 {
-    saveSetting();
     delete mp_setting;
     delete mp_cellEdtorDialog;
     delete ui;
@@ -1441,7 +1440,7 @@ void EcuWidget::on_tableWidget_CalibrationcanData_customContextMenuRequested(con
     auto editItemAction{new QAction{tr("Edit"),ui->tableWidget_CalibrationcanData}};
     menu.addAction(editItemAction);
     connect(editItemAction,&QAction::triggered,[&](){
-        on_tableWidget_CalibrationcanData_cellDoubleClicke(item->row(),item->column());
+        CalibrationcanDataTablecellDoubleClicke(item->row(),item->column());
     });
 
     menu.exec(QCursor::pos());
@@ -1480,10 +1479,6 @@ void EcuWidget::on_tableWidget_canData_cellChanged(int row, int column)
     }
 }
 
-void EcuWidget::on_pushButton_clearRecv_clicked()
-{
-    ui->textBrowser_canData->clear();
-}
 
 void EcuWidget::onLoadResponseFromFile()
 {
@@ -1523,7 +1518,7 @@ void EcuWidget::on_tableWidget_canData_cellDoubleClicke(int row, int column)
 
 }
 
-void EcuWidget::on_tableWidget_CalibrationcanData_cellDoubleClicke(int row, int column)
+void EcuWidget::CalibrationcanDataTablecellDoubleClicke(int row, int column)
 {
     if(mp_cellEdtorDialog==nullptr)
     {
@@ -1556,7 +1551,7 @@ void EcuWidget::on_checkBox_enableCanFD_clicke(bool checked)
     }
 }
 
-void EcuWidget::on_pushButton_apply_clicked()
+void EcuWidget::applySettings()
 {
     auto &&portName{ui->comboBox_curCanPort->currentText()};
     if(m_doCanRunning)
@@ -1604,7 +1599,7 @@ void EcuWidget::on_pushButton_apply_clicked()
     }
 }
 
-void EcuWidget::on_pushButton_apply_2_clicked()
+void EcuWidget::apply_2()
 {
     auto &&portName{ui->comboBox_curCanPort_2->currentText()};
     if(m_isRunning)
@@ -2127,7 +2122,7 @@ void EcuWidget::on_pushButton_clearLinRecv_clicked()
     ui->textBrowser_canData->clear();
 }
 
-void EcuWidget::on_pushButton_linApply_clicked()
+void EcuWidget::linApplySetting()
 {
     const auto chnName{ui->comboBox_curLinPort->currentText().toUtf8()};
     if(m_doLinRunning)
@@ -2706,12 +2701,8 @@ bool EcuWidget::isAvailableFrameType(const quint16 &frameType)
     }
 }
 
-void EcuWidget::on_pushButton_clearIpRecv_clicked()
-{
-    ui->textBrowser_canData->clear();
-}
 
-void EcuWidget::on_pushButton_listen_clicked()
+void EcuWidget::activeSimulyzer()
 {
     if(m_doIpRunning)
     {
@@ -2866,7 +2857,7 @@ void EcuWidget::on_pushButtonLoadA2l_clicked()
         showLogOnUi(tr("Parse a2l file failed."),false);
     ui->comboBoxCurEcu->clear();
     char ecus[2048]{0};
-    ret=getECUListInA2L(ecus,sizeof(ecus));
+    getECUListInA2L(ecus,sizeof(ecus));
     QStringList list=QString(ecus).split(";",Qt::SkipEmptyParts);
     ui->comboBoxCurEcu->blockSignals(true);
     ui->comboBoxCurEcu->addItems(list);
@@ -2946,13 +2937,6 @@ void EcuWidget::on_pushButtonDeleteSelectedUdsRow_clicked()
     removeTableWidgetCanDataSelectedRows();
 }
 
-void EcuWidget::on_tabWidget_0_currentChanged(int index)
-{
-    if(0==index)
-    {
-        adjusttableWidget_canDataColumnWidth();
-    }
-}
 
 void EcuWidget::on_checkBox_extdID_stateChanged(int arg1)
 {
@@ -3083,17 +3067,17 @@ void EcuWidget::on_toolButton_start_clicked()
             {
             case 0:
             {
-                on_pushButton_apply_clicked();
+                applySettings();
                 break;
             }
             case 1:
             {
-                on_pushButton_linApply_clicked();
+                linApplySetting();
                 break;
             }
             case 2:
             {
-                on_pushButton_listen_clicked();
+                activeSimulyzer();
                 break;
             }
             default:
@@ -3105,7 +3089,7 @@ void EcuWidget::on_toolButton_start_clicked()
         }
         else
         {
-            on_pushButton_apply_2_clicked();
+            apply_2();
         }
         ui->toolButtonDiagnostics->setEnabled(false);
         ui->toolButtonCalibration->setEnabled(false);
@@ -3121,17 +3105,17 @@ void EcuWidget::on_toolButton_start_clicked()
             {
             case 0:
             {
-                on_pushButton_apply_clicked();
+                applySettings();
                 break;
             }
             case 1:
             {
-                on_pushButton_linApply_clicked();
+                linApplySetting();
                 break;
             }
             case 2:
             {
-                on_pushButton_listen_clicked();
+                activeSimulyzer();
                 break;
             }
             default:
@@ -3143,7 +3127,7 @@ void EcuWidget::on_toolButton_start_clicked()
         }
         else
         {
-            on_pushButton_apply_2_clicked();
+            apply_2();
         }
         ui->toolButtonDiagnostics->setEnabled(true);
         ui->toolButtonCalibration->setEnabled(true);

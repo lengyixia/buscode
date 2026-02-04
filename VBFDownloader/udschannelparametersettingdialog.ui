@@ -84,6 +84,9 @@
               <bold>false</bold>
              </font>
             </property>
+            <property name="currentIndex">
+             <number>7</number>
+            </property>
             <item>
              <property name="text">
               <string>50k</string>
@@ -202,6 +205,9 @@
               <bold>false</bold>
              </font>
             </property>
+            <property name="currentIndex">
+             <number>4</number>
+            </property>
             <item>
              <property name="text">
               <string>60.00</string>
@@ -303,6 +309,9 @@
              <font>
               <bold>false</bold>
              </font>
+            </property>
+            <property name="currentIndex">
+             <number>12</number>
             </property>
             <item>
              <property name="text">
@@ -451,6 +460,9 @@
              <font>
               <bold>false</bold>
              </font>
+            </property>
+            <property name="currentIndex">
+             <number>4</number>
             </property>
             <item>
              <property name="text">
@@ -1324,7 +1336,7 @@
            </font>
           </property>
           <property name="text">
-           <string>Variant key:</string>
+           <string>ipVariant:</string>
           </property>
          </widget>
         </item>
@@ -1360,9 +1372,49 @@
           <property name="orientation">
            <enum>Qt::Horizontal</enum>
           </property>
+          <property name="sizeType">
+           <enum>QSizePolicy::Fixed</enum>
+          </property>
           <property name="sizeHint" stdset="0">
            <size>
-            <width>40</width>
+            <width>15</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QLabel" name="label_21">
+          <property name="font">
+           <font>
+            <bold>false</bold>
+           </font>
+          </property>
+          <property name="text">
+           <string>ipOpt:</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="ipOpt">
+          <property name="font">
+           <font>
+            <bold>false</bold>
+           </font>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="horizontalSpacer_14">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+          <property name="sizeType">
+           <enum>QSizePolicy::Fixed</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>10</width>
             <height>20</height>
            </size>
           </property>

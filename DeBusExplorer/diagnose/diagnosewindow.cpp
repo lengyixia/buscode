@@ -1988,32 +1988,6 @@ ModelItem* DiagnoseWindow::getCurrRunItem()const
     return currentRunitem;
 }
 
-bool DiagnoseWindow::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResult &key)
-{
-    QProcess process;
-    QString exePath=qApp->applicationDirPath()+"/exe32/CalKeyFromSeed32.exe";
-    QByteArray arr=QByteArray::fromRawData((char*)&seed,sizeof(tagCalSeedInfo));
-    QString hexArr=arr.toHex();
-    QEventLoop loop;
-    QTimer checkTime;
-    checkTime.setInterval(3000);
-    bool ret=false;
-    connect(&checkTime,&QTimer::timeout,&loop,&QEventLoop::quit);
-    connect(&process,&QProcess::started,&checkTime,QOverload<>::of(&QTimer::start));
-    connect(&process,&QProcess::readyReadStandardOutput,this,[&]{
-        QByteArray keyarr= process.readAllStandardOutput();
-        QByteArray keydata=QByteArray::fromHex(keyarr);
-        memcpy(&key,keydata,sizeof(tagCalKeyResult));
-        checkTime.stop();
-        ret=true;
-        loop.quit();
-    });
-    connect(&process,QOverload<int,QProcess::ExitStatus>::of(&QProcess::finished),&loop,&QEventLoop::quit);
-    process.start(exePath, QStringList()<<hexArr);
-    loop.exec();
-    process.waitForFinished(500);
-    return ret;
-}
 
 void DiagnoseWindow::diagnosticMessageBox(const QString &title, const QString &text)
 {

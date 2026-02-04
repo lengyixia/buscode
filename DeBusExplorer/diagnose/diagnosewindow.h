@@ -108,21 +108,6 @@ struct TestPresentSetting{
     bool isPositive=false;
 };
 
-struct tagCalSeedInfo
-{
-    uint32_t iSeedArrSize;
-    uint8_t seed[64];
-    uint32_t iSecurityLevel;
-    char ipVariant[128];
-    char dllPath[512];
-};
-
-struct tagCalKeyResult
-{
-    VKeyGenResultEx calRet;
-    uint32_t realkeySize;
-    uint8_t key[64];
-};
 
 enum IpVersion {
     IPv4,
@@ -201,7 +186,6 @@ public slots:
     bool getIsDignosing()const;
     ModelItem* getCurrRunItem()const;
 
-    bool sendSeedCakKey32(const tagCalSeedInfo& seed,tagCalKeyResult& key);
     void diagnosticMessageBox(const QString &title,const QString &text);
     void onStartUdsService(const QString &serviceName,int &result);
     void onStartUdsServiceGroup(const QString &groupName,int &result);

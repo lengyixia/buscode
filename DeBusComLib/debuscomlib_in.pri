@@ -13,6 +13,7 @@ SOURCES += \
     $$PWD/private/Debus_DeviceSetting.cpp \
     $$PWD/private/Debus_ETHERNET.cpp \
     $$PWD/private/Debus_FLEXRAY.cpp \
+    $$PWD/private/Debus_IOController.cpp \
     $$PWD/private/Debus_LIN.cpp \
     $$PWD/private/PortToUserManager/DecodeDataToMyPdu.cpp \
     $$PWD/private/PortToUserManager/canport.cpp \
@@ -35,7 +36,7 @@ SOURCES += \
     $$PWD/private/oldapi/wizbus_lin.cpp \
     $$PWD/private/processmanager.cpp \
     $$PWD/private/CommiEngine/icommunication.cpp \
-    $$PWD/private/utils.cpp \
+    $$PWD/private/utils.cpp
 
 HEADERS += \
     $$PWD/private/CommiEngine/ienginecomm.h \
@@ -66,6 +67,7 @@ HEADERS += \
     $$PWD/publicheader/Debus_DeviceSetting.h \
     $$PWD/publicheader/Debus_ETHERNET.h \
     $$PWD/publicheader/Debus_FLEXRAY.h \
+    $$PWD/publicheader/Debus_IOController.h \
     $$PWD/publicheader/Debus_LIN.h \
     $$PWD/publicheader/Debus_Types.h \
     $$PWD/publicheader/oldapi/wizbus_basic.h \

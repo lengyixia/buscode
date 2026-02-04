@@ -59,9 +59,9 @@ typedef Function<VKeyGenResultEx,const uint8_t*,unsigned int,const unsigned int,
                 uint8_t*,int/*密钥缓存区长度*/> dllFunc;
 
 void calKey(tagCalSeedInfo* info,tagCalKeyResult& key){
-    SPDLOG_DEBUG("start cal key,seedsize = {},seed={},level={},varient={}", info->iSeedArrSize,
+    SPDLOG_DEBUG("start cal key,seedsize = {},seed={},level={},varient={},opt={}", info->iSeedArrSize,
              spdlog::to_hex(info->seed,info->seed+info->iSeedArrSize),
-             info->iSecurityLevel,spdlog::to_hex(info->ipVariant,info->ipVariant+128)
+             info->iSecurityLevel,std::string(info->ipVariant),std::string(info->opt)
              );
     const char* funcNameex="GenerateKeyEx";
     dllFuncEx funcex(info->dllPath,funcNameex);
@@ -102,8 +102,14 @@ void calKey(tagCalSeedInfo* info,tagCalKeyResult& key){
             funcopt.resolveFunction();
             if(funcopt.adress())
             {
-                ret = funcopt(info->seed,info->iSeedArrSize,
-                             info->iSecurityLevel,info->ipVariant,info->opt,key.key,64,key.realkeySize);
+                ret = funcopt(info->seed,
+                              info->iSeedArrSize,
+                              info->iSecurityLevel,
+                              info->ipVariant,
+                              info->opt,
+                              key.key,
+                              64,
+                              key.realkeySize);
                 key.calRet=ret;
             }
             else

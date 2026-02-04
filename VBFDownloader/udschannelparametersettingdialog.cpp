@@ -73,10 +73,12 @@ void UdsChannelParameterSettingDialog::initParameter()
     ui->lineEdit_dllPath->setEnabled(m_udsParameter.unlockParamiter.calkKeyFromDll);
     ui->toolButton_loaddllPath->setEnabled(m_udsParameter.unlockParamiter.calkKeyFromDll);
     ui->lineEdit_variantkey->setEnabled(m_udsParameter.unlockParamiter.calkKeyFromDll);
+    ui->ipOpt->setEnabled(m_udsParameter.unlockParamiter.calkKeyFromDll);
     ui->radioButton_2->setChecked(!m_udsParameter.unlockParamiter.calkKeyFromDll);
     ui->lineEdit->setEnabled(!m_udsParameter.unlockParamiter.calkKeyFromDll);
     ui->lineEdit_dllPath->setText(m_udsParameter.unlockParamiter.calcKeyDllPath);
     ui->lineEdit_variantkey->setText(m_udsParameter.unlockParamiter.calcKeyVariant);
+    ui->ipOpt->setText(m_udsParameter.unlockParamiter.calcKeyOption);
     ui->lineEdit->setText(m_udsParameter.unlockParamiter.userKey);
 
     if(m_udsParameter.RoutineIdDef.eraseFlashId.id>=0)
@@ -194,6 +196,7 @@ void UdsChannelParameterSettingDialog::on_buttonBox_accepted()
     m_udsParameter.enableBrs = ui->checkBox_enableBrs->isChecked();
     m_udsParameter.unlockParamiter.calcKeyDllPath=ui->lineEdit_dllPath->text();
     m_udsParameter.unlockParamiter.calcKeyVariant=ui->lineEdit_variantkey->text();
+    m_udsParameter.unlockParamiter.calcKeyOption=ui->ipOpt->text();
     m_channelParameter.aBaudrate = keybaudrateMap.value(ui->comboBox_aBaudrate->currentText());
     m_channelParameter.aSamplePoint = ui->comboBox_aSamplingpoint->currentText().toFloat();
     m_channelParameter.bBaudrate = keybaudrateMap.value(ui->comboBox_bBaudrate->currentText());

@@ -935,6 +935,37 @@ struct StaticARP{
     char mac[255]={};
 };
 
+struct DoDrivePara{
+    c_uint32_t frequency; //频率 0-10K
+    c_uint32_t duty;    //占空比 duty/1000
+};
+
+enum AIVolRange
+{
+    Range_N10_TO_P10=0, //-10到10
+    Range_N5_TO_P5, //-5到5
+    Range_N2P5_TO_P2P5, //-2.5到2.5
+    Range_ZERO_TO_P10, //0-10
+    Range_ZERO_TO_P5 //0-5
+};
+
+enum AOOutputMode{
+    LINE = 0,
+    SINE,
+    SQUARE
+
+};
+
+struct AOOutputPara{
+    AOOutputMode mode;
+    c_uint32_t baseVoltage;
+    c_uint32_t rangeVoltage;
+    c_uint32_t frequency;
+    c_uint32_t duty;
+
+};
+
+
 }//namespace
 
 #endif // DEBUS_TYPES_H

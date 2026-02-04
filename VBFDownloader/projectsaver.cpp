@@ -86,6 +86,7 @@ void ProjectSaver::saveUdsAndChannelParameter(QSettings &settings)
     settings.beginGroup("UnlockParamiter");
     settings.setValue("DllPath", udsParameter.unlockParamiter.calcKeyDllPath);
     settings.setValue("variantKey", udsParameter.unlockParamiter.calcKeyVariant);
+    settings.setValue("calcKeyOption", udsParameter.unlockParamiter.calcKeyOption);
     settings.setValue("keyType",udsParameter.unlockParamiter.calkKeyFromDll);
     settings.setValue("unlockLevel",udsParameter.unlockParamiter.unlockLevel);
     settings.setValue("userKey",udsParameter.unlockParamiter.userKey);

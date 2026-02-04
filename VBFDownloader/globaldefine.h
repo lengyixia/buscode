@@ -21,6 +21,7 @@ struct UnlockParameter
     bool calkKeyFromDll=true;
     QString calcKeyDllPath;
     QString calcKeyVariant;
+    QString calcKeyOption;
 
     QString userKey;
     char unlockLevel=1;

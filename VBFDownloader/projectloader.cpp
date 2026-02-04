@@ -105,6 +105,7 @@ void ProjectLoader::loadUdsAndChannelParameter(QSettings &settings)
     diagnoseParameter.unlockParamiter.unlockLevel = settings.value("unlockLevel",1).toInt();
     diagnoseParameter.unlockParamiter.userKey = settings.value("userKey").toString();
     diagnoseParameter.unlockParamiter.calcKeyVariant = settings.value("variantKey").toString();
+    diagnoseParameter.unlockParamiter.calcKeyOption = settings.value("calcKeyOption").toString();
     settings.endGroup();
 
     settings.beginGroup("RoutineId");

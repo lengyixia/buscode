@@ -69,6 +69,8 @@ DEPENDPATH += $$PWD/../DeBusComLib/publicheader
 RESOURCES += \
     icons.qrc
 
+RC_ICONS=icons/ecu_ico.ico
+
 win32: LIBS += -L$$PWD/XCP_SDK_V1.1.0/x64/ -lDeBusXcplib
 
 INCLUDEPATH += $$PWD/XCP_SDK_V1.1.0/head

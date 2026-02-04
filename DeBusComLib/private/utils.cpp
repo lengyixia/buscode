@@ -29,6 +29,8 @@ std::vector<std::string> ulSplit(const char *phrase, std::string delimiter)
 
 std::vector<uint8_t> hexString2Vector(const std::string &string)
 {
+    if(string.empty())
+        return std::vector<uint8_t>();
     static uint8_t H[256], L[256];
     if (L[static_cast<int>('1')] == 0) {
         for (uint8_t i=0; i<10; i++)
