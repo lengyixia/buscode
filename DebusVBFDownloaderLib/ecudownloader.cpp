@@ -24,7 +24,7 @@ EcuDownLoader::EcuDownLoader()
 int EcuDownLoader::startDownloader(VbfDownloadLib::downloadresultcb cb)
 {
     callbackFunc = cb;
-    if (!m_isEnable || !m_isdownloadRunning)
+    if ((!m_isEnable) || m_isdownloadRunning)
     {
         runCallBackFunc(VbfDownloadLib::RESULT::SUCCESS);
         return VbfDownloadLib::RESULT::SUCCESS;
@@ -41,13 +41,25 @@ int EcuDownLoader::startDownloader(VbfDownloadLib::downloadresultcb cb)
     }
     m_downLoadThread = thread([this](){
         this_thread::sleep_for(std::chrono::seconds(3));
-        int ret = enterDownLoadSession();
+        int ret = beforeDownLoad();
+        if (ret)
+        {
+            runCallBackFunc(ret);
+            return ret;
+        }
+        ret = enterDownLoadSession();
         if (ret)
         {
             runCallBackFunc(ret);
             return ret;
         }
         ret = startDownLoad();
+        if (ret)
+        {
+            runCallBackFunc(ret);
+            return ret;
+        }
+        ret = afterDownLoad();
         if (ret)
         {
             runCallBackFunc(ret);
@@ -68,10 +80,36 @@ void EcuDownLoader::setEcuName(const string &ecuName)
     m_ecuName = ecuName;
 }
 
+void EcuDownLoader::enableEcu(bool enable)
+{
+    m_isEnable = enable;
+}
+
+string EcuDownLoader::getEcuName()
+{
+    return m_ecuName;
+}
+
+bool EcuDownLoader::isEnable()
+{
+    return m_isEnable;
+}
+
+void EcuDownLoader::setDownLoadInsTransPort(VbfDownloadLib::TransProtocol protocol, const string &chnName)
+{
+    m_protocol = protocol;
+    m_channelName = chnName;
+}
+
+VbfDownloadLib::TransProtocol EcuDownLoader::getUsedProtocol()
+{
+    return m_protocol;
+}
+
 int EcuDownLoader::configChannelParameter()
 {
     auto diagnoseParameter = VbfDownLoaderManager::getDiagnoseParameter();
-    if (diagnoseParameter.transPara.protocol == VbfDownloadLib::TransProtocol::TransByDoCan)
+    if (diagnoseParameter.protocol == VbfDownloadLib::TransProtocol::TransByDoCan)
     {
         int ret = OpenCanChn(m_channelName.data(), 10000);
         if (ret)
@@ -127,6 +165,9 @@ int EcuDownLoader::configChannelParameter()
         ret = SetDoCanIds(m_channelName.data(), diagnoseParameter.transPara.docanPara.requestId, diagnoseParameter.transPara.docanPara.responseId);
         if (ret)
             return VbfDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+        ret = SetCanfdOption(m_channelName.data(), true, diagnoseParameter.transPara.docanPara.enableBrs);
+        if (ret)
+            return VbfDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
         ret = EnableDoCanCanfd(m_channelName.data(), diagnoseParameter.transPara.docanPara.diagnoseOnCanfd, diagnoseParameter.transPara.docanPara.dlc);
         if (ret)
             return VbfDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
@@ -169,16 +210,15 @@ int EcuDownLoader::enterDownLoadSession()
     // 用戶指定key进行解锁
     if (!diagnoseParameter.unlockParameter.calKeyFromDll)
     {
-        vector<char> keyArray(diagnoseParameter.unlockParameter.userKey, diagnoseParameter.unlockParameter.userKey + diagnoseParameter.unlockParameter.userKeyLength);
-        reqData.insert(keyArray.end(), keyArray.begin(), keyArray.end());
+        reqData.insert(reqData.end(), diagnoseParameter.unlockParameter.userKey.begin(), diagnoseParameter.unlockParameter.userKey.end());
         vector<char> responseData;
-        int ret = sendReqWaitResp(keyArray, responseData);
+        int ret = sendReqWaitResp(reqData, responseData);
         if (ret)
             return VbfDownloadLib::RESULT::UNLOCK_FAIL;
     }
     else
     {
-        ret = calcUdsKeyFromSeed(diagnoseParameter.unlockParameter.calcKeyDllPath, (c_uint8_t*)responseData.data(), responseData.size(), 2, diagnoseParameter.unlockParameter.calcKeyVariant, &calret, (c_uint8_t*)key.data(), key.size(), &keysize);
+        ret = calcUdsKeyFromSeed(diagnoseParameter.unlockParameter.calcKeyDllPath.data(), (c_uint8_t*)responseData.data(), responseData.size(), 2, diagnoseParameter.unlockParameter.calcKeyVariant.data(), &calret, (c_uint8_t*)key.data(), key.size(), &keysize);
         if (ret)
             return VbfDownloadLib::RESULT::CALC_KEY_ERROR;
         vector<char> reqData;
@@ -229,8 +269,8 @@ int EcuDownLoader::startDownLoad()
             vector<char> respData;
             para.insert(para.end(), startAddress.begin(), startAddress.end());
             para.insert(para.end(), length.begin(), length.end());
-            vector<char> eraseArr = makeRoutingControlData(diagnosePara.routingIdDef.eraseId.id,
-                                                           diagnosePara.routingIdDef.eraseId.type, para);
+            vector<char> eraseArr = makeRoutingControlData(diagnosePara.routingIdDef.eraseFlashId.id,
+                                                           diagnosePara.routingIdDef.eraseFlashId.type, para);
             ret = sendReqWaitResp(eraseArr, respData, 15000);
             if (ret || respData.size() < 1 || respData[0] != 0x71)
                 return VbfDownloadLib::RESULT::ERASE_FAIL;
@@ -325,13 +365,13 @@ int EcuDownLoader::sendReqWaitResp(const vector<char> &requsetData, vector<char>
     auto diagnoseParameter = VbfDownLoaderManager::getDiagnoseParameter();
     c_uint8_t nrc78 = 0;
     c_uint16_t maxResp = 4095;
-    vector<char> respData('\0', maxResp);
+    char respData[4095];
     int ret = SendDoCanDataWaitResp(m_channelName.data(), (c_uint8_t*)requsetData.data(), requsetData.size(), diagnoseParameter.transPara.docanPara.enableBrs,
-                                    3000, true, 10000, maxWaitTimeNrc, &nrc78, (c_uint8_t*)respData.data(), &maxResp);
+                                    3000, true, 10000, maxWaitTimeNrc, &nrc78, (c_uint8_t*)respData, &maxResp);
     if(ret)
         return ret;
-    respData.resize(maxResp);
-    responseData.swap(respData);
+    responseData.clear();
+    responseData.insert(responseData.end(), respData, respData + maxResp);
     return 0;
 }
 
@@ -407,6 +447,30 @@ int EcuDownLoader::enterDefaultSession()
 int EcuDownLoader::beforeDownLoad()
 {
     int ret = enterDefaultSession(); //进入默认会话
+    // 做一些在默认会话下做的服务
+    auto diagPara = VbfDownLoaderManager::getDiagnoseParameter();
+    if (diagPara.routingIdDef.CheckProgrammingPreconditionsId.id >= 0) //编程条件检查
+    {
+        auto tmpVec = vector<char>();
+        auto byarr = makeRoutingControlData(diagPara.routingIdDef.CheckProgrammingPreconditionsId.id, 0x01, tmpVec);
+        vector<char> resp;
+        ret = sendReqWaitResp(byarr, resp, 5000);
+    }
+    // 执行刷写流程执行前用户自定义服务
+    vector<char> req;
+    vector<char> responseData;
+    auto userDefineService = VbfDownLoaderManager::getUserServiceInFlush();
+    for (auto &service: userDefineService.serviceBeforeFlush)
+    {
+
+        req.clear();
+        req.push_back(service.serviceId);
+        req.insert(req.end(), service.reqdata.begin(), service.reqdata.end());
+        ret = sendReqWaitResp(req, responseData);
+        if (ret || !responseData.size() || search(responseData.begin(), responseData.end(),
+                                                  service.checkedRespData.begin(), service.checkedRespData.end()) == responseData.end())
+            return ret;
+    }
     return ret;
 }
 
@@ -414,5 +478,19 @@ int EcuDownLoader::afterDownLoad()
 {
     int ret = enterDefaultSession();// 从编程会话退回到默认会话
     // 处理下载完的服务
+    // 执行刷写流程执行完之后用户自定义服务
+    vector<char> req;
+    vector<char> responseData;
+    auto userDefineService = VbfDownLoaderManager::getUserServiceInFlush();
+    for (auto &service: userDefineService.serviceAfterFlush)
+    {
+        req.clear();
+        req.push_back(service.serviceId);
+        req.insert(req.end(), service.reqdata.begin(), service.reqdata.end());
+        ret = sendReqWaitResp(req, responseData);
+        if (ret || !responseData.size() || search(responseData.begin(), responseData.end(),
+                                                  service.checkedRespData.begin(), service.checkedRespData.end()) == responseData.end())
+            return ret;
+    }
     return ret;
 }
