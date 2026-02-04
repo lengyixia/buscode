@@ -21,13 +21,13 @@ EcuDownLoader::EcuDownLoader()
 
 }
 
-int EcuDownLoader::startDownloader(VbfDownloadLib::downloadresultcb cb)
+int EcuDownLoader::startDownloader(DyUdsDownloadLib::downloadresultcb cb)
 {
     callbackFunc = cb;
     if ((!m_isEnable) || m_isdownloadRunning)
     {
-        runCallBackFunc(VbfDownloadLib::RESULT::SUCCESS);
-        return VbfDownloadLib::RESULT::SUCCESS;
+        runCallBackFunc(DyUdsDownloadLib::RESULT::SUCCESS);
+        return DyUdsDownloadLib::RESULT::SUCCESS;
     }
     if (m_downLoadThread.joinable())
         m_downLoadThread.join();
@@ -67,7 +67,7 @@ int EcuDownLoader::startDownloader(VbfDownloadLib::downloadresultcb cb)
         }
     });
     runCallBackFunc(ret);
-    return VbfDownloadLib::RESULT::SUCCESS;
+    return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
 int EcuDownLoader::stopDownloader()
@@ -95,13 +95,13 @@ bool EcuDownLoader::isEnable()
     return m_isEnable;
 }
 
-void EcuDownLoader::setDownLoadInsTransPort(VbfDownloadLib::TransProtocol protocol, const string &chnName)
+void EcuDownLoader::setDownLoadInsTransPort(DyUdsDownloadLib::TransProtocol protocol, const string &chnName)
 {
     m_protocol = protocol;
     m_channelName = chnName;
 }
 
-VbfDownloadLib::TransProtocol EcuDownLoader::getUsedProtocol()
+DyUdsDownloadLib::TransProtocol EcuDownLoader::getUsedProtocol()
 {
     return m_protocol;
 }
@@ -109,11 +109,11 @@ VbfDownloadLib::TransProtocol EcuDownLoader::getUsedProtocol()
 int EcuDownLoader::configChannelParameter()
 {
     auto diagnoseParameter = VbfDownLoaderManager::getDiagnoseParameter();
-    if (diagnoseParameter.protocol == VbfDownloadLib::TransProtocol::TransByDoCan)
+    if (diagnoseParameter.protocol == DyUdsDownloadLib::TransProtocol::TransByDoCan)
     {
         int ret = OpenCanChn(m_channelName.data(), 10000);
         if (ret)
-            return VbfDownloadLib::RESULT::OPENCHANNEL_ERROR;
+            return DyUdsDownloadLib::RESULT::OPENCHANNEL_ERROR;
         // 配置通道参数
         if (diagnoseParameter.transPara.docanPara.useUserTransParamit)
         {
@@ -121,7 +121,7 @@ int EcuDownLoader::configChannelParameter()
             c_uint16_t len = sizeof(sampleList) / sizeof(DeBusDevice::SamplePoint);
             ret = GetCanSamplePointList(m_channelName.data(), diagnoseParameter.transPara.docanPara.userTransParamit.abitBaudrate, sampleList, &len, false);
             if (ret)
-                return VbfDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+                return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
 
             float f = INFINITY;
             SamplePoint* useds = nullptr;
@@ -135,12 +135,12 @@ int EcuDownLoader::configChannelParameter()
             }
             ret = SetCanSamplePoint(m_channelName.data(),useds,true,false);
             if (ret)
-                return VbfDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+                return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
 
             len = sizeof(sampleList) / sizeof(DeBusDevice::SamplePoint);
             ret = GetCanSamplePointList(m_channelName.data(),diagnoseParameter.transPara.docanPara.userTransParamit.abitBaudrate, sampleList, &len, true);
             if (ret)
-                return VbfDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+                return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
 
             f = INFINITY;
             useds = nullptr;
@@ -154,31 +154,31 @@ int EcuDownLoader::configChannelParameter()
             }
             ret = SetCanSamplePoint(m_channelName.data(), useds, true, true);
             if (ret)
-                return VbfDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+                return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
         }
         ret = EnableDoCanByChn(m_channelName.data(), true);
         if (ret)
-            return VbfDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+            return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
         ret = EnableRecvByCanChn(m_channelName.data(), true);
         if (ret)
-            return VbfDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+            return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
         ret = SetDoCanIds(m_channelName.data(), diagnoseParameter.transPara.docanPara.requestId, diagnoseParameter.transPara.docanPara.responseId);
         if (ret)
-            return VbfDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+            return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
         ret = SetCanfdOption(m_channelName.data(), true, diagnoseParameter.transPara.docanPara.enableBrs);
         if (ret)
-            return VbfDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+            return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
         ret = EnableDoCanCanfd(m_channelName.data(), diagnoseParameter.transPara.docanPara.diagnoseOnCanfd, diagnoseParameter.transPara.docanPara.dlc);
         if (ret)
-            return VbfDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+            return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
         ret = SetDoCanReqPadding(m_channelName.data(), diagnoseParameter.transPara.docanPara.framePadding, diagnoseParameter.transPara.docanPara.enableFPadding);
         if (ret)
-            return VbfDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+            return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
         ret = SetDoCanFlowControlPadding(m_channelName.data(), diagnoseParameter.transPara.docanPara.fcPadding, diagnoseParameter.transPara.docanPara.enableFcPadding);
         if (ret)
-            return VbfDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+            return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
     }
-    return VbfDownloadLib::RESULT::SUCCESS;
+    return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
 int EcuDownLoader::enterDownLoadSession()
@@ -187,19 +187,19 @@ int EcuDownLoader::enterDownLoadSession()
     // 1002
     int ret = sendReqWaitResp(ProgrameSession, responseData);
     if (ret || (responseData.size() > 1 && responseData.at(0) != 0x50))
-        return VbfDownloadLib::RESULT::ERROR_1002;
+        return DyUdsDownloadLib::RESULT::ERROR_1002;
     // 2701
     responseData.clear();
     ret = sendReqWaitResp(RequestSeed, responseData);
     if (ret || (responseData.size() > 1 && responseData.at(0) != 0x67))
-        return VbfDownloadLib::RESULT::ERROR_2701;
+        return DyUdsDownloadLib::RESULT::ERROR_2701;
     // 获取请求的seed存储在responseData
     responseData.erase(responseData.begin(), responseData.begin() + 2);
     while (responseData.back() == '\0') {
         responseData.pop_back();
     }
     if(responseData.empty()) //已经解锁了（重复调用27 XX场景）
-        return VbfDownloadLib::RESULT::SUCCESS;
+        return DyUdsDownloadLib::RESULT::SUCCESS;
     c_int32_t calret;
     vector<char> key(128,'\0');
     c_uint16_t keysize;
@@ -214,25 +214,25 @@ int EcuDownLoader::enterDownLoadSession()
         vector<char> responseData;
         int ret = sendReqWaitResp(reqData, responseData);
         if (ret)
-            return VbfDownloadLib::RESULT::UNLOCK_FAIL;
+            return DyUdsDownloadLib::RESULT::UNLOCK_FAIL;
     }
     else
     {
         ret = calcUdsKeyFromSeed(diagnoseParameter.unlockParameter.calcKeyDllPath.data(), (c_uint8_t*)responseData.data(), responseData.size(), 2, diagnoseParameter.unlockParameter.calcKeyVariant.data(), &calret, (c_uint8_t*)key.data(), key.size(), &keysize);
         if (ret)
-            return VbfDownloadLib::RESULT::CALC_KEY_ERROR;
+            return DyUdsDownloadLib::RESULT::CALC_KEY_ERROR;
         vector<char> reqData;
         reqData.insert(reqData.end(), SendKey.begin(), SendKey.end());
         reqData.insert(reqData.end(), key.begin(), key.end());
         ret = sendReqWaitResp(reqData, responseData);
         if (ret || (reqData.size() > 1 && reqData[0] != 0x67))
-            return VbfDownloadLib::RESULT::ERROR_2702;
+            return DyUdsDownloadLib::RESULT::ERROR_2702;
         int ret = sendReqWaitResp(reqData, responseData);
         if (ret)
-            return VbfDownloadLib::RESULT::UNLOCK_FAIL;
+            return DyUdsDownloadLib::RESULT::UNLOCK_FAIL;
 
     }
-    return VbfDownloadLib::RESULT::SUCCESS;
+    return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
 int EcuDownLoader::startDownLoad()
@@ -244,7 +244,7 @@ int EcuDownLoader::startDownLoad()
         // 每次刷写文件前进入编程会话
         int ret = enterDownLoadSession();
         if(ret)
-            return VbfDownloadLib::RESULT::ENTER_PROGRAM_SESSION_FAIL;
+            return DyUdsDownloadLib::RESULT::ENTER_PROGRAM_SESSION_FAIL;
         // 执行每个文件刷写前用户自定义服务
         for (const auto &userDefineService: loadedFile.second->beforeFlush)
         {
@@ -255,7 +255,7 @@ int EcuDownLoader::startDownLoad()
             int ret = sendReqWaitResp(reqData, respData);
             if (ret || search(respData.begin(), respData.end(),
                               userDefineService.checkedRespData.begin(), userDefineService.checkedRespData.end()) == respData.end())
-                return VbfDownloadLib::RESULT::USERSERVICE_ERROR;
+                return DyUdsDownloadLib::RESULT::USERSERVICE_ERROR;
 
         }
         // 如果文件中定义了擦除区域，就对指定区域进行擦除操作
@@ -273,7 +273,7 @@ int EcuDownLoader::startDownLoad()
                                                            diagnosePara.routingIdDef.eraseFlashId.type, para);
             ret = sendReqWaitResp(eraseArr, respData, 15000);
             if (ret || respData.size() < 1 || respData[0] != 0x71)
-                return VbfDownloadLib::RESULT::ERASE_FAIL;
+                return DyUdsDownloadLib::RESULT::ERASE_FAIL;
         }
         for (const auto &dataBlock: loadedFile.second->vbfInfo.dataBlocks)
         {
@@ -285,7 +285,7 @@ int EcuDownLoader::startDownLoad()
                 int ret = sendReqWaitResp(reqData, respData);
                 if (ret || search(respData.begin(), respData.end(),
                                   userDefineService.checkedRespData.begin(), userDefineService.checkedRespData.end()) == respData.end())
-                    return VbfDownloadLib::RESULT::USERSERVICE_ERROR;
+                    return DyUdsDownloadLib::RESULT::USERSERVICE_ERROR;
             }
             // 开始执行download操作
             // 34
@@ -293,7 +293,7 @@ int EcuDownLoader::startDownLoad()
             vector<char> respData;
             int ret = sendReqWaitResp(reqData, respData);
             if (ret || (respData.size() > 1 && respData[0] != 0x74))
-                return VbfDownloadLib::RESULT::ERROR_0x34;
+                return DyUdsDownloadLib::RESULT::ERROR_0x34;
             // 计算36服务一个block的大小
             int blockSize = parse0x34Response(respData);
             // 除去 service id 与 subfunction id
@@ -305,7 +305,7 @@ int EcuDownLoader::startDownLoad()
                 vector<char> data_0x36 = pack0x36SendData(blockData, lastBlock, blockSize);
                 int ret = sendReqWaitResp(data_0x36, respData);
                 if (ret || !data_0x36.size() || data_0x36[0] != 0x76)
-                    return VbfDownloadLib::RESULT::ERROR_36xx;
+                    return DyUdsDownloadLib::RESULT::ERROR_36xx;
             }
 
             if (diagnosePara.routingIdDef.checkCrcId.id >= 0)
@@ -320,7 +320,7 @@ int EcuDownLoader::startDownLoad()
                 checkCrcPara.insert(checkCrcPara.end(), length.begin(), length.end());
                 int ret = sendReqWaitResp(checkCrcPara, responseData);
                 if (ret || !checkCrcPara.size() || checkCrcPara[0] != 0x71)
-                    return VbfDownloadLib::RESULT::CALC_CRC32_FAIL;
+                    return DyUdsDownloadLib::RESULT::CALC_CRC32_FAIL;
             }
             // 在刷写一个block之后执行用户自定义服务
             for (const auto &userDefineService: dataBlock.ServiceAfterDownload)
@@ -330,7 +330,7 @@ int EcuDownLoader::startDownLoad()
                 int ret = sendReqWaitResp(reqData, respData);
                 if (ret || search(respData.begin(), respData.end(),
                                   userDefineService.checkedRespData.begin(), userDefineService.checkedRespData.end()) == respData.end())
-                    return VbfDownloadLib::RESULT::USERSERVICE_ERROR;
+                    return DyUdsDownloadLib::RESULT::USERSERVICE_ERROR;
             }
 
         }
@@ -342,7 +342,7 @@ int EcuDownLoader::startDownLoad()
             vector<char> responseData;
             ret=sendReqWaitResp(runcalladdrdata, responseData, 15000);
             if(ret || !responseData.size() || responseData[0] != 0x71)
-                return VbfDownloadLib::RESULT::CALL_FAIL;
+                return DyUdsDownloadLib::RESULT::CALL_FAIL;
         }
 
         // 执行每个文件刷写后用户自定义服务
@@ -353,11 +353,11 @@ int EcuDownLoader::startDownLoad()
             int ret = sendReqWaitResp(reqData, respData);
             if (ret || search(respData.begin(), respData.end(),
                               userDefineService.checkedRespData.begin(), userDefineService.checkedRespData.end()) == respData.end())
-                return VbfDownloadLib::RESULT::USERSERVICE_ERROR;
+                return DyUdsDownloadLib::RESULT::USERSERVICE_ERROR;
 
         }
     }
-    return VbfDownloadLib::RESULT::SUCCESS;
+    return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
 int EcuDownLoader::sendReqWaitResp(const vector<char> &requsetData, vector<char> &responseData, int maxWaitTimeNrc)

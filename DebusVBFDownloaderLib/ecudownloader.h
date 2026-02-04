@@ -12,14 +12,14 @@ class EcuDownLoader
 {
 public:
     EcuDownLoader();
-    int startDownloader(VbfDownloadLib::downloadresultcb cb);
+    int startDownloader(DyUdsDownloadLib::downloadresultcb cb);
     int stopDownloader();
     void setEcuName(const string &ecuName);
     void enableEcu(bool enable);
     string getEcuName();
     bool isEnable();
-    void setDownLoadInsTransPort(VbfDownloadLib::TransProtocol protocol, const string &chnName);
-    VbfDownloadLib::TransProtocol getUsedProtocol();
+    void setDownLoadInsTransPort(DyUdsDownloadLib::TransProtocol protocol, const string &chnName);
+    DyUdsDownloadLib::TransProtocol getUsedProtocol();
 
 private:
     string m_ecuName;
@@ -27,8 +27,8 @@ private:
     bool m_isEnable = false;
     bool m_isdownloadRunning = false;
     thread m_downLoadThread;
-    VbfDownloadLib::downloadresultcb callbackFunc;
-    VbfDownloadLib::TransProtocol m_protocol;
+    DyUdsDownloadLib::downloadresultcb callbackFunc;
+    DyUdsDownloadLib::TransProtocol m_protocol;
 
     int configChannelParameter();
     int enterDownLoadSession();

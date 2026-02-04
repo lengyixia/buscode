@@ -4,41 +4,41 @@
 #include "DebusVbfParser_global.h"
 #include "ecudownloader.h"
 
-vector<pair<VbfDownloadLib::VBFFILEHANDLE, VbfFileToDownLoadPtr>> VbfDownLoaderManager::m_loadedVbfInfo;
-VbfDownloadLib::DiagParamitCpp VbfDownLoaderManager::m_diagnoseParameter;
-vector<pair<VbfDownloadLib::DOWNLOADINS, EcuDownLoaderPtr>> VbfDownLoaderManager::m_configEcu;
-VbfDownloadLib::UserServiceInFlush VbfDownLoaderManager::userServiceInfo;
+vector<pair<DyUdsDownloadLib::VBFFILEHANDLE, VbfFileToDownLoadPtr>> VbfDownLoaderManager::m_loadedVbfInfo;
+DyUdsDownloadLib::DiagParamitCpp VbfDownLoaderManager::m_diagnoseParameter;
+vector<pair<DyUdsDownloadLib::DOWNLOADINS, EcuDownLoaderPtr>> VbfDownLoaderManager::m_configEcu;
+DyUdsDownloadLib::UserServiceInFlush VbfDownLoaderManager::userServiceInfo;
 
 VbfDownLoaderManager::VbfDownLoaderManager()
 {
     m_vbfParser = std::make_shared<DebusVbfParser>();
 }
 
-int VbfDownLoaderManager::loadVbfFile(const string &vbfPath, VbfDownloadLib::VBFFILEHANDLE *handle)
+int VbfDownLoaderManager::loadVbfFile(const string &vbfPath, DyUdsDownloadLib::VBFFILEHANDLE *handle)
 {
     VbfFileToDownLoadPtr vbfFileInfo = make_shared<VbfFileToDownLoad>();
     int ret = m_vbfParser->parseVbfFile(vbfPath, &vbfFileInfo->vbfInfo);
     if (ret) // 解析成功
-        return VbfDownloadLib::RESULT::PARSE_VBF_ERROR;
+        return DyUdsDownloadLib::RESULT::PARSE_VBF_ERROR;
     *handle = (uint64_t)vbfFileInfo.get();
     m_loadedVbfInfo.push_back({*handle, vbfFileInfo});
-    return VbfDownloadLib::RESULT::SUCCESS;
+    return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
-int VbfDownLoaderManager::removeVbfFile(VbfDownloadLib::VBFFILEHANDLE handle)
+int VbfDownLoaderManager::removeVbfFile(DyUdsDownloadLib::VBFFILEHANDLE handle)
 {
     for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
     {
         if (it->first == handle)
         {
             m_loadedVbfInfo.erase(it);
-            return VbfDownloadLib::RESULT::SUCCESS;
+            return DyUdsDownloadLib::RESULT::SUCCESS;
         }
     }
-    return VbfDownloadLib::RESULT::FIND_FILE_ERROR;
+    return DyUdsDownloadLib::RESULT::FIND_FILE_ERROR;
 }
 
-int VbfDownLoaderManager::moveUpVbfFile(VbfDownloadLib::VBFFILEHANDLE handle)
+int VbfDownLoaderManager::moveUpVbfFile(DyUdsDownloadLib::VBFFILEHANDLE handle)
 {
     for (int i = 0; i < (int)m_loadedVbfInfo.size(); i++)
     {
@@ -47,53 +47,53 @@ int VbfDownLoaderManager::moveUpVbfFile(VbfDownloadLib::VBFFILEHANDLE handle)
             if (i > 0)
             {
                 swap(m_loadedVbfInfo[i - 1], m_loadedVbfInfo[i]);
-                return VbfDownloadLib::RESULT::SUCCESS;
+                return DyUdsDownloadLib::RESULT::SUCCESS;
             }
-            return VbfDownloadLib::RESULT::TOP_FILE_MOVE_UP_FORBIDDEN;
+            return DyUdsDownloadLib::RESULT::TOP_FILE_MOVE_UP_FORBIDDEN;
         }
     }
-    return VbfDownloadLib::RESULT::FIND_FILE_ERROR;
+    return DyUdsDownloadLib::RESULT::FIND_FILE_ERROR;
 }
 
-int VbfDownLoaderManager::addServiceAfterFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, const UserDefineService &userService)
+int VbfDownLoaderManager::addServiceAfterFileFlush(DyUdsDownloadLib::VBFFILEHANDLE handle, const UserDefineService &userService)
 {
     for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
     {
         if (it->first == handle)
         {
             it->second->afterFlush.push_back(userService);
-            return VbfDownloadLib::RESULT::SUCCESS;
+            return DyUdsDownloadLib::RESULT::SUCCESS;
         }
     }
-    return VbfDownloadLib::RESULT::FIND_FILE_ERROR;
+    return DyUdsDownloadLib::RESULT::FIND_FILE_ERROR;
 }
 
 int VbfDownLoaderManager::addServiceBeforeFlush(const UserDefineService &userService)
 {
     userServiceInfo.serviceBeforeFlush.push_back(userService);
-    return VbfDownloadLib::RESULT::SUCCESS;
+    return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
 int VbfDownLoaderManager::addServiceAfterFlush(const UserDefineService &userService)
 {
     userServiceInfo.serviceAfterFlush.push_back(userService);
-    return VbfDownloadLib::RESULT::SUCCESS;
+    return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
-int VbfDownLoaderManager::clearServiceBeforeFileFlush(VbfDownloadLib::VBFFILEHANDLE handle)
+int VbfDownLoaderManager::clearServiceBeforeFileFlush(DyUdsDownloadLib::VBFFILEHANDLE handle)
 {
     for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
     {
         if (it->first == handle)
         {
             it->second->beforeFlush.clear();
-            return VbfDownloadLib::RESULT::SUCCESS;
+            return DyUdsDownloadLib::RESULT::SUCCESS;
         }
     }
-    return VbfDownloadLib::RESULT::FIND_FILE_ERROR;
+    return DyUdsDownloadLib::RESULT::FIND_FILE_ERROR;
 }
 
-int VbfDownLoaderManager::getUserServiceBeforeFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, UserDefineService *buffer, int length, int *realLength)
+int VbfDownLoaderManager::getUserServiceBeforeFileFlush(DyUdsDownloadLib::VBFFILEHANDLE handle, UserDefineService *buffer, int length, int *realLength)
 {
     int row = 0;
     for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
@@ -102,7 +102,7 @@ int VbfDownLoaderManager::getUserServiceBeforeFileFlush(VbfDownloadLib::VBFFILEH
         {
             if (length < (int)it->second->beforeFlush.size())
             {
-                return VbfDownloadLib::RESULT::NOENOUGH_SPACE;
+                return DyUdsDownloadLib::RESULT::NOENOUGH_SPACE;
             }
             for (const auto &userService: it->second->beforeFlush)
             {
@@ -113,26 +113,26 @@ int VbfDownLoaderManager::getUserServiceBeforeFileFlush(VbfDownloadLib::VBFFILEH
                 row++;
             }
             *realLength = it->second->beforeFlush.size();
-            return VbfDownloadLib::RESULT::SUCCESS;
+            return DyUdsDownloadLib::RESULT::SUCCESS;
         }
     }
-    return VbfDownloadLib::RESULT::FIND_FILE_ERROR;
+    return DyUdsDownloadLib::RESULT::FIND_FILE_ERROR;
 }
 
-int VbfDownLoaderManager::clearServiceAfterFileFlush(VbfDownloadLib::VBFFILEHANDLE handle)
+int VbfDownLoaderManager::clearServiceAfterFileFlush(DyUdsDownloadLib::VBFFILEHANDLE handle)
 {
     for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
     {
         if (it->first == handle)
         {
             it->second->afterFlush.clear();
-            return VbfDownloadLib::RESULT::SUCCESS;
+            return DyUdsDownloadLib::RESULT::SUCCESS;
         }
     }
-    return VbfDownloadLib::RESULT::FIND_FILE_ERROR;
+    return DyUdsDownloadLib::RESULT::FIND_FILE_ERROR;
 }
 
-int VbfDownLoaderManager::getUserServiceAfterFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, UserDefineService *buffer, int length, int *realLength)
+int VbfDownLoaderManager::getUserServiceAfterFileFlush(DyUdsDownloadLib::VBFFILEHANDLE handle, UserDefineService *buffer, int length, int *realLength)
 {
     for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
     {
@@ -140,7 +140,7 @@ int VbfDownLoaderManager::getUserServiceAfterFileFlush(VbfDownloadLib::VBFFILEHA
         {
             if (length < (int)it->second->afterFlush.size())
             {
-                return VbfDownloadLib::RESULT::NOENOUGH_SPACE;
+                return DyUdsDownloadLib::RESULT::NOENOUGH_SPACE;
             }
             int row = 0;
             for (const auto &userService: it->second->afterFlush)
@@ -152,22 +152,22 @@ int VbfDownLoaderManager::getUserServiceAfterFileFlush(VbfDownloadLib::VBFFILEHA
                 row++;
             }
             *realLength = it->second->afterFlush.size();
-            return VbfDownloadLib::RESULT::SUCCESS;
+            return DyUdsDownloadLib::RESULT::SUCCESS;
         }
     }
-    return VbfDownloadLib::RESULT::FIND_FILE_ERROR;
+    return DyUdsDownloadLib::RESULT::FIND_FILE_ERROR;
 }
 
 int VbfDownLoaderManager::clearUserServiceAfterFlush()
 {
     userServiceInfo.serviceAfterFlush.clear();
-    return VbfDownloadLib::RESULT::SUCCESS;
+    return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
 int VbfDownLoaderManager::getUserServiceAfterFlush(UserDefineService *buffer, int length, int *realLength)
 {
     if (length < (int)userServiceInfo.serviceAfterFlush.size())
-        return VbfDownloadLib::RESULT::NOENOUGH_SPACE;
+        return DyUdsDownloadLib::RESULT::NOENOUGH_SPACE;
 
     int row = 0;
     for (const auto &userService: userServiceInfo.serviceAfterFlush)
@@ -179,19 +179,19 @@ int VbfDownLoaderManager::getUserServiceAfterFlush(UserDefineService *buffer, in
         row ++;
     }
     *realLength = userServiceInfo.serviceAfterFlush.size();
-    return VbfDownloadLib::RESULT::SUCCESS;
+    return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
 int VbfDownLoaderManager::clearUserServiceBeforeFlush()
 {
     userServiceInfo.serviceBeforeFlush.clear();
-    return VbfDownloadLib::RESULT::SUCCESS;
+    return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
 int VbfDownLoaderManager::getUserServiceBeforeFlush(UserDefineService *buffer, int length, int *realLength)
 {
     if (length < (int)userServiceInfo.serviceBeforeFlush.size())
-        return VbfDownloadLib::RESULT::NOENOUGH_SPACE;
+        return DyUdsDownloadLib::RESULT::NOENOUGH_SPACE;
     int row = 0;
     for (const auto &userService: userServiceInfo.serviceBeforeFlush)
     {
@@ -202,23 +202,23 @@ int VbfDownLoaderManager::getUserServiceBeforeFlush(UserDefineService *buffer, i
         row ++;
     }
     *realLength = userServiceInfo.serviceBeforeFlush.size();
-    return VbfDownloadLib::RESULT::SUCCESS;
+    return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
-int VbfDownLoaderManager::addServiceBeforeFileFlush(VbfDownloadLib::VBFFILEHANDLE handle, const UserDefineService &userService)
+int VbfDownLoaderManager::addServiceBeforeFileFlush(DyUdsDownloadLib::VBFFILEHANDLE handle, const UserDefineService &userService)
 {
     for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
     {
         if (it->first == handle)
         {
             it->second->beforeFlush.push_back(userService);
-            return VbfDownloadLib::RESULT::SUCCESS;
+            return DyUdsDownloadLib::RESULT::SUCCESS;
         }
     }
-    return VbfDownloadLib::RESULT::FIND_FILE_ERROR;
+    return DyUdsDownloadLib::RESULT::FIND_FILE_ERROR;
 }
 
-int VbfDownLoaderManager::getVbfInfo(VbfDownloadLib::VBFFILEHANDLE handle, VbfDownloadLib::VbfFileInfo *vbfInfo)
+int VbfDownLoaderManager::getVbfInfo(DyUdsDownloadLib::VBFFILEHANDLE handle, DyUdsDownloadLib::VbfFileInfo *vbfInfo)
 {
     for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
     {
@@ -230,13 +230,13 @@ int VbfDownLoaderManager::getVbfInfo(VbfDownloadLib::VBFFILEHANDLE handle, VbfDo
             vbfInfo->sizeAfterFlush = it->second->afterFlush.size();
             vbfInfo->beforeFlush = it->second->beforeFlush.data();
             vbfInfo->sizeBeforeFlush = it->second->beforeFlush.size();
-            return VbfDownloadLib::RESULT::SUCCESS;
+            return DyUdsDownloadLib::RESULT::SUCCESS;
         }
     }
-    return VbfDownloadLib::RESULT::FIND_FILE_ERROR;
+    return DyUdsDownloadLib::RESULT::FIND_FILE_ERROR;
 }
 
-int VbfDownLoaderManager::setTransParamiter(const VbfDownloadLib::DiagParamit *para)
+int VbfDownLoaderManager::setTransParamiter(const DyUdsDownloadLib::DiagParamit *para)
 {
     m_diagnoseParameter.transPara = para->transPara;
     m_diagnoseParameter.protocol = para->protocol;
@@ -247,10 +247,10 @@ int VbfDownLoaderManager::setTransParamiter(const VbfDownloadLib::DiagParamit *p
     m_diagnoseParameter.unlockParameter.calcKeyVariant = para->unlockParameter.calcKeyVariant;
     m_diagnoseParameter.routingIdDef = para->routingIdDef;
     m_diagnoseParameter.enableTesterPresent = para->enableTesterPresent;
-    return VbfDownloadLib::RESULT::SUCCESS;
+    return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
-int VbfDownLoaderManager::getTransParameter(VbfDownloadLib::DiagParamit *para)
+int VbfDownLoaderManager::getTransParameter(DyUdsDownloadLib::DiagParamit *para)
 {
     para->transPara = m_diagnoseParameter.transPara;
     para->routingIdDef = m_diagnoseParameter.routingIdDef;
@@ -280,56 +280,56 @@ int VbfDownLoaderManager::getTransParameter(VbfDownloadLib::DiagParamit *para)
     {
         para->unlockParameter.calcKeyVariant = nullptr;
     }
-        return VbfDownloadLib::RESULT::SUCCESS;
+        return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
-VbfDownloadLib::DiagParamitCpp VbfDownLoaderManager::getDiagnoseParameter()
+DyUdsDownloadLib::DiagParamitCpp VbfDownLoaderManager::getDiagnoseParameter()
 {
     return m_diagnoseParameter;
 }
 
-VbfDownloadLib::UserServiceInFlush VbfDownLoaderManager::getUserServiceInFlush()
+DyUdsDownloadLib::UserServiceInFlush VbfDownLoaderManager::getUserServiceInFlush()
 {
     return userServiceInfo;
 }
 
-vector<pair<VbfDownloadLib::VBFFILEHANDLE, VbfFileToDownLoadPtr> > VbfDownLoaderManager::getLoadedFiles()
+vector<pair<DyUdsDownloadLib::VBFFILEHANDLE, VbfFileToDownLoadPtr> > VbfDownLoaderManager::getLoadedFiles()
 {
     return m_loadedVbfInfo;
 }
 
-int VbfDownLoaderManager::createEcuInstance(VbfDownloadLib::DOWNLOADINS *handle)
+int VbfDownLoaderManager::createEcuInstance(DyUdsDownloadLib::DOWNLOADINS *handle)
 {
     EcuDownLoaderPtr ecuPtr = make_shared<EcuDownLoader>();
     *handle = (uint64_t)ecuPtr.get();
     m_configEcu.push_back({*handle, ecuPtr});
-    return VbfDownloadLib::RESULT::SUCCESS;
+    return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
-int VbfDownLoaderManager::removeEcuInstance(VbfDownloadLib::DOWNLOADINS handle)
+int VbfDownLoaderManager::removeEcuInstance(DyUdsDownloadLib::DOWNLOADINS handle)
 {
     for (auto it = m_configEcu.begin(); it != m_configEcu.end(); it++)
     {
         if (it->first == handle)
-            return VbfDownloadLib::RESULT::SUCCESS;
+            return DyUdsDownloadLib::RESULT::SUCCESS;
     }
-    return VbfDownloadLib::RESULT::FIND_ECU_ERROR;
+    return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
 }
 
-int VbfDownLoaderManager::setEcuName(VbfDownloadLib::DOWNLOADINS handle, const string &ecuName)
+int VbfDownLoaderManager::setEcuName(DyUdsDownloadLib::DOWNLOADINS handle, const string &ecuName)
 {
     for (auto it = m_configEcu.begin(); it != m_configEcu.end(); it++)
     {
         if (it->first == handle)
         {
             it->second->setEcuName(ecuName);
-            return VbfDownloadLib::RESULT::SUCCESS;
+            return DyUdsDownloadLib::RESULT::SUCCESS;
         }
     }
-    return VbfDownloadLib::RESULT::FIND_ECU_ERROR;
+    return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
 }
 
-int VbfDownLoaderManager::getEcuName(VbfDownloadLib::DOWNLOADINS handle, char *ecuName, int bufferLength)
+int VbfDownLoaderManager::getEcuName(DyUdsDownloadLib::DOWNLOADINS handle, char *ecuName, int bufferLength)
 {
     for (auto it = m_configEcu.begin(); it != m_configEcu.end(); it++)
     {
@@ -337,28 +337,28 @@ int VbfDownLoaderManager::getEcuName(VbfDownloadLib::DOWNLOADINS handle, char *e
         {
             string ecuStr = it->second->getEcuName();
             if (ecuStr.size() > bufferLength)
-                return VbfDownloadLib::RESULT::NOENOUGH_SPACE;
+                return DyUdsDownloadLib::RESULT::NOENOUGH_SPACE;
             memcpy(ecuName, ecuStr.data(), ecuStr.size());
-            return VbfDownloadLib::RESULT::SUCCESS;
+            return DyUdsDownloadLib::RESULT::SUCCESS;
         }
     }
-    return VbfDownloadLib::RESULT::FIND_ECU_ERROR;
+    return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
 }
 
-int VbfDownLoaderManager::setEcuState(VbfDownloadLib::DOWNLOADINS handle, bool enable)
+int VbfDownLoaderManager::setEcuState(DyUdsDownloadLib::DOWNLOADINS handle, bool enable)
 {
     for (auto it = m_configEcu.begin(); it != m_configEcu.end(); it++)
     {
         if (it->first == handle)
         {
             it->second->enableEcu(enable);
-            return VbfDownloadLib::RESULT::SUCCESS;
+            return DyUdsDownloadLib::RESULT::SUCCESS;
         }
     }
-    return VbfDownloadLib::RESULT::FIND_ECU_ERROR;
+    return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
 }
 
-int VbfDownLoaderManager::setTransportParams(VbfDownloadLib::DOWNLOADINS handle, VbfDownloadLib::TransProtocol protocol, const string &portName)
+int VbfDownLoaderManager::setTransportParams(DyUdsDownloadLib::DOWNLOADINS handle, DyUdsDownloadLib::TransProtocol protocol, const string &portName)
 {
     m_diagnoseParameter.protocol = protocol;
     for (auto &ecuInstance: m_configEcu)
@@ -366,27 +366,27 @@ int VbfDownLoaderManager::setTransportParams(VbfDownloadLib::DOWNLOADINS handle,
         if (ecuInstance.first == handle)
         {
             ecuInstance.second->setDownLoadInsTransPort(protocol, portName);
-            return VbfDownloadLib::RESULT::SUCCESS;
+            return DyUdsDownloadLib::RESULT::SUCCESS;
         }
     }
-    return VbfDownloadLib::RESULT::FIND_ECU_ERROR;
+    return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
 }
 
-int VbfDownLoaderManager::startDownLoad(VbfDownloadLib::DOWNLOADINS ins, VbfDownloadLib::downloadresultcb cb)
+int VbfDownLoaderManager::startDownLoad(DyUdsDownloadLib::DOWNLOADINS ins, DyUdsDownloadLib::downloadresultcb cb)
 {
     for (const auto &configEcu: m_configEcu)
     {
         if (configEcu.first == ins)
         {
             configEcu.second->startDownloader(cb);
-            return VbfDownloadLib::RESULT::SUCCESS;
+            return DyUdsDownloadLib::RESULT::SUCCESS;
         }
 
     }
-    return VbfDownloadLib::RESULT::FIND_ECU_ERROR;
+    return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
 }
 
-int VbfDownLoaderManager::stopDownLoad(VbfDownloadLib::DOWNLOADINS ins)
+int VbfDownLoaderManager::stopDownLoad(DyUdsDownloadLib::DOWNLOADINS ins)
 {
     for (const auto &configEcu: m_configEcu)
     {
@@ -394,9 +394,9 @@ int VbfDownLoaderManager::stopDownLoad(VbfDownloadLib::DOWNLOADINS ins)
         {
             configEcu.second->stopDownloader();
         }
-        return VbfDownloadLib::RESULT::SUCCESS;
+        return DyUdsDownloadLib::RESULT::SUCCESS;
     }
-    return VbfDownloadLib::RESULT::FIND_ECU_ERROR;
+    return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
 }
 
 int VbfDownLoaderManager::checkEraseRoutineIdValid()
@@ -406,15 +406,15 @@ int VbfDownLoaderManager::checkEraseRoutineIdValid()
         if (!it->second->vbfInfo.eraseBlocks.empty())
         {
             if (m_diagnoseParameter.routingIdDef.eraseFlashId.id < 0)
-                return VbfDownloadLib::RESULT::ROUTINEID_INVALID;
+                return DyUdsDownloadLib::RESULT::ROUTINEID_INVALID;
         }
     }
-    return VbfDownloadLib::RESULT::SUCCESS;
+    return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
 int VbfDownLoaderManager::checkCalcCrcRoutineIdValid()
 {
-    return m_diagnoseParameter.routingIdDef.checkCrcId.id >= 0? VbfDownloadLib::RESULT::SUCCESS: VbfDownloadLib::RESULT::ROUTINEID_INVALID;
+    return m_diagnoseParameter.routingIdDef.checkCrcId.id >= 0? DyUdsDownloadLib::RESULT::SUCCESS: DyUdsDownloadLib::RESULT::ROUTINEID_INVALID;
 }
 
 int VbfDownLoaderManager::checkActiveBooloaderRoutineIdValid()
@@ -424,27 +424,27 @@ int VbfDownLoaderManager::checkActiveBooloaderRoutineIdValid()
         if (it->second->vbfInfo.callAddr > 0)
         {
             if(m_diagnoseParameter.routingIdDef.activeSecBootloaderId.id<0)
-                return VbfDownloadLib::RESULT::ROUTINEID_INVALID;
+                return DyUdsDownloadLib::RESULT::ROUTINEID_INVALID;
         }
     }
-    return VbfDownloadLib::RESULT::SUCCESS;
+    return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
-int VbfDownLoaderManager::getEcuState(VbfDownloadLib::DOWNLOADINS handle, bool *enable)
+int VbfDownLoaderManager::getEcuState(DyUdsDownloadLib::DOWNLOADINS handle, bool *enable)
 {
     for (const auto &configEcu: m_configEcu)
     {
         if (configEcu.first == handle)
         {
             *enable = configEcu.second->isEnable();
-            return VbfDownloadLib::RESULT::SUCCESS;
+            return DyUdsDownloadLib::RESULT::SUCCESS;
         }
 
     }
-    return VbfDownloadLib::RESULT::FIND_ECU_ERROR;
+    return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
 }
 
-int VbfDownLoaderManager::getTransportParams(VbfDownloadLib::DOWNLOADINS ins, VbfDownloadLib::TransProtocol *protocol, char *buffer, int bufferLen)
+int VbfDownLoaderManager::getTransportParams(DyUdsDownloadLib::DOWNLOADINS ins, DyUdsDownloadLib::TransProtocol *protocol, char *buffer, int bufferLen)
 {
     for (const auto &configEcu: m_configEcu)
     {
@@ -453,13 +453,13 @@ int VbfDownLoaderManager::getTransportParams(VbfDownloadLib::DOWNLOADINS ins, Vb
             string ecuName = configEcu.second->getEcuName();
             if (bufferLen < ecuName.size())
             {
-                return VbfDownloadLib::RESULT::NOENOUGH_SPACE;
+                return DyUdsDownloadLib::RESULT::NOENOUGH_SPACE;
             }
             *protocol = configEcu.second->getUsedProtocol();
             memcpy(buffer, ecuName.data(), ecuName.size());
-            return VbfDownloadLib::RESULT::SUCCESS;
+            return DyUdsDownloadLib::RESULT::SUCCESS;
         }
     }
-    return VbfDownloadLib::RESULT::FIND_ECU_ERROR;
+    return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
 }
 

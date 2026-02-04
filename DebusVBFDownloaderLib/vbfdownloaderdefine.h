@@ -4,10 +4,10 @@
 
 #include "VbfStruct.h"
 
-namespace VbfDownloadLib {
+namespace DyUdsDownloadLib {
 
-typedef uint64_t VBFFILEHANDLE;
-typedef uint64_t DOWNLOADINS;
+typedef uint64_t ProgrammingFileHandle;
+typedef uint64_t ProgrammingInstance;
 
 enum RESULT
 {
@@ -144,8 +144,26 @@ struct UserServiceInFlush
     std::vector<UserDefineService> serviceAfterFlush;
 };
 
-typedef void (*debugoutputcb)(DOWNLOADINS,const char*,int);
-typedef void (*downloadresultcb)(DOWNLOADINS,int);
+enum ProgramState{
+    BEFORE_SERVICE,
+    PROGRAMMING,
+    PRGRAME_ERROR,
+    PROGRAM_SUCCESS,
+};
+
+struct ProgramRunState{
+    ProgramState state;
+    int progress;
+    int error;
+    char* errorInfo;
+};
+
+struct NoticeInformation{
+    char* name;
+    ProgramRunState runstate;
+};
+
+typedef void (*ProgrammingNotifyCb)(const NoticeInformation* info);
 }
 
 
