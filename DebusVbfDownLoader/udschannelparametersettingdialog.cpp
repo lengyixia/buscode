@@ -41,7 +41,7 @@ void UdsChannelParameterSettingDialog::getTransmitParameter()
 {
     if (exec() == QDialog::Accepted)
     {
-        VbfDownloadLib::DiagParamit diagParamit;
+        DyUdsDownloadLib::DiagParamit diagParamit;
         getTransParameter(&diagParamit);
         if(ui->radioButton->isChecked())
         {
@@ -115,7 +115,8 @@ void UdsChannelParameterSettingDialog::getTransmitParameter()
             }
             diagParamit.routingIdDef.CheckProgrammingPreconditionsId.id=calcCrcId;
         }
-        diagParamit.protocol = VbfDownloadLib::TransProtocol(0);
+        diagParamit.enableTesterPresent = ui->checkBox_testerPresent->isChecked();
+        diagParamit.protocol = DyUdsDownloadLib::TransProtocol(0);
         diagParamit.transPara.docanPara.responseId = ui->lineEdit_responseId->text().toUInt(nullptr, 16);
         diagParamit.transPara.docanPara.requestId = ui->lineEdit_requestId->text().toUInt(nullptr, 16);
         diagParamit.transPara.docanPara.enableFPadding = ui->checkBox_useTransmitFramePadding->isChecked();
@@ -154,7 +155,7 @@ void UdsChannelParameterSettingDialog::on_toolButton_loaddllPath_clicked()
 
 void UdsChannelParameterSettingDialog::initParameter()
 {
-    VbfDownloadLib::DiagParamit para;
+    DyUdsDownloadLib::DiagParamit para;
     int ret = getTransParameter(&para);
     if (!ret)
     {
@@ -176,6 +177,7 @@ void UdsChannelParameterSettingDialog::initParameter()
         {
             ui->comboBox_bBaudrate->setCurrentText(baudrateKeyMap[para.transPara.docanPara.userTransParamit.dbitBaudrate]);
         }
+        ui->checkBox_testerPresent->setChecked(para.enableTesterPresent);
         ui->comboBox_aSamplingpoint->setCurrentText(QString::number(para.transPara.docanPara.userTransParamit.abitSamplePoint, 'f', 2));
         ui->comboBox_bSamplingpoint->setCurrentText(QString::number(para.transPara.docanPara.userTransParamit.dbitSamplePoint, 'f', 2));
         ui->comboBox->setCurrentText(QString::number(para.unlockParameter.unlockLevel));
@@ -207,7 +209,7 @@ void UdsChannelParameterSettingDialog::initParameter()
 
 void UdsChannelParameterSettingDialog::on_buttonBox_accepted()
 {
-    VbfDownloadLib::DiagParamit diagPara;
+    DyUdsDownloadLib::DiagParamit diagPara;
     int ret = getTransParameter(&diagPara);
     if (ret)
     {
@@ -288,7 +290,7 @@ void UdsChannelParameterSettingDialog::on_buttonBox_accepted()
         }
         diagPara.routingIdDef.CheckProgrammingPreconditionsId.id=calcCrcId;
     }
-
+    diagPara.enableTesterPresent = ui->checkBox_testerPresent->isChecked();
     diagPara.transPara.docanPara.responseId = ui->lineEdit_responseId->text().toUInt(nullptr, 16);
     diagPara.transPara.docanPara.requestId = ui->lineEdit_requestId->text().toUInt(nullptr, 16);
     diagPara.transPara.docanPara.enableFPadding = ui->checkBox_useTransmitFramePadding->isChecked();

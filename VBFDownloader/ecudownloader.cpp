@@ -858,15 +858,6 @@ void ECUDownloader::writeLog(const QStringList &logData)
         }
     }
 
-    logWriter->writeLog(logData);
-
-}
-
-void ECUDownloader::displayAndLog(const QString &str,int state, int ret)
-{
-    QStringList list;
-    list<<str<<QString::number(ret);
-    writeLog(list);
     emit runDownLoadStepInfo(str,state,ret);
 }
 

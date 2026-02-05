@@ -29,6 +29,7 @@ LIBS += -L$$lib_out_dir \
 
 INCLUDEPATH += $$PWD/../DebusVbfParser
 INCLUDEPATH += $$PWD/../DeBusComLib/publicheader
+INCLUDEPATH += $$PWD/../DeBusDoip
 
 # Default rules for deployment.
 unix {

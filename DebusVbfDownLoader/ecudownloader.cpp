@@ -9,6 +9,7 @@
 #include <QDebug>
 #include <QMessageBox>
 #include <QDir>
+#include <QDateTime>
 
 const QByteArray DefaultSession = QByteArrayLiteral("\x10\x01");
 const QByteArray ProgrameSession = QByteArrayLiteral("\x10\x02");
@@ -51,11 +52,6 @@ ECUDownloader::ECUDownloader(QWidget *parent)
 
         }
     });
-    int ret = createDownloadTask(&m_instance);
-    if (ret)
-    {
-        // 在窗口打印提示信息，实例化ECU失败
-    }
 }
 
 ECUDownloader::~ECUDownloader()
@@ -63,45 +59,123 @@ ECUDownloader::~ECUDownloader()
     delete ui;
 }
 
-void ECUDownloader::setDownloadTaskName(const QString &taskName)
-{
-    ui->groupBox->setWindowTitle(taskName);
-    ::setDownloadTaskName(m_instance, taskName.toStdString().data());
-}
-
-QString ECUDownloader::getDownloadTaskName()
-{
-    QString result;
-    char buffer[1024] = {0};
-    int ret = ::getDownloadTaskName(m_instance, buffer, 1024);
-    if (!ret)
-        result = buffer;
-    return result;
-}
-
 void ECUDownloader::startDownloadTask()
 {
-    ::startDownLoadTask(m_instance, nullptr);
+    configActiveMessages();
+    auto callFunc = std::bind(&ECUDownloader::flushProgressCallback, this, std::placeholders::_1);
+    auto programFunc = std::bind(&ECUDownloader::flushProgramCallBack, this, std::placeholders::_1);
+    int ret = ::startDownLoadTaskCpp(m_instance, programFunc, callFunc);
+    if (ret)
+    {
+        displayAndLog("Parameter Settings Fail", 0, ret);
+    }
 }
 
 bool ECUDownloader::isDownloadTaskEnable()
 {
-    bool enable;
-    if (!::getDownloadTaskEnable(m_instance, &enable))
-        return enable;
-    return false;
+    return ui->groupBox->isChecked();
+}
+
+void ECUDownloader::setDownloadTeskEnable(bool enable)
+{
+    ui->groupBox->setEnabled(enable);
 }
 
 QString ECUDownloader::getUsedChannelName()
 {
     QString result;
-    VbfDownloadLib::TransProtocol protocol;
+    DyUdsDownloadLib::TransProtocol protocol;
     char channelName[255];
     if (!::getTransportParams(m_instance, &protocol, channelName, 255));
     {
         result = channelName;
     }
     return result;
+}
+
+void ECUDownloader::setUsedChannelName(const QString &channelName)
+{
+    DyUdsDownloadLib::TransProtocol protocol;
+    char chnBuffer[255];
+    if (::getTransportParams(m_instance, &protocol, chnBuffer, 255));
+    {
+        return;
+    }
+    ::setTransportParams(m_instance, protocol, channelName.toStdString().data());
+}
+
+QString ECUDownloader::getDownloadTaskName()
+{
+
+}
+
+void ECUDownloader::setDownloadTaskName(const QString &taskName)
+{
+    int ret = createDownloadTask(&m_instance, taskName.toStdString().data());
+    if (ret)
+    {
+        // 在窗口打印提示信息，实例化ECU失败
+    }
+    ui->groupBox->setTitle(taskName);
+}
+
+void ECUDownloader::configActiveMessages()
+{
+    // 设定激活信息
+    auto &periodicMessageList = MainWindow::getActivePeriodicMessageList();
+    int index = 0;
+    for (const auto &periodicMessage: periodicMessageList)
+    {
+        TxDataMessage message;
+        message.m_Id.canId = periodicMessage.getMessageId();
+        message.option.CanOption.option = 0;
+        if (periodicMessage.getFrameType() == 1)
+        {
+            message.option.CanOption.option |= (0x1 << 7);
+            message.option.CanOption.frameType = 0;
+        }
+        if (periodicMessage.isEnableBrs())
+        {
+            message.option.CanOption.option |= (0x1 << 6);
+        }
+        QByteArray array = periodicMessage.getData();
+        message.data = (c_uint8_t*)array.data();
+        message.dataLen = array.size();
+        SetCycleMsgInHw(ui->comboBox->currentText().toLatin1().data(), index, periodicMessage.getMessagePeriod(), periodicMessage.getMessageDelay(), &message);
+        EnableCycleMsgInHw(ui->comboBox->currentText().toLatin1().data(),index++,true);
+    }
+}
+
+void ECUDownloader::flushProgressCallback(int progress)
+{
+    QMetaObject::invokeMethod(ui->progressBar, "setValue", Qt::QueuedConnection,
+                              Q_ARG(int, progress));
+}
+
+void ECUDownloader::flushProgramCallBack(const DyUdsDownloadLib::NoticeInformation *info)
+{
+    qDebug() << info->runstate.state;
+    QMetaObject::invokeMethod(this, "displayAndLog", Qt::QueuedConnection,
+                              Q_ARG(const QString &, QString("%1 %2").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(info->runstate.errorInfo)),
+                              Q_ARG(int, info->runstate.state),
+                              Q_ARG(int, info->runstate.error));
+}
+
+DyUdsDownloadLib::TransProtocol ECUDownloader::getUsedProtocol()
+{
+    DyUdsDownloadLib::TransProtocol result;
+    char channelName[255];
+    ::getTransportParams(m_instance, &result, channelName, 255);
+    return result;
+}
+
+void ECUDownloader::setUsedProtocol(DyUdsDownloadLib::TransProtocol protocol)
+{
+    DyUdsDownloadLib::TransProtocol tranProtocol;
+    char channelName[255];
+    if (::getTransportParams(m_instance, &tranProtocol, channelName, 255))
+        return;
+    ::setTransportParams(m_instance, protocol, channelName);
 }
 
 void ECUDownloader::updateCanChannel(const QStringList &list)
@@ -114,7 +188,7 @@ void ECUDownloader::updateCanChannel(const QStringList &list)
 
 void ECUDownloader::on_comboBox_currentIndexChanged(const QString &arg1)
 {
-    setTransportParams(m_instance, VbfDownloadLib::TransProtocol::TransByDoCan, arg1.toStdString().data());
+    setTransportParams(m_instance, DyUdsDownloadLib::TransProtocol::TransByDoCan, arg1.toStdString().data());
 }
 
 void ECUDownloader::on_testConnect_clicked()
@@ -124,10 +198,20 @@ void ECUDownloader::on_testConnect_clicked()
 
 void ECUDownloader::on_pushButton_clicked()
 {
-    ::startDownLoadTask(m_instance, nullptr);
+    configActiveMessages();
+    auto callFunc = std::bind(&ECUDownloader::flushProgressCallback, this, std::placeholders::_1);
+    auto programFunc = std::bind(&ECUDownloader::flushProgramCallBack, this, std::placeholders::_1);
+    int ret = ::startDownLoadTaskCpp(m_instance, programFunc, callFunc);
+    if (ret)
+    {
+        displayAndLog("Parameter Settings Fail", 0, ret);
+    }
 }
 
-void ECUDownloader::on_groupBox_toggled(bool arg1)
+void ECUDownloader::displayAndLog(const QString &str, int state, int ret)
 {
-    ::setDownloadTaskEnable(m_instance, arg1);
+    QStringList list;
+    list << str << QString::number(ret);
+    emit runDownLoadStepInfo(str, state, ret);
 }
+
