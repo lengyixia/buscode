@@ -6,7 +6,7 @@
 int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
-    vbfDownloadLibInit();
+    DyDownloadLibInit();
     char dllPath[512];
     getDebusDllPath(dllPath,512);
     QString path(dllPath);

@@ -11,24 +11,23 @@ using namespace std;
 class EcuDownLoader
 {
 public:
-    EcuDownLoader();
-    int startDownloader(DyUdsDownloadLib::downloadresultcb cb);
+    EcuDownLoader(const string &name);
+    string getTaskName();
+    int startDownloader(DyUdsDownloadLib::ProgrammingNotifyFunc cb, DyUdsDownloadLib::DownloadProgressFunc);
     int stopDownloader();
-    void setEcuName(const string &ecuName);
-    void enableEcu(bool enable);
-    string getEcuName();
-    bool isEnable();
     void setDownLoadInsTransPort(DyUdsDownloadLib::TransProtocol protocol, const string &chnName);
     DyUdsDownloadLib::TransProtocol getUsedProtocol();
 
 private:
-    string m_ecuName;
+    string m_taskName;
     string m_channelName;
-    bool m_isEnable = false;
     bool m_isdownloadRunning = false;
     thread m_downLoadThread;
-    DyUdsDownloadLib::downloadresultcb callbackFunc;
+    DyUdsDownloadLib::ProgrammingNotifyFunc programmingCb = nullptr;
+    DyUdsDownloadLib::DownloadProgressFunc progressCb = nullptr;
     DyUdsDownloadLib::TransProtocol m_protocol;
+    DyUdsDownloadLib::NoticeInformation m_noticeInformation;
+    DyUdsDownloadLib::NoticeInformationCpp m_noticeInformationCpp;
 
     int configChannelParameter();
     int enterDownLoadSession();
@@ -38,7 +37,8 @@ private:
     int parse0x34Response(const vector<char>& resp);
     vector<char> pack0x36SendData(vector<char>& resp, int& lastBlock, int blockSize);
     vector<char> makeRoutingControlData(uint16_t routingId, int routingControltype, vector<char>& para);
-    void runCallBackFunc(int ret);
+    void runProgramCallback(const string& errinfo, int ret, DyUdsDownloadLib::ProgramState state);
+    void runProgressCallback(int progress);
     int enterDefaultSession();
     int beforeDownLoad();
     int afterDownLoad();

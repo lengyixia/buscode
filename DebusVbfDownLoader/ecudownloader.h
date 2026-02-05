@@ -31,11 +31,18 @@ class ECUDownloader : public QWidget
 public:
     explicit ECUDownloader(QWidget *parent = nullptr);
     ~ECUDownloader();
-    void setDownloadTaskName(const QString &taskName);
-    QString getDownloadTaskName();
     void startDownloadTask();
     bool isDownloadTaskEnable();
+    void setDownloadTeskEnable(bool enable);
     QString getUsedChannelName();
+    void setUsedChannelName(const QString &channelName);
+    QString getDownloadTaskName();
+    void setDownloadTaskName(const QString &taskName);
+    void configActiveMessages();
+    void flushProgressCallback(int progress);
+    void flushProgramCallBack(const DyUdsDownloadLib::NoticeInformation* info);
+    DyUdsDownloadLib::TransProtocol getUsedProtocol();
+    void setUsedProtocol(DyUdsDownloadLib::TransProtocol protocol);
 
 signals:
     void runDownLoadStepInfo(const QString& info,int runState,int ret);
@@ -50,14 +57,16 @@ private slots:
 
     void on_pushButton_clicked();
 
-    void on_groupBox_toggled(bool arg1);
 
 private:
     Ui::ECUDownloader *ui;
     static QStringList canChnUsedList;
     QString m_chnName;
     QString defaultStyle;
-    VbfDownloadLib::DOWNLOADINS m_instance = 0;
+    DyUdsDownloadLib::ProgrammingInstance m_instance = 0;
+
+public slots:
+    void displayAndLog(const QString& str, int state, int ret);
 };
 
 #endif // ECUDOWNLOADER_H

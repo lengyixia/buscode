@@ -15,7 +15,7 @@ class FlashingFileConfigDialog : public QDialog
     Q_OBJECT
 
 public:
-    explicit FlashingFileConfigDialog(FlushConfigWidgetType widgetType = FlushConfigWidgetType::FlushConfigDialog, const VbfDownloadLib::VBFFILEHANDLE &handle = 0, QWidget *parent = nullptr);
+    explicit FlashingFileConfigDialog(FlushConfigWidgetType widgetType = FlushConfigWidgetType::FlushConfigDialog, const DyUdsDownloadLib::ProgrammingFileHandle &handle = 0, QWidget *parent = nullptr);
     int getFlashingConfig();
     ~FlashingFileConfigDialog();
 
@@ -30,7 +30,7 @@ private slots:
 private:
     Ui::FlashingFileConfigDialog *ui;
     FlushConfigWidgetType m_widgetType;
-    VbfDownloadLib::VBFFILEHANDLE m_handle;
+    DyUdsDownloadLib::ProgrammingFileHandle m_handle;
     void addServiceOnTablewidget(QTableWidget *widget);
     void delServiceOnTablewidget(QTableWidget *widget);
     void upperServiceOnTablewidget(QTableWidget *widget);

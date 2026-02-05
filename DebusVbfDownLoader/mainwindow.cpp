@@ -22,7 +22,7 @@
 #include <QCloseEvent>
 
 QList<ActivePeriodicMessage> MainWindow::m_activeMessageList;
-QList<QPair<QString, VbfDownloadLib::VBFFILEHANDLE>> MainWindow::m_handleList;
+QList<QPair<QString, DyUdsDownloadLib::ProgrammingFileHandle>> MainWindow::m_handleList;
 bool MainWindow::m_enableActiveMessage = false;
 
 #define ITEM_ROLE Qt::UserRole + 1
@@ -48,7 +48,7 @@ MainWindow::MainWindow(QWidget *parent)
         {
             auto w=layout->itemAtPosition(i,j)->widget();
             auto ecu=qobject_cast<ECUDownloader*>(w);
-            ecu->setDownloadTaskName(QString("ECU_%1").arg(num++));
+            ecu->setDownloadTaskName(QString("Download Task %1").arg(num++));
             connect(this,&MainWindow::canChannelChanged,ecu,&ECUDownloader::updateCanChannel);
         }
     }
@@ -69,6 +69,8 @@ MainWindow::MainWindow(QWidget *parent)
     SetChnsChangeCallBackOBj(f);
     initToolButton();
     ui->stackedWidget->setCurrentWidget(ui->projectPage);
+    m_projectLoader = new ProjectLoader(*this);
+    m_projectSaver = new ProjectSaver(*this);
 }
 
 MainWindow::~MainWindow()
@@ -78,33 +80,58 @@ MainWindow::~MainWindow()
 
 void MainWindow::initToolButton()
 {
+    m_saveMenu = new QMenu(this);
+    QAction *pact = nullptr;
+    pact = new QAction(tr("Save Project"));
+    connect(pact, &QAction::triggered, this, [=](){
+        if (m_projectLoader->getLoadedProjectPath().isEmpty())
+        {
+             auto savePath = QFileDialog::getSaveFileName(this, tr("Save"), "", "Project Files (*.dyvbf)");
+             m_projectSaver->saveProject(savePath);
+        }
+        else
+        {
+            m_projectSaver->saveProject(m_projectLoader->getLoadedProjectPath());
+        }
 
-}
+    });
+    m_saveMenu->addAction(pact);
+    pact = new QAction(tr("Save As Other Project"));
+    connect(pact, &QAction::triggered, this, [=](){
+        auto savePath = QFileDialog::getSaveFileName(this, tr("Save"), "", "Project Files (*.dyvbf)");
+        m_projectSaver->saveProject(savePath);
+    });
+    m_saveMenu->addAction(pact);
 
-void MainWindow::loadVBFFile(const QString &vbfPath)
-{
-    VbfDownloadLib::VBFFILEHANDLE handle;
-    if (openVbfFile(vbfPath.toUtf8().data(), &handle))
-    {
-        QMessageBox::warning(this, tr("Warning"), tr("Load VBF File error!"));
-        return;
-    }
-    m_handleList.push_back({vbfPath, handle});
-}
-
-VbfDownloadLib::VBFFILEHANDLE MainWindow::getHandleByFilePath(const QString &filePath)
-{
-    for (const auto &handlePair: m_handleList)
-    {
-        if (handlePair.first == filePath)
-            return handlePair.second;
-    }
-    return 0;
+    m_openMenu = new QMenu(this);
+    pact = new QAction("Open In Other Path");
+    connect(pact, &QAction::triggered, this, [=](){
+        if (QMessageBox::question(this, tr("Question"), tr("Are you sure save the Project")) == QMessageBox::Yes)
+        {
+            if (m_projectLoader->getLoadedProjectPath().isEmpty())
+            {
+                 auto savePath = QFileDialog::getSaveFileName(this, tr("Save"), "", "Project Files (*.dyvbf)");
+                 m_projectSaver->saveProject(savePath);
+            }
+            else
+            {
+                m_projectSaver->saveProject(m_projectLoader->getLoadedProjectPath());
+            }
+        }
+        QString loadPath = QFileDialog::getOpenFileName(this, tr("Open"));
+        m_projectLoader->loadProject(loadPath);
+    });
+    m_openMenu->addAction(pact);
 }
 
 QList<ActivePeriodicMessage> &MainWindow::getActivePeriodicMessageList()
 {
     return m_activeMessageList;
+}
+
+void MainWindow::addPeriodicMessage(const QList<ActivePeriodicMessage> &messageList)
+{
+    m_activeMessageList = messageList;
 }
 
 void MainWindow::removeVbfPair(const QString &vbfPath)
@@ -148,6 +175,40 @@ bool MainWindow::isEnableActiveMessage()
     return m_enableActiveMessage;
 }
 
+bool MainWindow::loadVbfFile(const QString &filePath)
+{
+    if (filePath.isEmpty()) return false;
+    DyUdsDownloadLib::ProgrammingFileHandle handle;
+    int ret = openPgmFile(filePath.toUtf8().data(), &handle);
+    if (ret)
+    {
+        QMessageBox::information(this, tr("Warning"), tr("Parse VBF File Error!"));
+    }
+    DyUdsDownloadLib::VbfFileInfo vbfInfo;
+    ret = getPgmFileInfo(handle, &vbfInfo);
+    if (ret)
+        return false;
+    m_handleList.push_back({filePath, handle});
+    return true;
+}
+
+bool MainWindow::getVbfFileInfoByName(const QString &filePath, DyUdsDownloadLib::ProgrammingFileHandle *handle)
+{
+    for (const auto &handlePair: m_handleList)
+    {
+        if(handlePair.first == filePath)
+        {
+            *handle = handlePair.second;
+        }
+    }
+    return false;
+}
+
+QList<QPair<QString, DyUdsDownloadLib::ProgrammingFileHandle> > MainWindow::getHandleList()
+{
+    return m_handleList;
+}
+
 
 void MainWindow::on_toolButton_fileConfig_clicked()
 {
@@ -175,33 +236,6 @@ void MainWindow::on_toolButton_ActiveMessageConfig_clicked()
 
 void MainWindow::on_startAllEcu_clicked()
 {
-    int ret = checkEraseRoutineIdValid();
-    if (ret)
-    {
-        QString str=QString("Critical,Erase Routine Id not configured!"
-                              "Please config Erase Routine Routine Id in Trasmit Setting Window!");
-        QMessageBox::critical(this,"Error",str);
-        return;
-    }
-    ret = checkActiveBooloaderRoutineIdValid();
-    if (ret)
-    {
-        QString str=QString("Critical,Active bootloader Routine Id not configured!"
-                              "Please config Active bootloader Routine Id in Trasmit Setting Window!");
-        QMessageBox::critical(this,"Error",str);
-        return;
-    }
-    ret = checkCalcCrcRoutineIdValid();
-    if (ret)
-    {
-        QString str=QString("Warning! Calc Routine ID not configured,"
-                              "programe will not check CRC after download! Continue?");
-        auto bt=QMessageBox::question(this,"Warning",str);
-        if(bt!=QMessageBox::Yes)
-            return;
-    }
-
-
     auto &&list=ui->ecugroupbox->findChildren<ECUDownloader*>();
     QMap<QString,ECUDownloader*> downloaderMap;
     for(auto& ecu:list)
@@ -221,4 +255,16 @@ void MainWindow::on_startAllEcu_clicked()
     foreach (auto ecu, downloaderMap) {
         ecu->startDownloadTask();
     }
+}
+
+void MainWindow::on_toolButton_save_clicked()
+{
+    m_saveMenu->move(ui->toolButton_save->mapToGlobal(QPoint(0,ui->toolButton_save->height())));
+    m_saveMenu->exec();
+}
+
+void MainWindow::on_toolButton_open_clicked()
+{
+    m_openMenu->move(ui->toolButton_open->mapToGlobal(QPoint(0,ui->toolButton_open->height())));
+    m_openMenu->exec();
 }

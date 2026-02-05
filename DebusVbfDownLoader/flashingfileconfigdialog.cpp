@@ -56,7 +56,7 @@ QString byteArrayToHexString(const QByteArray &byteArray, bool uppercase = true,
     return hexStr;
 }
 
-FlashingFileConfigDialog::FlashingFileConfigDialog(FlushConfigWidgetType widgetType, const VbfDownloadLib::VBFFILEHANDLE &handle, QWidget *parent) :
+FlashingFileConfigDialog::FlashingFileConfigDialog(FlushConfigWidgetType widgetType, const DyUdsDownloadLib::ProgrammingFileHandle &handle, QWidget *parent) :
     QDialog(parent),
     ui(new Ui::FlashingFileConfigDialog),
     m_widgetType(widgetType), m_handle(handle)
@@ -79,8 +79,8 @@ int FlashingFileConfigDialog::getFlashingConfig()
     {
         if (m_widgetType == FlushConfigWidgetType::FlushConfigDialog)
         {
-            clearUserServiceAfterFlush();
-            clearUserServiceBeforeFlush();
+            clearServiceRunBeforeProgramming();
+            clearServiceRunAfterProgramming();
             int rowCount = ui->tableWidget_afterflashing->rowCount();
             for (int i = 0; i < rowCount; i++)
             {
@@ -90,7 +90,7 @@ int FlashingFileConfigDialog::getFlashingConfig()
                 auto widget4 = ui->tableWidget_afterflashing->item(i, 3);
                 QByteArray tmpArray = hexStringToByteArray(widget3->text());
                 QByteArray tmpArray1 = hexStringToByteArray(widget4->text());
-                addUserServiceAfterFlush(widget1->text().toUtf8().data(), widget2->text().toUInt(nullptr, 16), tmpArray.data(), tmpArray.size(), tmpArray1.data(), tmpArray1.size());
+                addServiceRunAfterProgramming(widget1->text().toUtf8().data(), widget2->text().toUInt(nullptr, 16), tmpArray.data(), tmpArray.size(), tmpArray1.data(), tmpArray1.size());
             }
 
             rowCount = ui->tableWidget_beforeflashing->rowCount();
@@ -102,13 +102,13 @@ int FlashingFileConfigDialog::getFlashingConfig()
                 auto widget4 = ui->tableWidget_beforeflashing->item(i, 3);
                 QByteArray tmpArray = hexStringToByteArray(widget3->text());
                 QByteArray tmpArray1 = hexStringToByteArray(widget4->text());
-                addUserServiceBeforeFlush(widget1->text().toUtf8().data(), widget2->text().toUInt(nullptr, 16), tmpArray.data(), tmpArray.size(), tmpArray1.data(), tmpArray1.size());
+                addServiceRunBeforeProgramming(widget1->text().toUtf8().data(), widget2->text().toUInt(nullptr, 16), tmpArray.data(), tmpArray.size(), tmpArray1.data(), tmpArray1.size());
             }
         }
         else
         {
-            clearUserServiceAfterFileFlush(m_handle);
-            clearUserServiceBeforeFileFlush(m_handle);
+            clearServiceRunAfterThisFile(m_handle);
+            clearServiceRunBeforeThisFile(m_handle);
             int rowCount = ui->tableWidget_afterflashing->rowCount();
             for (int i = 0; i < rowCount; i++)
             {
@@ -118,7 +118,7 @@ int FlashingFileConfigDialog::getFlashingConfig()
                 auto widget4 = ui->tableWidget_afterflashing->item(i, 3);
                 QByteArray tmpArray = hexStringToByteArray(widget3->text());
                 QByteArray tmpArray1 = hexStringToByteArray(widget4->text());
-                addUserServiceAfterFileFlush(m_handle, widget1->text().toUtf8().data(), widget2->text().toUInt(nullptr, 16), tmpArray.data(), tmpArray.size(), tmpArray1.data(), tmpArray1.size());
+                addServiceRunAfterThisFile(m_handle, widget1->text().toUtf8().data(), widget2->text().toUInt(nullptr, 16), tmpArray.data(), tmpArray.size(), tmpArray1.data(), tmpArray1.size());
             }
 
             rowCount = ui->tableWidget_beforeflashing->rowCount();
@@ -130,7 +130,7 @@ int FlashingFileConfigDialog::getFlashingConfig()
                 auto widget4 = ui->tableWidget_beforeflashing->item(i, 3);
                 QByteArray tmpArray = hexStringToByteArray(widget3->text());
                 QByteArray tmpArray1 = hexStringToByteArray(widget4->text());
-                qDebug() << addUserServiceBeforeFileFlush(m_handle, widget1->text().toUtf8().data(), widget2->text().toUInt(nullptr, 16), tmpArray.data(), tmpArray.size(), tmpArray1.data(), tmpArray1.size());
+                qDebug() << addServiceRunBeforeThisFile(m_handle, widget1->text().toUtf8().data(), widget2->text().toUInt(nullptr, 16), tmpArray.data(), tmpArray.size(), tmpArray1.data(), tmpArray1.size());
             }
         }
     }
@@ -214,7 +214,7 @@ void FlashingFileConfigDialog::initTablewidget()
     int realLength;
     if (m_widgetType == FlushConfigWidgetType::FlushConfigDialog)
     {
-        if (!getUserServiceAfterFlush(serviceFlush, 32, &realLength))
+        if (!getServiceRunAfterProgramming(serviceFlush, 32, &realLength))
         {
             for (int i = 0; i < realLength; i++)
             {
@@ -226,7 +226,7 @@ void FlashingFileConfigDialog::initTablewidget()
                 ui->tableWidget_afterflashing->setItem(row, 3, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceFlush[i].checkedRespData.data(), serviceFlush[i].checkedRespData.size()))));
             }
         }
-        if (!getUserServiceBeforeFlush(serviceFlush, 32, &realLength))
+        if (!getServiceRunBeforeProgramming(serviceFlush, 32, &realLength))
         {
             for (int i = 0; i < realLength; i++)
             {
@@ -241,7 +241,7 @@ void FlashingFileConfigDialog::initTablewidget()
     }
     else
     {
-        if (!getUserServiceAfterFileFlush(m_handle, serviceFlush, 32, &realLength))
+        if (!getServiceRunAfterThisFile(m_handle, serviceFlush, 32, &realLength))
         {
             for (int i = 0; i < realLength; i++)
             {
@@ -253,7 +253,7 @@ void FlashingFileConfigDialog::initTablewidget()
                 ui->tableWidget_afterflashing->setItem(row, 3, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceFlush[i].checkedRespData.data(), serviceFlush[i].checkedRespData.size()))));
             }
         }
-        if (!getUserServiceBeforeFileFlush(m_handle, serviceFlush, 32, &realLength))
+        if (!getServiceRunBeforeThisFile(m_handle, serviceFlush, 32, &realLength))
         {
             for (int i = 0; i < realLength; i++)
             {

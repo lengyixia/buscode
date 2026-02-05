@@ -28,13 +28,15 @@ class MainWindow : public QMainWindow
 public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
-    void loadVBFFile(const QString &vbfFiles);
-    static VbfDownloadLib::VBFFILEHANDLE getHandleByFilePath(const QString &filePath);
     static QList<ActivePeriodicMessage>& getActivePeriodicMessageList();
+    static void addPeriodicMessage(const QList<ActivePeriodicMessage>& messageList);
     static void removeVbfPair(const QString &vbfPath);
     static void moveVbfPairUp(const QString &vbfPath);
     static void enableActiveMessage(bool state);
     static bool isEnableActiveMessage();
+    bool loadVbfFile(const QString &filePath);
+    bool getVbfFileInfoByName(const QString &filePath, DyUdsDownloadLib::ProgrammingFileHandle *handle);
+    QList<QPair<QString, DyUdsDownloadLib::ProgrammingFileHandle>> getHandleList();
 
 private slots:
 
@@ -48,17 +50,23 @@ private slots:
 
     void on_startAllEcu_clicked();
 
+    void on_toolButton_save_clicked();
+
+    void on_toolButton_open_clicked();
+
 signals:
     void canChannelChanged(const QStringList& list);
 
 private:
     Ui::MainWindow *ui;
     // 存储VBF文件对应的handle，用户可以以handle为索引获取文件信息
-    static QList<QPair<QString, VbfDownloadLib::VBFFILEHANDLE>> m_handleList;
+    static QList<QPair<QString, DyUdsDownloadLib::ProgrammingFileHandle>> m_handleList;
     static QList<ActivePeriodicMessage> m_activeMessageList;
     static bool m_enableActiveMessage;
     QMenu *m_openMenu = nullptr;
     QMenu *m_saveMenu = nullptr;
+    ProjectLoader *m_projectLoader = nullptr;
+    ProjectSaver *m_projectSaver = nullptr;
     void initToolButton();
 };
 

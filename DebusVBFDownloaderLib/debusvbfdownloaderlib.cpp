@@ -2,9 +2,10 @@
 
 #include "debusvbfparser.h"
 #include "vbfdownloadermanager.h"
+
 std::shared_ptr<VbfDownLoaderManager> pVbfDownLoaderManager=nullptr;
 
-int vbfDownloadLibInit()
+int DyDownloadLibInit()
 {
     pVbfDownLoaderManager = std::make_shared<VbfDownLoaderManager>();
     return DyUdsDownloadLib::SUCCESS;
@@ -40,10 +41,10 @@ int setTransParamiter(const DyUdsDownloadLib::DiagParamit *para)
     return pVbfDownLoaderManager->setTransParamiter(para);
 }
 
-int createDownloadTask(DyUdsDownloadLib::ProgrammingInstance *ins)
+int createDownloadTask(DyUdsDownloadLib::ProgrammingInstance *ins, const char *taskName)
 {
     if (!pVbfDownLoaderManager) return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->createEcuInstance(ins);
+    return pVbfDownLoaderManager->createEcuInstance(ins, taskName);
 }
 
 int destoryDownloadTask(DyUdsDownloadLib::ProgrammingInstance ins)
@@ -156,24 +157,6 @@ int getTransParameter(DyUdsDownloadLib::DiagParamit *para)
     return pVbfDownLoaderManager->getTransParameter(para);
 }
 
-int checkEraseRoutineIdValid()
-{
-    if (!pVbfDownLoaderManager) return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->checkEraseRoutineIdValid();
-}
-
-int checkCalcCrcRoutineIdValid()
-{
-    if (!pVbfDownLoaderManager) return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->checkCalcCrcRoutineIdValid();
-}
-
-int checkActiveBooloaderRoutineIdValid()
-{
-    if (!pVbfDownLoaderManager) return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->checkActiveBooloaderRoutineIdValid();
-}
-
 int getTransportParams(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::TransProtocol *protocol, char *chn, int bufferLen)
 {
     if (!pVbfDownLoaderManager)
@@ -181,49 +164,9 @@ int getTransportParams(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadL
     return pVbfDownLoaderManager->getTransportParams(ins, protocol, chn, bufferLen);
 }
 
-int setDownloadTaskName(DyUdsDownloadLib::ProgrammingInstance ins, const char *ecuName)
+int startDownLoadTask(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::ProgrammingNotifyCb cb, DyUdsDownloadLib::DonwLoadProgressCB progressCb)
 {
-    if (!pVbfDownLoaderManager)
-        return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->setEcuName(ins, ecuName);
-}
-
-int setDownloadTaskEnable(DyUdsDownloadLib::ProgrammingInstance ins, bool enable)
-{
-    if (!pVbfDownLoaderManager)
-        return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->setEcuState(ins, enable);
-}
-
-int getDownloadTaskEnable(DyUdsDownloadLib::ProgrammingInstance ins, bool *enable)
-{
-    if (!pVbfDownLoaderManager)
-        return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->getEcuState(ins, enable);
-}
-
-int getDownloadTaskName(DyUdsDownloadLib::ProgrammingInstance ins, char *ecuName, int bufferLength)
-{
-    if (!pVbfDownLoaderManager)
-        return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->getEcuName(ins, ecuName, bufferLength);
-}
-
-int setDownloadTaskDebugOutput(DyUdsDownloadLib::debugoutputcb cb)
-{
-
-}
-
-int startDownLoadTask(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::downloadresultcb cb)
-{
-    if (!pVbfDownLoaderManager)
-        return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->startDownLoad(ins, cb);
-}
-
-int getDownloadTaskRunState(DyUdsDownloadLib::ProgrammingInstance ins, int state, int progress)
-{
-
+    return startDownLoadTaskCpp(ins, cb, progressCb);
 }
 
 int stopDownLoadTask(DyUdsDownloadLib::ProgrammingInstance ins)
@@ -231,4 +174,18 @@ int stopDownLoadTask(DyUdsDownloadLib::ProgrammingInstance ins)
     if (!pVbfDownLoaderManager)
         return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
     return pVbfDownLoaderManager->stopDownLoad(ins);
+}
+
+int getDownloadTaskRunState(DyUdsDownloadLib::ProgrammingInstance ins, int *state, int *err, int *progress)
+{
+    if (!pVbfDownLoaderManager)
+        return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->getDownloadTaskRunState(ins, state, err, progress);
+}
+
+int startDownLoadTaskCpp(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::ProgrammingNotifyFunc cb, DyUdsDownloadLib::DownloadProgressFunc progressCb)
+{
+    if (!pVbfDownLoaderManager)
+        return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->startDownLoad(ins, cb, progressCb);
 }
