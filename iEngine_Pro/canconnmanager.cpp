@@ -483,6 +483,7 @@ void CANConnManager::recvErrCode(const QString &name, const PChMessage &code)
 CANConnManager::~CANConnManager()
 {
     libusb_exit(context);
+    qDebug()<<"end dev manager!";
 }
 
 int CANConnManager::getDevcieUdpPort() const
@@ -527,7 +528,6 @@ void CANConnManager::stopManager()
     CloseAllDev();
     qDebug()<<"end close dev";
 
-    emit willEndManager();
 }
 
 void CANConnManager::UserSendMessageToDev(qintptr userid,PLPChMessage list)

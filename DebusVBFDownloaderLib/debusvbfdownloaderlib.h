@@ -80,10 +80,10 @@ int Q_DECL_EXPORT setTransportParams(DyUdsDownloadLib::ProgrammingInstance ins, 
 int Q_DECL_EXPORT getTransportParams(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::TransProtocol *protocol, char* chn, int bufferLen);
 
 //cb 用于在本次下载结束时接收通知，可以为nullptr
-int Q_DECL_EXPORT startDownLoadTask(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::ProgrammingNotifyCb cb);
+int Q_DECL_EXPORT startDownLoadTask(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::ProgrammingNotifyCb cb,DonwLoadProgressCB progressCb=nullptr);
 
 //查询状态和下载进度
-int Q_DECL_EXPORT getDownloadTaskRunState(DyUdsDownloadLib::ProgrammingInstance ins,int state,int progress);
+int Q_DECL_EXPORT getDownloadTaskRunState(DyUdsDownloadLib::ProgrammingInstance ins,int* state,int* err,int* progress);
 
 //取消下载
 int Q_DECL_EXPORT stopDownLoadTask(DyUdsDownloadLib::ProgrammingInstance ins);

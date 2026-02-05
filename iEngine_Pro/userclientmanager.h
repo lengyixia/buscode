@@ -22,40 +22,37 @@ public:
     ~UserClientManager();
 
     UserList getPortListener(const QString& port);
-    bool tryGetMsg(PChMessage&);
-    void tryPushMsg(PChMessage &);
-    std::map<qintptr,StaClient*> getUserClientList() { return userClientList; }
+    inline bool tryGetMsg(PChMessage& msg){return MsgExiste.try_dequeue(msg);}
+    inline void tryPushMsg(PChMessage & msg){MsgExiste.enqueue(std::move(msg));}
 
     template<typename T>
-    void tryPushMsgs(T& msgs,int size)
+    inline void tryPushMsgs(T& msgs,int size)
     {
         MsgExiste.enqueue_bulk(std::make_move_iterator(msgs.begin()),size);
     }
     template<typename T>
-    void tryPushMsgs(T& msgs)
+    inline void tryPushMsgs(T& msgs)
     {
          MsgExiste.enqueue_bulk(std::make_move_iterator(msgs.begin()),msgs.size());
     }
-    void getAllUser()const{}
 
     //非槽函数，需要加锁保护数据安全
     void rxDevReportData(const QString&, const PChMessage &data);
     void recievedFrameFromDev(qintptr userid,PLPChMessage msg);
     void recieveCommnadAnswerFromDev(qintptr userid,PChMessage msg);
     void sendSomeIpDataToWizbusSDK(PLPChMessage msgs);
+    void removeLinkPort(const QList<PortClient>);
 
 signals:
-    void willFinishedManager();
     void reFreshPortConnectState();
     void deviceChanged(bool isPortChang,bool isBootloader);
     void updateConnectInfoDialog();
 
 public slots:
     void newClientConnect(qintptr socketDescriptor);
-    void writeToSocketErr(qintptr id);
-    void finishWork();
+    void userMngfinishWork();
     void addLinkPort(const QString&, qintptr client);
-    void removeLinkPort(const QList<PortClient>);
+
     void getConnectInfo(SocketInfoMap& infomp);
 
 
@@ -66,10 +63,10 @@ private:
     QMap<QString,UserList> PortLinkedInfo;
 
     moodycamel::ConcurrentQueue<PChMessage> MsgExiste; //已经动态申请的内存
-    QTimer* checkMsgExisteTimer;
+    QTimer* checkMsgFullTimer;
     std::vector<PChMessage> thowAwayMsg;
 private slots:
-    void userClientDisconnect(qintptr id);
+
 };
 
 extern std::unique_ptr<UserClientManager> userClientMng;

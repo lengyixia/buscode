@@ -7,7 +7,9 @@ namespace Constants {
 #define STRINGIFY(x) STRINGIFY_INTERNAL(x)
 
 
-#define APP_VERSION 1.1.14
+#define APP_VERSION 1.1.15
+/// @date: 2026.02.05 change by mahg
+/// @brief:版本变更，修复一个退出时可能导致崩溃，导致有残留问题
 #define APP_VERSION_STR STRINGIFY(APP_VERSION)
 
 

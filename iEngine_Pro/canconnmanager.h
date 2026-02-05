@@ -49,7 +49,6 @@ public:
     void UserSendMessageToDev(qintptr, PLPChMessage);
 signals:
     void protocolPortChanged(PDeviceChannelInfo info);//通知界面更新
-    void willEndManager();//即将结束管理
     void errorChangeAliasToExsitNanme(const QString& alias);
     void devicePortChange(bool isPortChange,bool isBootLoader);
     void devIpDetected();

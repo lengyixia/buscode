@@ -153,16 +153,17 @@ enum ProgramState{
 
 struct ProgramRunState{
     ProgramState state;
-    int progress;
     int error;
     char* errorInfo;
 };
+
 
 struct NoticeInformation{
     char* name;
     ProgramRunState runstate;
 };
 
+typedef void (*DonwLoadProgressCB)(int progress);
 typedef void (*ProgrammingNotifyCb)(const NoticeInformation* info);
 }
 
