@@ -19,6 +19,15 @@ enum RESULT
 };
 
 // 提供给用户，参数依次是 文件路径 文件信息 刷写前
+struct DownloadFileInfo {
+    char *filePath;
+    VBF programFileInfo;
+    UserDefineService *beforeFlush;
+    uint8_t sizeBeforeFlush;
+    UserDefineService *afterFlush;
+    uint8_t sizeAfterFlush;
+};
+
 struct VbfFileInfo{
     char *vbfPath;
     VBF vbfInfo;

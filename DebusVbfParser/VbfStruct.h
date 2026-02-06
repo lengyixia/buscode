@@ -5,6 +5,9 @@
 #include <vector>
 using namespace std;
 
+enum FileType {
+    S19_FILE, BIN_FILE, HEX_FILE, VBF_FILE
+};
 
 struct UserDefineService{
     string serviceName;
@@ -26,16 +29,15 @@ struct DataBlock
     uint32_t length;
     vector<char> data;
     vector<char> checksum;
-    vector<UserDefineService> ServiceBeforeDownload;
-    vector<UserDefineService> ServiceAfterDownload;
-
     bool needErease;
     bool needCalcCrc=true; //默认刷完都需要校验CRC
     int crcRoutingRunTime=30000;//crc 校验最长时间，CRC计算比较慢，定义时间较短可能会导致我们诊断返回错误
 };
 
 // VBF头字段结构体（覆盖所有必选/可选字段）
-struct VBF {
+struct FileInfo {
+    FileType fileType;
+    // VBF文件专用
     // 必选字段
     string vbfVersion;          // VBF版本
     string swPartNumber;        // 软件零件号
@@ -57,6 +59,7 @@ struct VBF {
     uint32_t verificationLength; // 签名验证长度
     vector<char> swSignature;      // 软件签名（VBF2.5+）
 
+    // 支持bin、s19、hex
     // 数据块信息（从二进制数据块解析）
     vector<DataBlock> dataBlocks; // 数据块（起始地址+长度）
 };
@@ -64,6 +67,7 @@ struct VBF {
 enum RESULT
 {
     PARSE_SUCCESS,
+    INVAILD_FILE_TYPE,
     OPENFILE_ERROR,
     PARSEVERSION_ERROR,
     PARSEHEADER_ERROR,
