@@ -291,3 +291,22 @@ void MainWindow::on_toolButton_about_clicked()
 {
     ui->stackedWidget->setCurrentIndex(1);
 }
+
+void MainWindow::closeEvent(QCloseEvent *e)
+{
+    auto &&list=ui->ecugroupbox->findChildren<ECUDownloader*>();
+    QMap<QString,ECUDownloader*> downloaderMap;
+    for(auto& ecu:list)
+    {
+        if (ecu->isTaskRunning())
+        {
+            auto bt=QMessageBox::question(this,"Info",QString("Some channels are downloading, are you sure to stop them?"));
+            if(bt!=QMessageBox::Yes)
+            {
+                e->ignore();
+                return;
+            }
+        }
+    }
+    e->accept();
+}

@@ -60,6 +60,7 @@ private slots:
     void on_toolButton__project_clicked();
 
     void on_toolButton_about_clicked();
+    void closeEvent(QCloseEvent* e)override;
 
 signals:
     void canChannelChanged(const QStringList& list);

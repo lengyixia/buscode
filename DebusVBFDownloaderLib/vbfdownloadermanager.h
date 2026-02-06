@@ -89,7 +89,6 @@ private:
     int checkEraseRoutineIdValid()const;
     int checkCalcCrcRoutineIdValid()const;
     int checkActiveBooloaderRoutineIdValid()const;
-    mut
 
 };
 extern std::shared_ptr<VbfDownLoaderManager> pVbfDownLoaderManager;

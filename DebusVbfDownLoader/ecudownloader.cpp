@@ -209,6 +209,21 @@ void ECUDownloader::setUsedProtocol(DyUdsDownloadLib::TransProtocol protocol)
     ::setTransportParams(m_instance, protocol, channelName);
 }
 
+bool ECUDownloader::isTaskRunning()
+{
+    int state = 0;
+    int error = 0;
+    int progress = 0;
+    if (!::getDownloadTaskRunState(m_instance, &state, &error, &progress))
+    {
+        if (state == DyUdsDownloadLib::ProgramState::AFTER_PROFRAMMING)
+            return false;
+        else
+            return true;
+    }
+    return false;
+}
+
 void ECUDownloader::setButtonText(const QString &text)
 {
     ui->pushButton->setText(text);

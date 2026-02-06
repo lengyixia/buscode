@@ -45,7 +45,7 @@ public:
     void flushProgramCallBack(const DyUdsDownloadLib::NoticeInformation* info);
     DyUdsDownloadLib::TransProtocol getUsedProtocol();
     void setUsedProtocol(DyUdsDownloadLib::TransProtocol protocol);
-
+    bool isTaskRunning();
 
 signals:
     void runDownLoadStepInfo(const QString& info,int runState,int ret);
