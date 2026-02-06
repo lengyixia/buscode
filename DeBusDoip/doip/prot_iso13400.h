@@ -84,7 +84,7 @@ public:
     void setTargetAddress(UINT16 targetAddress);
     UINT16 getTargetAddress() const;
 
-    void setUserConnectInfo(bool enable,char* ip,int port);
+    void setUserConnectInfo(bool enable, const char *ip, int port);
     void setTargetECUAddr(const string& addr,int port);
     void setConnectTcpType(bool isBlock){isBlockConnect=isBlock;}
     void setSrcIpUsed(bool enable, const char *ip, int port);

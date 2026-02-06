@@ -203,7 +203,7 @@ void DoIPClient::recvData()
 
 
 
-void DoIPClient::setUserConnectInfo(bool enable, char *ip, int port)
+void DoIPClient::setUserConnectInfo(bool enable, const char *ip, int port)
 {
     m_remoteIp=string(ip);
     m_remotePort=port;

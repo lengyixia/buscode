@@ -78,10 +78,10 @@ int DEBUS_DOIP_EXPORT setConnectTcpType(Instance ins,bool isBlocked);
  * @param ins：实例指针
  * @param enable：是否使能
  * @param ip：IP地址
- * @param port：端口
+ * @param port：端口,端口为0时表示随机选择一个端口，多个INS端口不能相同（除非为0）
  * @return
  */
-int DEBUS_DOIP_EXPORT setUserSrcIp(Instance ins,bool enable,const char* ip,int port);
+int DEBUS_DOIP_EXPORT setUserSrcIp(Instance ins,bool enable,const char* ip,int port=0);
 
 /**
  * @brief setRoatingActiveType：设置路由激活类型
@@ -110,7 +110,7 @@ int DEBUS_DOIP_EXPORT setECUForDiagnostic(Instance ins,const char* VIN);
  * @param port：端口号
  * @return
  */
-int DEBUS_DOIP_EXPORT setConnectECUDirectly(Instance ins,bool enable,char* ip,int port=13400);
+int DEBUS_DOIP_EXPORT setConnectECUDirectly(Instance ins,bool enable,const char* ip,int port=13400);
 
 /**
  * @brief requestVehicle：请求车辆信息
@@ -151,7 +151,7 @@ int DEBUS_DOIP_EXPORT setFoundVehicleCallback(uint64_t id, foundVehicleCallback 
  */
 int DEBUS_DOIP_EXPORT sendRequestWaitResponse(Instance ins,
                                           int serviceId,
-                                          char* requestData,
+                                          const char* requestData,
                                           int requestDataLen,
                                           int * ackType,
                                           int * nackCode,
