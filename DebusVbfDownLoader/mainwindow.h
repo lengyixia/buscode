@@ -34,6 +34,7 @@ public:
     static void moveVbfPairUp(const QString &vbfPath);
     static void enableActiveMessage(bool state);
     static bool isEnableActiveMessage();
+    static ProgrammeSettings getProgrameSettings();
     bool loadVbfFile(const QString &filePath);
     bool getVbfFileInfoByName(const QString &filePath, DyUdsDownloadLib::ProgrammingFileHandle *handle);
     QList<QPair<QString, DyUdsDownloadLib::ProgrammingFileHandle>> getHandleList();
@@ -54,6 +55,12 @@ private slots:
 
     void on_toolButton_open_clicked();
 
+    void on_toolButton_open_2_clicked();
+
+    void on_toolButton__project_clicked();
+
+    void on_toolButton_about_clicked();
+
 signals:
     void canChannelChanged(const QStringList& list);
 
@@ -67,7 +74,9 @@ private:
     QMenu *m_saveMenu = nullptr;
     ProjectLoader *m_projectLoader = nullptr;
     ProjectSaver *m_projectSaver = nullptr;
+    static ProgrammeSettings programeSetting;
     void initToolButton();
+
 };
 
 #endif // MAINWINDOW_H

@@ -18,13 +18,17 @@ DEFINES += QT_DEPRECATED_WARNINGS
 
 SOURCES += \
     debusvbfparser.cpp \
-    lzss.cpp
+    lzss.cpp \
+    srecfile.cpp \
+    utils.cpp
 
 HEADERS += \
     DebusVbfParser_global.h \
     VbfStruct.h \
     debusvbfparser.h \
-    lzss.h
+    lzss.h \
+    srecfile.h \
+    utils.h
 
 INCLUDEPATH += $$PWD/spdlog
 

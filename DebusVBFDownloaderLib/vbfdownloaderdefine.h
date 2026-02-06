@@ -25,13 +25,13 @@ enum RESULT
 };
 
 // 提供给用户，参数依次是 文件路径 文件信息 刷写前
-struct VbfFileInfo{
-    char *vbfPath;
-    VBF vbfInfo;
-    UserDefineService *beforeFlush = nullptr;
-    uint8_t sizeBeforeFlush = 0;
-    UserDefineService *afterFlush = nullptr;
-    uint8_t sizeAfterFlush = 0;
+struct DownloadFileInfo {
+    char *filePath;
+    FileInfo programFileInfo;
+    UserDefineService *beforeFlush;
+    uint8_t sizeBeforeFlush;
+    UserDefineService *afterFlush;
+    uint8_t sizeAfterFlush;
 };
 
 enum TransProtocol{

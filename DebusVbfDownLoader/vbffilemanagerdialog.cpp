@@ -39,23 +39,24 @@ VbfFileManagerDialog::~VbfFileManagerDialog()
 
 void VbfFileManagerDialog::on_toolButton_addfile_clicked()
 {
-    QString vbfPath = QFileDialog::getOpenFileName(this, tr("Select VBF File"), "", "VBF文件 (*.vbf)");
-    if (vbfPath.isEmpty()) return;
+    QString filePath = QFileDialog::getOpenFileName(this, tr("Select Download File"), "", "Download File (*.vbf *.bin *.hex *.s19)");
+    if (filePath.isEmpty()) return;
     DyUdsDownloadLib::ProgrammingFileHandle handle;
-    int ret = openPgmFile(vbfPath.toUtf8().data(), &handle);
+    int ret = openPgmFile(filePath.toUtf8().data(), &handle);
+    // 解析刷程文件有错误
     if (ret)
     {
-        QMessageBox::information(this, tr("Warning"), tr("Parse VBF File Error!"));
+        QMessageBox::information(this, tr("Warning"), tr("Parse Download File Error!"));
     }
-    DyUdsDownloadLib::VbfFileInfo vbfInfo;
-    ret = getPgmFileInfo(handle, &vbfInfo);
+    DyUdsDownloadLib::DownloadFileInfo fileInfo;
+    ret = getPgmFileInfo(handle, &fileInfo);
     if (ret)
         return;
-    m_vbfPairList.push_back({vbfPath, handle});
-    QTreeWidgetItem *fileItem = new QTreeWidgetItem(QStringList() << vbfPath);
+    m_vbfPairList.push_back({filePath, handle}); // 添加到list中，项目保存时，以及打开文件管理窗口使用
+    QTreeWidgetItem *fileItem = new QTreeWidgetItem(QStringList() << filePath);
     fileItem->setData(0, ITEM_ROLE, FILE_ITEM);
     fileItem->setData(0, RESTORE_HANDLE, handle);
-    for (const auto &dataBlock: vbfInfo.vbfInfo.dataBlocks)
+    for (const auto &dataBlock: fileInfo.programFileInfo.dataBlocks)
     {
         QTreeWidgetItem *blockItem = new QTreeWidgetItem(QStringList() << QString::number(dataBlock.startAddress, 16) << QString::number(dataBlock.length) << QString(QByteArray(dataBlock.checksum.data(),dataBlock.checksum.size()).toHex()));
         blockItem->setData(0, ITEM_ROLE, BLOCK_ITEM);
@@ -128,13 +129,13 @@ void VbfFileManagerDialog::initParameter()
     for (const auto &programFile: m_vbfPairList)
     {
         QString fileName = programFile.first;
-        DyUdsDownloadLib::VbfFileInfo vbfInfo;
-        if (getPgmFileInfo(programFile.second, &vbfInfo))
+        DyUdsDownloadLib::DownloadFileInfo fileInfo;
+        if (getPgmFileInfo(programFile.second, &fileInfo))
             continue;
         QTreeWidgetItem *fileItem = new QTreeWidgetItem(QStringList() << fileName);
         fileItem->setData(0, ITEM_ROLE, FILE_ITEM);
         fileItem->setData(0, RESTORE_HANDLE, programFile.second);
-        for (const auto &dataBlock: vbfInfo.vbfInfo.dataBlocks)
+        for (const auto &dataBlock: fileInfo.programFileInfo.dataBlocks)
         {
             QTreeWidgetItem *blockItem = new QTreeWidgetItem(QStringList() << QString::number(dataBlock.startAddress, 16) << QString::number(dataBlock.length) << QString(QByteArray(dataBlock.checksum.data(),dataBlock.checksum.size()).toHex()));
             blockItem->setData(0, ITEM_ROLE, BLOCK_ITEM);
@@ -150,21 +151,21 @@ void VbfFileManagerDialog::on_treeWidget_fileList_itemClicked(QTreeWidgetItem *i
     if (itemRole == FILE_ITEM)
     {
         auto handle = item->data(column, RESTORE_HANDLE).toULongLong();
-        DyUdsDownloadLib::VbfFileInfo fileInfo;
+        DyUdsDownloadLib::DownloadFileInfo fileInfo;
         if (!getPgmFileInfo(handle, &fileInfo))
         {
-            ui->lineEdit_ecuAddress->setText(QString("0x%1").arg(QString::number(fileInfo.vbfInfo.ecuAddress, 16)));
-            ui->lineEdit_call->setText(QString("0x%1").arg(QString::number(fileInfo.vbfInfo.callAddr, 16)));
-            ui->lineEdit_swVersion->setText(fileInfo.vbfInfo.swVersion.data());
-            ui->lineEdit_swPartType->setText(fileInfo.vbfInfo.swPartType.data());
-            ui->lineEdit_description->setText(fileInfo.vbfInfo.description.data());
-            ui->lineEdit_swSignature->setText(fileInfo.vbfInfo.swSignature.data());
-            ui->lineEdit_fileCheckSum->setText("0x" + QString::number(fileInfo.vbfInfo.fileChecksum, 16));
-            ui->lineEdit_swPartNumber->setText(fileInfo.vbfInfo.swPartNumber.data());
-            ui->lineEdit_swCurrentVersion->setText(fileInfo.vbfInfo.swCurrentVersion.data());
-            ui->lineEdit_swCurrentPartNumber->setText(fileInfo.vbfInfo.swCurrentPartNumber.data());
-            ui->lineEdit_dataFormatIdentifier->setText(QString::number(fileInfo.vbfInfo.dataFormatId, 16));
-            auto &eraseBlocks = fileInfo.vbfInfo.eraseBlocks;
+            ui->lineEdit_ecuAddress->setText(QString("0x%1").arg(QString::number(fileInfo.programFileInfo.ecuAddress, 16)));
+            ui->lineEdit_call->setText(QString("0x%1").arg(QString::number(fileInfo.programFileInfo.callAddr, 16)));
+            ui->lineEdit_swVersion->setText(fileInfo.programFileInfo.swVersion.data());
+            ui->lineEdit_swPartType->setText(fileInfo.programFileInfo.swPartType.data());
+            ui->lineEdit_description->setText(fileInfo.programFileInfo.description.data());
+            ui->lineEdit_swSignature->setText(fileInfo.programFileInfo.swSignature.data());
+            ui->lineEdit_fileCheckSum->setText("0x" + QString::number(fileInfo.programFileInfo.fileChecksum, 16));
+            ui->lineEdit_swPartNumber->setText(fileInfo.programFileInfo.swPartNumber.data());
+            ui->lineEdit_swCurrentVersion->setText(fileInfo.programFileInfo.swCurrentVersion.data());
+            ui->lineEdit_swCurrentPartNumber->setText(fileInfo.programFileInfo.swCurrentPartNumber.data());
+            ui->lineEdit_dataFormatIdentifier->setText(QString::number(fileInfo.programFileInfo.dataFormatId, 16));
+            auto &eraseBlocks = fileInfo.programFileInfo.eraseBlocks;
             for (const auto &eraseBlock: eraseBlocks)
             {
                 ui->comboBox_erase->addItem(QString("0x%1").arg(QString::number(eraseBlock.startAddress, 16)));

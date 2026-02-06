@@ -13,7 +13,7 @@ class ProgrameSettingDialog : public QDialog
     Q_OBJECT
 
 public:
-    explicit ProgrameSettingDialog(QWidget *parent = nullptr);
+    explicit ProgrameSettingDialog(ProgrammeSettings& set, QWidget *parent = nullptr);
     ~ProgrameSettingDialog();
 
 private slots:
@@ -23,6 +23,7 @@ private slots:
 
 private:
     Ui::ProgrameSettingDialog *ui;
+    ProgrammeSettings& prosettings;
 };
 
 #endif // PROGRAMESETTINGDIALOG_H

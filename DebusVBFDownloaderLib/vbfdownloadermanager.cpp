@@ -9,44 +9,44 @@
 std::shared_ptr<VbfDownLoaderManager> pVbfDownLoaderManager=nullptr;
 VbfDownLoaderManager::VbfDownLoaderManager()
 {
-    m_vbfParser = std::make_shared<DebusVbfParser>();
+    m_parser = std::make_shared<DebusVbfParser>();
     DebusLibInit();
     doIpInit();
 }
 
-int VbfDownLoaderManager::loadVbfFile(const string &vbfPath, DyUdsDownloadLib::ProgrammingFileHandle *handle)
+int VbfDownLoaderManager::loadProgramFile(const string &filePath, DyUdsDownloadLib::ProgrammingFileHandle *handle)
 {
     VbfFileToDownLoadPtr vbfFileInfo = make_shared<VbfFileToDownLoad>();
-    int ret = m_vbfParser->parseVbfFile(vbfPath, &vbfFileInfo->vbfInfo);
+    int ret = m_parser->parseDownloadFile(filePath, &vbfFileInfo->vbfInfo);
     if (ret) // 解析成功
         return DyUdsDownloadLib::RESULT::PARSE_VBF_ERROR;
     *handle = (uint64_t)vbfFileInfo.get();
-    m_loadedVbfInfo.push_back({*handle, vbfFileInfo});
+    m_programFileList.push_back({*handle, vbfFileInfo});
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
-int VbfDownLoaderManager::removeVbfFile(DyUdsDownloadLib::ProgrammingFileHandle handle)
+int VbfDownLoaderManager::removeProgramFile(DyUdsDownloadLib::ProgrammingFileHandle handle)
 {
-    for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
+    for (auto it = m_programFileList.begin(); it != m_programFileList.end(); it++)
     {
         if (it->first == handle)
         {
-            m_loadedVbfInfo.erase(it);
+            m_programFileList.erase(it);
             return DyUdsDownloadLib::RESULT::SUCCESS;
         }
     }
     return DyUdsDownloadLib::RESULT::FIND_FILE_ERROR;
 }
 
-int VbfDownLoaderManager::moveUpVbfFile(DyUdsDownloadLib::ProgrammingFileHandle handle)
+int VbfDownLoaderManager::moveUpProgramFile(DyUdsDownloadLib::ProgrammingFileHandle handle)
 {
-    for (int i = 0; i < (int)m_loadedVbfInfo.size(); i++)
+    for (int i = 0; i < (int)m_programFileList.size(); i++)
     {
-        if (m_loadedVbfInfo[i].first == handle)
+        if (m_programFileList[i].first == handle)
         {
             if (i > 0)
             {
-                swap(m_loadedVbfInfo[i - 1], m_loadedVbfInfo[i]);
+                swap(m_programFileList[i - 1], m_programFileList[i]);
                 return DyUdsDownloadLib::RESULT::SUCCESS;
             }
             return DyUdsDownloadLib::RESULT::TOP_FILE_MOVE_UP_FORBIDDEN;
@@ -57,7 +57,7 @@ int VbfDownLoaderManager::moveUpVbfFile(DyUdsDownloadLib::ProgrammingFileHandle 
 
 int VbfDownLoaderManager::addServiceAfterFileFlush(DyUdsDownloadLib::ProgrammingFileHandle handle, const UserDefineService &userService)
 {
-    for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
+    for (auto it = m_programFileList.begin(); it != m_programFileList.end(); it++)
     {
         if (it->first == handle)
         {
@@ -82,7 +82,7 @@ int VbfDownLoaderManager::addServiceAfterFlush(const UserDefineService &userServ
 
 int VbfDownLoaderManager::clearServiceBeforeFileFlush(DyUdsDownloadLib::ProgrammingFileHandle handle)
 {
-    for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
+    for (auto it = m_programFileList.begin(); it != m_programFileList.end(); it++)
     {
         if (it->first == handle)
         {
@@ -96,7 +96,7 @@ int VbfDownLoaderManager::clearServiceBeforeFileFlush(DyUdsDownloadLib::Programm
 int VbfDownLoaderManager::getUserServiceBeforeFileFlush(DyUdsDownloadLib::ProgrammingFileHandle handle, UserDefineService *buffer, int length, int *realLength)
 {
     int row = 0;
-    for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
+    for (auto it = m_programFileList.begin(); it != m_programFileList.end(); it++)
     {
         if (it->first == handle)
         {
@@ -121,7 +121,7 @@ int VbfDownLoaderManager::getUserServiceBeforeFileFlush(DyUdsDownloadLib::Progra
 
 int VbfDownLoaderManager::clearServiceAfterFileFlush(DyUdsDownloadLib::ProgrammingFileHandle handle)
 {
-    for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
+    for (auto it = m_programFileList.begin(); it != m_programFileList.end(); it++)
     {
         if (it->first == handle)
         {
@@ -134,7 +134,7 @@ int VbfDownLoaderManager::clearServiceAfterFileFlush(DyUdsDownloadLib::Programmi
 
 int VbfDownLoaderManager::getUserServiceAfterFileFlush(DyUdsDownloadLib::ProgrammingFileHandle handle, UserDefineService *buffer, int length, int *realLength)
 {
-    for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
+    for (auto it = m_programFileList.begin(); it != m_programFileList.end(); it++)
     {
         if (it->first == handle)
         {
@@ -207,7 +207,7 @@ int VbfDownLoaderManager::getUserServiceBeforeFlush(UserDefineService *buffer, i
 
 int VbfDownLoaderManager::addServiceBeforeFileFlush(DyUdsDownloadLib::ProgrammingFileHandle handle, const UserDefineService &userService)
 {
-    for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
+    for (auto it = m_programFileList.begin(); it != m_programFileList.end(); it++)
     {
         if (it->first == handle)
         {
@@ -218,14 +218,14 @@ int VbfDownLoaderManager::addServiceBeforeFileFlush(DyUdsDownloadLib::Programmin
     return DyUdsDownloadLib::RESULT::FIND_FILE_ERROR;
 }
 
-int VbfDownLoaderManager::getVbfInfo(DyUdsDownloadLib::ProgrammingFileHandle handle, DyUdsDownloadLib::VbfFileInfo *vbfInfo)
+int VbfDownLoaderManager::getVbfInfo(DyUdsDownloadLib::ProgrammingFileHandle handle, DyUdsDownloadLib::DownloadFileInfo *vbfInfo)
 {
-    for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
+    for (auto it = m_programFileList.begin(); it != m_programFileList.end(); it++)
     {
         if (it->first == handle)
         {
-            vbfInfo->vbfPath = it->second->vbfPath.data();
-            vbfInfo->vbfInfo = it->second->vbfInfo;
+            vbfInfo->filePath = it->second->vbfPath.data();
+            vbfInfo->programFileInfo = it->second->vbfInfo;
             vbfInfo->afterFlush = it->second->afterFlush.data();
             vbfInfo->sizeAfterFlush = it->second->afterFlush.size();
             vbfInfo->beforeFlush = it->second->beforeFlush.data();
@@ -295,7 +295,7 @@ const UserServiceInFlush &VbfDownLoaderManager::getUserServiceInFlush()
 
 const vector<pair<ProgrammingFileHandle, VbfFileToDownLoadPtr> > &VbfDownLoaderManager::getLoadedFiles()
 {
-    return m_loadedVbfInfo;
+    return m_programFileList;
 }
 
 int VbfDownLoaderManager::createEcuInstance(DyUdsDownloadLib::ProgrammingInstance *handle, const string &name)
@@ -373,7 +373,7 @@ int VbfDownLoaderManager::checkParaValid() const
 
 int VbfDownLoaderManager::checkEraseRoutineIdValid() const
 {
-    for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
+    for (auto it = m_programFileList.begin(); it != m_programFileList.end(); it++)
     {
         if (!it->second->vbfInfo.eraseBlocks.empty())
         {
@@ -391,7 +391,7 @@ int VbfDownLoaderManager::checkCalcCrcRoutineIdValid() const
 
 int VbfDownLoaderManager::checkActiveBooloaderRoutineIdValid() const
 {
-    for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
+    for (auto it = m_programFileList.begin(); it != m_programFileList.end(); it++)
     {
         if (it->second->vbfInfo.callAddr > 0)
         {

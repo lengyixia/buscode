@@ -24,6 +24,7 @@
 QList<ActivePeriodicMessage> MainWindow::m_activeMessageList;
 QList<QPair<QString, DyUdsDownloadLib::ProgrammingFileHandle>> MainWindow::m_handleList;
 bool MainWindow::m_enableActiveMessage = false;
+ProgrammeSettings MainWindow::programeSetting;
 
 #define ITEM_ROLE Qt::UserRole + 1
 
@@ -175,6 +176,11 @@ bool MainWindow::isEnableActiveMessage()
     return m_enableActiveMessage;
 }
 
+ProgrammeSettings MainWindow::getProgrameSettings()
+{
+    return programeSetting;
+}
+
 bool MainWindow::loadVbfFile(const QString &filePath)
 {
     if (filePath.isEmpty()) return false;
@@ -183,9 +189,10 @@ bool MainWindow::loadVbfFile(const QString &filePath)
     if (ret)
     {
         QMessageBox::information(this, tr("Warning"), tr("Parse VBF File Error!"));
+        return false;
     }
-    DyUdsDownloadLib::VbfFileInfo vbfInfo;
-    ret = getPgmFileInfo(handle, &vbfInfo);
+    DyUdsDownloadLib::DownloadFileInfo fileInfo;
+    ret = getPgmFileInfo(handle, &fileInfo);
     if (ret)
         return false;
     m_handleList.push_back({filePath, handle});
@@ -230,8 +237,8 @@ void MainWindow::on_toolButton_channelSetting_clicked()
 
 void MainWindow::on_toolButton_ActiveMessageConfig_clicked()
 {
-    ActiveMessageConfigDialog dialog(m_activeMessageList);
-    dialog.getActivePeriodicMessageList(m_activeMessageList);
+    ActiveMessageConfigDialog dialog;
+    dialog.getActivePeriodicMessageList();
 }
 
 void MainWindow::on_startAllEcu_clicked()
@@ -267,4 +274,20 @@ void MainWindow::on_toolButton_open_clicked()
 {
     m_openMenu->move(ui->toolButton_open->mapToGlobal(QPoint(0,ui->toolButton_open->height())));
     m_openMenu->exec();
+}
+
+void MainWindow::on_toolButton_open_2_clicked()
+{
+    ProgrameSettingDialog pdialog(programeSetting, this);
+    pdialog.exec();
+}
+
+void MainWindow::on_toolButton__project_clicked()
+{
+    ui->stackedWidget->setCurrentIndex(0);
+}
+
+void MainWindow::on_toolButton_about_clicked()
+{
+    ui->stackedWidget->setCurrentIndex(1);
 }

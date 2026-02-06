@@ -61,6 +61,15 @@ ECUDownloader::~ECUDownloader()
 
 void ECUDownloader::startDownloadTask()
 {
+    usedLogDir=MainWindow::getProgrameSettings().logDir;
+    if(usedLogDir.isEmpty())
+        usedLogDir="D:/DyProgameLog/VBFDownLoaderLog";
+    QDir dir(usedLogDir);
+    if(!dir.exists())
+    {
+        int ret=dir.mkpath(usedLogDir);
+        qDebug()<<"mk ret:"<<ret;
+    }
     configActiveMessages();
     auto callFunc = std::bind(&ECUDownloader::flushProgressCallback, this, std::placeholders::_1);
     auto programFunc = std::bind(&ECUDownloader::flushProgramCallBack, this, std::placeholders::_1);
@@ -206,6 +215,36 @@ void ECUDownloader::on_pushButton_clicked()
     {
         displayAndLog("Parameter Settings Fail", 0, ret);
     }
+}
+
+void ECUDownloader::writeLog(const QStringList &logData)
+{
+    if(!lastLogDate.isValid())
+    {
+        lastLogDate=QDate::currentDate();
+        QString fileNm=usedLogDir+"/"+ui->groupBox->title()+"_"+lastLogDate.toString("yyyyMMdd")+".log";
+        logWriter=new LogWriter(fileNm);
+    }
+    else
+    {
+        if(lastLogDate!=QDate::currentDate()) //跨天了
+        {
+            if(logWriter)
+            {
+                logWriter->deleteLater();
+            }
+            lastLogDate=QDate::currentDate();
+            QString fileNm=usedLogDir+"/"+ui->groupBox->title()+"_"+lastLogDate.toString("yyyyMMdd")+".log";
+            logWriter=new LogWriter(fileNm);
+        }
+
+        if(!logWriter)
+        {
+            QString fileNm=usedLogDir+"/"+ui->groupBox->title()+"_"+lastLogDate.toString("yyyyMMdd")+".log";
+            logWriter=new LogWriter(fileNm);
+        }
+    }
+
 }
 
 void ECUDownloader::displayAndLog(const QString &str, int state, int ret)
