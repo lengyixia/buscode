@@ -59,7 +59,7 @@ int Q_DECL_EXPORT createDownloadTask(DyUdsDownloadLib::ProgrammingInstance* inst
 int Q_DECL_EXPORT destoryDownloadTask(DyUdsDownloadLib::ProgrammingInstance ins);
 
 // protocol为CAN时，为CAN端口，如果使用Doip协议，为ip地址
-int Q_DECL_EXPORT setTransportParams(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::TransProtocol protocol, const char* chn);
+int Q_DECL_EXPORT setTransportParams(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::TransProtocol protocol, const char* chn_ipaddr);
 
 int Q_DECL_EXPORT getTransportParams(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::TransProtocol *protocol, char* chn, int bufferLen);
 

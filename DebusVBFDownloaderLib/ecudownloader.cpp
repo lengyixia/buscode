@@ -111,7 +111,10 @@ int EcuDownLoader::stopDownloader()
 void EcuDownLoader::setDownLoadInsTransPort(DyUdsDownloadLib::TransProtocol protocol, const string &chnName)
 {
     m_protocol = protocol;
-    m_channelName = chnName;
+    if(protocol==DyUdsDownloadLib::TransProtocol::TransByDoIp)
+        m_channelName = chnName;
+    else
+        m_EcuiPAddr=chnName;
 }
 
 DyUdsDownloadLib::TransProtocol EcuDownLoader::getUsedProtocol()
@@ -228,9 +231,9 @@ int EcuDownLoader::configChannelParameter()
         {
             setUserSrcIp(doIpIns,true,(char*)doippara.interfaceIp,0);
         }
-        if(!strlen((char*)doippara.ecuIpAddress))
+        if(m_EcuiPAddr.empty())
             return DyUdsDownloadLib::RESULT::INVALID_ECU_IP_ADDR;
-        setConnectECUDirectly(doIpIns,true,(char*)doippara.ecuIpAddress,doippara.ecuDoipPort);
+        setConnectECUDirectly(doIpIns,true,m_EcuiPAddr.c_str());
         setRoatingActiveType(doIpIns,doippara.routineActiveType);
         setDisableRoatingActive(doIpIns,doippara.disableroutineActive);
 

@@ -59,6 +59,7 @@ struct UnlockParameter
     bool calKeyFromDll = true;
     char *calcKeyDllPath = nullptr;
     char *calcKeyVariant = nullptr;
+    char *calcKeyIOption = nullptr;
     char *userKey = nullptr;
     int userKeyLength = 0;
     char unlockLevel = 1;
@@ -98,13 +99,12 @@ struct DoIpPara{
     uint8_t routineActiveType;
     uint8_t disableroutineActive; //为1时不需要路由激活
     int8_t interfaceIp[128]; //使用的接口ip
-    int8_t ecuIpAddress[128];//目标ECU的ip地址
-    uint16_t ecuDoipPort;//目标ECU的doip端口，一般为13400
+    uint16_t ecuDoipPort=13400;//目标ECU的doip端口，一般为13400
     uint16_t sourceAddr;
     uint16_t targetAddr;
 };
 
-union TransPara
+struct TransPara
 {
     DoCanPara docanPara;
     DoIpPara dopIpPara;
