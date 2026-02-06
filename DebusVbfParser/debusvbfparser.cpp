@@ -332,4 +332,5 @@ int DebusVbfParser::parseDownloadFile(const string &filePath, FileInfo *fileInfo
             break;
         }
     }
+    return PARSE_SUCCESS;
 }

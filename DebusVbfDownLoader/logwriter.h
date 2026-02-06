@@ -12,9 +12,12 @@ public:
     explicit LogWriter(const QString& name,QObject *parent = nullptr);
     ~LogWriter();
     void writeLog(const QStringList& logData);
+    QString getLogFilePath() const;
+
 private:
     QFile logFile;
     QTextStream stream;
+    QString m_logFilePath;
 
 signals:
 };

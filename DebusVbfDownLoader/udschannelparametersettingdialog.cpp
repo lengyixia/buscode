@@ -59,6 +59,10 @@ void UdsChannelParameterSettingDialog::getTransmitParameter()
                 return;
             }
         }
+        diagParamit.routingIdDef.eraseFlashId.id = -1;
+        diagParamit.routingIdDef.checkCrcId.id = -1;
+        diagParamit.routingIdDef.activeSecBootloaderId.id = -1;
+        diagParamit.routingIdDef.CheckProgrammingPreconditionsId.id = -1;
         bool ok;
         auto str=ui->lineEdit_2->text();
         if(!str.isEmpty())

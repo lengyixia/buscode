@@ -78,6 +78,8 @@ int Q_DECL_EXPORT stopDownLoadTask(DyUdsDownloadLib::ProgrammingInstance ins);
 
 // 添加周期
 
+int Q_DECL_EXPORT testConnect(DyUdsDownloadLib::ProgrammingInstance ins);
+
 #ifdef __cplusplus
 }
 #endif

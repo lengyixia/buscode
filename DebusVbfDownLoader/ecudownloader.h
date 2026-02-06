@@ -46,11 +46,13 @@ public:
     DyUdsDownloadLib::TransProtocol getUsedProtocol();
     void setUsedProtocol(DyUdsDownloadLib::TransProtocol protocol);
 
+
 signals:
     void runDownLoadStepInfo(const QString& info,int runState,int ret);
 
 public slots:
     void updateCanChannel(const QStringList& list);
+    void setButtonText(const QString &text);
 
 private slots:
     void on_comboBox_currentIndexChanged(const QString &arg1);
@@ -70,6 +72,7 @@ private:
     void writeLog(const QStringList& logData);
     QDate lastLogDate;
     QString usedLogDir;
+    QString m_taskName;
 
 public slots:
     void displayAndLog(const QString& str, int state, int ret);

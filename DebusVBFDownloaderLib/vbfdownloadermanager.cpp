@@ -415,6 +415,18 @@ int VbfDownLoaderManager::getDownloadTaskRunState(DyUdsDownloadLib::ProgrammingI
     return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
 }
 
+int VbfDownLoaderManager::testConnect(ProgrammingInstance ins)
+{
+    for (auto it = m_configEcu.begin(); it != m_configEcu.end(); it++)
+    {
+        if (it->first == ins)
+        {
+            return it->second->testConnect();
+        }
+    }
+    return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
+}
+
 int VbfDownLoaderManager::getTransportParams(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::TransProtocol *protocol, char *buffer, int bufferLen)
 {
     for (const auto &configEcu: m_configEcu)
