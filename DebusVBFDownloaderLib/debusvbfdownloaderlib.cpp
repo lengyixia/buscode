@@ -3,8 +3,6 @@
 #include "debusvbfparser.h"
 #include "vbfdownloadermanager.h"
 
-std::shared_ptr<VbfDownLoaderManager> pVbfDownLoaderManager=nullptr;
-
 int DyDownloadLibInit()
 {
     pVbfDownLoaderManager = std::make_shared<VbfDownLoaderManager>();
@@ -188,4 +186,11 @@ int startDownLoadTaskCpp(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloa
     if (!pVbfDownLoaderManager)
         return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
     return pVbfDownLoaderManager->startDownLoad(ins, cb, progressCb);
+}
+
+int checkParaValidable()
+{
+    if (!pVbfDownLoaderManager)
+        return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->checkParaValid();
 }

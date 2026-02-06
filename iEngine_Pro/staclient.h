@@ -6,9 +6,7 @@
 #include <QMultiHash>
 #include "WbChnMessage.h"
 #include "QTimer"
-#include <condition_variable>
 
-class StaClientPrivate;
 class StaServer;
 using PortClient=QPair<QString,qintptr>;
 //用户端连接类
@@ -16,10 +14,9 @@ using PortClient=QPair<QString,qintptr>;
 /// @brief:由于使用QTcpSocket，导致没法跨线程写数据
 /// 导致必须用invoke 函数，后期可考虑改为 SOCKET，不用QTCPSOKCET
 /// 以提升性能
-class StaClient : public QTcpSocket
+class StaClient : public QObject
 {
     Q_OBJECT
-    Q_DECLARE_PRIVATE(StaClient)
 public:
     enum ClientWorkMode{
         WizbusClient,
@@ -40,7 +37,6 @@ public slots:
     void freshDeviceInfo(bool isPortChange, bool isBootLoaer);
     void getAllAvaPorts();//请求端口
     void getAllDeviceNames();
-    void quit();
     void sendPortListToUser(const QByteArray &arr);
     void sendDeviceListToUser(const QByteArray &arr);
     void sendFrameToUser(PChMessage);
@@ -48,22 +44,23 @@ public slots:
     QStringList getListenPortList();
     void sendSomeIpDataToWizbus(LPChMessage &msg);
 
+    //因为iengine 关闭导致的停止
+    void proFinishClose();
 private slots:
     void sendBufferToUser();
     void writeFrame(QByteArray data);
     void writeFrame(PByteArr data);
-signals:
-    void clientDisconnect(qintptr);
-    void writeToSocketError(qintptr);
-    void finishWork();
+    void dataRecived();
+    void disconnetced();
+signals:   
+    void willFinishByUser(qintptr);//因为通信错误或者应用层socket关闭
     void portAdded(const QString& str,qintptr);
-    void portRemoved(const QList<PortClient>&);
     void signalSetHighSpeedMode(const QString&,bool enable);
 protected:
 
 private:
-    StaClientPrivate * const d_ptr;
     const qintptr myClientId;
+    const qintptr socketDicription;
     //接收什么协议的，哪个别名设备的消息
     QStringList listenPortList;
 
@@ -73,12 +70,17 @@ private:
     void addConnectAlias(const QString&);//增加监视的设备
     void removeConnectAlias(const QString&); //删除监视的设备
     void checkTxBufferSize();
+    //因为上层导致的停止，如SDK的应用关闭
+    void stopWorkByUser();
     std::vector<PChMessage> vecTx;
 
     QMap<QString,bool> highSpedState;
 
     void setHighSped(const QString& str, bool enable);
     ClientWorkMode workMode=WizbusClient;
+    QTcpSocket* tcpSocket;
+    QString m_sAddress;
+    QByteArray mRxBufer;
 
 #ifdef TEST_USB_PERFERMENCE
     int allWillTxSize=0;

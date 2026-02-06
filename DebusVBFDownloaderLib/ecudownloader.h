@@ -1,4 +1,4 @@
-#ifndef ECUDOWNLOADER_H
+﻿#ifndef ECUDOWNLOADER_H
 #define ECUDOWNLOADER_H
 
 #include <string>
@@ -7,6 +7,8 @@
 #include "vbfdownloaderdefine.h"
 
 using namespace std;
+using namespace DyUdsDownloadLib;
+
 
 class EcuDownLoader
 {

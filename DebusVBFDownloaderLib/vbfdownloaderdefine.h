@@ -15,7 +15,7 @@ enum RESULT
     SUCCESS, PARSE_VBF_ERROR, FIND_FILE_ERROR, LIB_INIT_ERROR, BLOCKINDEX_OUTOF_RANGE, OPENCHANNEL_ERROR,
     CONFIG_CHANNEL_ERROR, ERROR_1002, ERROR_2701, CALC_KEY_ERROR, ERROR_2702, USERSERVICE_ERROR, ERROR_36xx,
     ERROR_0x34, FIND_ECU_ERROR, TOP_FILE_MOVE_UP_FORBIDDEN, ENTER_PROGRAM_SESSION_FAIL, ERASE_FAIL, CALC_CRC32_FAIL,
-    UNLOCK_FAIL, CALL_FAIL, NOENOUGH_SPACE, ROUTINEID_INVALID, ERROR_0x37, DOWNLOAD_ISRUNNING
+    UNLOCK_FAIL, CALL_FAIL, NOENOUGH_SPACE, EREASE_ROUTINEID_INVALID,CRC_ROUTINEID_INVALID,ACTIVE_BOOTLOADER_ROUTINEID_INVALID, ERROR_0x37, DOWNLOAD_ISRUNNING
 };
 
 // 提供给用户，参数依次是 文件路径 文件信息 刷写前
@@ -157,6 +157,11 @@ struct ProgramRunState{
     char* errorInfo;
 };
 
+struct NoticeInformation{
+    char* name;
+    ProgramRunState runstate;
+};
+
 struct ProgramRunStateCpp{
     ProgramState state;
     int error;
@@ -166,11 +171,6 @@ struct ProgramRunStateCpp{
 struct NoticeInformationCpp{
     string name;
     ProgramRunStateCpp runstate;
-};
-
-struct NoticeInformation{
-    char* name;
-    ProgramRunState runstate;
 };
 
 typedef void (*DonwLoadProgressCB)(int progress);

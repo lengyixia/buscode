@@ -7,8 +7,6 @@
 
 const std::vector<char> DefaultSession = {0x10, 0x01};
 const std::vector<char> ProgrameSession = {0x10, 0x02};
-const std::vector<char> RequestSeed = {0x27, 0x01};
-const std::vector<char> SendKey = {0x27, 0x02};
 const std::vector<char> EndTranster = {0x37};
 
 void convertBytesOrderUint16(vector<char>& bytes, uint16_t num)
@@ -113,7 +111,7 @@ DyUdsDownloadLib::TransProtocol EcuDownLoader::getUsedProtocol()
 
 int EcuDownLoader::configChannelParameter()
 {
-    auto diagnoseParameter = VbfDownLoaderManager::getDiagnoseParameter();
+    auto& diagnoseParameter = pVbfDownLoaderManager->getDiagnoseParameter();
     if (diagnoseParameter.protocol == DyUdsDownloadLib::TransProtocol::TransByDoCan)
     {
         int ret = OpenCanChn(m_channelName.data(), 10000);
@@ -199,6 +197,7 @@ int EcuDownLoader::configChannelParameter()
 
 int EcuDownLoader::enterDownLoadSession()
 {
+    auto& diagnoseParameter = pVbfDownLoaderManager->getDiagnoseParameter();
     vector<char> responseData;
     // 1002
     int ret = sendReqWaitResp(ProgrameSession, responseData);
@@ -206,23 +205,23 @@ int EcuDownLoader::enterDownLoadSession()
         return DyUdsDownloadLib::RESULT::ERROR_1002;
     // 2701
     responseData.clear();
-    ret = sendReqWaitResp(RequestSeed, responseData);
+    vector<char> reqSeedArr;
+    reqSeedArr.push_back(0x27);
+    reqSeedArr.push_back(diagnoseParameter.unlockParameter.unlockLevel);
+    ret = sendReqWaitResp(reqSeedArr, responseData);
     if (ret || !responseData.size() || responseData.at(0) != 0x67)
         return DyUdsDownloadLib::RESULT::ERROR_2701;
     // 获取请求的seed存储在responseData
     responseData.erase(responseData.begin(), responseData.begin() + 2);
-    while (responseData.back() == '\0') {
-        responseData.pop_back();
-    }
+
     if(responseData.empty()) //已经解锁了（重复调用27 XX场景）
         return DyUdsDownloadLib::RESULT::SUCCESS;
     c_int32_t calret;
     vector<char> key(128,'\0');
     c_uint16_t keysize;
-    auto diagnoseParameter = VbfDownLoaderManager::getDiagnoseParameter();
     vector<char> reqData;
     reqData.push_back(0x27);
-    reqData.push_back(diagnoseParameter.unlockParameter.unlockLevel);
+    reqData.push_back(diagnoseParameter.unlockParameter.unlockLevel+1);
     // 用戶指定key进行解锁
     if (!diagnoseParameter.unlockParameter.calKeyFromDll)
     {
@@ -239,7 +238,8 @@ int EcuDownLoader::enterDownLoadSession()
             return DyUdsDownloadLib::RESULT::CALC_KEY_ERROR;
         key.resize(keysize);
         vector<char> reqData;
-        reqData.insert(reqData.end(), SendKey.begin(), SendKey.end());
+        reqData.push_back(0x27);
+        reqData.push_back(diagnoseParameter.unlockParameter.unlockLevel+1);
         reqData.insert(reqData.end(), key.begin(), key.end());
         ret = sendReqWaitResp(reqData, responseData);
         if (ret || !responseData.size() || responseData[0] != 0x67)
@@ -251,8 +251,8 @@ int EcuDownLoader::enterDownLoadSession()
 
 int EcuDownLoader::startDownLoad()
 {
-    auto diagnosePara = VbfDownLoaderManager::getDiagnoseParameter();
-    auto loadedFiles = VbfDownLoaderManager::getLoadedFiles();
+    auto& diagnosePara = pVbfDownLoaderManager->getDiagnoseParameter();
+    auto& loadedFiles = pVbfDownLoaderManager->getLoadedFiles();
     unsigned long long totalSize = 0;
     unsigned long long flushSize = 0;
     for (const auto &loadedFile: loadedFiles)
@@ -399,7 +399,7 @@ int EcuDownLoader::startDownLoad()
 
 int EcuDownLoader::sendReqWaitResp(const vector<char> &requsetData, vector<char> &responseData, int maxWaitTimeNrc)
 {
-    auto diagnoseParameter = VbfDownLoaderManager::getDiagnoseParameter();
+    auto& diagnoseParameter = pVbfDownLoaderManager->getDiagnoseParameter();
     c_uint8_t nrc78 = 0;
     c_uint16_t maxResp = 4095;
     char respData[4095];
@@ -503,7 +503,7 @@ int EcuDownLoader::beforeDownLoad()
 {
     int ret = enterDefaultSession(); //进入默认会话
     // 做一些在默认会话下做的服务
-    auto diagPara = VbfDownLoaderManager::getDiagnoseParameter();
+    auto diagPara = pVbfDownLoaderManager->getDiagnoseParameter();
     if (diagPara.routingIdDef.CheckProgrammingPreconditionsId.id >= 0) //编程条件检查
     {
         auto tmpVec = vector<char>();
@@ -514,7 +514,7 @@ int EcuDownLoader::beforeDownLoad()
     // 执行刷写流程执行前用户自定义服务
     vector<char> req;
     vector<char> responseData;
-    auto userDefineService = VbfDownLoaderManager::getUserServiceInFlush();
+    auto userDefineService = pVbfDownLoaderManager->getUserServiceInFlush();
     for (auto &service: userDefineService.serviceBeforeFlush)
     {
 
@@ -539,7 +539,7 @@ int EcuDownLoader::afterDownLoad()
     // 执行刷写流程执行完之后用户自定义服务
     vector<char> req;
     vector<char> responseData;
-    auto userDefineService = VbfDownLoaderManager::getUserServiceInFlush();
+    auto userDefineService = pVbfDownLoaderManager->getUserServiceInFlush();
     for (auto &service: userDefineService.serviceAfterFlush)
     {
         req.clear();

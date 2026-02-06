@@ -63,6 +63,7 @@ int Q_DECL_EXPORT setTransportParams(DyUdsDownloadLib::ProgrammingInstance ins, 
 
 int Q_DECL_EXPORT getTransportParams(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::TransProtocol *protocol, char* chn, int bufferLen);
 
+int Q_DECL_EXPORT checkParaValidable();
 //cb 用于在本次下载结束时接收通知，可以为nullptr
 int Q_DECL_EXPORT startDownLoadTask(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::ProgrammingNotifyCb cb, DyUdsDownloadLib::DonwLoadProgressCB progressCb=nullptr);
 

@@ -94,7 +94,6 @@ HEADERS += \
     updatedevdialog.h \
     userclientmanager.h \
     utils.h \
-    staclient_p.h \
     aboutdialog.h \
     serialbackend.h \
     serialbackend_p.h \

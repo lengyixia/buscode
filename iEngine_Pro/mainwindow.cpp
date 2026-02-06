@@ -83,7 +83,6 @@ extern bool runAsUi;
 MainWindow::MainWindow(QWidget *parent) :
     QMainWindow(parent),
     ui(new Ui::MainWindow),
-//    m_contexMenu(new QMenu(this)),
     m_aliasDialog(new AliasDialog(this))
 
 {
@@ -100,22 +99,19 @@ MainWindow::MainWindow(QWidget *parent) :
     readLogSettings();
     //初始化下位机管理类
     devCommManager.reset(new CANConnManager());
-    QThread *thread=new QThread;
-    devCommManager->moveToThread(thread);
+    devmngthread=new QThread(this);
+    devCommManager->moveToThread(devmngthread);
     auto m_connMgr=devCommManager.get();
-    connect(m_connMgr,&CANConnManager::willEndManager,thread,&QThread::quit);
-    connect(thread,&QThread::finished,&QThread::deleteLater);
-    thread->start();
+    devmngthread->start();
     QMetaObject::invokeMethod(m_connMgr,"startDetectUdp");
     QMetaObject::invokeMethod(m_connMgr,"detectXinlixUsb");
     QMetaObject::invokeMethod(m_connMgr,"detectFtlUsb");
 
     //初始化上位机管理类
     userClientMng.reset(new UserClientManager());
-    thread= new QThread;
-    userClientMng->moveToThread(thread);
+    usermngthread= new QThread(this);
+    userClientMng->moveToThread(usermngthread);
     auto m_userManager=userClientMng.get();
-    connect(m_userManager,&UserClientManager::willFinishedManager,thread,&QThread::quit);
     connect(m_userManager, &UserClientManager::updateConnectInfoDialog, this, [this]() {
         if (m_dialog)
         {
@@ -128,8 +124,7 @@ MainWindow::MainWindow(QWidget *parent) :
                 m_dialog->updateConnectInfoDialog(socketIdAndPort);
         }
     });
-    connect(thread,&QThread::finished,&QThread::deleteLater);
-    thread->start();
+    usermngthread->start();
     //初始化服务器端
     int port =INIT_LISTEN_PORT;
     m_staServer= creatServer(port,true);
@@ -199,6 +194,9 @@ MainWindow::MainWindow(QWidget *parent) :
 
 MainWindow::~MainWindow()
 {
+    userClientMng.reset();
+    devCommManager.reset();
+
     delete ui;
     statusDisTimer->stop();
     statusDisTimer->deleteLater();
@@ -220,8 +218,16 @@ MainWindow::~MainWindow()
     //udev
     udev_unref(usbwatch);
 #endif
-    userClientMng.reset();
-    devCommManager.reset();
+
+
+    devmngthread->quit();
+    devmngthread->wait();
+    delete devmngthread;
+
+    usermngthread->quit();
+    usermngthread->wait();
+    delete usermngthread;
+    qDebug()<<"stop all thread!";
 }
 
 void MainWindow::tvCustomContextMenu(const QPoint &point)
@@ -679,7 +685,7 @@ void MainWindow::on_actionQuit_triggered()
 
         QMetaObject::invokeMethod(devCommManager.get(),"stopDetectUdp");
         QMetaObject::invokeMethod(devCommManager.get(),"stopManager",Qt::BlockingQueuedConnection);
-        QMetaObject::invokeMethod(userClientMng.get(),"finishWork");
+        QMetaObject::invokeMethod(userClientMng.get(),"userMngfinishWork",Qt::BlockingQueuedConnection);
         qApp->quit();
         break;
 

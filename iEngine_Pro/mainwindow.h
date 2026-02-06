@@ -117,6 +117,9 @@ private:
     int logLevel;
     int logDest=0;
 
+    QThread *devmngthread;
+    QThread *usermngthread;
+
 #ifdef __linux__
     struct udev* usbwatch=nullptr;
 #endif

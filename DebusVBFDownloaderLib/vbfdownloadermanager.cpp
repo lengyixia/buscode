@@ -1,17 +1,16 @@
-#include "vbfdownloadermanager.h"
+﻿#include "vbfdownloadermanager.h"
 #include "vbfdownloaderdefine.h"
 #include "debusvbfparser.h"
 #include "DebusVbfParser_global.h"
 #include "ecudownloader.h"
+#include "Debus_Common.h"
+#include "Debus_Doip.h"
 
-vector<pair<DyUdsDownloadLib::ProgrammingFileHandle, VbfFileToDownLoadPtr>> VbfDownLoaderManager::m_loadedVbfInfo;
-DyUdsDownloadLib::DiagParamitCpp VbfDownLoaderManager::m_diagnoseParameter;
-vector<pair<DyUdsDownloadLib::ProgrammingInstance, EcuDownLoaderPtr>> VbfDownLoaderManager::m_configEcu;
-DyUdsDownloadLib::UserServiceInFlush VbfDownLoaderManager::userServiceInfo;
-
+std::shared_ptr<VbfDownLoaderManager> pVbfDownLoaderManager=nullptr;
 VbfDownLoaderManager::VbfDownLoaderManager()
 {
     m_vbfParser = std::make_shared<DebusVbfParser>();
+    DebusLibInit();
 }
 
 int VbfDownLoaderManager::loadVbfFile(const string &vbfPath, DyUdsDownloadLib::ProgrammingFileHandle *handle)
@@ -283,17 +282,17 @@ int VbfDownLoaderManager::getTransParameter(DyUdsDownloadLib::DiagParamit *para)
         return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
-DyUdsDownloadLib::DiagParamitCpp VbfDownLoaderManager::getDiagnoseParameter()
+const DiagParamitCpp &VbfDownLoaderManager::getDiagnoseParameter()
 {
     return m_diagnoseParameter;
 }
 
-DyUdsDownloadLib::UserServiceInFlush VbfDownLoaderManager::getUserServiceInFlush()
+const UserServiceInFlush &VbfDownLoaderManager::getUserServiceInFlush()
 {
     return userServiceInfo;
 }
 
-vector<pair<DyUdsDownloadLib::ProgrammingFileHandle, VbfFileToDownLoadPtr> > VbfDownLoaderManager::getLoadedFiles()
+const vector<pair<ProgrammingFileHandle, VbfFileToDownLoadPtr> > &VbfDownLoaderManager::getLoadedFiles()
 {
     return m_loadedVbfInfo;
 }
@@ -311,7 +310,10 @@ int VbfDownLoaderManager::removeEcuInstance(DyUdsDownloadLib::ProgrammingInstanc
     for (auto it = m_configEcu.begin(); it != m_configEcu.end(); it++)
     {
         if (it->first == handle)
+        {
+            m_configEcu.erase(it);
             return DyUdsDownloadLib::RESULT::SUCCESS;
+        }
     }
     return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
 }
@@ -356,32 +358,44 @@ int VbfDownLoaderManager::stopDownLoad(DyUdsDownloadLib::ProgrammingInstance ins
     return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
 }
 
-int VbfDownLoaderManager::checkEraseRoutineIdValid()
+int VbfDownLoaderManager::checkParaValid() const
+{
+    int ret=checkEraseRoutineIdValid();
+    if(ret)
+        return ret;
+    ret=checkActiveBooloaderRoutineIdValid();
+    if(ret)
+        return ret;
+    return checkCalcCrcRoutineIdValid();
+
+}
+
+int VbfDownLoaderManager::checkEraseRoutineIdValid() const
 {
     for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
     {
         if (!it->second->vbfInfo.eraseBlocks.empty())
         {
             if (m_diagnoseParameter.routingIdDef.eraseFlashId.id < 0)
-                return DyUdsDownloadLib::RESULT::ROUTINEID_INVALID;
+                return DyUdsDownloadLib::RESULT::EREASE_ROUTINEID_INVALID;
         }
     }
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
-int VbfDownLoaderManager::checkCalcCrcRoutineIdValid()
+int VbfDownLoaderManager::checkCalcCrcRoutineIdValid() const
 {
-    return m_diagnoseParameter.routingIdDef.checkCrcId.id >= 0? DyUdsDownloadLib::RESULT::SUCCESS: DyUdsDownloadLib::RESULT::ROUTINEID_INVALID;
+    return m_diagnoseParameter.routingIdDef.checkCrcId.id >= 0? DyUdsDownloadLib::RESULT::SUCCESS: DyUdsDownloadLib::RESULT::CRC_ROUTINEID_INVALID;
 }
 
-int VbfDownLoaderManager::checkActiveBooloaderRoutineIdValid()
+int VbfDownLoaderManager::checkActiveBooloaderRoutineIdValid() const
 {
     for (auto it = m_loadedVbfInfo.begin(); it != m_loadedVbfInfo.end(); it++)
     {
         if (it->second->vbfInfo.callAddr > 0)
         {
             if(m_diagnoseParameter.routingIdDef.activeSecBootloaderId.id<0)
-                return DyUdsDownloadLib::RESULT::ROUTINEID_INVALID;
+                return DyUdsDownloadLib::RESULT::ACTIVE_BOOTLOADER_ROUTINEID_INVALID;
         }
     }
     return DyUdsDownloadLib::RESULT::SUCCESS;

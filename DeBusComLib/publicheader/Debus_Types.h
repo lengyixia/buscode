@@ -935,6 +935,15 @@ struct StaticARP{
     char mac[255]={};
 };
 
+
+//IOController 相关参数
+
+enum IOType{
+    DIO,
+    AI,
+    AO
+};
+
 struct DoDrivePara{
     c_uint32_t frequency; //频率 0-10K
     c_uint32_t duty;    //占空比 duty/1000
@@ -965,6 +974,49 @@ struct AOOutputPara{
 
 };
 
+struct IOSignalInfo{
+    c_uint8_t byteOrder;
+    c_uint8_t valueType;
+    c_uint8_t factor[8];
+    c_uint8_t offset[8];
+    c_uint16_t startBit;
+    c_uint16_t sigLen;
+    c_uint32_t initValue;
+    c_int8_t signalName[64];
+
+    };
+
+struct IOSigConfig{
+    c_uint8_t index;
+    IOSignalInfo sigInfo;
+};
+
+struct IOSignalConnector
+{
+    c_uint8_t sigIndex;
+    c_uint8_t ioType;
+    c_uint8_t startIoIndex;
+    c_uint8_t endIoIndex;
+};
+
+struct IOMsgInfo{
+    c_uint8_t busType;
+    c_uint8_t busIndex;
+    c_uint8_t option;
+    c_uint32_t msgId;
+    c_uint32_t dataLen;
+    c_int8_t msgName[64];
+};
+
+struct IOMsgConfig{
+   c_uint8_t index;
+    IOMsgInfo msgInfo;
+};
+
+struct IOSignalInMsg{
+   c_uint8_t sigindex;
+   c_uint32_t startBit;
+};
 
 }//namespace
 
