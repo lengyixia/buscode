@@ -13,7 +13,7 @@ using namespace std;
 struct VbfFileToDownLoad
 {
     string vbfPath;
-    VBF vbfInfo;
+    FileInfo vbfInfo;
     vector<UserDefineService> beforeFlush;
     vector<UserDefineService> afterFlush;
 };
@@ -26,10 +26,10 @@ class VbfDownLoaderManager
 public:
     VbfDownLoaderManager();
 
-    // 操作VBF文件队列
-    int loadVbfFile(const string &vbfPath, DyUdsDownloadLib::ProgrammingFileHandle* handle);
-    int removeVbfFile(DyUdsDownloadLib::ProgrammingFileHandle handle);
-    int moveUpVbfFile(DyUdsDownloadLib::ProgrammingFileHandle handle);
+    // 操作刷写文件队列
+    int loadProgramFile(const string &filePath, DyUdsDownloadLib::ProgrammingFileHandle* handle);
+    int removeProgramFile(DyUdsDownloadLib::ProgrammingFileHandle handle);
+    int moveUpProgramFile(DyUdsDownloadLib::ProgrammingFileHandle handle);
 
     // 文件前后自定义服务配置
     int addServiceBeforeFileFlush(DyUdsDownloadLib::ProgrammingFileHandle handle, const UserDefineService &userService);
@@ -50,7 +50,7 @@ public:
     int getUserServiceBeforeFlush(UserDefineService *buffer, int length, int *realLength);
 
     // 获取解析的VBF信息
-    int getVbfInfo(DyUdsDownloadLib::ProgrammingFileHandle handle, DyUdsDownloadLib::VbfFileInfo *vbfInfo);
+    int getVbfInfo(DyUdsDownloadLib::ProgrammingFileHandle handle, DyUdsDownloadLib::DownloadFileInfo *vbfInfo);
 
     // 获取诊断层配置参数(SDK接口使用)
     int setTransParamiter(const DyUdsDownloadLib::DiagParamit *para);
@@ -79,8 +79,8 @@ public:
     int getDownloadTaskRunState(DyUdsDownloadLib::ProgrammingInstance ins, int *state, int *err, int *progress);
 
 private:
-    std::shared_ptr<DebusVbfParser> m_vbfParser = nullptr;
-    vector<pair<DyUdsDownloadLib::ProgrammingFileHandle, VbfFileToDownLoadPtr>> m_loadedVbfInfo;
+    std::shared_ptr<DebusVbfParser> m_parser = nullptr;
+    vector<pair<DyUdsDownloadLib::ProgrammingFileHandle, VbfFileToDownLoadPtr>> m_programFileList;
     DyUdsDownloadLib::DiagParamitCpp m_diagnoseParameter;
     vector<pair<DyUdsDownloadLib::ProgrammingInstance, EcuDownLoaderPtr>> m_configEcu;
     DyUdsDownloadLib::UserServiceInFlush userServiceInfo;

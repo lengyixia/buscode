@@ -18,7 +18,7 @@ int Q_DECL_EXPORT closePgmFile(DyUdsDownloadLib::ProgrammingFileHandle handle);
 
 int Q_DECL_EXPORT movePgmFileUp(DyUdsDownloadLib::ProgrammingFileHandle handle);
 
-int Q_DECL_EXPORT getPgmFileInfo(DyUdsDownloadLib::ProgrammingFileHandle handle, DyUdsDownloadLib::VbfFileInfo *VbfFileInfo);
+int Q_DECL_EXPORT getPgmFileInfo(DyUdsDownloadLib::ProgrammingFileHandle handle, DyUdsDownloadLib::DownloadFileInfo *VbfFileInfo);
 
 // 对文件刷写之前用户自定义服务相关操作
 int Q_DECL_EXPORT addServiceRunBeforeThisFile(DyUdsDownloadLib::ProgrammingFileHandle handle, const char *name, char serviceId, char *data, uint32_t dataLen, char *respectResp, uint32_t respectRespLen);

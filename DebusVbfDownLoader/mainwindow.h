@@ -55,6 +55,12 @@ private slots:
 
     void on_toolButton_open_clicked();
 
+    void on_toolButton_open_2_clicked();
+
+    void on_toolButton__project_clicked();
+
+    void on_toolButton_about_clicked();
+
 signals:
     void canChannelChanged(const QStringList& list);
 

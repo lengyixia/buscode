@@ -12,22 +12,22 @@ int DyDownloadLibInit()
 int openPgmFile(const char *filePath, DyUdsDownloadLib::ProgrammingFileHandle *handle)
 {
     if (!pVbfDownLoaderManager) return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->loadVbfFile(filePath, handle);
+    return pVbfDownLoaderManager->loadProgramFile(filePath, handle);
 }
 
 int closePgmFile(DyUdsDownloadLib::ProgrammingFileHandle handle)
 {
     if (!pVbfDownLoaderManager) return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->removeVbfFile(handle);
+    return pVbfDownLoaderManager->removeProgramFile(handle);
 }
 
 int movePgmFileUp(DyUdsDownloadLib::ProgrammingFileHandle handle)
 {
     if (!pVbfDownLoaderManager) return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->moveUpVbfFile(handle);
+    return pVbfDownLoaderManager->moveUpProgramFile(handle);
 }
 
-int getPgmFileInfo(DyUdsDownloadLib::ProgrammingFileHandle handle, DyUdsDownloadLib::VbfFileInfo *VbfFileInfo)
+int getPgmFileInfo(DyUdsDownloadLib::ProgrammingFileHandle handle, DyUdsDownloadLib::DownloadFileInfo *VbfFileInfo)
 {
     if (!pVbfDownLoaderManager) return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
     return pVbfDownLoaderManager->getVbfInfo(handle, VbfFileInfo);

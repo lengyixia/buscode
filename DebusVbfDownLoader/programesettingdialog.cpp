@@ -2,11 +2,12 @@
 #include "ui_programesettingdialog.h"
 #include <QFileDialog>
 
-ProgrameSettingDialog::ProgrameSettingDialog(QWidget *parent)
+ProgrameSettingDialog::ProgrameSettingDialog(ProgrammeSettings& set, QWidget *parent)
     : QDialog(parent)
-    , ui(new Ui::ProgrameSettingDialog)
+    , ui(new Ui::ProgrameSettingDialog), prosettings(set)
 {
     ui->setupUi(this);
+    ui->lineEdit_loggingPath->setText(prosettings.logDir);
 }
 
 
@@ -17,6 +18,7 @@ ProgrameSettingDialog::~ProgrameSettingDialog()
 
 void ProgrameSettingDialog::on_pushButton_clicked()
 {
+    prosettings.logDir=ui->lineEdit_loggingPath->text();
     accept();
 }
 

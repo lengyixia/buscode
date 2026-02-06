@@ -41,7 +41,7 @@ void ProjectSaver::saveVBFFiles(QSettings &settings)
     {
         settings.beginGroup(QString("ProgramFile%1").arg(index++));
         settings.setValue("Path", handlePair.first);
-        DyUdsDownloadLib::VbfFileInfo fileInfo;
+        DyUdsDownloadLib::DownloadFileInfo fileInfo;
         if (!::getPgmFileInfo(handlePair.second, &fileInfo))
         {
             settings.beginGroup("ServiceBeforeDownload");

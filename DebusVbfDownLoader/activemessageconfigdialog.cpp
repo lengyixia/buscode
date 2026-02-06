@@ -41,12 +41,12 @@ static QCheckBox *getPackageCb(QWidget *w)
 }
 
 
-ActiveMessageConfigDialog::ActiveMessageConfigDialog(const QList<ActivePeriodicMessage> &activePeriodicMessageList, QWidget *parent) :
+ActiveMessageConfigDialog::ActiveMessageConfigDialog(QWidget *parent) :
     QDialog(parent),
     ui(new Ui::ActiveMessageConfigDialog)
 {
     ui->setupUi(this);
-    initActiveMessageConfigDialog(activePeriodicMessageList);
+    initActiveMessageConfigDialog();
 }
 
 ActiveMessageConfigDialog::~ActiveMessageConfigDialog()
@@ -54,11 +54,11 @@ ActiveMessageConfigDialog::~ActiveMessageConfigDialog()
     delete ui;
 }
 
-void ActiveMessageConfigDialog::getActivePeriodicMessageList(QList<ActivePeriodicMessage> &activePeriodicMessageList)
+void ActiveMessageConfigDialog::getActivePeriodicMessageList()
 {
     if (exec() == QDialog::Accepted)
     {
-        activePeriodicMessageList.clear();
+        auto &activePeriodicMessageList = MainWindow::getActivePeriodicMessageList();
         int row = ui->tableWidget_periodicMessage->rowCount();
         for (int i = 0; i < row; i++)
         {
@@ -96,7 +96,7 @@ void ActiveMessageConfigDialog::getActivePeriodicMessageList(QList<ActivePeriodi
     }
 }
 
-void ActiveMessageConfigDialog::initActiveMessageConfigDialog(const QList<ActivePeriodicMessage> &activePeriodicMessageList)
+void ActiveMessageConfigDialog::initActiveMessageConfigDialog()
 {
     ui->groupBox->setChecked(MainWindow::isEnableActiveMessage()? true: false);
     ui->tableWidget_periodicMessage->setStyleSheet("QHeaderView::section{background:#C6C6C6;}"
