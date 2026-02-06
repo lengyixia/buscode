@@ -308,6 +308,7 @@ void MainWindow::closeEvent(QCloseEvent *e)
                 e->ignore();
                 return;
             }
+            break;
         }
     }
     e->accept();
