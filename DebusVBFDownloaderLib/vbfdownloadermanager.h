@@ -6,6 +6,7 @@
 #include "VbfStruct.h"
 #include "vbfdownloaderdefine.h"
 #include "ecudownloader.h"
+#include <mutex>
 
 class DebusVbfParser;
 using namespace std;
@@ -78,6 +79,7 @@ public:
 
     int getDownloadTaskRunState(DyUdsDownloadLib::ProgrammingInstance ins, int *state, int *err, int *progress);
 
+    int testConnect(DyUdsDownloadLib::ProgrammingInstance ins);
 private:
     std::shared_ptr<DebusVbfParser> m_parser = nullptr;
     vector<pair<DyUdsDownloadLib::ProgrammingFileHandle, VbfFileToDownLoadPtr>> m_programFileList;

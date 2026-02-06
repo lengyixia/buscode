@@ -2,7 +2,7 @@
 #include <QDebug>
 
 LogWriter::LogWriter(const QString& name,QObject *parent)
-    : QObject{parent},logFile(name)
+    : QObject{parent},logFile(name),m_logFilePath(name)
 {
     qDebug()<<"logfile name:"<<name;
     if(logFile.open(QIODevice::WriteOnly|QIODevice::Append))
@@ -22,4 +22,9 @@ void LogWriter::writeLog(const QStringList &logData)
     for(auto& str:logData)
         stream<<str<<" ";
     stream<<endl;
+}
+
+QString LogWriter::getLogFilePath() const
+{
+    return m_logFilePath;
 }

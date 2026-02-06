@@ -255,31 +255,13 @@ int VbfDownLoaderManager::getTransParameter(DyUdsDownloadLib::DiagParamit *para)
     para->transPara = m_diagnoseParameter.transPara;
     para->routingIdDef = m_diagnoseParameter.routingIdDef;
     para->enableTesterPresent = m_diagnoseParameter.enableTesterPresent;
-    if (m_diagnoseParameter.unlockParameter.userKey.size())
-    {
         para->unlockParameter.userKey = m_diagnoseParameter.unlockParameter.userKey.data();
         para->unlockParameter.userKeyLength = m_diagnoseParameter.unlockParameter.userKey.size();
-    }
-    else
-    {
-        para->unlockParameter.userKey = nullptr;
-        para->unlockParameter.userKeyLength = 0;
-    }
 
     para->unlockParameter.calKeyFromDll = m_diagnoseParameter.unlockParameter.calKeyFromDll;
     para->unlockParameter.unlockLevel = m_diagnoseParameter.unlockParameter.unlockLevel;
-    if (!m_diagnoseParameter.unlockParameter.calcKeyDllPath.empty())
         para->unlockParameter.calcKeyDllPath = m_diagnoseParameter.unlockParameter.calcKeyDllPath.data();
-    else
-        para->unlockParameter.calcKeyDllPath = nullptr;
-    if (m_diagnoseParameter.unlockParameter.calcKeyVariant.size())
-    {
         para->unlockParameter.calcKeyVariant = m_diagnoseParameter.unlockParameter.calcKeyVariant.data();
-    }
-    else
-    {
-        para->unlockParameter.calcKeyVariant = nullptr;
-    }
         return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
@@ -410,6 +392,18 @@ int VbfDownLoaderManager::getDownloadTaskRunState(DyUdsDownloadLib::ProgrammingI
         {
             it->second->getRunState(*state,*err,*progress);
             return DyUdsDownloadLib::RESULT::SUCCESS;
+        }
+    }
+    return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
+}
+
+int VbfDownLoaderManager::testConnect(ProgrammingInstance ins)
+{
+    for (auto it = m_configEcu.begin(); it != m_configEcu.end(); it++)
+    {
+        if (it->first == ins)
+        {
+            return it->second->testConnect();
         }
     }
     return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;

@@ -129,6 +129,12 @@ void EcuDownLoader::getRunState(int &state, int &err, int &progress)
     progress= m_noticeInformationCpp.runstate.progress;
 }
 
+int EcuDownLoader::testConnect()
+{
+    int ret = enterDownLoadSession();
+    return ret;
+}
+
 int EcuDownLoader::configChannelParameter()
 {
     auto& diagnoseParameter = pVbfDownLoaderManager->getDiagnoseParameter();
@@ -136,7 +142,7 @@ int EcuDownLoader::configChannelParameter()
     {
         int ret = OpenCanChn(m_channelName.data(), 10000);
         if (ret)
-            return DyUdsDownloadLib::RESULT::OPENCHANNEL_ERROR;
+            return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
         // 配置通道参数
         if (diagnoseParameter.transPara.docanPara.useUserTransParamit)
         {

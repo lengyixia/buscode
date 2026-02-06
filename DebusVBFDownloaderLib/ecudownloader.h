@@ -22,6 +22,8 @@ public:
     void setDownLoadInsTransPort(DyUdsDownloadLib::TransProtocol protocol, const string &chnName);
     DyUdsDownloadLib::TransProtocol getUsedProtocol();
     void getRunState(int &state, int &err, int &progress);
+    int testConnect();
+
 private:
     string m_taskName;
     string m_channelName; //用于DOCAN

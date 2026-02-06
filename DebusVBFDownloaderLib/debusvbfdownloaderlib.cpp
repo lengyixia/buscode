@@ -194,3 +194,10 @@ int checkParaValidable()
         return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
     return pVbfDownLoaderManager->checkParaValid();
 }
+
+int testConnect(ProgrammingInstance ins)
+{
+    if (!pVbfDownLoaderManager)
+        return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->checkParaValid();
+}

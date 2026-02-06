@@ -11,10 +11,6 @@
 #include <QDir>
 #include <QDateTime>
 
-const QByteArray DefaultSession = QByteArrayLiteral("\x10\x01");
-const QByteArray ProgrameSession = QByteArrayLiteral("\x10\x02");
-const QByteArray EndTranster = QByteArrayLiteral("\x37\x00");
-
 QStringList ECUDownloader::canChnUsedList;
 
 ECUDownloader::ECUDownloader(QWidget *parent)
@@ -61,23 +57,45 @@ ECUDownloader::~ECUDownloader()
 
 void ECUDownloader::startDownloadTask()
 {
-    usedLogDir=MainWindow::getProgrameSettings().logDir;
-    if(usedLogDir.isEmpty())
-        usedLogDir="D:/DyProgameLog/VBFDownLoaderLog";
-    QDir dir(usedLogDir);
-    if(!dir.exists())
+    // 初始化刷程日志
+    usedLogDir = MainWindow::getProgrameSettings().logDir;
+    if (usedLogDir.isEmpty())
     {
-        int ret=dir.mkpath(usedLogDir);
-        qDebug()<<"mk ret:"<<ret;
+        usedLogDir = "D:/DyProgameLog/VBFDownLoaderLog";
+    }
+    QDir dir(usedLogDir);
+    if (!dir.exists())
+    {
+        dir.mkpath(usedLogDir);
     }
     configActiveMessages();
+    ui->plainTextEdit->clear();
     auto callFunc = std::bind(&ECUDownloader::flushProgressCallback, this, std::placeholders::_1);
     auto programFunc = std::bind(&ECUDownloader::flushProgramCallBack, this, std::placeholders::_1);
     int ret = ::startDownLoadTaskCpp(m_instance, programFunc, callFunc);
-    if (ret)
+    if (ret == DyUdsDownloadLib::RESULT::FIND_ECU_ERROR)
     {
-        displayAndLog("Parameter Settings Fail", 0, ret);
+        QMessageBox::critical(nullptr, "Task Error",
+                              QString("The Task is not exist!")
+                              .arg(ui->comboBox->currentText()));
+        return;
     }
+    else if (ret == DyUdsDownloadLib::RESULT::DOWNLOAD_ISRUNNING)
+    {
+        auto bt= QMessageBox::question(nullptr, "Download In Progress",
+                                       QString("The download task is running! Do you want to stop it?"));
+        if(bt != QMessageBox::Yes)
+            return;
+        stopDownLoadTask(m_instance);
+        return;
+    }
+    else if(ret == DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR)
+    {
+        QMessageBox::critical(nullptr, "Channel Config Error",
+                              QString("UDS channel parameter configuration failed!"));
+        return;
+    }
+    ui->pushButton->setText("Stop");
 }
 
 bool ECUDownloader::isDownloadTaskEnable()
@@ -95,7 +113,7 @@ QString ECUDownloader::getUsedChannelName()
     QString result;
     DyUdsDownloadLib::TransProtocol protocol;
     char channelName[255];
-    if (!::getTransportParams(m_instance, &protocol, channelName, 255));
+    if (!::getTransportParams(m_instance, &protocol, channelName, 255))
     {
         result = channelName;
     }
@@ -106,7 +124,7 @@ void ECUDownloader::setUsedChannelName(const QString &channelName)
 {
     DyUdsDownloadLib::TransProtocol protocol;
     char chnBuffer[255];
-    if (::getTransportParams(m_instance, &protocol, chnBuffer, 255));
+    if (::getTransportParams(m_instance, &protocol, chnBuffer, 255))
     {
         return;
     }
@@ -115,7 +133,7 @@ void ECUDownloader::setUsedChannelName(const QString &channelName)
 
 QString ECUDownloader::getDownloadTaskName()
 {
-
+    return m_taskName;
 }
 
 void ECUDownloader::setDownloadTaskName(const QString &taskName)
@@ -125,6 +143,7 @@ void ECUDownloader::setDownloadTaskName(const QString &taskName)
     {
         // 在窗口打印提示信息，实例化ECU失败
     }
+    m_taskName = taskName;
     ui->groupBox->setTitle(taskName);
 }
 
@@ -168,6 +187,9 @@ void ECUDownloader::flushProgramCallBack(const DyUdsDownloadLib::NoticeInformati
                               Q_ARG(const QString &, QString("%1 %2").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(info->runstate.errorInfo)),
                               Q_ARG(int, info->runstate.state),
                               Q_ARG(int, info->runstate.error));
+    if (info->runstate.error || info->runstate.state == DyUdsDownloadLib::ProgramState::AFTER_PROFRAMMING)
+        QMetaObject::invokeMethod(this, "setButtonText", Qt::QueuedConnection,
+                                  Q_ARG(QString, QString("Start")));
 }
 
 DyUdsDownloadLib::TransProtocol ECUDownloader::getUsedProtocol()
@@ -191,6 +213,27 @@ void ECUDownloader::setProtocl(int protocol)
 {
     ui->stackedWidget->setCurrentIndex(protocol);
     ui->comboBox_2->setVisible(protocol);
+
+}
+
+bool ECUDownloader::isTaskRunning()
+{
+    int state = 0;
+    int error = 0;
+    int progress = 0;
+    if (!::getDownloadTaskRunState(m_instance, &state, &error, &progress))
+    {
+        if (state == DyUdsDownloadLib::ProgramState::AFTER_PROFRAMMING)
+            return false;
+        else
+            return true;
+    }
+    return false;
+}
+
+void ECUDownloader::setButtonText(const QString &text)
+{
+    ui->pushButton->setText(text);
 }
 
 void ECUDownloader::updateCanChannel(const QStringList &list)
@@ -208,19 +251,21 @@ void ECUDownloader::on_comboBox_currentIndexChanged(const QString &arg1)
 
 void ECUDownloader::on_testConnect_clicked()
 {
-
+    int ret = ::testConnect(m_instance);
+    QString displayStr;
+    if(ret)
+    {
+        QString displayStr=QString("%1 Connect Ecu Fail:%2,Abort!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(ret);
+        displayAndLog(displayStr,0,ret);
+        return;
+    }
+    displayStr=QString("%1 Connect Ecu Success!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"));
+    displayAndLog(displayStr,0,0);
 }
 
 void ECUDownloader::on_pushButton_clicked()
 {
-    configActiveMessages();
-    auto callFunc = std::bind(&ECUDownloader::flushProgressCallback, this, std::placeholders::_1);
-    auto programFunc = std::bind(&ECUDownloader::flushProgramCallBack, this, std::placeholders::_1);
-    int ret = ::startDownLoadTaskCpp(m_instance, programFunc, callFunc);
-    if (ret)
-    {
-        displayAndLog("Parameter Settings Fail", 0, ret);
-    }
+    startDownloadTask();
 }
 
 void ECUDownloader::writeLog(const QStringList &logData)
@@ -229,6 +274,7 @@ void ECUDownloader::writeLog(const QStringList &logData)
     {
         lastLogDate=QDate::currentDate();
         QString fileNm=usedLogDir+"/"+ui->groupBox->title()+"_"+lastLogDate.toString("yyyyMMdd")+".log";
+
         logWriter=new LogWriter(fileNm);
     }
     else
@@ -250,7 +296,14 @@ void ECUDownloader::writeLog(const QStringList &logData)
             logWriter=new LogWriter(fileNm);
         }
     }
-
+    if (logWriter->getLogFilePath() != MainWindow::getProgrameSettings().logDir + +"/"+ui->groupBox->title()+"_"+lastLogDate.toString("yyyyMMdd")+".log")
+    {
+        logWriter->deleteLater();
+        lastLogDate=QDate::currentDate();
+        QString fileNm=usedLogDir+"/"+ui->groupBox->title()+"_"+lastLogDate.toString("yyyyMMdd")+".log";
+        logWriter=new LogWriter(fileNm);
+    }
+    logWriter->writeLog(logData);
 }
 
 void ECUDownloader::displayAndLog(const QString &str, int state, int ret)
@@ -258,5 +311,6 @@ void ECUDownloader::displayAndLog(const QString &str, int state, int ret)
     QStringList list;
     list << str << QString::number(ret);
     emit runDownLoadStepInfo(str, state, ret);
+    writeLog(list);
 }
 
