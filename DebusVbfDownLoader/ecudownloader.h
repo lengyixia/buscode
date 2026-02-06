@@ -4,6 +4,8 @@
 #include <QWidget>
 #include "globaldefine.h"
 #include "vbfdownloaderdefine.h"
+#include <QDate>
+#include "logwriter.h"
 
 namespace Ui {
 class ECUDownloader;
@@ -64,6 +66,10 @@ private:
     QString m_chnName;
     QString defaultStyle;
     DyUdsDownloadLib::ProgrammingInstance m_instance = 0;
+    LogWriter* logWriter=nullptr;
+    void writeLog(const QStringList& logData);
+    QDate lastLogDate;
+    QString usedLogDir;
 
 public slots:
     void displayAndLog(const QString& str, int state, int ret);

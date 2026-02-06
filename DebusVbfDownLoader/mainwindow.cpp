@@ -175,6 +175,11 @@ bool MainWindow::isEnableActiveMessage()
     return m_enableActiveMessage;
 }
 
+ProgrammeSettings MainWindow::getProgrameSettings()
+{
+    return programeSetting;
+}
+
 bool MainWindow::loadVbfFile(const QString &filePath)
 {
     if (filePath.isEmpty()) return false;

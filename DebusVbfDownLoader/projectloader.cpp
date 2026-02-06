@@ -7,6 +7,7 @@
 #include "activeperiodicmessage.h"
 #include <QMessageBox>
 #include "debusvbfdownloaderlib.h"
+#include <QDebug>
 
 
 // 十六进制字符串(QString) 转 vector<char> (16进制数据)
@@ -44,13 +45,14 @@ void ProjectLoader::loadVBFFiles(QSettings &settings)
     for (const auto &vbfFile: fileList)
     {
         settings.beginGroup(vbfFile);
-        if (!m_mainWindow.loadVbfFile(vbfFile))
+        QString filePath = settings.value("Path").toString();
+        if (!m_mainWindow.loadVbfFile(filePath))
         {
             QMessageBox::warning(&m_mainWindow, ("Warning"), ("Load Program File Fail. ") + vbfFile);
             return;
         }
         DyUdsDownloadLib::ProgrammingFileHandle handle;
-        if (m_mainWindow.getVbfFileInfoByName(vbfFile, &handle))
+        if (!m_mainWindow.getVbfFileInfoByName(vbfFile, &handle))
         {
             settings.beginGroup("ServiceBeforeDownload");
             auto serviceList = settings.childGroups();
@@ -93,8 +95,9 @@ void ProjectLoader::loadVBFFiles(QSettings &settings)
 
 void ProjectLoader::loadUdsAndChannelParameter(QSettings &settings)
 {
-    settings.beginGroup("UDSTransferSetting");
     DyUdsDownloadLib::DiagParamit diagPara;
+
+    settings.beginGroup("UDSTransferSetting");
     diagPara.transPara.docanPara.requestId = settings.value("RequestId").toUInt();
     diagPara.transPara.docanPara.responseId = settings.value("ResponseId").toUInt();
     diagPara.transPara.docanPara.enableFPadding = settings.value("UseFramePadding").toBool();
@@ -104,21 +107,26 @@ void ProjectLoader::loadUdsAndChannelParameter(QSettings &settings)
     diagPara.transPara.docanPara.diagnoseOnCanfd = settings.value("UseCanFd").toBool();
     diagPara.transPara.docanPara.dlc = settings.value("MaxDlc").toUInt();
     diagPara.transPara.docanPara.enableBrs = settings.value("EnableBrs").toBool();
+    diagPara.enableTesterPresent = settings.value("AutoTest").toBool();
+    settings.endGroup();
+
     settings.beginGroup("UnlockParamiter");
-    diagPara.unlockParameter.calKeyFromDll = settings.value("keyType",true).toBool();
-    diagPara.unlockParameter.calcKeyDllPath = settings.value("DllPath").toString().toStdString().data();
-    diagPara.unlockParameter.unlockLevel = settings.value("unlockLevel",1).toInt();
+    string calcKeyDllPath = settings.value("DllPath").toString().toStdString();
+    string calcKeyVariant = settings.value("variantKey").toString().toStdString();
+    diagPara.unlockParameter.calKeyFromDll = settings.value("keyType", true).toBool();
+    diagPara.unlockParameter.calcKeyDllPath = calcKeyDllPath.data();
+    diagPara.unlockParameter.unlockLevel = settings.value("unlockLevel", 1).toInt();
     diagPara.unlockParameter.userKey = settings.value("userKey").toString().toStdString().data();
+    diagPara.unlockParameter.calcKeyVariant = calcKeyVariant.data();
     settings.endGroup();
+
     settings.beginGroup("RoutineId");
-    diagPara.routingIdDef.eraseFlashId.id = settings.value("EraseFlashID",-1).toInt();
-    diagPara.routingIdDef.checkCrcId.id = settings.value("CalcCrcId",-1).toInt();
-    diagPara.routingIdDef.activeSecBootloaderId.id = settings.value("CheckProgrammingPreconditionsId",-1).toInt();
-    diagPara.routingIdDef.CheckValidApplicationId.id = settings.value("CheckValidApplicationId",-1).toInt();
-
+    diagPara.routingIdDef.eraseFlashId.id = settings.value("EraseFlashID", -1).toInt();
+    diagPara.routingIdDef.checkCrcId.id = settings.value("CalcCrcId", -1).toInt();
+    diagPara.routingIdDef.activeSecBootloaderId.id = settings.value("activeSecBootloaderId", -1).toInt();
+    diagPara.routingIdDef.CheckValidApplicationId.id = settings.value("CheckValidApplicationId", -1).toInt();
     settings.endGroup();
 
-    settings.endGroup();
 
     settings.beginGroup("ProgrameSetting");
 
@@ -130,7 +138,7 @@ void ProjectLoader::loadUdsAndChannelParameter(QSettings &settings)
     diagPara.transPara.docanPara.userTransParamit.abitSamplePoint = settings.value("ASamplePoint").toFloat();
     diagPara.transPara.docanPara.userTransParamit.dbitBaudrate = settings.value("BBaudRate").toULongLong();
     diagPara.transPara.docanPara.userTransParamit.dbitSamplePoint = settings.value("BSamplePoint").toFloat();
-    int ret = setTransParamiter(&diagPara);
+    setTransParamiter(&diagPara);
     settings.endGroup();
 }
 
@@ -158,6 +166,7 @@ void ProjectLoader::loadEcuParameter(QSettings &settings)
 void ProjectLoader::loadPeriodicMessage(QSettings &settings)
 {
     settings.beginGroup("PeriodicMessage");
+    m_mainWindow.enableActiveMessage(settings.value("Enable").toBool());
     auto childGroups = settings.childGroups();
     QList<ActivePeriodicMessage> messageList;
     for (const auto &childGroup: childGroups)

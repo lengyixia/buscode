@@ -5,6 +5,10 @@
 
 #include <QList>
 
+struct ProgrammeSettings{
+    QString logDir; //日志目录
+};
+
 enum FlushConfigWidgetType
 {
     FileFlushConfigDialog, FlushConfigDialog

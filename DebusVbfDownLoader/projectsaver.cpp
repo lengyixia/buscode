@@ -93,10 +93,11 @@ void ProjectSaver::saveUdsAndChannelParameter(QSettings &settings)
     settings.setValue("UseCanFd", diagParamit.transPara.docanPara.diagnoseOnCanfd);
     settings.setValue("MaxDlc", diagParamit.transPara.docanPara.dlc);
     settings.setValue("EnableBrs", diagParamit.transPara.docanPara.enableBrs);
+    settings.setValue("AutoTest", diagParamit.enableTesterPresent);
     settings.endGroup();
     settings.beginGroup("UnlockParamiter");
-    settings.setValue("DllPath", diagParamit.unlockParameter.calcKeyDllPath);
-    settings.setValue("variantKey", diagParamit.unlockParameter.calcKeyVariant);
+    settings.setValue("DllPath", QString(diagParamit.unlockParameter.calcKeyDllPath));
+    settings.setValue("variantKey", QString(diagParamit.unlockParameter.calcKeyVariant));
 //    settings.setValue("calcKeyOption", diagParamit.unlockParameter.);
     settings.setValue("keyType",diagParamit.unlockParameter.calKeyFromDll);
     settings.setValue("unlockLevel",diagParamit.unlockParameter.unlockLevel);
@@ -138,6 +139,7 @@ void ProjectSaver::saveEcuParameter(QSettings &settings)
 void ProjectSaver::savePeriodicMessage(QSettings &settings)
 {
     settings.beginGroup("PeriodicMessage");
+    settings.setValue("Enable", m_mainWindow.isEnableActiveMessage());
     auto &periodicMessage = MainWindow::getActivePeriodicMessageList();
     for (int i = 0; i < periodicMessage.size(); i++)
     {
