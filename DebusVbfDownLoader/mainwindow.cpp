@@ -233,6 +233,8 @@ void MainWindow::on_toolButton_channelSetting_clicked()
 {
     UdsChannelParameterSettingDialog dialog;
     dialog.getTransmitParameter();
+    int protocol=dialog.getProtocolIndex();
+
 }
 
 void MainWindow::on_toolButton_ActiveMessageConfig_clicked()

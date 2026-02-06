@@ -17,6 +17,8 @@ public:
     ~UdsChannelParameterSettingDialog();
     void getTransmitParameter();
 
+    int getProtocolIndex()const;
+
 private slots:
     void on_toolButton_loaddllPath_clicked();
 

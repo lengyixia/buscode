@@ -187,6 +187,12 @@ void ECUDownloader::setUsedProtocol(DyUdsDownloadLib::TransProtocol protocol)
     ::setTransportParams(m_instance, protocol, channelName);
 }
 
+void ECUDownloader::setProtocl(int protocol)
+{
+    ui->stackedWidget->setCurrentIndex(protocol);
+    ui->comboBox_2->setVisible(protocol);
+}
+
 void ECUDownloader::updateCanChannel(const QStringList &list)
 {
     auto string=ui->comboBox->currentText();

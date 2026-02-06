@@ -158,6 +158,11 @@ void UdsChannelParameterSettingDialog::getTransmitParameter()
 
 }
 
+int UdsChannelParameterSettingDialog::getProtocolIndex() const
+{
+    return ui->comboBox_2->currentIndex();
+}
+
 
 void UdsChannelParameterSettingDialog::on_toolButton_loaddllPath_clicked()
 {
