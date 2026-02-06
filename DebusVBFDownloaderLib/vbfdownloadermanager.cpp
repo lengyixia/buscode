@@ -11,6 +11,7 @@ VbfDownLoaderManager::VbfDownLoaderManager()
 {
     m_vbfParser = std::make_shared<DebusVbfParser>();
     DebusLibInit();
+    doIpInit();
 }
 
 int VbfDownLoaderManager::loadVbfFile(const string &vbfPath, DyUdsDownloadLib::ProgrammingFileHandle *handle)
@@ -403,7 +404,15 @@ int VbfDownLoaderManager::checkActiveBooloaderRoutineIdValid() const
 
 int VbfDownLoaderManager::getDownloadTaskRunState(DyUdsDownloadLib::ProgrammingInstance ins, int *state, int *err, int *progress)
 {
-
+    for (auto it = m_configEcu.begin(); it != m_configEcu.end(); it++)
+    {
+        if (it->first == ins)
+        {
+            it->second->getRunState(*state,*err,*progress);
+            return DyUdsDownloadLib::RESULT::SUCCESS;
+        }
+    }
+    return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
 }
 
 int VbfDownLoaderManager::getTransportParams(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::TransProtocol *protocol, char *buffer, int bufferLen)

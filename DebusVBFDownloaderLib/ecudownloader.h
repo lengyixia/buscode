@@ -5,6 +5,7 @@
 #include <thread>
 #include <vector>
 #include "vbfdownloaderdefine.h"
+#include "Debus_Doip_global.h"
 
 using namespace std;
 using namespace DyUdsDownloadLib;
@@ -14,21 +15,23 @@ class EcuDownLoader
 {
 public:
     EcuDownLoader(const string &name);
+    ~EcuDownLoader();
     string getTaskName();
     int startDownloader(DyUdsDownloadLib::ProgrammingNotifyFunc cb, DyUdsDownloadLib::DownloadProgressFunc);
     int stopDownloader();
     void setDownLoadInsTransPort(DyUdsDownloadLib::TransProtocol protocol, const string &chnName);
     DyUdsDownloadLib::TransProtocol getUsedProtocol();
-
+    void getRunState(int &state, int &err, int &progress);
 private:
     string m_taskName;
     string m_channelName;
+    Instance doIpIns=0;
     bool m_isdownloadRunning = false;
+    bool userStopDownLoad=false;
     thread m_downLoadThread;
     DyUdsDownloadLib::ProgrammingNotifyFunc programmingCb = nullptr;
     DyUdsDownloadLib::DownloadProgressFunc progressCb = nullptr;
     DyUdsDownloadLib::TransProtocol m_protocol;
-    DyUdsDownloadLib::NoticeInformation m_noticeInformation;
     DyUdsDownloadLib::NoticeInformationCpp m_noticeInformationCpp;
 
     int configChannelParameter();

@@ -25,7 +25,8 @@ include(../common.pri)
 
 LIBS += -L$$lib_out_dir \
         -lDebusVbfParser \
-        -lDeBusComLib
+        -lDeBusComLib \
+        -lDeBusDoIp
 
 INCLUDEPATH += $$PWD/../DebusVbfParser
 INCLUDEPATH += $$PWD/../DeBusComLib/publicheader

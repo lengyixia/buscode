@@ -4,6 +4,7 @@
 #include "Debus_Common.h"
 #include <cmath>
 #include <iostream>
+#include <Debus_Doip.h>
 
 const std::vector<char> DefaultSession = {0x10, 0x01};
 const std::vector<char> ProgrameSession = {0x10, 0x02};
@@ -27,6 +28,12 @@ EcuDownLoader::EcuDownLoader(const string &name)
     : m_taskName(name)
 {
 
+}
+
+EcuDownLoader::~EcuDownLoader()
+{
+    if(doIpIns)
+        destroyDoipInstance(doIpIns);
 }
 
 string EcuDownLoader::getTaskName()
@@ -53,6 +60,7 @@ int EcuDownLoader::startDownloader(DyUdsDownloadLib::ProgrammingNotifyFunc cb, D
     }
 
     m_isdownloadRunning = true;
+    userStopDownLoad=false;
     m_downLoadThread = thread([this](){
         this_thread::sleep_for(std::chrono::seconds(3));
         int ret = beforeDownLoad();
@@ -68,7 +76,6 @@ int EcuDownLoader::startDownloader(DyUdsDownloadLib::ProgrammingNotifyFunc cb, D
         ret = startDownLoad();
         if (ret)
         {
-
             m_isdownloadRunning = false;
             return;
         }
@@ -95,7 +102,10 @@ int EcuDownLoader::startDownloader(DyUdsDownloadLib::ProgrammingNotifyFunc cb, D
 
 int EcuDownLoader::stopDownloader()
 {
-
+    userStopDownLoad=true;
+    if(m_downLoadThread.joinable())
+        m_downLoadThread.join();
+    return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
 void EcuDownLoader::setDownLoadInsTransPort(DyUdsDownloadLib::TransProtocol protocol, const string &chnName)
@@ -107,6 +117,13 @@ void EcuDownLoader::setDownLoadInsTransPort(DyUdsDownloadLib::TransProtocol prot
 DyUdsDownloadLib::TransProtocol EcuDownLoader::getUsedProtocol()
 {
     return m_protocol;
+}
+
+void EcuDownLoader::getRunState(int &state, int &err, int &progress)
+{
+    state=m_noticeInformationCpp.runstate.state;
+    err= m_noticeInformationCpp.runstate.error;
+    progress= m_noticeInformationCpp.runstate.progress;
 }
 
 int EcuDownLoader::configChannelParameter()
@@ -192,6 +209,26 @@ int EcuDownLoader::configChannelParameter()
                 return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
         }
     }
+    else if(diagnoseParameter.protocol == DyUdsDownloadLib::TransProtocol::TransByDoIp)
+    {
+        //设置DOIP参数
+        if(!doIpIns)
+            createDoipInstance(&doIpIns);
+        auto& doippara=diagnoseParameter.transPara.dopIpPara;
+        setMaxRespTime(doIpIns,10000);
+        setDoipAddress(doIpIns,doippara.sourceAddr,doippara.targetAddr);
+        setConnectTcpType(doIpIns,false);
+        if(strlen((char*)doippara.interfaceIp))
+        {
+            setUserSrcIp(doIpIns,true,(char*)doippara.interfaceIp,0);
+        }
+        if(!strlen((char*)doippara.ecuIpAddress))
+            return DyUdsDownloadLib::RESULT::INVALID_ECU_IP_ADDR;
+        setConnectECUDirectly(doIpIns,true,(char*)doippara.ecuIpAddress,doippara.ecuDoipPort);
+        setRoatingActiveType(doIpIns,doippara.routineActiveType);
+        setDisableRoatingActive(doIpIns,doippara.disableroutineActive);
+
+    }
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
@@ -271,6 +308,8 @@ int EcuDownLoader::startDownLoad()
             runProgramCallback("Enter Download Session Fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
             return DyUdsDownloadLib::RESULT::ENTER_PROGRAM_SESSION_FAIL;
         }
+        if(userStopDownLoad)
+            return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
         // 执行每个文件刷写前用户自定义服务
         for (const auto &userDefineService: loadedFile.second->beforeFlush)
         {
@@ -285,6 +324,8 @@ int EcuDownLoader::startDownLoad()
                 runProgramCallback("Run User Service " + userDefineService.serviceName + "Fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::USERSERVICE_ERROR;
             }
+            if(userStopDownLoad)
+                return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
         }
         // 如果文件中定义了擦除区域，就对指定区域进行擦除操作
         for(auto& erase: loadedFile.second->vbfInfo.eraseBlocks)
@@ -305,6 +346,8 @@ int EcuDownLoader::startDownLoad()
                 runProgramCallback("Run Routine Erase Flash Fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::ERASE_FAIL;
             }
+            if(userStopDownLoad)
+                return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
         }
         for (const auto &dataBlock: loadedFile.second->vbfInfo.dataBlocks)
         {
@@ -318,6 +361,8 @@ int EcuDownLoader::startDownLoad()
                 runProgramCallback("Req Download Fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::ERROR_0x34;
             }
+            if(userStopDownLoad)
+                return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
             // 计算36服务一个block的大小
             int blockSize = parse0x34Response(respData);
             // 除去 service id 与 subfunction id
@@ -336,6 +381,8 @@ int EcuDownLoader::startDownLoad()
                 flushSize += data_0x36.size() - 2;
                 int progress = ((double)flushSize / (double)totalSize) * 100;
                 runProgressCallback(progress);
+                if(userStopDownLoad)
+                    return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
             }
             ret = sendReqWaitResp(EndTranster, respData);
             if (ret || !respData.size() || respData[0] != 0x77)
@@ -343,6 +390,8 @@ int EcuDownLoader::startDownLoad()
                 runProgramCallback("Exit Data Transfer Fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::ERROR_0x37;
             }
+            if(userStopDownLoad)
+                return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
             if (diagnosePara.routingIdDef.checkCrcId.id >= 0)
             {
                 vector<char> startAddress;
@@ -391,7 +440,8 @@ int EcuDownLoader::startDownLoad()
                 runProgramCallback("Run User Service " + userDefineService.serviceName + " Fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::USERSERVICE_ERROR;
             }
-
+            if(userStopDownLoad)
+                return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
         }
     }
     return DyUdsDownloadLib::RESULT::SUCCESS;
@@ -403,12 +453,29 @@ int EcuDownLoader::sendReqWaitResp(const vector<char> &requsetData, vector<char>
     c_uint8_t nrc78 = 0;
     c_uint16_t maxResp = 4095;
     char respData[4095];
-    int ret = SendDoCanDataWaitResp(m_channelName.data(), (c_uint8_t*)requsetData.data(), requsetData.size(), diagnoseParameter.transPara.docanPara.enableBrs,
+    int ret;
+    if(diagnoseParameter.protocol==TransProtocol::TransByDoCan)
+    {
+        ret = SendDoCanDataWaitResp(m_channelName.data(), (c_uint8_t*)requsetData.data(), requsetData.size(), diagnoseParameter.transPara.docanPara.enableBrs,
                                     3000, true, 10000, maxWaitTimeNrc, &nrc78, (c_uint8_t*)respData, &maxResp);
-    if(ret)
-        return ret;
-    responseData.clear();
-    responseData.insert(responseData.end(), respData, respData + maxResp);
+        if(ret)
+            return ret;
+        responseData.clear();
+        responseData.insert(responseData.end(), respData, respData + maxResp);
+    }
+    else
+    {
+        int sid=requsetData.at(0);
+        int ackType,ackCode,respLen;
+        if(requsetData.size()<=1)
+            ret= sendRequestWaitResponse(doIpIns,sid,nullptr,0,&ackType,&ackCode,respData,4095,&respLen);
+        else
+            ret= sendRequestWaitResponse(doIpIns,sid,const_cast<char*>(requsetData.data()+1),requsetData.size()-1,&ackType,&ackCode,respData,4095,&respLen);
+        if(ret)
+            return ret;
+        responseData=std::vector<char>(respData,respData+respLen);
+    }
+
     return 0;
 }
 
@@ -474,6 +541,7 @@ void EcuDownLoader::runProgramCallback(const string &errinfo, int ret, DyUdsDown
     m_noticeInformationCpp.runstate.error = ret;
     m_noticeInformationCpp.runstate.errorInfo = errinfo;
     m_noticeInformationCpp.runstate.state = state;
+    DyUdsDownloadLib::NoticeInformation m_noticeInformation;
     if (programmingCb)
     {
         m_noticeInformation.name = m_noticeInformationCpp.name.data();
@@ -490,6 +558,7 @@ void EcuDownLoader::runProgressCallback(int progress)
     {
         progressCb(progress);
     }
+    m_noticeInformationCpp.runstate.progress=progress;
 }
 
 int EcuDownLoader::enterDefaultSession()
@@ -528,6 +597,9 @@ int EcuDownLoader::beforeDownLoad()
             runProgramCallback("Run User Service " + service.serviceName + " Fail", DyUdsDownloadLib::RESULT::USERSERVICE_ERROR, DyUdsDownloadLib::ProgramState::BEFORE_PROGRAM);
             return DyUdsDownloadLib::RESULT::USERSERVICE_ERROR;
         }
+
+        if(userStopDownLoad)
+          return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
     }
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }
@@ -552,6 +624,8 @@ int EcuDownLoader::afterDownLoad()
             runProgramCallback("Run User Service " + service.serviceName + " Fail", DyUdsDownloadLib::RESULT::USERSERVICE_ERROR, DyUdsDownloadLib::ProgramState::AFTER_PROFRAMMING);
             return DyUdsDownloadLib::RESULT::USERSERVICE_ERROR;
         }
+        if(userStopDownLoad)
+            return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
     }
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }

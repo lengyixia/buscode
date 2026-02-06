@@ -42,7 +42,7 @@ int setDoipAddress(Instance ins,int srcAddr, int targetAddr)
     return DOIP_SUCCESS;
 }
 
-int setConnectECUDirectly(Instance ins,bool enable, char *ip, int port)
+int setConnectECUDirectly(Instance ins, bool enable, const char *ip, int port)
 {
     auto client=doipManager->getClient(ins);
     if(!client)
@@ -58,8 +58,8 @@ int getDeviceInfo(VehicleInfo *info,int number,int* realNumber)
 
 
 
-int sendRequestWaitResponse(Instance ins,int serviceId, char *requestData, int requestDataLen,
-                            int *ackType,int* nackcode,
+int sendRequestWaitResponse(Instance ins, int serviceId, const char *requestData, int requestDataLen,
+                            int *ackType, int* nackcode,
                             char *response, int responseLen, int *realResponseLen)
 {
     auto client=doipManager->getClient(ins);
