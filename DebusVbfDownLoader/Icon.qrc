@@ -16,5 +16,6 @@
         <file>resource/about.svg</file>
         <file>resource/programesetting.png</file>
         <file>resource/service_WakeUpService.svg</file>
+        <file>resource/custom-list.svg</file>
     </qresource>
 </RCC>

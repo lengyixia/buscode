@@ -24,7 +24,8 @@ public:
     void getRunState(int &state, int &err, int &progress);
 private:
     string m_taskName;
-    string m_channelName;
+    string m_channelName; //用于DOCAN
+    string m_EcuiPAddr;  //用于DOCIP
     Instance doIpIns=0;
     bool m_isdownloadRunning = false;
     bool userStopDownLoad=false;
