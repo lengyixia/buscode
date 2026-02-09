@@ -186,7 +186,6 @@ void ECUDownloader::flushProgressCallback(int progress)
 
 void ECUDownloader::flushProgramCallBack(const DyUdsDownloadLib::NoticeInformation *info)
 {
-    qDebug() << info->runstate.state;
     QMetaObject::invokeMethod(this, "displayAndLog", Qt::QueuedConnection,
                               Q_ARG(const QString &, QString("%1 %2").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(info->runstate.errorInfo)),
                               Q_ARG(int, info->runstate.state),
