@@ -58,6 +58,7 @@ struct FileInfo {
     uint32_t verificationStart;  // 签名验证起始地址
     uint32_t verificationLength; // 签名验证长度
     vector<char> swSignature;      // 软件签名（VBF2.5+）
+    uint32_t startAdress; // bin文件由用戶指定内容
 
     // 支持bin、s19、hex
     // 数据块信息（从二进制数据块解析）

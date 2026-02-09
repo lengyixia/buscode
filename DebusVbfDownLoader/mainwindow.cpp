@@ -181,7 +181,7 @@ ProgrammeSettings MainWindow::getProgrameSettings()
     return programeSetting;
 }
 
-bool MainWindow::loadVbfFile(const QString &filePath)
+bool MainWindow::loadVbfFile(const QString &filePath, uint32_t startAddress)
 {
     if (filePath.isEmpty()) return false;
     DyUdsDownloadLib::ProgrammingFileHandle handle;
@@ -190,6 +190,10 @@ bool MainWindow::loadVbfFile(const QString &filePath)
     {
         QMessageBox::information(this, tr("Warning"), tr("Parse VBF File Error!"));
         return false;
+    }
+    if (filePath.endsWith(".bin"))
+    {
+        ::setPgmFileStartAddress(handle, startAddress);
     }
     DyUdsDownloadLib::DownloadFileInfo fileInfo;
     ret = getPgmFileInfo(handle, &fileInfo);

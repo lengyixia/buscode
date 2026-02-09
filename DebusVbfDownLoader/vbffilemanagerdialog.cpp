@@ -6,6 +6,7 @@
 #include "flashingfileconfigdialog.h"
 #include "debusvbfdownloaderlib.h"
 #include "mainwindow.h"
+#include "fillstartaddressdialog.h"
 
 #define ITEM_ROLE Qt::UserRole + 1
 #define RESTORE_HANDLE Qt::UserRole + 2
@@ -41,12 +42,26 @@ void VbfFileManagerDialog::on_toolButton_addfile_clicked()
 {
     QString filePath = QFileDialog::getOpenFileName(this, tr("Select Download File"), "", "Download File (*.vbf *.bin *.hex *.s19)");
     if (filePath.isEmpty()) return;
+
     DyUdsDownloadLib::ProgrammingFileHandle handle;
     int ret = openPgmFile(filePath.toUtf8().data(), &handle);
     // 解析刷程文件有错误
     if (ret)
     {
         QMessageBox::information(this, tr("Warning"), tr("Parse Download File Error!"));
+        return;
+    }
+    uint32_t startAddress = 0;
+    if (filePath.endsWith(".bin"))
+    {
+        FillStartAddressDialog dialog;
+
+        if (!dialog.getStartAddress(startAddress))
+        {
+            QMessageBox::critical(this,"Error","Invalid start address!");
+            return;
+        }
+        ::setPgmFileStartAddress(handle, startAddress);
     }
     DyUdsDownloadLib::DownloadFileInfo fileInfo;
     ret = getPgmFileInfo(handle, &fileInfo);
@@ -62,6 +77,8 @@ void VbfFileManagerDialog::on_toolButton_addfile_clicked()
         blockItem->setData(0, ITEM_ROLE, BLOCK_ITEM);
         fileItem->addChild(blockItem);
     }
+
+
     ui->treeWidget_fileList->addTopLevelItem(fileItem);
 }
 

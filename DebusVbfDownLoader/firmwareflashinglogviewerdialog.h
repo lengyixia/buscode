@@ -12,14 +12,12 @@ class FirmwareFlashingLogViewerDialog : public QDialog
     Q_OBJECT
 
 public:
-    explicit FirmwareFlashingLogViewerDialog(QWidget *parent = nullptr);
+    explicit FirmwareFlashingLogViewerDialog(const QString &prefix, QWidget *parent = nullptr);
     ~FirmwareFlashingLogViewerDialog();
-
-private slots:
-    void on_toolButton_clicked();
 
 private:
     Ui::FirmwareFlashingLogViewerDialog *ui;
+    QString findLatestFileByPrefix(const QString &dirPath, const QString &prefix);
 };
 
 #endif // FIRMWAREFLASHINGLOGVIEWERDIALOG_H

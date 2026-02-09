@@ -410,6 +410,19 @@ int VbfDownLoaderManager::testConnect(ProgrammingInstance ins)
     return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
 }
 
+int VbfDownLoaderManager::setPgmFileStartAddress(ProgrammingFileHandle handle, uint32_t address)
+{
+    for (auto it = m_programFileList.begin(); it != m_programFileList.end(); it++)
+    {
+        if (it->first == handle)
+        {
+            it->second->vbfInfo.dataBlocks[0].startAddress = address;
+            return DyUdsDownloadLib::RESULT::SUCCESS;
+        }
+    }
+    return DyUdsDownloadLib::RESULT::FIND_FILE_ERROR;
+}
+
 int VbfDownLoaderManager::getTransportParams(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::TransProtocol *protocol, char *buffer, int bufferLen)
 {
     for (const auto &configEcu: m_configEcu)

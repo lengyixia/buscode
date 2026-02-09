@@ -201,3 +201,10 @@ int testConnect(ProgrammingInstance ins)
         return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
     return pVbfDownLoaderManager->checkParaValid();
 }
+
+int setPgmFileStartAddress(ProgrammingFileHandle handle, uint32_t address)
+{
+    if (!pVbfDownLoaderManager)
+        return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->checkParaValid();
+}

@@ -283,7 +283,7 @@ void ECUDownloader::testConnect()
     QString displayStr;
     if(ret)
     {
-        QString displayStr=QString("%1 Connect Ecu Fail:%2,Abort!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(ret);
+        QString displayStr=QString("%1 Connect Ecu Fail:%2!").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(ret);
         displayAndLog(displayStr,0,ret);
         return;
     }
@@ -303,7 +303,7 @@ void ECUDownloader::on_pushButton_clicked()
 
 void ECUDownloader::onOpenLog()
 {
-    FirmwareFlashingLogViewerDialog dialog;
+    FirmwareFlashingLogViewerDialog dialog(ui->groupBox->title());
     dialog.exec();
 }
 

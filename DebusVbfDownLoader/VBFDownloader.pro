@@ -13,6 +13,7 @@ SOURCES += \
     activemessageconfigdialog.cpp \
     activeperiodicmessage.cpp \
     ecudownloader.cpp \
+    fillstartaddressdialog.cpp \
     firmwareflashinglogviewerdialog.cpp \
     flashingfileconfigdialog.cpp \
     hexeditdialog.cpp \
@@ -33,6 +34,7 @@ HEADERS += \
     activemessageconfigdialog.h \
     activeperiodicmessage.h \
     ecudownloader.h \
+    fillstartaddressdialog.h \
     firmwareflashinglogviewerdialog.h \
     flashingfileconfigdialog.h \
     hexeditdialog.h \
@@ -53,6 +55,7 @@ FORMS += \
     aboutdialog.ui \
     activemessageconfigdialog.ui \
     ecudownloader.ui \
+    fillstartaddressdialog.ui \
     firmwareflashinglogviewerdialog.ui \
     flashingfileconfigdialog.ui \
     hexeditdialog.ui \

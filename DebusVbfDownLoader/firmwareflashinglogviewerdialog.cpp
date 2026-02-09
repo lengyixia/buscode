@@ -5,24 +5,18 @@
 #include <QMessageBox>
 #include <QTextStream>
 #include <QTextCodec>
+#include <QFileInfo>
+#include <QDateTime>
 #include "firmwareflashinglogviewerdialog.h"
+#include "mainwindow.h"
 
-FirmwareFlashingLogViewerDialog::FirmwareFlashingLogViewerDialog(QWidget *parent) :
+FirmwareFlashingLogViewerDialog::FirmwareFlashingLogViewerDialog(const QString &prefix, QWidget *parent) :
     QDialog(parent),
     ui(new Ui::FirmwareFlashingLogViewerDialog)
 {
     ui->setupUi(this);
-    this->setWindowTitle("Firmware Flashing Log Viewer");
-}
-
-FirmwareFlashingLogViewerDialog::~FirmwareFlashingLogViewerDialog()
-{
-    delete ui;
-}
-
-void FirmwareFlashingLogViewerDialog::on_toolButton_clicked()
-{
-    QString logPath = QFileDialog::getOpenFileName(this, tr("Open Log File"));
+    QString usedLogDir = MainWindow::getProgrameSettings().logDir;
+    QString logPath = findLatestFileByPrefix(usedLogDir, prefix);
     if (!logPath.isEmpty())
     {
         QFile file(logPath);
@@ -39,4 +33,43 @@ void FirmwareFlashingLogViewerDialog::on_toolButton_clicked()
         }
         file.close();
     }
+    this->setWindowTitle("Firmware Flashing Log Viewer");
+}
+
+FirmwareFlashingLogViewerDialog::~FirmwareFlashingLogViewerDialog()
+{
+    delete ui;
+}
+
+QString FirmwareFlashingLogViewerDialog::findLatestFileByPrefix(const QString &dirPath, const QString &prefix)
+{
+    QDir targetDir(dirPath);
+    if (!targetDir.exists()) {
+        QMessageBox::warning(this, "Warning", QString("Directory not exist: %1").arg(dirPath));
+        return "";
+    }
+
+    QFileInfoList fileList = targetDir.entryInfoList(
+        QDir::Files | QDir::NoDotAndDotDot,
+        QDir::Name
+    );
+
+    QList<QFileInfo> matchedFiles;
+    for (const QFileInfo &fileInfo : fileList) {
+        if (fileInfo.fileName().startsWith(prefix)) {
+            matchedFiles.append(fileInfo);
+        }
+    }
+
+    if (matchedFiles.isEmpty()) {
+        QMessageBox::information(this, "Info", QString("No file with prefix: %1 in %2").arg(prefix).arg(dirPath));
+        return "";
+    }
+
+    std::sort(matchedFiles.begin(), matchedFiles.end(),
+              [](const QFileInfo &a, const QFileInfo &b) {
+                  return a.lastModified() > b.lastModified();
+              });
+
+    return matchedFiles.first().absoluteFilePath();
 }

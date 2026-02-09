@@ -14,6 +14,9 @@ int Q_DECL_EXPORT DyDownloadLibInit();
 // 文件操作相关函数，支持添加、删除、移动文件、获取文件信息
 int Q_DECL_EXPORT openPgmFile(const char* filePath, DyUdsDownloadLib::ProgrammingFileHandle* handle);
 
+// bin类型文件中不会定义地址信息，需用户手动调用该函数实现
+int Q_DECL_EXPORT setPgmFileStartAddress(DyUdsDownloadLib::ProgrammingFileHandle handle, uint32_t address);
+
 int Q_DECL_EXPORT closePgmFile(DyUdsDownloadLib::ProgrammingFileHandle handle);
 
 int Q_DECL_EXPORT movePgmFileUp(DyUdsDownloadLib::ProgrammingFileHandle handle);
