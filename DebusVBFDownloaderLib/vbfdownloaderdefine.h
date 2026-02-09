@@ -171,7 +171,7 @@ struct NoticeInformation{
 };
 
 struct ProgramRunStateCpp{
-    ProgramState state;
+    ProgramState state = ProgramState::AFTER_PROFRAMMING;
     int error;
     string errorInfo;
     int progress;
