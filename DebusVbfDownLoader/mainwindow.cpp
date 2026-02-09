@@ -256,20 +256,39 @@ void MainWindow::on_startAllEcu_clicked()
         QMessageBox::critical(this,"Error","No File To Download!");
         return;
     }
+    int ret=checkParaValidable();
+    switch(ret)
+    {
+    case DyUdsDownloadLib::RESULT::EREASE_ROUTINEID_INVALID:
+        QMessageBox::critical(this,"Error","The erase routine ID is invalid!");
+        return;
+    case DyUdsDownloadLib::RESULT::ACTIVE_BOOTLOADER_ROUTINEID_INVALID:
+        QMessageBox::critical(this,"Error","The Active bootloader Routine ID is invalid!");
+        return;
+    case DyUdsDownloadLib::RESULT::CRC_ROUTINEID_INVALID:
+       auto bt= QMessageBox::question(this,"Warn","The CRC Routine ID not configured,"
+                                                      "Programe will not check the CRC,continue?");
+        if(bt!=QMessageBox::Yes)
+           return;
+    }
+
     auto &&list=ui->ecugroupbox->findChildren<ECUDownloader*>();
     QMap<QString,ECUDownloader*> downloaderMap;
     for(auto& ecu:list)
     {
         if (!ecu->isDownloadTaskEnable())
             continue;
-        if(downloaderMap.contains(ecu->getUsedChannelName()))
+        auto string=ecu->getUsedChannelName();
+        if(string.isEmpty())
+            continue;
+        if(downloaderMap.contains(string))
         {
             QString str = QString("Critical,%1 and %2 used the same CAN channel!").arg(downloaderMap.value(ecu->getUsedChannelName())->getDownloadTaskName()
                                                                                        ,ecu->getUsedChannelName());
             QMessageBox::critical(this,"Error",str);
             return;
         }
-        downloaderMap.insert(ecu->getUsedChannelName(),ecu);
+        downloaderMap.insert(string,ecu);
     }
 
     foreach (auto ecu, downloaderMap) {
@@ -308,19 +327,41 @@ void MainWindow::on_toolButton_about_clicked()
 void MainWindow::closeEvent(QCloseEvent *e)
 {
     auto &&list=ui->ecugroupbox->findChildren<ECUDownloader*>();
-    QMap<QString,ECUDownloader*> downloaderMap;
+    bool isEcuRuning=false;
     for(auto& ecu:list)
     {
-        if (ecu->isTaskRunning())
+        isEcuRuning=isEcuRuning||ecu->isTaskRunning();
+    }
+    if (isEcuRuning)
+    {
+        auto bt=QMessageBox::question(this,"Info",QString("Some channels are downloading, are you sure to stop them?"));
+        if(bt!=QMessageBox::Yes)
         {
-            auto bt=QMessageBox::question(this,"Info",QString("Some channels are downloading, are you sure to stop them?"));
-            if(bt!=QMessageBox::Yes)
-            {
-                e->ignore();
-                return;
-            }
-            break;
+            e->ignore();
+            return;
         }
     }
     e->accept();
 }
+
+void MainWindow::on_stopAllEcu_clicked()
+{
+    auto &&list=ui->ecugroupbox->findChildren<ECUDownloader*>();
+    bool isEcuRuning=false;
+    for(auto& ecu:list)
+    {
+        isEcuRuning=isEcuRuning||ecu->isTaskRunning();
+    }
+    if (isEcuRuning)
+    {
+        auto bt=QMessageBox::question(this,"Info",QString("Some channels are downloading, are you sure to stop them?"));
+        if(bt!=QMessageBox::Yes)
+        {
+            return;
+        }
+    }
+
+    for(auto& ecu:list)
+        ecu->stopDownload();
+}
+

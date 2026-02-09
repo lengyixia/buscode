@@ -230,47 +230,6 @@ border: none;
            </widget>
           </item>
           <item>
-           <widget class="QToolButton" name="toolButton_channelSetting">
-            <property name="minimumSize">
-             <size>
-              <width>130</width>
-              <height>0</height>
-             </size>
-            </property>
-            <property name="maximumSize">
-             <size>
-              <width>130</width>
-              <height>16777215</height>
-             </size>
-            </property>
-            <property name="autoFillBackground">
-             <bool>false</bool>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">border:none;</string>
-            </property>
-            <property name="text">
-             <string>Transmit Setting</string>
-            </property>
-            <property name="icon">
-             <iconset resource="Icon.qrc">
-              <normaloff>:/resource/transmitsetting.svg</normaloff>:/resource/transmitsetting.svg</iconset>
-            </property>
-            <property name="iconSize">
-             <size>
-              <width>35</width>
-              <height>35</height>
-             </size>
-            </property>
-            <property name="autoExclusive">
-             <bool>true</bool>
-            </property>
-            <property name="toolButtonStyle">
-             <enum>Qt::ToolButtonTextUnderIcon</enum>
-            </property>
-           </widget>
-          </item>
-          <item>
            <widget class="QToolButton" name="toolButton_fileConfig">
             <property name="minimumSize">
              <size>
@@ -296,6 +255,47 @@ border: none;
             <property name="icon">
              <iconset resource="Icon.qrc">
               <normaloff>:/resource/VbfFileSetting.svg</normaloff>:/resource/VbfFileSetting.svg</iconset>
+            </property>
+            <property name="iconSize">
+             <size>
+              <width>35</width>
+              <height>35</height>
+             </size>
+            </property>
+            <property name="autoExclusive">
+             <bool>true</bool>
+            </property>
+            <property name="toolButtonStyle">
+             <enum>Qt::ToolButtonTextUnderIcon</enum>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QToolButton" name="toolButton_channelSetting">
+            <property name="minimumSize">
+             <size>
+              <width>130</width>
+              <height>0</height>
+             </size>
+            </property>
+            <property name="maximumSize">
+             <size>
+              <width>130</width>
+              <height>16777215</height>
+             </size>
+            </property>
+            <property name="autoFillBackground">
+             <bool>false</bool>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">border:none;</string>
+            </property>
+            <property name="text">
+             <string>Transmit Setting</string>
+            </property>
+            <property name="icon">
+             <iconset resource="Icon.qrc">
+              <normaloff>:/resource/transmitsetting.svg</normaloff>:/resource/transmitsetting.svg</iconset>
             </property>
             <property name="iconSize">
              <size>
@@ -599,7 +599,6 @@ border: none;
        <widget class="QGroupBox" name="ecugroupbox">
         <property name="font">
          <font>
-          <weight>75</weight>
           <bold>true</bold>
          </font>
         </property>

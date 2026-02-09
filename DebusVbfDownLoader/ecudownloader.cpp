@@ -74,9 +74,20 @@ void ECUDownloader::startDownloadTask()
     }
     configActiveMessages();
     ui->plainTextEdit->clear();
+    int ret;
+    if(prot==0)//CAN
+       ret= setTransportParams(m_instance,prot,ui->comboBox->currentText().toLatin1().data());
+    else
+       ret= setTransportParams(m_instance,prot,ui->lineEdit->text().toLatin1().data());
+    if(ret)
+    {
+        QMessageBox::critical(this,"Error",QString("ECU %1 set transparameter error!").arg(m_taskName));
+        return;
+    }
+
     auto callFunc = std::bind(&ECUDownloader::flushProgressCallback, this, std::placeholders::_1);
     auto programFunc = std::bind(&ECUDownloader::flushProgramCallBack, this, std::placeholders::_1);
-    int ret = ::startDownLoadTaskCpp(m_instance, programFunc, callFunc);
+    ret = ::startDownLoadTaskCpp(m_instance, programFunc, callFunc);
     if (ret == DyUdsDownloadLib::RESULT::FIND_ECU_ERROR)
     {
         QMessageBox::critical(nullptr, "Task Error",
@@ -99,7 +110,7 @@ void ECUDownloader::startDownloadTask()
                               QString("UDS channel parameter configuration failed!"));
         return;
     }
-    ui->pushButton->setText("Stop");
+    ui->startButton->setText("Stop");
 }
 
 bool ECUDownloader::isDownloadTaskEnable()
@@ -191,7 +202,7 @@ void ECUDownloader::flushProgramCallBack(const DyUdsDownloadLib::NoticeInformati
                               Q_ARG(const QString &, QString("%1 %2").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(info->runstate.errorInfo)),
                               Q_ARG(int, info->runstate.state),
                               Q_ARG(int, info->runstate.error));
-    if (info->runstate.error || info->runstate.state == DyUdsDownloadLib::ProgramState::AFTER_PROFRAMMING)
+    if (info->runstate.error || info->runstate.state == DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING)
         QMetaObject::invokeMethod(this, "setButtonText", Qt::QueuedConnection,
                                   Q_ARG(QString, QString("Start")));
 }
@@ -215,8 +226,8 @@ void ECUDownloader::setUsedProtocol(DyUdsDownloadLib::TransProtocol protocol)
 
 void ECUDownloader::setProtocl(int protocol)
 {
+    prot=DyUdsDownloadLib::TransProtocol(protocol);
     ui->stackedWidget->setCurrentIndex(protocol);
-
 }
 
 bool ECUDownloader::isTaskRunning()
@@ -226,12 +237,17 @@ bool ECUDownloader::isTaskRunning()
     int progress = 0;
     if (!::getDownloadTaskRunState(m_instance, &state, &error, &progress))
     {
-        if (state == DyUdsDownloadLib::ProgramState::AFTER_PROFRAMMING)
+        if (state == DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING)
             return false;
         else
             return true;
     }
     return false;
+}
+
+void ECUDownloader::stopDownload()
+{
+    stopDownLoadTask(m_instance);
 }
 
 bool ECUDownloader::eventFilter(QObject *obj, QEvent *event)
@@ -254,7 +270,7 @@ bool ECUDownloader::eventFilter(QObject *obj, QEvent *event)
 
 void ECUDownloader::setButtonText(const QString &text)
 {
-    ui->pushButton->setText(text);
+    ui->startButton->setText(text);
 }
 
 void ECUDownloader::updateCanChannel(const QStringList &list)
@@ -291,14 +307,39 @@ void ECUDownloader::testConnect()
     displayAndLog(displayStr,0,0);
 }
 
-void ECUDownloader::on_pushButton_clicked()
+void ECUDownloader::on_startButton_clicked()
 {
-    if(MainWindow::getHandleList().isEmpty())
+    if(isTaskRunning())
     {
-        QMessageBox::critical(this,"Error","No File To Download!");
-        return;
+        auto bt= QMessageBox::question(this,"Warn","The download is running,Do you wan't wo abort?");
+        if(bt!=QMessageBox::Yes)
+            return;
+        stopDownload();
     }
-    startDownloadTask();
+    else
+    {
+        if(MainWindow::getHandleList().isEmpty())
+        {
+            QMessageBox::critical(this,"Error","No File To Download!");
+            return;
+        }
+        int ret=checkParaValidable();
+        switch(ret)
+        {
+        case DyUdsDownloadLib::RESULT::EREASE_ROUTINEID_INVALID:
+            QMessageBox::critical(this,"Error","The erase routine ID is invalid!");
+            return;
+        case DyUdsDownloadLib::RESULT::ACTIVE_BOOTLOADER_ROUTINEID_INVALID:
+            QMessageBox::critical(this,"Error","The Active bootloader Routine ID is invalid!");
+            return;
+        case DyUdsDownloadLib::RESULT::CRC_ROUTINEID_INVALID:
+            auto bt= QMessageBox::question(this,"Warn","The CRC Routine ID not configured,"
+                                                          "Programe will not check the CRC,continue?");
+            if(bt!=QMessageBox::Yes)
+                return;
+        }
+        startDownloadTask();
+    }
 }
 
 void ECUDownloader::onOpenLog()

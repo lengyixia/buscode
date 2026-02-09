@@ -66,6 +66,7 @@ int EcuDownLoader::startDownloader(DyUdsDownloadLib::ProgrammingNotifyFunc cb, D
         int ret = beforeDownLoad();
         if (ret)
         {
+
             m_isdownloadRunning = false;
             return;
         }
@@ -92,7 +93,7 @@ int EcuDownLoader::startDownloader(DyUdsDownloadLib::ProgrammingNotifyFunc cb, D
         }
         else
         {
-            runProgramCallback("Program Success", ret, DyUdsDownloadLib::ProgramState::AFTER_PROFRAMMING);
+            runProgramCallback("Program Success", ret, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
         }
         m_isdownloadRunning = false;
     });
@@ -111,7 +112,7 @@ int EcuDownLoader::stopDownloader()
 void EcuDownLoader::setDownLoadInsTransPort(DyUdsDownloadLib::TransProtocol protocol, const string &chnName)
 {
     m_protocol = protocol;
-    if(protocol==DyUdsDownloadLib::TransProtocol::TransByDoIp)
+    if(protocol==DyUdsDownloadLib::TransProtocol::TransByDoCan)
         m_channelName = chnName;
     else
         m_EcuiPAddr=chnName;
@@ -133,6 +134,18 @@ int EcuDownLoader::testConnect()
 {
     int ret = enterDownLoadSession();
     return ret;
+}
+
+string EcuDownLoader::getUsedChnName() const
+{
+    if(!m_isdownloadRunning)
+        return "";
+    return m_protocol==DyUdsDownloadLib::TransByDoCan?m_channelName:m_EcuiPAddr;
+}
+
+string EcuDownLoader::getWillUseChnName() const
+{
+    return m_protocol==DyUdsDownloadLib::TransByDoCan?m_channelName:m_EcuiPAddr;
 }
 
 int EcuDownLoader::configChannelParameter()
@@ -334,7 +347,10 @@ int EcuDownLoader::startDownLoad()
                 return DyUdsDownloadLib::RESULT::USERSERVICE_ERROR;
             }
             if(userStopDownLoad)
+            {
+                runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
+            }
         }
         // 如果文件中定义了擦除区域，就对指定区域进行擦除操作
         for(auto& erase: loadedFile.second->vbfInfo.eraseBlocks)
@@ -356,7 +372,10 @@ int EcuDownLoader::startDownLoad()
                 return DyUdsDownloadLib::RESULT::ERASE_FAIL;
             }
             if(userStopDownLoad)
+            {
+                runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
+            }
         }
         for (const auto &dataBlock: loadedFile.second->vbfInfo.dataBlocks)
         {
@@ -371,7 +390,10 @@ int EcuDownLoader::startDownLoad()
                 return DyUdsDownloadLib::RESULT::ERROR_0x34;
             }
             if(userStopDownLoad)
+            {
+                runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
+            }
             // 计算36服务一个block的大小
             int blockSize = parse0x34Response(respData);
             // 除去 service id 与 subfunction id
@@ -391,7 +413,10 @@ int EcuDownLoader::startDownLoad()
                 int progress = ((double)flushSize / (double)totalSize) * 100;
                 runProgressCallback(progress);
                 if(userStopDownLoad)
+                {
+                    runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                     return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
+                }
             }
             ret = sendReqWaitResp(EndTranster, respData);
             if (ret || !respData.size() || respData[0] != 0x77)
@@ -400,7 +425,10 @@ int EcuDownLoader::startDownLoad()
                 return DyUdsDownloadLib::RESULT::ERROR_0x37;
             }
             if(userStopDownLoad)
+            {
+                runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
+            }
             if (diagnosePara.routingIdDef.checkCrcId.id >= 0)
             {
                 vector<char> startAddress;
@@ -450,7 +478,10 @@ int EcuDownLoader::startDownLoad()
                 return DyUdsDownloadLib::RESULT::USERSERVICE_ERROR;
             }
             if(userStopDownLoad)
+            {
+                runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
+            }
         }
     }
     return DyUdsDownloadLib::RESULT::SUCCESS;
@@ -608,7 +639,10 @@ int EcuDownLoader::beforeDownLoad()
         }
 
         if(userStopDownLoad)
+        {
+          runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::BEFORE_PROGRAM);
           return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
+        }
     }
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }
@@ -630,11 +664,14 @@ int EcuDownLoader::afterDownLoad()
         if (ret || !responseData.size() || search(responseData.begin(), responseData.end(),
                                                   service.checkedRespData.begin(), service.checkedRespData.end()) == responseData.end())
         {
-            runProgramCallback("Run User Service " + service.serviceName + " Fail", DyUdsDownloadLib::RESULT::USERSERVICE_ERROR, DyUdsDownloadLib::ProgramState::AFTER_PROFRAMMING);
+            runProgramCallback("Run User Service " + service.serviceName + " Fail", DyUdsDownloadLib::RESULT::USERSERVICE_ERROR, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
             return DyUdsDownloadLib::RESULT::USERSERVICE_ERROR;
         }
         if(userStopDownLoad)
+        {
+            runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
             return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
+        }
     }
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }

@@ -62,6 +62,8 @@ private slots:
     void on_toolButton_about_clicked();
     void closeEvent(QCloseEvent* e)override;
 
+    void on_stopAllEcu_clicked();
+
 signals:
     void canChannelChanged(const QStringList& list);
 

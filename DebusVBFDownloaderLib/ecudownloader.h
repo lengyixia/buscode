@@ -23,6 +23,8 @@ public:
     DyUdsDownloadLib::TransProtocol getUsedProtocol();
     void getRunState(int &state, int &err, int &progress);
     int testConnect();
+    string getUsedChnName()const;
+    string getWillUseChnName()const;
 
 private:
     string m_taskName;

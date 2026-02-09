@@ -47,6 +47,7 @@ public:
     void setUsedProtocol(DyUdsDownloadLib::TransProtocol protocol);
     void setProtocl(int protocl);
     bool isTaskRunning();
+    void stopDownload();
 
 protected:
     bool eventFilter(QObject *obj, QEvent *event) override;
@@ -63,8 +64,7 @@ private slots:
 
     //改为右击菜单触发
     void testConnect();
-
-    void on_pushButton_clicked();
+    void on_startButton_clicked();
     void onOpenLog();
 
 
@@ -79,6 +79,7 @@ private:
     QDate lastLogDate;
     QString usedLogDir;
     QString m_taskName;
+    DyUdsDownloadLib::TransProtocol prot=DyUdsDownloadLib::TransProtocol::TransByDoCan;
 
     void showContextMenu(const QPoint &globalPos);
 

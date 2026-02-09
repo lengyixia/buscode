@@ -305,6 +305,9 @@ int VbfDownLoaderManager::removeEcuInstance(DyUdsDownloadLib::ProgrammingInstanc
 int VbfDownLoaderManager::setTransportParams(DyUdsDownloadLib::ProgrammingInstance handle, DyUdsDownloadLib::TransProtocol protocol, const string &portName)
 {
     m_diagnoseParameter.protocol = protocol;
+    if(portName.empty())
+        return PORT_NAME_INVALID;
+
     for (auto &ecuInstance: m_configEcu)
     {
         if (ecuInstance.first == handle)
@@ -318,6 +321,14 @@ int VbfDownLoaderManager::setTransportParams(DyUdsDownloadLib::ProgrammingInstan
 
 int VbfDownLoaderManager::startDownLoad(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::ProgrammingNotifyFunc cb, DyUdsDownloadLib::DownloadProgressFunc progressCb)
 {
+    for (auto &ecuInstance: m_configEcu)
+    {
+        if (ecuInstance.first == ins)
+            continue;
+        if(ecuInstance.second->getUsedChnName()==ecuInstance.second->getWillUseChnName())
+            return PORT_MULTI_USED;
+    }
+
     for (const auto &configEcu: m_configEcu)
     {
         if (configEcu.first == ins)
@@ -429,7 +440,7 @@ int VbfDownLoaderManager::getTransportParams(DyUdsDownloadLib::ProgrammingInstan
     {
         if (configEcu.first == ins)
         {
-            string ecuName = configEcu.second->getTaskName();
+            string ecuName = configEcu.second->getUsedChnName();
             if (bufferLen < ecuName.size())
             {
                 return DyUdsDownloadLib::RESULT::NOENOUGH_SPACE;
