@@ -165,15 +165,13 @@ void ProjectLoader::loadEcuParameter(QSettings &settings)
 {
     settings.beginGroup("EcuParameters");
     auto ecuList = m_mainWindow.findChildren<ECUDownloader*>();
-    int index = 0;
     for (auto &ecuWidget: ecuList)
     {
-        QString title = QString("Download Task %1").arg(index++);
+        QString title = ecuWidget->getDownloadTaskName();
         settings.beginGroup(title);
         auto isEnable = settings.value("IsEnable").toBool();
         DyUdsDownloadLib::TransProtocol protocol = DyUdsDownloadLib::TransProtocol(settings.value("Protocol").toUInt());
         QString channelName = settings.value("ChannelName").toString();
-        ecuWidget->setDownloadTaskName(title);
         ecuWidget->setChannelProtocol(protocol, channelName);
         ecuWidget->setDownloadTeskEnable(isEnable);
         settings.endGroup();
