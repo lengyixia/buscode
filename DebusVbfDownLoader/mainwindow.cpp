@@ -236,7 +236,7 @@ void MainWindow::on_toolButton_configUserService_clicked()
 void MainWindow::on_toolButton_channelSetting_clicked()
 {
     UdsChannelParameterSettingDialog dialog;
-    dialog.getTransmitParameter();
+    dialog.exec();
     int protocol=dialog.getProtocolIndex();
     auto list=this->findChildren<ECUDownloader*>();
     for(auto& e:list)
@@ -251,6 +251,11 @@ void MainWindow::on_toolButton_ActiveMessageConfig_clicked()
 
 void MainWindow::on_startAllEcu_clicked()
 {
+    if(m_handleList.isEmpty())
+    {
+        QMessageBox::critical(this,"Error","No File To Download!");
+        return;
+    }
     auto &&list=ui->ecugroupbox->findChildren<ECUDownloader*>();
     QMap<QString,ECUDownloader*> downloaderMap;
     for(auto& ecu:list)

@@ -37,134 +37,13 @@ UdsChannelParameterSettingDialog::~UdsChannelParameterSettingDialog()
     delete ui;
 }
 
-void UdsChannelParameterSettingDialog::getTransmitParameter()
-{
-    if (exec() == QDialog::Accepted)
-    {
-        DyUdsDownloadLib::DiagParamit diagParamit;
-        getTransParameter(&diagParamit);
-        if(ui->radioButton->isChecked())
-        {
-            if(ui->lineEdit_dllPath->text().isEmpty())
-            {
-                QMessageBox::critical(this,"Error","The Calc key dll path not configured!");
-                return;
-            }
-        }
-        if(ui->radioButton_2->isChecked())
-        {
-            if(ui->lineEdit->text().isEmpty())
-            {
-                QMessageBox::critical(this,"Error","The user define key not configured!");
-                return;
-            }
-        }
-        diagParamit.routingIdDef.eraseFlashId.id = -1;
-        diagParamit.routingIdDef.checkCrcId.id = -1;
-        diagParamit.routingIdDef.activeSecBootloaderId.id = -1;
-        diagParamit.routingIdDef.CheckProgrammingPreconditionsId.id = -1;
-        bool ok;
-        auto str=ui->lineEdit_2->text();
-        if(!str.isEmpty())
-        {
-            int eraseId=str.toUInt(&ok,16);
-            if(!ok)
-            {
-                QMessageBox::critical(this,"Error","The erase flash ID is invalid!");
-                return;
-            }
-            diagParamit.routingIdDef.eraseFlashId.id=eraseId;
-        }
-        str=ui->lineEdit_3->text();
-        if(!str.isEmpty())
-        {
-            int calcCrcId=str.toUInt(&ok,16);
-            if(!ok)
-            {
-                QMessageBox::critical(this,"Error","The calc CRC Routine ID is invalid!");
-                return;
-            }
-            diagParamit.routingIdDef.checkCrcId.id=calcCrcId;
-        }
-        str=ui->lineEdit_4->text();
-        if(!str.isEmpty())
-        {
-            int calcCrcId=str.toUInt(&ok,16);
-            if(!ok)
-            {
-                QMessageBox::critical(this,"Error","The active bootloader Routine ID is invalid!");
-                return;
-            }
-            diagParamit.routingIdDef.activeSecBootloaderId.id=calcCrcId;
-        }
-        str=ui->lineEdit_5->text();
-        if(!str.isEmpty())
-        {
-            int calcCrcId=str.toUInt(&ok,16);
-            if(!ok)
-            {
-                QMessageBox::critical(this,"Error","The Check Valid Application ID is invalid!");
-                return;
-            }
-            diagParamit.routingIdDef.CheckValidApplicationId.id=calcCrcId;
-        }
-        str=ui->lineEdit_6->text();
-        if(!str.isEmpty())
-        {
-            int calcCrcId=str.toUInt(&ok,16);
-            if(!ok)
-            {
-                QMessageBox::critical(this,"Error","The Check Programming Preconditions ID is invalid!");
-                return;
-            }
-            diagParamit.routingIdDef.CheckProgrammingPreconditionsId.id=calcCrcId;
-        }
-        diagParamit.enableTesterPresent = ui->checkBox_testerPresent->isChecked();
-        diagParamit.protocol = DyUdsDownloadLib::TransProtocol(ui->comboBox_2->currentIndex());
-        //docan 部分参数
-        auto& docanPara=diagParamit.transPara.docanPara;
-        docanPara.responseId = ui->lineEdit_responseId->text().toUInt(nullptr, 16);
-        docanPara.requestId = ui->lineEdit_requestId->text().toUInt(nullptr, 16);
-        docanPara.enableFPadding = ui->checkBox_useTransmitFramePadding->isChecked();
-        docanPara.framePadding = ui->lineEdit_transmitFramePadding->text().toUInt();
-        docanPara.enableFcPadding = ui->checkBox_useFlowControlPadding->isChecked();
-        docanPara.fcPadding = ui->lineEdit_flowControlPadding->text().toUInt();
-        docanPara.diagnoseOnCanfd = ui->checkBox_diagnoseOverFd->isChecked();
-        docanPara.dlc = ui->comboBox_canFdDlc->currentText().toUInt();
-        docanPara.enableBrs = ui->checkBox_enableBrs->isChecked();
-        docanPara.userTransParamit.abitBaudrate = keybaudrateMap.value(ui->comboBox_aBaudrate->currentText());
-        docanPara.userTransParamit.dbitBaudrate = keybaudrateMap.value(ui->comboBox_bBaudrate->currentText());
-        docanPara.userTransParamit.abitSamplePoint = ui->comboBox_aSamplingpoint->currentText().toFloat();
-        docanPara.userTransParamit.dbitSamplePoint = ui->comboBox_bSamplingpoint->currentText().toFloat();
-        docanPara.useUserTransParamit = ui->groupBox_4->isChecked();
-
-        //doip 部分参数
-        auto& doippara=diagParamit.transPara.dopIpPara;
-        doippara.ecuDoipPort=ui->spinBox_2->value();
-        doippara.disableroutineActive=ui->checkBox->isChecked();
-        doippara.routineActiveType=ui->spinBox->value();
-        strncpy((char*)doippara.interfaceIp,ui->lineEdit_7->text().toLatin1().data(),128);
-        doippara.sourceAddr=ui->lineEdit_8->text().toUInt(nullptr,16);
-        doippara.targetAddr=ui->lineEdit_9->text().toUInt(nullptr,16);
-
-        auto&& strdllpath=ui->lineEdit_dllPath->text().toStdString();
-        diagParamit.unlockParameter.calcKeyDllPath = strdllpath.data();
-        auto&& strvarkey=ui->lineEdit_variantkey->text().toStdString();
-        diagParamit.unlockParameter.calcKeyVariant = strvarkey.data();
-        diagParamit.enableTesterPresent = ui->checkBox_testerPresent->isChecked();
-        diagParamit.unlockParameter.unlockLevel = ui->comboBox->currentText().toInt();
-        diagParamit.unlockParameter.calKeyFromDll = ui->radioButton->isChecked();
-        QByteArray bytesArray = QByteArray::fromHex(ui->lineEdit->text().toUtf8()).data();
-        diagParamit.unlockParameter.userKey = bytesArray.data();
-        diagParamit.unlockParameter.userKeyLength = bytesArray.size();
-        setTransParamiter(&diagParamit);
-    }
-
-}
 
 int UdsChannelParameterSettingDialog::getProtocolIndex() const
 {
-    return ui->comboBox_2->currentIndex();
+    DyUdsDownloadLib::DiagParamit para;
+    getTransParameter(&para);
+    qDebug()<<"rp"<<para.protocol;
+    return (int)para.protocol;
 }
 
 
@@ -181,6 +60,7 @@ void UdsChannelParameterSettingDialog::initParameter()
     DyUdsDownloadLib::DiagParamit para;
     getTransParameter(&para);
     ui->comboBox_2->setCurrentIndex((int)para.protocol);
+    ui->stackedWidget->setCurrentIndex((int)para.protocol);
     ui->lineEdit_requestId->setText(QString::number(para.transPara.docanPara.requestId, 16));
     ui->lineEdit_responseId->setText(QString::number(para.transPara.docanPara.responseId, 16));
     ui->checkBox_useTransmitFramePadding->setCheckState(para.transPara.docanPara.enableFPadding? Qt::CheckState::Checked: Qt::CheckState::Unchecked);
@@ -240,4 +120,131 @@ void UdsChannelParameterSettingDialog::initParameter()
 
 
 
+
+
+void UdsChannelParameterSettingDialog::on_pushButton_2_clicked()
+{
+
+    if(ui->radioButton->isChecked())
+    {
+        if(ui->lineEdit_dllPath->text().isEmpty())
+        {
+            QMessageBox::critical(this,"Error","The Calc key dll path not configured!");
+            return;
+        }
+    }
+    if(ui->radioButton_2->isChecked())
+    {
+        if(ui->lineEdit->text().isEmpty())
+        {
+            QMessageBox::critical(this,"Error","The user define key not configured!");
+            return;
+        }
+    }
+    DyUdsDownloadLib::DiagParamit diagParamit;
+    getTransParameter(&diagParamit);
+    diagParamit.protocol=(DyUdsDownloadLib::TransProtocol)ui->comboBox_2->currentIndex();
+    diagParamit.routingIdDef.eraseFlashId.id = -1;
+    diagParamit.routingIdDef.checkCrcId.id = -1;
+    diagParamit.routingIdDef.activeSecBootloaderId.id = -1;
+    diagParamit.routingIdDef.CheckProgrammingPreconditionsId.id = -1;
+    bool ok;
+    auto str=ui->lineEdit_2->text();
+    if(!str.isEmpty())
+    {
+        int eraseId=str.toUInt(&ok,16);
+        if(!ok)
+        {
+            QMessageBox::critical(this,"Error","The erase flash ID is invalid!");
+            return;
+        }
+        diagParamit.routingIdDef.eraseFlashId.id=eraseId;
+    }
+    str=ui->lineEdit_3->text();
+    if(!str.isEmpty())
+    {
+        int calcCrcId=str.toUInt(&ok,16);
+        if(!ok)
+        {
+            QMessageBox::critical(this,"Error","The calc CRC Routine ID is invalid!");
+            return;
+        }
+        diagParamit.routingIdDef.checkCrcId.id=calcCrcId;
+    }
+    str=ui->lineEdit_4->text();
+    if(!str.isEmpty())
+    {
+        int calcCrcId=str.toUInt(&ok,16);
+        if(!ok)
+        {
+            QMessageBox::critical(this,"Error","The active bootloader Routine ID is invalid!");
+            return;
+        }
+        diagParamit.routingIdDef.activeSecBootloaderId.id=calcCrcId;
+    }
+    str=ui->lineEdit_5->text();
+    if(!str.isEmpty())
+    {
+        int calcCrcId=str.toUInt(&ok,16);
+        if(!ok)
+        {
+            QMessageBox::critical(this,"Error","The Check Valid Application ID is invalid!");
+            return;
+        }
+        diagParamit.routingIdDef.CheckValidApplicationId.id=calcCrcId;
+    }
+    str=ui->lineEdit_6->text();
+    if(!str.isEmpty())
+    {
+        int calcCrcId=str.toUInt(&ok,16);
+        if(!ok)
+        {
+            QMessageBox::critical(this,"Error","The Check Programming Preconditions ID is invalid!");
+            return;
+        }
+        diagParamit.routingIdDef.CheckProgrammingPreconditionsId.id=calcCrcId;
+    }
+    diagParamit.enableTesterPresent = ui->checkBox_testerPresent->isChecked();
+    diagParamit.protocol = DyUdsDownloadLib::TransProtocol(ui->comboBox_2->currentIndex());
+    //docan 部分参数
+    auto& docanPara=diagParamit.transPara.docanPara;
+    docanPara.responseId = ui->lineEdit_responseId->text().toUInt(nullptr, 16);
+    docanPara.requestId = ui->lineEdit_requestId->text().toUInt(nullptr, 16);
+    docanPara.enableFPadding = ui->checkBox_useTransmitFramePadding->isChecked();
+    docanPara.framePadding = ui->lineEdit_transmitFramePadding->text().toUInt();
+    docanPara.enableFcPadding = ui->checkBox_useFlowControlPadding->isChecked();
+    docanPara.fcPadding = ui->lineEdit_flowControlPadding->text().toUInt();
+    docanPara.diagnoseOnCanfd = ui->checkBox_diagnoseOverFd->isChecked();
+    docanPara.dlc = ui->comboBox_canFdDlc->currentText().toUInt();
+    docanPara.enableBrs = ui->checkBox_enableBrs->isChecked();
+    docanPara.userTransParamit.abitBaudrate = keybaudrateMap.value(ui->comboBox_aBaudrate->currentText());
+    docanPara.userTransParamit.dbitBaudrate = keybaudrateMap.value(ui->comboBox_bBaudrate->currentText());
+    docanPara.userTransParamit.abitSamplePoint = ui->comboBox_aSamplingpoint->currentText().toFloat();
+    docanPara.userTransParamit.dbitSamplePoint = ui->comboBox_bSamplingpoint->currentText().toFloat();
+    docanPara.useUserTransParamit = ui->groupBox_4->isChecked();
+
+    //doip 部分参数
+    auto& doippara=diagParamit.transPara.dopIpPara;
+    doippara.ecuDoipPort=ui->spinBox_2->value();
+    doippara.disableroutineActive=ui->checkBox->isChecked();
+    doippara.routineActiveType=ui->spinBox->value();
+    strncpy((char*)doippara.interfaceIp,ui->lineEdit_7->text().toLatin1().data(),128);
+    doippara.sourceAddr=ui->lineEdit_8->text().toUInt(nullptr,16);
+    doippara.targetAddr=ui->lineEdit_9->text().toUInt(nullptr,16);
+
+    auto&& strdllpath=ui->lineEdit_dllPath->text().toStdString();
+    diagParamit.unlockParameter.calcKeyDllPath = strdllpath.data();
+    auto&& strvarkey=ui->lineEdit_variantkey->text().toStdString();
+    diagParamit.unlockParameter.calcKeyVariant = strvarkey.data();
+    diagParamit.enableTesterPresent = ui->checkBox_testerPresent->isChecked();
+    diagParamit.unlockParameter.unlockLevel = ui->comboBox->currentText().toInt();
+    diagParamit.unlockParameter.calKeyFromDll = ui->radioButton->isChecked();
+    QByteArray bytesArray = QByteArray::fromHex(ui->lineEdit->text().toUtf8()).data();
+    diagParamit.unlockParameter.userKey = bytesArray.data();
+    diagParamit.unlockParameter.userKeyLength = bytesArray.size();
+    setTransParamiter(&diagParamit);
+    qDebug()<<"protocol:"<<diagParamit.protocol;
+
+    accept();
+}
 
