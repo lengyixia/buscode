@@ -3,8 +3,10 @@
 #include "ecudownloader.h"
 #include "activeperiodicmessage.h"
 #include "debusvbfdownloaderlib.h"
+#include "udschannelparametersettingdialog.h"
 
 #include <QDebug>
+#include <vector>
 
 // vector<char> (16进制数据) 转 十六进制字符串(QString)
 QString vectorCharHexToQString(const std::vector<char>& vec)
@@ -84,6 +86,8 @@ void ProjectSaver::saveUdsAndChannelParameter(QSettings &settings)
         return;
     }
     settings.beginGroup("UDSTransferSetting");
+    settings.setValue("TransProtocol", UdsChannelParameterSettingDialog::getCurrentProtocol());
+    settings.setValue("AutoTest", diagParamit.enableTesterPresent);
     settings.setValue("RequestId", diagParamit.transPara.docanPara.requestId);
     settings.setValue("ResponseId", diagParamit.transPara.docanPara.responseId);
     settings.setValue("UseFramePadding", diagParamit.transPara.docanPara.enableFPadding);
@@ -93,23 +97,6 @@ void ProjectSaver::saveUdsAndChannelParameter(QSettings &settings)
     settings.setValue("UseCanFd", diagParamit.transPara.docanPara.diagnoseOnCanfd);
     settings.setValue("MaxDlc", diagParamit.transPara.docanPara.dlc);
     settings.setValue("EnableBrs", diagParamit.transPara.docanPara.enableBrs);
-    settings.setValue("AutoTest", diagParamit.enableTesterPresent);
-    settings.endGroup();
-    settings.beginGroup("UnlockParamiter");
-    settings.setValue("DllPath", QString(diagParamit.unlockParameter.calcKeyDllPath));
-    settings.setValue("variantKey", QString(diagParamit.unlockParameter.calcKeyVariant));
-//    settings.setValue("calcKeyOption", diagParamit.unlockParameter.);
-    settings.setValue("keyType",diagParamit.unlockParameter.calKeyFromDll);
-    settings.setValue("unlockLevel",diagParamit.unlockParameter.unlockLevel);
-    settings.setValue("userKey",diagParamit.unlockParameter.userKey);
-    settings.endGroup();
-    settings.beginGroup("RoutineId");
-    settings.setValue("CheckProgrammingPreconditionsId", diagParamit.routingIdDef.CheckProgrammingPreconditionsId.id);
-    settings.setValue("EraseFlashID", diagParamit.routingIdDef.eraseFlashId.id);
-    settings.setValue("CalcCrcId", diagParamit.routingIdDef.checkCrcId.id);
-    settings.setValue("activeSecBootloaderId", diagParamit.routingIdDef.activeSecBootloaderId.id);
-    settings.setValue("CheckValidApplicationId", diagParamit.routingIdDef.CheckValidApplicationId.id);
-    settings.endGroup();
     settings.beginGroup("ChannelSetting");
     settings.setValue("UseChannelSettings", diagParamit.transPara.docanPara.useUserTransParamit);
     settings.setValue("ABaudRate", diagParamit.transPara.docanPara.userTransParamit.abitBaudrate);
@@ -117,6 +104,38 @@ void ProjectSaver::saveUdsAndChannelParameter(QSettings &settings)
     settings.setValue("BBaudRate", diagParamit.transPara.docanPara.userTransParamit.dbitBaudrate);
     settings.setValue("BSamplePoint", diagParamit.transPara.docanPara.userTransParamit.dbitSamplePoint);
     settings.endGroup();
+
+    settings.setValue("InterfaceIpAddress", QString((char*)diagParamit.transPara.dopIpPara.interfaceIp));
+    settings.setValue("SourceAddress", diagParamit.transPara.dopIpPara.sourceAddr);
+    settings.setValue("TargetAddress", diagParamit.transPara.dopIpPara.targetAddr);
+    settings.setValue("RoutingActiveType", diagParamit.transPara.dopIpPara.routineActiveType);
+    settings.setValue("DisableRoutingActive", diagParamit.transPara.dopIpPara.disableroutineActive);
+    settings.setValue("EcuDoipPort", diagParamit.transPara.dopIpPara.ecuDoipPort);
+    settings.endGroup();
+
+    settings.beginGroup("UnlockParamiter");
+    settings.setValue("unlockLevel", diagParamit.unlockParameter.unlockLevel);
+    settings.setValue("keyType", diagParamit.unlockParameter.calKeyFromDll);
+
+    settings.setValue("DllPath", QString(diagParamit.unlockParameter.calcKeyDllPath));
+    settings.setValue("variantKey", QString(diagParamit.unlockParameter.calcKeyVariant));
+
+    settings.setValue("userKey", vectorCharHexToQString(vector<char>(diagParamit.unlockParameter.userKey, diagParamit.unlockParameter.userKey + diagParamit.unlockParameter.userKeyLength)));
+    settings.setValue("calcKeyOption", QString(diagParamit.unlockParameter.calcKeyIOption));
+    settings.endGroup();
+
+    settings.beginGroup("RoutineId");
+    settings.setValue("CheckProgrammingPreconditionsId", diagParamit.routingIdDef.CheckProgrammingPreconditionsId.id);
+    settings.setValue("EraseFlashID", diagParamit.routingIdDef.eraseFlashId.id);
+    settings.setValue("CalcCrcId", diagParamit.routingIdDef.checkCrcId.id);
+    settings.setValue("activeSecBootloaderId", diagParamit.routingIdDef.activeSecBootloaderId.id);
+    settings.setValue("CheckValidApplicationId", diagParamit.routingIdDef.CheckValidApplicationId.id);
+    settings.endGroup();
+
+    settings.beginGroup("ProgrameSetting");
+    settings.setValue("LogDir", MainWindow::getProgrameSettings().logDir);
+    settings.endGroup();
+
 }
 
 void ProjectSaver::saveEcuParameter(QSettings &settings)
@@ -129,8 +148,11 @@ void ProjectSaver::saveEcuParameter(QSettings &settings)
         QString title = QString("Download Task %1").arg(index++);
         settings.beginGroup(title);
         settings.setValue("IsEnable", ecuWidget->isEnabled());
-        settings.setValue("Protocol", ecuWidget->getUsedProtocol());
-        settings.setValue("ChannelName", ecuWidget->getUsedChannelName());
+        DyUdsDownloadLib::TransProtocol protocol;
+        QString para;
+        ecuWidget->getChannelProtocol(protocol, para);
+        settings.setValue("Protocol", protocol);
+        settings.setValue("ChannelName", para);
         settings.endGroup();
     }
     settings.endGroup();

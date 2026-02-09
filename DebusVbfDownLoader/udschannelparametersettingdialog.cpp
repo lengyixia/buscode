@@ -21,6 +21,8 @@ QMap<unsigned long long, QString> baudrateKeyMap = {
     { 2000000, "2M"}, { 2500000, "2.5M"}, { 4000000, "4M"}, { 5000000, "5M"}
 };
 
+int UdsChannelParameterSettingDialog::currentProtocol=0;
+
 UdsChannelParameterSettingDialog::UdsChannelParameterSettingDialog(QWidget *parent) :
     QDialog(parent),
     ui(new Ui::UdsChannelParameterSettingDialog)
@@ -38,12 +40,14 @@ UdsChannelParameterSettingDialog::~UdsChannelParameterSettingDialog()
 }
 
 
-int UdsChannelParameterSettingDialog::getProtocolIndex() const
+int UdsChannelParameterSettingDialog::getCurrentProtocol()
 {
-    DyUdsDownloadLib::DiagParamit para;
-    getTransParameter(&para);
-    qDebug()<<"rp"<<para.protocol;
-    return (int)para.protocol;
+    return currentProtocol;
+}
+
+void UdsChannelParameterSettingDialog::setCurrentProtocol(int p)
+{
+    currentProtocol=p;
 }
 
 
@@ -59,8 +63,8 @@ void UdsChannelParameterSettingDialog::initParameter()
 {
     DyUdsDownloadLib::DiagParamit para;
     getTransParameter(&para);
-    ui->comboBox_2->setCurrentIndex((int)para.protocol);
-    ui->stackedWidget->setCurrentIndex((int)para.protocol);
+    ui->comboBox_2->setCurrentIndex(currentProtocol);
+    ui->stackedWidget->setCurrentIndex(currentProtocol);
     ui->lineEdit_requestId->setText(QString::number(para.transPara.docanPara.requestId, 16));
     ui->lineEdit_responseId->setText(QString::number(para.transPara.docanPara.responseId, 16));
     ui->checkBox_useTransmitFramePadding->setCheckState(para.transPara.docanPara.enableFPadding? Qt::CheckState::Checked: Qt::CheckState::Unchecked);
@@ -143,7 +147,6 @@ void UdsChannelParameterSettingDialog::on_pushButton_2_clicked()
     }
     DyUdsDownloadLib::DiagParamit diagParamit;
     getTransParameter(&diagParamit);
-    diagParamit.protocol=(DyUdsDownloadLib::TransProtocol)ui->comboBox_2->currentIndex();
     diagParamit.routingIdDef.eraseFlashId.id = -1;
     diagParamit.routingIdDef.checkCrcId.id = -1;
     diagParamit.routingIdDef.activeSecBootloaderId.id = -1;
@@ -205,7 +208,7 @@ void UdsChannelParameterSettingDialog::on_pushButton_2_clicked()
         diagParamit.routingIdDef.CheckProgrammingPreconditionsId.id=calcCrcId;
     }
     diagParamit.enableTesterPresent = ui->checkBox_testerPresent->isChecked();
-    diagParamit.protocol = DyUdsDownloadLib::TransProtocol(ui->comboBox_2->currentIndex());
+    currentProtocol = DyUdsDownloadLib::TransProtocol(ui->comboBox_2->currentIndex());
     //docan 部分参数
     auto& docanPara=diagParamit.transPara.docanPara;
     docanPara.responseId = ui->lineEdit_responseId->text().toUInt(nullptr, 16);
@@ -242,8 +245,9 @@ void UdsChannelParameterSettingDialog::on_pushButton_2_clicked()
     QByteArray bytesArray = QByteArray::fromHex(ui->lineEdit->text().toUtf8()).data();
     diagParamit.unlockParameter.userKey = bytesArray.data();
     diagParamit.unlockParameter.userKeyLength = bytesArray.size();
+    auto&& calcKeyIOption=ui->lineEdit_IpOption->text().toStdString();
+    diagParamit.unlockParameter.calcKeyIOption = calcKeyIOption.data();
     setTransParamiter(&diagParamit);
-    qDebug()<<"protocol:"<<diagParamit.protocol;
 
     accept();
 }

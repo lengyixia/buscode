@@ -35,6 +35,7 @@ public:
     static void enableActiveMessage(bool state);
     static bool isEnableActiveMessage();
     static ProgrammeSettings getProgrameSettings();
+    static void setProgrameSettings(const ProgrammeSettings& programmeSettings);
     bool loadVbfFile(const QString &filePath, uint32_t startAddress = 0);
     bool getVbfFileInfoByName(const QString &filePath, DyUdsDownloadLib::ProgrammingFileHandle *handle);
     static QList<QPair<QString, DyUdsDownloadLib::ProgrammingFileHandle>> getHandleList();

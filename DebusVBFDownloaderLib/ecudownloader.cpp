@@ -151,7 +151,7 @@ string EcuDownLoader::getWillUseChnName() const
 int EcuDownLoader::configChannelParameter()
 {
     auto& diagnoseParameter = pVbfDownLoaderManager->getDiagnoseParameter();
-    if (diagnoseParameter.protocol == DyUdsDownloadLib::TransProtocol::TransByDoCan)
+    if (m_protocol == DyUdsDownloadLib::TransProtocol::TransByDoCan)
     {
         int ret = OpenCanChn(m_channelName.data(), 10000);
         if (ret)
@@ -231,7 +231,7 @@ int EcuDownLoader::configChannelParameter()
                 return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
         }
     }
-    else if(diagnoseParameter.protocol == DyUdsDownloadLib::TransProtocol::TransByDoIp)
+    else if(m_protocol == DyUdsDownloadLib::TransProtocol::TransByDoIp)
     {
         //设置DOIP参数
         if(!doIpIns)
@@ -494,7 +494,7 @@ int EcuDownLoader::sendReqWaitResp(const vector<char> &requsetData, vector<char>
     c_uint16_t maxResp = 4095;
     char respData[4095];
     int ret;
-    if(diagnoseParameter.protocol==TransProtocol::TransByDoCan)
+    if(m_protocol==TransProtocol::TransByDoCan)
     {
         ret = SendDoCanDataWaitResp(m_channelName.data(), (c_uint8_t*)requsetData.data(), requsetData.size(), diagnoseParameter.transPara.docanPara.enableBrs,
                                     3000, true, 10000, maxWaitTimeNrc, &nrc78, (c_uint8_t*)respData, &maxResp);

@@ -239,12 +239,12 @@ int VbfDownLoaderManager::getVbfInfo(DyUdsDownloadLib::ProgrammingFileHandle han
 int VbfDownLoaderManager::setTransParamiter(const DyUdsDownloadLib::DiagParamit *para)
 {
     m_diagnoseParameter.transPara = para->transPara;
-    m_diagnoseParameter.protocol = para->protocol;
     m_diagnoseParameter.unlockParameter.unlockLevel = para->unlockParameter.unlockLevel;
     m_diagnoseParameter.unlockParameter.userKey = vector<char>(para->unlockParameter.userKey, para->unlockParameter.userKey+ para->unlockParameter.userKeyLength);
     m_diagnoseParameter.unlockParameter.calKeyFromDll = para->unlockParameter.calKeyFromDll;
     m_diagnoseParameter.unlockParameter.calcKeyDllPath = para->unlockParameter.calcKeyDllPath;
     m_diagnoseParameter.unlockParameter.calcKeyVariant = para->unlockParameter.calcKeyVariant;
+    m_diagnoseParameter.unlockParameter.calcOption = para->unlockParameter.calcKeyIOption;
     m_diagnoseParameter.routingIdDef = para->routingIdDef;
     m_diagnoseParameter.enableTesterPresent = para->enableTesterPresent;
     return DyUdsDownloadLib::RESULT::SUCCESS;
@@ -252,7 +252,6 @@ int VbfDownLoaderManager::setTransParamiter(const DyUdsDownloadLib::DiagParamit 
 
 int VbfDownLoaderManager::getTransParameter(DyUdsDownloadLib::DiagParamit *para)
 {
-    para->protocol=m_diagnoseParameter.protocol;
     para->transPara = m_diagnoseParameter.transPara;
     para->routingIdDef = m_diagnoseParameter.routingIdDef;
     para->enableTesterPresent = m_diagnoseParameter.enableTesterPresent;
@@ -263,6 +262,7 @@ int VbfDownLoaderManager::getTransParameter(DyUdsDownloadLib::DiagParamit *para)
     para->unlockParameter.unlockLevel = m_diagnoseParameter.unlockParameter.unlockLevel;
     para->unlockParameter.calcKeyDllPath = m_diagnoseParameter.unlockParameter.calcKeyDllPath.data();
     para->unlockParameter.calcKeyVariant = m_diagnoseParameter.unlockParameter.calcKeyVariant.data();
+    para->unlockParameter.calcKeyIOption = m_diagnoseParameter.unlockParameter.calcOption.data();
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
@@ -304,10 +304,8 @@ int VbfDownLoaderManager::removeEcuInstance(DyUdsDownloadLib::ProgrammingInstanc
 
 int VbfDownLoaderManager::setTransportParams(DyUdsDownloadLib::ProgrammingInstance handle, DyUdsDownloadLib::TransProtocol protocol, const string &portName)
 {
-    m_diagnoseParameter.protocol = protocol;
     if(portName.empty())
         return PORT_NAME_INVALID;
-
     for (auto &ecuInstance: m_configEcu)
     {
         if (ecuInstance.first == handle)

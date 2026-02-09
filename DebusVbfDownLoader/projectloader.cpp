@@ -8,6 +8,7 @@
 #include <QMessageBox>
 #include "debusvbfdownloaderlib.h"
 #include <QDebug>
+#include "udschannelparametersettingdialog.h"
 
 
 // 十六进制字符串(QString) 转 vector<char> (16进制数据)
@@ -52,7 +53,7 @@ void ProjectLoader::loadVBFFiles(QSettings &settings)
             return;
         }
         DyUdsDownloadLib::ProgrammingFileHandle handle;
-        if (!m_mainWindow.getVbfFileInfoByName(vbfFile, &handle))
+        if (!m_mainWindow.getVbfFileInfoByName(filePath, &handle))
         {
             settings.beginGroup("ServiceBeforeDownload");
             auto serviceList = settings.childGroups();
@@ -98,47 +99,65 @@ void ProjectLoader::loadUdsAndChannelParameter(QSettings &settings)
     DyUdsDownloadLib::DiagParamit diagPara;
 
     settings.beginGroup("UDSTransferSetting");
-    diagPara.transPara.docanPara.requestId = settings.value("RequestId").toUInt();
-    diagPara.transPara.docanPara.responseId = settings.value("ResponseId").toUInt();
-    diagPara.transPara.docanPara.enableFPadding = settings.value("UseFramePadding").toBool();
-    diagPara.transPara.docanPara.framePadding = settings.value("FramePadding").toUInt();
-    diagPara.transPara.docanPara.enableFcPadding = settings.value("UseFlowControlPadding").toBool();
-    diagPara.transPara.docanPara.fcPadding = settings.value("FlowControlPadding").toUInt();
-    diagPara.transPara.docanPara.diagnoseOnCanfd = settings.value("UseCanFd").toBool();
-    diagPara.transPara.docanPara.dlc = settings.value("MaxDlc").toUInt();
-    diagPara.transPara.docanPara.enableBrs = settings.value("EnableBrs").toBool();
+    UdsChannelParameterSettingDialog::setCurrentProtocol(DyUdsDownloadLib::TransProtocol(settings.value("TransProtocol").toUInt()));
     diagPara.enableTesterPresent = settings.value("AutoTest").toBool();
-    settings.endGroup();
+        QString interfaceIp = settings.value("InterfaceIpAddress").toString();
+        memcpy(diagPara.transPara.dopIpPara.interfaceIp, interfaceIp.toStdString().data(), interfaceIp.size());
+        diagPara.transPara.dopIpPara.sourceAddr = settings.value("SourceAddress").toUInt();
+        diagPara.transPara.dopIpPara.targetAddr = settings.value("TargetAddress").toUInt();
+        diagPara.transPara.dopIpPara.routineActiveType = settings.value("RoutingActiveType").toUInt();
+        diagPara.transPara.dopIpPara.disableroutineActive = settings.value("DisableRoutingActive").toBool();
+        diagPara.transPara.dopIpPara.ecuDoipPort = settings.value("EcuDoipPort").toUInt();
 
+        diagPara.transPara.docanPara.requestId = settings.value("RequestId").toUInt();
+        diagPara.transPara.docanPara.responseId = settings.value("ResponseId").toUInt();
+        diagPara.transPara.docanPara.enableFPadding = settings.value("UseFramePadding").toBool();
+        diagPara.transPara.docanPara.framePadding = settings.value("FramePadding").toUInt();
+        diagPara.transPara.docanPara.enableFcPadding = settings.value("UseFlowControlPadding").toUInt();
+        diagPara.transPara.docanPara.fcPadding = settings.value("FlowControlPadding").toUInt();
+        diagPara.transPara.docanPara.diagnoseOnCanfd = settings.value("UseCanFd").toBool();
+        diagPara.transPara.docanPara.dlc = settings.value("MaxDlc").toUInt();
+        diagPara.transPara.docanPara.enableBrs = settings.value("EnableBrs").toBool();
+        settings.beginGroup("ChannelSetting");
+        diagPara.transPara.docanPara.useUserTransParamit = settings.value("UseChannelSettings").toBool();
+        diagPara.transPara.docanPara.userTransParamit.abitBaudrate = settings.value("ABaudRate").toULongLong();
+        diagPara.transPara.docanPara.userTransParamit.abitSamplePoint = settings.value("ASamplePoint").toFloat();
+        diagPara.transPara.docanPara.userTransParamit.dbitBaudrate = settings.value("BBaudRate").toULongLong();
+        diagPara.transPara.docanPara.userTransParamit.dbitSamplePoint = settings.value("BSamplePoint").toFloat();
+        settings.endGroup();
+    settings.endGroup();
     settings.beginGroup("UnlockParamiter");
-    string calcKeyDllPath = settings.value("DllPath").toString().toStdString();
-    string calcKeyVariant = settings.value("variantKey").toString().toStdString();
     diagPara.unlockParameter.calKeyFromDll = settings.value("keyType", true).toBool();
-    diagPara.unlockParameter.calcKeyDllPath = calcKeyDllPath.data();
-    diagPara.unlockParameter.unlockLevel = settings.value("unlockLevel", 1).toInt();
-    diagPara.unlockParameter.userKey = settings.value("userKey").toString().toStdString().data();
-    diagPara.unlockParameter.calcKeyVariant = calcKeyVariant.data();
-    settings.endGroup();
+    diagPara.unlockParameter.unlockLevel = settings.value("unlockLevel").toUInt();
+    string calcKeyDllPath;
+    string calcKeyVariant;
+    string optionVariant;
+    vector<char> tmpuserKey;
+        calcKeyDllPath = settings.value("DllPath").toString().toStdString();
+        calcKeyVariant = settings.value("variantKey").toString().toStdString();
 
+        QString userKey = settings.value("userKey").toString();
+        tmpuserKey = qStringHexToVectorChar(userKey);
+    optionVariant = settings.value("calcKeyOption").toString().toStdString();
+    diagPara.unlockParameter.calcKeyDllPath = calcKeyDllPath.data();
+    diagPara.unlockParameter.calcKeyVariant = calcKeyVariant.data();
+    diagPara.unlockParameter.calcKeyIOption = optionVariant.data();
+    diagPara.unlockParameter.userKey = tmpuserKey.data();
+    diagPara.unlockParameter.userKeyLength = tmpuserKey.size();
+    settings.endGroup();
     settings.beginGroup("RoutineId");
     diagPara.routingIdDef.eraseFlashId.id = settings.value("EraseFlashID", -1).toInt();
     diagPara.routingIdDef.checkCrcId.id = settings.value("CalcCrcId", -1).toInt();
     diagPara.routingIdDef.activeSecBootloaderId.id = settings.value("activeSecBootloaderId", -1).toInt();
     diagPara.routingIdDef.CheckValidApplicationId.id = settings.value("CheckValidApplicationId", -1).toInt();
+    diagPara.routingIdDef.CheckProgrammingPreconditionsId.id = settings.value("CheckProgrammingPreconditionsId", -1).toInt();
     settings.endGroup();
 
-
+    ::setTransParamiter(&diagPara);
     settings.beginGroup("ProgrameSetting");
-
-    settings.endGroup();
-
-    settings.beginGroup("ChannelSetting");
-    diagPara.transPara.docanPara.useUserTransParamit = settings.value("UseChannelSettings").toBool();
-    diagPara.transPara.docanPara.userTransParamit.abitBaudrate = settings.value("ABaudRate").toULongLong();
-    diagPara.transPara.docanPara.userTransParamit.abitSamplePoint = settings.value("ASamplePoint").toFloat();
-    diagPara.transPara.docanPara.userTransParamit.dbitBaudrate = settings.value("BBaudRate").toULongLong();
-    diagPara.transPara.docanPara.userTransParamit.dbitSamplePoint = settings.value("BSamplePoint").toFloat();
-    setTransParamiter(&diagPara);
+    ProgrammeSettings pSettings;
+    pSettings.logDir = settings.value("LogDir").toString();
+    MainWindow::setProgrameSettings(pSettings);
     settings.endGroup();
 }
 
@@ -155,8 +174,7 @@ void ProjectLoader::loadEcuParameter(QSettings &settings)
         DyUdsDownloadLib::TransProtocol protocol = DyUdsDownloadLib::TransProtocol(settings.value("Protocol").toUInt());
         QString channelName = settings.value("ChannelName").toString();
         ecuWidget->setDownloadTaskName(title);
-        ecuWidget->setUsedChannelName(channelName);
-        ecuWidget->setUsedProtocol(protocol);
+        ecuWidget->setChannelProtocol(protocol, channelName);
         ecuWidget->setDownloadTeskEnable(isEnable);
         settings.endGroup();
     }

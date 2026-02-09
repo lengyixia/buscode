@@ -135,15 +135,20 @@ QString ECUDownloader::getUsedChannelName()
     return result;
 }
 
-void ECUDownloader::setUsedChannelName(const QString &channelName)
+void ECUDownloader::setChannelProtocol(const DyUdsDownloadLib::TransProtocol &protocol, const QString &para)
 {
-    DyUdsDownloadLib::TransProtocol protocol;
-    char chnBuffer[255];
-    if (::getTransportParams(m_instance, &protocol, chnBuffer, 255))
-    {
-        return;
-    }
-    ::setTransportParams(m_instance, protocol, channelName.toStdString().data());
+    ::setTransportParams(m_instance, protocol, para.toStdString().data());
+}
+
+bool ECUDownloader::getChannelProtocol(DyUdsDownloadLib::TransProtocol &protocol, QString &para)
+{
+    char buffer[255] = {'\0'};
+
+    int ret = ::getTransportParams(m_instance, &protocol, buffer, 255);
+    if (ret)
+        return false;
+    para = buffer;
+    return true;
 }
 
 QString ECUDownloader::getDownloadTaskName()
@@ -197,7 +202,6 @@ void ECUDownloader::flushProgressCallback(int progress)
 
 void ECUDownloader::flushProgramCallBack(const DyUdsDownloadLib::NoticeInformation *info)
 {
-    qDebug() << info->runstate.state;
     QMetaObject::invokeMethod(this, "displayAndLog", Qt::QueuedConnection,
                               Q_ARG(const QString &, QString("%1 %2").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(info->runstate.errorInfo)),
                               Q_ARG(int, info->runstate.state),
@@ -205,23 +209,6 @@ void ECUDownloader::flushProgramCallBack(const DyUdsDownloadLib::NoticeInformati
     if (info->runstate.error || info->runstate.state == DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING)
         QMetaObject::invokeMethod(this, "setButtonText", Qt::QueuedConnection,
                                   Q_ARG(QString, QString("Start")));
-}
-
-DyUdsDownloadLib::TransProtocol ECUDownloader::getUsedProtocol()
-{
-    DyUdsDownloadLib::TransProtocol result;
-    char channelName[255];
-    ::getTransportParams(m_instance, &result, channelName, 255);
-    return result;
-}
-
-void ECUDownloader::setUsedProtocol(DyUdsDownloadLib::TransProtocol protocol)
-{
-    DyUdsDownloadLib::TransProtocol tranProtocol;
-    char channelName[255];
-    if (::getTransportParams(m_instance, &tranProtocol, channelName, 255))
-        return;
-    ::setTransportParams(m_instance, protocol, channelName);
 }
 
 void ECUDownloader::setProtocl(int protocol)

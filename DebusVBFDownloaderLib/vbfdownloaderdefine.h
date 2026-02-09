@@ -111,7 +111,6 @@ struct TransPara
 };
 
 struct DiagParamit{
-    TransProtocol protocol=TransByDoCan;
     TransPara transPara;
     bool enableTesterPresent = false;
     UnlockParameter unlockParameter;
@@ -123,13 +122,13 @@ struct UnlockParameterCpp
     bool calKeyFromDll = true;
     string calcKeyDllPath;
     string calcKeyVariant;
+    string calcOption;
     vector<char> userKey;
     char unlockLevel = 1;
 };
 
 struct DiagParamitCpp
 {
-    TransProtocol protocol;
     TransPara transPara;
     bool enableTesterPresent = false;
     UnlockParameterCpp unlockParameter;

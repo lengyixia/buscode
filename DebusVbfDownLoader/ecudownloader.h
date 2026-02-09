@@ -37,14 +37,13 @@ public:
     bool isDownloadTaskEnable();
     void setDownloadTeskEnable(bool enable);
     QString getUsedChannelName();
-    void setUsedChannelName(const QString &channelName);
+    void setChannelProtocol(const DyUdsDownloadLib::TransProtocol& protocol, const QString &para);
+    bool getChannelProtocol(DyUdsDownloadLib::TransProtocol& protocol, QString &para);
     QString getDownloadTaskName();
     void setDownloadTaskName(const QString &taskName);
     void configActiveMessages();
     void flushProgressCallback(int progress);
     void flushProgramCallBack(const DyUdsDownloadLib::NoticeInformation* info);
-    DyUdsDownloadLib::TransProtocol getUsedProtocol();
-    void setUsedProtocol(DyUdsDownloadLib::TransProtocol protocol);
     void setProtocl(int protocl);
     bool isTaskRunning();
     void stopDownload();

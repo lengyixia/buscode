@@ -15,7 +15,8 @@ class UdsChannelParameterSettingDialog : public QDialog
 public:
     explicit UdsChannelParameterSettingDialog(QWidget *parent = nullptr);
     ~UdsChannelParameterSettingDialog();
-    int getProtocolIndex()const;
+    static int getCurrentProtocol();
+    static void  setCurrentProtocol(int p);
 
 private slots:
     void on_toolButton_loaddllPath_clicked();
@@ -24,6 +25,7 @@ private slots:
 private:
     Ui::UdsChannelParameterSettingDialog *ui;
     void initParameter();
+    static int currentProtocol;
 };
 
 #endif // UDSCHANNELPARAMETERSETTINGDIALOG_H
