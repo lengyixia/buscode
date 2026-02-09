@@ -224,7 +224,7 @@ bool ECUDownloader::isTaskRunning()
     int progress = 0;
     if (!::getDownloadTaskRunState(m_instance, &state, &error, &progress))
     {
-        if (state == DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING)
+        if (state == DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING || error != 0)
             return false;
         else
             return true;
