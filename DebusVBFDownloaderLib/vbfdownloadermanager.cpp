@@ -252,17 +252,18 @@ int VbfDownLoaderManager::setTransParamiter(const DyUdsDownloadLib::DiagParamit 
 
 int VbfDownLoaderManager::getTransParameter(DyUdsDownloadLib::DiagParamit *para)
 {
+    para->protocol=m_diagnoseParameter.protocol;
     para->transPara = m_diagnoseParameter.transPara;
     para->routingIdDef = m_diagnoseParameter.routingIdDef;
     para->enableTesterPresent = m_diagnoseParameter.enableTesterPresent;
-        para->unlockParameter.userKey = m_diagnoseParameter.unlockParameter.userKey.data();
-        para->unlockParameter.userKeyLength = m_diagnoseParameter.unlockParameter.userKey.size();
+    para->unlockParameter.userKey = m_diagnoseParameter.unlockParameter.userKey.data();
+    para->unlockParameter.userKeyLength = m_diagnoseParameter.unlockParameter.userKey.size();
 
     para->unlockParameter.calKeyFromDll = m_diagnoseParameter.unlockParameter.calKeyFromDll;
     para->unlockParameter.unlockLevel = m_diagnoseParameter.unlockParameter.unlockLevel;
-        para->unlockParameter.calcKeyDllPath = m_diagnoseParameter.unlockParameter.calcKeyDllPath.data();
-        para->unlockParameter.calcKeyVariant = m_diagnoseParameter.unlockParameter.calcKeyVariant.data();
-        return DyUdsDownloadLib::RESULT::SUCCESS;
+    para->unlockParameter.calcKeyDllPath = m_diagnoseParameter.unlockParameter.calcKeyDllPath.data();
+    para->unlockParameter.calcKeyVariant = m_diagnoseParameter.unlockParameter.calcKeyVariant.data();
+    return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
 const DiagParamitCpp &VbfDownLoaderManager::getDiagnoseParameter()

@@ -293,6 +293,11 @@ void ECUDownloader::testConnect()
 
 void ECUDownloader::on_pushButton_clicked()
 {
+    if(MainWindow::getHandleList().isEmpty())
+    {
+        QMessageBox::critical(this,"Error","No File To Download!");
+        return;
+    }
     startDownloadTask();
 }
 

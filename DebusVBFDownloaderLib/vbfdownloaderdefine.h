@@ -48,10 +48,10 @@ enum DownLoadState{
 };
 struct UserTransParamit
 {
-    int abitBaudrate;
-    float abitSamplePoint;
-    int dbitBaudrate;
-    float dbitSamplePoint;
+    int abitBaudrate=500000;
+    float abitSamplePoint=80.0;
+    int dbitBaudrate=2000000;
+    float dbitSamplePoint=80.0;
 };
 
 struct UnlockParameter
@@ -82,26 +82,26 @@ struct RoutingIds{
 
 struct DoCanPara
 {
-    uint8_t requestId;
-    uint8_t responseId;
-    bool enableFPadding;
-    uint8_t framePadding;
-    bool enableFcPadding;
-    uint8_t fcPadding;
-    bool diagnoseOnCanfd;
-    uint8_t dlc;
-    bool enableBrs;
-    bool useUserTransParamit;
+    uint32_t requestId=0x783;
+    uint32_t responseId=0x78b;
+    bool enableFPadding=true;
+    uint8_t framePadding=0x0;
+    bool enableFcPadding=true;
+    uint8_t fcPadding=0x0;
+    bool diagnoseOnCanfd=false;
+    uint8_t dlc=8;
+    bool enableBrs=false;
+    bool useUserTransParamit=false;
     UserTransParamit userTransParamit;
 };
 
 struct DoIpPara{
-    uint8_t routineActiveType;
-    uint8_t disableroutineActive; //为1时不需要路由激活
-    int8_t interfaceIp[128]; //使用的接口ip
+    uint8_t routineActiveType=0x01;
+    uint8_t disableroutineActive=false; //为1时不需要路由激活
+    int8_t interfaceIp[128]={0}; //使用的接口ip
     uint16_t ecuDoipPort=13400;//目标ECU的doip端口，一般为13400
-    uint16_t sourceAddr;
-    uint16_t targetAddr;
+    uint16_t sourceAddr=0x0e80;
+    uint16_t targetAddr=0x104f;
 };
 
 struct TransPara
@@ -111,7 +111,7 @@ struct TransPara
 };
 
 struct DiagParamit{
-    TransProtocol protocol;
+    TransProtocol protocol=TransByDoCan;
     TransPara transPara;
     bool enableTesterPresent = false;
     UnlockParameter unlockParameter;
