@@ -181,6 +181,11 @@ ProgrammeSettings MainWindow::getProgrameSettings()
     return programeSetting;
 }
 
+void MainWindow::setProgrameSettings(const ProgrammeSettings &programmeSettings)
+{
+    programeSetting = programmeSettings;
+}
+
 bool MainWindow::loadVbfFile(const QString &filePath, uint32_t startAddress)
 {
     if (filePath.isEmpty()) return false;

@@ -123,6 +123,7 @@ struct UnlockParameterCpp
     bool calKeyFromDll = true;
     string calcKeyDllPath;
     string calcKeyVariant;
+    string calcOption;
     vector<char> userKey;
     char unlockLevel = 1;
 };

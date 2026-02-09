@@ -242,6 +242,8 @@ void UdsChannelParameterSettingDialog::on_pushButton_2_clicked()
     QByteArray bytesArray = QByteArray::fromHex(ui->lineEdit->text().toUtf8()).data();
     diagParamit.unlockParameter.userKey = bytesArray.data();
     diagParamit.unlockParameter.userKeyLength = bytesArray.size();
+    auto&& calcKeyIOption=ui->lineEdit_IpOption->text().toStdString();
+    diagParamit.unlockParameter.calcKeyIOption = calcKeyIOption.data();
     setTransParamiter(&diagParamit);
     qDebug()<<"protocol:"<<diagParamit.protocol;
 
