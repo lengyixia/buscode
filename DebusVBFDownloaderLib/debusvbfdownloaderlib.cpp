@@ -9,7 +9,7 @@ int DyDownloadLibInit()
     return DyUdsDownloadLib::SUCCESS;
 }
 
-int openPgmFile(const char *filePath, DyUdsDownloadLib::ProgrammingFileHandle *handle)
+int openPgmFile(const char *filePath, DyUdsDownloadLib::ProgrammingFileHandle *handle, uint32_t startAddress = 0)
 {
     if (!pVbfDownLoaderManager) return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
     return pVbfDownLoaderManager->loadProgramFile(filePath, handle);

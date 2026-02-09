@@ -28,7 +28,7 @@ public:
     VbfDownLoaderManager();
 
     // 操作刷写文件队列
-    int loadProgramFile(const string &filePath, DyUdsDownloadLib::ProgrammingFileHandle* handle);
+    int loadProgramFile(const string &filePath, DyUdsDownloadLib::ProgrammingFileHandle* handle, uint32_t startAddress);
     int removeProgramFile(DyUdsDownloadLib::ProgrammingFileHandle handle);
     int moveUpProgramFile(DyUdsDownloadLib::ProgrammingFileHandle handle);
 

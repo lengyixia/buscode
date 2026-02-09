@@ -298,7 +298,7 @@ void ECUDownloader::on_pushButton_clicked()
 
 void ECUDownloader::onOpenLog()
 {
-    FirmwareFlashingLogViewerDialog dialog;
+    FirmwareFlashingLogViewerDialog dialog(ui->groupBox->title());
     dialog.exec();
 }
 

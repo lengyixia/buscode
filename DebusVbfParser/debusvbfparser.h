@@ -10,7 +10,7 @@ class DEBUSVBFPARSER_EXPORT DebusVbfParser
 {
 public:
     DebusVbfParser();
-    int parseDownloadFile(const string &filePath, FileInfo *fileInfo);
+    int parseDownloadFile(const string &filePath, FileInfo *fileInfo, uint32_t startAddress = 0);
 private:
 
 };

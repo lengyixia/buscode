@@ -14,10 +14,10 @@ VbfDownLoaderManager::VbfDownLoaderManager()
     doIpInit();
 }
 
-int VbfDownLoaderManager::loadProgramFile(const string &filePath, DyUdsDownloadLib::ProgrammingFileHandle *handle)
+int VbfDownLoaderManager::loadProgramFile(const string &filePath, DyUdsDownloadLib::ProgrammingFileHandle *handle, uint32_t startAddress)
 {
     VbfFileToDownLoadPtr vbfFileInfo = make_shared<VbfFileToDownLoad>();
-    int ret = m_parser->parseDownloadFile(filePath, &vbfFileInfo->vbfInfo);
+    int ret = m_parser->parseDownloadFile(filePath, &vbfFileInfo->vbfInfo, startAddress);
     if (ret) // 解析成功
         return DyUdsDownloadLib::RESULT::PARSE_VBF_ERROR;
     *handle = (uint64_t)vbfFileInfo.get();

@@ -12,7 +12,7 @@ extern "C" {
 int Q_DECL_EXPORT DyDownloadLibInit();
 
 // 文件操作相关函数，支持添加、删除、移动文件、获取文件信息
-int Q_DECL_EXPORT openPgmFile(const char* filePath, DyUdsDownloadLib::ProgrammingFileHandle* handle);
+int Q_DECL_EXPORT openPgmFile(const char* filePath, DyUdsDownloadLib::ProgrammingFileHandle* handle, uint32_t startAddress);
 
 int Q_DECL_EXPORT closePgmFile(DyUdsDownloadLib::ProgrammingFileHandle handle);
 
