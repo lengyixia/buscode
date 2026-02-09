@@ -234,7 +234,9 @@ void MainWindow::on_toolButton_channelSetting_clicked()
     UdsChannelParameterSettingDialog dialog;
     dialog.getTransmitParameter();
     int protocol=dialog.getProtocolIndex();
-
+    auto list=this->findChildren<ECUDownloader*>();
+    for(auto& e:list)
+        e->setProtocl(protocol);
 }
 
 void MainWindow::on_toolButton_ActiveMessageConfig_clicked()

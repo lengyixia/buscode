@@ -212,7 +212,6 @@ void ECUDownloader::setUsedProtocol(DyUdsDownloadLib::TransProtocol protocol)
 void ECUDownloader::setProtocl(int protocol)
 {
     ui->stackedWidget->setCurrentIndex(protocol);
-    ui->comboBox_2->setVisible(protocol);
 
 }
 
@@ -242,6 +241,13 @@ void ECUDownloader::updateCanChannel(const QStringList &list)
     ui->comboBox->clear();
     ui->comboBox->addItems(list);
     ui->comboBox->setCurrentText(string);
+
+    string=ui->comboBox_2->currentText();
+    ui->comboBox_2->clear();
+    ui->comboBox_2->addItem("-");
+    ui->comboBox_2->addItems(list);
+    ui->comboBox_2->setCurrentText(string);
+
 }
 
 void ECUDownloader::on_comboBox_currentIndexChanged(const QString &arg1)
@@ -249,7 +255,7 @@ void ECUDownloader::on_comboBox_currentIndexChanged(const QString &arg1)
     setTransportParams(m_instance, DyUdsDownloadLib::TransProtocol::TransByDoCan, arg1.toStdString().data());
 }
 
-void ECUDownloader::on_testConnect_clicked()
+void ECUDownloader::testConnect()
 {
     int ret = ::testConnect(m_instance);
     QString displayStr;
