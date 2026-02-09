@@ -120,7 +120,7 @@ border: none;
        <string notr="true">background-color: rgb(220, 220, 220);</string>
       </property>
       <property name="currentIndex">
-       <number>1</number>
+       <number>0</number>
       </property>
       <widget class="QWidget" name="projectPage">
        <layout class="QHBoxLayout" name="horizontalLayout_2">
@@ -599,6 +599,7 @@ border: none;
        <widget class="QGroupBox" name="ecugroupbox">
         <property name="font">
          <font>
+          <weight>75</weight>
           <bold>true</bold>
          </font>
         </property>

@@ -6,10 +6,13 @@
 #include "mainwindow.h"
 #include "activeperiodicmessage.h"
 #include "debusvbfdownloaderlib.h"
+#include "firmwareflashinglogviewerdialog.h"
 #include <QDebug>
 #include <QMessageBox>
 #include <QDir>
 #include <QDateTime>
+#include <QMenu>
+#include <QFileDialog>
 
 QStringList ECUDownloader::canChnUsedList;
 
@@ -48,6 +51,7 @@ ECUDownloader::ECUDownloader(QWidget *parent)
 
         }
     });
+    this->installEventFilter(this);
 }
 
 ECUDownloader::~ECUDownloader()
@@ -230,6 +234,24 @@ bool ECUDownloader::isTaskRunning()
     return false;
 }
 
+bool ECUDownloader::eventFilter(QObject *obj, QEvent *event)
+{
+    if (obj == this)
+    {
+        if (event->type() == QEvent::MouseButtonRelease)
+        {
+            QMouseEvent *mouseEvent = static_cast<QMouseEvent*>(event);
+            if (mouseEvent->button() == Qt::RightButton)
+            {
+                showContextMenu(mouseEvent->globalPos());
+                qDebug() << "eventFilter";
+                return true;
+            }
+        }
+    }
+    return QWidget::eventFilter(obj, event);
+}
+
 void ECUDownloader::setButtonText(const QString &text)
 {
     ui->pushButton->setText(text);
@@ -274,6 +296,12 @@ void ECUDownloader::on_pushButton_clicked()
     startDownloadTask();
 }
 
+void ECUDownloader::onOpenLog()
+{
+    FirmwareFlashingLogViewerDialog dialog;
+    dialog.exec();
+}
+
 void ECUDownloader::writeLog(const QStringList &logData)
 {
     if(!lastLogDate.isValid())
@@ -310,6 +338,19 @@ void ECUDownloader::writeLog(const QStringList &logData)
         logWriter=new LogWriter(fileNm);
     }
     logWriter->writeLog(logData);
+}
+
+void ECUDownloader::showContextMenu(const QPoint &globalPos)
+{
+    // 创建上下文菜单
+    QMenu contextMenu(this);
+    QAction *testAct = new QAction("Test Connect");
+    connect(testAct, &QAction::triggered, this, &ECUDownloader::testConnect);
+    contextMenu.addAction(testAct);
+    QAction *openLogAct = new QAction("Open Log");
+    connect(openLogAct, &QAction::triggered, this, &ECUDownloader::onOpenLog);
+    contextMenu.addAction(openLogAct);
+    contextMenu.exec(globalPos);
 }
 
 void ECUDownloader::displayAndLog(const QString &str, int state, int ret)

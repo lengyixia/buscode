@@ -48,6 +48,9 @@ public:
     void setProtocl(int protocl);
     bool isTaskRunning();
 
+protected:
+    bool eventFilter(QObject *obj, QEvent *event) override;
+
 signals:
     void runDownLoadStepInfo(const QString& info,int runState,int ret);
 
@@ -62,6 +65,7 @@ private slots:
     void testConnect();
 
     void on_pushButton_clicked();
+    void onOpenLog();
 
 
 private:
@@ -75,6 +79,8 @@ private:
     QDate lastLogDate;
     QString usedLogDir;
     QString m_taskName;
+
+    void showContextMenu(const QPoint &globalPos);
 
 public slots:
     void displayAndLog(const QString& str, int state, int ret);

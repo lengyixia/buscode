@@ -20,7 +20,6 @@ public:
 
 private slots:
     void on_toolButton_loaddllPath_clicked();
-    void on_buttonBox_accepted();
 
 private:
     Ui::UdsChannelParameterSettingDialog *ui;
