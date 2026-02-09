@@ -185,11 +185,15 @@ bool MainWindow::loadVbfFile(const QString &filePath, uint32_t startAddress)
 {
     if (filePath.isEmpty()) return false;
     DyUdsDownloadLib::ProgrammingFileHandle handle;
-    int ret = openPgmFile(filePath.toUtf8().data(), &handle, startAddress);
+    int ret = openPgmFile(filePath.toUtf8().data(), &handle);
     if (ret)
     {
         QMessageBox::information(this, tr("Warning"), tr("Parse VBF File Error!"));
         return false;
+    }
+    if (filePath.endsWith(".bin"))
+    {
+        ::setPgmFileStartAddress(handle, startAddress);
     }
     DyUdsDownloadLib::DownloadFileInfo fileInfo;
     ret = getPgmFileInfo(handle, &fileInfo);

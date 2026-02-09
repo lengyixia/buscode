@@ -9,7 +9,7 @@ int DyDownloadLibInit()
     return DyUdsDownloadLib::SUCCESS;
 }
 
-int openPgmFile(const char *filePath, DyUdsDownloadLib::ProgrammingFileHandle *handle, uint32_t startAddress = 0)
+int openPgmFile(const char *filePath, DyUdsDownloadLib::ProgrammingFileHandle *handle)
 {
     if (!pVbfDownLoaderManager) return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
     return pVbfDownLoaderManager->loadProgramFile(filePath, handle);
@@ -196,6 +196,13 @@ int checkParaValidable()
 }
 
 int testConnect(ProgrammingInstance ins)
+{
+    if (!pVbfDownLoaderManager)
+        return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->checkParaValid();
+}
+
+int setPgmFileStartAddress(ProgrammingFileHandle handle, uint32_t address)
 {
     if (!pVbfDownLoaderManager)
         return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;

@@ -14,10 +14,10 @@ VbfDownLoaderManager::VbfDownLoaderManager()
     doIpInit();
 }
 
-int VbfDownLoaderManager::loadProgramFile(const string &filePath, DyUdsDownloadLib::ProgrammingFileHandle *handle, uint32_t startAddress)
+int VbfDownLoaderManager::loadProgramFile(const string &filePath, DyUdsDownloadLib::ProgrammingFileHandle *handle)
 {
     VbfFileToDownLoadPtr vbfFileInfo = make_shared<VbfFileToDownLoad>();
-    int ret = m_parser->parseDownloadFile(filePath, &vbfFileInfo->vbfInfo, startAddress);
+    int ret = m_parser->parseDownloadFile(filePath, &vbfFileInfo->vbfInfo);
     if (ret) // 解析成功
         return DyUdsDownloadLib::RESULT::PARSE_VBF_ERROR;
     *handle = (uint64_t)vbfFileInfo.get();
@@ -407,6 +407,19 @@ int VbfDownLoaderManager::testConnect(ProgrammingInstance ins)
         }
     }
     return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
+}
+
+int VbfDownLoaderManager::setPgmFileStartAddress(ProgrammingFileHandle handle, uint32_t address)
+{
+    for (auto it = m_programFileList.begin(); it != m_programFileList.end(); it++)
+    {
+        if (it->first == handle)
+        {
+            it->second->vbfInfo.dataBlocks[0].startAddress = address;
+            return DyUdsDownloadLib::RESULT::SUCCESS;
+        }
+    }
+    return DyUdsDownloadLib::RESULT::FIND_FILE_ERROR;
 }
 
 int VbfDownLoaderManager::getTransportParams(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::TransProtocol *protocol, char *buffer, int bufferLen)

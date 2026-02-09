@@ -42,6 +42,15 @@ void VbfFileManagerDialog::on_toolButton_addfile_clicked()
 {
     QString filePath = QFileDialog::getOpenFileName(this, tr("Select Download File"), "", "Download File (*.vbf *.bin *.hex *.s19)");
     if (filePath.isEmpty()) return;
+
+    DyUdsDownloadLib::ProgrammingFileHandle handle;
+    int ret = openPgmFile(filePath.toUtf8().data(), &handle);
+    // 解析刷程文件有错误
+    if (ret)
+    {
+        QMessageBox::information(this, tr("Warning"), tr("Parse Download File Error!"));
+        return;
+    }
     uint32_t startAddress = 0;
     if (filePath.endsWith(".bin"))
     {
@@ -52,13 +61,7 @@ void VbfFileManagerDialog::on_toolButton_addfile_clicked()
             QMessageBox::critical(this,"Error","Invalid start address!");
             return;
         }
-    }
-    DyUdsDownloadLib::ProgrammingFileHandle handle;
-    int ret = openPgmFile(filePath.toUtf8().data(), &handle, startAddress);
-    // 解析刷程文件有错误
-    if (ret)
-    {
-        QMessageBox::information(this, tr("Warning"), tr("Parse Download File Error!"));
+        ::setPgmFileStartAddress(handle, startAddress);
     }
     DyUdsDownloadLib::DownloadFileInfo fileInfo;
     ret = getPgmFileInfo(handle, &fileInfo);

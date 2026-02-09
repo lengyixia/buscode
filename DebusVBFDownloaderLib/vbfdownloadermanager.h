@@ -28,7 +28,7 @@ public:
     VbfDownLoaderManager();
 
     // 操作刷写文件队列
-    int loadProgramFile(const string &filePath, DyUdsDownloadLib::ProgrammingFileHandle* handle, uint32_t startAddress);
+    int loadProgramFile(const string &filePath, DyUdsDownloadLib::ProgrammingFileHandle* handle);
     int removeProgramFile(DyUdsDownloadLib::ProgrammingFileHandle handle);
     int moveUpProgramFile(DyUdsDownloadLib::ProgrammingFileHandle handle);
 
@@ -80,6 +80,8 @@ public:
     int getDownloadTaskRunState(DyUdsDownloadLib::ProgrammingInstance ins, int *state, int *err, int *progress);
 
     int testConnect(DyUdsDownloadLib::ProgrammingInstance ins);
+
+    int setPgmFileStartAddress(ProgrammingFileHandle handle, uint32_t address);
 private:
     std::shared_ptr<DebusVbfParser> m_parser = nullptr;
     vector<pair<DyUdsDownloadLib::ProgrammingFileHandle, VbfFileToDownLoadPtr>> m_programFileList;

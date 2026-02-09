@@ -72,7 +72,7 @@ DebusVbfParser::DebusVbfParser()
 {
 }
 
-int DebusVbfParser::parseDownloadFile(const string &filePath, FileInfo *fileInfo, uint32_t startAddress)
+int DebusVbfParser::parseDownloadFile(const string &filePath, FileInfo *fileInfo)
 {
     QFile infile(filePath.data());
     if (!infile.open(QIODevice::ReadOnly)) {
@@ -102,7 +102,6 @@ int DebusVbfParser::parseDownloadFile(const string &filePath, FileInfo *fileInfo
         case FileType::BIN_FILE: {
             QDataStream stream(&infile);
             fileInfo->dataBlocks.resize(1);
-            fileInfo->dataBlocks[0].startAddress = startAddress;
             fileInfo->dataBlocks[0].data.resize(infile.size());
             stream.readRawData(fileInfo->dataBlocks[0].data.data(), infile.size());
             break;
