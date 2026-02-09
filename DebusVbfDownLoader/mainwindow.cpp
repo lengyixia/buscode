@@ -279,17 +279,31 @@ void MainWindow::on_startAllEcu_clicked()
 
     auto &&list=ui->ecugroupbox->findChildren<ECUDownloader*>();
     QMap<QString,ECUDownloader*> downloaderMap;
+    QMap<QString,ECUDownloader*> usedAddr;  //已经开始的ECU使用的端口
+    for(auto& ecu:list)
+    {
+        auto string=ecu->getUsedChannelName();
+        if(string.isEmpty())
+            continue;
+        usedAddr.insert(string,ecu);
+    }
+
     for(auto& ecu:list)
     {
         if (!ecu->isDownloadTaskEnable())
             continue;
-        auto string=ecu->getUsedChannelName();
-        if(string.isEmpty())
-            continue;
+        auto string=ecu->getWillUseChannelName();
+        if(usedAddr.contains(string))
+        {
+            QString str = QString("Critical,%1 and %2 used the same CAN channel!").arg(usedAddr.value(string)->getDownloadTaskName()
+                                                                                       ,ecu->getDownloadTaskName());
+            QMessageBox::critical(this,"Error",str);
+            return;
+        }
         if(downloaderMap.contains(string))
         {
-            QString str = QString("Critical,%1 and %2 used the same CAN channel!").arg(downloaderMap.value(ecu->getUsedChannelName())->getDownloadTaskName()
-                                                                                       ,ecu->getUsedChannelName());
+            QString str = QString("Critical,%1 and %2 used the same CAN channel!").arg(downloaderMap.value(string)->getDownloadTaskName()
+                                                                                       ,ecu->getDownloadTaskName());
             QMessageBox::critical(this,"Error",str);
             return;
         }

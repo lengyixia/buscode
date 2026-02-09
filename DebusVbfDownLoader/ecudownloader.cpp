@@ -90,24 +90,21 @@ void ECUDownloader::startDownloadTask()
     ret = ::startDownLoadTaskCpp(m_instance, programFunc, callFunc);
     if (ret == DyUdsDownloadLib::RESULT::FIND_ECU_ERROR)
     {
-        QMessageBox::critical(nullptr, "Task Error",
+        QMessageBox::critical(this, "Task Error",
                               QString("The Task is not exist!")
                               .arg(ui->comboBox->currentText()));
         return;
     }
-    else if (ret == DyUdsDownloadLib::RESULT::DOWNLOAD_ISRUNNING)
-    {
-        auto bt= QMessageBox::question(nullptr, "Download In Progress",
-                                       QString("The download task is running! Do you want to stop it?"));
-        if(bt != QMessageBox::Yes)
-            return;
-        stopDownLoadTask(m_instance);
-        return;
-    }
     else if(ret == DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR)
     {
-        QMessageBox::critical(nullptr, "Channel Config Error",
+        QMessageBox::critical(this, "Channel Config Error",
                               QString("UDS channel parameter configuration failed!"));
+        return;
+    }
+    else if(ret==DyUdsDownloadLib::RESULT::PORT_MULTI_USED)
+    {
+        QMessageBox::critical(this, "Channel Config Error",
+                              QString("Channel is multi used!"));
         return;
     }
     ui->startButton->setText("Stop");
@@ -127,12 +124,17 @@ QString ECUDownloader::getUsedChannelName()
 {
     QString result;
     DyUdsDownloadLib::TransProtocol protocol;
-    char channelName[255];
+    char channelName[255]={0};
     if (!::getTransportParams(m_instance, &protocol, channelName, 255))
     {
         result = channelName;
     }
     return result;
+}
+
+QString ECUDownloader::getWillUseChannelName()
+{
+    return prot==DyUdsDownloadLib::TransProtocol::TransByDoCan?ui->comboBox->currentText():ui->lineEdit->text();
 }
 
 void ECUDownloader::setChannelProtocol(const DyUdsDownloadLib::TransProtocol &protocol, const QString &para)
