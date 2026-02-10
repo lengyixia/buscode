@@ -329,6 +329,7 @@ int EcuDownLoader::startDownLoad()
     }
     for (const auto &loadedFile: loadedFiles)
     {
+        runProgramCallback("Begin download " + loadedFile.second->vbfPath, DyUdsDownloadLib::RESULT::SUCCESS, DyUdsDownloadLib::ProgramState::PROGRAMMING);
         // 每次刷写文件前进入编程会话
         int ret = enterDownLoadSession();
         if(ret)
