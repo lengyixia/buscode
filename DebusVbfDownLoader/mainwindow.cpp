@@ -290,7 +290,7 @@ void MainWindow::on_startAllEcu_clicked()
 
     for(auto& ecu:list)
     {
-        if (!ecu->isDownloadTaskEnable())
+        if (!ecu->isDownloadTaskEnable()||ecu->isTaskRunning())
             continue;
         auto string=ecu->getWillUseChannelName();
         if(usedAddr.contains(string))
