@@ -68,6 +68,11 @@ static uint16_t crc16_calc(uint16_t crc, const QByteArray & data)
     return crc;
 }
 
+QString getRealBaseName(const QString& fileName) {
+    int lastDotPos = fileName.lastIndexOf('.'); // 找最后一个半角点的位置
+    return (lastDotPos == -1) ? fileName : fileName.left(lastDotPos);
+}
+
 DebusVbfParser::DebusVbfParser()
 {
 }
@@ -78,10 +83,10 @@ int DebusVbfParser::parseDownloadFile(const string &filePath, FileInfo *fileInfo
     if (!infile.open(QIODevice::ReadOnly)) {
         return OPENFILE_ERROR;
     }
-    string suffixBin = "bin";
-    string suffixS19 = "s19";
-    string suffixHex = "hex";
-    string suffixVbf = "vbf";
+    string suffixBin = ".bin";
+    string suffixS19 = ".s19";
+    string suffixHex = ".hex";
+    string suffixVbf = ".vbf";
 
     if (search(filePath.begin(), filePath.end(), suffixBin.begin(), suffixBin.end()) != filePath.end()) {
         fileInfo->fileType = FileType::BIN_FILE;
@@ -115,20 +120,27 @@ int DebusVbfParser::parseDownloadFile(const string &filePath, FileInfo *fileInfo
                 return -1;
             }
             // hex转s19
-            QString outputfileName = fileInf.absolutePath() +"/"+ fileInf.baseName() + ".s19";
+            qDebug() << getRealBaseName(filePath.data());
+            QString outputfileName = getRealBaseName(filePath.data()) + ".s19";
             QStringList args;
             QSharedPointer<QProcess> m_process(new QProcess());
             args.append(filePath.data());
+
             args.append("-intel");
+                        args.append("-address-length=2");
             args.append("-output");
             args.append(outputfileName);
             args.append("-Motorola");
             args.append("-address-length=3");
             m_process->start(program, args);
+            if (!m_process->waitForFinished(300000))
+                return OPENFILE_ERROR;
+            qDebug() << "exitcode: " << m_process->exitCode();
             QSharedPointer<SrecFile> m_pFullSrecordFile(new SrecFile());
-            if (m_pFullSrecordFile->load(filePath.data()) == -1) {
+            if (m_pFullSrecordFile->load(outputfileName.toStdString().data()) == -1) {
                 return -1;
             }
+
 
             QByteArray block;
             quint32 startAddr = 0;
