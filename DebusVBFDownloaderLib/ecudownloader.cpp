@@ -674,10 +674,10 @@ int EcuDownLoader::afterDownLoad()
     int ret = enterDefaultSession();// 从编程会话退回到默认会话
     if (ret)
     {
-        runProgramCallback("Convert default session fail", DyUdsDownloadLib::RESULT::ENTER_DEFAULT_SESSION_ERROR, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
+        runProgramCallback("Enter default session fail", DyUdsDownloadLib::RESULT::ENTER_DEFAULT_SESSION_ERROR, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
         return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
     }
-    runProgramCallback("Convert default session success", DyUdsDownloadLib::RESULT::SUCCESS, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
+    runProgramCallback("Enter default session success", DyUdsDownloadLib::RESULT::SUCCESS, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
     // 处理下载完的服务
     // 执行刷写流程执行完之后用户自定义服务
     vector<char> req;
