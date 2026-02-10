@@ -240,6 +240,11 @@ void ECUDownloader::stopDownload()
     stopDownLoadTask(m_instance);
 }
 
+void ECUDownloader::destroyHandle()
+{
+    ::destoryDownloadTask(m_instance);
+}
+
 bool ECUDownloader::eventFilter(QObject *obj, QEvent *event)
 {
     if (obj == this)

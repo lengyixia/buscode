@@ -48,6 +48,7 @@ public:
     void setProtocl(int protocl);
     bool isTaskRunning();
     void stopDownload();
+    void destroyHandle();
 
 protected:
     bool eventFilter(QObject *obj, QEvent *event) override;

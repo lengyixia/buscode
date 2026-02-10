@@ -120,6 +120,7 @@ void MainWindow::initToolButton()
             }
         }
         QString loadPath = QFileDialog::getOpenFileName(this, tr("Open"));
+        clearProject();
         m_projectLoader->loadProject(loadPath);
     });
     m_openMenu->addAction(pact);
@@ -223,6 +224,26 @@ bool MainWindow::getVbfFileInfoByName(const QString &filePath, DyUdsDownloadLib:
 QList<QPair<QString, DyUdsDownloadLib::ProgrammingFileHandle> > MainWindow::getHandleList()
 {
     return m_handleList;
+}
+
+void MainWindow::clearProject()
+{
+    auto &&list=ui->ecugroupbox->findChildren<ECUDownloader*>();
+    bool isEcuRuning=false;
+    for(auto& ecu:list)
+    {
+        isEcuRuning=isEcuRuning||ecu->isTaskRunning();
+    }
+    if (isEcuRuning)
+    {
+        QMessageBox::warning(this,tr("Warning"),QString("Some channels are downloading, please stop downloading"));
+        return;
+    }
+    for (const auto &filePair: m_handleList)
+    {
+        ::closePgmFile(filePair.second);
+    }
+    m_handleList.clear();
 }
 
 
