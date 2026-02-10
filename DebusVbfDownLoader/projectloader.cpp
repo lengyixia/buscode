@@ -25,6 +25,7 @@ ProjectLoader::ProjectLoader(MainWindow &mainWindow) :m_mainWindow(mainWindow)
 
 void ProjectLoader::loadProject(const QString proPath)
 {
+
     QSettings settings(proPath, QSettings::IniFormat);
     loadVBFFiles(settings);
     loadUdsAndChannelParameter(settings);

@@ -330,6 +330,7 @@ int EcuDownLoader::startDownLoad()
     }
     for (const auto &loadedFile: loadedFiles)
     {
+        runProgramCallback("Begin download " + loadedFile.second->vbfPath, DyUdsDownloadLib::RESULT::SUCCESS, DyUdsDownloadLib::ProgramState::PROGRAMMING);
         // 每次刷写文件前进入编程会话
         int ret = enterDownLoadSession();
         if(ret)
@@ -493,7 +494,7 @@ int EcuDownLoader::startDownLoad()
                 return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
             }
         }
-        runProgramCallback("File: " + loadedFile.second->vbfPath + "finish", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+        runProgramCallback("Download " + loadedFile.second->vbfPath + " finish", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
     }
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }
@@ -624,7 +625,7 @@ int EcuDownLoader::beforeDownLoad()
     int ret = enterDefaultSession(); //进入默认会话
     if (ret)
     {
-        runProgramCallback("Convert default session fail", DyUdsDownloadLib::RESULT::ENTER_DEFAULT_SESSION_ERROR, DyUdsDownloadLib::ProgramState::BEFORE_PROGRAM);
+        runProgramCallback("Enter default session fail", DyUdsDownloadLib::RESULT::ENTER_DEFAULT_SESSION_ERROR, DyUdsDownloadLib::ProgramState::BEFORE_PROGRAM);
         return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
     }
     // 做一些在默认会话下做的服务
