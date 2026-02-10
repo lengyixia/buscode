@@ -357,8 +357,8 @@ int VbfDownLoaderManager::stopDownLoad(DyUdsDownloadLib::ProgrammingInstance ins
         if (configEcu.first == ins)
         {
             configEcu.second->stopDownloader();
+            return DyUdsDownloadLib::RESULT::SUCCESS;
         }
-        return DyUdsDownloadLib::RESULT::SUCCESS;
     }
     return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
 }
