@@ -148,7 +148,7 @@ void ProjectSaver::saveEcuParameter(QSettings &settings)
         QString title = ecuWidget->getDownloadTaskName();
         qDebug() << "title" << title;
         settings.beginGroup(title);
-        settings.setValue("IsEnable", ecuWidget->isEnabled());
+        settings.setValue("IsEnable", ecuWidget->isDownloadTaskEnable());
         QString chnName = ecuWidget->getWillUseChannelName();
         QString para;
         settings.setValue("Protocol", ecuWidget->getWillUseProtocol());

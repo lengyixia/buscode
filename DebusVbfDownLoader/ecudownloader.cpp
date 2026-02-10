@@ -117,7 +117,7 @@ bool ECUDownloader::isDownloadTaskEnable()
 
 void ECUDownloader::setDownloadTeskEnable(bool enable)
 {
-    ui->groupBox->setEnabled(enable);
+    ui->groupBox->setChecked(enable);
 }
 
 QString ECUDownloader::getUsedChannelName()
