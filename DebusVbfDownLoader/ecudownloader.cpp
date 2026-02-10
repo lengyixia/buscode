@@ -210,8 +210,17 @@ void ECUDownloader::flushProgramCallBack(const DyUdsDownloadLib::NoticeInformati
                               Q_ARG(int, info->runstate.state),
                               Q_ARG(int, info->runstate.error));
     if (info->runstate.error || info->runstate.state == DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING)
+    {
         QMetaObject::invokeMethod(this, "setButtonText", Qt::QueuedConnection,
                                   Q_ARG(QString, QString("Start")));
+    }
+    if(QString(info->runstate.errorInfo).contains("Task End"))
+    {
+        QMetaObject::invokeMethod(this, "writeLog", Qt::QueuedConnection,
+                                  Q_ARG(const QStringList &, QStringList()<<"\n\r\n\r")
+                                  );
+    }
+
 }
 
 void ECUDownloader::setProtocl(int protocol)
@@ -344,7 +353,6 @@ void ECUDownloader::writeLog(const QStringList &logData)
     {
         lastLogDate=QDate::currentDate();
         QString fileNm=usedLogDir+"/"+ui->groupBox->title()+"_"+lastLogDate.toString("yyyyMMdd")+".log";
-
         logWriter=new LogWriter(fileNm);
     }
     else
@@ -366,11 +374,11 @@ void ECUDownloader::writeLog(const QStringList &logData)
             logWriter=new LogWriter(fileNm);
         }
     }
-    if (logWriter->getLogFilePath() != MainWindow::getProgrameSettings().logDir + +"/"+ui->groupBox->title()+"_"+lastLogDate.toString("yyyyMMdd")+".log")
+    QString fileNm=usedLogDir+"/"+ui->groupBox->title()+"_"+lastLogDate.toString("yyyyMMdd")+".log";
+    if (logWriter->getLogFilePath() != fileNm)
     {
         logWriter->deleteLater();
         lastLogDate=QDate::currentDate();
-        QString fileNm=usedLogDir+"/"+ui->groupBox->title()+"_"+lastLogDate.toString("yyyyMMdd")+".log";
         logWriter=new LogWriter(fileNm);
     }
     logWriter->writeLog(logData);

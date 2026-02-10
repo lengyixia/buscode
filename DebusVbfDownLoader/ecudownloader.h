@@ -75,16 +75,16 @@ private:
     QString defaultStyle;
     DyUdsDownloadLib::ProgrammingInstance m_instance = 0;
     LogWriter* logWriter=nullptr;
-    void writeLog(const QStringList& logData);
+
     QDate lastLogDate;
     QString usedLogDir;
     QString m_taskName;
     DyUdsDownloadLib::TransProtocol prot=DyUdsDownloadLib::TransProtocol::TransByDoCan;
-
     void showContextMenu(const QPoint &globalPos);
 
-public slots:
+private slots:
     void displayAndLog(const QString& str, int state, int ret);
+    void writeLog(const QStringList& logData);
 };
 
 #endif // ECUDOWNLOADER_H

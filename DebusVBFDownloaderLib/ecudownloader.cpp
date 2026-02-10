@@ -58,7 +58,7 @@ int EcuDownLoader::startDownloader(DyUdsDownloadLib::ProgrammingNotifyFunc cb, D
     {
         return ret;
     }
-
+    runProgramCallback("###Task Start###", 0, DyUdsDownloadLib::ProgramState::BEFORE_PROGRAM);
     m_isdownloadRunning = true;
     userStopDownLoad=false;
     m_downLoadThread = thread([this](){
@@ -82,6 +82,7 @@ int EcuDownLoader::startDownloader(DyUdsDownloadLib::ProgrammingNotifyFunc cb, D
             return;
         }
         runProgramCallback("Download success", ret, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
+        runProgramCallback("###Task End###", ret, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
         m_isdownloadRunning = false;
     });
     return DyUdsDownloadLib::RESULT::SUCCESS;
