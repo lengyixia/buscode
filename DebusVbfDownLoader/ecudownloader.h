@@ -37,6 +37,7 @@ public:
     bool isDownloadTaskEnable();
     void setDownloadTeskEnable(bool enable);
     QString getUsedChannelName();
+    QString getWillUseChannelName();
     void setChannelProtocol(const DyUdsDownloadLib::TransProtocol& protocol, const QString &para);
     bool getChannelProtocol(DyUdsDownloadLib::TransProtocol& protocol, QString &para);
     QString getDownloadTaskName();

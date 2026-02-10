@@ -319,11 +319,23 @@ int VbfDownLoaderManager::setTransportParams(DyUdsDownloadLib::ProgrammingInstan
 
 int VbfDownLoaderManager::startDownLoad(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::ProgrammingNotifyFunc cb, DyUdsDownloadLib::DownloadProgressFunc progressCb)
 {
+    EcuDownLoaderPtr insPtr(nullptr);
+    for (auto &ecuInstance: m_configEcu)
+    {
+        if (ecuInstance.first == ins)
+        {
+            insPtr=ecuInstance.second;
+            break;;
+        }
+    }
+    if(!insPtr)
+        return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
+
     for (auto &ecuInstance: m_configEcu)
     {
         if (ecuInstance.first == ins)
             continue;
-        if(ecuInstance.second->getUsedChnName()==ecuInstance.second->getWillUseChnName())
+        if(ecuInstance.second->getUsedChnName()==insPtr->getWillUseChnName())
             return PORT_MULTI_USED;
     }
 
@@ -439,12 +451,12 @@ int VbfDownLoaderManager::getTransportParams(DyUdsDownloadLib::ProgrammingInstan
         if (configEcu.first == ins)
         {
             string ecuName = configEcu.second->getUsedChnName();
-            if (bufferLen < ecuName.size())
+            if (bufferLen < ecuName.size()+1)
             {
                 return DyUdsDownloadLib::RESULT::NOENOUGH_SPACE;
             }
             *protocol = configEcu.second->getUsedProtocol();
-            memcpy(buffer, ecuName.data(), ecuName.size());
+            strcpy(buffer, ecuName.data());
             return DyUdsDownloadLib::RESULT::SUCCESS;
         }
     }

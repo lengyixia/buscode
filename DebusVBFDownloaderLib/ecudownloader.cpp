@@ -97,7 +97,6 @@ int EcuDownLoader::startDownloader(DyUdsDownloadLib::ProgrammingNotifyFunc cb, D
         }
         m_isdownloadRunning = false;
     });
-
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
@@ -106,6 +105,7 @@ int EcuDownLoader::stopDownloader()
     userStopDownLoad=true;
     if(m_downLoadThread.joinable())
         m_downLoadThread.join();
+    m_isdownloadRunning=false;
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
