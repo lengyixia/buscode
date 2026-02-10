@@ -18,6 +18,8 @@ enum RESULT
     UNLOCK_FAIL, CALL_FAIL, NOENOUGH_SPACE, EREASE_ROUTINEID_INVALID,CRC_ROUTINEID_INVALID,ACTIVE_BOOTLOADER_ROUTINEID_INVALID, ERROR_0x37, DOWNLOAD_ISRUNNING,
 
     USER_STOP_OWNLOAD_TASK,
+    CHECK_PROGRAM_ID_ERROR,
+    ENTER_DEFAULT_SESSION_ERROR,
 
 
     //DOIP
@@ -39,13 +41,6 @@ enum TransProtocol{
   TransByDoIp
 };
 
-enum DownLoadState{
-    NotStart,
-    DownLoading,
-    Finished,
-    AbortWithError,
-    AbortByUser,
-};
 struct UserTransParamit
 {
     int abitBaudrate=500000;

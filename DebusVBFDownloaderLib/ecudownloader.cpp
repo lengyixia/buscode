@@ -66,13 +66,8 @@ int EcuDownLoader::startDownloader(DyUdsDownloadLib::ProgrammingNotifyFunc cb, D
         int ret = beforeDownLoad();
         if (ret)
         {
-
             m_isdownloadRunning = false;
             return;
-        }
-        else
-        {
-            runProgramCallback("Before DownLoad Success", ret, DyUdsDownloadLib::ProgramState::BEFORE_PROGRAM);
         }
         ret = startDownLoad();
         if (ret)
@@ -80,21 +75,13 @@ int EcuDownLoader::startDownloader(DyUdsDownloadLib::ProgrammingNotifyFunc cb, D
             m_isdownloadRunning = false;
             return;
         }
-        else
-        {
-            runProgramCallback("StartDownLoad Success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
-        }
-
         ret = afterDownLoad();
         if (ret)
         {
             m_isdownloadRunning = false;
             return;
         }
-        else
-        {
-            runProgramCallback("Program Success", ret, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
-        }
+        runProgramCallback("Download success", ret, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
         m_isdownloadRunning = false;
     });
     return DyUdsDownloadLib::RESULT::SUCCESS;
@@ -261,7 +248,11 @@ int EcuDownLoader::enterDownLoadSession()
     // 1002
     int ret = sendReqWaitResp(ProgrameSession, responseData);
     if (ret || !responseData.size() || responseData.at(0) != 0x50)
+    {
+        runProgramCallback("Convert download session fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
         return DyUdsDownloadLib::RESULT::ERROR_1002;
+    }
+    runProgramCallback("Convert download session success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
     // 2701
     responseData.clear();
     vector<char> reqSeedArr;
@@ -269,12 +260,18 @@ int EcuDownLoader::enterDownLoadSession()
     reqSeedArr.push_back(diagnoseParameter.unlockParameter.unlockLevel);
     ret = sendReqWaitResp(reqSeedArr, responseData);
     if (ret || !responseData.size() || responseData.at(0) != 0x67)
+    {
+        runProgramCallback("Unlock fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
         return DyUdsDownloadLib::RESULT::ERROR_2701;
+    }
     // 获取请求的seed存储在responseData
     responseData.erase(responseData.begin(), responseData.begin() + 2);
 
     if(responseData.empty()) //已经解锁了（重复调用27 XX场景）
+    {
+        runProgramCallback("Unlock success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
         return DyUdsDownloadLib::RESULT::SUCCESS;
+    }
     c_int32_t calret;
     vector<char> key(128,'\0');
     c_uint16_t keysize;
@@ -288,13 +285,19 @@ int EcuDownLoader::enterDownLoadSession()
         vector<char> responseData;
         int ret = sendReqWaitResp(reqData, responseData);
         if (ret)
+        {
+            runProgramCallback("Unlock fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
             return DyUdsDownloadLib::RESULT::UNLOCK_FAIL;
+        }
     }
     else
     {
         ret = calcUdsKeyFromSeed(diagnoseParameter.unlockParameter.calcKeyDllPath.data(), (c_uint8_t*)responseData.data(), responseData.size(), 2, diagnoseParameter.unlockParameter.calcKeyVariant.data(), nullptr, &calret, (c_uint8_t*)key.data(), key.size(), &keysize);
         if (ret)
+        {
+            runProgramCallback("Unlock fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
             return DyUdsDownloadLib::RESULT::CALC_KEY_ERROR;
+        }
         key.resize(keysize);
         vector<char> reqData;
         reqData.push_back(0x27);
@@ -302,9 +305,12 @@ int EcuDownLoader::enterDownLoadSession()
         reqData.insert(reqData.end(), key.begin(), key.end());
         ret = sendReqWaitResp(reqData, responseData);
         if (ret || !responseData.size() || responseData[0] != 0x67)
+        {
+            runProgramCallback("Unlock fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
             return DyUdsDownloadLib::RESULT::ERROR_2702;
-
+        }
     }
+    runProgramCallback("Unlock success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
@@ -327,7 +333,6 @@ int EcuDownLoader::startDownLoad()
         int ret = enterDownLoadSession();
         if(ret)
         {
-            runProgramCallback("Enter Download Session Fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
             return DyUdsDownloadLib::RESULT::ENTER_PROGRAM_SESSION_FAIL;
         }
         if(userStopDownLoad)
@@ -343,9 +348,10 @@ int EcuDownLoader::startDownLoad()
             if (ret || search(respData.begin(), respData.end(),
                               userDefineService.checkedRespData.begin(), userDefineService.checkedRespData.end()) == respData.end())
             {
-                runProgramCallback("Run User Service " + userDefineService.serviceName + "Fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+                runProgramCallback("Run user service " + userDefineService.serviceName + "fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::USERSERVICE_ERROR;
             }
+            runProgramCallback("Run user service " + userDefineService.serviceName + "success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
             if(userStopDownLoad)
             {
                 runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAMMING);
@@ -368,9 +374,10 @@ int EcuDownLoader::startDownLoad()
             ret = sendReqWaitResp(eraseArr, respData, 15000);
             if (ret || respData.size() < 1 || respData[0] != 0x71)
             {
-                runProgramCallback("Run Routine Erase Flash Fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+                runProgramCallback("Run routine erase flash fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::ERASE_FAIL;
             }
+            runProgramCallback("Run routine erase flash success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
             if(userStopDownLoad)
             {
                 runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAMMING);
@@ -386,7 +393,7 @@ int EcuDownLoader::startDownLoad()
             int ret = sendReqWaitResp(reqData, respData);
             if (ret || (respData.size() > 1 && respData[0] != 0x74))
             {
-                runProgramCallback("Req Download Fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+                runProgramCallback("Req download fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::ERROR_0x34;
             }
             if(userStopDownLoad)
@@ -460,9 +467,10 @@ int EcuDownLoader::startDownLoad()
             ret=sendReqWaitResp(runcalladdrdata, responseData, 15000);
             if(ret || !responseData.size() || responseData[0] != 0x71)
             {
-                runProgramCallback("Run Call Active Bootloader Routine Fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+                runProgramCallback("Run call active bootloader routine fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::CALL_FAIL;
             }
+            runProgramCallback("Run call active bootloader routine success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
         }
 
         // 执行每个文件刷写后用户自定义服务
@@ -474,9 +482,10 @@ int EcuDownLoader::startDownLoad()
             if (ret || search(respData.begin(), respData.end(),
                               userDefineService.checkedRespData.begin(), userDefineService.checkedRespData.end()) == respData.end())
             {
-                runProgramCallback("Run User Service " + userDefineService.serviceName + " Fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+                runProgramCallback("Run user service " + userDefineService.serviceName + " fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::USERSERVICE_ERROR;
             }
+            runProgramCallback("Run user service " + userDefineService.serviceName + " success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
             if(userStopDownLoad)
             {
                 runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAMMING);
@@ -611,6 +620,11 @@ int EcuDownLoader::enterDefaultSession()
 int EcuDownLoader::beforeDownLoad()
 {
     int ret = enterDefaultSession(); //进入默认会话
+    if (ret)
+    {
+        runProgramCallback("Convert default session fail", DyUdsDownloadLib::RESULT::ENTER_DEFAULT_SESSION_ERROR, DyUdsDownloadLib::ProgramState::BEFORE_PROGRAM);
+        return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+    }
     // 做一些在默认会话下做的服务
     auto diagPara = pVbfDownLoaderManager->getDiagnoseParameter();
     if (diagPara.routingIdDef.CheckProgrammingPreconditionsId.id >= 0) //编程条件检查
@@ -619,6 +633,11 @@ int EcuDownLoader::beforeDownLoad()
         auto byarr = makeRoutingControlData(diagPara.routingIdDef.CheckProgrammingPreconditionsId.id, 0x01, tmpVec);
         vector<char> resp;
         ret = sendReqWaitResp(byarr, resp, 5000);
+        if (ret)
+        {
+            runProgramCallback("Check programming preconditions id fail", DyUdsDownloadLib::RESULT::CHECK_PROGRAM_ID_ERROR, DyUdsDownloadLib::ProgramState::BEFORE_PROGRAM);
+            return DyUdsDownloadLib::RESULT::CHECK_PROGRAM_ID_ERROR;
+        }
     }
     // 执行刷写流程执行前用户自定义服务
     vector<char> req;
@@ -634,7 +653,7 @@ int EcuDownLoader::beforeDownLoad()
         if (ret || !responseData.size() || search(responseData.begin(), responseData.end(),
                                                   service.checkedRespData.begin(), service.checkedRespData.end()) == responseData.end())
         {
-            runProgramCallback("Run User Service " + service.serviceName + " Fail", DyUdsDownloadLib::RESULT::USERSERVICE_ERROR, DyUdsDownloadLib::ProgramState::BEFORE_PROGRAM);
+            runProgramCallback("Run user service " + service.serviceName + " fail", DyUdsDownloadLib::RESULT::USERSERVICE_ERROR, DyUdsDownloadLib::ProgramState::BEFORE_PROGRAM);
             return DyUdsDownloadLib::RESULT::USERSERVICE_ERROR;
         }
 
@@ -650,6 +669,12 @@ int EcuDownLoader::beforeDownLoad()
 int EcuDownLoader::afterDownLoad()
 {
     int ret = enterDefaultSession();// 从编程会话退回到默认会话
+    if (ret)
+    {
+        runProgramCallback("Convert default session fail", DyUdsDownloadLib::RESULT::ENTER_DEFAULT_SESSION_ERROR, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
+        return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+    }
+    runProgramCallback("Convert default session success", DyUdsDownloadLib::RESULT::SUCCESS, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
     // 处理下载完的服务
     // 执行刷写流程执行完之后用户自定义服务
     vector<char> req;
