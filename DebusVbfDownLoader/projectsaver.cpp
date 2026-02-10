@@ -142,17 +142,17 @@ void ProjectSaver::saveEcuParameter(QSettings &settings)
 {
     settings.beginGroup("EcuParameters");
     auto ecuList = m_mainWindow.findChildren<ECUDownloader*>();
-    int index = 0;
     for (auto &ecuWidget: ecuList)
     {
-        QString title = QString("Download Task %1").arg(index++);
+        qDebug() << ecuWidget->objectName();
+        QString title = ecuWidget->getDownloadTaskName();
+        qDebug() << "title" << title;
         settings.beginGroup(title);
         settings.setValue("IsEnable", ecuWidget->isEnabled());
-        DyUdsDownloadLib::TransProtocol protocol;
+        QString chnName = ecuWidget->getWillUseChannelName();
         QString para;
-        ecuWidget->getChannelProtocol(protocol, para);
-        settings.setValue("Protocol", protocol);
-        settings.setValue("ChannelName", para);
+        settings.setValue("Protocol", ecuWidget->getWillUseProtocol());
+        settings.setValue("ChannelName", chnName);
         settings.endGroup();
     }
     settings.endGroup();

@@ -249,10 +249,10 @@ int EcuDownLoader::enterDownLoadSession()
     int ret = sendReqWaitResp(ProgrameSession, responseData);
     if (ret || !responseData.size() || responseData.at(0) != 0x50)
     {
-        runProgramCallback("Convert download session fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+        runProgramCallback("Enter download session fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
         return DyUdsDownloadLib::RESULT::ERROR_1002;
     }
-    runProgramCallback("Convert download session success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+    runProgramCallback("Enter download session success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
     // 2701
     responseData.clear();
     vector<char> reqSeedArr;
@@ -492,6 +492,7 @@ int EcuDownLoader::startDownLoad()
                 return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
             }
         }
+        runProgramCallback("File: " + loadedFile.second->vbfPath + "finish", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
     }
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }

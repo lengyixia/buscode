@@ -38,8 +38,8 @@ public:
     void setDownloadTeskEnable(bool enable);
     QString getUsedChannelName();
     QString getWillUseChannelName();
-    void setChannelProtocol(const DyUdsDownloadLib::TransProtocol& protocol, const QString &para);
-    bool getChannelProtocol(DyUdsDownloadLib::TransProtocol& protocol, QString &para);
+    void setWillUseChannelName(const QString &channelName);
+    DyUdsDownloadLib::TransProtocol getWillUseProtocol();
     QString getDownloadTaskName();
     void setDownloadTaskName(const QString &taskName);
     void configActiveMessages();

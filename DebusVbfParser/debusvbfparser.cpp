@@ -83,6 +83,7 @@ int DebusVbfParser::parseDownloadFile(const string &filePath, FileInfo *fileInfo
     if (!infile.open(QIODevice::ReadOnly)) {
         return OPENFILE_ERROR;
     }
+    fileInfo->filePath = filePath;
     string suffixBin = ".bin";
     string suffixS19 = ".s19";
     string suffixHex = ".hex";
