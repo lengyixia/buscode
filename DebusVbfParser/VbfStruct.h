@@ -36,6 +36,7 @@ struct DataBlock
 
 // VBF头字段结构体（覆盖所有必选/可选字段）
 struct FileInfo {
+    string filePath;
     FileType fileType;
     // VBF文件专用
     // 必选字段

@@ -20,6 +20,7 @@ int VbfDownLoaderManager::loadProgramFile(const string &filePath, DyUdsDownloadL
     int ret = m_parser->parseDownloadFile(filePath, &vbfFileInfo->vbfInfo);
     if (ret) // 解析成功
         return DyUdsDownloadLib::RESULT::PARSE_VBF_ERROR;
+    vbfFileInfo->vbfPath = filePath;
     *handle = (uint64_t)vbfFileInfo.get();
     m_programFileList.push_back({*handle, vbfFileInfo});
     return DyUdsDownloadLib::RESULT::SUCCESS;

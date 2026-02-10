@@ -137,20 +137,21 @@ QString ECUDownloader::getWillUseChannelName()
     return prot==DyUdsDownloadLib::TransProtocol::TransByDoCan?ui->comboBox->currentText():ui->lineEdit->text();
 }
 
-void ECUDownloader::setChannelProtocol(const DyUdsDownloadLib::TransProtocol &protocol, const QString &para)
+void ECUDownloader::setWillUseChannelName(const QString &channelName)
 {
-    ::setTransportParams(m_instance, protocol, para.toStdString().data());
+    if (prot == DyUdsDownloadLib::TransProtocol::TransByDoCan)
+    {
+        ui->comboBox->setCurrentText(channelName);
+    }
+    else
+    {
+        ui->lineEdit->setText(channelName);
+    }
 }
 
-bool ECUDownloader::getChannelProtocol(DyUdsDownloadLib::TransProtocol &protocol, QString &para)
+DyUdsDownloadLib::TransProtocol ECUDownloader::getWillUseProtocol()
 {
-    char buffer[255] = {'\0'};
-
-    int ret = ::getTransportParams(m_instance, &protocol, buffer, 255);
-    if (ret)
-        return false;
-    para = buffer;
-    return true;
+    return prot;
 }
 
 QString ECUDownloader::getDownloadTaskName()
