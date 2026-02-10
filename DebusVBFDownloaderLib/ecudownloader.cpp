@@ -330,7 +330,6 @@ int EcuDownLoader::startDownLoad()
     }
     for (const auto &loadedFile: loadedFiles)
     {
-        runProgramCallback("Begin download " + loadedFile.second->vbfPath, DyUdsDownloadLib::RESULT::SUCCESS, DyUdsDownloadLib::ProgramState::PROGRAMMING);
         // 每次刷写文件前进入编程会话
         int ret = enterDownLoadSession();
         if(ret)
@@ -360,6 +359,7 @@ int EcuDownLoader::startDownLoad()
                 return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
             }
         }
+        runProgramCallback("Begin download " + loadedFile.second->vbfPath, DyUdsDownloadLib::RESULT::SUCCESS, DyUdsDownloadLib::ProgramState::PROGRAMMING);
         // 如果文件中定义了擦除区域，就对指定区域进行擦除操作
         for(auto& erase: loadedFile.second->vbfInfo.eraseBlocks)
         {
@@ -460,6 +460,7 @@ int EcuDownLoader::startDownLoad()
             }
 
         }
+        runProgramCallback("Download " + loadedFile.second->vbfPath + " success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
         if (loadedFile.second->vbfInfo.callAddr)
         {
             vector<char> callAddrPara;
@@ -494,7 +495,6 @@ int EcuDownLoader::startDownLoad()
                 return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
             }
         }
-        runProgramCallback("Download " + loadedFile.second->vbfPath + " finish", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
     }
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }
