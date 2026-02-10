@@ -173,8 +173,15 @@ void ECUDownloader::setDownloadTaskName(const QString &taskName)
 void ECUDownloader::configActiveMessages()
 {
     // 设定激活信息
+    auto cobox=ui->stackedWidget->currentWidget()->findChild<QComboBox*>();
+    QString chnName=cobox->currentText();
+    qDebug()<<"#######"<<chnName;
+    if(chnName=="-") //使用以太网下载，没配置唤醒的的通道
+        return;
+    OpenCanChn(chnName.toLatin1().data(),1000);
     auto &periodicMessageList = MainWindow::getActivePeriodicMessageList();
     int index = 0;
+
     for (const auto &periodicMessage: periodicMessageList)
     {
         TxDataMessage message;
@@ -192,8 +199,8 @@ void ECUDownloader::configActiveMessages()
         QByteArray array = periodicMessage.getData();
         message.data = (c_uint8_t*)array.data();
         message.dataLen = array.size();
-        SetCycleMsgInHw(ui->comboBox->currentText().toLatin1().data(), index, periodicMessage.getMessagePeriod(), periodicMessage.getMessageDelay(), &message);
-        EnableCycleMsgInHw(ui->comboBox->currentText().toLatin1().data(),index++,true);
+        SetCycleMsgInHw(chnName.toLatin1().data(), index, periodicMessage.getMessagePeriod(), periodicMessage.getMessageDelay(), &message);
+        EnableCycleMsgInHw(chnName.toLatin1().data(),index++,true);
     }
 }
 
@@ -217,7 +224,7 @@ void ECUDownloader::flushProgramCallBack(const DyUdsDownloadLib::NoticeInformati
     if(QString(info->runstate.errorInfo).contains("Task End"))
     {
         QMetaObject::invokeMethod(this, "writeLog", Qt::QueuedConnection,
-                                  Q_ARG(const QStringList &, QStringList()<<"\n\r\n\r")
+                                  Q_ARG(const QStringList &, QStringList()<<"\n\r")
                                   );
     }
 

@@ -380,8 +380,10 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
         ByteArray sourceAddress = ByteArray(payloadData.begin(), payloadData.begin()+2);
         ByteArray targetAddress = ByteArray(payloadData.begin()+2, payloadData.begin()+4);
         ByteArray udsData = ByteArray(payloadData.begin()+4, payloadData.end()); // this is a uds response msg
-
-        if ((udsData.at(0) == 0x50 && udsData.at(1) == 0x02) || udsData.at(0) == 0x51) {
+        /// @date: 2026.02.10 change by mahg
+        /// @brief:5002是编程会话的回复，不需要重新建立TCP连接
+        // if ((udsData.at(0) == 0x50 && udsData.at(1) == 0x02) || udsData.at(0) == 0x51) {
+        if (udsData.at(0) == 0x51) { //重置ECU服务
             destructTCPSocket();
         }
         {
@@ -421,6 +423,7 @@ void DoIPClient::parseReceivedData(const ByteArray &data)
 
 int DoIPClient::tryReadyForDiagnose()
 {
+    cout<<"isDiagnosticReady:"<<isDiagnosticReady<<endl;
     if(isDiagnosticReady)
         return DOIP_SUCCESS;
     if(!isTcpConnect)
@@ -488,7 +491,6 @@ bool DoIPClient::connectToDevice(SOCKADDR* serverAddr, size_t addrSize, bool blo
     WSASetLastError(0);
     if (connect(m_tcpSocket, serverAddr, addrSize) == SOCKET_ERROR)
     {
-        std::cout<<"isconnecting:"<<WSAGetLastError()<<","<<errno<<endl;;
         if(errno==EINPROGRESS||errno==0)//正在连接
         {
             tm.tv_sec  = 1;
@@ -498,13 +500,11 @@ bool DoIPClient::connectToDevice(SOCKADDR* serverAddr, size_t addrSize, bool blo
             int rt=select(0, NULL, &set, NULL, &tm);
             if( rt > 0)
             {
-                cout<<"select success!"<<endl;
                 SPDLOG_DEBUG("select success!");
                 getsockopt(m_tcpSocket, SOL_SOCKET, SO_ERROR, (char *)&error, /*(socklen_t *)*/&len);
                 SPDLOG_DEBUG("get socketopt result:{}",error);
                 if(error == 0)
                 {
-                    cout<<"opt no error!"<<endl;
                     ret = true;
                 }
                 else
@@ -582,7 +582,6 @@ UINT16 DoIPClient::getSourceAddress() const
 void DoIPClient::closeConnection()
 {
     destructTCPSocket();
-    isDiagnosticReady = false;
 }
 
 int DoIPClient::sendDoipdataWaitResp(const ByteArray &req, int &ackType, int &ackCode, ByteArray &response)
