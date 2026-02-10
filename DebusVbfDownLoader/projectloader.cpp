@@ -113,7 +113,7 @@ void ProjectLoader::loadUdsAndChannelParameter(QSettings &settings)
         diagPara.transPara.docanPara.responseId = settings.value("ResponseId").toUInt();
         diagPara.transPara.docanPara.enableFPadding = settings.value("UseFramePadding").toBool();
         diagPara.transPara.docanPara.framePadding = settings.value("FramePadding").toUInt();
-        diagPara.transPara.docanPara.enableFcPadding = settings.value("UseFlowControlPadding").toUInt();
+        diagPara.transPara.docanPara.enableFcPadding = settings.value("UseFlowControlPadding").toBool();
         diagPara.transPara.docanPara.fcPadding = settings.value("FlowControlPadding").toUInt();
         diagPara.transPara.docanPara.diagnoseOnCanfd = settings.value("UseCanFd").toBool();
         diagPara.transPara.docanPara.dlc = settings.value("MaxDlc").toUInt();

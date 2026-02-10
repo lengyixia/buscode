@@ -657,6 +657,7 @@ int EcuDownLoader::beforeDownLoad()
             runProgramCallback("Run user service " + service.serviceName + " fail", DyUdsDownloadLib::RESULT::USERSERVICE_ERROR, DyUdsDownloadLib::ProgramState::BEFORE_PROGRAM);
             return DyUdsDownloadLib::RESULT::USERSERVICE_ERROR;
         }
+        runProgramCallback("Run user service " + service.serviceName + " success", ret, DyUdsDownloadLib::ProgramState::BEFORE_PROGRAM);
 
         if(userStopDownLoad)
         {
@@ -693,6 +694,7 @@ int EcuDownLoader::afterDownLoad()
             runProgramCallback("Run User Service " + service.serviceName + " Fail", DyUdsDownloadLib::RESULT::USERSERVICE_ERROR, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
             return DyUdsDownloadLib::RESULT::USERSERVICE_ERROR;
         }
+        runProgramCallback("Run user service " + service.serviceName + " success", ret, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
         if(userStopDownLoad)
         {
             runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
