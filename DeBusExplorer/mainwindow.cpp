@@ -2158,6 +2158,14 @@ void MainWindow::on_openIengine_clicked()
 
 void MainWindow::on_udsDownloader_clicked()
 {
-
+    auto DyUdsDownloaderPath{QApplication::applicationDirPath()+"/DyUdsDownloader.exe"};
+    QProcess DyUdsDownloaderProcess;
+    /// @date: 2025.12.22 change by mahg
+    /// @brief:加上空的参数列表，解决程序路径有空格的问题
+    int ret=DyUdsDownloaderProcess.startDetached(DyUdsDownloaderPath,QStringList());
+    if(!ret)
+    {
+        QMessageBox::information(this,tr("Information"),tr("Start DyUdsDownloader Failed.\n%1").arg(DyUdsDownloaderProcess.errorString()));
+    }
 }
 

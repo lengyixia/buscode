@@ -2099,7 +2099,7 @@ border: none;
           </property>
           <property name="icon">
            <iconset resource="resource.qrc">
-            <normaloff>:/resource/images/mainwindow/ecu.png</normaloff>:/resource/images/mainwindow/ecu.png</iconset>
+            <normaloff>:/resource/images/mainwindow/download.png</normaloff>:/resource/images/mainwindow/download.png</iconset>
           </property>
           <property name="iconSize">
            <size>
@@ -2574,16 +2574,11 @@ border: none;
                 <bool>true</bool>
                </property>
                <property name="currentIndex">
-                <number>0</number>
+                <number>-1</number>
                </property>
                <property name="movable">
                 <bool>false</bool>
                </property>
-               <widget class="QWidget" name="tab">
-                <attribute name="title">
-                 <string>页</string>
-                </attribute>
-               </widget>
               </widget>
              </item>
             </layout>

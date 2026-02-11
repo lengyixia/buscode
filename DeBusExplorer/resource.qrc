@@ -176,5 +176,6 @@
         <file>resource/images/panelIcon/Put_up_24.svg</file>
         <file>resource/images/panelIcon/CreatGroupBox.svg</file>
         <file>resource/images/panelIcon/paste.svg</file>
+        <file>resource/images/mainwindow/download.png</file>
     </qresource>
 </RCC>
