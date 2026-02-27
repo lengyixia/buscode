@@ -663,7 +663,7 @@ void MainWindow::qsaMessageReceived(const QByteArray &msg)
     Qt::WindowFlags flags = windowFlags();
     flags |= Qt::WindowStaysOnTopHint;
     setWindowFlags(flags);
-    show();
+    showNormal();
 }
 
 void MainWindow::on_actionQuit_triggered()

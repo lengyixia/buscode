@@ -34,7 +34,7 @@ enum Function{
     ToPort =1,
     OnlyToIengine
 };
-//端口的详细信息
+//设备信息，用于设备发现
 typedef struct tagDevInfo{
     std::string devKey; //设备的key，包括名称和通信类型
     char commType; //通信类型
@@ -43,7 +43,23 @@ typedef struct tagDevInfo{
     DeBusDevice::TagDeviceType tp/*设备种类*/;
 }DevInfo; //存储设备相关信息
 
-typedef std::pair<std::string/*设备名称*/,DevInfo> DeviceInfo;
-typedef std::tuple<DeBusProtocol/*协议*/,char/*通道号*/,DeviceInfo/*所属设备*/> PortOption;
+
+//端口信息，用于端口发现和端口和iengine的通信
+struct PortCommInfo{
+    std::string devName;
+    std::string devKey; //设备的key，包括名称和通信类型
+};
+typedef std::shared_ptr<PortCommInfo> PPortCommInfo;
+/// @date: 2026.02.12 change by mahg
+/// @brief:PortOption使用的地方较多，存在较多拷贝，改为用智能指针
+// typedef std::tuple<DeBusProtocol/*协议*/,char/*通道号*/,DeviceInfo/*所属设备*/> PortOption;
+//改为:
+struct TagPortInfo{
+    DeBusProtocol protocol;
+    char index;
+    PPortCommInfo portCommPara;
+};
+typedef std::shared_ptr<TagPortInfo> PortOption;
+//-------------------------------
 typedef std::map<std::string/*端口名*/,PortOption> PortInfoMap;
 #endif // GLOBALDEFINE_H

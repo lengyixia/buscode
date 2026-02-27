@@ -12,6 +12,7 @@
 #include <QDebug>
 #include <QSpinBox>
 #include <QCheckBox>
+#include "globalconstants.h"
 class QTableWidgetItem;
 class QTreeWidgetItem;
 
@@ -223,7 +224,7 @@ private:
     //CyclicMessage页面
     void queryLinCyclicMesssage(int index);
     void queryCanCyclicMesssage(int index);
-    void configureCyclicMessage();
+    void configureCyclicMessage(ChannelType type);
 
 
     void initCycMsgPage();
@@ -457,6 +458,7 @@ private:
     QString lastMac6 = "00";
     QList<QLineEdit*> m_lineEditList;
     QTreeWidgetItem* getHardwareItem(TreeWidgetHardwareRow index);
+    ChannelType currentCycleMsgChnType;
 };
 
 

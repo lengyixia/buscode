@@ -146,7 +146,7 @@ void EcuWidget::onGetNewDiagData(const QString &requestData)
     if(requestData.startsWith("36"))
     {
         QString tmpRequestData=requestData.mid(2);
-        quint8 blockNumber=tmpRequestData.left(2).toUInt(nullptr,16);
+        quint8 blockNumber=tmpRequestData.leftRef(2).toUInt(nullptr,16);
         // 判断接收到的块序号与期望接收到的块序号作比较，如果不同返回否定应答
         if(blockNumber!=m_nextBlockNumber)
         {
@@ -178,7 +178,7 @@ void EcuWidget::onGetNewDiagData(const QString &requestData)
     {
         m_nextBlockNumber=1;
         QString tmpRequestData=requestData.mid(4);
-        quint8 addressAndLengthIdentifier=tmpRequestData.left(2).toUInt(nullptr,16);
+        quint8 addressAndLengthIdentifier=tmpRequestData.leftRef(2).toUInt(nullptr,16);
         quint8 memoryAddressSize=addressAndLengthIdentifier>>4;
         tmpRequestData=tmpRequestData.mid(2);
         QString memoryAddress=tmpRequestData.left(memoryAddressSize*2);
@@ -186,7 +186,7 @@ void EcuWidget::onGetNewDiagData(const QString &requestData)
         qDebug()<<memoryAddress;
         QString dirPath=getTmpDir();
         qDebug()<<dirPath;
-        QFile *downLoadFile=new QFile(QString("%1/%2.txt").arg(dirPath).arg(memoryAddress));
+        QFile *downLoadFile=new QFile(QString("%1/%2.txt").arg(dirPath,memoryAddress));
         if(!downLoadFile->open(QIODevice::WriteOnly))
         {
             qDebug()<<"无法打开文件:"<<downLoadFile->errorString();
@@ -213,7 +213,7 @@ void EcuWidget::onGetNewDiagData(const QString &requestData)
     {
         if(!data->isEnable)
             continue;
-        if(data->request==requestData)
+        if(QString::compare(data->request,requestData,Qt::CaseInsensitive)==0)
         {
             if(data->ackDelay)
             {
@@ -706,7 +706,7 @@ void EcuWidget::onGetNewLinDiagData(const QString &requestData)
         memoryAddress=transformString(memoryAddress);
         qDebug()<<memoryAddress;
         QString dirPath=getTmpDir();
-        QFile *downLoadFile=new QFile(QString("%1/%2.txt").arg(dirPath).arg(memoryAddress));
+        QFile *downLoadFile=new QFile(QString("%1/%2.txt").arg(dirPath,memoryAddress));
         if(!downLoadFile->open(QIODevice::WriteOnly))
         {
             qDebug()<<"无法打开文件:"<<downLoadFile->errorString();
@@ -733,7 +733,7 @@ void EcuWidget::onGetNewLinDiagData(const QString &requestData)
     {
         if(!data->isEnable)
             continue;
-        if(data->request==requestData)
+        if(QString::compare(data->request,requestData,Qt::CaseInsensitive)==0)
         {
             ui->textBrowser_canData->append("\n["+QTime::currentTime().toString("HH:mm:ss zzz")+"]-->"+requestData.toUtf8());
             if(data->ackDelay)
@@ -2489,13 +2489,13 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
         {
             m_nextBlockNumber=1;
             QString tmpRequestData=userData.mid(4);
-            quint8 addressAndLengthIdentifier=tmpRequestData.left(2).toUInt(nullptr,16);
+            quint8 addressAndLengthIdentifier=tmpRequestData.leftRef(2).toUInt(nullptr,16);
             quint8 memoryAddressSize=addressAndLengthIdentifier>>4;
             tmpRequestData=tmpRequestData.mid(2);
             QString memoryAddress=tmpRequestData.left(memoryAddressSize*2);
             memoryAddress=transformString(memoryAddress);
             QString dirPath=getTmpDir();
-            QFile *downLoadFile=new QFile(QString("%1/%2.txt").arg(dirPath).arg(memoryAddress));
+            QFile *downLoadFile=new QFile(QString("%1/%2.txt").arg(dirPath,memoryAddress));
             if(!downLoadFile->open(QIODevice::WriteOnly))
             {
                 sawarn<<"无法打开文件:"<<downLoadFile->errorString();
@@ -2521,7 +2521,7 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
         if(userData.startsWith("36"))
         {
             QString tmpRequestData=userData.mid(2);
-            quint8 blockNumber=tmpRequestData.left(2).toUInt(nullptr,16);
+            quint8 blockNumber=tmpRequestData.leftRef(2).toUInt(nullptr,16);
             if(blockNumber!=m_nextBlockNumber)
             {
                 auto response0{QByteArray::fromHex("02fd8001")};
@@ -2571,7 +2571,7 @@ void EcuWidget::diagnosticResponse(const QByteArray &frame)
         {
             if(!data->isEnable)
                 continue;
-            if(data->request==diagnosticID)
+            if(QString::compare(data->request,diagnosticID,Qt::CaseInsensitive)==0)
             {
                 //回复doip层的肯定响应
                 if(data->ackDelay)

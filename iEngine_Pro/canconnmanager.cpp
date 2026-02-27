@@ -530,7 +530,7 @@ void CANConnManager::stopManager()
 
 }
 
-void CANConnManager::UserSendMessageToDev(qintptr userid,PLPChMessage list)
+void CANConnManager::UserSendMessageToDev(quint64 userid,PLPChMessage list)
 {
     {
         std::shared_lock<std::shared_mutex> lock(devMapMutex);

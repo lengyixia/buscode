@@ -331,12 +331,12 @@ int  EnableDoLin(const c_int8_t *chnName,
     /// @brief:增加 af 80 a3 管理设备功能使能的处理
     {
     PortOption option;
-    bool su=CommInstance->getPortOption(port,option);
-    if(!su)
-        return NO_PORT_FOUND;
+    auto ret=CommInstance->getPortOption(port,option);
+    if(ret)
+        return ret;
     uByteArray cmd={0xaf,0x80,0xa3};
     uByteArray resp;
-    int ret=Usermanager->sendDevSettingCommandWaitAnswer(std::get<2>(option).first,cmd,resp,1000);
+    ret=Usermanager->sendDevSettingCommandWaitAnswer(option->portCommPara->devName,cmd,resp,1000);
     if(ret==SUCCESS)
     {
         // 返回数据示例：
@@ -372,9 +372,9 @@ int  EnableDoLin(const c_int8_t *chnName,
                 value=(arr.at(1)<<8)+arr.at(2);
                 //启用或停用这一路ISOTP
                 if(enable)
-                    value |= (1<<std::get<1>(option));
+                    value |= (1<<option->index);
                 else
-                    value &= ~(1<<std::get<1>(option));
+                    value &= ~(1<<option->index);
                 arr[1]=value>>8;
                 arr[2]=value;
                 newCmd.insert(newCmd.end(),arr.begin(),arr.end());
@@ -385,7 +385,7 @@ int  EnableDoLin(const c_int8_t *chnName,
     }
     else
         return ret;
-    ret=Usermanager->sendDevSettingCommand(std::get<2>(option).first,cmd);
+    ret=Usermanager->sendDevSettingCommand(option->portCommPara->devName,cmd);
     if(ret)
         return ret;
     }

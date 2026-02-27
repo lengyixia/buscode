@@ -9,7 +9,8 @@
 #include "concurrentqueue.h"
 #include <shared_mutex>
 
-using UserList=QList<qintptr>;
+using UserList=QList<quint64>;
+
 typedef QMap<qintptr, QStringList> SocketInfoMap;
 
 
@@ -38,8 +39,8 @@ public:
 
     //非槽函数，需要加锁保护数据安全
     void rxDevReportData(const QString&, const PChMessage &data);
-    void recievedFrameFromDev(qintptr userid,PLPChMessage msg);
-    void recieveCommnadAnswerFromDev(qintptr userid,PChMessage msg);
+    void recievedFrameFromDev(quint64 userid,PLPChMessage msg);
+    void recieveCommnadAnswerFromDev(quint64 userid, PChMessage msg);
     void sendSomeIpDataToWizbusSDK(PLPChMessage msgs);
     void removeLinkPort(const QList<PortClient>);
 
@@ -50,15 +51,15 @@ signals:
 
 public slots:
     void newClientConnect(qintptr socketDescriptor);
-    void userMngfinishWork();
-    void addLinkPort(const QString&, qintptr client);
+    void userMngfinishWork();//软件关闭时执行
+    void addLinkPort(const QString&, quint64 client);
 
     void getConnectInfo(SocketInfoMap& infomp);
 
 
 private:
     std::shared_mutex userClientListPortect;//userClientList有些场景跨线程使用，且不在槽中，保护安全
-    std::map<qintptr,StaClient*> userClientList;
+    std::map<quint64,StaClient*> userClientList;
 
     QMap<QString,UserList> PortLinkedInfo;
 

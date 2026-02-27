@@ -63,6 +63,7 @@ void ICommunication::dealRecievedData(uByteArray &buffer, int start, int dataLen
                 Stringsplit(str,"**!!##**",list);
                 for(size_t i=0;i<list.size();i++)
                 {
+                    PPortCommInfo newDev(new PortCommInfo);
                     std::vector<std::string> devinfo;
                     Stringsplit(list[i],":",devinfo);
                     if(devinfo.size()<2)
@@ -71,9 +72,8 @@ void ICommunication::dealRecievedData(uByteArray &buffer, int start, int dataLen
                     Stringsplit(devinfo.at(0),"=",dvf);
                     if(dvf.size()<2)
                         continue;
-                    auto devname=dvf.at(0);
-                    DevInfo info;
-                    info.devKey=dvf.at(1);
+                    newDev->devName=dvf.at(0);
+                    newDev->devKey=dvf.at(1);
 
                     std::vector<std::string> portlist;
                     Stringsplit(devinfo[1],";",portlist);
@@ -103,8 +103,12 @@ void ICommunication::dealRecievedData(uByteArray &buffer, int start, int dataLen
                             {
                                 continue;
                             }
-                            mPortmap.emplace(std::make_pair(portIndex.at(0),
-                                                            std::make_tuple(protocol,atoi(portIndex.at(1).c_str()),std::make_pair(devname,info))));
+                            PortOption newPort(new TagPortInfo);
+                            newPort->index=atoi(portIndex.at(1).c_str());
+                            newPort->protocol=protocol;
+                            newPort->portCommPara=newDev;
+                            mPortmap.emplace(std::make_pair(portIndex.at(0),newPort));
+
                         }
                     }
                 }
@@ -249,7 +253,7 @@ int ICommunication::getAllPorts(DeBusProtocol type, std::list<std::string> &list
     {
         for(auto iter=m_PortMap.begin();iter!=m_PortMap.end();iter++)
         {
-            if(std::get<0>(iter->second)==type)
+            if(iter->second->protocol==type)
                 list.push_back(iter->first);
         }
         return list.empty()?NO_PORT_FOUND:SUCCESS;
@@ -350,18 +354,19 @@ TagDeviceType ICommunication::getDeviceType(const string &devname)
     return m_deviceList[devname].tp;
 }
 
-bool ICommunication::getPortOption(const std::string &name, PortOption & option)
+int ICommunication::getPortOption(const std::string &name, PortOption & option)
 {
+    auto state=m_EngConnect->getConnectState();
+    if(state!=IEngineConnect::ConnectSuccess)
+        return DRIVER_CONNECT_FAIL;
     std::shared_lock<std::shared_mutex> mlock(portMapMutex);
-    for(auto iter=m_PortMap.begin();iter!=m_PortMap.end();iter++)
+    auto iter=m_PortMap.find(name);
+    if(iter!=m_PortMap.end())
     {
-        if(iter->first==name)
-        {
-            option= iter->second;
-            return true;
-        }
+        option= iter->second;
+        return SUCCESS;
     }
-    return false;
+    return NO_PORT_FOUND;
 }
 
 DeBusProtocol ICommunication::getPortProtocol(const std::string &name)
@@ -370,7 +375,7 @@ DeBusProtocol ICommunication::getPortProtocol(const std::string &name)
     auto iter=m_PortMap.find(name);
     if(iter==m_PortMap.end())
         return Proto_UNKNOWN;
-    return std::get<0>(iter->second);
+    return iter->second->protocol;
 }
 
 bool ICommunication::isPortNameValid(const std::string &portname) const
@@ -457,11 +462,11 @@ void ICommunication::getDevChnInfo(const std::string &devName, std::vector<Chann
 {
     for(auto& port:m_PortMap)
     {
-        if(std::get<2>(port.second).first==devName)
+        if(port.second->portCommPara->devName==devName)
         {
             ChannelInfo minfo;
-            minfo.index=std::get<1>(port.second);
-            minfo.protocol=getBusFromProtocol(std::get<0>(port.second));
+            minfo.index=port.second->index;
+            minfo.protocol=getBusFromProtocol(port.second->protocol);
             strncpy(minfo.name,port.first.c_str(),MAX_PORTNAME_LEN);
             info.emplace_back(minfo);
         }

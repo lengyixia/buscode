@@ -14,8 +14,8 @@
 #define  OVER_BUFFER_LIMIT_SIZE   1000
 
 
-StaClient::StaClient(qintptr socketDescriptor, qintptr timems, QObject *parent)
-    :QObject(parent),myClientId(socketDescriptor+timems),socketDicription(socketDescriptor),
+StaClient::StaClient(qintptr socketDescriptor, quint64 clinetId, QObject *parent)
+    :QObject(parent),myClientId(clinetId),socketDicription(socketDescriptor),
     TxBuffer(MAX_TX_BUFFER_SIZE),vecTx(1000),tcpSocket(new QTcpSocket(this))
 {
     txToUserArr.reserve(8192);
@@ -106,7 +106,7 @@ void StaClient::dataRecived()
     auto snum=mRxBufer.size();
     mRxBufer.resize(num+snum);
     tcpSocket->read(mRxBufer.data()+snum,num);
-    QLOG_TRACE()<<QString("Recv User[%1] data:%2").arg(myClientId).arg(QString(mRxBufer.right(num).toHex(' ')));
+    QLOG_TRACE()<<QString("Recv User[%1] data:%2").arg(socketDicription).arg(QString(mRxBufer.right(num).toHex(' ')));
     //---------------------
     LPChMessage ret;
     UserCommProtocol::analysisDataFromUser(mRxBufer,ret);
@@ -214,7 +214,7 @@ void StaClient::checkTxBufferSize()
         std::vector<PChMessage> throwAway(OVER_BUFFER_LIMIT_SIZE);
         int num=TxBuffer.try_dequeue_bulk(throwAway.begin(),OVER_BUFFER_LIMIT_SIZE);
         QLOG_ERROR()<<QString("tx to User %1 is full,throw away %2 pieces").
-                        arg(myClientId).
+                        arg(socketDicription).
                         arg(num);
 
     }
@@ -382,7 +382,7 @@ Sending: while((num=TxBuffer.try_dequeue_bulk(vecTx.begin(),1000))>0)
 
 void StaClient::addConnectAlias(const QString & name)
 {
-    QLOG_INFO()<<QString("User [%1] add listen port:%2").arg(myClientId).arg(name);
+    QLOG_INFO()<<QString("User [%1] add listen port:%2").arg(socketDicription).arg(name);
     if(name.isEmpty())
         return;
     if(listenPortList.contains(name))
@@ -412,7 +412,7 @@ QString StaClient::getClientAddress() const
     return m_sAddress;
 }
 
-bool StaClient::ifIsMyId(qintptr id) const
+bool StaClient::ifIsMyId(quint64 id) const
 {
     return myClientId==id;
 }

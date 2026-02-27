@@ -28,7 +28,6 @@ public:
     void clearRxBuffer()override;
     void clearDiagRespBuffer()override;
     void updatePortOption();
-    std::string getDeviceName();
     //获取端口属于第几路
     char getPortInstance();
     virtual void packDataFrame(const TxDataMessage* message,uByteArray& dest)=0;

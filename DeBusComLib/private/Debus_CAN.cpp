@@ -129,12 +129,12 @@ int     EnableCanBusloadCal(const c_int8_t *portname,
 {
     std::string port(portname);
     PortOption option;
-    bool su=CommInstance->getPortOption(port,option);
-    if(!su)
-        return NO_PORT_FOUND;
+    auto ret=CommInstance->getPortOption(port,option);
+    if(ret)
+        return ret;
     uByteArray data{0x21};
     data.emplace_back(enable);
-    int ret=sendCanSetCommandCheckOk(portname,data,false);
+    ret=sendCanSetCommandCheckOk(portname,data,false);
     return ret;
 }
 
@@ -376,12 +376,12 @@ int     EnableDoCanByChn(const c_int8_t *portname,
     /// @date: 2024.03.05 change by mahg
     /// @brief:增加 af 80 a3 管理设备功能使能的处理
     PortOption option;
-    bool su=CommInstance->getPortOption(port,option);
-    if(!su)
-        return NO_PORT_FOUND;
+    auto ret=CommInstance->getPortOption(port,option);
+    if(ret)
+        return ret;
     uByteArray cmd={0xaf,0x80,0xa3};
     uByteArray resp;
-    int ret=Usermanager->sendDevSettingCommandWaitAnswer(std::get<2>(option).first,cmd,resp,1000);
+    ret=Usermanager->sendDevSettingCommandWaitAnswer(option->portCommPara->devName,cmd,resp,1000);
     if(ret==SUCCESS)
     {
         // 返回数据示例：
@@ -418,9 +418,9 @@ int     EnableDoCanByChn(const c_int8_t *portname,
                 value=(arr.at(1)<<8)+arr.at(2);
                 //启用或停用这一路ISOTP
                 if(enbale)
-                    value |= (1<<std::get<1>(option));
+                    value |= (1<<option->index);
                 else
-                    value &= ~(1<<std::get<1>(option));
+                    value &= ~(1<<option->index);
                 arr[1]=value>>8;
                 arr[2]=value;
                 newCmd.insert(newCmd.end(),arr.begin(),arr.end());
@@ -431,7 +431,7 @@ int     EnableDoCanByChn(const c_int8_t *portname,
     }
     else
         return ret;
-    ret=Usermanager->sendDevSettingCommand(std::get<2>(option).first,cmd);
+    ret=Usermanager->sendDevSettingCommand(option->portCommPara->devName,cmd);
     if(ret)
         return ret;
     /// @date: 2025.11.06 change by mahg

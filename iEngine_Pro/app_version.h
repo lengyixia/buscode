@@ -10,6 +10,7 @@ namespace Constants {
 #define APP_VERSION 1.1.15
 /// @date: 2026.02.05 change by mahg
 /// @brief:版本变更，修复一个退出时可能导致崩溃，导致有残留问题
+/// 优化upgrade界面显示
 #define APP_VERSION_STR STRINGIFY(APP_VERSION)
 
 

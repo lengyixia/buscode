@@ -8,7 +8,7 @@
 #include "QTimer"
 
 class StaServer;
-using PortClient=QPair<QString,qintptr>;
+using PortClient=QPair<QString,quint64>;
 //用户端连接类
 /// @date: 2025.09.12 change by mahg
 /// @brief:由于使用QTcpSocket，导致没法跨线程写数据
@@ -22,13 +22,13 @@ public:
         WizbusClient,
         SomeIpClient
     };
-    StaClient(qintptr socketDescriptor,qintptr timems,QObject* parent);
+    StaClient(qintptr socketDescriptor,quint64 clinetId,QObject* parent);
     virtual ~StaClient();
 
     qintptr getClientSocketDescriptor()const;
     QString getClientAddress()const;
 
-    bool ifIsMyId(qintptr id)const;
+    bool ifIsMyId(quint64 id)const;
     void setWorkMode(ClientWorkMode mode){workMode=mode;}
     ClientWorkMode getWorkMode()const{return workMode;}
 
@@ -53,13 +53,13 @@ private slots:
     void dataRecived();
     void disconnetced();
 signals:   
-    void willFinishByUser(qintptr);//因为通信错误或者应用层socket关闭
-    void portAdded(const QString& str,qintptr);
+    void willFinishByUser(quint64);//因为通信错误或者应用层socket关闭
+    void portAdded(const QString& str,quint64);
     void signalSetHighSpeedMode(const QString&,bool enable);
 protected:
 
 private:
-    const qintptr myClientId;
+    const quint64 myClientId; //为socketDicription+创建的时间（微秒时间戳）
     const qintptr socketDicription;
     //接收什么协议的，哪个别名设备的消息
     QStringList listenPortList;

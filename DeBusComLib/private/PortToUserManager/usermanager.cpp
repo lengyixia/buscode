@@ -218,9 +218,9 @@ void UserManager::messageFromDev(SMessage mess)
         {
             //从端口找所属的设备
             PortOption option;
-            if(!CommInstance->getPortOption(name,option))
+            if(CommInstance->getPortOption(name,option))
                 return;
-            devnm=std::get<2>(option).first;
+            devnm=option->portCommPara->devName;
         }
         std::shared_lock<std::shared_mutex> lock(devDataCbMutex);
         auto func=devRawDataCallBackMap[devnm];
@@ -388,9 +388,9 @@ int UserManager::OpenPort(const std::string &port,uint16_t buffernum)
 {
 
   PortOption portinfo;
-  if(!CommInstance->getPortOption(port,portinfo))
-      return NO_PORT_FOUND;
-
+  auto ret=CommInstance->getPortOption(port,portinfo);
+  if(ret)
+      return ret;
   if(buffernum>5000)
         buffernum=5000;
   else
@@ -399,7 +399,7 @@ int UserManager::OpenPort(const std::string &port,uint16_t buffernum)
   try{
         ListenAndSendPort ptr(CreatPort(port,portinfo,buffernum));
         std::unique_lock<std::shared_mutex> lock(portMutex);
-        userPortMap[port]=std::make_pair(std::get<0>(portinfo),ptr);
+        userPortMap[port]=std::make_pair(portinfo->protocol,ptr);
   }
   catch(std::bad_alloc&)
   {
@@ -531,8 +531,9 @@ int UserManager::addListenPort(C_HANDLE handel, const std::string &portname)
     /// @date: 2023.12.06 change by mahg
     /// @brief:使用handle接收消息不需要再首先打开端口
   PortOption portinfo;
-  if(!CommInstance->getPortOption(portname, portinfo))
-        return NO_PORT_FOUND;
+  auto ret=CommInstance->getPortOption(portname, portinfo);
+  if(ret)
+        return ret;
   us->addListenPort(portname);
   return SUCCESS;
 }
@@ -1637,9 +1638,9 @@ void UserManager::recvDeviceResponse(const string &name, SPData &data, bool isde
         return;
         //从端口找所属的设备
     PortOption option;
-    if(!CommInstance->getPortOption(name,option))
+    if(CommInstance->getPortOption(name,option))
         return;
-    string devnm=std::get<2>(option).first;
+    string& devnm=option->portCommPara->devName;
     std::shared_lock<std::shared_mutex> lock(funcmutex);
     for(auto& func :m_GlobalResponseFunc)
         if(func.second(devnm,data))

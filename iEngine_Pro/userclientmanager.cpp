@@ -38,24 +38,26 @@ UserList UserClientManager::getPortListener(const QString &port)
 
 void UserClientManager::newClientConnect(qintptr socketDescriptor)
 {
-    QLOG_INFO()<<QString("new connect %1 is comming!").arg(socketDescriptor);
+    QLOG_INFO()<<QString("new User connect %1 is comming!").arg(socketDescriptor);
     /// @date: 2025.08.05 change by mahg
     /// @brief:经验证发现有时连续执行相同python脚本时时，会先创建新链接，此时disconnect函数可能没触发，导致旧链接的socketDescriptor可能和新链接相同
     /// 此时旧的socket写错误，触发删除监听端口，把新链接的端口删除了
     /// ，socketDescriptor可能会重复，旧链接删除时，把心链接监听的端口给删了
     /// 导致新链接收不到数据，添加一个时间，提升复杂度
-    auto ms=std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
-    auto clinet=new StaClient(socketDescriptor,ms,nullptr);
+    auto clientId=std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count()+socketDescriptor;
+    auto clinet=new StaClient(socketDescriptor,clientId,nullptr);
     QThread* thread=new QThread();
-    connect(clinet,&StaClient::willFinishByUser,this,[=](qintptr sockid){
-        delete clinet;
-        thread->quit();
+    connect(clinet,&StaClient::willFinishByUser,this,[=](quint64 clientId){
         {
             std::unique_lock<std::shared_mutex> lock(userClientListPortect);
-            userClientList.erase(sockid);
+            userClientList.erase(clientId);
         }
+        delete clinet;
+        thread->quit();
         thread->wait();
         delete thread;
+        QLOG_INFO()<<QString("User connect %1 is closed!").arg(socketDescriptor);
+
     });
     //-------------------------------
     connect(clinet,&StaClient::portAdded,this,&UserClientManager::addLinkPort);
@@ -63,7 +65,7 @@ void UserClientManager::newClientConnect(qintptr socketDescriptor)
     connect(this,&UserClientManager::deviceChanged,clinet,&StaClient::freshDeviceInfo);
     {
         std::unique_lock<std::shared_mutex> lock(userClientListPortect);
-        userClientList[socketDescriptor+ms]=clinet;
+        userClientList[clientId]=clinet;
     }
     clinet->moveToThread(thread);
     thread->start();
@@ -73,7 +75,7 @@ void UserClientManager::newClientConnect(qintptr socketDescriptor)
 
 
 
-void UserClientManager::recievedFrameFromDev(qintptr userid, PLPChMessage msgList)
+void UserClientManager::recievedFrameFromDev(quint64 userid, PLPChMessage msgList)
 {
     std::shared_lock<std::shared_mutex> lock(userClientListPortect);
     auto iter=userClientList.find(userid);
@@ -86,7 +88,7 @@ void UserClientManager::recievedFrameFromDev(qintptr userid, PLPChMessage msgLis
     }
 }
 
-void UserClientManager::recieveCommnadAnswerFromDev(qintptr userid,PChMessage msg)
+void UserClientManager::recieveCommnadAnswerFromDev(quint64 userid,PChMessage msg)
 {
     std::shared_lock<std::shared_mutex> lock(userClientListPortect);
     auto iter=userClientList.find(userid);
@@ -118,7 +120,7 @@ void UserClientManager::userMngfinishWork()
     }
 }
 
-void UserClientManager::addLinkPort(const QString & port, qintptr client)
+void UserClientManager::addLinkPort(const QString & port, quint64 client)
 {
     if(PortLinkedInfo[port].contains(client))
         return;
@@ -157,7 +159,7 @@ void UserClientManager::getConnectInfo(SocketInfoMap& infomp)
     {
         if(!userClient.second)
             continue;
-        qintptr socketId=userClient.first;
+        quintptr socketId=userClient.second->getClientSocketDescriptor();
         QStringList portList=userClient.second->getListenPortList();
         infomp[socketId]=portList;
     }

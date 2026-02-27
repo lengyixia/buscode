@@ -2,6 +2,7 @@ TEMPLATE = subdirs
 SUBDIRS += AutosarArxmlParser \
            DeBusDoip \
            EthernetArxmlParser \
+           DebusVbfParser \
            DeBusSomeip \
            # libpythonqt \   //第三方库手动编译
            # libqScintilla \  //第三方库手动编译
@@ -12,13 +13,16 @@ SUBDIRS += AutosarArxmlParser \
            libqtldf \
            DeBusDbManager \
            DeBusComLib\
+           DebusUdsDownloaderLib \
+
 
 contains(QT_ARCH,x86_64){
-SUBDIRS += iEngine_Pro\   #进程
-           dbcBrowser\
-           DeBusExplorer\
-           LDF_Browser\
-           EcuSimulation\
+SUBDIRS += iEngine_Pro \   #进程
+           dbcBrowser \
+           DeBusExplorer \
+           LDF_Browser \
+           EcuSimulation \
+           DebusUdsDownLoader \
 
 }
 

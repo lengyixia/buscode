@@ -1058,10 +1058,10 @@ int  GetDeviceNameByChn(const c_int8_t *ChnName, c_int8_t *DevName, c_uint8_t de
 
     /// @date: 2024.03.05 change by mahg
     PortOption option;
-    bool su=CommInstance->getPortOption(port,option);
-    if(!su)
-        return NO_PORT_FOUND;
-    string name=std::get<2>(option).first;
+    int su=CommInstance->getPortOption(port,option);
+    if(su)
+        return su;
+    string& name=option->portCommPara->devName;
     if(devNameLen<name.size()+1)
         return ERR_NO_ENOUGH_SPACE;
     strncpy(DevName,name.c_str(),devNameLen);

@@ -286,7 +286,7 @@ int DevClient::decryptyFunciton(const QByteArray &arr)
     return 0;
 }
 
-int DevClient::checkUnswerFunction(qintptr userId, QByteArray head, QDateTime settime,QString& name, PChMessage &rec)
+int DevClient::checkUnswerFunction(quint64 userId, QByteArray head, QDateTime settime,QString& name, PChMessage &rec)
 {
     // QLOG_INFO()<<QString("[%1]rx cmd resp:%2").arg(m_DeviceName,rec->toHex(' '));
     if(settime.secsTo(QDateTime::currentDateTime())>=3)//消息超过3秒没回复
@@ -382,7 +382,7 @@ void DevClient::stopWork()
     emit finishedWork();
 }
 
-void DevClient::sendUserDataToDev(qintptr userid, QByteArray& data)
+void DevClient::sendUserDataToDev(quint64 userid, QByteArray& data)
 {
     if(!m_isEnable) //设备被禁用
         return;
@@ -424,7 +424,7 @@ void DevClient::pauseWork()
 void DevClient::recDevData(PLPChMessage list)
 {
     feedDog();
-    QMap<qintptr,PLPChMessage> msgList;
+    QMap<quint64,PLPChMessage> msgList;
     for(auto& pmsg:*list)
     {
         auto& data=pmsg->data;

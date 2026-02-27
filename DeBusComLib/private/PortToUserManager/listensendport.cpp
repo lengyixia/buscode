@@ -191,21 +191,10 @@ void ListenSendPort::updatePortOption()
      portOptionChangFlag=true;
 }
 
-std::string ListenSendPort::getDeviceName()
-{
-    if(portOptionChangFlag)
-    {
-        if(CommInstance->getPortOption(m_portName,portOption))
-        {
-          portOptionChangFlag=false;
-        }
-    }
-    return std::get<2>(portOption).first;
-}
 
 char ListenSendPort::getPortInstance()
 {
-    return std::get<1>(portOption);
+    return portOption->index;
 }
 
 void ListenSendPort::packSendData(const TxDataMessage *message, uByteArray &dest)
@@ -225,17 +214,17 @@ void ListenSendPort::packDataHead(uByteArray &dest)
     dest.emplace_back(ToDevice);//第一字节0，代表后边为设备名，1为端口名，2为iengine
     if(portOptionChangFlag)
     {
-        if(CommInstance->getPortOption(m_portName,portOption))
+        if(CommInstance->getPortOption(m_portName,portOption)==SUCCESS)
             portOptionChangFlag=false;
     }
-    string &key=std::get<2>(portOption).second.devKey;
+    string &key=portOption->portCommPara->devKey;
     dest.insert(dest.end(),key.begin(),key.end());
     dest.emplace_back('\0');
 }
 
 void ListenSendPort::packInstance(bool isCommand, uByteArray &dest)
 {
-    dest.emplace_back((isCommand?0x80:0x40)|std::get<1>(portOption)); //协议实例
+    dest.emplace_back((isCommand?0x80:0x40)|portOption->index); //协议实例
 }
 
 void ListenSendPort::clearRawDataBufer(std::vector<PPortNameData> &throwAway)

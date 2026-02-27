@@ -46,7 +46,7 @@ public:
     quint16 getUdpDetectSelfPort()const{return m_UdpDetectDeviceIpPort;}
 
     //有可能被其他线程直接调用，需加锁保护内部资源
-    void UserSendMessageToDev(qintptr, PLPChMessage);
+    void UserSendMessageToDev(quint64, PLPChMessage);
 signals:
     void protocolPortChanged(PDeviceChannelInfo info);//通知界面更新
     void errorChangeAliasToExsitNanme(const QString& alias);

@@ -219,8 +219,8 @@ void UpdateDevDialog::enableStep(int number)
     switch (number) {
     case 0:
     {
-      auto wid=ui->frame->findChildren<QLabel*>();
-      for(auto wd:wid)
+      auto&& wid=ui->frame->findChildren<QLabel*>();
+      for(auto& wd:wid)
       {
             QFont font=wd->font();
             font.setBold(false);

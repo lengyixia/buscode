@@ -117,7 +117,7 @@ PROTOCOL_T getBusFromProtocol(DeBusProtocol p)
 ListenSendPort *CreatPort(const std::string &portname, PortOption option, c_uint16_t maxbuffer)
 {
     ListenSendPort * basic=nullptr;
-    switch (std::get<0>(option)) {
+    switch (option->protocol) {
     case Proto_CAN:
         basic=new CanPort(portname,option,maxbuffer);
         break;

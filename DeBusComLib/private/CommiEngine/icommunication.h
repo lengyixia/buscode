@@ -18,6 +18,7 @@ using namespace std;
 namespace DeBusDevice {
 
 typedef map<string,DevInfo> DMap;
+
 class UserManager;
 //与iengine通信创建和协议解析
 class ICommunication
@@ -50,7 +51,9 @@ public:
     int addDataToTxList(TxDataArray data);
     bool checkDeviceConnect(const string& devname);
     TagDeviceType getDeviceType(const string& devname);
-    bool getPortOption(const std::string& name,PortOption&);
+    /// @date: 2026.02.12 change by mahg
+    /// @brief:从返回bool改成返回int，判断是否连接iengine，解决iengine从打开到关闭，也能获取端口信息的问题
+    int getPortOption(const std::string& name,PortOption&);
     DeBusProtocol getPortProtocol(const std::string& name);
     bool isPortNameValid(const std::string & portname)const;
     int getConnectPortState(c_uint16_t& port,bool&)const;
