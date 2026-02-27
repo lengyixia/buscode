@@ -352,10 +352,17 @@ struct FlexrayMsgOption{
     c_uint8_t cycleCount;  //在接收flexray数据时用来存储 cyclecount
 };
 
+struct IOMsgOption{
+    c_uint8_t ioOption;  //bit7:0:读，1：写
+                         //bit0-6:0:DIO,1:AI,2:AO,3:信号，4：消息
+    c_uint8_t reserved;
+};
+
 union OPTION{
     CanMsgOption CanOption;
     LinMsgOption LinOption;
     FlexrayMsgOption FrOption;
+    IOMsgOption IoOption;
 };
 
 typedef union ErrCode{

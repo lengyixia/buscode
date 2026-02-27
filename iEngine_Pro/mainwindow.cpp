@@ -780,6 +780,9 @@ QString getBusName(BusType t)
     case BUS_ETHERNET:
         return "ETHERNET";
         break;
+    case BUS_IOCONTROLLER:
+        return "IOCONTROLLER";
+        break;
     default:
         return "";
         break;

@@ -219,7 +219,10 @@ void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
             }
             this->m_message=tmpdata;
             setPeriod(frame->period);
-            setFd(frame->txBehavior=="CanFd"?true:false);
+            bool isCanfd=false,isBrs=false;
+            AutosarArxmlHandle->getCanFrameIsFD_BRS(m_id,isCanfd,isBrs);
+            setFd(isCanfd);
+            setBrs(isBrs);
             setDelay(qMax(uint8_t(0),frame->offset));
             this->m_isArxml=true;
         }

@@ -226,6 +226,7 @@ public:
     std::vector<Autosar::FlexrayClusterPtr> getAllFlexrayClusters();
     Autosar::FlexrayClusterPtr getFirstFlexrayCluster();
     void dealSignalsContainUB();
+    void getCanFrameIsFD_BRS(uint32_t id,bool& isFd,bool& isBrs);
 
 private:
     std::unordered_map<std::string,AutosarEcuPtr> m_ecuCanMap;

@@ -377,6 +377,37 @@ void UserManager::messageFromDev(SMessage mess)
         }
             break;
 
+        case Proto_IOControl: //IO模块数据
+            if(mess->at(1)&0x80)  //端口配置数据
+            {
+                ListenAndSendPort p=nullptr;
+                {
+                    std::shared_lock<std::shared_mutex> lock(portMutex);
+                    auto iter=userPortMap.find(name);
+                    if(iter==userPortMap.end())
+                        break;
+                    p=iter->second.second;
+                }
+                p->recieveCommanAnswer(mess);
+            }
+            else
+            {
+                PortBasic::RecvResult result{PortBasic::RecvSuccess};
+                std::shared_lock<std::shared_mutex> lock(portMutex);
+                auto iter=userPortMap.find(name);
+                if(iter!=userPortMap.end())
+                    result=iter->second.second->recvDataMessage(mess,name);
+                //当端口设置了filter时，不符合filter的，handle也收不到
+                if(result==PortBasic::RecvSuccess||result==PortBasic::NotListend)
+                {
+                    for(auto& handle:RecvHandleMap)
+                        handle.first->recvDataMessage(mess,name);
+                }
+
+            }
+
+            break;
+
         default:
             cout<<"Unknown Protocol Type!"<<endl;
         }

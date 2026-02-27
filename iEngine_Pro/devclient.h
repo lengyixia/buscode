@@ -23,7 +23,9 @@ enum UPGRADESTEP:uchar{
 
 typedef enum DevType:unsigned char{
     Wizbus=0,  //Wizbus模块
+    WizbusWithIOController=Wizbus,//Wizbus和IO混合模块
     EthGateWay,//以太网网关
+    WizbusWithEthGateWay=EthGateWay,//以太网网关和Wizbus混合模块
     UNKNOWN=0xff
 }TagDeviceType;
 

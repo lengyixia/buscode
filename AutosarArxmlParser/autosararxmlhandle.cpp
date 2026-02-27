@@ -1295,3 +1295,35 @@ void AutosarPdu::encodeDataToFrameData(std::vector<uint8_t> &pduData, uint8_t *f
         fmData[i+startByteInFrame]=pduData[i];
     }
 }
+
+// 封装成函数，方便复用
+std::string toUpperCase(const std::string& str) {
+    std::string result = str; // 拷贝原字符串，避免修改原数据
+    // 遍历字符串每个字符，转换为大写
+    std::transform(result.begin(), result.end(), result.begin(),
+                   [](unsigned char c) { return std::toupper(c); });
+    return result;
+}
+
+void AutosarArxmlHandle::getCanFrameIsFD_BRS(uint32_t id, bool &isFd, bool &isBrs)
+{
+    AutosarFramePtr f=getCanFrameById(id);
+    if(f)
+    {
+        if(f->length>8)
+        {
+            isFd=true;
+            isBrs=true;
+            return;
+        }
+        auto str=toUpperCase(f->txBehavior);
+        if(str.find(std::string("FD"))!=std::string::npos){
+            isFd=true;
+            isBrs=true;
+            return;
+        }
+        isFd=false;
+        isBrs=false;
+        return;
+    }
+}

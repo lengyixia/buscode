@@ -23,6 +23,7 @@ typedef enum DeBusProtocol:unsigned char{
     Proto_ETHERNET=0xA4,
     Proto_FLEXRAY=0xa5,
     Proto_DOLIN=0xa6,   //LIN诊断
+    Proto_IOControl=0xa8,   //IO控制模块
     Proto_GLOBAL=0xAF,
     Proto_UNKNOWN=0xFF
 }DeBusProtocol_T;

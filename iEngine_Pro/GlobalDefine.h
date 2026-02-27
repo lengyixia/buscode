@@ -1,4 +1,4 @@
-#ifndef GLOBALDEFINE_H
+﻿#ifndef GLOBALDEFINE_H
 #define GLOBALDEFINE_H
 #include <QSharedPointer>
 #include <QByteArray>
@@ -8,6 +8,7 @@ enum BusType:unsigned char{
     BUS_LIN,
     BUS_FLEXRAY,
     BUS_ETHERNET,
+    BUS_IOCONTROLLER,
     BUS_UNKNWON=0XFF
 };
 Q_DECLARE_METATYPE(BusType)
@@ -19,6 +20,7 @@ typedef enum WizbusProtocol:unsigned char{
     WizbusETHERNET=0xA4,
     WizbusFLEXRAY=0xa5,
     WizbusDOLIN=0xa6,   //LIN诊断
+    IOController=0xa8,   //IO控制模块
     WizbusGLOBAL=0xAF,
     WizbusUNKNOWN=0Xff
 }WizbusProtocol_T;

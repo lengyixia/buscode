@@ -51,16 +51,22 @@ static inline QString getConfigPath()
 
 int main(int argc, char *argv[])
 {
-    QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
-    QCoreApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
+#if(QT_VERSION >= QT_VERSION_CHECK(5, 14, 0))
+    // 1. 启用高 DPI 缩放环境变量（等效于设置 AA_EnableHighDpiScaling）
+    qputenv("QT_ENABLE_HIGHDPI_SCALING","1");
+    // 2. 设置舍入策略为 PassThrough，完美支持 125%, 150% 等非整数缩放
     QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
+#endif
+    // 兼容旧版本的属性设置（如果 Qt < 5.14，上面的代码不执行，走下面的）
+#if(QT_VERSION >= QT_VERSION_CHECK(5, 6, 0)) && (QT_VERSION < QT_VERSION_CHECK(5, 14, 0))
+      QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+      QCoreApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
+#endif
 
     QApplication a(argc, argv);
-    //a.setStyle(QStyleFactory::create("fusion"));//影响QToolButton动画效果
     qRegisterMetaType<SysVar>("SysVar");
     qRegisterMetaType<SysVar*>("SysVar*");
     QString path=getConfigPath()+"/"+a.applicationName() + ".RPT";
-    // QString path=getConfigPath()+"/"+"Debus Explorer" + ".RPT";
     ExcHndlInit(path.toLatin1().data());//设置崩溃转储
 
     registerAll();
@@ -82,7 +88,6 @@ int main(int argc, char *argv[])
     a.installTranslator(&translator);
     SettingsManager::instance()->setSettings(settings);
 
-    ret = 0;
     { //确保窗口的析构函数已经调用，已经停止调用SDK的API
         MainWindow w;
         w.showMaximized();

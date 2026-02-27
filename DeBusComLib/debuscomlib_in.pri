@@ -19,6 +19,7 @@ SOURCES += \
     $$PWD/private/PortToUserManager/canport.cpp \
     $$PWD/private/PortToUserManager/ethernetport.cpp \
     $$PWD/private/PortToUserManager/flexrayport.cpp \
+    $$PWD/private/PortToUserManager/ioport.cpp \
     $$PWD/private/PortToUserManager/linport.cpp \
     $$PWD/private/PortToUserManager/listensendport.cpp \
     $$PWD/private/PortToUserManager/multilistenport.cpp \
@@ -45,6 +46,7 @@ HEADERS += \
     $$PWD/private/PortToUserManager/canport.h \
     $$PWD/private/PortToUserManager/ethernetport.h \
     $$PWD/private/PortToUserManager/flexrayport.h \
+    $$PWD/private/PortToUserManager/ioport.h \
     $$PWD/private/PortToUserManager/linport.h \
     $$PWD/private/PortToUserManager/listensendport.h \
     $$PWD/private/PortToUserManager/multilistenport.h \

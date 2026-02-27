@@ -247,7 +247,6 @@ void CANConnManager::manageDev(const ConnectKey &key, const QString& address, in
         /// @date: 2026.01.08 change by mahg
         /// @brief:改为原子变量，减少信号槽占用，防止设备或消息过多，导致信号槽阻塞
         dev->feedDog();
-        // QMetaObject::invokeMethod(dev,"feedDog");
         return;
     }
     /// @date: 2024.08.07 change by mahg
@@ -577,7 +576,7 @@ void CANConnManager::getAllAvailblePorts(QByteArray &arr)
                 auto pt=llst.at(i);
                 if(!PortList.contains(pt))
                     {
-                     auto str=pt+"@"+QString::number(i);
+                     auto str=pt+"@"+QString::number(i); //端口名称和index
                      protoc<<str;
                      PortList<<pt;
                     }
@@ -600,6 +599,11 @@ void CANConnManager::getAllAvailblePorts(QByteArray &arr)
                 break;
             case BusType::BUS_ETHERNET:
                 channels.append("ethernet=");
+                channels.append(protoc.join(",").toLatin1());
+                channels.append(';');
+                break;
+            case BusType::BUS_IOCONTROLLER:
+                channels.append("iocontroller=");
                 channels.append(protoc.join(",").toLatin1());
                 channels.append(';');
                 break;

@@ -93,6 +93,9 @@ void ICommunication::dealRecievedData(uByteArray &buffer, int start, int dataLen
                         else if(pinfo.at(0)=="ethernet"){
                             protocol= Proto_ETHERNET;
                         }
+                        else if(pinfo.at(0)=="iocontroller"){
+                            protocol= Proto_IOControl;
+                        }
                         std::vector<std::string> plist;
                         Stringsplit(pinfo[1],",",plist);
                         for(auto& pp:plist)

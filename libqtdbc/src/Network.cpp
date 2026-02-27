@@ -50,6 +50,16 @@ Network::Network() :
 
 void Network::getIsCanFd_Brs(unsigned int CANID, bool &isCanFd, bool &brs)
 {
+    auto msg=findMsgByID(CANID);
+    if(msg)
+    {
+        if(msg->frameSize>8) //帧长度>8
+        {
+            isCanFd=true;
+            brs=true;
+            return;
+        }
+    }
     auto iter=attributeDefaults.find("CANFD_BRS");
     if(iter!=attributeDefaults.end())
     {
@@ -80,16 +90,7 @@ void Network::getIsCanFd_Brs(unsigned int CANID, bool &isCanFd, bool &brs)
         }
     }
 
-    auto msg=findMsgByID(CANID);
-    if(msg)
-    {
-        if(msg->frameSize>8) //帧长度>8
-        {
-            isCanFd=true;
-            brs=true;
-            return;
-        }
-    }
+
 
 }
 
