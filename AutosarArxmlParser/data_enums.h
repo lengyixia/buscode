@@ -72,6 +72,11 @@ enum class SignalType
     ALIVE_COUNTER
 };
 
+enum E2EProfile
+{
+    PROFILE_01, PROFILE_02, PROFILE_04, PROFILE_05, PROFILE_08, PROFILE_11, PROFILE_22, PROFILE_44
+};
+
 }
 
 #endif // DATA_ENUMS_H

@@ -313,6 +313,8 @@ void AutosarArxmlHandle::analysisCanModule()
                         for(const auto &pdu:pdus)
                         {
                             AutosarPduPtr pduPtr=std::make_shared<AutosarPdu>();
+                            if (pdu->isignalIpduPtr)
+                                pduPtr->e2ePtr = pdu->isignalIpduPtr->e2ePtr;
                             frame->containPdus.push_back(pduPtr);
                             pduPtr->startPosition=pdu->startPosition;
                             pduPtr->packingByteOrder=pdu->packingByteOrder;

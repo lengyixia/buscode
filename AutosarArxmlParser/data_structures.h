@@ -39,6 +39,7 @@ struct ISignalGroup;
 struct FlexrayController;
 struct FlexrayClusterParaInfo;
 struct DataConstrs;
+struct E2E;
 
 // 类型重命名
 typedef std::shared_ptr<SwBaseType> SwBaseTypePtr;
@@ -70,6 +71,7 @@ typedef std::shared_ptr<ISignalGroup> ISignalGroupPtr;
 typedef std::shared_ptr<FlexrayController> FlexrayControllerPtr;
 typedef std::shared_ptr<FlexrayClusterParaInfo> FlexrayClusterParaInfoPtr;
 typedef std::shared_ptr<DataConstrs> DataConstrsPtr;
+typedef std::shared_ptr<E2E> E2EPtr;
 
 // 类型定义
 struct SwBaseType
@@ -149,6 +151,7 @@ struct ISignalIPdu
     std::vector<SignalToPduMappingPtr> isignalIpduMappings;
     double offset;
     double period;
+    E2EPtr e2ePtr;
 };
 
 struct PduToFrameMapping
@@ -363,6 +366,19 @@ struct DataConstrs
     double lowwerLimit;
     double upperLimit;
     Autosar::UnitPtr unit;
+};
+
+
+
+struct E2E
+{
+    std::string shortName;
+    E2EProfile category;
+    std::vector<uint32_t> dataIds;
+    uint32_t datalength;
+    uint32_t maxDeltaCounterInit;
+    uint32_t crcOffset;
+    uint32_t counterOffset;
 };
 
 }
