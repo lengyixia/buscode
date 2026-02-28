@@ -1719,6 +1719,21 @@ int AutosarArxmlLib::parseE2e()
             Autosar::E2EPtr e2ePtr;
             e2ePtr->shortName = getXmlElementText(".//ns:SHORT-NAME",p_curXpathctx);
             e2ePtr->category =  Autosar::e2eProfileFromStringToEnum(getXmlElementText(".//ns:CATEGORY",p_curXpathctx));
+            xpathObj2 = xmlXPathEvalExpression((xmlChar*)"//ns:SD", p_curXpathctx);
+            if (xpathObj2 && xpathObj2->nodesetval && xpathObj2->nodesetval->nodeNr)
+            {
+                nodes2=xpathObj2->nodesetval;
+                for (int j = 0; j < nodes2->nodeNr; j++)
+                {
+                    node2 = nodes2->nodeTab[j];
+                    p_curXpathctx->node=node2;
+                    std::string key = (const char*)xmlGetProp(node2, (xmlChar*)"GID");
+                    std::string rvalue = (const char *)xmlNodeGetContent(node2);
+                    int value = std::stoi(rvalue);
+                    e2ePtr->e2EStateMachineParameters.insert({key, value});
+                }
+            }
+            p_curXpathctx->node=node;
             xpathObj2 = xmlXPathEvalExpression((xmlChar*)"//ns:DATA-ID", p_curXpathctx);
             if (xpathObj2 && xpathObj2->nodesetval && xpathObj2->nodesetval->nodeNr)
             {
@@ -1742,7 +1757,6 @@ int AutosarArxmlLib::parseE2e()
             }
             xmlXPathFreeObject(xpathObj2);
         }
-
     }
     xmlXPathFreeObject(xpathObj);
     return ArxmlLib_SUCCESS;

@@ -379,6 +379,7 @@ struct E2E
     uint32_t maxDeltaCounterInit;
     uint32_t crcOffset;
     uint32_t counterOffset;
+    std::unordered_map<std::string, int> e2EStateMachineParameters;
 };
 
 }
