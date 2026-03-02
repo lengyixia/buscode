@@ -15,6 +15,7 @@ AUTOSAR_ARXML_EXPORT DataType dataTypeFromStringToEnum(std::string type);
 AUTOSAR_ARXML_EXPORT std::string dataTypeFromEnumToString(DataType type);
 AUTOSAR_ARXML_EXPORT ByteOrder byteOrderFromStringToEnum(std::string type);
 AUTOSAR_ARXML_EXPORT std::string byteOrderFromEnumToString(ByteOrder type);
+E2EProfile e2eProfileFromStringToEnum(std::string profile);
 std::vector<std::string> Stringsplit(const std::string& str, const std::string& split);
 
 }

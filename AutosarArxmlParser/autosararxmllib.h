@@ -64,6 +64,7 @@ private:
     int parseFlexrayCluster();
     int parseCanCluster();
     int parseLinCluster();
+    int parseE2e();
 
     std::string getXmlElementText(const std::string& path,xmlXPathContextPtr ptr);
     std::string getXmlElementText(const std::string& path,xmlXPathObjectPtr ptr);

@@ -150,3 +150,22 @@ std::vector<std::string> Autosar::Stringsplit(const std::string& str, const std:
         res.emplace_back(last);
     return res;
 }
+
+Autosar::E2EProfile Autosar::e2eProfileFromStringToEnum(std::string profile)
+{
+    std::unordered_map<std::string, Autosar::E2EProfile> profileMap = {
+        {"PROFILE_01", PROFILE_01},
+        {"PROFILE_02", PROFILE_02},
+        {"PROFILE_04", PROFILE_04},
+        {"PROFILE_05", PROFILE_05},
+        {"PROFILE_08", PROFILE_08},
+        {"PROFILE_11", PROFILE_11},
+        {"PROFILE_22", PROFILE_22},
+        {"PROFILE_44", PROFILE_44}
+    };
+    if (profileMap.find(profile) != profileMap.end())
+    {
+        return profileMap[profile];
+    }
+    return PROFILE_01;
+}

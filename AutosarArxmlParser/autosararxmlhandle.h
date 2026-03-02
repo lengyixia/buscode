@@ -57,6 +57,7 @@ public:
     int64_t                       length;            ///< PDU长度（单位：位）
     std::vector<AutosarSignalPtr> containSignals;    ///< PDU所包含的信号列表
     std::vector<AutosarSignalGroupPtr> containSignalGroups;
+    Autosar::E2EPtr e2ePtr;
 
     std::vector<uint8_t> decodeDataFromFrameData(const std::vector<uint8_t>& fmData);
     std::vector<uint8_t> makePduData();
