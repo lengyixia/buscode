@@ -218,7 +218,7 @@ void CanPeriodicMessage::setDataFromDb(const QString &chnName, quint32 id)
                 pdu->encodeDataToFrameData(tmpVec,(uint8_t*)tmpdata.data(),tmpdata.size());
             }
             this->m_message=tmpdata;
-            setPeriod(frame->period);
+            setPeriod(frame->period*1000);
             bool isCanfd=false,isBrs=false;
             AutosarArxmlHandle->getCanFrameIsFD_BRS(m_id,isCanfd,isBrs);
             setFd(isCanfd);
