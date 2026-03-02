@@ -951,9 +951,19 @@ enum IOType{
     AO
 };
 
+struct tagDIOMode{
+    c_uint16_t index;
+    bool mode;
+};
+
 struct DoDrivePara{
     c_uint32_t frequency; //频率 0-10K
     c_uint32_t duty;    //占空比 duty/1000
+};
+
+struct tagSDoDrivePara{
+    c_uint16_t index;
+    DoDrivePara para;
 };
 
 enum AIVolRange
@@ -964,7 +974,16 @@ enum AIVolRange
     Range_ZERO_TO_P10, //0-10
     Range_ZERO_TO_P5 //0-5
 };
+struct tagSAIVolRange{
+    c_uint16_t index;
+    AIVolRange range;
+};
 
+struct tagAIEnable{
+    c_uint16_t index;
+    bool enable;
+};
+typedef tagAIEnable tagAOEnable;
 enum AOOutputMode{
     LINE = 0,
     SINE,
@@ -978,7 +997,11 @@ struct AOOutputPara{
     c_uint32_t rangeVoltage;
     c_uint32_t frequency;
     c_uint32_t duty;
+};
 
+struct tagSAOOutputPara{
+   c_uint16_t index;
+    AOOutputPara para;
 };
 
 struct IOSignalInfo{
