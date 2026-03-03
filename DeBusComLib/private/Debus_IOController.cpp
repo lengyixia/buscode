@@ -204,12 +204,12 @@ int setMsgAutoSendEnable(const char *ioname, c_uint8_t msgIndex, bool enable)
     return 0;
 }
 
-int setMsgSignalMapping(const char *ioname, c_uint8_t msgIndex, const IOSignalInMsg *signals, c_uint8_t sigNum)
+int setMsgSignalMapping(const char *ioname, c_uint8_t msgIndex, const IOSignalInMsg *messageSignals, c_uint8_t sigNum)
 {
     return 0;
 }
 
-int getMsgSignalMapping(const char *ioname, c_uint8_t msgIndex, IOSignalInMsg *signals, c_uint8_t *sigNum)
+int getMsgSignalMapping(const char *ioname, c_uint8_t msgIndex, IOSignalInMsg *messageSignals, c_uint8_t *sigNum)
 {
     return 0;
 }

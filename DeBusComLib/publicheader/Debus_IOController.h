@@ -90,8 +90,8 @@ DEBUS_EXPORT int     setMsgAutoSendCycle(const char* ioname,c_uint8_t msgIndex,c
 DEBUS_EXPORT int     setMsgAutoSendEnable(const char* ioname,c_uint8_t msgIndex,bool enable);
 
 //配置信号和消息的关联
-DEBUS_EXPORT int     setMsgSignalMapping(const char* ioname,c_uint8_t msgIndex,const IOSignalInMsg* signals,c_uint8_t sigNum);
-DEBUS_EXPORT int     getMsgSignalMapping(const char* ioname,c_uint8_t msgIndex,IOSignalInMsg* signals,c_uint8_t* sigNum);
+DEBUS_EXPORT int     setMsgSignalMapping(const char* ioname,c_uint8_t msgIndex,const IOSignalInMsg* messageSignals,c_uint8_t sigNum);
+DEBUS_EXPORT int     getMsgSignalMapping(const char* ioname,c_uint8_t msgIndex,IOSignalInMsg* messageSignals,c_uint8_t* sigNum);
 DEBUS_EXPORT int     delMsgSignalMapping(const char* ioname,c_uint8_t msgIndex);
 
 //发送消息--待补充

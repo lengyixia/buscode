@@ -59,3 +59,5 @@ HEADERS += \
 
 INCLUDEPATH += $$PWD/third-party/
 
+SOURCES +=
+
