@@ -118,7 +118,10 @@ enum ReturnCode{
     RECV_Diag_RESP_OVERTIME        =      -401,
     CAL_UDSKey_FAIL                =      -402,
     CAL_UDSKey_Exe32_FAIL          =      -403,
-    OPEN_UDSKey_Exe32_FAIL         =      -404
+    OPEN_UDSKey_Exe32_FAIL         =      -404,
+
+    //IO模块
+    INDEX_OVER_RANGE               =      -500
 };
 
 enum ErrModuleName:c_uint8_t{
@@ -257,6 +260,7 @@ typedef enum BUSPROTOCOL:unsigned char
     BusLIN=1 ,
     BusFLEXRAY=2 ,
     BusETHERNET=3,
+    BusIOData=4,
     BusOTHER=0xff
 }PROTOCOL_T;
 
@@ -375,6 +379,24 @@ typedef union ErrCode{
 }tagErrCode;
 
 #define MAX_PORTNAME_LEN 20  //端口名最长长度
+/// @date: 2026.03.02 change by mahg
+/// @brief:新增一个结构体，用于较长数据（>256字节，比如IO连续采集的数据）的接收
+struct RxDataMessageExt{
+    //CAN\LIN\FR 消息序列定义：0-3字节为仲裁区（CAN 为CANID,LIN为LinId，Fr为slotId，repetition，offset），靠右对齐，
+    MessageID m_Id;   //8byte
+    tagErrCode m_errCode;  //消息错误码
+    TIMESTAMP m_timestamp;
+    OPTION option;
+    //是否是接收到的消息
+    c_uint8_t isTx; //bit6:1:发送的消息，0：接收的消息
+    c_int8_t chnName[MAX_PORTNAME_LEN]; //接收到这条消息的端口名
+    c_int8_t frameName[120];  //消息名称
+    BUSPROTOCOL protocol;    //这条消息的协议
+    //数据长度，指示data中有效字节长度
+    c_uint32_t dataLeng;
+    c_uint8_t* data;  //实际传输消息内容,如果为 LIN协议数据，最后一字节为校验和
+};
+
 //整个结构体为8字节对齐方式
 struct RxDataMessage{
     //CAN\LIN\FR 消息序列定义：0-3字节为仲裁区（CAN 为CANID,LIN为LinId，Fr为slotId，repetition，offset），靠右对齐，
@@ -944,8 +966,7 @@ struct StaticARP{
 
 
 //IOController 相关参数
-
-enum IOType{
+enum IOType:char{
     DIO,
     AI,
     AO
@@ -953,12 +974,12 @@ enum IOType{
 
 struct tagDIOMode{
     c_uint16_t index;
-    bool mode;
+    c_uint8_t mode;
 };
 
 struct DoDrivePara{
-    c_uint32_t frequency; //频率 0-10K
-    c_uint32_t duty;    //占空比 duty/1000
+    c_uint16_t frequency; //频率 0-10K
+    c_uint16_t duty;    //占空比 duty/1000
 };
 
 struct tagSDoDrivePara{
@@ -966,7 +987,13 @@ struct tagSDoDrivePara{
     DoDrivePara para;
 };
 
-enum AIVolRange
+struct tagDOOutput{
+    c_uint16_t index;
+    c_uint8_t state;
+    DoDrivePara para;
+};
+
+enum AIVolRange:char
 {
     Range_N10_TO_P10=0, //-10到10
     Range_N5_TO_P5, //-5到5
@@ -981,39 +1008,43 @@ struct tagSAIVolRange{
 
 struct tagAIEnable{
     c_uint16_t index;
-    bool enable;
+    c_uint8_t enable;
 };
 typedef tagAIEnable tagAOEnable;
-enum AOOutputMode{
+
+enum AOOutputMode:char{
     LINE = 0,
     SINE,
     SQUARE
-
 };
 
 struct AOOutputPara{
     AOOutputMode mode;
-    c_uint32_t baseVoltage;
-    c_uint32_t rangeVoltage;
-    c_uint32_t frequency;
-    c_uint32_t duty;
+    c_uint16_t baseVoltage;
+    c_uint16_t rangeVoltage;
+    c_uint16_t frequency;
+    c_uint16_t duty;
 };
 
 struct tagSAOOutputPara{
-   c_uint16_t index;
+    c_uint16_t index;
     AOOutputPara para;
+};
+
+struct tagAOOutPut{
+  c_uint16_t index;
+  c_uint16_t value; //mv
 };
 
 struct IOSignalInfo{
     c_uint8_t byteOrder;
     c_uint8_t valueType;
-    c_uint8_t factor[8];
-    c_uint8_t offset[8];
-    c_uint16_t startBit;
+    double factor;
+    double offset;
     c_uint16_t sigLen;
+    c_uint16_t startBit;
     c_uint32_t initValue;
     c_int8_t signalName[64];
-
     };
 
 struct IOSigConfig{
@@ -1038,14 +1069,23 @@ struct IOMsgInfo{
     c_int8_t msgName[64];
 };
 
+struct MsgCycleConfig{
+   c_uint8_t index;
+   c_uint16_t delay;
+   c_uint16_t cycle;
+};
+
 struct IOMsgConfig{
    c_uint8_t index;
-    IOMsgInfo msgInfo;
+   IOMsgInfo msgInfo;
 };
 
 struct IOSignalInMsg{
-   c_uint8_t sigindex;
-   c_uint32_t startBit;
+    c_uint8_t msgIndex;
+    struct{ c_uint8_t sigindex;
+        c_uint16_t startBit;
+    }SigInfo[255];
+    c_uint8_t sigNum;
 };
 
 }//namespace

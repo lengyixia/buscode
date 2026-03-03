@@ -47,7 +47,7 @@ bool launch_DeBusManager(const char *iEnginePath,bool asService)
         isSuccess = Process32Next(hToolHelp32Snapshot, &pe);
     }
     CloseHandle(hToolHelp32Snapshot);
-
+    cout<<(hasStart?"iEngine is running!":"iEngine is not running");
     STARTUPINFO si = { sizeof(si) };
     PROCESS_INFORMATION pi;
     std::string processName(iEnginePath);
