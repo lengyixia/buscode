@@ -48,7 +48,8 @@ public:
 };
 
 template <typename T>
-T changeEndian(T& t){
+T changeEndian(const T& t){
+    static_assert(std::is_arithmetic_v<T>, "T必须为算数类型");
     T t1(t);
     std::reverse((char*)&t1,(char*)&t1+sizeof(T));
     return t1;
@@ -56,16 +57,26 @@ T changeEndian(T& t){
 
 template <typename T>
 void changeEndianSelf(T& t){
+    static_assert(std::is_arithmetic_v<T>, "T必须为算数类型");
     std::reverse((char*)&t,(char*)&t+sizeof(T));
 }
 
 template <typename T>
-void changeEndian(T& t,uByteArray& dest)
+void changeEndian(const T& t,uByteArray& dest)
 {
-    std::vector<uint8_t> vec(sizeof(T),0);
-    memcpy(vec.data(),&t,vec.size());
+    static_assert(std::is_arithmetic_v<T>, "T必须为算数类型");
+    std::vector<uint8_t> vec(&t,&t+sizeof(T));
     std::reverse(vec.begin(),vec.end());
     dest.swap(vec);
+}
+
+template <typename T>
+uByteArray changeEndianToBytes(const T& t)
+{
+    static_assert(std::is_arithmetic_v<T>, "T必须为算数类型");
+    std::vector<uint8_t> vec(&t,&t+sizeof(T));
+    std::reverse(vec.begin(),vec.end());
+    return vec;
 }
 
 template <typename T>
@@ -92,9 +103,6 @@ template <typename T>
 bool contains(const T& t1,const T& t2)
 {
     return std::find(t1.begin(),t1.end(),t2)!=t1.end();
-//    if(t1.empty())
-//        return false;
-//    return std::search(t1.begin(),t1.end(),t2.begin(),t2.end())!=t1.end();
 }
 
 template <typename T1,typename T2>
