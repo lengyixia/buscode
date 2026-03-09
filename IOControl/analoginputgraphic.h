@@ -20,18 +20,28 @@ public:
     ~AnalogInputGraphic();
 
 private slots:
+
     void on_cb_range0_currentIndexChanged(int index);
 
     void on_cb_range1_currentIndexChanged(int index);
 
-    void mouseWheelTrigger(QWheelEvent *event);
+    void on_cb_range2_currentIndexChanged(int index);
 
+    void on_cb_range3_currentIndexChanged(int index);
+
+    void on_cb_range4_currentIndexChanged(int index);
+
+    void on_cb_range5_currentIndexChanged(int index);
+
+    void on_cb_range6_currentIndexChanged(int index);
+
+    void on_cb_range7_currentIndexChanged(int index);
+
+    void on_pb_control_clicked();
 
 private:
     Ui::AnalogInputGraphic *ui;
-    QMap<QString, QCPAxisRect*> rectMap;
-    QMap<QString, QCPGraph*> graphMap;
-    double m_divDouble = 2;
+    void initCustomplot();
 };
 
 #endif // ANALOGINPUTGRAPHIC_H

@@ -24,6 +24,12 @@ public:
     int setAIEnable(const QList<tagAIEnable> &tagAIEnables);
     int setAIAutoAcquisitionPara(c_uint32_t segNumber, c_uint32_t segLen);
     int setAIAcquisitionFrq(c_uint32_t frequency);
+    int setEnableAIAutoAcquisition(const QList<tagAIEnable> &enable);
+    int getAoOutPutPara(QList<AOOutputPara> &para);
+    int getDIOPortNum();
+    int getAIPortNum();
+    int getAOPortNum();
+    int getDIOMode(QList<c_uint8_t> &modeList);
 
 private:
     IODeviceInfo() = default;

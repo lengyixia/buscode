@@ -18,36 +18,62 @@ DEFINES += QT_DEPRECATED_WARNINGS
 SOURCES += \
     analoginput.cpp \
     analoginputgraphic.cpp \
+    analoginputgraphicinstant.cpp \
     analogoutparmo.cpp \
+    bufferedanalogoutputgraphic.cpp \
+    configframe.cpp \
+    configframemodel.cpp \
+    configsignal.cpp \
+    configsignalmodel.cpp \
     customyticker.cpp \
     digitaliosettings.cpp \
+    editframedialog.cpp \
+    editsignaldialog.cpp \
+    ioconfigpage.cpp \
     iodeviceinfo.cpp \
+    iomapping.cpp \
     main.cpp \
     mainwindow.cpp \
     messagesettings.cpp \
-    signallayoutsettings.cpp \
+    signalframelayout.cpp \
     signalsettings.cpp
 
 HEADERS += \
     analoginput.h \
     analoginputgraphic.h \
+    analoginputgraphicinstant.h \
     analogoutparmo.h \
+    bufferedanalogoutputgraphic.h \
+    configframe.h \
+    configframemodel.h \
+    configsignal.h \
+    configsignalmodel.h \
     customyticker.h \
     digitaliosettings.h \
+    editframedialog.h \
+    editsignaldialog.h \
+    ioconfigpage.h \
     iodeviceinfo.h \
+    iomapping.h \
     mainwindow.h \
     messagesettings.h \
-    signallayoutsettings.h \
+    signalframelayout.h \
     signalsettings.h
 
 FORMS += \
     analoginput.ui \
     analoginputgraphic.ui \
+    analoginputgraphicinstant.ui \
     analogoutparmo.ui \
+    bufferedanalogoutputgraphic.ui \
     digitaliosettings.ui \
+    editframedialog.ui \
+    editsignaldialog.ui \
+    ioconfigpage.ui \
+    iomapping.ui \
     mainwindow.ui \
     messagesettings.ui \
-    signallayoutsettings.ui \
+    signalframelayout.ui \
     signalsettings.ui
 
 INCLUDEPATH += $$PWD/libqcustomplot
@@ -64,3 +90,6 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 !isEmpty(target.path): INSTALLS += target
 
 DISTFILES +=
+
+RESOURCES += \
+    Icon.qrc

@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>640</width>
+    <width>767</width>
     <height>480</height>
    </rect>
   </property>
@@ -21,6 +21,10 @@
        <property name="text">
         <string>...</string>
        </property>
+       <property name="icon">
+        <iconset resource="Icon.qrc">
+         <normaloff>:/resource/AddFile.svg</normaloff>:/resource/AddFile.svg</iconset>
+       </property>
       </widget>
      </item>
      <item>
@@ -28,12 +32,20 @@
        <property name="text">
         <string>...</string>
        </property>
+       <property name="icon">
+        <iconset resource="Icon.qrc">
+         <normaloff>:/resource/ConfigParameter.svg</normaloff>:/resource/ConfigParameter.svg</iconset>
+       </property>
       </widget>
      </item>
      <item>
       <widget class="QToolButton" name="tb_deleteMessage">
        <property name="text">
         <string>...</string>
+       </property>
+       <property name="icon">
+        <iconset resource="Icon.qrc">
+         <normaloff>:/resource/DeleteFile.svg</normaloff>:/resource/DeleteFile.svg</iconset>
        </property>
       </widget>
      </item>
@@ -53,37 +65,10 @@
     </layout>
    </item>
    <item>
-    <widget class="QTableWidget" name="tableWidget">
-     <column>
-      <property name="text">
-       <string>ID</string>
-      </property>
-     </column>
-     <column>
-      <property name="text">
-       <string>Type</string>
-      </property>
-     </column>
-     <column>
-      <property name="text">
-       <string>Dlc</string>
-      </property>
-     </column>
-     <column>
-      <property name="text">
-       <string>Tx Method</string>
-      </property>
-     </column>
-     <column>
-      <property name="text">
-       <string>delay</string>
-      </property>
-     </column>
-     <column>
-      <property name="text">
-       <string>period</string>
-      </property>
-     </column>
+    <widget class="QTableView" name="tableView">
+     <property name="selectionBehavior">
+      <enum>QAbstractItemView::SelectRows</enum>
+     </property>
     </widget>
    </item>
    <item>
@@ -98,7 +83,9 @@
    </item>
   </layout>
  </widget>
- <resources/>
+ <resources>
+  <include location="Icon.qrc"/>
+ </resources>
  <connections>
   <connection>
    <sender>buttonBox</sender>
