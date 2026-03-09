@@ -53,9 +53,9 @@ public:
                                     uint32_t recvRespTime,
                                     uint32_t recvRespTimeIfNRC78
                                     );//向某个端口发送数据
-    int readMessage(const std::string& port, DeBusProtocol_T p, RxDataMessage* message, c_uint32_t *realread, int maxtime);
+    int readMessage(const std::string& port, DeBusProtocol_T p, RxDataMessageExt* message, c_uint32_t *realread, int maxtime);
     int readMessage(const std::string& port, DeBusProtocol_T p, PRxMsgVec& vec, c_uint32_t* realread, int maxtime);
-    int readMessageBlocked(const std::string& port, DeBusProtocol_T p, RxDataMessage* message, c_uint32_t *realread, int maxtime);
+    int readMessageBlocked(const std::string& port, DeBusProtocol_T p, RxDataMessageExt* message, c_uint32_t *realread, int maxtime);
     int readMessageBlocked(const std::string& port, DeBusProtocol_T p, PRxMsgVec& vec, c_uint32_t* realread, int maxtime);
     int readOneDiagnoseMessage(const std::string& port, uByteArray& message, int maxtime);
 
@@ -106,8 +106,9 @@ public:
     int setHandleRxCallBack(C_HANDLE,RECV_FUNCITON_OBJECT);
     int clearHandleRxCallBack(C_HANDLE);
     int getHandleRxMsgNum(C_HANDLE,c_uint32_t*);
-    int readMessage(C_HANDLE handle, RxDataMessage* message, c_uint32_t *realread, int maxtime);
-    int readMessageBlocked(C_HANDLE handle, RxDataMessage* message, c_uint32_t *realread, int maxtime);
+
+    int readMessage(C_HANDLE handle, RxDataMessageExt* message, c_uint32_t *realread, int maxtime);
+    int readMessageBlocked(C_HANDLE handle, RxDataMessageExt* message, c_uint32_t *realread, int maxtime);
     int readMessage(C_HANDLE handle, PRxMsgVec& vec,c_uint32_t *realread,int maxtime);
     int readMessageBlocked(C_HANDLE handle, PRxMsgVec& vec,c_uint32_t *realread,int maxtime);
     int setHandleRecvBusLoadCallback(C_HANDLE handle,BUSLOAD_FUNCTION_OBJ);

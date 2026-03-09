@@ -80,6 +80,15 @@ uByteArray changeEndianToBytes(const T& t)
 }
 
 template <typename T>
+void pushToVector(uByteArray& dest,const T& t)
+{
+    static_assert(std::is_arithmetic_v<T>, "T必须为算数类型");
+    std::vector<uint8_t> vec(&t,&t+sizeof(T));
+    std::reverse(vec.begin(),vec.end());
+    dest.insert(dest.end(),vec.begin(),vec.end());
+}
+
+template <typename T>
 bool beginWith(const T& t1,const T& t2)
 {
     if(t1.empty())

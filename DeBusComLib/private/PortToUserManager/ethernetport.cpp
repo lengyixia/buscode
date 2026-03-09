@@ -1,10 +1,4 @@
-#include "ethernetport.h"
-
-EthernetPort::EthernetPort(const std::string &portname, const PortOption &opt, c_uint16_t maxbuffer):
-ListenSendPort(portname,opt,maxbuffer)
-{
-
-}
+﻿#include "ethernetport.h"
 
 EthernetPort::~EthernetPort()
 {
@@ -44,5 +38,10 @@ bool EthernetPort::protocolMatch(DeBusProtocol type)
 void EthernetPort::recvDiagnoseMessage(const SPData &data)
 {
 
+}
+
+PortBasic::RecvResult EthernetPort::recvDataMessage(const SPData &data, const std::string &portName)
+{
+    return NotListend;
 }
 

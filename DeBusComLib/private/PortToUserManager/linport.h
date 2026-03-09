@@ -70,12 +70,13 @@ enum LIN_VERSION{
 class LinPort : public ListenSendPort
 {
 public:
-    LinPort(const std::string &portname,const PortOption& op,uint16_t maxbuffer);
+    using ListenSendPort::ListenSendPort;
     ~LinPort();
     virtual bool protocolMatch(DeBusProtocol type)override;
     void recvDiagnoseMessage(const SPData& data) override;
     void setDoLinRecvFunction(DIAGDATA_FUNCTION_OBJ obj);
     void clearDoLinRecvFunction();
+    RecvResult recvDataMessage(const SPData& data,const std::string& portName);
     /// @date: 2024.09.12 change by mahg
     /// @brief:解决发3D时下位机不回复，提示超时问题
     virtual int sendDiagnoseData(const TxDataMessage* message, uint32_t maxWaitTime)override;

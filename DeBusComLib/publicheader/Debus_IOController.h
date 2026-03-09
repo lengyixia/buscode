@@ -101,19 +101,19 @@ DEBUS_EXPORT int     getMsgSignalMapping(const char* ioname,IOSignalInMsg* confi
 DEBUS_EXPORT int     delMsgSignalMapping(const char* ioname,c_uint8_t msgIndex);
 
 //驱动DO输出
-DEBUS_EXPORT int     DoOutput(const char* ioname,const tagDOOutput* output,c_uint16_t number);
+DEBUS_EXPORT int     DoOutput(const char* ioname,const tagDIOState* output,c_uint16_t number);
 //驱动AO输出
-DEBUS_EXPORT int     AoOutput(const char* ioname,const tagAOOutPut* output,c_uint16_t number);
-//采集一次DI
-DEBUS_EXPORT int     DIAcquisition(const char* ioname);
-//采集一次AI
-DEBUS_EXPORT int     AIAcquisition(const char* ioname,const c_uint16_t* index,c_uint16_t number);
-//读取信号的值
-DEBUS_EXPORT int     ReadSigValue(const char* ioname,const c_uint16_t* index,c_uint16_t number);
-//读取信号的值
-DEBUS_EXPORT int     ReadMsgData(const char* ioname,c_uint16_t msgindex);
+DEBUS_EXPORT int     AoOutput(const char* ioname,const tagAOValue* output,c_uint16_t number);
+//修改信号值
+DEBUS_EXPORT int     WriteSigValue(const char* ioname,const SigValue* value,c_uint16_t number);
+//发送消息
+DEBUS_EXPORT int     SendMsgByIndex(const char* ioname,const c_uint8_t* index,c_uint16_t number);
 
+//上传一次选中的端口/信号的的值（对于DIO会整体上传，index无用）,iotype为MsgType，接口不做任何事情直接返回。
+DEBUS_EXPORT int     UpLoadValue(const char* ioname,Type iotype,const c_uint8_t* index,c_uint16_t number);
 
+//设置用于接收IO数据的回调函数
+DEBUS_EXPORT int     setIODataCallbacker(const char* ioname,IOValueCallBacker cbs);
 
 #ifdef __cplusplus
 }

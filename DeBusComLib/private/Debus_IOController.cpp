@@ -655,7 +655,7 @@ int setMsgToMsgTable(const char *ioname, const IOMsgConfig *config, c_uint8_t nu
     {
         arr.push_back(config[i].index);
         auto& msgInfo=config[i].msgInfo;
-        arr.push_back(msgInfo.busType<<4|(msgInfo.busIndex&0xf));
+        arr.push_back(msgInfo.busType<<4|(msgInfo.msgIndex&0xf));
         arr.push_back(msgInfo.option);
         auto&& idarr=changeEndianToBytes(msgInfo.msgId);
         arr.insert(arr.end(),idarr.begin(),idarr.end());
@@ -681,7 +681,7 @@ int getMsgInMsgTable(const char *ioname, IOMsgConfig *config, c_uint8_t *number)
             config[i].index=response.at(i*sizePerMsg);
             auto& msgInfo= config[i].msgInfo;
             msgInfo.busType=response.at(i*sizePerMsg+1)>>4;
-            msgInfo.busIndex=response.at(i*sizePerMsg+1)&0xf;
+            msgInfo.msgIndex=response.at(i*sizePerMsg+1)&0xf;
             msgInfo.option=response.at(i*sizePerMsg+2);
             msgInfo.msgId=changeEndian(*reinterpret_cast<c_uint32_t*>(response.data()+i*sizePerMsg+3));
             msgInfo.dataLen=response.at(i*sizePerMsg+7);
@@ -867,4 +867,80 @@ int delMsgSignalMapping(const char *ioname, c_uint8_t msgIndex)
     arr.push_back(msgIndex);
     int ret=sendIOSetCommandCheckOk(port,arr);
     return ret;
+}
+
+int DoOutput(const char *ioname, const tagDIOState *output, c_uint16_t number)
+{
+    TxDataMessage msg;
+    msg.option.IoOption.ioOption=0x80|DIO;
+    msg.m_Id.canId=0;
+    uByteArray data;
+    for(c_uint16_t i=0;i<number;++i)
+    {
+        data.push_back(output[i].index);
+        pushToVector(data,output[i].para.frequency);
+        pushToVector(data,output[i].para.duty);
+        data.push_back(output[i].state);
+    }
+    msg.data=data.data();
+    msg.dataLen=data.size();
+    return Usermanager->sendMessage(ioname,Proto_IOControl,&msg,false);
+}
+
+int AoOutput(const char *ioname, const tagAOValue *output, c_uint16_t number)
+{
+    TxDataMessage msg;
+    msg.option.IoOption.ioOption=0x80|AO;
+    msg.m_Id.canId=0;
+    uByteArray data;
+    for(c_uint16_t i=0;i<number;++i)
+    {
+        data.push_back(output[i].index);
+        pushToVector(data,output[i].value);
+    }
+    msg.data=data.data();
+    msg.dataLen=data.size();
+    return Usermanager->sendMessage(ioname,Proto_IOControl,&msg,false);
+}
+
+
+
+int UpLoadValue(const char *ioname, Type iotype, const c_uint8_t *index, c_uint16_t number)
+{
+    if(MsgType==iotype)
+        return SUCCESS;
+    TxDataMessage msg;
+    msg.option.IoOption.ioOption=0x00|iotype;
+    msg.m_Id.canId=0;
+    uByteArray data;
+    if(iotype!=DIO)
+    {
+        for(c_uint16_t i=0;i<number;++i)
+        {
+            data.push_back(index[i]);
+        }
+    }
+    msg.data=data.data();
+    msg.dataLen=data.size();
+    return Usermanager->sendMessage(ioname,Proto_IOControl,&msg,false);
+}
+
+int SendMsgByIndex(const char *ioname, const c_uint8_t *index, c_uint16_t number)
+{
+    TxDataMessage msg;
+    msg.option.IoOption.ioOption=0x00|MsgType;
+    msg.m_Id.canId=0;
+    uByteArray data;
+    for(c_uint16_t i=0;i<number;++i)
+        {
+            data.push_back(index[i]);
+        }
+    msg.data=data.data();
+    msg.dataLen=data.size();
+    return Usermanager->sendMessage(ioname,Proto_IOControl,&msg,false);
+}
+
+int setIODataCallbacker(const char *ioname, IOValueCallBacker cbs)
+{
+
 }

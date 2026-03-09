@@ -864,8 +864,8 @@ int     RecvCanMsg(const c_int8_t *portname,
                      )
 {
     std::string port(portname);
-    RxDataMessage rxMess;
-    memset(&rxMess,0,sizeof(RxDataMessage));
+    RxDataMessageExt rxMess;
+    memset(&rxMess,0,sizeof(RxDataMessageExt));
     c_uint32_t leng=1;
     int ret=Usermanager->readMessage(port,Proto_CAN,&rxMess,&leng,maxWaitTime);
     if(ret)
@@ -879,7 +879,7 @@ int     RecvCanMsg(const c_int8_t *portname,
     rxMess.isTx?SET_BIT(ff,0):ff;
     *flag=ff;
     *id=rxMess.m_Id.canId;
-    memcpy(dataptr,rxMess.data,rxMess.dataLeng);
+    memcpy(dataptr,rxMess.dataptr,rxMess.dataLeng);
     *readDataLen=rxMess.dataLeng;
 
     memcpy(timeinfo,&rxMess.m_timestamp,sizeof(c_uint64_t));
@@ -893,13 +893,13 @@ int     ClearCanRecvQueue(c_int8_t *portname)
     return Usermanager->clearRxMessageBuffer(port,Proto_CAN);
 }
 
-static void analysisCandata(CanRecvCallBack callback,PRxMsg messag)
+static void analysisCandata(CanRecvCallBack callback,PRxMsgExt messag)
 {
     c_uint8_t ff=0;
     ff=messag->option.CanOption.option;
     messag->isTx?SET_BIT(ff,0):ff;
     uint16_t ecode=messag->m_errCode.errCodeRaw;
-    callback(ff,messag->m_Id.canId,messag->dataLeng,messag->data
+    callback(ff,messag->m_Id.canId,messag->dataLeng,messag->dataptr
              ,messag->m_timestamp.alltime,ecode,messag->frameName,messag->chnName);
 }
 
@@ -1223,8 +1223,8 @@ int  GetCanSignalsInFrame(const char *chnName, const char *frameName, char signa
 int  RecvCanMsgExt(const c_int8_t *portname, c_uint8_t *flag, c_uint32_t *id, c_uint8_t *dataptr, c_uint8_t *readDataLen, c_uint64_t *timeinfo, c_uint16_t *errCode, c_int8_t msgName[120], c_uint32_t maxWaitTime)
 {
     std::string port(portname);
-    RxDataMessage rxMess;
-    memset(&rxMess,0,sizeof(RxDataMessage));
+    RxDataMessageExt rxMess;
+    memset(&rxMess,0,sizeof(RxDataMessageExt));
     c_uint32_t leng=1;
     int ret=Usermanager->readMessage(port,Proto_CAN,&rxMess,&leng,maxWaitTime);
     if(ret)
@@ -1238,34 +1238,11 @@ int  RecvCanMsgExt(const c_int8_t *portname, c_uint8_t *flag, c_uint32_t *id, c_
     rxMess.isTx?SET_BIT(ff,0):ff;
     *flag=ff;
     * id=rxMess.m_Id.canId;
-    memcpy(dataptr,rxMess.data,rxMess.dataLeng);
+    memcpy(dataptr,rxMess.dataptr,rxMess.dataLeng);
     * readDataLen=rxMess.dataLeng;
 
     memcpy(timeinfo,&rxMess.m_timestamp,sizeof(c_uint64_t));
     *errCode=rxMess.m_errCode.errCodeRaw;
-    strncpy(msgName,rxMess.frameName,120);
-    return SUCCESS;
-}
-
-int wbRecvMsgByCanHandleExt(const C_HANDLE h, c_uint8_t *flag, c_uint32_t *id, c_uint8_t *data, c_uint8_t *dataLen, c_uint64_t *timeStamp, c_uint16_t *errCode, c_uint32_t maxWaitTime, c_int8_t msgName[120], c_int8_t portName[20])
-{
-    RxDataMessage rxMess;
-    c_uint32_t leng=1;
-    int ret=Usermanager->readMessage(h,&rxMess,&leng,maxWaitTime);
-    if(ret)
-        return ret;
-    if(*dataLen<rxMess.dataLeng)
-        return ERR_NO_ENOUGH_SPACE;
-    c_uint8_t ff=0;
-    ff=rxMess.option.CanOption.option;
-    rxMess.isTx?SET_BIT(ff,0):ff;
-    *flag=ff;
-    * id=rxMess.m_Id.canId;
-    memcpy(data,rxMess.data,rxMess.dataLeng);
-    * dataLen=rxMess.dataLeng;
-    memcpy(timeStamp,&rxMess.m_timestamp,sizeof(c_uint64_t));
-    *errCode=rxMess.m_errCode.errCodeRaw;
-    strncpy(portName,rxMess.chnName,MAX_PORTNAME_LEN);
     strncpy(msgName,rxMess.frameName,120);
     return SUCCESS;
 }

@@ -9,7 +9,7 @@
 PortBasic::PortBasic(uint16_t maxbuffer, bool enablePolling):
     maxDataBufferLen(maxbuffer+MAX_OVER_BUFFER),m_enablePolling(enablePolling)
 {
-
+    lastReadBuffer.resize(maxDataBufferLen);
 }
 
 PortBasic::~PortBasic()
@@ -43,140 +43,6 @@ void PortBasic::clearFilter()
 {
     std::unique_lock<std::mutex> lock(filterMutex);
     msgFilterMap.clear();
-}
-
-
-PortBasic::RecvResult PortBasic::recvDataMessage(const SPData &data, const std::string &portName)
-{
-    if(data->size()<17)
-        return DataLengthError;
-    //下位机上传值为时间戳的微秒值
-    c_uint64_t time_Us;
-    time_Us=changeEndian(*(c_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
-    if(data->at(0)==Proto_FLEXRAY)
-    {
-        if(!ifMessageMatchFilter(data))
-            return FilterNotMatch;
-        {
-            std::unique_lock<std::mutex> lock(cbFunctionMutex);
-            if(callBackFunction!=nullptr)
-            {
-                PRxMsg msg(new RxDataMessage);
-                msg->m_timestamp.stamp.time_t=time_Us/1000000;
-                msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
-                msg->m_timestamp.stamp.microsecond=time_Us%1000;
-                msg->protocol=BusFLEXRAY;
-                /// @date: 2024.12.25 change by mahg
-                /// @brief:Errcode改为一个联合体，提升效率
-                // msg->m_errCode.moduleName=(emModuleName)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
-                // msg->m_errCode.codeNumber=(emErrorCode)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
-                //改为
-                /// @date: 2024.12.30 change by mahg
-                /// @brief:高低字节序和过去反掉了,添加 changendian
-                msg->m_errCode.errCodeRaw=changeEndian(*(c_uint16_t*)(data->data()+data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
-
-                //---------------------------------------------------
-                msg->isTx=data->at(1)&0x40;
-                msg->m_Id.flexrayId.slotId=((data->at(2)&0x7)<<8)+data->at(3);
-                if(msg->isTx)
-                {
-                    /// @date: 2026.01.22 change by mahg
-                    /// @brief:添加解析FR AB通道功能
-                    // msg->option.FrOption.frOption= data->at(4);
-                    msg->option.FrOption.frOption= data->at(4)<<6;
-
-                    msg->m_Id.flexrayId.offset=data->at(5);
-                    msg->m_Id.flexrayId.repetition=data->at(6);
-                    msg->option.FrOption.cycleCount=0;
-                }
-                else
-                {
-                    /// @date: 2026.01.22 change by mahg
-                    /// @brief:添加解析FR AB通道功能
-                    msg->option.FrOption.frOption=data->at(4)<<6;
-
-                    msg->option.FrOption.cycleCount=data->at(5);
-                    msg->m_Id.flexrayId.offset=0;
-                    msg->m_Id.flexrayId.repetition=0;
-                }
-                auto&& IdCalcFunction=Usermanager->getCalIdFunc(portName);
-                if(IdCalcFunction)
-                {
-
-                    std::string msgName;
-                    IdCalcFunction(msg->option.FrOption.cycleCount,msg->m_Id,msgName);
-                    strncpy(msg->frameName,msgName.c_str(),120);
-                }
-                int dataleng=data->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
-                msg->dataLeng=dataleng;
-                memcpy(msg->data,data->data()+sizeof(MessageID)+3,dataleng);
-                strncpy((char*)msg->chnName,portName.c_str(),MAX_PORTNAME_LEN);
-                callBackFunction(std::move(msg));
-                return RecvSuccess;
-            }
-        }
-        /// @date: 2024.08.28 change by mahg
-        /// @brief:从函数指针前移动到后面，注册了接收函数，不需要启用enable，也能收到
-        if(!ifPortListened(portName))
-            return NotListend;
-        PPortNameData dt(std::make_shared<PortNameData>(portName,data));
-        DeviceRawData.enqueue(std::move(dt));
-        checkRxBufferSize();
-        return RecvSuccess;
-    }
-
-    //非flexray数据
-    if(!ifMessageMatchFilter(data))
-        return FilterNotMatch;
-    {
-        std::unique_lock<std::mutex> lock(cbFunctionMutex);
-        if(callBackFunction!=nullptr)
-        {
-            PRxMsg msg(new RxDataMessage);
-            memcpy(&(msg->m_Id),data->data()+3,sizeof(MessageID));
-            msg->m_Id.canId=changeEndian(msg->m_Id.canId);
-            msg->m_timestamp.stamp.time_t=time_Us/1000000;
-            msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
-            msg->m_timestamp.stamp.microsecond=time_Us%1000;
-            msg->protocol=getBusFromProtocol((DeBusProtocol)data->at(0));
-
-            /// @date: 2024.12.25 change by mahg
-            /// @brief:Errcode改为一个联合体，提升效率
-            // msg->m_errCode.moduleName=(emModuleName)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
-            // msg->m_errCode.codeNumber=(emErrorCode)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
-            /// @date: 2024.12.30 change by mahg
-            /// @brief:高低字节序和过去反掉了
-            msg->m_errCode.errCodeRaw=changeEndian(*(c_uint16_t*)(data->data()+data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
-
-
-            msg->isTx=data->at(1)&0x40;
-            msg->option.CanOption.option=data->at(2);
-            int dataleng=data->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
-            msg->dataLeng=dataleng;
-            memcpy(msg->data,data->data()+sizeof(MessageID)+3,dataleng);
-            strncpy((char*)msg->chnName,portName.c_str(),MAX_PORTNAME_LEN);
-
-            auto&& IdCalcFunction=Usermanager->getCalIdFunc(portName);
-            if(IdCalcFunction)
-            {
-
-                std::string msgName;
-                IdCalcFunction(msg->option.FrOption.cycleCount,msg->m_Id,msgName);
-                strncpy(msg->frameName,msgName.c_str(),120);
-            }
-
-            callBackFunction(std::move(msg));
-            return RecvSuccess;
-        }
-    }
-    /// @date: 2024.08.28 change by mahg
-    /// @brief:从函数指针前移动到后面，注册了接收函数，不需要启用enable，也能收到
-    if(!ifPortListened(portName))
-        return NotListend;
-    PPortNameData dt(std::make_shared<PortNameData>(portName,data));
-    DeviceRawData.enqueue(std::move(dt));
-    checkRxBufferSize();
-    return RecvSuccess;
 }
 
 void PortBasic::recvBusLoadMessage(const SPData &data, const std::string &portName)
@@ -282,18 +148,19 @@ void PortBasic::recvBusStatisticMessage(const SPData &data, const std::string &p
     return;
 }
 
-int PortBasic::readDataMessages(RxDataMessage *msg, c_uint32_t *realnum, uint64_t waitTime)
+int PortBasic::readDataMessages(RxDataMessageExt *msg, c_uint32_t *realnum, uint64_t waitTime)
 {
     if(!msg||!realnum||*realnum==0)
             return ERR_FUNCTION_WRONG_PARAMIT;
-    std::vector<PPortNameData> data(*realnum);
+    if(*realnum>maxDataBufferLen)
+        *realnum=maxDataBufferLen;
     int truenumber=0;
-    int num=DeviceRawData.wait_dequeue_bulk_timed(data.begin(),data.size(),waitTime);
+    int num=DeviceRawData.wait_dequeue_bulk_timed(lastReadBuffer.begin(),*realnum,waitTime);
     if(num)
     {
         for(int i=0;i<num;i++)
         {
-            auto& pdt=data[i]->second;
+            auto& pdt=lastReadBuffer[i]->second;
             if(pdt->size()<17) //数据不符合规则，丢弃
                 continue;
             c_uint64_t time_Us;
@@ -329,7 +196,7 @@ int PortBasic::readDataMessages(RxDataMessage *msg, c_uint32_t *realnum, uint64_
             }
 
 
-            auto&& IdCalcFunction=Usermanager->getCalIdFunc(data[i]->first);
+            auto&& IdCalcFunction=Usermanager->getCalIdFunc(lastReadBuffer[i]->first);
             if(IdCalcFunction)
             {
 
@@ -338,7 +205,7 @@ int PortBasic::readDataMessages(RxDataMessage *msg, c_uint32_t *realnum, uint64_
                 strncpy(msg[i].frameName,msgName.c_str(),120);
             }
 
-            strncpy((char*)msg[i].chnName,data[i]->first.c_str(),MAX_PORTNAME_LEN);
+            strncpy((char*)msg[i].chnName,lastReadBuffer[i]->first.c_str(),MAX_PORTNAME_LEN);
             msg[i].m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
             msg[i].m_timestamp.stamp.time_t=time_Us/1000000;
             msg[i].m_timestamp.stamp.microsecond=time_Us%1000;
@@ -354,7 +221,7 @@ int PortBasic::readDataMessages(RxDataMessage *msg, c_uint32_t *realnum, uint64_
 
             int dataleng=pdt->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
             msg[i].dataLeng=dataleng;
-            memcpy(msg[i].data,pdt->data()+sizeof(MessageID)+3,dataleng);
+            msg[i].dataptr=pdt->data()+sizeof(MessageID)+3;
             truenumber++;
         }
         if(truenumber)
@@ -370,21 +237,22 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, c_uint32_t *realnum, uint64_t wa
 {
     if(*realnum==0)
     *realnum=1;
-    std::vector<PPortNameData> data(*realnum);
+    if(*realnum>maxDataBufferLen)
+        *realnum=maxDataBufferLen;
     int num=0;
-    num=DeviceRawData.wait_dequeue_bulk_timed(data.begin(),*realnum,waitTime);
+    num=DeviceRawData.wait_dequeue_bulk_timed(lastReadBuffer.begin(),*realnum,waitTime);
     int truenumber=0;
     if(num)
     {
         vec.reserve(num);
         for(int i=0;i<num;i++)
         {
-            auto& pdt=data[i]->second;
+            auto& pdt=lastReadBuffer[i]->second;
             if(pdt->size()<17) //数据不符合规则，丢弃
                 continue;
-            PRxMsg msg;
+            PRxMsgExt msg;
             try{
-                msg.reset(new RxDataMessage{});
+                msg.reset(new RxDataMessageExt{});
             }
             catch(std::bad_alloc&){
                 return  ERR_NO_ENOUGH_MEMORY;
@@ -423,7 +291,7 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, c_uint32_t *realnum, uint64_t wa
                 msg->option.CanOption.option=pdt->at(2);
             }
 
-            auto&& IdCalcFunction=Usermanager->getCalIdFunc(data[i]->first);
+            auto&& IdCalcFunction=Usermanager->getCalIdFunc(lastReadBuffer[i]->first);
             if(IdCalcFunction)
             {
                 std::string msgName;
@@ -431,7 +299,7 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, c_uint32_t *realnum, uint64_t wa
                 strncpy(msg->frameName,msgName.c_str(),120);
             }
 
-            strncpy(msg->chnName,data[i]->first.c_str(),MAX_PORTNAME_LEN);
+            strncpy(msg->chnName,lastReadBuffer[i]->first.c_str(),MAX_PORTNAME_LEN);
 
             msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
             msg->m_timestamp.stamp.time_t=time_Us/1000000;
@@ -447,7 +315,7 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, c_uint32_t *realnum, uint64_t wa
 
             int dataleng=pdt->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
             msg->dataLeng=dataleng;
-            memcpy(msg->data,pdt->data()+sizeof(MessageID)+3,dataleng);
+            msg->dataptr=pdt->data()+sizeof(MessageID)+3;
             vec.emplace_back(std::move(msg));
             truenumber++;
         }
@@ -460,22 +328,24 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, c_uint32_t *realnum, uint64_t wa
     return NO_MESSAGE_RECIEVED;
 }
 
-int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, c_uint32_t *realnum, uint64_t waitTime)
+int PortBasic::readDataMessagesBlocked(RxDataMessageExt *msg, c_uint32_t *realnum, uint64_t waitTime)
 {
     if(!msg||!realnum||*realnum==0)
         return ERR_FUNCTION_WRONG_PARAMIT;
-    std::vector<PPortNameData> databufer(*realnum);
+    if(*realnum>maxDataBufferLen)
+        *realnum=maxDataBufferLen;
     size_t truenumber=0;
+    size_t allReadNum=0;
     std::chrono::time_point<chrono::steady_clock> startTime=std::chrono::steady_clock::now();
-    while(truenumber<*realnum)
+    while(allReadNum<*realnum)
     {
-        int read=DeviceRawData.try_dequeue_bulk(databufer.begin(),databufer.size()-truenumber);
-        if(read)
+        int thistimeread=DeviceRawData.try_dequeue_bulk(lastReadBuffer.begin()+allReadNum,*realnum-allReadNum);
+        if(thistimeread)
         {
-            int thisread=0;
-            for(int m=0;m<read;m++)
+            int validread=0;
+            for(int m=0;m<thistimeread;m++)
             {
-                auto& pda=databufer[m];
+                auto& pda=lastReadBuffer[m+allReadNum];
                 auto& pdt=pda->second;
                 if(pdt->size()<17) //数据不符合规则，丢弃
                     continue;
@@ -538,21 +408,28 @@ int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, c_uint32_t *realnum, 
 
                 int dataleng=pdt->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
                 msg[index].dataLeng=dataleng;
-                memcpy(msg[index].data,pdt->data()+sizeof(MessageID)+3,dataleng);
-                thisread++;
+                msg[index].dataptr=pdt->data()+sizeof(MessageID)+3;
+                validread++;
             }
-            truenumber += thisread;
-        }
-        if(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-startTime).count()>waitTime)
-        {
+            allReadNum += thistimeread;
+            truenumber += validread;
             if(*realnum==truenumber)
                 return SUCCESS;
-            *realnum=truenumber;
-            return  NOT_ENOUGH_MSG_RECV_IN_TIME;
         }
-        if(!read)//没读到数据，休眠1ms
+        else
+        {
+            if((uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-startTime).count()>waitTime)
+            {
+                *realnum=truenumber;
+                return  NOT_ENOUGH_MSG_RECV_IN_TIME;
+            }
+            //没读到数据，休眠下再读
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
     }
+
+    //BUFFER堵满了，但是有效数据不够
+    *realnum=truenumber;
     return SUCCESS;
 }
 
@@ -560,23 +437,27 @@ int PortBasic::readDataMessagesBlocked(PRxMsgVec &vec, c_uint32_t *realnum, uint
 {
     if(*realnum==0)
         *realnum=1;
-    std::vector<PPortNameData> data(*realnum);
+    if(*realnum>maxDataBufferLen)
+        *realnum=maxDataBufferLen;
     size_t truenumber=0;
+    size_t allReadNum=0;
     std::chrono::time_point<chrono::steady_clock> startTime=std::chrono::steady_clock::now();
     vec.reserve(vec.size()+*realnum);
-    while(truenumber<*realnum)
+    while(allReadNum<*realnum)
     {
-        int num=DeviceRawData.try_dequeue_bulk(data.begin(),data.size()-truenumber);
-        if(num)
+        int thistimeread=DeviceRawData.try_dequeue_bulk(lastReadBuffer.begin()+allReadNum,*realnum-allReadNum);
+        if(thistimeread)
         {
-            for(int i=0;i<num;i++)
+            int validread=0;
+            for(int i=0;i<thistimeread;i++)
             {
-                auto& pdt=data[i]->second;
+                auto& pdu=lastReadBuffer[i+allReadNum];
+                auto& pdt=pdu->second;
                 if(pdt->size()<17) //数据不符合规则，丢弃
                     continue;
-                PRxMsg msg;
+                PRxMsgExt msg;
                 try{
-                    msg.reset(new RxDataMessage{});
+                    msg.reset(new RxDataMessageExt{});
                 }
                 catch(std::bad_alloc&){
                     return  ERR_NO_ENOUGH_MEMORY;
@@ -615,7 +496,7 @@ int PortBasic::readDataMessagesBlocked(PRxMsgVec &vec, c_uint32_t *realnum, uint
                     msg->option.CanOption.option=pdt->at(2);
                 }
 
-                auto&& IdCalcFunction=Usermanager->getCalIdFunc(data[i]->first);
+                auto&& IdCalcFunction=Usermanager->getCalIdFunc(pdu->first);
                 if(IdCalcFunction)
                 {
                     std::string msgName;
@@ -623,7 +504,7 @@ int PortBasic::readDataMessagesBlocked(PRxMsgVec &vec, c_uint32_t *realnum, uint
                     strncpy(msg->frameName,msgName.c_str(),120);
                 }
 
-                strncpy(msg->chnName,data[i]->first.c_str(),MAX_PORTNAME_LEN);
+                strncpy(msg->chnName,pdu->first.c_str(),MAX_PORTNAME_LEN);
 
                 msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
                 msg->m_timestamp.stamp.time_t=time_Us/1000000;
@@ -639,22 +520,28 @@ int PortBasic::readDataMessagesBlocked(PRxMsgVec &vec, c_uint32_t *realnum, uint
 
                 int dataleng=pdt->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
                 msg->dataLeng=dataleng;
-                memcpy(msg->data,pdt->data()+sizeof(MessageID)+3,dataleng);
+                msg->dataptr=pdt->data()+sizeof(MessageID)+3;
                 vec.emplace_back(std::move(msg));
-                truenumber++;
+                validread++;
             }
-
-        }
-        if(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-startTime).count()>waitTime)
-        {
+            allReadNum += thistimeread;
+            truenumber += validread;
             if(*realnum==truenumber)
                 return SUCCESS;
-            *realnum=truenumber;
-            return  NOT_ENOUGH_MSG_RECV_IN_TIME;
         }
-        if(!num) //没读到数据，休眠1ms
+        else
+        {
+            if((uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-startTime).count()>waitTime)
+            {
+                *realnum=truenumber;
+                return  NOT_ENOUGH_MSG_RECV_IN_TIME;
+            }
+            //没读到数据，休眠1ms
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
     }
+    //BUFFER读满了，但是有效数据不够
+    *realnum=truenumber;
     return SUCCESS;
 }
 

@@ -3,6 +3,7 @@
 #include "linport.h"
 #include "flexrayport.h"
 #include "ethernetport.h"
+#include "ioport.h"
 
 FactoryGlobal::FactoryGlobal()
 {
@@ -129,6 +130,9 @@ ListenSendPort *CreatPort(const std::string &portname, PortOption option, c_uint
         break;
     case Proto_ETHERNET:
         basic=new EthernetPort(portname,option,maxbuffer);
+        break;
+    case Proto_IOControl:
+        basic=new IOPort(portname,option,maxbuffer);
         break;
     default:
         break;

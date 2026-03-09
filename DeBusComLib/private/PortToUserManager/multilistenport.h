@@ -1,4 +1,4 @@
-#ifndef MULTILISTENPORT_H
+﻿#ifndef MULTILISTENPORT_H
 #define MULTILISTENPORT_H
 
 #include "portbasic.h"
@@ -13,7 +13,7 @@ public:
     void removeListenPort(const std::string& str)override;
     bool ifMessageMatchFilter(const SPData& data)override;
     bool ifPortListened(const std::string& str)override;
-
+    RecvResult recvDataMessage(const SPData& data,const std::string& portName);
 private:
     std::vector<std::string> portListenList;
 };

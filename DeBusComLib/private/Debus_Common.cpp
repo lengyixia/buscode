@@ -35,6 +35,23 @@ const char APP_SETTINGSVARIANT_STR[]    = "DyProject";
 const char LOG_FILE_NAME[]              = "wbliblog.txt";
 }
 
+int converMsgExtToMsg(RxDataMessage& dest,const RxDataMessageExt& src)
+{
+    dest.m_Id=src.m_Id;
+    dest.dataLeng=src.dataLeng;
+    dest.m_errCode=src.m_errCode;
+    dest.m_timestamp=src.m_timestamp;
+    dest.option=src.option;
+    dest.isTx=src.isTx;
+    strcpy(dest.chnName,src.chnName);
+    strcpy(dest.frameName,src.frameName);
+    dest.protocol=src.protocol;
+
+    bool b= src.dataLeng>sizeof(RxDataMessage::data);
+    memcpy(dest.data,src.dataptr,b?sizeof(RxDataMessage::data):src.dataLeng);
+    return b?DATALEN_OVER_BUFFER_LEN:SUCCESS;
+}
+
 static std::string getLogFilePath()
 {
 #if defined(__WIN32__)
@@ -167,7 +184,7 @@ int  SendMsg(const c_int8_t *portname, TxDataMessage* mess)
     return Usermanager->sendMessage(port,NOT_CERTAIN,mess,false);
 }
 
-static void dealMsgRecvCallBakc(FUNCTIONCALLBACK callback,PRxMsg&& msg){
+static void dealMsgRecvCallBakc(FUNCTIONCALLBACK callback,PRxMsgExt&& msg){
     callback(msg.get());
 }
 
@@ -260,7 +277,16 @@ int  DebusLibInit()
 int  RecvMsg(const c_int8_t *portname, RxDataMessage *message, c_uint32_t *realReadNum, c_uint32_t maxWaitTime)
 {
     std::string port(portname);
-  return Usermanager->readMessage(port,NOT_CERTAIN,message,realReadNum,maxWaitTime);
+    PRxMsgVec msgVec;
+    int ret= Usermanager->readMessage(port,NOT_CERTAIN,msgVec,realReadNum,maxWaitTime);
+    if(!ret)
+    {
+        for(c_uint32_t i=0;i<*realReadNum;++i)
+        {
+            ret|=converMsgExtToMsg(message[i],*msgVec[i]);
+        }
+    }
+    return ret;
 }
 
 int  SetLogLevel(c_uint8_t level,const char* logDir)
@@ -361,7 +387,16 @@ int  RecvMsgByHandle(const C_HANDLE handle,
                         c_uint32_t maxWaitTime /*最长等待时间，为0时读取10ms*/
                         )
 {
-  return Usermanager->readMessage(handle,message,bufferlen,maxWaitTime);
+    PRxMsgVec msgVec;
+    int ret= Usermanager->readMessage(handle,msgVec,bufferlen,maxWaitTime);
+    if(!ret)
+    {
+        for(c_uint32_t i=0;i<*bufferlen;++i)
+        {
+            ret|=converMsgExtToMsg(message[i],*msgVec[i]);
+        }
+    }
+    return ret;
 }
 
 
@@ -1164,12 +1199,30 @@ int encodeDataByPhy(c_uint8_t *dest, c_uint32_t startBit, c_uint8_t bitSize, c_u
 int  RecvMsgBlocked(const c_int8_t *chnName, RxDataMessage *msg, c_uint32_t *msgNum, c_uint32_t maxWaitTime)
 {
     std::string port(chnName);
-    return Usermanager->readMessageBlocked(port,NOT_CERTAIN,msg,msgNum,maxWaitTime);
+    PRxMsgVec msgVec;
+    int ret= Usermanager->readMessageBlocked(port,NOT_CERTAIN,msgVec,msgNum,maxWaitTime);
+    if(!ret)
+    {
+        for(c_uint32_t i=0;i<*msgNum;++i)
+        {
+            ret|=converMsgExtToMsg(msg[i],*msgVec[i]);
+        }
+    }
+    return ret;
 }
 
 int  RecvMsgBlockedByHandle(const C_HANDLE handle, RxDataMessage *msg, c_uint32_t *msgNum, c_uint32_t maxWaitTime)
 {
-    return Usermanager->readMessageBlocked(handle,msg,msgNum,maxWaitTime);
+    PRxMsgVec msgVec;
+    int ret= Usermanager->readMessageBlocked(handle,msgVec,msgNum,maxWaitTime);
+    if(!ret)
+    {
+        for(c_uint32_t i=0;i<*msgNum;++i)
+        {
+            ret|=converMsgExtToMsg(msg[i],*msgVec[i]);
+        }
+    }
+    return ret;
 }
 
 void parseReturnCodeToString(int ret, CodeString str)
@@ -1666,3 +1719,25 @@ int calcUdsKeyFromSeed(const char *dllPath,
     return ret;
 }
 
+
+int RecvMsgExt(const c_int8_t *chnName, RxDataMessageExt *msg, c_uint32_t *msgNum, c_uint32_t maxWaitTime)
+{
+    std::string port(chnName);
+    return Usermanager->readMessage(port,NOT_CERTAIN,msg,msgNum,maxWaitTime);
+}
+
+int RecvMsgBlockedExt(const c_int8_t *chnName, RxDataMessageExt *msg, c_uint32_t *msgNum, c_uint32_t maxWaitTime)
+{
+    std::string port(chnName);
+    return Usermanager->readMessageBlocked(port,NOT_CERTAIN,msg,msgNum,maxWaitTime);
+}
+
+int RecvMsgByHandleExt(const C_HANDLE handle, RxDataMessageExt *msg, c_uint32_t *msgNum, c_uint32_t maxWaitTime)
+{
+    return Usermanager->readMessage(handle,msg,msgNum,maxWaitTime);
+}
+
+int RecvMsgBlockedByHandleExt(const C_HANDLE handle, RxDataMessageExt *msg, c_uint32_t *msgNum, c_uint32_t maxWaitTime)
+{
+    return Usermanager->readMessageBlocked(handle,msg,msgNum,maxWaitTime);
+}

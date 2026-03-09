@@ -431,6 +431,21 @@ DEBUS_EXPORT int     RecvMsgBlocked(const c_int8_t *chnName,
                                          c_uint32_t *msgNum,
                                          c_uint32_t maxWaitTime
                                          );
+/// @date: 2026.03.05 change by mahg
+/// @brief:添加使用RxDataMessageExt结构体接收数据的接口
+DEBUS_EXPORT int     RecvMsgExt(const c_int8_t *chnName,
+                         RxDataMessageExt* msg,
+                         c_uint32_t *msgNum,
+                         c_uint32_t maxWaitTime
+                         );
+/// @date: 2025.06.09 add by mahg
+/// @brief:block to recv max *msgNum msg or overtime.
+DEBUS_EXPORT int     RecvMsgBlockedExt(const c_int8_t *chnName,
+                                RxDataMessageExt* msg,
+                                c_uint32_t *msgNum,
+                                c_uint32_t maxWaitTime
+                                );
+
 
 /*!
  *  By registering callback functions to receive messages, the same port can only register one callback function at a time.
@@ -562,6 +577,11 @@ DEBUS_EXPORT int     RecvMsgByHandle(const C_HANDLE handle,
                                        c_uint32_t *msgNum,
                                        c_uint32_t maxWaitTime
                                        );
+DEBUS_EXPORT int     RecvMsgByHandleExt(const C_HANDLE handle,
+                                 RxDataMessageExt* msg,
+                                 c_uint32_t *msgNum,
+                                 c_uint32_t maxWaitTime
+                                 );
 /**
  * @brief  RecvMsgBlockedByHandle：从句柄接收固定个数消息,此函数会block，直到接收到最大数目或超时
  * @param handle：句柄
@@ -575,6 +595,11 @@ DEBUS_EXPORT int     RecvMsgBlockedByHandle(const C_HANDLE handle,
                                        c_uint32_t *msgNum,
                                        c_uint32_t maxWaitTime
                                        );
+DEBUS_EXPORT int     RecvMsgBlockedByHandleExt(const C_HANDLE handle,
+                                        RxDataMessageExt* msg,
+                                        c_uint32_t *msgNum,
+                                        c_uint32_t maxWaitTime
+                                        );
 
 
 

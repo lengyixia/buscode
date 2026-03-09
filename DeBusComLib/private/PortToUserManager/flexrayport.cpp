@@ -1,11 +1,6 @@
 ﻿#include "flexrayport.h"
 #include "global/factoryglobal.h"
-FlexrayPort::FlexrayPort(const std::string &portname, const PortOption & opti, c_uint16_t maxbuffer):
-ListenSendPort(portname,opti,maxbuffer)
-{
-    for(int i=0;i<MAXINDEX;i++)
-        indexUsed[i]=false;
-}
+#include "usermanager.h"
 
 FlexrayPort::~FlexrayPort()
 {
@@ -125,6 +120,83 @@ int FlexrayPort::getMsgIndex(const MessageID &id)
         index=iter->second;
     }
     return index;
+}
+
+PortBasic::RecvResult FlexrayPort::recvDataMessage(const SPData &data, const std::string &portName)
+{
+    if(data->size()<17)
+        return DataLengthError;
+    if(!ifMessageMatchFilter(data))
+        return FilterNotMatch;
+    {
+        std::unique_lock<std::mutex> lock(cbFunctionMutex);
+        if(callBackFunction!=nullptr)
+        {
+            //下位机上传值为时间戳的微秒值
+            c_uint64_t time_Us;
+            time_Us=changeEndian(*(c_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
+            PRxMsgExt msg(new RxDataMessageExt);
+            msg->m_timestamp.stamp.time_t=time_Us/1000000;
+            msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
+            msg->m_timestamp.stamp.microsecond=time_Us%1000;
+            msg->protocol=BusFLEXRAY;
+            /// @date: 2024.12.25 change by mahg
+            /// @brief:Errcode改为一个联合体，提升效率
+            // msg->m_errCode.moduleName=(emModuleName)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t));
+            // msg->m_errCode.codeNumber=(emErrorCode)data->at(data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)+1);
+            //改为
+            /// @date: 2024.12.30 change by mahg
+            /// @brief:高低字节序和过去反掉了,添加 changendian
+            msg->m_errCode.errCodeRaw=changeEndian(*(c_uint16_t*)(data->data()+data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
+
+            //---------------------------------------------------
+            msg->isTx=data->at(1)&0x40;
+            msg->m_Id.flexrayId.slotId=((data->at(2)&0x7)<<8)+data->at(3);
+            if(msg->isTx)
+            {
+                /// @date: 2026.01.22 change by mahg
+                /// @brief:添加解析FR AB通道功能
+                // msg->option.FrOption.frOption= data->at(4);
+                msg->option.FrOption.frOption= data->at(4)<<6;
+
+                msg->m_Id.flexrayId.offset=data->at(5);
+                msg->m_Id.flexrayId.repetition=data->at(6);
+                msg->option.FrOption.cycleCount=0;
+            }
+            else
+            {
+                /// @date: 2026.01.22 change by mahg
+                /// @brief:添加解析FR AB通道功能
+                msg->option.FrOption.frOption=data->at(4)<<6;
+
+                msg->option.FrOption.cycleCount=data->at(5);
+                msg->m_Id.flexrayId.offset=0;
+                msg->m_Id.flexrayId.repetition=0;
+            }
+            auto&& IdCalcFunction=Usermanager->getCalIdFunc(portName);
+            if(IdCalcFunction)
+            {
+
+                std::string msgName;
+                IdCalcFunction(msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+                strncpy(msg->frameName,msgName.c_str(),120);
+            }
+            int dataleng=data->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
+            msg->dataLeng=dataleng;
+            msg->dataptr=data->data()+sizeof(MessageID)+3;
+            strncpy((char*)msg->chnName,portName.c_str(),MAX_PORTNAME_LEN);
+            callBackFunction(std::move(msg));
+            return RecvSuccess;
+        }
+    }
+    /// @date: 2024.08.28 change by mahg
+    /// @brief:从函数指针前移动到后面，注册了接收函数，不需要启用enable，也能收到
+    if(!ifPortListened(portName))
+        return NotListend;
+    PPortNameData dt(std::make_shared<PortNameData>(portName,data));
+    DeviceRawData.enqueue(std::move(dt));
+    checkRxBufferSize();
+    return RecvSuccess;
 }
 
 void FlexrayPort::packDataFrame(const TxDataMessage *message, uByteArray &dest)
