@@ -416,9 +416,10 @@ struct RxDataMessage{
     BUSPROTOCOL protocol;    //这条消息的协议
 };
 
+typedef void (*FUNCTIONCALLBACK)(RxDataMessage*);
 /// @date: 2026.03.05 change by mahg
 /// @brief:从V1.5.0开始，使用RxDataMessageExt作为参数，之前为RxDataMessage
-typedef void (*FUNCTIONCALLBACK)(RxDataMessageExt*);
+typedef void (*FUNCTIONCALLBACKEXT)(RxDataMessageExt*);
 
 struct TxDataMessage{
     MessageID m_Id;
@@ -1104,17 +1105,27 @@ struct tagAIValue{
    c_uint16_t valueNumber;
 };
 
-typedef void (*readDIOCb)(const tagDIOState* value,int number,void* userdata);
-typedef void (*readAICb)(const tagAIValue* value,int number,void* userdata);
-typedef void (*readAOCb)(const tagAOValue* value,int number,void* userdata);
-typedef void (*readSigCb)(const SigValue* value,int number,void* userdata);
 
-struct IOValueCallBacker{
-    readDIOCb diocb=nullptr;
-    readAICb  aicb=nullptr;
-    readAOCb  aocb=nullptr;
-    readSigCb sigcb=nullptr;
+struct IOValue{
+    struct{
+        const tagDIOState* value;
+        int number;
+    }DIOValue;
+    struct{
+        const tagAIValue* value;
+        int number;
+    }AIValue;
+    struct{
+        const tagAOValue* value;
+        int number;
+    }AOValue;
+    struct{
+        const SigValue* value;
+        int number;
+    }SignalValue;
 };
+
+typedef void (*IOValueCallbaker)(const IOValue* value,int number);
 
 }//namespace
 

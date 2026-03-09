@@ -176,3 +176,8 @@ int  SetEthVPortStatisticCallBackObj(const c_int8_t *portname, EthDataStatisticC
     Usermanager->setEthVPortStatisticDataCb(portname,obj);
     return SUCCESS;
 }
+
+int setIOValueCallbackObj(const c_int8_t *portname, IOValueCallbakerObj obj)
+{
+
+}

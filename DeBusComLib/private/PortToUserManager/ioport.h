@@ -3,7 +3,7 @@
 
 #include "listensendport.h"
 
-class IOPort : public ListenSendPort
+class IOPort final:  public ListenSendPort
 {
 public:
     using ListenSendPort::ListenSendPort;
@@ -12,10 +12,15 @@ public:
     bool ifMessageMatchFilter(const SPData& data)override;
     void recvDiagnoseMessage(const SPData& data)override;
     RecvResult recvDataMessage(const SPData& data,const std::string& portName);
+
+    void setIOVlaueCallback(IOValueCallbakerObj cb);
 private:
     virtual void packDataFrame(const TxDataMessage* message,uByteArray& dest)override;
     void packDiagnoseDataFrame(const TxDataMessage* message,uByteArray& dest)override;
     virtual uByteArray packSendCommand(const uByteArray& command,bool isDiagnose,uByteArray& dest)override;
+
+    IOValueCallbakerObj iovalueCb;
+
 };
 
 #endif // IOPORT_H

@@ -456,6 +456,8 @@ DEBUS_EXPORT int     RecvMsgBlockedExt(const c_int8_t *chnName,
  * */
 DEBUS_EXPORT int     SetMsgRecvCallBack(const c_int8_t *chnName,
                                              FUNCTIONCALLBACK callback);
+DEBUS_EXPORT int     SetMsgRecvCallBackExt(const c_int8_t *chnName,
+                                    FUNCTIONCALLBACKEXT callback);
 
 /*!
  *  Clear the receive callback function of a port
@@ -558,6 +560,8 @@ DEBUS_EXPORT int     ClearRecvQueueByHandle(const C_HANDLE handle);
  * */
 DEBUS_EXPORT int     SetRecvCallBackToHandle(const C_HANDLE handle,
                                                   FUNCTIONCALLBACK callback);
+DEBUS_EXPORT int     SetRecvCallBackToHandleExt(const C_HANDLE handle,
+                                         FUNCTIONCALLBACKEXT callback);
 DEBUS_EXPORT int     ClearRecvCallBackFromHandle(const C_HANDLE handle);
 
 

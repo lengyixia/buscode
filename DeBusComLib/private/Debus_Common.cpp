@@ -184,15 +184,15 @@ int  SendMsg(const c_int8_t *portname, TxDataMessage* mess)
     return Usermanager->sendMessage(port,NOT_CERTAIN,mess,false);
 }
 
-static void dealMsgRecvCallBakc(FUNCTIONCALLBACK callback,PRxMsgExt&& msg){
-    callback(msg.get());
-}
-
 int  SetMsgRecvCallBack(const c_int8_t *chnName, FUNCTIONCALLBACK callback)
 {
     std::string port(chnName);
-    RECV_FUNCITON_OBJECT obj=std::bind(dealMsgRecvCallBakc,callback,std::placeholders::_1);
-    return Usermanager->setRxMessageCallBack(port,NOT_CERTAIN,obj);
+    auto f = [=](PRxMsgExt&& rx){
+        RxDataMessage msg;
+        converMsgExtToMsg(msg,*rx);
+        callback(&msg);
+    };
+    return Usermanager->setRxMessageCallBack(port,NOT_CERTAIN,f);
 }
 
 int  ClearMsgRecvCallBack(const c_int8_t *portname)
@@ -372,7 +372,11 @@ int  ClearRecvQueueByHandle(const C_HANDLE handle)
 int  SetRecvCallBackToHandle(const C_HANDLE handle,
                             FUNCTIONCALLBACK callback)
 {
-    auto cb=std::bind(dealMsgRecvCallBakc,callback,std::placeholders::_1);
+    auto cb = [=](PRxMsgExt&& msg){
+        RxDataMessage rx;
+        converMsgExtToMsg(rx,*msg);
+        callback(&rx);
+    };
    return Usermanager->setHandleRxCallBack(handle,cb);
 }
 
@@ -1740,4 +1744,22 @@ int RecvMsgByHandleExt(const C_HANDLE handle, RxDataMessageExt *msg, c_uint32_t 
 int RecvMsgBlockedByHandleExt(const C_HANDLE handle, RxDataMessageExt *msg, c_uint32_t *msgNum, c_uint32_t maxWaitTime)
 {
     return Usermanager->readMessageBlocked(handle,msg,msgNum,maxWaitTime);
+}
+
+int SetMsgRecvCallBackExt(const c_int8_t *chnName, FUNCTIONCALLBACKEXT callback)
+{
+    std::string port(chnName);
+    RECV_FUNCITON_OBJECT obj = [=](PRxMsgExt&& msg)
+    {
+        callback(msg.get());
+    };
+    return Usermanager->setRxMessageCallBack(port,NOT_CERTAIN,obj);
+}
+
+int SetRecvCallBackToHandleExt(const C_HANDLE handle, FUNCTIONCALLBACKEXT callback)
+{
+    auto f = [=](PRxMsgExt&& msg){
+        callback(msg.get());
+    };
+    return Usermanager->setHandleRxCallBack(handle,f);
 }

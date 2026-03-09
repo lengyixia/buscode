@@ -940,7 +940,8 @@ int SendMsgByIndex(const char *ioname, const c_uint8_t *index, c_uint16_t number
     return Usermanager->sendMessage(ioname,Proto_IOControl,&msg,false);
 }
 
-int setIODataCallbacker(const char *ioname, IOValueCallBacker cbs)
+
+int setIODataCallbacker(const char *ioname, IOValueCallbaker cb)
 {
 
 }

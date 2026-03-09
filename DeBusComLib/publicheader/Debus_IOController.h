@@ -113,7 +113,7 @@ DEBUS_EXPORT int     SendMsgByIndex(const char* ioname,const c_uint8_t* index,c_
 DEBUS_EXPORT int     UpLoadValue(const char* ioname,Type iotype,const c_uint8_t* index,c_uint16_t number);
 
 //设置用于接收IO数据的回调函数
-DEBUS_EXPORT int     setIODataCallbacker(const char* ioname,IOValueCallBacker cbs);
+DEBUS_EXPORT int     setIODataCallbacker(const char* ioname,IOValueCallbaker cb);
 
 #ifdef __cplusplus
 }

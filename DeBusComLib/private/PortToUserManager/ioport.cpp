@@ -21,11 +21,16 @@ void IOPort::recvDiagnoseMessage(const SPData &data)
     return;
 }
 
+void IOPort::setIOVlaueCallback(IOValueCallbakerObj cb)
+{
+    iovalueCb=cb;
+}
+
+
 PortBasic::RecvResult IOPort::recvDataMessage(const SPData &data, const std::string &portName)
 {
 
 }
-
 
 void IOPort::packDataFrame(const TxDataMessage *message, uByteArray &dest)
 {

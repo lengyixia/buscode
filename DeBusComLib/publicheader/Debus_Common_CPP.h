@@ -230,6 +230,10 @@ using EthDataStatisticCbObj=std::function<void(const PEthStaticsticData&& data)>
 DEBUS_EXPORT int  SetEthCPortStatisticCallBackObj(const c_int8_t *devname,EthDataStatisticCbObj obj);
 DEBUS_EXPORT int  SetEthVPortStatisticCallBackObj(const c_int8_t *portname,EthDataStatisticCbObj obj);
 
+//读取IO状态的回调函数C++形式
+typedef std::function<void(const IOValue* value,int number)> IOValueCallbakerObj;
+DEBUS_EXPORT int setIOValueCallbackObj(const c_int8_t *portname,IOValueCallbakerObj obj);
+
 #ifdef __cplusplus
 } // extern "C"
 #endif
