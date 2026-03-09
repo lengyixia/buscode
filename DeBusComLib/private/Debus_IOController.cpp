@@ -701,7 +701,6 @@ int delMsgFromMsgTable(const char *ioname, c_uint8_t msgIndex)
     return ret;
 }
 
-
 int setMsgAutoTxEnable(const char *ioname, c_uint8_t msgIndex, c_uint8_t enable)
 {
     std::string port(ioname);
@@ -856,6 +855,10 @@ int getMsgSignalMapping(const char *ioname, IOSignalInMsg *configs, c_uint8_t *n
     return ret;
 }
 
+int getMsgSignalMapping(const char *ioname, c_uint8_t msgIndex, IOSignalInMsg *messageSignals, c_uint8_t *sigNum)
+{
+    return 0;
+}
 
 int delMsgSignalMapping(const char *ioname, c_uint8_t msgIndex)
 {

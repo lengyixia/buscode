@@ -97,6 +97,7 @@ DEBUS_EXPORT int     getMsgAutoTxEnable(const char* ioname,c_uint8_t msgIndex,c_
 //配置信号和消息的关联
 DEBUS_EXPORT int     setMsgSignalMapping(const char* ioname,const IOSignalInMsg* configs,c_uint8_t number);
 DEBUS_EXPORT int     getMsgSignalMapping(const char* ioname,IOSignalInMsg* configs,c_uint8_t* number);
+
 DEBUS_EXPORT int     delMsgSignalMapping(const char* ioname,c_uint8_t msgIndex);
 
 //驱动DO输出
