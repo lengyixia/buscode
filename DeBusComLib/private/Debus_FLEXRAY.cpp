@@ -96,13 +96,13 @@ int  SendFrMsg(const c_int8_t *portname, c_uint8_t option, c_uint16_t slotid, c_
     return Usermanager->sendMessage(port,Proto_FLEXRAY,&txmess,false);
 }
 
-static void analysisFrdata(FrRecvCallBack callback,PRxMsg&& messag)
+static void analysisFrdata(FrRecvCallBack callback,PRxMsgExt&& messag)
 {
     c_uint8_t ff=0;
     ff=messag->option.CanOption.option;
     messag->isTx?SET_BIT(ff,0):ff;
     uint16_t ecode=messag->m_errCode.errCodeRaw;
-    callback(ff,messag->m_Id.flexrayId.slotId,messag->m_Id.flexrayId.offset,messag->m_Id.flexrayId.repetition,messag->option.FrOption.cycleCount,messag->dataLeng,messag->data
+    callback(ff,messag->m_Id.flexrayId.slotId,messag->m_Id.flexrayId.offset,messag->m_Id.flexrayId.repetition,messag->option.FrOption.cycleCount,messag->dataLeng,messag->dataptr
              ,messag->m_timestamp.alltime,ecode,messag->frameName,messag->chnName);
 }
 
@@ -158,8 +158,8 @@ int  RecvFrMsg(const c_int8_t *portname,
                      c_uint32_t maxWaitTime)
 {
     std::string port(portname);
-    RxDataMessage rxMess;
-    memset(&rxMess,0,sizeof(RxDataMessage));
+    RxDataMessageExt rxMess;
+    memset(&rxMess,0,sizeof(RxDataMessageExt));
     c_uint32_t leng=1;
     int ret=Usermanager->readMessage(port,Proto_FLEXRAY,&rxMess,&leng,maxWaitTime);
     if(ret)
@@ -176,7 +176,7 @@ int  RecvFrMsg(const c_int8_t *portname,
     * offset=rxMess.m_Id.flexrayId.offset;
     * repetition=rxMess.m_Id.flexrayId.repetition;
     * cycleCount=rxMess.option.FrOption.cycleCount;
-    memcpy(dataptr,rxMess.data,rxMess.dataLeng);
+    memcpy(dataptr,rxMess.dataptr,rxMess.dataLeng);
     * readDataLen=rxMess.dataLeng;
     memcpy(timeinfo,&rxMess.m_timestamp,sizeof(c_uint64_t));
     *errcode=rxMess.m_errCode.errCodeRaw;

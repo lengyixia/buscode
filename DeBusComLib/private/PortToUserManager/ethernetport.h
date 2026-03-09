@@ -1,4 +1,4 @@
-#ifndef ETHERNETPORT_H
+﻿#ifndef ETHERNETPORT_H
 #define ETHERNETPORT_H
 
 #include "listensendport.h"
@@ -7,10 +7,11 @@
 class EthernetPort : public ListenSendPort
 {
 public:
-    EthernetPort(const std::string &portname,const PortOption& opt, c_uint16_t maxbuffer);
+    using ListenSendPort::ListenSendPort;//使用继承构造函数
     ~EthernetPort();
      virtual bool protocolMatch(DeBusProtocol type)override;
     void recvDiagnoseMessage(const SPData& data)override;
+    RecvResult recvDataMessage(const SPData& data,const std::string& portName);
 private:
     virtual void packDataFrame(const TxDataMessage* message,uByteArray& dest)override;
     void packDiagnoseDataFrame(const TxDataMessage* message,uByteArray& dest)override;

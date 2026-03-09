@@ -1,9 +1,6 @@
 ﻿#include "ioport.h"
 #include "factoryglobal.h"
 
-IOPort::IOPort(const std::string &portname, const PortOption &op, c_uint16_t maxbuffer):
-    ListenSendPort(portname,op,maxbuffer){}
-
 IOPort::~IOPort()
 {
 
@@ -23,6 +20,12 @@ void IOPort::recvDiagnoseMessage(const SPData &data)
 {
     return;
 }
+
+PortBasic::RecvResult IOPort::recvDataMessage(const SPData &data, const std::string &portName)
+{
+
+}
+
 
 void IOPort::packDataFrame(const TxDataMessage *message, uByteArray &dest)
 {

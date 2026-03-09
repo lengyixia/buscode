@@ -3,17 +3,17 @@
 #include "usermanager.h"
 
 //static  function
-static void analysisCandataObj(CAN_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
+static void analysisCandataObj(CAN_RECV_FUNCITON_OBJECT obj,PRxMsgExt&& messag)
 {
     c_uint8_t ff=0;
     ff=messag->option.CanOption.option;
     messag->isTx?SET_BIT(ff,0):ff;
     uint16_t ecode=messag->m_errCode.errCodeRaw;
-    obj(ff,messag->m_Id.canId,messag->dataLeng,messag->data
+    obj(ff,messag->m_Id.canId,messag->dataLeng,messag->dataptr
         ,messag->m_timestamp.alltime,ecode,messag->frameName,messag->chnName);
 }
 
-static void analysisLindataObj(LIN_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
+static void analysisLindataObj(LIN_RECV_FUNCITON_OBJECT obj,PRxMsgExt&& messag)
 {
     c_uint8_t ff=0;
     ff=messag->option.LinOption.needAddChecksum;
@@ -28,21 +28,21 @@ static void analysisLindataObj(LIN_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
     }
     else
     {
-        checkSum=messag->data[messag->dataLeng-1];
+        checkSum=messag->dataptr[messag->dataLeng-1];
         ustLen=messag->dataLeng-1;
     }
-    obj(ff,messag->m_Id.linId.linId,ustLen,messag->data
+    obj(ff,messag->m_Id.linId.linId,ustLen,messag->dataptr
         ,checkSum,messag->m_timestamp.alltime,ecode,messag->frameName,messag->chnName);
 }
 
-static void analysisFrdataObj(FR_RECV_FUNCITON_OBJECT obj,PRxMsg&& messag)
+static void analysisFrdataObj(FR_RECV_FUNCITON_OBJECT obj,PRxMsgExt&& messag)
 {
     c_uint8_t ff=0;
     ff=messag->option.FrOption.frOption;
     messag->isTx?SET_BIT(ff,0):ff;
     uint16_t ecode=messag->m_errCode.errCodeRaw;
     obj(ff,messag->m_Id.flexrayId.slotId,messag->m_Id.flexrayId.offset,messag->m_Id.flexrayId.repetition
-        ,messag->option.FrOption.cycleCount,messag->dataLeng,messag->data
+        ,messag->option.FrOption.cycleCount,messag->dataLeng,messag->dataptr
         ,messag->m_timestamp.alltime,ecode,messag->frameName,messag->chnName);
 }
 

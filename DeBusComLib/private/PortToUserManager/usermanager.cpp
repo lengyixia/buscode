@@ -9,6 +9,8 @@
 #include "DecodeDataToMyPdu.h"
 #include "std_dllapi.h"
 #include "utils.h"
+#include "ethernetport.h"
+#include "ioport.h"
 
 using namespace  std ;
 
@@ -104,7 +106,7 @@ int UserManager::sendDiagnoseMessageWaitResp(const string &port,
     return p->sendDiagnoseDataWaitResp(message,sendRequestTime,needResp,linSend3DDelay,resp,recvNRC78,recvRespTime,recvRespTimeIfNRC78);
 }
 
-int UserManager::readMessage(const std::string &port,DeBusProtocol_T prtc, RxDataMessage *message, c_uint32_t *realread, int maxtime)
+int UserManager::readMessage(const std::string &port, DeBusProtocol_T prtc, RxDataMessageExt *message, c_uint32_t *realread, int maxtime)
 {
   if(!message)
         return ERR_FUNCTION_WRONG_PARAMIT;
@@ -138,7 +140,7 @@ int UserManager::readMessage(const std::string &port, DeBusProtocol_T prtc, PRxM
   return p->readDataMessages(vec,realread,maxtime*1000);
 }
 
-int UserManager::readMessageBlocked(const string &port, DeBusProtocol_T prtc, RxDataMessage *message, c_uint32_t *realread, int maxtime)
+int UserManager::readMessageBlocked(const string &port, DeBusProtocol_T prtc, RxDataMessageExt *message, c_uint32_t *realread, int maxtime)
 {
     if(!message)
         return ERR_FUNCTION_WRONG_PARAMIT;
@@ -237,6 +239,7 @@ void UserManager::messageFromDev(SMessage mess)
         if(mess->empty())
             return;
         recvDeviceResponse(name,mess,false);
+        bool isLin=false;
         switch ((uint8_t)mess->at(0)) {
         case DeBusProtocol::Proto_ISO15765:
         case DeBusProtocol::Proto_DOLIN:
@@ -294,17 +297,24 @@ void UserManager::messageFromDev(SMessage mess)
                     std::shared_lock<std::shared_mutex> lock(portMutex);
                     auto iter=userPortMap.find(name);
                     if(iter!=userPortMap.end())
-                        result=iter->second.second->recvDataMessage(mess,name);
+                    {
+                        auto ptr=std::static_pointer_cast<CanPort>(iter->second.second);
+                        result=ptr->recvDataMessage(mess,name);
+                    }
                     //当端口设置了filter时，不符合filter的，handle也收不到
                     if(result==PortBasic::RecvSuccess||result==PortBasic::NotListend)
                     {
                         for(auto& handle:RecvHandleMap)
-                            handle.first->recvDataMessage(mess,name);
+                        {
+                            auto ptr=static_cast<MultiListenPort*>(handle.first);
+                            ptr->recvDataMessage(mess,name);
+                        }
                     }
                 }
             }
             break;
         case Proto_LIN:
+            isLin=true;
         case Proto_FLEXRAY:
         {
             if(mess->at(1)&0x80)  //端口配置数据
@@ -325,12 +335,26 @@ void UserManager::messageFromDev(SMessage mess)
                 std::shared_lock<std::shared_mutex> lock(portMutex);
                 auto iter=userPortMap.find(name);
                 if(iter!=userPortMap.end())
-                    result=iter->second.second->recvDataMessage(mess,name);
+                {
+                    if(isLin)
+                    {
+                        auto ptr=std::static_pointer_cast<LinPort>(iter->second.second);
+                        result=ptr->recvDataMessage(mess,name);
+                    }
+                    else
+                    {
+                        auto ptr=std::static_pointer_cast<FlexrayPort>(iter->second.second);
+                        result=ptr->recvDataMessage(mess,name);
+                    }
+                }
                 //当端口设置了filter时，不符合filter的，handle也收不到
                 if(result==PortBasic::RecvSuccess||result==PortBasic::NotListend)
                 {
                     for(auto& handle:RecvHandleMap)
-                        handle.first->recvDataMessage(mess,name);
+                    {
+                        auto ptr=static_cast<MultiListenPort*>(handle.first);
+                        ptr->recvDataMessage(mess,name);
+                    }
                 }
             }
         }
@@ -365,12 +389,18 @@ void UserManager::messageFromDev(SMessage mess)
                     std::shared_lock<std::shared_mutex> lock(portMutex);
                     auto iter=userPortMap.find(name);
                     if(iter!=userPortMap.end())
-                        result=iter->second.second->recvDataMessage(mess,name);
+                    {
+                        auto ptr=std::static_pointer_cast<EthernetPort>(iter->second.second);
+                        result=ptr->recvDataMessage(mess,name);
+                    }
                     //当端口设置了filter时，不符合filter的，handle也收不到
                     if(result==PortBasic::RecvSuccess||result==PortBasic::NotListend)
                     {
                         for(auto& handle:RecvHandleMap)
-                            handle.first->recvDataMessage(mess,name);
+                        {
+                            auto ptr=static_cast<MultiListenPort*>(handle.first);
+                            ptr->recvDataMessage(mess,name);
+                        }
                     }
                 }
             }
@@ -396,12 +426,18 @@ void UserManager::messageFromDev(SMessage mess)
                 std::shared_lock<std::shared_mutex> lock(portMutex);
                 auto iter=userPortMap.find(name);
                 if(iter!=userPortMap.end())
-                    result=iter->second.second->recvDataMessage(mess,name);
+                {
+                    auto ptr=std::static_pointer_cast<IOPort>(iter->second.second);
+                    result=ptr->recvDataMessage(mess,name);
+                }
                 //当端口设置了filter时，不符合filter的，handle也收不到
                 if(result==PortBasic::RecvSuccess||result==PortBasic::NotListend)
                 {
                     for(auto& handle:RecvHandleMap)
-                        handle.first->recvDataMessage(mess,name);
+                    {
+                        auto ptr=static_cast<MultiListenPort*>(handle.first);
+                        ptr->recvDataMessage(mess,name);
+                    }
                 }
 
             }
@@ -649,7 +685,7 @@ int UserManager::getHandleRxMsgNum(C_HANDLE handle, c_uint32_t * num)
     return SUCCESS;
 }
 
-int UserManager::readMessage(C_HANDLE handle, RxDataMessage *message, c_uint32_t *realread, int maxtime)
+int UserManager::readMessage(C_HANDLE handle, RxDataMessageExt *message, c_uint32_t *realread, int maxtime)
 {
   auto us=static_cast<PortBasic*>(handle);
   auto iter=RecvHandleMap.find(us);
@@ -658,7 +694,7 @@ int UserManager::readMessage(C_HANDLE handle, RxDataMessage *message, c_uint32_t
   return us->readDataMessages(message,realread,maxtime*1000);
 }
 
-int UserManager::readMessageBlocked(C_HANDLE handle, RxDataMessage *message, c_uint32_t *realread, int maxtime)
+int UserManager::readMessageBlocked(C_HANDLE handle, RxDataMessageExt *message, c_uint32_t *realread, int maxtime)
 {
     auto us=static_cast<PortBasic*>(handle);
     auto iter=RecvHandleMap.find(us);

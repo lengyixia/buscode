@@ -61,6 +61,7 @@ enum ReturnCode{
     LAUCH_DEBUSMANAGER_FAIL =                 -7,             //下位机不支持此功能
     INIT_SPDLOG_FAIL   =                 -8,             //
     NOT_ENOUGH_MSG_RECV_IN_TIME =        -9,             //在等待时间内没收取到足够的消息
+    DATALEN_OVER_BUFFER_LEN =            -11,            //数据长度超过RxDataMsg的data长度：256字节
 
     //ERROR
     ERR_OPERATE_NOT_MATCH_PROTOCOL=      -100,              //打开（或操作）端口时，端口和协议不匹配
@@ -394,7 +395,7 @@ struct RxDataMessageExt{
     BUSPROTOCOL protocol;    //这条消息的协议
     //数据长度，指示data中有效字节长度
     c_uint32_t dataLeng;
-    c_uint8_t* data;  //实际传输消息内容,如果为 LIN协议数据，最后一字节为校验和
+    c_uint8_t* dataptr;  //实际传输消息内容,如果为 LIN协议数据，最后一字节为校验和
 };
 
 //整个结构体为8字节对齐方式
@@ -415,7 +416,9 @@ struct RxDataMessage{
     BUSPROTOCOL protocol;    //这条消息的协议
 };
 
-typedef void (*FUNCTIONCALLBACK)(RxDataMessage*);
+/// @date: 2026.03.05 change by mahg
+/// @brief:从V1.5.0开始，使用RxDataMessageExt作为参数，之前为RxDataMessage
+typedef void (*FUNCTIONCALLBACK)(RxDataMessageExt*);
 
 struct TxDataMessage{
     MessageID m_Id;
@@ -966,10 +969,12 @@ struct StaticARP{
 
 
 //IOController 相关参数
-enum IOType:char{
-    DIO,
+enum Type:char{
+    DIO = 0,
     AI,
-    AO
+    AO,
+    Sig,
+    MsgType
 };
 
 struct tagDIOMode{
@@ -987,7 +992,7 @@ struct tagSDoDrivePara{
     DoDrivePara para;
 };
 
-struct tagDOOutput{
+struct tagDIOState{
     c_uint16_t index;
     c_uint8_t state;
     DoDrivePara para;
@@ -1027,12 +1032,12 @@ struct AOOutputPara{
 };
 
 struct tagSAOOutputPara{
-    c_uint16_t index;
+    c_uint8_t index;
     AOOutputPara para;
 };
 
-struct tagAOOutPut{
-  c_uint16_t index;
+struct tagAOValue{
+  c_uint8_t index;
   c_uint16_t value; //mv
 };
 
@@ -1062,7 +1067,7 @@ struct IOSignalConnector
 
 struct IOMsgInfo{
     c_uint8_t busType;
-    c_uint8_t busIndex;
+    c_uint8_t msgIndex;
     c_uint8_t option;
     c_uint32_t msgId;
     c_uint32_t dataLen;
@@ -1080,12 +1085,35 @@ struct IOMsgConfig{
    IOMsgInfo msgInfo;
 };
 
+struct SigValue{
+    c_uint8_t index;
+    float value;
+};
+
 struct IOSignalInMsg{
     c_uint8_t msgIndex;
     struct{ c_uint8_t sigindex;
         c_uint16_t startBit;
     }SigInfo[255];
     c_uint8_t sigNum;
+};
+
+struct tagAIValue{
+   c_uint8_t index;
+   c_uint16_t* value;
+   c_uint16_t valueNumber;
+};
+
+typedef void (*readDIOCb)(const tagDIOState* value,int number,void* userdata);
+typedef void (*readAICb)(const tagAIValue* value,int number,void* userdata);
+typedef void (*readAOCb)(const tagAOValue* value,int number,void* userdata);
+typedef void (*readSigCb)(const SigValue* value,int number,void* userdata);
+
+struct IOValueCallBacker{
+    readDIOCb diocb=nullptr;
+    readAICb  aicb=nullptr;
+    readAOCb  aocb=nullptr;
+    readSigCb sigcb=nullptr;
 };
 
 }//namespace

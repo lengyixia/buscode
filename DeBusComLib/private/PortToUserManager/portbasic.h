@@ -77,13 +77,13 @@ public:
     void addMessageFilter(DeBusProtocol,const tagMessageFilter*);
     bool getMessageFilter(DeBusProtocol p, tagMessageFilter*);
     void clearFilter();
-    RecvResult recvDataMessage(const SPData& data,const std::string& portName);
+
     void recvBusLoadMessage(const SPData& data,const std::string& portName);
     void recvBusErrorMessage(const SPData& data,const std::string& portName);
     void recvBusStatisticMessage(const SPData& data,const std::string& portName);
-    int readDataMessages(RxDataMessage* msg, c_uint32_t *realnum, uint64_t waitTime);//读取数据
+    int readDataMessages(RxDataMessageExt* msg, c_uint32_t *realnum, uint64_t waitTime);//读取数据
     int readDataMessages(PRxMsgVec& vec,c_uint32_t *realnum,uint64_t waitTime);//读取数据
-    int readDataMessagesBlocked(RxDataMessage* msg, c_uint32_t *realnum, uint64_t waitTime);//堵塞读取数据，一直等到读取到最多，或返回超时（每读到最大个数）
+    int readDataMessagesBlocked(RxDataMessageExt* msg, c_uint32_t *realnum, uint64_t waitTime);//堵塞读取数据，一直等到读取到最多，或返回超时（每读到最大个数）
     int readDataMessagesBlocked(PRxMsgVec& vec,c_uint32_t *realnum,uint64_t waitTime);//堵塞读取数据，一直等到读取到最多，或返回超时（每读到最大个数）
     int getMsgNum()const;
     void setRecvCallBack(RECV_FUNCITON_OBJECT obj);
@@ -128,6 +128,7 @@ protected:
     int allThrowAway=0;
     bool m_enablePolling;
 
+    std::vector<PPortNameData> lastReadBuffer;;
 
 };
 
