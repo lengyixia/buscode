@@ -1125,7 +1125,7 @@ struct IOValue{
     }SignalValue;
 };
 
-typedef void (*IOValueCallbaker)(const IOValue* value,int number);
+typedef void (*IOValueCallbaker)(const char* ioname,const IOValue* value,int number);
 
 }//namespace
 
