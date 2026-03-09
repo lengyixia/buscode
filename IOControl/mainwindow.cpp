@@ -6,6 +6,8 @@
 #include "analogoutparmo.h"
 #include "messagesettings.h"
 #include "analoginputgraphic.h"
+#include "bufferedanalogoutputgraphic.h"
+#include "editframedialog.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -22,24 +24,24 @@ MainWindow::~MainWindow()
 
 void MainWindow::on_tb_digitalIoput_clicked()
 {
-    AnalogInputGraphic *graphic = new AnalogInputGraphic;
-    graphic->show();
+    DigitalIoSettings settings;
+    settings.exec();
 }
 
 void MainWindow::on_tb_analogInput_clicked()
 {
-    AnalogInput analogInput;
-    analogInput.exec();
+    AnalogInputGraphic *graphic = new AnalogInputGraphic;
+    graphic->show();
 }
 
 void MainWindow::on_tb_analogOutput_clicked()
 {
-    AnalogoutParmo analogout;
-    analogout.exec();
+    BufferedAnalogOutputGraphic *graphic = new BufferedAnalogOutputGraphic;
+    graphic->show();
 }
 
 void MainWindow::on_tb_messageSettings_clicked()
 {
-    MessageSettings messageSettings;
-    messageSettings.exec();
+    MessageSettings dialog;
+    dialog.exec();
 }

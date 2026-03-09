@@ -18,18 +18,17 @@ public:
     ~DigitalIoSettings();
 
 private slots:
-    void on_rb_normalOutput_toggled(bool checked);
-
-    void on_rb_pwmOutput_toggled(bool checked);
-
     void on_pb_cancel_clicked();
 
     void on_pb_apply_clicked();
 
     void on_pb_save_clicked();
 
+    void on_pb_refresh_clicked();
+
 private:
     Ui::DigitalIoSettings *ui;
+    void initPortUI();
 };
 
 #endif // DIGITALIOSETTINGS_H
