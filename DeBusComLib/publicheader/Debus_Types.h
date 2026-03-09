@@ -1123,6 +1123,8 @@ struct IOValue{
         const SigValue* value;
         int number;
     }SignalValue;
+    c_uint64_t timeStmp;
+
 };
 
 typedef void (*IOValueCallbaker)(const char* ioname,const IOValue* value,int number);
