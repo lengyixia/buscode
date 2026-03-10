@@ -161,6 +161,8 @@ public:
 
    //UDS根据用户给的dll路径计算key
    int generateUDSkeyFromSeed(const string& dllPath, const uByteArray& seed, uint32_t acctype, const string &variant,const string &optData, int &dllRret, uByteArray& key);
+
+   int getOpenedPort(const string& portname,DeBusProtocol_T pro,ListenAndSendPort& result);
 private:
 
     //接收到的所有消息列表

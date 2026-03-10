@@ -993,10 +993,9 @@ struct tagSDoDrivePara{
     DoDrivePara para;
 };
 
-struct tagDIOState{
+struct tagOutputState{
     c_uint16_t index;
     c_uint8_t state;
-    DoDrivePara para;
 };
 
 enum AIVolRange:char
@@ -1037,10 +1036,7 @@ struct tagSAOOutputPara{
     AOOutputPara para;
 };
 
-struct tagAOValue{
-  c_uint8_t index;
-  c_uint16_t value; //mv
-};
+
 
 struct IOSignalInfo{
     c_uint8_t byteOrder;
@@ -1086,10 +1082,7 @@ struct IOMsgConfig{
    IOMsgInfo msgInfo;
 };
 
-struct SigValue{
-    c_uint8_t index;
-    float value;
-};
+
 
 struct IOSignalInMsg{
     c_uint8_t msgIndex;
@@ -1099,16 +1092,33 @@ struct IOSignalInMsg{
     c_uint8_t sigNum;
 };
 
+struct tagAOValue{
+    c_uint8_t index;
+    c_uint16_t Value;
+};
+
+
 struct tagAIValue{
    c_uint8_t index;
    c_uint16_t* value;
    c_uint16_t valueNumber;
 };
 
+struct tagDIOValue{
+    c_uint8_t index;
+    c_uint8_t state;
+    c_uint16_t frequency;
+    c_uint16_t duty;
+};
+
+struct SigValue{
+    c_uint8_t index;
+    float value;
+};
 
 struct IOValue{
     struct{
-        const tagDIOState* value;
+        const tagDIOValue* value;
         int number;
     }DIOValue;
     struct{

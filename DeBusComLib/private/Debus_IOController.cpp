@@ -2,8 +2,9 @@
 #include "icommunication.h"
 #include "usermanager.h"
 #include "factoryglobal.h"
-
+#include "usermanager.h"
 #include <list>
+#include "ioport.h"
 
 enum IO_CONFIG_COMMAND{
     DI_DO_MODE=0x1,
@@ -441,37 +442,6 @@ int getAoOutPutPara(const char *ioname, AOOutputPara *para, c_uint16_t *number)
     return ret;
 }
 
-int setAoOutPutState(const char *ioname, const tagAOEnable *enable, c_uint16_t number)
-{
-    std::string port(ioname);
-    uByteArray arr={ENABLE_AO_OUTPUT};
-    for(int i=0;i<number;++i)
-    {
-        auto& p=enable[i];
-        arr.emplace_back(p.index);
-        arr.emplace_back(p.enable);
-    }
-
-    int ret=sendIOSetCommandCheckOk(port,arr);
-    return ret;
-}
-
-int getAoOutPutState(const char *ioname, c_uint8_t *enable, c_uint16_t *number)
-{
-    std::string port(ioname);
-    uByteArray arr={ENABLE_AO_OUTPUT};
-    uByteArray response;
-    int ret=sendIOSetCommandWaitResponse(port,arr,response,MAX_RESPONSE_TIME);
-    if(!ret)
-    {
-        *number=std::min(*number,(c_uint16_t)(response.size()));
-        for(int i=0;i<*number;++i){
-            enable[i]=response.at(i);
-        }
-        return SUCCESS;
-    }
-    return ret;
-}
 
 int setAoCalcPara(const char *ioname, c_uint8_t index, c_uint8_t range, c_uint32_t fullRangeOffset, c_uint32_t zeroOffset)
 {
@@ -869,7 +839,7 @@ int delMsgSignalMapping(const char *ioname, c_uint8_t msgIndex)
     return ret;
 }
 
-int DoOutput(const char *ioname, const tagDIOState *output, c_uint16_t number)
+int DoOutput(const char *ioname, const tagOutputState *output, c_uint16_t number)
 {
     TxDataMessage msg;
     msg.option.IoOption.ioOption=0x80|DIO;
@@ -878,8 +848,6 @@ int DoOutput(const char *ioname, const tagDIOState *output, c_uint16_t number)
     for(c_uint16_t i=0;i<number;++i)
     {
         data.push_back(output[i].index);
-        pushToVector(data,output[i].para.frequency);
-        pushToVector(data,output[i].para.duty);
         data.push_back(output[i].state);
     }
     msg.data=data.data();
@@ -887,7 +855,7 @@ int DoOutput(const char *ioname, const tagDIOState *output, c_uint16_t number)
     return Usermanager->sendMessage(ioname,Proto_IOControl,&msg,false);
 }
 
-int AoOutput(const char *ioname, const tagAOValue *output, c_uint16_t number)
+int AoOutput(const char *ioname, const tagOutputState *output, c_uint16_t number)
 {
     TxDataMessage msg;
     msg.option.IoOption.ioOption=0x80|AO;
@@ -896,7 +864,7 @@ int AoOutput(const char *ioname, const tagAOValue *output, c_uint16_t number)
     for(c_uint16_t i=0;i<number;++i)
     {
         data.push_back(output[i].index);
-        pushToVector(data,output[i].value);
+        pushToVector(data,output[i].state);
     }
     msg.data=data.data();
     msg.dataLen=data.size();
@@ -941,7 +909,32 @@ int SendMsgByIndex(const char *ioname, const c_uint8_t *index, c_uint16_t number
 }
 
 
-int setIODataCallbacker(const char *ioname, IOValueCallbaker cb)
+int setIODataCallback(const char *ioname, IOValueCallbaker cb)
 {
+    std::string port(ioname);
+    ListenAndSendPort ioport;
+    int ret=Usermanager->getOpenedPort(port,Proto_IOControl,ioport);
+    if(!ret)
+    {
+        auto func = [=](const char* ioname,const IOValue* value,int number)
+        {
+            cb(ioname,value,number);
+        };
+        auto io=std::static_pointer_cast<IOPort>(ioport);
+        io->setIOVlaueCallback(func);
+    }
+    return ret;
+}
 
+int readIOData(const char *ioname, IOValue *value, int *number)
+{
+    std::string port(ioname);
+    ListenAndSendPort ioport;
+    int ret=Usermanager->getOpenedPort(port,Proto_IOControl,ioport);
+    if(!ret)
+    {
+        auto io=std::static_pointer_cast<IOPort>(ioport);
+        ret=io->readIOValue(value,number);
+    }
+    return ret;
 }

@@ -14,6 +14,9 @@ public:
     RecvResult recvDataMessage(const SPData& data,const std::string& portName);
 
     void setIOVlaueCallback(IOValueCallbakerObj cb);
+
+    int readIOValue(IOValue *value, int *number);
+
 private:
     virtual void packDataFrame(const TxDataMessage* message,uByteArray& dest)override;
     void packDiagnoseDataFrame(const TxDataMessage* message,uByteArray& dest)override;

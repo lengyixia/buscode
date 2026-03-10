@@ -1450,6 +1450,19 @@ int UserManager::generateUDSkeyFromSeed(const string &dllPath, const uByteArray 
     }
 }
 
+int UserManager::getOpenedPort(const string &portname, DeBusProtocol_T prtc, ListenAndSendPort &result)
+{
+    std::shared_lock<std::shared_mutex> lock(portMutex);
+    auto iter=userPortMap.find(portname);
+    if(iter==userPortMap.end())
+        return PORT_NOT_OPEN;
+    OpenedPort& openedPort= iter->second;
+    if(prtc&&prtc!=openedPort.first)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+    result=openedPort.second;
+    return SUCCESS;
+}
+
 int UserManager::ClosePort(const std::string &port)
 {
   {

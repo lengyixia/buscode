@@ -893,15 +893,6 @@ int     ClearCanRecvQueue(c_int8_t *portname)
     return Usermanager->clearRxMessageBuffer(port,Proto_CAN);
 }
 
-static void analysisCandata(CanRecvCallBack callback,PRxMsgExt messag)
-{
-    c_uint8_t ff=0;
-    ff=messag->option.CanOption.option;
-    messag->isTx?SET_BIT(ff,0):ff;
-    uint16_t ecode=messag->m_errCode.errCodeRaw;
-    callback(ff,messag->m_Id.canId,messag->dataLeng,messag->dataptr
-             ,messag->m_timestamp.alltime,ecode,messag->frameName,messag->chnName);
-}
 
 int    ReadCanBusLoad(const c_int8_t *chnName, c_uint16_t* percent, c_uint64_t *time)
 {
@@ -914,7 +905,14 @@ int  SetCanRecvCallBack(c_int8_t *portname,
                          CanRecvCallBack callback)
 {
     std::string port(portname);
-    auto func=std::bind(analysisCandata,callback,std::placeholders::_1);
+    auto func = [=](PRxMsgExt&& messag){
+        c_uint8_t ff=0;
+        ff=messag->option.CanOption.option;
+        messag->isTx?SET_BIT(ff,0):ff;
+        uint16_t ecode=messag->m_errCode.errCodeRaw;
+        callback(ff,messag->m_Id.canId,messag->dataLeng,messag->dataptr
+                 ,messag->m_timestamp.alltime,ecode,messag->frameName,messag->chnName);
+    };
     return Usermanager->setRxMessageCallBack(port,Proto_CAN,func);
 }
 

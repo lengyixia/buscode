@@ -60,9 +60,6 @@ DEBUS_EXPORT int     getAICalcCoeff(const char* ioname,c_uint8_t index,AIVolRang
 DEBUS_EXPORT int     setAoOutPutPara(const char* ioname,const tagSAOOutputPara* para,c_uint16_t number);
 DEBUS_EXPORT int     getAoOutPutPara(const char* ioname,AOOutputPara* para,c_uint16_t* number);
 
-DEBUS_EXPORT int     setAoOutPutState(const char* ioname,const tagAOEnable* enable,c_uint16_t number);
-DEBUS_EXPORT int     getAoOutPutState(const char* ioname,c_uint8_t* enable,c_uint16_t* number);
-
 //设置AO通道的校准值
 DEBUS_EXPORT int     setAoCalcPara(const char* ioname,c_uint8_t index,c_uint8_t range,c_uint32_t fullRangeOffset,c_uint32_t zeroOffset);
 DEBUS_EXPORT int     getAoCalcPara(const char* ioname,c_uint8_t index,c_uint8_t range,c_uint32_t* fullRangeOffset,c_uint32_t* zeroOffset);
@@ -101,9 +98,9 @@ DEBUS_EXPORT int     getMsgSignalMapping(const char* ioname,IOSignalInMsg* confi
 DEBUS_EXPORT int     delMsgSignalMapping(const char* ioname,c_uint8_t msgIndex);
 
 //驱动DO输出
-DEBUS_EXPORT int     DoOutput(const char* ioname,const tagDIOState* output,c_uint16_t number);
+DEBUS_EXPORT int     DoOutput(const char* ioname,const tagOutputState* output,c_uint16_t number);
 //驱动AO输出
-DEBUS_EXPORT int     AoOutput(const char* ioname,const tagAOValue* output,c_uint16_t number);
+DEBUS_EXPORT int     AoOutput(const char* ioname,const tagOutputState* output,c_uint16_t number);
 //修改信号值
 DEBUS_EXPORT int     WriteSigValue(const char* ioname,const SigValue* value,c_uint16_t number);
 //发送消息
@@ -113,7 +110,10 @@ DEBUS_EXPORT int     SendMsgByIndex(const char* ioname,const c_uint8_t* index,c_
 DEBUS_EXPORT int     UpLoadValue(const char* ioname,Type iotype,const c_uint8_t* index,c_uint16_t number);
 
 //设置用于接收IO数据的回调函数
-DEBUS_EXPORT int     setIODataCallbacker(const char* ioname,IOValueCallbaker cb);
+DEBUS_EXPORT int     setIODataCallback(const char* ioname,IOValueCallbaker cb);
+
+[[deprecated("Suggest to read IOValue by callback!")]]
+DEBUS_EXPORT int     readIOData(const char* ioname,IOValue* value,int *number);
 
 #ifdef __cplusplus
 }

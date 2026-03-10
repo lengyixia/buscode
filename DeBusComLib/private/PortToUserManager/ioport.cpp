@@ -26,6 +26,11 @@ void IOPort::setIOVlaueCallback(IOValueCallbakerObj cb)
     iovalueCb=cb;
 }
 
+int IOPort::readIOValue(IOValue *value, int *number)
+{
+
+}
+
 
 PortBasic::RecvResult IOPort::recvDataMessage(const SPData &data, const std::string &portName)
 {
