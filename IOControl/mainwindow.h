@@ -24,6 +24,8 @@ private slots:
 
     void on_tb_messageSettings_clicked();
 
+    void on_tb_ioSettings_clicked();
+
 private:
     Ui::MainWindow *ui;
 };

@@ -42,6 +42,8 @@ private slots:
 
     void onAoStateChanged(c_uint64_t timeStmp, const QList<DeBusDevice::tagAOValue> &value);
 
+    void on_cb_pollingType_currentIndexChanged(int index);
+
 private:
     Ui::BufferedAnalogOutputGraphic *ui;
     void initCustomPlot();

@@ -19,6 +19,7 @@ public:
     IODeviceInfo& operator=(const IODeviceInfo&) = delete;
 
     QString getCurrentDeviceName() const;
+    void setCurrentDeviceName(const QString &deviceName);
     // 设置IO接口工作模式，输出 or 输入
     int setDIOMode(const QList<tagDIOMode> &dioModes);
     int setEnableDIAutoAcquisition(bool enable);
@@ -49,6 +50,11 @@ public:
     int WriteSigValue(const QList<SigValue> &value);
     int SendMsgByIndex(const QList<c_uint8_t> &index);
     int UpLoadValue(Type iotype,const  QList<c_uint8_t> &indexa);
+    int getIOChns(QStringList &ioDevices);
+    int getAICalcCoeff(c_uint8_t index,AIVolRange range,float* K,float* B);
+    int getAoCalcPara(c_uint8_t index,c_uint8_t range,c_uint32_t* fullRangeOffset,c_uint32_t* zeroOffset);
+    int readAoOutputValue(c_uint8_t index,c_uint16_t* value);
+    int setAICalcCoeff(c_uint8_t index,AIVolRange range,float K,float B);
     SignalEmiter *getSignalEmiter();
 
 signals:

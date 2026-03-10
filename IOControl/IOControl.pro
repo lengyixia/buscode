@@ -30,6 +30,7 @@ SOURCES += \
     ioconfigpage.cpp \
     iodeviceinfo.cpp \
     iomapping.cpp \
+    iosetting.cpp \
     main.cpp \
     mainwindow.cpp \
     messagesettings.cpp \
@@ -52,6 +53,7 @@ HEADERS += \
     ioconfigpage.h \
     iodeviceinfo.h \
     iomapping.h \
+    iosetting.h \
     mainwindow.h \
     messagesettings.h \
     signalemiter.h \
@@ -67,6 +69,7 @@ FORMS += \
     editsignaldialog.ui \
     ioconfigpage.ui \
     iomapping.ui \
+    iosetting.ui \
     mainwindow.ui \
     messagesettings.ui \
     signalframelayout.ui \

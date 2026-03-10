@@ -382,6 +382,7 @@ void BufferedAnalogOutputGraphic::on_pb_control_clicked()
         outputList.append({2, 0});
         outputList.append({3, 0});
         IODeviceInfo::getInstance().AoOutput(outputList);
+        p_timer->stop();
         ui->pb_control->setText("Stop");
     }
     else
@@ -520,6 +521,16 @@ void BufferedAnalogOutputGraphic::on_pb_control_clicked()
         outputList.append({2, ui->gb_channel0->isChecked()});
         outputList.append({3, ui->gb_channel0->isChecked()});
         IODeviceInfo::getInstance().AoOutput(outputList);
+
+        if (ui->cb_pollingType->currentIndex())
+        {
+            p_timer->start(ui->le_periodic->text().toUInt());
+        }
+        else
+        {
+            p_timer->stop();
+            flushGraph();
+        }
     }
     ui->pb_control->setText("Start");
 }
@@ -541,4 +552,9 @@ void BufferedAnalogOutputGraphic::flushGraph()
 void BufferedAnalogOutputGraphic::onAoStateChanged(c_uint64_t timeStmp, const QList<tagAOValue> &value)
 {
 
+}
+
+void BufferedAnalogOutputGraphic::on_cb_pollingType_currentIndexChanged(int index)
+{
+    ui->stackedWidget_17->setCurrentIndex(index);
 }

@@ -7,6 +7,12 @@ QString IODeviceInfo::getCurrentDeviceName() const
     return m_deviceName;
 }
 
+void IODeviceInfo::setCurrentDeviceName(const QString &deviceName)
+{
+    m_deviceName = deviceName;
+    ::openIO(m_deviceName.toUtf8().data());
+}
+
 int IODeviceInfo::setDIOMode(const QList<tagDIOMode> &dioModes)
 {
     return ::setDIOMode(this->m_deviceName.toUtf8().data(), dioModes.toVector().data(), dioModes.size());
@@ -189,6 +195,38 @@ int IODeviceInfo::SendMsgByIndex(const QList<c_uint8_t> &index)
 int IODeviceInfo::UpLoadValue(Type iotype, const QList<c_uint8_t> &indexa)
 {
 
+}
+
+int IODeviceInfo::getIOChns(QStringList &ioDevices)
+{
+    c_int8_t buffer[1024];
+    c_uint16_t bufferLen = 1024;
+    int ret = ::getIOChns(buffer, bufferLen);
+    if (!ret)
+    {
+        ioDevices = QString(buffer).split(";");
+    }
+    return ret;
+}
+
+int IODeviceInfo::getAICalcCoeff(c_uint8_t index, AIVolRange range, float *K, float *B)
+{
+
+}
+
+int IODeviceInfo::getAoCalcPara(c_uint8_t index, c_uint8_t range, c_uint32_t *fullRangeOffset, c_uint32_t *zeroOffset)
+{
+
+}
+
+int IODeviceInfo::readAoOutputValue(c_uint8_t index, c_uint16_t *value)
+{
+
+}
+
+int IODeviceInfo::setAICalcCoeff(c_uint8_t index, AIVolRange range, float K, float B)
+{
+    return ::setAICalcCoeff(m_deviceName.toUtf8().data(), index, range, K, B);
 }
 
 SignalEmiter *IODeviceInfo::getSignalEmiter()
