@@ -2,8 +2,6 @@
 #include "ui_mainwindow.h"
 
 #include "digitaliosettings.h"
-#include "analoginput.h"
-#include "analogoutparmo.h"
 #include "messagesettings.h"
 #include "analoginputgraphic.h"
 #include "bufferedanalogoutputgraphic.h"

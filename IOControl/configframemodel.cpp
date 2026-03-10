@@ -104,3 +104,8 @@ void ConfigFrameModel::appendNewRow(int row)
     m_configFrames.append(new ConfigFrame);
     endInsertRows();
 }
+
+int ConfigFrameModel::removeFrame(int row)
+{
+    m_configFrames.removeAt(row);
+}

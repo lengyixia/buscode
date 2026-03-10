@@ -6,6 +6,7 @@
 
 class QCPAxisRect;
 class QCPGraph;
+#include "Debus_Types.h"
 
 namespace Ui {
 class AnalogInputGraphic;
@@ -39,9 +40,15 @@ private slots:
 
     void on_pb_control_clicked();
 
+    void updataGraphData(c_uint64_t timeStamp, const QList<DeBusDevice::tagAIValue> &value);
+
 private:
     Ui::AnalogInputGraphic *ui;
     void initCustomplot();
+    void displayLatestData(c_uint64_t currentX);
+    QList<QCPGraph*> m_graphList;
+    QList<QCPAxisRect*> m_axisRectList;
+    c_uint64_t m_lastX;
 };
 
 #endif // ANALOGINPUTGRAPHIC_H

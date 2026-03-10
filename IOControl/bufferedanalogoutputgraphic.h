@@ -2,6 +2,8 @@
 #define BUFFEREDANALOGOUTPUTGRAPHIC_H
 
 #include <QMainWindow>
+#include <QTimer>
+#include "Debus_Types.h"
 
 namespace Ui {
 class BufferedAnalogOutputGraphic;
@@ -34,9 +36,17 @@ private slots:
 
     void on_cb_mode3_currentIndexChanged(int index);
 
+    void on_pb_control_clicked();
+
+    void flushGraph();
+
+    void onAoStateChanged(c_uint64_t timeStmp, const QList<DeBusDevice::tagAOValue> &value);
+
 private:
     Ui::BufferedAnalogOutputGraphic *ui;
     void initCustomPlot();
+    QTimer *p_timer = nullptr;
+    bool m_runningState = false;
 };
 
 #endif // BUFFEREDANALOGOUTPUTGRAPHIC_H

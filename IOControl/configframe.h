@@ -29,6 +29,7 @@ public:
     bool getIsUseBrs();
 
     QList<ConfigSignal*>& getContainedSignals();
+    void appendConfigSignal(ConfigSignal* consigSignal);
 private:
     int m_frameId;
     QString m_frameName;

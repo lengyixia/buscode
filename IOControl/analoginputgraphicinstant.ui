@@ -6,19 +6,46 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>640</width>
-    <height>480</height>
+    <width>1006</width>
+    <height>658</height>
    </rect>
   </property>
   <property name="windowTitle">
    <string>MainWindow</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <layout class="QHBoxLayout" name="horizontalLayout_6" stretch="10,1">
+   <layout class="QHBoxLayout" name="horizontalLayout" stretch="10,1">
     <item>
      <layout class="QHBoxLayout" name="horizontalLayout_2" stretch="10,1">
       <item>
-       <widget class="QCustomPlot" name="customPlot_2" native="true"/>
+       <widget class="QWidget" name="widget" native="true">
+        <layout class="QVBoxLayout" name="verticalLayout_2">
+         <item>
+          <widget class="QCustomPlot" name="customPlot0" native="true"/>
+         </item>
+         <item>
+          <widget class="QCustomPlot" name="customPlot1" native="true"/>
+         </item>
+         <item>
+          <widget class="QCustomPlot" name="customPlot2" native="true"/>
+         </item>
+         <item>
+          <widget class="QCustomPlot" name="customPlot3" native="true"/>
+         </item>
+         <item>
+          <widget class="QCustomPlot" name="customPlot4" native="true"/>
+         </item>
+         <item>
+          <widget class="QCustomPlot" name="customPlot5" native="true"/>
+         </item>
+         <item>
+          <widget class="QCustomPlot" name="customPlot6" native="true"/>
+         </item>
+         <item>
+          <widget class="QCustomPlot" name="customPlot7" native="true"/>
+         </item>
+        </layout>
+       </widget>
       </item>
       <item>
        <layout class="QVBoxLayout" name="verticalLayout_8">
@@ -212,7 +239,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>640</width>
+     <width>1006</width>
      <height>22</height>
     </rect>
    </property>

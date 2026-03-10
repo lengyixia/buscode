@@ -4,6 +4,8 @@
 #include <QDialog>
 #include <QList>
 #include "configframe.h"
+
+class ConfigFrameModel;
 namespace Ui {
 class MessageSettings;
 }
@@ -15,7 +17,6 @@ class MessageSettings : public QDialog
 public:
     explicit MessageSettings(QWidget *parent = nullptr);
     ~MessageSettings();
-    void resizeEvent(QResizeEvent *event) override;
 
 private slots:
 
@@ -25,10 +26,16 @@ private slots:
 
     void on_tableView_doubleClicked(const QModelIndex &index);
 
+    void on_pb_apply_clicked();
+
+    void on_pb_cancel_clicked();
+
 private:
     Ui::MessageSettings *ui;
     QList<ConfigFrame*> m_frameList;
+    ConfigFrameModel *p_model = nullptr;
     void initModel();
+    void queryDeviceInfo();
 };
 
 #endif // MESSAGESETTINGS_H
