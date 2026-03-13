@@ -106,7 +106,7 @@ int UserManager::sendDiagnoseMessageWaitResp(const string &port,
     return p->sendDiagnoseDataWaitResp(message,sendRequestTime,needResp,linSend3DDelay,resp,recvNRC78,recvRespTime,recvRespTimeIfNRC78);
 }
 
-int UserManager::readMessage(const std::string &port, DeBusProtocol_T prtc, RxDataMessageExt *message, c_uint32_t *realread, int maxtime)
+int UserManager::readMessage(const std::string &port, DeBusProtocol_T prtc, RxDataMessage *message, c_uint32_t *realread, int maxtime)
 {
   if(!message)
         return ERR_FUNCTION_WRONG_PARAMIT;
@@ -140,7 +140,7 @@ int UserManager::readMessage(const std::string &port, DeBusProtocol_T prtc, PRxM
   return p->readDataMessages(vec,realread,maxtime*1000);
 }
 
-int UserManager::readMessageBlocked(const string &port, DeBusProtocol_T prtc, RxDataMessageExt *message, c_uint32_t *realread, int maxtime)
+int UserManager::readMessageBlocked(const string &port, DeBusProtocol_T prtc, RxDataMessage *message, c_uint32_t *realread, int maxtime)
 {
     if(!message)
         return ERR_FUNCTION_WRONG_PARAMIT;
@@ -685,7 +685,7 @@ int UserManager::getHandleRxMsgNum(C_HANDLE handle, c_uint32_t * num)
     return SUCCESS;
 }
 
-int UserManager::readMessage(C_HANDLE handle, RxDataMessageExt *message, c_uint32_t *realread, int maxtime)
+int UserManager::readMessage(C_HANDLE handle, RxDataMessage *message, c_uint32_t *realread, int maxtime)
 {
   auto us=static_cast<PortBasic*>(handle);
   auto iter=RecvHandleMap.find(us);
@@ -694,7 +694,7 @@ int UserManager::readMessage(C_HANDLE handle, RxDataMessageExt *message, c_uint3
   return us->readDataMessages(message,realread,maxtime*1000);
 }
 
-int UserManager::readMessageBlocked(C_HANDLE handle, RxDataMessageExt *message, c_uint32_t *realread, int maxtime)
+int UserManager::readMessageBlocked(C_HANDLE handle, RxDataMessage *message, c_uint32_t *realread, int maxtime)
 {
     auto us=static_cast<PortBasic*>(handle);
     auto iter=RecvHandleMap.find(us);

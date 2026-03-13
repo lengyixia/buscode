@@ -35,22 +35,7 @@ const char APP_SETTINGSVARIANT_STR[]    = "DyProject";
 const char LOG_FILE_NAME[]              = "wbliblog.txt";
 }
 
-int converMsgExtToMsg(RxDataMessage& dest,const RxDataMessageExt& src)
-{
-    dest.m_Id=src.m_Id;
-    dest.dataLeng=src.dataLeng;
-    dest.m_errCode=src.m_errCode;
-    dest.m_timestamp=src.m_timestamp;
-    dest.option=src.option;
-    dest.isTx=src.isTx;
-    strcpy(dest.chnName,src.chnName);
-    strcpy(dest.frameName,src.frameName);
-    dest.protocol=src.protocol;
 
-    bool b= src.dataLeng>sizeof(RxDataMessage::data);
-    memcpy(dest.data,src.dataptr,b?sizeof(RxDataMessage::data):src.dataLeng);
-    return b?DATALEN_OVER_BUFFER_LEN:SUCCESS;
-}
 
 static std::string getLogFilePath()
 {
@@ -187,10 +172,8 @@ int  SendMsg(const c_int8_t *portname, TxDataMessage* mess)
 int  SetMsgRecvCallBack(const c_int8_t *chnName, FUNCTIONCALLBACK callback)
 {
     std::string port(chnName);
-    auto f = [=](PRxMsgExt&& rx){
-        RxDataMessage msg;
-        converMsgExtToMsg(msg,*rx);
-        callback(&msg);
+    auto f = [=](PRxMsg&& rx){
+        callback(rx.get());
     };
     return Usermanager->setRxMessageCallBack(port,NOT_CERTAIN,f);
 }
@@ -277,15 +260,7 @@ int  DebusLibInit()
 int  RecvMsg(const c_int8_t *portname, RxDataMessage *message, c_uint32_t *realReadNum, c_uint32_t maxWaitTime)
 {
     std::string port(portname);
-    PRxMsgVec msgVec;
-    int ret= Usermanager->readMessage(port,NOT_CERTAIN,msgVec,realReadNum,maxWaitTime);
-    if(!ret)
-    {
-        for(c_uint32_t i=0;i<*realReadNum;++i)
-        {
-            ret|=converMsgExtToMsg(message[i],*msgVec[i]);
-        }
-    }
+    int ret= Usermanager->readMessage(port,NOT_CERTAIN,message,realReadNum,maxWaitTime);
     return ret;
 }
 
@@ -372,10 +347,8 @@ int  ClearRecvQueueByHandle(const C_HANDLE handle)
 int  SetRecvCallBackToHandle(const C_HANDLE handle,
                             FUNCTIONCALLBACK callback)
 {
-    auto cb = [=](PRxMsgExt&& msg){
-        RxDataMessage rx;
-        converMsgExtToMsg(rx,*msg);
-        callback(&rx);
+    auto cb = [=](PRxMsg&& msg){
+        callback(msg.get());
     };
    return Usermanager->setHandleRxCallBack(handle,cb);
 }
@@ -391,15 +364,7 @@ int  RecvMsgByHandle(const C_HANDLE handle,
                         c_uint32_t maxWaitTime /*最长等待时间，为0时读取10ms*/
                         )
 {
-    PRxMsgVec msgVec;
-    int ret= Usermanager->readMessage(handle,msgVec,bufferlen,maxWaitTime);
-    if(!ret)
-    {
-        for(c_uint32_t i=0;i<*bufferlen;++i)
-        {
-            ret|=converMsgExtToMsg(message[i],*msgVec[i]);
-        }
-    }
+    int ret= Usermanager->readMessage(handle,message,bufferlen,maxWaitTime);
     return ret;
 }
 
@@ -600,7 +565,7 @@ int     GetCycleMsgInHw(const c_int8_t *portname,
         msg->m_Id.msgid=changeEndian(*(static_cast<c_uint32_t*>((void*)(repsonse.data()+9))));
         repsonse.erase(repsonse.begin(),repsonse.begin()+13);
         msg->dataLeng=repsonse.size();
-        memcpy(msg->data,repsonse.data(),repsonse.size()>256?256:repsonse.size());
+        memcpy(msg->data.normalLenData,repsonse.data(),repsonse.size()>256?256:repsonse.size());
         return SUCCESS;
     }
     return ret;
@@ -676,7 +641,7 @@ int  GetCycleMsgInHw_2(const c_int8_t *portname, c_int16_t index, c_uint8_t *ena
             return ERR_NO_ENOUGH_SPACE;
         }
         *dataLen=msg.dataLeng;
-        memcpy(data,msg.data,msg.dataLeng);
+        memcpy(data,msg.data.normalLenData,msg.dataLeng);
         *option=msg.option;
     }
     return ret;
@@ -914,7 +879,7 @@ int writeCanFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
         m_canFdFrm.mDLC = dataSize2Dlc(frame->dataLeng);
         m_canFdFrm.mID = frame->m_Id.canId;
         m_canFdFrm.mFlags = 0x1000;  //indicate the frame is CANFD
-        memcpy(m_canFdFrm.mData, frame->data, frame->dataLeng);
+        memcpy(m_canFdFrm.mData, frame->data.normalLenData, frame->dataLeng);
         m_canFdFrm.mDir = frame->isTx ? 1 : 0;
         m_canFdFrm.mBtrCfgArb = (frame->option.CanOption.option & 0x40) ? 1 : 0;//是否启用brs
 
@@ -926,7 +891,7 @@ int writeCanFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
         m_canFrm.mHeader.mObjectTimeStamp = (getTimestampFromTSP(frame->m_timestamp.stamp)) >= firstTime ?  (getTimestampFromTSP(frame->m_timestamp.stamp) - firstTime)*1000 : 0;
         m_canFrm.mChannel = chnIndex;
         m_canFrm.mDLC = frame->dataLeng;
-        memcpy(m_canFrm.mData, frame->data, m_canFrm.mDLC);
+        memcpy(m_canFrm.mData, frame->data.normalLenData, m_canFrm.mDLC);
         m_canFrm.mID = frame->m_Id.canId;
         unsigned char dir = frame->isTx ? 1 : 0;
         m_canFrm.mFlags = CAN_MSG_FLAGS(dir, 0);
@@ -965,7 +930,7 @@ int writeLinFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
     //qInfo() << "lin time : "<< m_linFrm.mHeader.mObjectTimeStamp;
     m_linFrm.mDir = frame->isTx ? 1 : 0;
     m_linFrm.mLinTimestampEvent.mLinMsgDescrEvent.mDLC = frame->dataLeng;
-    memcpy(m_linFrm.mData,frame->data,frame->dataLeng);
+    memcpy(m_linFrm.mData,frame->data.normalLenData,frame->dataLeng);
     m_linFrm.mLinTimestampEvent.mLinMsgDescrEvent.mLinSynchFieldEvent.mLinBusEvent.mChannel = chnIndex;
     m_bSuccess = m_bSuccess && obj(fileHandle, &m_linFrm.mHeader.mBase);
 
@@ -1011,7 +976,7 @@ int writeFxrFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnI
     m_fxrFrm.mHeaderCRC2 = 0;
     m_fxrFrm.mByteCount = frame->dataLeng;
     m_fxrFrm.mDataCount = m_fxrFrm.mByteCount;
-    memcpy(m_fxrFrm.mDataBytes,frame->data,frame->dataLeng);
+    memcpy(m_fxrFrm.mDataBytes,frame->data.normalLenData,frame->dataLeng);
     m_fxrFrm.mFrameCRC = 0;
     m_fxrFrm.mFrameLengthNS = 0;
 
@@ -1078,7 +1043,7 @@ int  WriteBlfLogEx(BLF_FILE_HANDLE fileHandle, c_uint32_t id, c_uint8_t *data, c
 {
     RxDataMessage msg;
     msg.m_Id.msgid = id;
-    memcpy(msg.data, data, dataLen);
+    memcpy(msg.data.normalLenData, data, dataLen);
     msg.dataLeng = dataLen;
     msg.option.CanOption.option = option >> 8;
     msg.option.CanOption.frameType = option;
@@ -1203,29 +1168,13 @@ int encodeDataByPhy(c_uint8_t *dest, c_uint32_t startBit, c_uint8_t bitSize, c_u
 int  RecvMsgBlocked(const c_int8_t *chnName, RxDataMessage *msg, c_uint32_t *msgNum, c_uint32_t maxWaitTime)
 {
     std::string port(chnName);
-    PRxMsgVec msgVec;
-    int ret= Usermanager->readMessageBlocked(port,NOT_CERTAIN,msgVec,msgNum,maxWaitTime);
-    if(!ret)
-    {
-        for(c_uint32_t i=0;i<*msgNum;++i)
-        {
-            ret|=converMsgExtToMsg(msg[i],*msgVec[i]);
-        }
-    }
+    int ret= Usermanager->readMessageBlocked(port,NOT_CERTAIN,msg,msgNum,maxWaitTime);
     return ret;
 }
 
 int  RecvMsgBlockedByHandle(const C_HANDLE handle, RxDataMessage *msg, c_uint32_t *msgNum, c_uint32_t maxWaitTime)
 {
-    PRxMsgVec msgVec;
-    int ret= Usermanager->readMessageBlocked(handle,msgVec,msgNum,maxWaitTime);
-    if(!ret)
-    {
-        for(c_uint32_t i=0;i<*msgNum;++i)
-        {
-            ret|=converMsgExtToMsg(msg[i],*msgVec[i]);
-        }
-    }
+    int ret= Usermanager->readMessageBlocked(handle,msg,msgNum,maxWaitTime);
     return ret;
 }
 
@@ -1721,45 +1670,4 @@ int calcUdsKeyFromSeed(const char *dllPath,
     *keyLen=key.size();
     memcpy(keyBuffer,key.data(),key.size());
     return ret;
-}
-
-
-int RecvMsgExt(const c_int8_t *chnName, RxDataMessageExt *msg, c_uint32_t *msgNum, c_uint32_t maxWaitTime)
-{
-    std::string port(chnName);
-    return Usermanager->readMessage(port,NOT_CERTAIN,msg,msgNum,maxWaitTime);
-}
-
-int RecvMsgBlockedExt(const c_int8_t *chnName, RxDataMessageExt *msg, c_uint32_t *msgNum, c_uint32_t maxWaitTime)
-{
-    std::string port(chnName);
-    return Usermanager->readMessageBlocked(port,NOT_CERTAIN,msg,msgNum,maxWaitTime);
-}
-
-int RecvMsgByHandleExt(const C_HANDLE handle, RxDataMessageExt *msg, c_uint32_t *msgNum, c_uint32_t maxWaitTime)
-{
-    return Usermanager->readMessage(handle,msg,msgNum,maxWaitTime);
-}
-
-int RecvMsgBlockedByHandleExt(const C_HANDLE handle, RxDataMessageExt *msg, c_uint32_t *msgNum, c_uint32_t maxWaitTime)
-{
-    return Usermanager->readMessageBlocked(handle,msg,msgNum,maxWaitTime);
-}
-
-int SetMsgRecvCallBackExt(const c_int8_t *chnName, FUNCTIONCALLBACKEXT callback)
-{
-    std::string port(chnName);
-    RECV_FUNCITON_OBJECT obj = [=](PRxMsgExt&& msg)
-    {
-        callback(msg.get());
-    };
-    return Usermanager->setRxMessageCallBack(port,NOT_CERTAIN,obj);
-}
-
-int SetRecvCallBackToHandleExt(const C_HANDLE handle, FUNCTIONCALLBACKEXT callback)
-{
-    auto f = [=](PRxMsgExt&& msg){
-        callback(msg.get());
-    };
-    return Usermanager->setHandleRxCallBack(handle,f);
 }

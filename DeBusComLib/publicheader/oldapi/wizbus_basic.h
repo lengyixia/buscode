@@ -530,7 +530,7 @@ DEBUS_EXPORT int    wbClearRecvQueueByHandle(const WB_HANDLE handle);
  * \return Function execution result，see wizbus_error.h defined.
  * */
 DEBUS_EXPORT int    wbSetRecvCallBackToHandle(const WB_HANDLE handle,
-                                                  FUNCTIONCALLBACKEXT callback);
+                                                  FUNCTIONCALLBACK callback);
 DEBUS_EXPORT int    wbClearRecvCallBackFromHandle(const WB_HANDLE handle);
 
 

@@ -17,9 +17,9 @@ using namespace  DeBusDevice ;
  * \param A pionter of RxDataMessage
  * \return none
  * */
-typedef std::shared_ptr<RxDataMessageExt> PRxMsgExt;
-typedef std::function<void(PRxMsgExt&&)> RECV_FUNCITON_OBJECT;
-typedef std::vector<PRxMsgExt> PRxMsgVec;
+typedef std::shared_ptr<RxDataMessage> PRxMsg;
+typedef std::function<void(PRxMsg&&)> RECV_FUNCITON_OBJECT;
+typedef std::vector<PRxMsg> PRxMsgVec;
 
 /*!
  *  Prototype of using CAN paramitor to receive CAN message callback function object
@@ -233,6 +233,7 @@ DEBUS_EXPORT int  SetEthVPortStatisticCallBackObj(const c_int8_t *portname,EthDa
 //读取IO状态的回调函数C++形式
 typedef std::function<void(const char* ioname,const IOValue* value,int number)> IOValueCallbakerObj;
 DEBUS_EXPORT int setIOValueCallbackObj(const c_int8_t *portname,IOValueCallbakerObj obj);
+
 
 #ifdef __cplusplus
 } // extern "C"

@@ -183,7 +183,7 @@ PortBasic::RecvResult CanPort::recvDataMessage(const SPData &data, const std::st
             //下位机上传值为时间戳的微秒值
             c_uint64_t time_Us;
             time_Us=changeEndian(*(c_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
-            PRxMsgExt msg(new RxDataMessageExt);
+            PRxMsg msg(new RxDataMessage{});
             memcpy(&(msg->m_Id),data->data()+3,sizeof(MessageID));
             msg->m_Id.canId=changeEndian(msg->m_Id.canId);
             msg->m_timestamp.stamp.time_t=time_Us/1000000;
@@ -198,13 +198,11 @@ PortBasic::RecvResult CanPort::recvDataMessage(const SPData &data, const std::st
             /// @date: 2024.12.30 change by mahg
             /// @brief:高低字节序和过去反掉了
             msg->m_errCode.errCodeRaw=changeEndian(*(c_uint16_t*)(data->data()+data->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
-
-
             msg->isTx=data->at(1)&0x40;
             msg->option.CanOption.option=data->at(2);
             int dataleng=data->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
             msg->dataLeng=dataleng;
-            msg->dataptr=data->data()+sizeof(MessageID)+3;
+            memcpy(msg->data.normalLenData,data->data()+sizeof(MessageID)+3,dataleng);
             strncpy((char*)msg->chnName,portName.c_str(),MAX_PORTNAME_LEN);
 
             auto&& IdCalcFunction=Usermanager->getCalIdFunc(portName);

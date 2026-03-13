@@ -53,9 +53,9 @@ public:
                                     uint32_t recvRespTime,
                                     uint32_t recvRespTimeIfNRC78
                                     );//向某个端口发送数据
-    int readMessage(const std::string& port, DeBusProtocol_T p, RxDataMessageExt* message, c_uint32_t *realread, int maxtime);
+    int readMessage(const std::string& port, DeBusProtocol_T p, RxDataMessage* message, c_uint32_t *realread, int maxtime);
     int readMessage(const std::string& port, DeBusProtocol_T p, PRxMsgVec& vec, c_uint32_t* realread, int maxtime);
-    int readMessageBlocked(const std::string& port, DeBusProtocol_T p, RxDataMessageExt* message, c_uint32_t *realread, int maxtime);
+    int readMessageBlocked(const std::string& port, DeBusProtocol_T p, RxDataMessage* message, c_uint32_t *realread, int maxtime);
     int readMessageBlocked(const std::string& port, DeBusProtocol_T p, PRxMsgVec& vec, c_uint32_t* realread, int maxtime);
     int readOneDiagnoseMessage(const std::string& port, uByteArray& message, int maxtime);
 
@@ -86,6 +86,7 @@ public:
     int clearDiagRespBuffer(const std::string& portname, DeBusProtocol_T p);
     int getRxMsgNum(const std::string& portname,c_uint32_t* number);
     uByteArray getLastDeviceErrorCode()const{return lastDeviceErrorCode;}
+
     int setRecvBusLoadCallback(const std::string&,BUSLOAD_FUNCTION_OBJ);
     int readCurrentBusLoad(const std::string&,c_uint16_t* percent,c_uint64_t* time);
     int getDiinputData(const std::string&);
@@ -107,8 +108,8 @@ public:
     int clearHandleRxCallBack(C_HANDLE);
     int getHandleRxMsgNum(C_HANDLE,c_uint32_t*);
 
-    int readMessage(C_HANDLE handle, RxDataMessageExt* message, c_uint32_t *realread, int maxtime);
-    int readMessageBlocked(C_HANDLE handle, RxDataMessageExt* message, c_uint32_t *realread, int maxtime);
+    int readMessage(C_HANDLE handle, RxDataMessage* message, c_uint32_t *realread, int maxtime);
+    int readMessageBlocked(C_HANDLE handle, RxDataMessage* message, c_uint32_t *realread, int maxtime);
     int readMessage(C_HANDLE handle, PRxMsgVec& vec,c_uint32_t *realread,int maxtime);
     int readMessageBlocked(C_HANDLE handle, PRxMsgVec& vec,c_uint32_t *realread,int maxtime);
     int setHandleRecvBusLoadCallback(C_HANDLE handle,BUSLOAD_FUNCTION_OBJ);
@@ -135,7 +136,7 @@ public:
     int packDataMessage(const std::string&, TxDataMessage* msg, std::vector<c_uint8_t>& ret);
     void packCanDataMsg(int chnNum,const TxDataMessage* msg,std::vector<c_uint8_t>& ret);
     void registerIdCalcFunc(const std::string&port, const IdCalcFunc&);
-   void delIdCalcFunc(const std::string&);
+    void delIdCalcFunc(const std::string&);
 
    int requestFrMsgIndex(const std::string&, const MessageID& id, int &index);//申请一个index
    int getFrMsgIndex(const std::string&, const MessageID& id, int &index);//查询一个index
@@ -162,6 +163,7 @@ public:
    //UDS根据用户给的dll路径计算key
    int generateUDSkeyFromSeed(const string& dllPath, const uByteArray& seed, uint32_t acctype, const string &variant,const string &optData, int &dllRret, uByteArray& key);
 
+   //用于一些不通用的场景
    int getOpenedPort(const string& portname,DeBusProtocol_T pro,ListenAndSendPort& result);
 private:
 

@@ -1,4 +1,4 @@
- #include "tracefoldmodel.h"
+﻿ #include "tracefoldmodel.h"
 #include "busdataframe.h"
 #include "traceitem.h"
 #include "traceproxymodel.h"
@@ -208,7 +208,7 @@ void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
                     int startIdx = i * 16;
                     int len = qMin(16,dataframe->rxMsg->dataLeng-startIdx);
                     TraceItem *detailItem = lengthItem->child(i);
-                    QByteArray trunk((char*)(dataframe->rxMsg->data+startIdx),len);
+                    QByteArray trunk((char*)(dataframe->rxMsg->data.normalLenData+startIdx),len);
                     detailItem->setData(0,QString("0x%1: %2").arg(i*16,4,16,QChar('0')).arg(Utils::Base::formatByteArray(&trunk)));
                 }
                 emit dataChanged(index(0,0,lengthModelIdx),index(detailRowCount,0,lengthModelIdx));
@@ -224,7 +224,7 @@ void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
                 {
                     int startIdx = i * 16;
                     int len = qMin(16,dataframe->rxMsg->dataLeng-startIdx);
-                    QByteArray trunk((char*)(dataframe->rxMsg->data+startIdx),len);
+                    QByteArray trunk((char*)(dataframe->rxMsg->data.normalLenData+startIdx),len);
                     QList<QVariant> detaildata;
                     detaildata << QString("0x%1: %2").arg(i*16,4,16,QChar('0')).arg(Utils::Base::formatByteArray(&trunk));
                     lengthItem->appendChild(new TraceItem(3,detaildata,lengthItem));
@@ -1163,7 +1163,7 @@ void TraceFoldModel::updateChildItem(const QModelIndex &curModlIdx)
         if(dataframe)
         {
             diagnosticData.m_rawData.resize(dataframe->rxMsg->dataLeng);
-            memcpy(diagnosticData.m_rawData.data(),dataframe->rxMsg->data,dataframe->rxMsg->dataLeng);
+            memcpy(diagnosticData.m_rawData.data(),dataframe->rxMsg->data.normalLenData,dataframe->rxMsg->dataLeng);
             diagnosticData.m_protocol=dataframe->rxMsg->protocol;
         }
         else if(doipDataFrame)

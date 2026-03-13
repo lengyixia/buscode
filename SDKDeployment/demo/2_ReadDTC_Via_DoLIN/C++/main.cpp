@@ -424,9 +424,12 @@ void runDiagnosticWork(const string &channelName)
 //本Demo演示使用SDK的API开发LIN诊断的流程。用户可基于此DEMO流程，添加自己的业务逻辑。
 int main()
 {
+    cout<<"sizeof:"<<sizeof(RxDataMessage)<<endl;
     int ret{-1};//接口返回值，0为成功，其他请详细查阅Types.h
     //1.初始化库并启动驱动程序
     ret=initLibAndStartSDeviceManager();
+
+
     if(ret)
     {
         cout<<"启动SDeviceManager失败，请检查路径是否有误"<<endl;

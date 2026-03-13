@@ -167,7 +167,7 @@ void TraceModel::setMaxRow(int row)
 
 void TraceModel::appendData(const std::shared_ptr<BusDataFrame> &dataframe)
 {
-    QByteArray data((char*)dataframe->rxMsg->data,dataframe->rxMsg->dataLeng);
+    QByteArray data((char*)dataframe->rxMsg->data.normalLenData,dataframe->rxMsg->dataLeng);
 
     DiagnosticData diagnosticData{data,dataframe->getProtocol(),dataframe->getId(),QString{},QString{},QString{},false,QByteArray{}};
     DiagnosticParser::parse(diagnosticData);
@@ -305,7 +305,7 @@ void TraceModel::expanded(const QModelIndex &index)
             {
                 int startIdx = i * 16;
                 int len = qMin(16,dataframe->rxMsg->dataLeng-startIdx);
-                QByteArray trunk((char*)(dataframe->rxMsg->data+startIdx),len);
+                QByteArray trunk((char*)(dataframe->rxMsg->data.normalLenData+startIdx),len);
                 QList<QVariant> detaildata;
                 detaildata << QString("0x%1: %2").arg(i*16,4,16,QChar('0')).arg(Utils::Base::formatByteArray(&trunk));
                 lengthitem->appendChild(new TraceItem(3,detaildata,lengthitem));
@@ -1221,7 +1221,7 @@ void TraceModel::expanded(const QModelIndex &index)
         if(dataframe)
         {
             diagnosticData.m_rawData.resize(dataframe->rxMsg->dataLeng);
-            memcpy(diagnosticData.m_rawData.data(),dataframe->rxMsg->data,dataframe->rxMsg->dataLeng);
+            memcpy(diagnosticData.m_rawData.data(),dataframe->rxMsg->data.normalLenData,dataframe->rxMsg->dataLeng);
             diagnosticData.m_protocol=dataframe->rxMsg->protocol;
         }
         else if(doipDataFrame)

@@ -79,7 +79,7 @@ PortBasic::RecvResult LinPort::recvDataMessage(const SPData &data, const std::st
             //下位机上传值为时间戳的微秒值
             c_uint64_t time_Us;
             time_Us=changeEndian(*(c_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
-            PRxMsgExt msg(new RxDataMessageExt);
+            PRxMsg msg(new RxDataMessage);
             memcpy(&(msg->m_Id),data->data()+3,sizeof(MessageID));
             msg->m_Id.canId=changeEndian(msg->m_Id.canId);
             msg->m_timestamp.stamp.time_t=time_Us/1000000;
@@ -99,8 +99,17 @@ PortBasic::RecvResult LinPort::recvDataMessage(const SPData &data, const std::st
             msg->isTx=data->at(1)&0x40;
             msg->option.CanOption.option=data->at(2);
             int dataleng=data->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
-            msg->dataLeng=dataleng;
-            msg->dataptr=data->data()+sizeof(MessageID)+3;
+            if(dataleng<=256)
+            {
+                msg->dataLeng=dataleng;
+                memcpy(msg->data.normalLenData,data->data()+sizeof(MessageID)+3,dataleng);
+            }
+            else
+            {
+                msg->dataLeng=-1;
+                msg->data.overLenData.realDataLen=dataleng;
+                msg->data.overLenData.dataptr=data->data()+sizeof(MessageID)+3;
+            }
             strncpy((char*)msg->chnName,portName.c_str(),MAX_PORTNAME_LEN);
 
             auto&& IdCalcFunction=Usermanager->getCalIdFunc(portName);

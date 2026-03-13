@@ -211,7 +211,7 @@ void BlfLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame,int
             m_canFdErrFrm.mFlags = frame->rxMsg->isTx;
             m_canFdErrFrm.mExtFlags = frame->rxMsg->option.CanOption.option;
             m_canFdErrFrm.mErrorCodeExt = frame->rxMsg->m_errCode.errCode.codeNumber;  //indicate the frame is CANFD
-            memcpy(m_canFdErrFrm.mData, frame->rxMsg->data, frame->rxMsg->dataLeng);
+            memcpy(m_canFdErrFrm.mData, frame->rxMsg->data.normalLenData, frame->rxMsg->dataLeng);
             m_canFdErrFrm.reserved1 = frame->rxMsg->isTx ? 1 : 0;
             m_canFdErrFrm.mBtrCfgArb = (frame->rxMsg->option.CanOption.option & 0x40) ? 1 : 0;//是否启用brs
             m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile, &m_canFdErrFrm.mHeader.mBase);
@@ -224,7 +224,7 @@ void BlfLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame,int
             m_canErrFrm.mID = frame->getId();
             m_canErrFrm.mFlags =  frame->rxMsg->isTx;
             m_canErrFrm.mFlagsExt =  frame->rxMsg->m_errCode.errCode.codeNumber;
-            memcpy(m_canErrFrm.mData, frame->rxMsg->data, frame->rxMsg->dataLeng);
+            memcpy(m_canErrFrm.mData, frame->rxMsg->data.normalLenData, frame->rxMsg->dataLeng);
             m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile, &m_canErrFrm.mHeader.mBase);
         }
         return;
@@ -239,7 +239,7 @@ void BlfLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame,int
         m_canFdFrm.mDLC = dataSize2Dlc(frame->rxMsg->dataLeng);
         m_canFdFrm.mID = frame->getId();
         m_canFdFrm.mFlags = 0x1000;  //indicate the frame is CANFD
-        memcpy(m_canFdFrm.mData, frame->rxMsg->data, frame->rxMsg->dataLeng);
+        memcpy(m_canFdFrm.mData, frame->rxMsg->data.normalLenData, frame->rxMsg->dataLeng);
         m_canFdFrm.mDir = frame->rxMsg->isTx ? 1 : 0;
         m_canFdFrm.mBtrCfgArb = (frame->rxMsg->option.CanOption.option & 0x40) ? 1 : 0;//是否启用brs
         m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile, &m_canFdFrm.mHeader.mBase);
@@ -249,7 +249,7 @@ void BlfLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame,int
         m_canFrm.mHeader.mObjectTimeStamp = (frame->absolutTime >= m_firstTime) ? (frame->absolutTime - m_firstTime) * 1000 : 0;;
         m_canFrm.mChannel = chnIdx;
         m_canFrm.mDLC = frame->rxMsg->dataLeng;
-        memcpy(m_canFrm.mData, frame->rxMsg->data, m_canFrm.mDLC);
+        memcpy(m_canFrm.mData, frame->rxMsg->data.normalLenData, m_canFrm.mDLC);
         m_canFrm.mID = frame->getId();
         quint8 dir = frame->rxMsg->isTx ? 1 : 0;
         m_canFrm.mFlags = CAN_MSG_FLAGS(dir, 0);
@@ -287,7 +287,7 @@ void BlfLogWritter::writeLinFrame(const std::shared_ptr<BusDataFrame> &frame, in
     //qInfo() << "lin time : "<< m_linFrm.mHeader.mObjectTimeStamp;
     m_linFrm.mDir = frame->rxMsg->isTx ? 1 : 0;
     m_linFrm.mLinTimestampEvent.mLinMsgDescrEvent.mDLC = frame->rxMsg->dataLeng;
-    memcpy(m_linFrm.mData,frame->rxMsg->data,frame->rxMsg->dataLeng);
+    memcpy(m_linFrm.mData,frame->rxMsg->data.normalLenData,frame->rxMsg->dataLeng);
     m_linFrm.mLinTimestampEvent.mLinMsgDescrEvent.mLinSynchFieldEvent.mLinBusEvent.mChannel = chnIdx;
     m_bSuccess = m_bSuccess && BLWriteObject(m_blfFile, &m_linFrm.mHeader.mBase);
 }
@@ -308,7 +308,7 @@ void BlfLogWritter::writeFxrFrame(const std::shared_ptr<BusDataFrame> &frame,int
     m_fxrFrm.mHeaderCRC2 = 0;
     m_fxrFrm.mByteCount = frame->rxMsg->dataLeng;
     m_fxrFrm.mDataCount = m_fxrFrm.mByteCount;
-    memcpy(m_fxrFrm.mDataBytes,frame->rxMsg->data,frame->rxMsg->dataLeng);
+    memcpy(m_fxrFrm.mDataBytes,frame->rxMsg->data.normalLenData,frame->rxMsg->dataLeng);
     m_fxrFrm.mFrameCRC = 0;
     m_fxrFrm.mFrameLengthNS = 0;
 
@@ -475,7 +475,7 @@ void AscLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame, in
     writeWithFieldWidth(m_timeStampFieldWidth, trs_ts);
     writeSpace();
 
-    QByteArray byteArray = QByteArray::fromRawData(reinterpret_cast<const char*>(frame->rxMsg->data), frame->rxMsg->dataLeng);
+    QByteArray byteArray = QByteArray::fromRawData(reinterpret_cast<const char*>(frame->rxMsg->data.normalLenData), frame->rxMsg->dataLeng);
 //    QString msgData = formatByteArray(&byteArray);
     QString msgData;
     if (frame->rxMsg->option.CanOption.option & 0x80) {
@@ -620,7 +620,7 @@ void AscLogWritter::writeFxrFrame(const std::shared_ptr<BusDataFrame> &frame, in
     QString name = "x";
     QString payloadLength = QString::number(frame->rxMsg->dataLeng,16);
     QString bufLength = payloadLength;
-    QByteArray data = QByteArray::fromRawData(reinterpret_cast<const char*>(frame->rxMsg->data), frame->rxMsg->dataLeng);
+    QByteArray data = QByteArray::fromRawData(reinterpret_cast<const char*>(frame->rxMsg->data.normalLenData), frame->rxMsg->dataLeng);
     QString msgData = formatByteArray(&data);
 
     quint32 frameCRC = 0;

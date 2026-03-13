@@ -19,7 +19,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToCanFrame(const VBLCANMe
     frame->rxMsg->isTx = CAN_MSG_DIR(canMsg.mFlags);
     frame->rxMsg->m_errCode.errCode.codeNumber = EXEC_SUCCESS;
     frame->rxMsg->dataLeng = dlc2DataSize(canMsg.mDLC);
-    memcpy(frame->rxMsg->data,canMsg.mData,frame->rxMsg->dataLeng);
+    memcpy(frame->rxMsg->data.normalLenData,canMsg.mData,frame->rxMsg->dataLeng);
     frame->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000;
     frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
     frame->currentTime = calCurrentTime(frame->absolutTime);
@@ -37,7 +37,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObject2ToCanFrame(const VBLCANM
     frame->rxMsg->isTx = CAN_MSG_DIR(canMsg.mFlags);
     frame->rxMsg->m_errCode.errCode.codeNumber = EXEC_SUCCESS;
     frame->rxMsg->dataLeng = dlc2DataSize(canMsg.mDLC);
-    memcpy(frame->rxMsg->data,canMsg.mData,frame->rxMsg->dataLeng);
+    memcpy(frame->rxMsg->data.normalLenData,canMsg.mData,frame->rxMsg->dataLeng);
     frame->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000;
     frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
     frame->currentTime = calCurrentTime(frame->absolutTime);
@@ -55,7 +55,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseErrObjectToCanFrame(const VBLCA
     frame->rxMsg->isTx = CAN_MSG_DIR(canMsg.mFlags);
     frame->rxMsg->m_errCode.errCode.codeNumber = ErrorCode(canMsg.mFlagsExt);
     frame->rxMsg->dataLeng = dlc2DataSize(canMsg.mDLC);
-    memcpy(frame->rxMsg->data,canMsg.mData,frame->rxMsg->dataLeng);
+    memcpy(frame->rxMsg->data.normalLenData,canMsg.mData,frame->rxMsg->dataLeng);
     frame->absolutTime = canMsg.mHeader.mObjectTimeStamp / 1000;
     frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
     frame->currentTime = calCurrentTime(frame->absolutTime);
@@ -76,7 +76,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToCanFdFrame(const VBLCAN
     frame->rxMsg->isTx = canFdMsg.mDir;
     frame->rxMsg->m_errCode.errCode.codeNumber = EXEC_SUCCESS;
     frame->rxMsg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
-    memcpy(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
+    memcpy(frame->rxMsg->data.normalLenData,canFdMsg.mData,frame->rxMsg->dataLeng);
     frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000;
     frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
     frame->currentTime = calCurrentTime(frame->absolutTime);
@@ -96,7 +96,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToCanFdFrame(const VBLCAN
     frame->rxMsg->isTx = canFdMsg.mDir;
     frame->rxMsg->m_errCode.errCode.codeNumber = EXEC_SUCCESS;
     frame->rxMsg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
-    memcpy(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
+    memcpy(frame->rxMsg->data.normalLenData,canFdMsg.mData,frame->rxMsg->dataLeng);
     frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000;
     frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
     frame->currentTime = calCurrentTime(frame->absolutTime);
@@ -116,7 +116,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToCanFdFrame(const VBLCAN
     frame->rxMsg->isTx = bool(canFdMsg.mFlags);
     frame->rxMsg->m_errCode.errCode.codeNumber = EXEC_SUCCESS;
     frame->rxMsg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
-    memcpy(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
+    memcpy(frame->rxMsg->data.normalLenData,canFdMsg.mData,frame->rxMsg->dataLeng);
     frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000;
     frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
     frame->currentTime = calCurrentTime(frame->absolutTime);
@@ -136,7 +136,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseErrObjectToCanFdFrame(const VBL
     frame->rxMsg->isTx = canFdMsg.mFlags;
     frame->rxMsg->m_errCode.errCode.codeNumber = ErrorCode(canFdMsg.mErrorCodeExt);
     frame->rxMsg->dataLeng = dlc2DataSize(canFdMsg.mDLC);
-    memcpy(frame->rxMsg->data,canFdMsg.mData,frame->rxMsg->dataLeng);
+    memcpy(frame->rxMsg->data.normalLenData,canFdMsg.mData,frame->rxMsg->dataLeng);
     frame->absolutTime = canFdMsg.mHeader.mObjectTimeStamp / 1000;
     frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
     frame->currentTime = calCurrentTime(frame->absolutTime);
@@ -153,7 +153,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToLinFrame(const VBLLINMe
     frame->rxMsg->isTx = linMsg.mDir;
     frame->rxMsg->m_errCode.errCode.codeNumber = EXEC_SUCCESS;
     frame->rxMsg->dataLeng = linMsg.mDLC;
-    memcpy(frame->rxMsg->data,linMsg.mData,frame->rxMsg->dataLeng);
+    memcpy(frame->rxMsg->data.normalLenData,linMsg.mData,frame->rxMsg->dataLeng);
     frame->absolutTime = linMsg.mHeader.mObjectTimeStamp / 1000;
     frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
     frame->currentTime = calCurrentTime(frame->absolutTime);
@@ -170,7 +170,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObject2ToLinFrame(const VBLLINM
     frame->rxMsg->isTx = linMsg.mDir;
     frame->rxMsg->m_errCode.errCode.codeNumber = EXEC_SUCCESS;
     frame->rxMsg->dataLeng = linMsg.mLinTimestampEvent.mLinMsgDescrEvent.mDLC;
-    memcpy(frame->rxMsg->data,linMsg.mData,frame->rxMsg->dataLeng);
+    memcpy(frame->rxMsg->data.normalLenData,linMsg.mData,frame->rxMsg->dataLeng);
     frame->absolutTime = linMsg.mHeader.mObjectTimeStamp / 1000;
     frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
     frame->currentTime = calCurrentTime(frame->absolutTime);
@@ -187,7 +187,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectToFxrFrame(const VBLFLEXR
     frame->rxMsg->isTx = (fxrMsg.mDir != 0);
     frame->rxMsg->m_errCode.errCode.codeNumber = EXEC_SUCCESS;
     frame->rxMsg->dataLeng = fxrMsg.mDataCount;
-    memcpy(frame->rxMsg->data,fxrMsg.mDataBytes,frame->rxMsg->dataLeng);
+    memcpy(frame->rxMsg->data.normalLenData,fxrMsg.mDataBytes,frame->rxMsg->dataLeng);
     frame->absolutTime = fxrMsg.mHeader.mObjectTimeStamp / 1000;
     frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
     frame->currentTime = calCurrentTime(frame->absolutTime);
@@ -204,7 +204,7 @@ std::shared_ptr<BusDataFrame> BlfLogParser::parseObjectExToFxrFrame(const VBLFLE
     frame->rxMsg->isTx = (fxrMsg.mDir != 0);
     frame->rxMsg->m_errCode.errCode.codeNumber = EXEC_SUCCESS;
     frame->rxMsg->dataLeng = fxrMsg.mDataCount;
-    memcpy(frame->rxMsg->data,fxrMsg.mDataBytes,frame->rxMsg->dataLeng);
+    memcpy(frame->rxMsg->data.normalLenData,fxrMsg.mDataBytes,frame->rxMsg->dataLeng);
     frame->absolutTime = fxrMsg.mHeader.mObjectTimeStamp / 1000;
     frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
     frame->currentTime = calCurrentTime(frame->absolutTime);
@@ -442,7 +442,7 @@ std::shared_ptr<BusDataFrame> AscLogParser::parseObjectToFrame(QString &line)
         frame->rxMsg->isTx = dirStr == "Tx" ? 1:0;
         frame->rxMsg->m_errCode.errCode.codeNumber = EXEC_SUCCESS;
         frame->rxMsg->dataLeng = data.size();
-        memcpy(frame->rxMsg->data,data,frame->rxMsg->dataLeng);
+        memcpy(frame->rxMsg->data.normalLenData,data,frame->rxMsg->dataLeng);
         frame->absolutTime =  tsStr.toDouble() * 1000000;
         frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
         frame->currentTime = calCurrentTime(tsStr.toDouble() * 1000000);
@@ -497,7 +497,7 @@ std::shared_ptr<BusDataFrame> AscLogParser::parseObjectToFrame(QString &line)
         frame->rxMsg->isTx = dirStr == "Tx" ? 1:0;
         frame->rxMsg->m_errCode.errCode.codeNumber= EXEC_SUCCESS;
         frame->rxMsg->dataLeng = data.size();
-        memcpy(frame->rxMsg->data,data,frame->rxMsg->dataLeng);
+        memcpy(frame->rxMsg->data.normalLenData,data,frame->rxMsg->dataLeng);
         frame->absolutTime =  tsStr.toDouble() * 1000000;
         frame->relativeTime = calRelativeTime(frame->getFrameKey(),frame->absolutTime);
         frame->currentTime = calCurrentTime(tsStr.toDouble() * 1000000);

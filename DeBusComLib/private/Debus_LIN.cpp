@@ -257,8 +257,7 @@ int  GetSlaveDataById(const c_int8_t *chnName, c_uint8_t id, c_uint8_t *enable, 
 int  RecvLinMsg(const c_int8_t *chnName, c_uint8_t *flag, c_uint8_t *id, c_uint8_t *data, c_uint8_t *dataLen, c_uint8_t *checkSum, c_uint64_t *timestamp, c_uint16_t *errorcode, c_uint32_t maxWaitTime)
 {
     std::string port(chnName);
-    RxDataMessageExt rxMess;
-    memset(&rxMess,0,sizeof(RxDataMessageExt));
+    RxDataMessage rxMess{};
     c_uint32_t leng=1;
     int ret=Usermanager->readMessage(port,Proto_LIN,&rxMess,&leng,maxWaitTime);
     if(ret)
@@ -282,24 +281,24 @@ int  RecvLinMsg(const c_int8_t *chnName, c_uint8_t *flag, c_uint8_t *id, c_uint8
       dlc-=1;
       //校验和
       SET_BIT(*flag,1);
-      *checkSum=rxMess.dataptr[dlc];
+      *checkSum=rxMess.data.normalLenData[dlc];
     }
     if(*dataLen<dlc)
       return ERR_NO_ENOUGH_SPACE;
     *dataLen=dlc;
 
     //LIN最后一字节数据为校验和
-    memcpy(data,rxMess.dataptr,dlc);
+    memcpy(data,rxMess.data.normalLenData,dlc);
     return SUCCESS;
 }
 
-static void analysisLindata(LinRecvCallBack callback,PRxMsgExt&& messag)
+static void analysisLindata(LinRecvCallBack callback,PRxMsg&& messag)
 {
     c_uint8_t ff=0;
     messag->isTx?SET_BIT(ff,0):ff;
     uint16_t ecode=messag->m_errCode.errCodeRaw;
-    callback(ff,messag->m_Id.linId.linId,(uint8_t)messag->dataLeng-1,messag->dataptr
-             ,messag->dataptr[messag->dataLeng-1],messag->m_timestamp.alltime,ecode,messag->frameName,messag->chnName);
+    callback(ff,messag->m_Id.linId.linId,(uint8_t)messag->dataLeng-1,messag->data.normalLenData
+             ,messag->data.normalLenData[messag->dataLeng-1],messag->m_timestamp.alltime,ecode,messag->frameName,messag->chnName);
 }
 int  SetLinRecvCallBack(const c_int8_t *chnName, LinRecvCallBack cb)
 {
@@ -911,14 +910,14 @@ int wbRecvMsgByLinHandleExt(const C_HANDLE handle, c_uint8_t *flag, c_uint8_t *i
         dlc-=1;
         //校验和
         SET_BIT(*flag,1);
-        *checkSum=rxMess.data[dlc];
+        *checkSum=rxMess.data.normalLenData[dlc];
     }
     if(*readDataLen<dlc)
         return ERR_NO_ENOUGH_SPACE;
     *readDataLen=dlc;
 
     //LIN最后一字节数据为校验和
-    memcpy(dataptr,rxMess.data,dlc);
+    memcpy(dataptr,rxMess.data.normalLenData,dlc);
 
     return SUCCESS;
 }
@@ -928,8 +927,7 @@ int  RecvLinMsgExt(const c_int8_t *chnName, c_uint8_t *flag, c_uint8_t *id,
                     c_uint64_t *timestamp, c_uint16_t *errorcode, c_int8_t* msgName, c_uint32_t maxWaitTime)
 {
     std::string port(chnName);
-    RxDataMessageExt rxMess;
-    memset(&rxMess,0,sizeof(RxDataMessageExt));
+    RxDataMessage rxMess{};
     c_uint32_t leng=1;
     int ret=Usermanager->readMessage(port,Proto_LIN,&rxMess,&leng,maxWaitTime);
     if(ret)
@@ -953,14 +951,14 @@ int  RecvLinMsgExt(const c_int8_t *chnName, c_uint8_t *flag, c_uint8_t *id,
         dlc-=1;
         //校验和
         SET_BIT(*flag,1);
-        *checkSum=rxMess.dataptr[dlc];
+        *checkSum=rxMess.data.normalLenData[dlc];
     }
     if(*dataLen<dlc)
         return ERR_NO_ENOUGH_SPACE;
     *dataLen=dlc;
 
     //LIN最后一字节数据为校验和
-    memcpy(data,rxMess.dataptr,dlc);
+    memcpy(data,rxMess.data.normalLenData,dlc);
     strncpy(msgName,rxMess.frameName,120);
     return SUCCESS;
 }

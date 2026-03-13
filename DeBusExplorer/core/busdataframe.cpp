@@ -59,8 +59,8 @@ BusDataFrame::BusDataFrame(const std::shared_ptr<RxDataMessage> &msg)
     if(rxMsg->protocol==BusLIN && rxMsg->dataLeng>=1)
     {
         --rxMsg->dataLeng;
-        m_linChecksum=rxMsg->data[rxMsg->dataLeng];
-        rxMsg->data[rxMsg->dataLeng] = 0;
+        m_linChecksum=rxMsg->data.normalLenData[rxMsg->dataLeng];
+        rxMsg->data.normalLenData[rxMsg->dataLeng] = 0;
     }
 }
 
@@ -347,7 +347,7 @@ void BusDataFrame::fillCanDbSigInfo()
                 auto pduPtr=signal->belongPdu.lock();
                 if(pduPtr)
                 {
-                    auto tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(rxMsg->data,rxMsg->data+rxMsg->dataLeng));
+                    auto tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(rxMsg->data.normalLenData,rxMsg->data.normalLenData+rxMsg->dataLeng));
                     info.rawValue=signal->decodeRawFromPduData(tmpData.data(),tmpData.size());
                     info.phyValue=signal->convertRawToPhysical(info.rawValue);
                     info.unit = signal->getUnit().data();
@@ -371,13 +371,13 @@ void BusDataFrame::fillCanDbSigInfo()
         {
             Vector::DBC::PSignal sig = it.value();
             SigValueInfo info;
-            info.rawValue = sig->decode(rxMsg->data);
+            info.rawValue = sig->decode(rxMsg->data.normalLenData);
             info.phyValue = sig->rawToPhysicalValue(info.rawValue);
             info.unit = sig->unit;
             info.description = sig->comment;
             info.maxRawValue = sig->maximumRawValue();
             info.minRawValue = sig->minimumRawValue();
-            bool ret = sig->getTextValues(rxMsg->data,info.valueString,info.valueDescription);
+            bool ret = sig->getTextValues(rxMsg->data.normalLenData,info.valueString,info.valueDescription);
             if(ret) sigMap.insert(sig->name,info);
         }
     }
@@ -402,7 +402,7 @@ void BusDataFrame::fillLinDbSigInfo()
                 auto pduPtr=signal->belongPdu.lock();
                 if(pduPtr)
                 {
-                    auto tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(rxMsg->data,rxMsg->data+rxMsg->dataLeng));
+                    auto tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(rxMsg->data.normalLenData,rxMsg->data.normalLenData+rxMsg->dataLeng));
                     info.rawValue=signal->decodeRawFromPduData(tmpData.data(),tmpData.size());
                     info.phyValue=signal->convertRawToPhysical(info.rawValue);
                     info.unit=signal->getUnit().data();
@@ -424,7 +424,7 @@ void BusDataFrame::fillLinDbSigInfo()
         {
             auto sig = it->signal;
             SigValueInfo info;
-            info.rawValue = ldfFrame->decode(rxMsg->data,it.value().signal->name());
+            info.rawValue = ldfFrame->decode(rxMsg->data.normalLenData,it.value().signal->name());
             info.phyValue = sig->rawToPhysicalValue(info.rawValue);
             info.unit = sig->getUnit();
             sig->getValueDescription(info.rawValue,info.valueDescription);
@@ -454,7 +454,7 @@ void BusDataFrame::fillFxrDbSigInfo()
                     auto pduPtr=signal->belongPdu.lock();
                     if(pduPtr)
                     {
-                        auto tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(rxMsg->data,rxMsg->data+rxMsg->dataLeng));
+                        auto tmpData=pduPtr->decodeDataFromFrameData(std::vector<uint8_t>(rxMsg->data.normalLenData,rxMsg->data.normalLenData+rxMsg->dataLeng));
                         info.rawValue=signal->decodeRawFromPduData(tmpData.data(),tmpData.size());
                         info.phyValue=signal->convertRawToPhysical(info.rawValue);
                         info.unit=signal->getUnit().data();
@@ -479,11 +479,11 @@ void BusDataFrame::fillFxrDbSigInfo()
             for(const auto &it : fxrFrame->m_signals)
             {
                 SigValueInfo info;
-                info.rawValue = it->decode(rxMsg->data);
+                info.rawValue = it->decode(rxMsg->data.normalLenData);
                 info.phyValue = it->rawToPhysicalValue(info.rawValue);
                 info.unit = it->m_unit;
                 info.description = it->description();
-                it->getTextValues(rxMsg->data,info.valueString,info.valueDescription);
+                it->getTextValues(rxMsg->data.normalLenData,info.valueString,info.valueDescription);
                 sigMap.insert(it->name(),info);
             }
         }
@@ -497,7 +497,7 @@ void BusDataFrame::sendCanMessage()
     TxDataMessage message;
     message.m_Id.canId = rxMsg->m_Id.canId;
     message.dataLen = rxMsg->dataLeng;
-    message.data = rxMsg->data;
+    message.data = rxMsg->data.normalLenData;
     memcpy(&message.option,&rxMsg->option,sizeof(message.option));
 
     //回放的时候解析出来的数据已经包含e2e数据，不需要再进行计算
@@ -529,7 +529,7 @@ void BusDataFrame::sendLinMessage()
     if(realChannel.isEmpty()) return;
     LinMasterSendHeadWithData(realChannel.toLatin1().data(),
                                 rxMsg->m_Id.linId.linId,
-                                rxMsg->data,
+                                rxMsg->data.normalLenData,
                                 rxMsg->dataLeng,
                                 1);
 }
@@ -562,7 +562,7 @@ void BusDataFrame::sendFxrMessage()
                       rxMsg->m_Id.flexrayId.slotId,
                       offset,
                       repetition,
-                      rxMsg->data,
+                      rxMsg->data.normalLenData,
                       rxMsg->dataLeng);
     if(ret != SUCCESS) qDebug() << ret;
 }

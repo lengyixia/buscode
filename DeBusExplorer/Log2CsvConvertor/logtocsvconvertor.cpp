@@ -1,4 +1,4 @@
-#include "logtocsvconvertor.h"
+﻿#include "logtocsvconvertor.h"
 #include <QThread>
 #include <QDebug>
 #include "utils.h"
@@ -241,7 +241,7 @@ void LogToCsvConvertor::collectFrameToStringData(QtCSV::StringData &strData,std:
                     << ((item->rxMsg->isTx == 0) ? "Rx" : "Tx") \
                     << item->getFrameTypeStr()  \
                     << QString::number(item->rxMsg->dataLeng) \
-                    << formatByteArray(item->rxMsg->data,item->rxMsg->dataLeng);
+                    << formatByteArray(item->rxMsg->data.normalLenData,item->rxMsg->dataLeng);
             strData.addRow(strLine);
             if ((index * 1.0 / TotalLines) >= 0.01) {
                 emit sigCurrentWriteProgress(QVariant(index * 1.0 / TotalLines * 100).toInt());
@@ -270,7 +270,7 @@ void LogToCsvConvertor::collectFrameToStringData(QtCSV::StringData &strData,std:
                     << item->getCycleStr() \
                     << ((item->rxMsg->isTx == 0) ? "Rx" : "Tx") \
                     << QString::number(item->rxMsg->dataLeng) \
-                    << formatByteArray(item->rxMsg->data,item->rxMsg->dataLeng);
+                    << formatByteArray(item->rxMsg->data.normalLenData,item->rxMsg->dataLeng);
             strData.addRow(strLine);
             if ((index * 1.0 / TotalLines) >= 0.01) {
                 emit sigCurrentWriteProgress(QVariant(index * 1.0 / TotalLines * 100).toInt());
@@ -295,7 +295,7 @@ void LogToCsvConvertor::collectFrameToStringData(QtCSV::StringData &strData,std:
                     << ("0x" + QString::number(item->getId(), 16).toUpper()) \
                     << ((item->rxMsg->isTx == 0) ? "Rx" : "Tx") \
                     << QString::number(item->rxMsg->dataLeng) \
-                    << formatByteArray(item->rxMsg->data,item->rxMsg->dataLeng);
+                    << formatByteArray(item->rxMsg->data.normalLenData,item->rxMsg->dataLeng);
             strData.addRow(strLine);
             if ((index * 1.0 / TotalLines) >= 0.01) {
                 emit sigCurrentWriteProgress(QVariant(index * 1.0 / TotalLines * 100).toInt());

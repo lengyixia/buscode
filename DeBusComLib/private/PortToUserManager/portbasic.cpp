@@ -148,7 +148,7 @@ void PortBasic::recvBusStatisticMessage(const SPData &data, const std::string &p
     return;
 }
 
-int PortBasic::readDataMessages(RxDataMessageExt *msg, c_uint32_t *realnum, uint64_t waitTime)
+int PortBasic::readDataMessages(RxDataMessage *msg, c_uint32_t *realnum, uint64_t waitTime)
 {
     if(!msg||!realnum||*realnum==0)
             return ERR_FUNCTION_WRONG_PARAMIT;
@@ -220,8 +220,17 @@ int PortBasic::readDataMessages(RxDataMessageExt *msg, c_uint32_t *realnum, uint
 
 
             int dataleng=pdt->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
-            msg[i].dataLeng=dataleng;
-            msg[i].dataptr=pdt->data()+sizeof(MessageID)+3;
+            if(dataleng<=256)
+            {
+              msg[i].dataLeng=dataleng;
+              memcpy(msg[i].data.normalLenData,pdt->data()+sizeof(MessageID)+3,dataleng);
+            }
+            else
+            {
+              msg[i].dataLeng=-1;
+              msg[i].data.overLenData.realDataLen=dataleng;
+              msg[i].data.overLenData.dataptr=pdt->data()+sizeof(MessageID)+3;
+            }
             truenumber++;
         }
         if(truenumber)
@@ -250,9 +259,9 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, c_uint32_t *realnum, uint64_t wa
             auto& pdt=lastReadBuffer[i]->second;
             if(pdt->size()<17) //数据不符合规则，丢弃
                 continue;
-            PRxMsgExt msg;
+            PRxMsg msg;
             try{
-                msg.reset(new RxDataMessageExt{});
+                msg.reset(new RxDataMessage{});
             }
             catch(std::bad_alloc&){
                 return  ERR_NO_ENOUGH_MEMORY;
@@ -314,8 +323,17 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, c_uint32_t *realnum, uint64_t wa
             msg->m_errCode.errCodeRaw=changeEndian(*(c_uint16_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
 
             int dataleng=pdt->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
-            msg->dataLeng=dataleng;
-            msg->dataptr=pdt->data()+sizeof(MessageID)+3;
+            if(dataleng<=256)
+            {
+                msg->dataLeng=dataleng;
+                memcpy(msg->data.normalLenData,pdt->data()+sizeof(MessageID)+3,dataleng);
+            }
+            else
+            {
+                msg->dataLeng=-1;
+                msg->data.overLenData.realDataLen=dataleng;
+                msg->data.overLenData.dataptr=pdt->data()+sizeof(MessageID)+3;
+            }
             vec.emplace_back(std::move(msg));
             truenumber++;
         }
@@ -328,7 +346,7 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, c_uint32_t *realnum, uint64_t wa
     return NO_MESSAGE_RECIEVED;
 }
 
-int PortBasic::readDataMessagesBlocked(RxDataMessageExt *msg, c_uint32_t *realnum, uint64_t waitTime)
+int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, c_uint32_t *realnum, uint64_t waitTime)
 {
     if(!msg||!realnum||*realnum==0)
         return ERR_FUNCTION_WRONG_PARAMIT;
@@ -407,8 +425,17 @@ int PortBasic::readDataMessagesBlocked(RxDataMessageExt *msg, c_uint32_t *realnu
 
 
                 int dataleng=pdt->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
-                msg[index].dataLeng=dataleng;
-                msg[index].dataptr=pdt->data()+sizeof(MessageID)+3;
+                if(dataleng<=256)
+                {
+                    msg[index].dataLeng=dataleng;
+                    memcpy(msg[index].data.normalLenData,pdt->data()+sizeof(MessageID)+3,dataleng);
+                }
+                else
+                {
+                    msg[index].dataLeng=-1;
+                    msg[index].data.overLenData.realDataLen=dataleng;
+                    msg[index].data.overLenData.dataptr=pdt->data()+sizeof(MessageID)+3;
+                }
                 validread++;
             }
             allReadNum += thistimeread;
@@ -455,9 +482,9 @@ int PortBasic::readDataMessagesBlocked(PRxMsgVec &vec, c_uint32_t *realnum, uint
                 auto& pdt=pdu->second;
                 if(pdt->size()<17) //数据不符合规则，丢弃
                     continue;
-                PRxMsgExt msg;
+                PRxMsg msg;
                 try{
-                    msg.reset(new RxDataMessageExt{});
+                    msg.reset(new RxDataMessage{});
                 }
                 catch(std::bad_alloc&){
                     return  ERR_NO_ENOUGH_MEMORY;
@@ -519,8 +546,17 @@ int PortBasic::readDataMessagesBlocked(PRxMsgVec &vec, c_uint32_t *realnum, uint
                 msg->m_errCode.errCodeRaw=changeEndian(*(c_uint16_t*)(pdt->data()+pdt->size()-sizeof(TIMESTAMP)-sizeof(uint16_t)));
 
                 int dataleng=pdt->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
-                msg->dataLeng=dataleng;
-                msg->dataptr=pdt->data()+sizeof(MessageID)+3;
+                if(dataleng<=256)
+                {
+                    msg->dataLeng=dataleng;
+                    memcpy(msg->data.normalLenData,pdt->data()+sizeof(MessageID)+3,dataleng);
+                }
+                else
+                {
+                    msg->dataLeng=-1;
+                    msg->data.overLenData.realDataLen=dataleng;
+                    msg->data.overLenData.dataptr=pdt->data()+sizeof(MessageID)+3;
+                }
                 vec.emplace_back(std::move(msg));
                 validread++;
             }

@@ -1467,7 +1467,7 @@ void BsCore::recvRawMsg(const PDataFrames &dataframes)
 
 void BsCore::processMessage(const std::shared_ptr<BusDataFrame>& msg)
 {
-    QByteArray test1(reinterpret_cast<char*>(msg->rxMsg->data),msg->rxMsg->dataLeng);
+    QByteArray test1(reinterpret_cast<char*>(msg->rxMsg->data.normalLenData),msg->rxMsg->dataLeng);
     QString test = formatByteArray(&test1);
     FrameData frame(QByteArray::fromStdString(test.toStdString()));
     frame.rid = msg->getId();
@@ -1496,7 +1496,7 @@ void BsCore::processMessage(const std::shared_ptr<BusDataFrame>& msg)
 
 void BsCore::processSignal(const std::shared_ptr<BusDataFrame> &msg,const QString signame)
 {
-    QByteArray test1(reinterpret_cast<char*>(msg->rxMsg->data),msg->rxMsg->dataLeng);
+    QByteArray test1(reinterpret_cast<char*>(msg->rxMsg->data.normalLenData),msg->rxMsg->dataLeng);
     QString test = formatByteArray(&test1);
     FrameData frame(QByteArray::fromStdString(test.toStdString()));
     frame.rid = msg->getId();

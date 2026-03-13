@@ -361,13 +361,23 @@ typedef union ErrCode{
 }tagErrCode;
 
 #define MAX_PORTNAME_LEN 20  //端口名最长长度
+
+struct tagOverLenData{
+    char* dataptr;
+    c_uint8_t unused[256-sizeof(char*)-sizeof(c_uint32_t)];
+    c_uint32_t datalenHigh;
+}__attribute__((packed)); // 仅内层生效;
 //整个结构体为8字节对齐方式
 struct RxDataMessage{
     //CAN\LIN\FR 消息序列定义：0-3字节为仲裁区（CAN 为CANID,LIN为LinId，Fr为slotId，repetition，offset），靠右对齐，
     MessageID m_Id;   //8byte
     //数据长度，指示data中有效字节长度
-    c_uint16_t dataLeng;
-    c_uint8_t data[256];  //实际传输消息内容,如果为 LIN协议数据，最后一字节为校验和
+    c_int16_t dataLeng;
+    union{
+        c_uint8_t data[256];  //实际传输消息内容,如果为 LIN协议数据，最后一字节为校验和
+        tagOverLenData overLenData;
+    }data;
+
     tagErrCode m_errCode;  //消息错误码
     TIMESTAMP m_timestamp;
     OPTION option;

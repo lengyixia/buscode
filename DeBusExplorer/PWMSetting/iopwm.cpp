@@ -641,7 +641,7 @@ void IOPWM::on_pushButton_3_clicked()
     QComboBox* dataLenCombo0 = static_cast<QComboBox*>(ui->tableWidget_2->cellWidget(0, 4));
     dataLenCombo0->setCurrentText(QString::number(canMsg0.dataLeng));
     QTableWidgetItem* dataItem0 = ui->tableWidget_2->item(0, 5);
-    dataItem0->setText(QByteArray((char*)canMsg0.data, canMsg0.dataLeng).toHex());
+    dataItem0->setText(QByteArray((char*)canMsg0.data.normalLenData, canMsg0.dataLeng).toHex());
 
     /*pwm can 第2路*/
     c_uint8_t option1;
@@ -680,7 +680,7 @@ void IOPWM::on_pushButton_3_clicked()
     QComboBox* dataLenCombo1 = static_cast<QComboBox*>(ui->tableWidget_3->cellWidget(0, 4));
     dataLenCombo1->setCurrentText(QString::number(canMsg1.dataLeng));
     QTableWidgetItem* dataItem1 = ui->tableWidget_3->item(0, 5);
-    dataItem1->setText(QByteArray((char*)canMsg1.data, canMsg1.dataLeng).toHex());
+    dataItem1->setText(QByteArray((char*)canMsg1.data.normalLenData, canMsg1.dataLeng).toHex());
 }
 
 void IOPWM::on_tableWidget_3_itemChanged(QTableWidgetItem *item)

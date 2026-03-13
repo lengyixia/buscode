@@ -797,7 +797,7 @@ int  GetPwmTrgCanMsg(const c_int8_t *devName, c_uint8_t index, c_uint8_t *option
             canMsg->m_Id.msgid=changeEndian(*(c_uint32_t*)(response.data()+7));
             response.erase(response.begin(),response.begin()+11);
             canMsg->dataLeng=response.size()>255?255:response.size();
-            memcpy(canMsg->data,response.data(),canMsg->dataLeng);
+            memcpy(canMsg->data.normalLenData,response.data(),canMsg->dataLeng);
         }
         return SUCCESS;
 

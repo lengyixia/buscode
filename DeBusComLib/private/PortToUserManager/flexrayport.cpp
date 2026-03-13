@@ -135,7 +135,7 @@ PortBasic::RecvResult FlexrayPort::recvDataMessage(const SPData &data, const std
             //下位机上传值为时间戳的微秒值
             c_uint64_t time_Us;
             time_Us=changeEndian(*(c_uint64_t*)(data->data()+data->size()-sizeof(TIMESTAMP)));
-            PRxMsgExt msg(new RxDataMessageExt);
+            PRxMsg msg(new RxDataMessage{});
             msg->m_timestamp.stamp.time_t=time_Us/1000000;
             msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
             msg->m_timestamp.stamp.microsecond=time_Us%1000;
@@ -183,7 +183,7 @@ PortBasic::RecvResult FlexrayPort::recvDataMessage(const SPData &data, const std
             }
             int dataleng=data->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
             msg->dataLeng=dataleng;
-            msg->dataptr=data->data()+sizeof(MessageID)+3;
+            memcpy(msg->data.normalLenData,data->data()+sizeof(MessageID)+3,dataleng);
             strncpy((char*)msg->chnName,portName.c_str(),MAX_PORTNAME_LEN);
             callBackFunction(std::move(msg));
             return RecvSuccess;

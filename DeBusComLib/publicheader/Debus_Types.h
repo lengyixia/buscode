@@ -380,31 +380,29 @@ typedef union ErrCode{
 }tagErrCode;
 
 #define MAX_PORTNAME_LEN 20  //端口名最长长度
-/// @date: 2026.03.02 change by mahg
-/// @brief:新增一个结构体，用于较长数据（>256字节，比如IO连续采集的数据）的接收
-struct RxDataMessageExt{
-    //CAN\LIN\FR 消息序列定义：0-3字节为仲裁区（CAN 为CANID,LIN为LinId，Fr为slotId，repetition，offset），靠右对齐，
-    MessageID m_Id;   //8byte
-    tagErrCode m_errCode;  //消息错误码
-    TIMESTAMP m_timestamp;
-    OPTION option;
-    //是否是接收到的消息
-    c_uint8_t isTx; //bit6:1:发送的消息，0：接收的消息
-    c_int8_t chnName[MAX_PORTNAME_LEN]; //接收到这条消息的端口名
-    c_int8_t frameName[120];  //消息名称
-    BUSPROTOCOL protocol;    //这条消息的协议
-    //数据长度，指示data中有效字节长度
-    c_uint32_t dataLeng;
-    c_uint8_t* dataptr;  //实际传输消息内容,如果为 LIN协议数据，最后一字节为校验和
-};
+
+struct tagOverLenData{
+    const c_uint8_t* dataptr;
+    c_uint8_t unused[256-sizeof(char*)-sizeof(c_uint32_t)];
+    c_uint32_t realDataLen;
+}__attribute__((packed)); // 本结构体设置为1字节对齐;
 
 //整个结构体为8字节对齐方式
 struct RxDataMessage{
     //CAN\LIN\FR 消息序列定义：0-3字节为仲裁区（CAN 为CANID,LIN为LinId，Fr为slotId，repetition，offset），靠右对齐，
     MessageID m_Id;   //8byte
+    /// @date: 2026.03.12 change by
+    /// @brief:修改此结构体(总大小不变，以支持更长数据功能)，
     //数据长度，指示data中有效字节长度
-    c_uint16_t dataLeng;
-    c_uint8_t data[256];  //实际传输消息内容,如果为 LIN协议数据，最后一字节为校验和
+    /// @date: 2026.03.12 change by mahg
+    /// @brief:dataLeng由c_uint16_t改为c_int16_t，当值为-1时，表示使用OverLenData中的参数
+    c_int16_t dataLeng;
+    union{
+        c_uint8_t normalLenData[256];  //实际传输消息内容,如果为 LIN协议数据，最后一字节为校验和
+        /// @date: 2026.03.12 change by mahg
+        /// @brief:添加：为了解决接收的数据长度超过254字节的问题
+        tagOverLenData overLenData;
+    }data;
     tagErrCode m_errCode;  //消息错误码
     TIMESTAMP m_timestamp;
     OPTION option;
@@ -417,9 +415,6 @@ struct RxDataMessage{
 };
 
 typedef void (*FUNCTIONCALLBACK)(RxDataMessage*);
-/// @date: 2026.03.05 change by mahg
-/// @brief:从V1.5.0开始，使用RxDataMessageExt作为参数，之前为RxDataMessage
-typedef void (*FUNCTIONCALLBACKEXT)(RxDataMessageExt*);
 
 struct TxDataMessage{
     MessageID m_Id;

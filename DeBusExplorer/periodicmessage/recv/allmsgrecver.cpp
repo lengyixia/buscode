@@ -49,15 +49,15 @@ void AllMsgRecver::onStopRecv(bool delay)
 void AllMsgRecver::onRecvTimerTimeout()
 {
     int ret = 0;
-    PRxhMsg rxMsgVec(new PRxMsgVec);
+    PRxhMsg msg(new std::vector<std::shared_ptr<DeBusDevice::RxDataMessage>>);
     c_uint32_t msglen;
     /// @date: 2025.05.29 change by mahg
     /// @brief:根据当前队列中有多少个数据进行读取
     GetMsgNumInRecvQueueByHandle(m_handle,&msglen);
-    ret = RecvHandleMsg(m_handle,*rxMsgVec,&msglen,10);
+    ret = RecvHandleMsg(m_handle,*msg,&msglen,10);
     if(ret==SUCCESS)
     {
-        emit recvNewMsg(rxMsgVec);
+        emit recvNewMsg(msg);
     }
 }
 

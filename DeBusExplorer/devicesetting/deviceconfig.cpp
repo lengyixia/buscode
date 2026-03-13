@@ -1074,7 +1074,7 @@ void DeviceConfig::queryLinCyclicMesssage(int index)
 
         delayItem->setText(QString::number(delay));
         cycleItem->setText(QString::number(cycle));
-        QByteArray cycleMessageData((char*)rxMsg.data, rxMsg.dataLeng);
+        QByteArray cycleMessageData((char*)rxMsg.data.normalLenData, rxMsg.dataLeng);
         if(!isEnableAutoCheckSum)
         {
             auto userChecksum{cycleMessageData.right(1)};
@@ -1150,7 +1150,7 @@ void DeviceConfig::queryCanCyclicMesssage(int index)
         idItem->setText(Utils::Base::formatHexNum(id));
 
         dataLenCombo->setCurrentText(QString::number(rxMsg.dataLeng));
-        dataItem->setText(QByteArray((char*)rxMsg.data, rxMsg.dataLeng).toHex());
+        dataItem->setText(QByteArray((char*)rxMsg.data.normalLenData, rxMsg.dataLeng).toHex());
 
         delayItem->setText(QString::number(delay));
         cycleItem->setText(QString::number(cycle));
