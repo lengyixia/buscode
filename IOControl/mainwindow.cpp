@@ -2,18 +2,23 @@
 #include "ui_mainwindow.h"
 
 #include "digitaliosettings.h"
-#include "analoginput.h"
-#include "analogoutparmo.h"
 #include "messagesettings.h"
 #include "analoginputgraphic.h"
 #include "bufferedanalogoutputgraphic.h"
 #include "editframedialog.h"
+#include "iosetting.h"
+#include "iodeviceinfo.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    // 获取所有可获取设备，选择第一个设备作为默认使用设备
+    QStringList ioChannels;
+    IODeviceInfo::getInstance().getIOChns(ioChannels);
+    if (ioChannels.size())
+        IODeviceInfo::getInstance().setCurrentDeviceName(ioChannels[0]);
 }
 
 MainWindow::~MainWindow()
@@ -44,4 +49,10 @@ void MainWindow::on_tb_messageSettings_clicked()
 {
     MessageSettings dialog;
     dialog.exec();
+}
+
+void MainWindow::on_tb_ioSettings_clicked()
+{
+    IOSetting iosetting;
+    iosetting.exec();
 }

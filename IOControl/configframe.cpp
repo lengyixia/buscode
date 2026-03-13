@@ -69,3 +69,8 @@ QList<ConfigSignal *> &ConfigFrame::getContainedSignals()
 {
     return m_containedSignals;
 }
+
+void ConfigFrame::appendConfigSignal(ConfigSignal *consigSignal)
+{
+    m_containedSignals.append(consigSignal);
+}

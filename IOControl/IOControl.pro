@@ -16,10 +16,8 @@ DEFINES += QT_DEPRECATED_WARNINGS
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
-    analoginput.cpp \
     analoginputgraphic.cpp \
     analoginputgraphicinstant.cpp \
-    analogoutparmo.cpp \
     bufferedanalogoutputgraphic.cpp \
     configframe.cpp \
     configframemodel.cpp \
@@ -32,17 +30,17 @@ SOURCES += \
     ioconfigpage.cpp \
     iodeviceinfo.cpp \
     iomapping.cpp \
+    iosetting.cpp \
     main.cpp \
     mainwindow.cpp \
     messagesettings.cpp \
+    signalemiter.cpp \
     signalframelayout.cpp \
     signalsettings.cpp
 
 HEADERS += \
-    analoginput.h \
     analoginputgraphic.h \
     analoginputgraphicinstant.h \
-    analogoutparmo.h \
     bufferedanalogoutputgraphic.h \
     configframe.h \
     configframemodel.h \
@@ -55,22 +53,23 @@ HEADERS += \
     ioconfigpage.h \
     iodeviceinfo.h \
     iomapping.h \
+    iosetting.h \
     mainwindow.h \
     messagesettings.h \
+    signalemiter.h \
     signalframelayout.h \
     signalsettings.h
 
 FORMS += \
-    analoginput.ui \
     analoginputgraphic.ui \
     analoginputgraphicinstant.ui \
-    analogoutparmo.ui \
     bufferedanalogoutputgraphic.ui \
     digitaliosettings.ui \
     editframedialog.ui \
     editsignaldialog.ui \
     ioconfigpage.ui \
     iomapping.ui \
+    iosetting.ui \
     mainwindow.ui \
     messagesettings.ui \
     signalframelayout.ui \

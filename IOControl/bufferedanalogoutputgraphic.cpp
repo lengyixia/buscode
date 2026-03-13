@@ -2,6 +2,7 @@
 #include "ui_bufferedanalogoutputgraphic.h"
 #include "customyticker.h"
 #include "iodeviceinfo.h"
+#include "signalemiter.h"
 
 BufferedAnalogOutputGraphic::BufferedAnalogOutputGraphic(QWidget *parent) :
     QMainWindow(parent),
@@ -9,6 +10,10 @@ BufferedAnalogOutputGraphic::BufferedAnalogOutputGraphic(QWidget *parent) :
 {
     ui->setupUi(this);
     initCustomPlot();
+    p_timer = new QTimer(this);
+    connect(p_timer, &QTimer::timeout, this, &BufferedAnalogOutputGraphic::flushGraph);
+    auto signalEmiter = IODeviceInfo::getInstance().getSignalEmiter();
+    connect(signalEmiter, &SignalEmiter::aoStateChanged, this, &BufferedAnalogOutputGraphic::onAoStateChanged);
 }
 
 BufferedAnalogOutputGraphic::~BufferedAnalogOutputGraphic()
@@ -365,4 +370,191 @@ void BufferedAnalogOutputGraphic::on_cb_mode3_currentIndexChanged(int index)
     }
     break;
     }
+}
+
+void BufferedAnalogOutputGraphic::on_pb_control_clicked()
+{
+    if (m_runningState)
+    {
+        QList<tagAOValue> outputList;
+        outputList.append({0, 0});
+        outputList.append({1, 0});
+        outputList.append({2, 0});
+        outputList.append({3, 0});
+        IODeviceInfo::getInstance().AoOutput(outputList);
+        p_timer->stop();
+        ui->pb_control->setText("Stop");
+    }
+    else
+    {
+        int outputMode0 = ui->cb_mode0->currentIndex();
+        int outputMode1 = ui->cb_mode1->currentIndex();
+        int outputMode2 = ui->cb_mode2->currentIndex();
+        int outputMode3 = ui->cb_mode3->currentIndex();
+
+        QList<tagSAOOutputPara> outputParaList;
+        if (ui->gb_channel0->isChecked())
+        {
+            tagSAOOutputPara para;
+            para.index = 0;
+            para.para.baseVoltage = 0;
+            switch (outputMode0) {
+            case 0:
+            {
+                para.para.rangeVoltage = 5;
+                para.para.mode = AOOutputMode::LINE;
+                break;
+            }
+            case 1:
+            {
+                para.para.rangeVoltage = ui->sp_amplitude0->value();
+                para.para.frequency = ui->sp_frequence0->value();
+                para.para.mode = AOOutputMode::SINE;
+                break;
+            }
+            case 2:
+            {
+                para.para.rangeVoltage = ui->sp_amplitude0->value();
+                para.para.frequency = ui->sp_frequence0->value();
+                para.para.duty = ui->sp_dutCycle0->value();
+                para.para.mode = AOOutputMode::SQUARE;
+                break;
+            }
+            }
+            outputParaList.push_back(para);
+        }
+        if (ui->gb_channel1->isChecked())
+        {
+            tagSAOOutputPara para;
+            para.index = 1;
+            para.para.baseVoltage = 0;
+            switch (outputMode1) {
+            case 0:
+            {
+                para.para.rangeVoltage = ui->sp_outputValue1->value();
+                para.para.mode = AOOutputMode::LINE;
+                break;
+            }
+            case 1:
+            {
+                para.para.rangeVoltage = ui->sp_amplitude1->value();
+                para.para.frequency = ui->sp_frequence1->value();
+                para.para.mode = AOOutputMode::SINE;
+                break;
+            }
+            case 2:
+            {
+                para.para.rangeVoltage = ui->sp_amplitude1->value();
+                para.para.frequency = ui->sp_frequence1->value();
+                para.para.duty = ui->sp_dutCycle1->value();
+                para.para.mode = AOOutputMode::SQUARE;
+                break;
+            }
+            }
+            outputParaList.push_back(para);
+        }
+        if (ui->gb_channel2->isChecked())
+        {
+            tagSAOOutputPara para;
+            para.index = 2;
+            para.para.baseVoltage = 0;
+            switch (outputMode2) {
+            case 0:
+            {
+                para.para.rangeVoltage = ui->sp_outputValue2->value();
+                para.para.mode = AOOutputMode::LINE;
+                break;
+            }
+            case 1:
+            {
+                para.para.rangeVoltage = ui->sp_amplitude2->value();
+                para.para.frequency = ui->sp_frequence2->value();
+                para.para.mode = AOOutputMode::SINE;
+                break;
+            }
+            case 2:
+            {
+                para.para.rangeVoltage = ui->sp_amplitude2->value();
+                para.para.frequency = ui->sp_frequence2->value();
+                para.para.duty = ui->sp_dutCycle2->value();
+                para.para.mode = AOOutputMode::SQUARE;
+                break;
+            }
+            }
+            outputParaList.push_back(para);
+        }
+        if (ui->gb_channel3->isChecked())
+        {
+            tagSAOOutputPara para;
+            para.index = 3;
+            para.para.baseVoltage = 0;
+            switch (outputMode3) {
+            case 0:
+            {
+                para.para.rangeVoltage = ui->sp_outputValue3->value();
+                para.para.mode = AOOutputMode::LINE;
+                break;
+            }
+            case 1:
+            {
+                para.para.rangeVoltage = ui->sp_amplitude3->value();
+                para.para.frequency = ui->sp_frequence3->value();
+                para.para.mode = AOOutputMode::SINE;
+                break;
+            }
+            case 2:
+            {
+                para.para.rangeVoltage = ui->sp_amplitude3->value();
+                para.para.frequency = ui->sp_frequence3->value();
+                para.para.duty = ui->sp_dutCycle3->value();
+                para.para.mode = AOOutputMode::SQUARE;
+                break;
+            }
+            }
+            outputParaList.push_back(para);
+        }
+        IODeviceInfo::getInstance().setAoOutPutPara(outputParaList);
+
+        QList<tagAOValue> outputList;
+        outputList.append({0, ui->gb_channel0->isChecked()});
+        outputList.append({1, ui->gb_channel0->isChecked()});
+        outputList.append({2, ui->gb_channel0->isChecked()});
+        outputList.append({3, ui->gb_channel0->isChecked()});
+        IODeviceInfo::getInstance().AoOutput(outputList);
+
+        if (ui->cb_pollingType->currentIndex())
+        {
+            p_timer->start(ui->le_periodic->text().toUInt());
+        }
+        else
+        {
+            p_timer->stop();
+            flushGraph();
+        }
+    }
+    ui->pb_control->setText("Start");
+}
+
+void BufferedAnalogOutputGraphic::flushGraph()
+{
+    QList<c_uint8_t> indexList;
+    if (ui->gb_channel0->isChecked())
+        indexList.append(0);
+    if (ui->gb_channel1->isChecked())
+        indexList.append(1);
+    if (ui->gb_channel2->isChecked())
+        indexList.append(2);
+    if (ui->gb_channel3->isChecked())
+        indexList.append(3);
+    IODeviceInfo::getInstance().UpLoadValue(Type::AO, indexList);
+}
+
+void BufferedAnalogOutputGraphic::onAoStateChanged(c_uint64_t timeStmp, const QList<tagAOValue> &value)
+{
+
+}
+
+void BufferedAnalogOutputGraphic::on_cb_pollingType_currentIndexChanged(int index)
+{
+    ui->stackedWidget_17->setCurrentIndex(index);
 }

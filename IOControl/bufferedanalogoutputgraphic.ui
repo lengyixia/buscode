@@ -135,26 +135,6 @@
                    </property>
                    <item>
                     <property name="text">
-                     <string>+/- 10 V</string>
-                    </property>
-                   </item>
-                   <item>
-                    <property name="text">
-                     <string>+/- 5 V</string>
-                    </property>
-                   </item>
-                   <item>
-                    <property name="text">
-                     <string>+/- 2.5 V</string>
-                    </property>
-                   </item>
-                   <item>
-                    <property name="text">
-                     <string>0 ~ 10 V</string>
-                    </property>
-                   </item>
-                   <item>
-                    <property name="text">
                      <string>0 ~ 5 V</string>
                     </property>
                    </item>
@@ -367,7 +347,7 @@
                       </widget>
                      </item>
                      <item>
-                      <widget class="QSpinBox" name="spinBox_13">
+                      <widget class="QSpinBox" name="sp_frequence0">
                        <property name="minimumSize">
                         <size>
                          <width>84</width>
@@ -403,7 +383,7 @@
                   </size>
                  </property>
                  <property name="currentIndex">
-                  <number>1</number>
+                  <number>0</number>
                  </property>
                  <widget class="QWidget" name="page_6">
                   <property name="maximumSize">
@@ -680,26 +660,6 @@
                    </property>
                    <item>
                     <property name="text">
-                     <string>+/- 10 V</string>
-                    </property>
-                   </item>
-                   <item>
-                    <property name="text">
-                     <string>+/- 5 V</string>
-                    </property>
-                   </item>
-                   <item>
-                    <property name="text">
-                     <string>+/- 2.5 V</string>
-                    </property>
-                   </item>
-                   <item>
-                    <property name="text">
-                     <string>0 ~ 10 V</string>
-                    </property>
-                   </item>
-                   <item>
-                    <property name="text">
                      <string>0 ~ 5 V</string>
                     </property>
                    </item>
@@ -912,7 +872,7 @@
                       </widget>
                      </item>
                      <item>
-                      <widget class="QSpinBox" name="spinBox_20">
+                      <widget class="QSpinBox" name="sp_frequence1">
                        <property name="minimumSize">
                         <size>
                          <width>84</width>
@@ -1225,26 +1185,6 @@
                    </property>
                    <item>
                     <property name="text">
-                     <string>+/- 10 V</string>
-                    </property>
-                   </item>
-                   <item>
-                    <property name="text">
-                     <string>+/- 5 V</string>
-                    </property>
-                   </item>
-                   <item>
-                    <property name="text">
-                     <string>+/- 2.5 V</string>
-                    </property>
-                   </item>
-                   <item>
-                    <property name="text">
-                     <string>0 ~ 10 V</string>
-                    </property>
-                   </item>
-                   <item>
-                    <property name="text">
                      <string>0 ~ 5 V</string>
                     </property>
                    </item>
@@ -1457,7 +1397,7 @@
                       </widget>
                      </item>
                      <item>
-                      <widget class="QSpinBox" name="spinBox_25">
+                      <widget class="QSpinBox" name="sp_frequence2">
                        <property name="minimumSize">
                         <size>
                          <width>84</width>
@@ -1770,26 +1710,6 @@
                    </property>
                    <item>
                     <property name="text">
-                     <string>+/- 10 V</string>
-                    </property>
-                   </item>
-                   <item>
-                    <property name="text">
-                     <string>+/- 5 V</string>
-                    </property>
-                   </item>
-                   <item>
-                    <property name="text">
-                     <string>+/- 2.5 V</string>
-                    </property>
-                   </item>
-                   <item>
-                    <property name="text">
-                     <string>0 ~ 10 V</string>
-                    </property>
-                   </item>
-                   <item>
-                    <property name="text">
                      <string>0 ~ 5 V</string>
                     </property>
                    </item>
@@ -2002,7 +1922,7 @@
                       </widget>
                      </item>
                      <item>
-                      <widget class="QSpinBox" name="spinBox_30">
+                      <widget class="QSpinBox" name="sp_frequence3">
                        <property name="minimumSize">
                         <size>
                          <width>84</width>
@@ -2287,6 +2207,100 @@
         <property name="checked">
          <bool>true</bool>
         </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="label_48">
+        <property name="maximumSize">
+         <size>
+          <width>16777215</width>
+          <height>12</height>
+         </size>
+        </property>
+        <property name="text">
+         <string>Polling Type</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QComboBox" name="cb_pollingType">
+        <item>
+         <property name="text">
+          <string>Event Trigger</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Time Trigger</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+      <item>
+       <widget class="QStackedWidget" name="stackedWidget_17">
+        <property name="maximumSize">
+         <size>
+          <width>16777215</width>
+          <height>44</height>
+         </size>
+        </property>
+        <property name="currentIndex">
+         <number>1</number>
+        </property>
+        <widget class="QWidget" name="page_3">
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>44</height>
+          </size>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_7">
+          <property name="spacing">
+           <number>0</number>
+          </property>
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
+         </layout>
+        </widget>
+        <widget class="QWidget" name="page_5">
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>44</height>
+          </size>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_10">
+          <property name="spacing">
+           <number>0</number>
+          </property>
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="label">
+            <property name="text">
+             <string>Periodic</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLineEdit" name="le_periodic"/>
+          </item>
+         </layout>
+        </widget>
        </widget>
       </item>
       <item>
