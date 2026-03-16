@@ -61,7 +61,7 @@ QTreeView::branch:open:has-children:has-siblings  {
    </property>
    <widget class="QMenu" name="menuFile">
     <property name="title">
-     <string>File</string>
+     <string>Programme</string>
     </property>
     <addaction name="actionSettings"/>
     <addaction name="actionsync_device_Time"/>

@@ -15,7 +15,9 @@ SOURCES += \
     $$PWD/private/Debus_FLEXRAY.cpp \
     $$PWD/private/Debus_IOController.cpp \
     $$PWD/private/Debus_LIN.cpp \
+    $$PWD/private/Debus_A2B.cpp \
     $$PWD/private/PortToUserManager/DecodeDataToMyPdu.cpp \
+    $$PWD/private/PortToUserManager/a2bport.cpp \
     $$PWD/private/PortToUserManager/canport.cpp \
     $$PWD/private/PortToUserManager/ethernetport.cpp \
     $$PWD/private/PortToUserManager/flexrayport.cpp \
@@ -37,12 +39,14 @@ SOURCES += \
     $$PWD/private/oldapi/wizbus_lin.cpp \
     $$PWD/private/processmanager.cpp \
     $$PWD/private/CommiEngine/icommunication.cpp \
-    $$PWD/private/utils.cpp
+    $$PWD/private/utils.cpp \
+
 
 HEADERS += \
     $$PWD/private/CommiEngine/ienginecomm.h \
     $$PWD/private/CommiEngine/ienginecommprotocol.h \
     $$PWD/private/PortToUserManager/DecodeDataToMyPdu.h \
+    $$PWD/private/PortToUserManager/a2bport.h \
     $$PWD/private/PortToUserManager/canport.h \
     $$PWD/private/PortToUserManager/ethernetport.h \
     $$PWD/private/PortToUserManager/flexrayport.h \
@@ -63,6 +67,7 @@ HEADERS += \
     $$PWD/private/utils.h \
     $$PWD/private/app_version.h \
     $$PWD/private/CommiEngine/icommunication.h \
+    $$PWD/publicheader/Debus_A2B.h \
     $$PWD/publicheader/Debus_CAN.h \
     $$PWD/publicheader/Debus_Common.h \
     $$PWD/publicheader/Debus_Common_CPP.h \

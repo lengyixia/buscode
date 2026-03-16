@@ -16,23 +16,50 @@ UserClientManager::UserClientManager(QObject *parent)
     thowAwayMsg.resize(deleteSize);
     checkMsgFullTimer=new QTimer(this);
     checkMsgFullTimer->callOnTimeout(this,[&]()
-    {
-      if(MsgExiste.size_approx()>maxMsgExisteSize)
-      {
-        MsgExiste.try_dequeue_bulk(thowAwayMsg.begin(),deleteSize);
-      }
-    });
+                                     {
+                                         if(MsgExiste.size_approx()>maxMsgExisteSize)
+                                         {
+                                             int size_t=MsgExiste.try_dequeue_bulk(thowAwayMsg.begin(),deleteSize);
+                                             for(int i=0;i<size_t;i++)
+                                             {
+                                                 delete thowAwayMsg[i];
+                                             }
+                                         }
+                                     });
     checkMsgFullTimer->start(2000);
 }
 
 UserClientManager::~UserClientManager()
 {
+    ChMessage* willmsg;
+    while(MsgExiste.try_dequeue(willmsg))
+        delete willmsg;
     qDebug()<<"end UserClientManager";
 }
 
 UserList UserClientManager::getPortListener(const QString &port)
 {
     return PortLinkedInfo[port];
+}
+
+PChMessage UserClientManager::GetMsg()
+{
+    PChMessage msg;
+    ChMessage* willmsg;
+    if(MsgExiste.try_dequeue(willmsg))
+    {
+        //自定义删除器,不释放内存，放入队列，留着下次使用
+        msg = std::shared_ptr<ChMessage>(willmsg,[this](ChMessage* used){
+            MsgExiste.enqueue(used);
+        });
+    }
+    else
+    {
+        msg=std::shared_ptr<ChMessage>(new ChMessage,[this](ChMessage* used){
+            MsgExiste.enqueue(used);
+        });
+    }
+    return msg;
 }
 
 

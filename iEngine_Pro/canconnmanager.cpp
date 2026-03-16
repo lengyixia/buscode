@@ -26,10 +26,6 @@ CANConnManager::CANConnManager(QObject *parent)
     : QObject(parent),m_UdpDetectDeviceIpSocket(new QUdpSocket(this)),
     m_UdpDetectTimer(new QTimer(this))
 {
-    qRegisterMetaType<PDeviceChannelInfo>("PDeviceChannelInfo");
-    qRegisterMetaType<PChMessage>("PChMessage");
-    qRegisterMetaType<PLPChMessage>("PLPChMessage");
-
     QSettings settings(SettingsManager::getConfigFilePath(),QSettings::IniFormat);
     int port = settings.value(QStringLiteral("clientPort"), Constants::CONFIG_CLIENTPORT).toInt();
     if (port != 0) {
@@ -531,17 +527,15 @@ void CANConnManager::stopManager()
 
 void CANConnManager::UserSendMessageToDev(quint64 userid,PLPChMessage list)
 {
+
+    std::shared_lock<std::shared_mutex> lock(devMapMutex);
+    for(auto& msg: *list)
     {
-        std::shared_lock<std::shared_mutex> lock(devMapMutex);
-        for(auto& msg: *list)
-        {
-            auto dev=m_AllDevMap.value(msg->name,nullptr);
-            if(dev)
-                dev->sendUserDataToDev(userid,msg->data);
-        }
+        auto dev=m_AllDevMap.value(msg->name,nullptr);
+        if(dev)
+            dev->sendUserDataToDev(userid,msg->data);
     }
-    //把已经申请的内存放队列里，留着重复使用
-    userClientMng->tryPushMsgs(*list);
+
 }
 
 void CANConnManager::setDeviceHighSpeedEnable(const QString &devName, bool enable)
@@ -581,35 +575,45 @@ void CANConnManager::getAllAvailblePorts(QByteArray &arr)
                      PortList<<pt;
                     }
             }
-            switch (allkeys[i]) {
-            case BusType::BUS_CAN:
-                channels.append("can=");
-                channels.append(protoc.join(",").toLatin1());
-                channels.append(';');
-                break;
-            case BusType::BUS_LIN:
-                channels.append("lin=");
-                channels.append(protoc.join(",").toLatin1());
-                channels.append(';');
-                break;
-            case BusType::BUS_FLEXRAY:
-                channels.append("flexray=");
-                channels.append(protoc.join(",").toLatin1());
-                channels.append(';');
-                break;
-            case BusType::BUS_ETHERNET:
-                channels.append("ethernet=");
-                channels.append(protoc.join(",").toLatin1());
-                channels.append(';');
-                break;
-            case BusType::BUS_IOCONTROLLER:
-                channels.append("iocontroller=");
-                channels.append(protoc.join(",").toLatin1());
-                channels.append(';');
-                break;
-            default:
-                break;
-            }
+
+
+            /// @date: 2026.03.16 change by mang
+            /// @brief:改用查表，省的在添加协议时修改此处代码
+            // switch (allkeys[i]) {
+            // case BusType::BUS_CAN:
+            //     channels.append("can=");
+            //     channels.append(protoc.join(",").toLatin1());
+            //     channels.append(';');
+            //     break;
+            // case BusType::BUS_LIN:
+            //     channels.append("lin=");
+            //     channels.append(protoc.join(",").toLatin1());
+            //     channels.append(';');
+            //     break;
+            // case BusType::BUS_FLEXRAY:
+            //     channels.append("flexray=");
+            //     channels.append(protoc.join(",").toLatin1());
+            //     channels.append(';');
+            //     break;
+            // case BusType::BUS_ETHERNET:
+            //     channels.append("ethernet=");
+            //     channels.append(protoc.join(",").toLatin1());
+            //     channels.append(';');
+            //     break;
+            // case BusType::BUS_IOCONTROLLER:
+            //     channels.append("iocontroller=");
+            //     channels.append(protoc.join(",").toLatin1());
+            //     channels.append(';');
+            //     break;
+            // default:
+            //     break;
+            // }
+            //----改为
+            const auto& identifier=busIdentifier[allkeys[i]];
+            channels.append(identifier.sdkUsedName).append("=");
+            channels.append(protoc.join(",").toLatin1());
+            channels.append(';');
+            //-------
 
         }
 

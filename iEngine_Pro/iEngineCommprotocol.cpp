@@ -154,10 +154,7 @@ void UserCommProtocol::analysisDataFromUser(QByteArray& sorcedata,LPChMessage &r
             arr.remove(0,startindex+allHeadLen);
             arr.remove(arr.size()-tailLeng,tailLeng);
             sorcedata.remove(0,willDataLeng);
-            PChMessage msg;
-            if(Q_UNLIKELY(!userClientMng->tryGetMsg(msg)))
-                msg.reset(new ChMessage());
-
+            PChMessage msg=userClientMng->GetMsg();
             msg->data.swap(arr);
             ret.append(msg);
         }
@@ -194,9 +191,6 @@ void UserCommProtocol::packedDataToUser(PChMessage &msg, QByteArray &dest)
     dest.append(msg->data);
     dest.append(0xff);
     dest.append(0xbb);
-
-    if(msg.use_count()==1)
-        userClientMng->tryPushMsg(msg);
 }
 
 void UserCommProtocol::packedSomeIpDataToUser(const QByteArray &SomeIpData, QByteArray &dest)

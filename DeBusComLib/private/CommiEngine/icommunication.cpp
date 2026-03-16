@@ -13,6 +13,7 @@
 #endif
 #include "log.h"
 #define OneTimeSendCount 20
+
 PROTOCOL_T getLineNumFromProtocolType(DeBusProtocol pType)
 {
     switch (pType) {
@@ -29,6 +30,12 @@ PROTOCOL_T getLineNumFromProtocolType(DeBusProtocol pType)
         break;
     case Proto_ETHERNET:
         return BusETHERNET;
+        break;
+    case Proto_IOControl:
+        return BusIOMODULE;
+        break;
+    case Proto_A2B:
+        return BusA2B;
         break;
     default:
         return BusOTHER;
@@ -84,18 +91,14 @@ void ICommunication::dealRecievedData(uByteArray &buffer, int start, int dataLen
                         if(pinfo.size()<2)
                             continue;
                         DeBusProtocol protocol=Proto_UNKNOWN;
-                        if(pinfo.at(0)=="can")
-                           protocol= Proto_CAN;
-                        else if(pinfo.at(0)=="lin")
-                           protocol= Proto_LIN;
-                        else if(pinfo.at(0)=="flexray")
-                            protocol=Proto_FLEXRAY;
-                        else if(pinfo.at(0)=="ethernet"){
-                            protocol= Proto_ETHERNET;
+                        for(auto& iden:busIdentifier)
+                        {
+                            if(iden.busFullName==pinfo.at(0))
+                            {
+                                protocol= iden.debusProtocol;
+                            }
                         }
-                        else if(pinfo.at(0)=="iocontroller"){
-                            protocol= Proto_IOControl;
-                        }
+
                         std::vector<std::string> plist;
                         Stringsplit(pinfo[1],",",plist);
                         for(auto& pp:plist)

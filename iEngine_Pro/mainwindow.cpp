@@ -93,8 +93,11 @@ MainWindow::MainWindow(QWidget *parent) :
     qRegisterMetaType<PByteArr>("PByteArr&");
     qRegisterMetaType<PChMessage>("PChMessage");
     qRegisterMetaType<LPChMessage>("LPChMessage&");
+    qRegisterMetaType<PLPChMessage>("PLPChMessage");
     qRegisterMetaType<QList<PortClient>>("QList<PortClient>");
     qRegisterMetaType<SocketInfoMap>("SocketInfoMap");
+    qRegisterMetaType<PDeviceChannelInfo>("PDeviceChannelInfo");
+
     //初始化log
     readLogSettings();
     //初始化下位机管理类
@@ -669,7 +672,7 @@ void MainWindow::qsaMessageReceived(const QByteArray &msg)
 void MainWindow::on_actionQuit_triggered()
 {
     int ret = QMessageBox::question(this, tr("Quit"),
-                                    tr("SDeviceManager is to be shut down, and all running applications connecting to it will no longer work. "
+                                    tr("iEngine_Pro is to be shut down, and all running applications connecting to it will no longer work. "
                                        "Are you sure to close?"),
                                     QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Yes);
 
@@ -767,26 +770,9 @@ QString getConnetTypeStr(CANCon::Connect_Type t)
 }
 QString getBusName(BusType t)
 {
-    switch (t) {
-    case BUS_CAN:
-        return "CAN";
-        break;
-    case BUS_LIN:
-        return "LIN";
-        break;
-    case BUS_FLEXRAY:
-        return "FLEXRAY";
-        break;
-    case BUS_ETHERNET:
-        return "ETHERNET";
-        break;
-    case BUS_IOCONTROLLER:
-        return "IOCONTROLLER";
-        break;
-    default:
-        return "";
-        break;
-    }
+    if(BUS_UNKNWON==t)
+        return "Unknown";
+    return busIdentifier[t].displayName;
 }
 
 void MainWindow::refreshDeviceDisplay(PDeviceChannelInfo info)

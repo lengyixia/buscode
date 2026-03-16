@@ -9,21 +9,38 @@ enum BusType:unsigned char{
     BUS_FLEXRAY,
     BUS_ETHERNET,
     BUS_IOCONTROLLER,
+    BUS_AToB,    //A2B
     BUS_UNKNWON=0XFF
 };
 Q_DECLARE_METATYPE(BusType)
 
-typedef enum WizbusProtocol:unsigned char{
-    WizbusCAN=0xA0,
-    WizbusISO15765 =0xA2, //CAN诊断
-    WizbusLIN=0xA3,
-    WizbusETHERNET=0xA4,
-    WizbusFLEXRAY=0xa5,
-    WizbusDOLIN=0xa6,   //LIN诊断
-    IOController=0xa8,   //IO控制模块
-    WizbusGLOBAL=0xAF,
-    WizbusUNKNOWN=0Xff
-}WizbusProtocol_T;
+typedef enum DevType:unsigned char{
+    Wizbus=0,  //Wizbus模块
+    WizbusWithIOController=Wizbus,//Wizbus和IO混合模块
+    WizbusA2B=Wizbus,//A2B
+    EthGateWay,//以太网网关
+    WizbusWithEthGateWay=EthGateWay,//以太网网关和Wizbus混合模块
+    UNKNOWN=0xff
+}TagDeviceType;
+
+struct BusIdentifier{
+    BusType busType;
+    DevType devType;
+    const char* devFindName; //设备发现时的名字
+    const char* displayName; //
+    const char* sdkUsedName; //
+};
+
+constexpr BusIdentifier busIdentifier[]={
+    {BUS_CAN,Wizbus,"Can","CAN","can"},
+    {BUS_LIN,Wizbus,"Lin","LIN","lin"},
+    {BUS_FLEXRAY,Wizbus,"Fr","Flexray","flexray"},
+    {BUS_ETHERNET,EthGateWay,"Eth","Ethernet","ethernet"},
+    {BUS_IOCONTROLLER,WizbusWithIOController,"IO","IOModule","iocontroller"},
+    {BUS_AToB,WizbusA2B,"Atb","A2B","a2b"}
+
+};
+
 
 enum Function{
     ToDevice = 0,

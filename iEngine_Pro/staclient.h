@@ -39,8 +39,11 @@ public slots:
     void getAllDeviceNames();
     void sendPortListToUser(const QByteArray &arr);
     void sendDeviceListToUser(const QByteArray &arr);
+    //只能按值传递，可能在多个线程调用
     void sendFrameToUser(PChMessage);
     void sendFrameToUser(PLPChMessage list);
+
+
     QStringList getListenPortList();
     void sendSomeIpDataToWizbus(LPChMessage &msg);
 

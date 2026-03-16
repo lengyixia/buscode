@@ -548,11 +548,8 @@ void FTUSBBackend::procRXChar(const QByteArray &mrxBuffer, size_t start, size_t 
         else
         {
             rmFFinByteArr(bef);//移除中间填充的 FF
-            PChMessage pmsg;
-            if(Q_UNLIKELY(!userClientMng->tryGetMsg(pmsg)))
-                pmsg.reset(new ChMessage("",std::move(bef)));
-            else
-                pmsg->data=std::move(bef);
+            PChMessage pmsg=userClientMng->GetMsg();
+            pmsg->data=std::move(bef);
 
             list->append(pmsg);
             lastUseIter=iter+endTagV1Size;

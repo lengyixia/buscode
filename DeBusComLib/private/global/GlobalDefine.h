@@ -24,9 +24,26 @@ typedef enum DeBusProtocol:unsigned char{
     Proto_FLEXRAY=0xa5,
     Proto_DOLIN=0xa6,   //LIN诊断
     Proto_IOControl=0xa8,   //IO控制模块
+    Proto_A2B=0xa9,   //A2B
     Proto_GLOBAL=0xAF,
     Proto_UNKNOWN=0xFF
 }DeBusProtocol_T;
+
+struct BusIdentifier{
+    DeBusDevice::BUSPROTOCOL busProtocol;
+    DeBusProtocol debusProtocol;
+    const char* busFullName; //
+};
+
+constexpr BusIdentifier busIdentifier[]={
+    {DeBusDevice::BUSPROTOCOL::BusCAN,Proto_CAN,"can"},
+    {DeBusDevice::BUSPROTOCOL::BusLIN,Proto_LIN,"lin"},
+    {DeBusDevice::BUSPROTOCOL::BusFLEXRAY,Proto_FLEXRAY,"flexray"},
+    {DeBusDevice::BUSPROTOCOL::BusETHERNET,Proto_ETHERNET,"ethernet"},
+    {DeBusDevice::BUSPROTOCOL::BusIOMODULE,Proto_IOControl,"iocontroller"},
+    {DeBusDevice::BUSPROTOCOL::BusA2B,Proto_A2B,"a2b"}
+
+};
 
 
 //数据源或者目的地，从上位机下发的只有ToDevice和OnlyToIengine，从下位机上传的有ToDevice、ToPort、OnlyToIengine

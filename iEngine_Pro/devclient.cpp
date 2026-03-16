@@ -77,27 +77,7 @@ bool DevClient::setAlias(BusType protocol, int channel, const QString &alis)
     auto keys=ProtocolChannel_AliasList.keys();
     QString txstr("WIZBUS4:");
     for(auto& key:keys){
-        QString str;
-        switch (key) {
-        case BUS_CAN:
-            str="CAN";
-            break;
-        case BUS_LIN:
-            str="LIN";
-            break;
-        case BUS_ETHERNET:
-            str="ETH";
-            break;
-        case BUS_FLEXRAY:
-            str="FR";
-            break;
-        case BUS_IOCONTROLLER:
-            str="IO";
-            break;
-        default:
-            str="UNKNOWN";
-            break;
-        }
+        QString str(busIdentifier[key].devFindName);
         str.append("=").append(ProtocolChannel_AliasList.value(key).join(",")).append(";");
         txstr.append(str);
     }
@@ -569,31 +549,14 @@ void DevClient::analisisCapabilityData(const QByteArray &data)
         auto ch=li.split("=");
         if(ch.size()<2)
             continue;
-        if(ch.at(0).compare("Can",Qt::CaseInsensitive)==0)
+        for(auto& busId:busIdentifier)
         {
-            ProtocolChannel_AliasList[BusType::BUS_CAN]=ch.at(1).split(",",Qt::SkipEmptyParts);
-            devType=Wizbus;
+            if(ch.at(0).compare(busId.devFindName,Qt::CaseInsensitive)==0)
+            {
+              ProtocolChannel_AliasList[busId.busType]=ch.at(1).split(",",Qt::SkipEmptyParts);
+                devType=busId.devType;
+            }
         }
-        else if(ch.at(0).compare("Lin",Qt::CaseInsensitive)==0)
-            {
-                ProtocolChannel_AliasList[BusType::BUS_LIN]=ch.at(1).split(",",Qt::SkipEmptyParts);
-                devType=Wizbus;
-            }
-        else if(ch.at(0).compare("Fr",Qt::CaseInsensitive)==0)
-                {
-                    ProtocolChannel_AliasList[BusType::BUS_FLEXRAY]=ch.at(1).split(",",Qt::SkipEmptyParts);
-                    devType=Wizbus;
-                }
-        else if(ch.at(0).compare("Eth",Qt::CaseInsensitive)==0)
-            {
-                ProtocolChannel_AliasList[BUS_ETHERNET]= ch.at(1).split(",",Qt::SkipEmptyParts);
-                devType=EthGateWay;
-            }
-        else if(ch.at(0).compare("IO",Qt::CaseInsensitive)==0)
-            {
-                ProtocolChannel_AliasList[BUS_IOCONTROLLER]= ch.at(1).split(",",Qt::SkipEmptyParts);
-                devType=WizbusWithIOController;
-            }
     }
     getDevPortListResult=true;
     /// @date: 2024.05.31 change by name

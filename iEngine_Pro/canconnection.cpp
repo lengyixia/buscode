@@ -112,11 +112,8 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
                         if(nextSeperateNumber==byte1)
                         {
                             seperateLongData.append(data);
-                            PChMessage pmsg;
-                            if(Q_UNLIKELY(!userClientMng->tryGetMsg(pmsg)))
-                                pmsg.reset(new ChMessage("",std::move(seperateLongData)));
-                            else
-                                pmsg->data=std::move(seperateLongData);
+                            PChMessage pmsg=userClientMng->GetMsg();
+                            pmsg->data=std::move(seperateLongData);
                             list->append(pmsg);
                         }
                         else
@@ -135,11 +132,8 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
                 iter=std::search(lastUseIter,end,startOfFrame.begin(),startOfFrame.end());
                 continue;
             }
-            PChMessage pmsg;
-            if(Q_UNLIKELY(!userClientMng->tryGetMsg(pmsg)))
-                pmsg.reset(new ChMessage("",std::move(data)));
-            else
-                pmsg->data=std::move(data);
+            PChMessage pmsg=userClientMng->GetMsg();
+            pmsg->data=std::move(data);
             list->append(pmsg);
             lastUseIter=iter+willDataLeng;
             if(lastUseIter>=end-headLeng) //剩余的数据不足
@@ -225,11 +219,8 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t
                         if(nextSeperateNumber==byte1)
                         {
                             seperateLongData.append(data);
-                            PChMessage pmsg;
-                            if(Q_UNLIKELY(!userClientMng->tryGetMsg(pmsg)))
-                                pmsg.reset(new ChMessage("",std::move(seperateLongData)));
-                            else
-                                pmsg->data=std::move(seperateLongData);
+                            PChMessage pmsg=userClientMng->GetMsg();
+                            pmsg->data=std::move(seperateLongData);
                             ret.append(pmsg);
                         }
                         else
@@ -248,11 +239,8 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t
                 iter=std::search(lastUseIter,end,startOfFrame.begin(),startOfFrame.end());
                 continue;
             }
-            PChMessage pmsg;
-            if(Q_UNLIKELY(!userClientMng->tryGetMsg(pmsg)))
-                pmsg.reset(new ChMessage("",std::move(data)));
-            else
-                pmsg->data=std::move(data);
+            PChMessage pmsg=userClientMng->GetMsg();
+            pmsg->data=std::move(data);
             ret.append(pmsg);
             lastUseIter=iter+willDataLeng;
             if(lastUseIter>=end-headLeng) //剩余的数据不足

@@ -344,8 +344,6 @@ void StaClient::sendSomeIpDataToWizbus(LPChMessage &msg)
     QByteArray dataToTx;
     for(auto& msgdata:msg){
         UserCommProtocol::packedSomeIpDataToUser(msgdata->data,dataToTx);
-        if(msgdata.use_count()==1)
-            userClientMng->tryPushMsg(msgdata);
     }
     writeFrame(std::move(dataToTx));
 }

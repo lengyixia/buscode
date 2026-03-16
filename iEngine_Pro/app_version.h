@@ -7,12 +7,15 @@ namespace Constants {
 #define STRINGIFY(x) STRINGIFY_INTERNAL(x)
 
 
-#define APP_VERSION 1.2.0
+#define APP_VERSION 1.2.1
 /// @date: 2026.02.05 change by mahg
 /// @brief:版本变更，修复一个退出时可能导致崩溃，导致有残留问题
 /// 优化upgrade界面显示
 /// @date: 2026.02.27 change by mahg
 /// @brief:版本由V1.1.15升级到V1.2.0,添加IO板卡管理功能
+/// @date: 2026.03.16 change by mahg
+/// @brief:版本由1.2.0升级到1.2.1，添加A2B管理功能，优化UserClientManager中的MsgExiste
+/// 修改TryGetMsg为GetMsg，为智能指针添加删除器，在智能指针使用完毕后自动把指针添加到队列中（不删除内存）
 #define APP_VERSION_STR STRINGIFY(APP_VERSION)
 
 

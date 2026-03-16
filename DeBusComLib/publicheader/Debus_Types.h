@@ -261,7 +261,8 @@ typedef enum BUSPROTOCOL:unsigned char
     BusLIN=1 ,
     BusFLEXRAY=2 ,
     BusETHERNET=3,
-    BusIOData=4,
+    BusIOMODULE=4,
+    BusA2B=5,
     BusOTHER=0xff
 }PROTOCOL_T;
 
@@ -1133,6 +1134,15 @@ struct IOValue{
 };
 
 typedef void (*IOValueCallbaker)(const char* ioname,const IOValue* value,int number);
+
+
+//A2B相关结构体参数
+struct SlaveNodePara{
+    c_uint8_t slaveIndex;
+    struct{
+
+    }para;
+};
 
 }//namespace
 
