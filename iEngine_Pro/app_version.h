@@ -15,7 +15,8 @@ namespace Constants {
 /// @brief:版本由V1.1.15升级到V1.2.0,添加IO板卡管理功能
 /// @date: 2026.03.16 change by mahg
 /// @brief:版本由1.2.0升级到1.2.1，添加A2B管理功能，优化UserClientManager中的MsgExiste
-/// 修改TryGetMsg为GetMsg，为智能指针添加删除器，在智能指针使用完毕后自动把指针添加到队列中（不删除内存）
+/// 修改TryGetMsg为GetUserMsgMaked，为智能指针添加删除器，在智能指针使用完毕后自动把指针添加到队列中（不删除内存）
+/// 在CANConnManager中也添加一个内存buffer，实现向上的队列和向下的队列分离，避免多线程竞争
 #define APP_VERSION_STR STRINGIFY(APP_VERSION)
 
 

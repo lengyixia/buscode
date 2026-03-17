@@ -3,8 +3,7 @@
 #include <QThread>
 #include "canconnmanager.h"
 #include <QApplication>
-constexpr int maxMsgExisteSize=21000;
-constexpr int deleteSize=1000;
+
 
 std::unique_ptr<UserClientManager> userClientMng{nullptr};
 
@@ -17,9 +16,9 @@ UserClientManager::UserClientManager(QObject *parent)
     checkMsgFullTimer=new QTimer(this);
     checkMsgFullTimer->callOnTimeout(this,[&]()
                                      {
-                                         if(MsgExiste.size_approx()>maxMsgExisteSize)
+                                         if(userSendToDevMsgMaked.size_approx()>maxMsgExisteSize)
                                          {
-                                             int size_t=MsgExiste.try_dequeue_bulk(thowAwayMsg.begin(),deleteSize);
+                                             int size_t=userSendToDevMsgMaked.try_dequeue_bulk(thowAwayMsg.begin(),deleteSize);
                                              for(int i=0;i<size_t;i++)
                                              {
                                                  delete thowAwayMsg[i];
@@ -32,31 +31,33 @@ UserClientManager::UserClientManager(QObject *parent)
 UserClientManager::~UserClientManager()
 {
     ChMessage* willmsg;
-    while(MsgExiste.try_dequeue(willmsg))
+    while(userSendToDevMsgMaked.try_dequeue(willmsg))
         delete willmsg;
     qDebug()<<"end UserClientManager";
 }
 
 UserList UserClientManager::getPortListener(const QString &port)
 {
+    std::shared_lock<std::shared_mutex> lock(PortLinkedInfoPortect);
     return PortLinkedInfo[port];
 }
 
-PChMessage UserClientManager::GetMsg()
+PChMessage UserClientManager::GetUserMsgMaked()
 {
     PChMessage msg;
     ChMessage* willmsg;
-    if(MsgExiste.try_dequeue(willmsg))
+    if(userSendToDevMsgMaked.try_dequeue(willmsg))
     {
         //自定义删除器,不释放内存，放入队列，留着下次使用
-        msg = std::shared_ptr<ChMessage>(willmsg,[this](ChMessage* used){
-            MsgExiste.enqueue(used);
+        msg = std::shared_ptr<ChMessage>(willmsg,
+                                         [this](ChMessage* used){
+            userSendToDevMsgMaked.enqueue(used);
         });
     }
     else
     {
         msg=std::shared_ptr<ChMessage>(new ChMessage,[this](ChMessage* used){
-            MsgExiste.enqueue(used);
+            userSendToDevMsgMaked.enqueue(used);
         });
     }
     return msg;
@@ -152,16 +153,22 @@ void UserClientManager::addLinkPort(const QString & port, quint64 client)
     if(PortLinkedInfo[port].contains(client))
         return;
     else
+    {
+       std::unique_lock<std::shared_mutex> lock(PortLinkedInfoPortect);
        PortLinkedInfo[port].append(client);
+    }
     emit reFreshPortConnectState();
     emit updateConnectInfoDialog();
 }
 
 void UserClientManager::removeLinkPort(const QList<PortClient> po)
 {
-    foreach(auto& port,po)
     {
-        PortLinkedInfo[port.first].removeOne(port.second);
+        std::unique_lock<std::shared_mutex> lock(PortLinkedInfoPortect);
+        foreach(auto& port,po)
+        {
+            PortLinkedInfo[port.first].removeOne(port.second);
+        }
     }
     emit reFreshPortConnectState();
     emit updateConnectInfoDialog();

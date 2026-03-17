@@ -112,7 +112,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
                         if(nextSeperateNumber==byte1)
                         {
                             seperateLongData.append(data);
-                            PChMessage pmsg=userClientMng->GetMsg();
+                            PChMessage pmsg=devCommManager->GetDevMsgMaked();
                             pmsg->data=std::move(seperateLongData);
                             list->append(pmsg);
                         }
@@ -132,7 +132,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
                 iter=std::search(lastUseIter,end,startOfFrame.begin(),startOfFrame.end());
                 continue;
             }
-            PChMessage pmsg=userClientMng->GetMsg();
+            PChMessage pmsg=devCommManager->GetDevMsgMaked();
             pmsg->data=std::move(data);
             list->append(pmsg);
             lastUseIter=iter+willDataLeng;
@@ -219,7 +219,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t
                         if(nextSeperateNumber==byte1)
                         {
                             seperateLongData.append(data);
-                            PChMessage pmsg=userClientMng->GetMsg();
+                            PChMessage pmsg=devCommManager->GetDevMsgMaked();
                             pmsg->data=std::move(seperateLongData);
                             ret.append(pmsg);
                         }
@@ -239,7 +239,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t
                 iter=std::search(lastUseIter,end,startOfFrame.begin(),startOfFrame.end());
                 continue;
             }
-            PChMessage pmsg=userClientMng->GetMsg();
+            PChMessage pmsg=devCommManager->GetDevMsgMaked();
             pmsg->data=std::move(data);
             ret.append(pmsg);
             lastUseIter=iter+willDataLeng;
