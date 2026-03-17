@@ -28,7 +28,8 @@ struct DeviceChannelInfo
     quint16 getChannelNums(BusType t)const{return protocolChannels[t].size();}
 };
 
-
+constexpr int maxMsgExisteSize=21000;
+constexpr int deleteSize=1000;
 
 typedef QSharedPointer<QList<DeviceChannelInfo>> PDeviceChannelInfo;
 
@@ -47,6 +48,7 @@ public:
 
     //有可能被其他线程直接调用，需加锁保护内部资源
     void UserSendMessageToDev(quint64, PLPChMessage);
+    PChMessage GetDevMsgMaked();
 signals:
     void protocolPortChanged(PDeviceChannelInfo info);//通知界面更新
     void errorChangeAliasToExsitNanme(const QString& alias);
@@ -105,6 +107,12 @@ private:
     void addXinlixUsb(libusb_device *dev, const QString &serNum);
     bool  willFinish=false; //将关闭标志
     QMap<QString,DeviceIpAddrInfo> deviceIpInfo;
+
+    /// @date: 2026.03.17 change by mahg
+    /// @brief:向下发送和向上发送各用一个队列，降低设备数量多时对队列的竞争
+    moodycamel::ConcurrentQueue<ChMessage*> devSendToUserMsgMaked; //已经创建的对象重复使用
+    QTimer* checkMsgFullTimer;
+    std::vector<ChMessage*> thowAwayMsg;
 private slots:
     void removeFinishedDev();
     void manageDev(const ConnectKey& deviceKey,

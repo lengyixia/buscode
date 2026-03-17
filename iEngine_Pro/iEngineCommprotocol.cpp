@@ -154,7 +154,7 @@ void UserCommProtocol::analysisDataFromUser(QByteArray& sorcedata,LPChMessage &r
             arr.remove(0,startindex+allHeadLen);
             arr.remove(arr.size()-tailLeng,tailLeng);
             sorcedata.remove(0,willDataLeng);
-            PChMessage msg=userClientMng->GetMsg();
+            PChMessage msg=userClientMng->GetUserMsgMaked();
             msg->data.swap(arr);
             ret.append(msg);
         }

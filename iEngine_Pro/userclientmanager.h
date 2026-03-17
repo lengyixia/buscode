@@ -23,7 +23,7 @@ public:
     ~UserClientManager();
 
     UserList getPortListener(const QString& port);
-    PChMessage GetMsg();
+    PChMessage GetUserMsgMaked();
 
     //非槽函数，需要加锁保护数据安全
     void rxDevReportData(const QString&, const PChMessage &data);
@@ -41,15 +41,14 @@ public slots:
     void newClientConnect(qintptr socketDescriptor);
     void userMngfinishWork();//软件关闭时执行
     void addLinkPort(const QString&, quint64 client);
-
     void getConnectInfo(SocketInfoMap& infomp);
-
 
 private:
     std::shared_mutex userClientListPortect;//userClientList有些场景跨线程使用，且不在槽中，保护安全
     std::map<quint64,StaClient*> userClientList;
+    std::shared_mutex PortLinkedInfoPortect;
     QMap<QString,UserList> PortLinkedInfo;
-    moodycamel::ConcurrentQueue<ChMessage*> MsgExiste; //已经动态申请的内存
+    moodycamel::ConcurrentQueue<ChMessage*> userSendToDevMsgMaked; //已经创建的对象重复使用
     QTimer* checkMsgFullTimer;
     std::vector<ChMessage*> thowAwayMsg;
 private slots:

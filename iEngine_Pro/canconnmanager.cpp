@@ -40,6 +40,22 @@ CANConnManager::CANConnManager(QObject *parent)
     //libusb初始化
     int ret=libusb_init(&context);
     qInfo()<<"Xilinx USB Init ret:"<<ret;
+
+    //每2分钟检查一次申请的队列
+    thowAwayMsg.resize(deleteSize);
+    checkMsgFullTimer=new QTimer(this);
+    checkMsgFullTimer->callOnTimeout(this,[&]()
+                                     {
+                                         if(devSendToUserMsgMaked.size_approx()>maxMsgExisteSize)
+                                         {
+                                             int size_t=devSendToUserMsgMaked.try_dequeue_bulk(thowAwayMsg.begin(),deleteSize);
+                                             for(int i=0;i<size_t;i++)
+                                             {
+                                                 delete thowAwayMsg[i];
+                                             }
+                                         }
+                                     });
+    checkMsgFullTimer->start(2000);
 }
 
 
@@ -477,6 +493,9 @@ void CANConnManager::recvErrCode(const QString &name, const PChMessage &code)
 
 CANConnManager::~CANConnManager()
 {
+    ChMessage* willmsg;
+    while(devSendToUserMsgMaked.try_dequeue(willmsg))
+        delete willmsg;
     libusb_exit(context);
     qDebug()<<"end dev manager!";
 }
@@ -518,6 +537,10 @@ void CANConnManager::changeAliasName(const QString &keyNameStr,  BusType ptype, 
 
 void CANConnManager::stopManager()
 {
+    checkMsgFullTimer->stop();
+    delete checkMsgFullTimer;
+    checkMsgFullTimer=nullptr;
+
     willFinish=true;
     qDebug()<<"start close dev";
     CloseAllDev();
@@ -536,6 +559,27 @@ void CANConnManager::UserSendMessageToDev(quint64 userid,PLPChMessage list)
             dev->sendUserDataToDev(userid,msg->data);
     }
 
+}
+
+PChMessage CANConnManager::GetDevMsgMaked()
+{
+    PChMessage msg;
+    ChMessage* willmsg;
+    if(devSendToUserMsgMaked.try_dequeue(willmsg))
+    {
+        //自定义删除器,不释放内存，放入队列，留着下次使用
+        msg = std::shared_ptr<ChMessage>(willmsg,
+                                         [this](ChMessage* used){
+                                             devSendToUserMsgMaked.enqueue(used);
+                                         });
+    }
+    else
+    {
+        msg=std::shared_ptr<ChMessage>(new ChMessage,[this](ChMessage* used){
+            devSendToUserMsgMaked.enqueue(used);
+        });
+    }
+    return msg;
 }
 
 void CANConnManager::setDeviceHighSpeedEnable(const QString &devName, bool enable)
