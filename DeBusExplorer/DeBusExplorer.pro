@@ -49,6 +49,7 @@ FORMS += \
     dbdisplaydialog/dbdisplaydialog.ui \
     dbdisplaydialog/servicepropertiesdialog.ui \
     devicesetting/deviceconfig.ui \
+    devicesetting/ioconfigpage.ui \
     devicesetting/msgsenderdialog.ui \
     diagnose/diagnosewindow.ui \
     diagnose/serviceType/customsevice.ui \
@@ -83,6 +84,7 @@ FORMS += \
     diagnose/serviceType/service_scrtyaccess.ui \
     diagnose/servicegroupsetting.ui \
     diagnose/servicemnu.ui \
+    getselectslotsdialog.ui \
     mainwindow.ui \
     monitorpage/graphicpage/graphicvaluechangedialog.ui \
     monitorpage/logviewwindow/logviewwidget.ui \
@@ -186,6 +188,7 @@ HEADERS += \
     dbdisplaydialog/signaldisplaydialog.h \
     devicesetting/deviceconfig.h \
     devicesetting/fxrparameterinfo.h \
+    devicesetting/ioconfigpage.h \
     devicesetting/msgsenderdialog.h \
     devicesetting/tprogressdialog.h \
     diagnose/ServiceInfo.h \
@@ -232,6 +235,7 @@ HEADERS += \
     diagnose/udstracemodel.h \
     diagnose/utils.h \
     framedata.h \
+    getselectslotsdialog.h \
     globalconstants.h \
     iconfig.h \
     logformat.h \
@@ -446,6 +450,7 @@ SOURCES += \
     dbdisplaydialog/signaldisplaydialog.cpp \
     devicesetting/deviceconfig.cpp \
     devicesetting/fxrparameterinfo.cpp \
+    devicesetting/ioconfigpage.cpp \
     devicesetting/msgsenderdialog.cpp \
     diagnose/ServiceInfo.cpp \
     diagnose/cdddata.cpp \
@@ -491,6 +496,7 @@ SOURCES += \
     diagnose/srecfile.cpp \
     diagnose/udstracemodel.cpp \
     diagnose/utils.cpp \
+    getselectslotsdialog.cpp \
     globalconstants.cpp \
     iconfig.cpp \
     logparser/blflogparser.cpp \

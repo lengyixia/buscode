@@ -30,6 +30,7 @@
 #include "Debus_Common_CPP.h"
 #include "Debus_Types.h"
 #include "Debus_ETHERNET.h"
+#include "Debus_A2B.h"
 #include "autosararxmllib.h"
 #include "autosarArxmlHandle.h"
 #include "settingsmanager.h"
@@ -41,6 +42,7 @@
 #include <algorithm>
 #include "Debus_Someip.h"
 #include <someipmanager.h>
+#include "getselectslotsdialog.h"
 
 struct FrItemInfo {
     FrItemInfo()
@@ -125,6 +127,7 @@ enum class TreeWidgetHardwareRow {
     kEthSettings,
     kCanCyclicMessage,
     kLinCyclicMessage,
+    kA2BSettings
 };
 
 enum class TreeWidgetSoftwareRow
@@ -171,7 +174,8 @@ enum MainStackedWidgetIndex
     IndexLinSettings,
     IndexFxrSettings,
     IndexEthSettings,
-    IndexSomeIpSettings
+    IndexSomeIpSettings,
+    IndexA2BSettings
 };
 
 
@@ -228,7 +232,7 @@ static QRegExp ipv4Regex("^(0|[1-9]\\d*)$");
 
 static QString HardWareItems[]={"Device List","CAN Settings","LIN Settings",
                                "FlexRay Settings","Ethernet Settings","CAN Cyclic Message",
-                               "LIN Cyclic Message"};
+                               "LIN Cyclic Message", "A2B Settings"};
 static QString SoftWareItems[]={"SOME/IP Settings"};
 
 enum itemType{
@@ -713,11 +717,13 @@ void DeviceConfig::initChannelModule()
     connect(&obj,&ProjectObject::linNumChange,this,&DeviceConfig::onLinNumChange);
     connect(&obj,&ProjectObject::fxrNumChange,this,&DeviceConfig::onFxrNumChange);
     connect(&obj,&ProjectObject::ethNumChange,this,&DeviceConfig::onEthNumChange);
+    connect(&obj, &ProjectObject::a2bNumChange, this, &DeviceConfig::onA2BNumChange);
 
     onCanNumChange(obj.getChannelNum(CAN));
     onLinNumChange(obj.getChannelNum(LIN));
     onFxrNumChange(obj.getChannelNum(FLEXRAY));
     onEthNumChange(obj.getChannelNum(ETHERNET));
+    onA2BNumChange(obj.getChannelNum(A2B));
 
     auto ret{SetDevChangeCallBackOBj([&](const char* deviceNames){
             QString names{deviceNames};
@@ -801,7 +807,12 @@ void DeviceConfig::queryParentItemData(int pageIdx)
         ui->ethnetSet->setEnabled(false);
         break;
     }
-
+    case TreeWidgetHardwareRow::kA2BSettings:
+    {
+        ui->stackedWidget->setCurrentIndex(IndexA2BSettings);
+        ui->gb_A2b->setEnabled(false);
+        break;
+    }
     }
 }
 
@@ -838,6 +849,10 @@ void DeviceConfig::queryChildItemData(int pageIdx, int chnIdx)
     case TreeWidgetHardwareRow::kEthSettings:
         queryEthSettings(chnIdx);
         ui->stackedWidget->setCurrentIndex(IndexEthSettings);
+        break;
+    case TreeWidgetHardwareRow::kA2BSettings:
+        queryA2BSettings(chnIdx);
+        ui->stackedWidget->setCurrentIndex(IndexA2BSettings);
         break;
     default:
         Q_ASSERT(false);
@@ -4613,6 +4628,44 @@ void DeviceConfig::configSomeipSetting()
     }
 }
 
+void DeviceConfig::queryA2BSettings(int chnIdx)
+{
+    ui->gb_A2b->setEnabled(false);
+//    const QString vChnName = QString("A2B-%1").arg(chnIdx);
+//    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
+//    if(rChnName.isEmpty()) return;
+//    char devNames[255];
+//    int ret = GetDeviceNameByChn(rChnName.toLatin1().data(),devNames,255);
+//    QString deviceName(devNames);
+//    if(!ret)
+//        ui->gb_A2b->setTitle(deviceName+":"+rChnName);
+//    else
+//    {
+//        ui->gb_A2b->setTitle(vChnName);
+//        return;
+//    }
+//    ui->gb_A2b->setEnabled(true);
+//    c_uint8_t workMode = 0;
+//    ret = getA2BWorkMode(rChnName.toUtf8().data(), &workMode);
+//    if (ret)
+//    {
+//        qDebug() << __LINE__ << ret << workMode;
+//    }
+//    if (workMode)
+//    {
+//        ui->rb_masterMode->setChecked(true);
+//    }
+//    else
+//    {
+//        ui->rb_slaveMode->setChecked(true);
+//    }
+//    onA2BModeSwitch(workMode);
+//    if (workMode)
+//    {
+
+//    }
+}
+
 bool DeviceConfig::hasInterfaceConflict(QString &conflictInterface)
 {
     interfaceConflictSet.clear();
@@ -5834,6 +5887,11 @@ void DeviceConfig::onEthNumChange(int num)
     setRowItemCount(getHardwareItem(TreeWidgetHardwareRow::kEthSettings),num,"Ethernet");
 }
 
+void DeviceConfig::onA2BNumChange(int num)
+{
+    setRowItemCount(getHardwareItem(TreeWidgetHardwareRow::kA2BSettings),num,"A2B");
+}
+
 void DeviceConfig::onDeviceNumChange(const QString  deviceNames)
 {
     auto topItem{getHardwareItem(TreeWidgetHardwareRow::kDeviceList)};
@@ -6924,3 +6982,39 @@ void DeviceConfig::on_groupBox_canMain_clicked(bool checked)
     }
 }
 
+
+void DeviceConfig::on_tb_leftChannel_clicked()
+{
+    GetSelectSlotsDialog dialog;
+    dialog.setSlotsNum(16);
+    dialog.exec();
+}
+
+void DeviceConfig::on_tb_rightChannel_clicked()
+{
+    GetSelectSlotsDialog dialog;
+    dialog.setSlotsNum(16);
+    dialog.exec();
+}
+
+void DeviceConfig::onA2BModeSwitch(int mode)
+{
+    if (mode)
+    {
+        ui->pb_discovery->setEnabled(true);
+        ui->groupBox_10->setEnabled(true);
+        ui->groupBox_14->setEnabled(true);
+        ui->groupBox_11->setEnabled(true);
+        ui->groupBox_13->setEnabled(true);
+        ui->cb_subNodes->setEnabled(true);
+    }
+    else
+    {
+        ui->pb_discovery->setEnabled(false);
+        ui->groupBox_10->setEnabled(false);
+        ui->groupBox_14->setEnabled(false);
+        ui->groupBox_11->setEnabled(false);
+        ui->groupBox_13->setEnabled(false);
+        ui->cb_subNodes->setEnabled(false);
+    }
+}

@@ -549,6 +549,10 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
             delete arxmlHanlde;
         delete file;
     }
+    else if(chn.type==A2B)
+    {
+        return;
+    }
     else
     {
         Q_ASSERT(false);

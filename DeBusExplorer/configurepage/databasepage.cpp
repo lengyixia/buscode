@@ -21,6 +21,7 @@ DatabasePage::DatabasePage(QWidget *parent) :
     connect(&obj,&ProjectObject::canNumChange,this,&DatabasePage::onCanNumChange);
     connect(&obj,&ProjectObject::linNumChange,this,&DatabasePage::onLinNumChange);
     connect(&obj,&ProjectObject::fxrNumChange,this,&DatabasePage::onFxrNumChange);
+    connect(&obj, &ProjectObject::a2bNumChange, this, &DatabasePage::onA2BNumChange);
     m_arxmlFileModel = new QStringListModel(this);
     ui->listView->setModel(m_arxmlFileModel);
     ui->listView->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -133,6 +134,11 @@ void DatabasePage::onLinNumChange(int num)
 void DatabasePage::onFxrNumChange(int num)
 {
     setControlRowNum(FLEXRAY,ui->flexrayLayout,"FlexRay",num);
+}
+
+void DatabasePage::onA2BNumChange(int num)
+{
+    setControlRowNum(A2B, ui->a2bLayout, "A2B", num);
 }
 
 //关闭窗口

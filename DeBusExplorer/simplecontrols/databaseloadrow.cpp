@@ -136,6 +136,10 @@ void DatabaseLoadRow::onLoadBtnClicked()
         caption = tr("Open FIBEX File");
         filter = tr("Database files(*.xml *.arxml)");
     }
+    else if(m_channel.type == A2B)
+    {
+        return;
+    }
     else
     {
         Q_ASSERT(false);

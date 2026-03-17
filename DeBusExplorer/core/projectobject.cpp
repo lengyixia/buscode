@@ -107,6 +107,9 @@ void ProjectObject::resetChannelNum(ChannelType type, int num)
     case ETHERNET:
         m_channelNumMap[key] = num;
         emit ethNumChange(num);
+    case A2B:
+        m_channelNumMap[key] = num;
+        emit a2bNumChange(num);
     default:
         break;
     }

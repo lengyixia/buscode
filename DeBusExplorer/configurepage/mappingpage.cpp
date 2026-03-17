@@ -23,12 +23,13 @@ MappingPage::MappingPage(QWidget *parent) :
     connect(&obj,&ProjectObject::linNumChange,this,&MappingPage::onLinNumChange);
     connect(&obj,&ProjectObject::fxrNumChange,this,&MappingPage::onFxrNumChange);
     connect(&obj,&ProjectObject::ethNumChange,this,&MappingPage::onEthNumChange);
-
+    connect(&obj, &ProjectObject::a2bNumChange, this, &MappingPage::onA2BNumChange);
     //初始化数量
     ui->canNumberSbox->setValue(obj.getChannelNum(CAN));
     ui->linNumberSbox->setValue(obj.getChannelNum(LIN));
     ui->frNumberSbox->setValue(obj.getChannelNum(FLEXRAY));
     ui->ethNumberSbox->setValue(obj.getChannelNum(ETHERNET));
+    ui->a2bNumberSbox->setValue(obj.getChannelNum(A2B));
 }
 
 MappingPage::~MappingPage()
@@ -116,11 +117,13 @@ void MappingPage::showEvent(QShowEvent *)
     int linNum = AppSingleton<ProjectObject>::instance().getChannelNum(LIN);
     int flexrayNum = AppSingleton<ProjectObject>::instance().getChannelNum(FLEXRAY);
     int ethNum = AppSingleton<ProjectObject>::instance().getChannelNum(ETHERNET);
+    int a2BNum = AppSingleton<ProjectObject>::instance().getChannelNum(A2B);
 
     ui->canNumberSbox->setValue(canNum);
     ui->linNumberSbox->setValue(linNum);
     ui->frNumberSbox->setValue(flexrayNum);
     ui->ethNumberSbox->setValue(ethNum);
+    ui->a2bNumberSbox->setValue(a2BNum);
 
     QMap<QString,QString> connMap = AppSingleton<DeviceLinkManager>::instance().getDevConnMap();
     for(auto &mapRow : m_mappingLoadRowList)
@@ -162,6 +165,12 @@ void MappingPage::onEthNumChange(int num)
     ui->ethNumberSbox->setValue(num);
 }
 
+void MappingPage::onA2BNumChange(int num)
+{
+    setControlRowNum(A2B,ui->ethernetLayout,"A2B",num);
+    ui->a2bNumberSbox->setValue(num);
+}
+
 //找到没有被绑定的真实端口，并根据协议类型，填写到真实端口为空的控件上
 void MappingPage::on_autoBtn_clicked()
 {
@@ -194,17 +203,20 @@ void MappingPage::on_autoBtn_clicked()
     QList<Channel> linList;
     QList<Channel> fxrList;
     QList<Channel> ethList;
+    QList<Channel> a2bList;
     for(auto &chn : unusedList)
     {
         if(chn.type==CAN) canList.push_back(chn);
         else if(chn.type==LIN) linList.push_back(chn);
         else if(chn.type==FLEXRAY) fxrList.push_back(chn);
         else if(chn.type==ETHERNET) ethList.push_back(chn);
+        else if(chn.type==A2B) a2bList.push_back(chn);
     }
     int canIdx = 0;
     int linIdx = 0;
     int fxrIdx = 0;
     int ethIdx = 0;
+    int a2bIdx = 0;
 
     for(auto &mapRow : m_mappingLoadRowList)
     {
@@ -232,6 +244,11 @@ void MappingPage::on_autoBtn_clicked()
         {
             if(ethIdx>=ethList.size()) continue;
             mapRow->setRName(ethList[ethIdx++].name);
+        }
+        else if(type==A2B)
+        {
+            if(a2bIdx>=a2bList.size()) continue;
+            mapRow->setRName(a2bList[a2bIdx++].name);
         }
     }
 }
@@ -268,6 +285,7 @@ void MappingPage::on_okBtn_clicked()
     AppSingleton<ProjectObject>::instance().resetChannelNum(LIN, ui->linNumberSbox->value());
     AppSingleton<ProjectObject>::instance().resetChannelNum(FLEXRAY, ui->frNumberSbox->value());
     AppSingleton<ProjectObject>::instance().resetChannelNum(ETHERNET, ui->ethNumberSbox->value());
+    AppSingleton<ProjectObject>::instance().resetChannelNum(A2B, ui->a2bNumberSbox->value());
     close();
     bindAll();
 }
@@ -372,17 +390,20 @@ void MappingPage::autobindOnLoadingProject()
     QList<Channel> linList;
     QList<Channel> fxrList;
     QList<Channel> ethList;
+    QList<Channel> a2bList;
     for(auto &chn : unusedList)
     {
         if(chn.type==CAN) canList.push_back(chn);
         else if(chn.type==LIN) linList.push_back(chn);
         else if(chn.type==FLEXRAY) fxrList.push_back(chn);
         else if(chn.type==ETHERNET) ethList.push_back(chn);
+        else if(chn.type==A2B) a2bList.push_back(chn);
     }
     int canIdx = 0;
     int linIdx = 0;
     int fxrIdx = 0;
     int ethIdx = 0;
+    int a2bIdx = 0;
 
     for(auto &mapRow : m_mappingLoadRowList)
     {
@@ -410,6 +431,11 @@ void MappingPage::autobindOnLoadingProject()
         {
             if(ethIdx>=ethList.size()) continue;
             mapRow->setRName(ethList[ethIdx++].name);
+        }
+        else if(type==A2B)
+        {
+            if(a2bIdx>=a2bList.size()) continue;
+            mapRow->setRName(a2bList[a2bIdx++].name);
         }
     }
 }
@@ -441,3 +467,9 @@ void MappingPage::on_ethNumberSbox_editingFinished()
     onEthNumChange(ethNum);
 }
 
+
+void MappingPage::on_a2bNumberSbox_editingFinished()
+{
+    auto a2BNum=ui->a2bNumberSbox->value();
+    onA2BNumChange(a2BNum);
+}
