@@ -1,6 +1,16 @@
 #include "spxl_can.h"
 
-spxl_can::spxl_can()
+int spxl_send_can_msg(const xl_device_t *device, xl_uint8_t channel, xl_uint32_t id, xl_uint8_t *data, xl_uint8_t dataleng, bool useCanFd)
 {
-
+    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    if (!pAdaptor)
+        return -1;
+    QString portName = pAdaptor->getPortName(PROTOCOL_T::BusCAN, channel);
+    c_uint8_t option = 0;
+    if (useCanFd)
+    {
+        option |= (0x1 << 7);
+        option |= (0x1 << 6);
+    }
+    return pAdaptor->sendCanFrame(portName.toUtf8().data(), id, data, dataleng, option);
 }

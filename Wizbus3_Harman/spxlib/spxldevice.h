@@ -2,15 +2,13 @@
 #define SPXLDEVICE_H
 
 #include "spxltypes.h"
+#include "spxadaptor.h"
 
 #define SPXL_DEVICE_SERIAL_LEN      16
 
 #ifdef __cplusplus
 // A forward declaration is needed as there is a circular dependency
-namespace sapa {
-class Device;
-}
-typedef sapa::Device* xl_device_handle_t;
+typedef Spxadaptor* xl_device_handle_t;
 #else
 typedef void* xl_device_handle_t;
 #endif

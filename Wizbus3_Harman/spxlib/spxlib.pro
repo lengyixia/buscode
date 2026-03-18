@@ -1,4 +1,5 @@
-CONFIG -= qt
+CONFIG += qt
+
 
 TEMPLATE = lib
 DEFINES += SPXLIB_LIBRARY
@@ -17,14 +18,37 @@ DEFINES += QT_DEPRECATED_WARNINGS
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    spxadaptor.cpp \
+    spxl_can.cpp \
+    spxl_lin.cpp \
     spxlib.cpp
 
 HEADERS += \
+    icommdefine.h \
+    message.h \
+    network.h \
+    spxadaptor.h \
+    spxl_can.h \
+    spxl_lin.h \
+    spxldevice.h \
     spxlib_global.h \
-    spxlib.h
+    spxlib.h \
+    spxlmessage.h \
+    spxlnetwork.h \
+    spxltypes.h
+
+include($$PWD/../../common.pri)
+INCLUDEPATH += $$PWD/../../DeBusComLib/publicheader
+LIBS += -L$$lib_out_dir \
+        -lDeBusComLib    \
 
 # Default rules for deployment.
 unix {
     target.path = /usr/lib
 }
+
 !isEmpty(target.path): INSTALLS += target
+
+DISTFILES +=
+
+
