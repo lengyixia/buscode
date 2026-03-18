@@ -29,7 +29,6 @@ enum IO_CONFIG_COMMAND{
     ENABLE_SEND_IMESSAGE,
     SET_SIGNAL_IN_MSG,
     GET_IO_PORT_NUM=0x50, //获取各个类型IO通道数量
-
 };
 
 int openIO(const char *ioname)
@@ -42,7 +41,6 @@ int openIO(const char *ioname)
     if(Proto_IOControl!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     return Usermanager->OpenPort(ioname,1000);
-    return 0;
 }
 
 static int sendIOSetCommandCheckOk(const std::string& portname,const uByteArray& command)

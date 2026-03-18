@@ -28,6 +28,7 @@ DEBUS_EXPORT int     getAudioOutputSlots(const c_int8_t *chnName,c_uint8_t* left
 //volume:db
 DEBUS_EXPORT int     setAudioOutputVolume(const c_int8_t *chnName,c_uint8_t isSilent,c_int16_t Volume);
 DEBUS_EXPORT int     getAudioOutputVolume(const c_int8_t *chnName,c_uint8_t* isSilent,c_int16_t* Volume);
+
 //source:0:内部，1：aux输入
 DEBUS_EXPORT int     setAudioInputSource(const c_int8_t *chnName,c_uint8_t source);
 DEBUS_EXPORT int     getAudioInputSource(const c_int8_t *chnName,c_uint8_t* source);
@@ -52,8 +53,8 @@ DEBUS_EXPORT int     getAudioInputVolume(const c_int8_t *chnName,c_uint8_t* isSi
 DEBUS_EXPORT int     setInsideAudioSourceFrequency(const c_int8_t *chnName,c_int16_t Frequency);
 DEBUS_EXPORT int     getInsideAudioSourceFrequency(const c_int8_t *chnName,c_int16_t* Frequency);
 //设置一个槽(下行/上行)使用多少bit
-DEBUS_EXPORT int     setBitsNumberPerSlot(const c_int8_t *chnName,c_uint8_t downBitNumber,c_uint8_t upperBitNumber);
-DEBUS_EXPORT int     getBitsNumberPerSlot(const c_int8_t *chnName,c_uint8_t* downBitNumber,c_uint8_t* upperBitNumber);
+DEBUS_EXPORT int     setSlotBitSize(const c_int8_t *chnName,c_uint8_t downBitNumber,c_uint8_t upperBitNumber);
+DEBUS_EXPORT int     getSlotBitSize(const c_int8_t *chnName,c_uint8_t* downBitNumber,c_uint8_t* upperBitNumber);
 //设置上行/下行使用多少个槽
 DEBUS_EXPORT int     setSlotsNumber(const c_int8_t *chnName,c_uint8_t downSlotsNumber,c_uint8_t upperSlotsNumber);
 DEBUS_EXPORT int     getSlotsNumber(const c_int8_t *chnName,c_uint8_t* downSlotsNumber,c_uint8_t* upperSlotsNumber);
@@ -63,11 +64,11 @@ DEBUS_EXPORT int     setTDMPara(const c_int8_t *chnName,c_uint8_t dest,c_uint8_t
 DEBUS_EXPORT int     getTDMPara(const c_int8_t *chnName,c_uint8_t dest,c_uint8_t* tdmMode,c_uint8_t* tdmSize);
 
 //作为主机时，设置某个从节点的线长
-DEBUS_EXPORT int     setSlaveNodeLineLength(const c_int8_t *chnName,c_uint8_t slaveIndex,c_uint8_t lineLength);
-DEBUS_EXPORT int     getSlaveNodeLineLength(const c_int8_t *chnName,c_uint8_t* lineLength,c_uint8_t* slaveNumber);
+DEBUS_EXPORT int     setSlaveNodeWireLength(const c_int8_t *chnName,c_uint8_t slaveIndex,c_uint8_t wireLength);
+DEBUS_EXPORT int     getSlaveNodeWireLength(const c_int8_t *chnName,c_uint8_t* wireLength,c_uint8_t* slaveNumber);
 
 //作为主机时，发现从节点,返回从节点的个数
-DEBUS_EXPORT int     searchSlaveNode(const c_int8_t *chnName,c_uint8_t* slaveNumber);
+DEBUS_EXPORT int     findSlaveNodes(const c_int8_t *chnName,c_uint8_t* slaveNumber);
 
 //设置将要配置的从节点参数
 DEBUS_EXPORT int     setSlavePara(const c_int8_t *chnName,const SlaveNodePara* para,c_uint8_t paraNumber);
