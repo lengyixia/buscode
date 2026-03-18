@@ -4,6 +4,7 @@
 #include "flexrayport.h"
 #include "ethernetport.h"
 #include "ioport.h"
+#include "a2bport.h"
 
 FactoryGlobal::FactoryGlobal()
 {
@@ -133,6 +134,9 @@ ListenSendPort *CreatPort(const std::string &portname, PortOption option, c_uint
         break;
     case Proto_IOControl:
         basic=new IOPort(portname,option,maxbuffer);
+        break;
+    case Proto_A2B:
+        basic=new A2Bport(portname,option,maxbuffer);
         break;
     default:
         break;

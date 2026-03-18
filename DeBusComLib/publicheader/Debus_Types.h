@@ -1139,9 +1139,8 @@ typedef void (*IOValueCallbaker)(const char* ioname,const IOValue* value,int num
 //A2B相关结构体参数
 struct SlaveNodePara{
     c_uint8_t slaveIndex;
-    struct{
-
-    }para;
+    char test[120];
+    int  willdata[10];
 };
 
 }//namespace

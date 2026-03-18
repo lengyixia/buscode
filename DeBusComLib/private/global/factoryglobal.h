@@ -9,6 +9,7 @@
 #include <cstdlib>
 #include <iomanip>
 #include <iostream>
+
 bool anlysRespFunction(const SPData& data,uByteArray& answer,const uByteArray& head,bool* ret,std::condition_variable* cv);
 bool anlysDeviceRespFunction(const std::string& recvName,const SPData& data,uByteArray& answer,const std::string& willname,const uByteArray& head,bool* ret,std::condition_variable* cv);
 bool anlysDiagnoseFunction(const SPData& data,uByteArray& answer,std::condition_variable* cv,bool *ret);
@@ -79,13 +80,24 @@ uByteArray changeEndianToBytes(const T& t)
     return vec;
 }
 
+inline void pushback(uByteArray& dest,const uByteArray& data)
+{
+    dest.insert(dest.end(),data.begin(),data.end());
+}
+
 template <typename T>
 void pushToVector(uByteArray& dest,const T& t)
 {
-    static_assert(std::is_arithmetic_v<T>, "T必须为算数类型");
+    static_assert(std::is_arithmetic_v<T>, "T must be arithmetic");
     std::vector<uint8_t> vec(&t,&t+sizeof(T));
     std::reverse(vec.begin(),vec.end());
-    dest.insert(dest.end(),vec.begin(),vec.end());
+    pushback(dest,vec);
+}
+template<>
+inline void pushToVector<std::string>(uByteArray& dest,const std::string& t)
+{
+    dest.insert(dest.end(),t.begin(),t.end());
+    dest.emplace_back('\0');
 }
 
 template <typename T>
@@ -118,6 +130,19 @@ template <typename T1,typename T2>
 bool contains(const T1& t1,const T2& t2)
 {
     return std::find(t1.begin(),t1.end(),t2)!=t1.end();
+}
+
+template<typename T>
+T bytesToValue(const uByteArray& bytes,int startPos)
+{
+    static_assert(std::is_arithmetic_v<T>, "T must be arithmetic");
+    return changeEndian(*reinterpret_cast<const T*>(bytes.data()+startPos));
+}
+
+template<>
+inline std::string bytesToValue<std::string>(const uByteArray& bytes,int startPos)
+{
+    return std::string((char*)bytes.data()+startPos);
 }
 
 DeBusProtocol getBusProtocol(PROTOCOL_T t);
