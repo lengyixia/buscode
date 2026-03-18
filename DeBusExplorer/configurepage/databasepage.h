@@ -31,6 +31,7 @@ private slots:
     void onCanNumChange(int num);
     void onLinNumChange(int num);
     void onFxrNumChange(int num);
+    void onA2BNumChange(int num);
     void on_closeBtn_clicked();
 
     void on_loadArxmlBt_clicked();

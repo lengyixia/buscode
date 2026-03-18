@@ -32,6 +32,7 @@ private slots:
     void onLinNumChange(int num);
     void onFxrNumChange(int num);
     void onEthNumChange(int num);
+    void onA2BNumChange(int num);
 
     void on_autoBtn_clicked();
     void on_okBtn_clicked();
@@ -44,6 +45,8 @@ private slots:
     void on_frNumberSbox_editingFinished();
 
     void on_ethNumberSbox_editingFinished();
+
+    void on_a2bNumberSbox_editingFinished();
 
 private:
     void bindAll();

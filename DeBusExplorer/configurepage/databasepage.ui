@@ -48,8 +48,8 @@
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>640</width>
-        <height>297</height>
+        <width>626</width>
+        <height>349</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout_2">
@@ -65,6 +65,7 @@
          <property name="font">
           <font>
            <family>等线</family>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -83,6 +84,7 @@
          <property name="font">
           <font>
            <family>等线</family>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -101,6 +103,7 @@
          <property name="font">
           <font>
            <family>等线</family>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -115,10 +118,30 @@
         </widget>
        </item>
        <item>
+        <widget class="QGroupBox" name="a2bGpb">
+         <property name="font">
+          <font>
+           <family>等线</family>
+           <weight>75</weight>
+           <bold>true</bold>
+          </font>
+         </property>
+         <property name="title">
+          <string>A2B</string>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_14">
+          <item>
+           <layout class="QVBoxLayout" name="a2bLayout"/>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
         <widget class="QGroupBox" name="ethernetGpb">
          <property name="font">
           <font>
            <family>等线</family>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>

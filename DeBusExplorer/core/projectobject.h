@@ -42,6 +42,7 @@ signals:
     void linNumChange(int num);
     void fxrNumChange(int num);
     void ethNumChange(int num);
+    void a2bNumChange(int num);
 
     void updateMsgModel(CanPeriodicMessage *msg,bool updateSig);
     void updateMsgModel(LinPeriodicMessage *msg,bool updateSig);

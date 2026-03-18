@@ -270,6 +270,9 @@ private:
     //SOMEIP 设置页面
     void querySomeipSetting();
     void configSomeipSetting();
+
+    // A2BSettings页面
+    void queryA2BSettings(int chnIdx);
     //避免ip冲突
     bool hasInterfaceConflict(QString &conflictInterface);
     //去除ip地址的前导0
@@ -315,6 +318,7 @@ private slots:
     void onLinNumChange(int num);
     void onFxrNumChange(int num);
     void onEthNumChange(int num);
+    void onA2BNumChange(int num);
     void onDeviceNumChange(const QString deviceNames);
     //void on_availableDevice_currentIndexChanged(int index);
     void onPortNameChanged(const QString &text);
@@ -441,6 +445,13 @@ private slots:
     void on_groupBox_linMain_clicked(bool checked);
 
     void on_groupBox_canMain_clicked(bool checked);
+
+    void on_tb_leftChannel_clicked();
+
+    void on_tb_rightChannel_clicked();
+
+    // mode: 0 Master 1 Slave
+    void onA2BModeSwitch(int mode);
 
 signals:
     void deviceNumChanged(const QString  names);
