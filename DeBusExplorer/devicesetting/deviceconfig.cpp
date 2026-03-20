@@ -6624,7 +6624,7 @@ void DeviceConfig::on_pushButtonSave_clicked()
             QMessageBox::information(this,tr("Save Failed!"),tr("Get real channel name failed.\nPlease check the connection status of device."));
             return;
         }
-        auto list=ui->linGroupBox->title().split(":");
+        auto list=ui->fxrGroupBox->title().split(":");
         if(list.size()<2)
             return;
 
