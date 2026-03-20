@@ -58,6 +58,9 @@ int spxl_set_lin_slave_data(const xl_device_t *device, xl_uint8_t channel, xl_ui
     int ret = SetLinSlaveData(portName.toUtf8().data(), id, data, length, true);
     if (ret)
         return -1;
+    ret = EnableLinSlaveData(portName.toUtf8().data(), id, true, true);
+    if (ret)
+        return -1;
     return 0;
 }
 
@@ -67,7 +70,7 @@ int spxl_remove_lin_slave_data(const xl_device_t *device, xl_uint8_t channel, xl
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(PROTOCOL_T::BusLIN, channel);
-    int ret = ClearLinSlaveData(portName.toUtf8().data(), id);
+    int ret = ClearLinSlaveData(portName.toUtf8().data(), id, true);
     if (ret)
         return -1;
     return 0;
@@ -79,7 +82,7 @@ int spxl_removeAll_lin_slave_data(const xl_device_t *device, xl_uint8_t channel)
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(PROTOCOL_T::BusLIN, channel);
-    int ret = ClearLinSlaveData(portName.toUtf8().data(), 0xff);
+    int ret = ClearLinSlaveData(portName.toUtf8().data(), 0xff, true);
     if (ret)
         return -1;
     return 0;

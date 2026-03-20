@@ -4,8 +4,10 @@
 #include <QDebug>
 #include <QTime>
 #include <QThread>
+#include "spxl_can.h"
+#include "spxl_lin.h"
 
-int main(int argc, char *argv[])
+int main1(int argc, char *argv[])
 {
     QCoreApplication a(argc, argv);
     int ret = 0;
@@ -306,6 +308,7 @@ int main(int argc, char *argv[])
         }
         }
     }
+
     xl_pmsg_t xlPmsgs[255];
     xlPmsgs[0].id = 0x11;
     memcpy(xlPmsgs[0].data, linMsg1.constData(), linMsg1.size());
@@ -318,6 +321,245 @@ int main(int argc, char *argv[])
     xlPmsgs[0].netProtocol = PROTOCOL_T::BusLIN;
     ret = spxl_set_periodic_message(&deviceList[0], &xlPmsgs[0]);
     ret = spxl_enable_periodic_message(&deviceList[0], 0, 1, xlPmsgs[0].netProtocol, xlPmsgs[0].netInstance);
+    ret = spxl_delete_periodic_message_all(&deviceList[0],  xlPmsgs[0].netProtocol,  xlPmsgs[0].netInstance);
+
+    NetId netId;
+    netId.m_instance = 1;
+    netId.m_protocol = PROTOCOL_T::BusLIN;
+    xl_filter_t filter;
+    filter.filterMode = 0;
+    filter.filterType = 0;
+    filter.filterPara1 = 0x1;
+    filter.filterPara2 = 0x3;
+    ret = spxl_set_recv_filter(&deviceList[0], &netId, &filter);
+    qDebug() << "spxl_set_recv_filter" << ret;
+
+    ((xl_msg_lin_t*)&linMsg[0])->id = 0x1;
+    ret = spxl_transmit(&deviceList[0], &linMsg[0]);
+    qDebug() << "spxl_transmit" << ret;
+
+    ((xl_msg_lin_t*)&linMsg[0])->id = 0x2;
+    ret = spxl_transmit(&deviceList[0], &linMsg[0]);
+    qDebug() << "spxl_transmit" << ret;
+
+    ((xl_msg_lin_t*)&linMsg[0])->id = 0x3;
+    ret = spxl_transmit(&deviceList[0], &linMsg[0]);
+    qDebug() << "spxl_transmit" << ret;
+
+    ((xl_msg_lin_t*)&linMsg[0])->id = 0x4;
+    ret = spxl_transmit(&deviceList[0], &linMsg[0]);
+    qDebug() << "spxl_transmit" << ret;
+
+    ((xl_msg_lin_t*)&linMsg[0])->id = 0x5;
+    ret = spxl_transmit(&deviceList[0], &linMsg[0]);
+    qDebug() << "spxl_transmit" << ret;
+
+    recvCounts = 255;
+    ret = spxl_receive(&deviceList[0], xlMsgs, &recvCounts, 10000);
+    qDebug() << "spxl_receive" << ret;
+
+    qDebug() << "recvCounts" << recvCounts;
+    for (int i = 0; i < recvCounts; i++)
+    {
+        switch (xlMsgs[i].netProtocol) {
+        case PROTOCOL_T::BusCAN:
+        {
+            xl_msg_can_t *tmpCanMsg = (xl_msg_can_t*)(&xlMsgs[i]);
+            qDebug() << tmpCanMsg->tx << tmpCanMsg->bus << QByteArray((char*)tmpCanMsg->data, tmpCanMsg->length).toHex().toUpper()
+                     << tmpCanMsg->flags.B.is_can_fd << tmpCanMsg->timestamp << tmpCanMsg->netInstance << tmpCanMsg->netProtocol;
+            break;
+        }
+        case PROTOCOL_T::BusLIN:
+        {
+            xl_msg_lin_t *tmpLinMsg = (xl_msg_lin_t *)(&xlMsgs[i]);
+            qDebug() << tmpLinMsg->id << tmpLinMsg->tx << tmpLinMsg->bus << QByteArray((char*)tmpLinMsg->data, tmpLinMsg->length).toHex().toUpper()
+                     << tmpLinMsg->timestamp << tmpLinMsg->netInstance << tmpLinMsg->netProtocol;
+            qDebug() << "Protocol" << tmpLinMsg->id
+                     << tmpLinMsg->tx << tmpLinMsg->bus
+                     << tmpLinMsg->timestamp << QByteArray((char*)tmpLinMsg->data, tmpLinMsg->length).toHex().toUpper();
+
+        }
+        }
+    }
+    recvCounts = 255;
+    ret = spxl_receive(&deviceList[0], xlMsgs, &recvCounts, 10000);
+    qDebug() << "spxl_receive" << ret;
+
+    qDebug() << "recvCounts" << recvCounts;
+    for (int i = 0; i < recvCounts; i++)
+    {
+        switch (xlMsgs[i].netProtocol) {
+        case PROTOCOL_T::BusCAN:
+        {
+            xl_msg_can_t *tmpCanMsg = (xl_msg_can_t*)(&xlMsgs[i]);
+            qDebug() << tmpCanMsg->tx << tmpCanMsg->bus << QByteArray((char*)tmpCanMsg->data, tmpCanMsg->length).toHex().toUpper()
+                     << tmpCanMsg->flags.B.is_can_fd << tmpCanMsg->timestamp << tmpCanMsg->netInstance << tmpCanMsg->netProtocol;
+            break;
+        }
+        case PROTOCOL_T::BusLIN:
+        {
+            xl_msg_lin_t *tmpLinMsg = (xl_msg_lin_t *)(&xlMsgs[i]);
+            qDebug() << tmpLinMsg->id << tmpLinMsg->tx << tmpLinMsg->bus << QByteArray((char*)tmpLinMsg->data, tmpLinMsg->length).toHex().toUpper()
+                     << tmpLinMsg->timestamp << tmpLinMsg->netInstance << tmpLinMsg->netProtocol;
+
+        }
+        }
+    }
+
+    c_uint8_t type = 0;
+    c_uint8_t mode = 0;
+    c_uint32_t para1 = 0x1, para2 = 0x2;
+    ret = spxl_change_chn_filter(&deviceList[0], &netId, &type, &mode, &para1, &para2);
+    qDebug() << "spxl_change_chn_filter" << ret;
+
+    ((xl_msg_lin_t*)&linMsg[0])->id = 0x1;
+    ret = spxl_transmit(&deviceList[0], &linMsg[0]);
+    qDebug() << "spxl_transmit" << ret;
+
+    ((xl_msg_lin_t*)&linMsg[0])->id = 0x2;
+    ret = spxl_transmit(&deviceList[0], &linMsg[0]);
+    qDebug() << "spxl_transmit" << ret;
+
+    ((xl_msg_lin_t*)&linMsg[0])->id = 0x3;
+    ret = spxl_transmit(&deviceList[0], &linMsg[0]);
+    qDebug() << "spxl_transmit" << ret;
+
+    ((xl_msg_lin_t*)&linMsg[0])->id = 0x4;
+    ret = spxl_transmit(&deviceList[0], &linMsg[0]);
+    qDebug() << "spxl_transmit" << ret;
+
+    ((xl_msg_lin_t*)&linMsg[0])->id = 0x5;
+    ret = spxl_transmit(&deviceList[0], &linMsg[0]);
+    qDebug() << "spxl_transmit" << ret;
+
+
+    c_uint32_t messageCount = 0;
+    ret = spxl_get_channel_message_count(&deviceList[0], &netId, &messageCount);
+    qDebug() << "spxl_get_channel_message_count" << ret;
+    qDebug() << "messageCount" << messageCount;
+
+    QThread::sleep(10);
+
+    HANDLE handle;
+    ret = spxl_open_blf_log_file("C:\\SelfDemo\\demo.blf", handle);
+    qDebug() << "spxl_open_blf_log_file" << ret;
+
+
+
+    xl_msg_t recvByChannels[255];
+    c_uint32_t recvNums = 255;
+    ret = spxl_recv_by_chn(&deviceList[0], &netId, recvByChannels, &recvNums, 10000);
+    qDebug() << "spxl_recv_by_chn" << ret;
+    qDebug() << "recvNums" << recvNums;
+    for (int i = 0; i < recvNums; i++)
+    {
+        switch (recvByChannels[i].netProtocol) {
+        case PROTOCOL_T::BusCAN:
+        {
+            xl_msg_can_t *tmpCanMsg = (xl_msg_can_t*)(&recvByChannels[i]);
+            qDebug() << tmpCanMsg->tx << tmpCanMsg->bus << QByteArray((char*)tmpCanMsg->data, tmpCanMsg->length).toHex().toUpper()
+                     << tmpCanMsg->flags.B.is_can_fd << tmpCanMsg->timestamp << tmpCanMsg->netInstance << tmpCanMsg->netProtocol;
+            break;
+        }
+        case PROTOCOL_T::BusLIN:
+        {
+            xl_msg_lin_t *tmpLinMsg = (xl_msg_lin_t *)(&recvByChannels[i]);
+            ret = spxl_save_one_lin_frame(handle, &recvByChannels[i]);
+            qDebug() << "spxl_save_one_lin_frame" << ret;
+            qDebug() << tmpLinMsg->id << tmpLinMsg->tx << tmpLinMsg->bus << QByteArray((char*)tmpLinMsg->data, tmpLinMsg->length).toHex().toUpper()
+                     << tmpLinMsg->timestamp << tmpLinMsg->netInstance << tmpLinMsg->netProtocol;
+
+        }
+        }
+    }
+    recvCounts = 255;
+    ret = spxl_receive(&deviceList[0], xlMsgs, &recvCounts, 10000);
+    qDebug() << "spxl_receive" << ret;
+    qDebug() << "recvCounts" << recvCounts;
+    for (int i = 0; i < recvCounts; i++)
+    {
+        switch (xlMsgs[i].netProtocol) {
+        case PROTOCOL_T::BusCAN:
+        {
+            xl_msg_can_t *tmpCanMsg = (xl_msg_can_t*)(&xlMsgs[i]);
+            qDebug() << tmpCanMsg->tx << tmpCanMsg->bus << QByteArray((char*)tmpCanMsg->data, tmpCanMsg->length).toHex().toUpper()
+                     << tmpCanMsg->flags.B.is_can_fd << tmpCanMsg->timestamp << tmpCanMsg->netInstance << tmpCanMsg->netProtocol;
+            break;
+        }
+        case PROTOCOL_T::BusLIN:
+        {
+            xl_msg_lin_t *tmpLinMsg = (xl_msg_lin_t *)(&xlMsgs[i]);
+            qDebug() << tmpLinMsg->id << tmpLinMsg->tx << tmpLinMsg->bus << QByteArray((char*)tmpLinMsg->data, tmpLinMsg->length).toHex().toUpper()
+                     << tmpLinMsg->timestamp << tmpLinMsg->netInstance << tmpLinMsg->netProtocol;
+
+        }
+        }
+    }
+    ret = spxl_close_blf_log_file(handle);
+    qDebug() << "spxl_close_blf_log_file" << ret;
 
     return a.exec();
+}
+
+int main2(int argc, char *argv[])
+{
+    int ret = spxl_init();
+    qDebug() << "spxl_init" << ret;
+
+    xl_device_t deviceList[255];
+    size_t deviceCount = 255;
+    ret = spxl_find_alldevs(deviceList, &deviceCount);
+    qDebug() << "spxl_find_alldevs" << ret;
+
+    ret = spxl_open(&deviceList[0]);
+    qDebug() << "spxl_open" << ret;
+
+    QByteArray dataArray = QByteArray::fromHex("11223344");
+    ret = spxl_send_can_msg(&deviceList[0], 0, 0x11, (c_uint8_t*)dataArray.data(), dataArray.size(), true);
+    qDebug() << "spxl_send_can_msg" << ret;
+
+
+}
+
+int main(int argc, char *argv[])
+{
+    int ret = spxl_init();
+    qDebug() << "spxl_init" << ret;
+
+    xl_device_t deviceList[255];
+    size_t deviceCount = 255;
+    ret = spxl_find_alldevs(deviceList, &deviceCount);
+    qDebug() << "spxl_find_alldevs" << ret;
+
+    ret = spxl_open(&deviceList[0]);
+    qDebug() << "spxl_open" << ret;
+
+    QByteArray slaveData1 = QByteArray::fromHex("112233");
+    ret = spxl_set_lin_slave_data(&deviceList[0], 0, 0x11, (c_uint8_t*)slaveData1.data(), slaveData1.size());
+    qDebug() << "spxl_set_lin_slave_data" << ret;
+
+    ret = spxl_set_lin_slave_data(&deviceList[0], 0, 0x22, (c_uint8_t*)slaveData1.data(), slaveData1.size());
+    qDebug() << "spxl_set_lin_slave_data" << ret;
+
+    ret = spxl_lin_master_send_head(&deviceList[0], 0, 0x11);
+    qDebug() << "spxl_lin_master_send_head" << ret;
+
+    ret = spxl_lin_master_send_head(&deviceList[0], 0, 0x11);
+    qDebug() << "spxl_lin_master_send_head" << ret;
+
+    ret = spxl_lin_master_send_head(&deviceList[0], 0, 0x22);
+    qDebug() << "spxl_lin_master_send_head" << ret;
+
+    QThread::sleep(10);
+
+    ret =spxl_removeAll_lin_slave_data(&deviceList[0], 0);
+    qDebug() << "spxl_removeAll_lin_slave_data" << ret;
+
+    ret = spxl_lin_master_send_head(&deviceList[0], 0, 0x11);
+    qDebug() << "spxl_lin_master_send_head" << ret;
+
+    ret = spxl_lin_master_send_head(&deviceList[0], 0, 0x22);
+    qDebug() << "spxl_lin_master_send_head" << ret;
+
+    QThread::sleep(10);
 }
