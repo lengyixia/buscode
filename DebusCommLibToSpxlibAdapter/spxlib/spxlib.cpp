@@ -44,7 +44,7 @@ int spxl_destroy()
 
 int spxl_disable_rx_polling_canmsg(const xl_device_t *device, xl_uint32_t rxmsg_id, xl_msg_t *rxmsg)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_get_can_baudrate(const xl_device_t *device, int instance, xl_int64_t *baudrate)
@@ -191,7 +191,10 @@ int spxl_open(const xl_device_t *device)
 {
     const_cast<xl_device_t*>(device)->device = AdaptorMap.value(QString(device->serial),nullptr);
     if (!device->device)
+    {
         const_cast<xl_device_t *>(device)->device = new Spxadaptor(device->serial);
+        AdaptorMap.insert(QString(device->serial),device->device);
+    }
     return 0;
 }
 
@@ -437,7 +440,7 @@ int spxl_set_recv_filter(const xl_device_t *device, NetId *chl, xl_filter_t *fil
 
     messageFilter.idList = idSegment;
     messageFilter.idLeng = 2;
-    if (chl->m_protocol == SPXL_PROTOCOL_CAN || SPXL_PROTOCOL_CANFD)
+    if (chl->m_protocol == SPXL_PROTOCOL_CAN || chl->m_protocol==SPXL_PROTOCOL_CANFD)
     {
         messageFilter.protocol = FilterProtocol::CanAndCanfd;
     }
@@ -447,7 +450,7 @@ int spxl_set_recv_filter(const xl_device_t *device, NetId *chl, xl_filter_t *fil
     return 0;
 }
 
-int spxl_set_filter_enable(const xl_device_t *device, NetId *chl, bool)
+int spxl_set_filter_enable(const xl_device_t *, NetId *, bool)
 {
     return 0;
 }
@@ -496,7 +499,7 @@ int spxl_change_chn_filter(const xl_device_t *device, NetId *chl, xl_uint8_t *ty
     return 0;
 }
 
-int spxl_set_recv_mode(const xl_device_t *device, xl_uint8_t mode)
+int spxl_set_recv_mode(const xl_device_t *, xl_uint8_t )
 {
     return 0;
 }
@@ -676,42 +679,42 @@ int spxl_get_channel_message_count(const xl_device_t *device, NetId *chl, xl_uin
     return 0;
 }
 
-void spxl_enable_rx_polling(const xl_device_t *device)
+void spxl_enable_rx_polling(const xl_device_t *)
 {
     return;
 }
 
-void spxl_disable_rx_polling(const xl_device_t *device)
+void spxl_disable_rx_polling(const xl_device_t *)
 {
     return;
 }
 
-int spxl_flush_rx_polling(const xl_device_t *device)
+int spxl_flush_rx_polling(const xl_device_t *)
 {
     return 0;
 }
 
-int spxl_set_fr_filter_to_rx_polling(const xl_device_t *device, const bool isBlackList, const char *frMsgNameh)
+int spxl_set_fr_filter_to_rx_polling(const xl_device_t *, const bool , const char *)
 {
     return 0;
 }
 
-int spxl_set_input_mode(const xl_device_t *device, xl_uint8_t mode)
+int spxl_set_input_mode(const xl_device_t *, xl_uint8_t )
 {
     return 0;
 }
 
-int spxl_set_recv_msgs(const xl_device_t *device, xl_msg_t *msgs)
+int spxl_set_recv_msgs(const xl_device_t *, xl_msg_t *)
 {
     return 0;
 }
 
-int spxl_set_recv_signals(const xl_device_t *device, xl_signal_t *sigs)
+int spxl_set_recv_signals(const xl_device_t *, xl_signal_t *)
 {
     return 0;
 }
 
-int spxl_set_notification(const xl_device_t *device, HANDLE ev_handle)
+int spxl_set_notification(const xl_device_t *, HANDLE )
 {
     return 0;
 }
@@ -732,34 +735,6 @@ int spxl_get_periodic_messages(const xl_device_t *device, xl_pmsg_t *pmsgs, int 
     QString portName = pAdaptor->getPortName(protocol, instance);
     switch (protocol) {
     case SPXL_PROTOCOL_CAN:
-    {
-        int index = 0;
-        for (int i = 0; i < 16; i++)
-        {
-            RxDataMessage rxdataMessage;
-            c_uint8_t enable = 0;
-            c_uint16_t cycle = 0, delay = 0;
-            int ret = GetCycleMsgInHw(portName.toUtf8().data(), i, &enable, &cycle, &delay, &rxdataMessage);
-            if (ret)
-                return -1;
-            if (rxdataMessage.option.CanOption.option & (0x1 << 7))
-            {
-                continue;
-            }
-            auto &objRxMessage = pmsgs[index++];
-            objRxMessage.id = rxdataMessage.m_Id.canId;
-            memcpy(objRxMessage.data, rxdataMessage.data.normalLenData, rxdataMessage.dataLeng);
-            objRxMessage.isFD = rxdataMessage.option.CanOption.option & (0x1 << 7);
-            objRxMessage.delay = delay;
-            objRxMessage.index = i;
-            objRxMessage.enable = enable;
-            objRxMessage.length = rxdataMessage.dataLeng;
-            objRxMessage.period = cycle;
-            objRxMessage.netInstance = pAdaptor->getNetInstance(SPXL_PROTOCOL_CANFD, rxdataMessage.chnName);
-            objRxMessage.netProtocol = pmsgs[i].isFD? SPXL_PROTOCOL_CANFD: SPXL_PROTOCOL_CAN;
-            break;
-        }
-    }break;
     case SPXL_PROTOCOL_CANFD:
     {
         int index = 0;
@@ -771,10 +746,6 @@ int spxl_get_periodic_messages(const xl_device_t *device, xl_pmsg_t *pmsgs, int 
             int ret = GetCycleMsgInHw(portName.toUtf8().data(), i, &enable, &cycle, &delay, &rxdataMessage);
             if (ret)
                 return -1;
-            if (!rxdataMessage.option.CanOption.option & (0x1 << 7))
-            {
-                continue;
-            }
             auto &objRxMessage = pmsgs[index++];
             objRxMessage.id = rxdataMessage.m_Id.canId;
             memcpy(objRxMessage.data, rxdataMessage.data.normalLenData, rxdataMessage.dataLeng);
@@ -789,6 +760,7 @@ int spxl_get_periodic_messages(const xl_device_t *device, xl_pmsg_t *pmsgs, int 
             break;
         }
     }break;
+
     case SPXL_PROTOCOL_LIN:
     {
         int index = 0;
@@ -943,7 +915,7 @@ int spxl_send_command(const xl_device_t *device, const char *cmd, int cmdlen)
 
 int spxl_send_command_ex(const xl_device_t *device, const char *cmd, xl_uint32_t cmdlen, xl_uint8_t *response, xl_uint32_t *resplen)
 {
-    return spxl_send_command(device, cmd, cmdlen);
+    return SendCommandWaitResponse(device->serial, (const c_uint8_t*)cmd, cmdlen,response,resplen,1000);
 }
 
 int spxl_isotp_enable(const xl_device_t *device, uint8_t instance)
@@ -970,7 +942,7 @@ int spxl_isotp_canfd_enable(const xl_device_t *device, uint8_t instance, uint8_t
     return 0;
 }
 
-int spxl_isotp_configure(const xl_device_t *device, xl_uint8_t bus, xl_uint32_t txid, xl_uint32_t rxid, xl_uint32_t txfcid, xl_uint32_t rxfcid)
+int spxl_isotp_configure(const xl_device_t *device, xl_uint8_t bus, xl_uint32_t txid, xl_uint32_t rxid, xl_uint32_t, xl_uint32_t)
 {
     Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
     if (!pAdaptor)
@@ -1048,42 +1020,42 @@ int spxl_isotp_request(const xl_device_t *device, xl_uint8_t instance, xl_uint8_
     return 0;
 }
 
-int spxl_enable_protocol(const xl_device_t *device, xl_uint8_t protocol, xl_uint8_t instance)
+int spxl_enable_protocol(const xl_device_t *, xl_uint8_t , xl_uint8_t )
 {
     return 0;
 }
 
-int spxl_disable_protocol(const xl_device_t *device, xl_uint8_t protocol, xl_uint8_t instance)
+int spxl_disable_protocol(const xl_device_t *, xl_uint8_t , xl_uint8_t )
 {
     return 0;
 }
 
-int spxl_set_mp_msg_to_port_configio(const xl_device_t *device, xl_uint8_t index, xl_mpmsg_iocfg_t *iocfg_msg)
+int spxl_set_mp_msg_to_port_configio(const xl_device_t *, xl_uint8_t , xl_mpmsg_iocfg_t *)
 {
     return 0;
 }
 
-int spxl_set_mp_msg_to_port_configsig(const xl_device_t *device, xl_uint8_t index, xl_mpmsg_sigcfg_t *sigcfg_msg)
+int spxl_set_mp_msg_to_port_configsig(const xl_device_t *, xl_uint8_t , xl_mpmsg_sigcfg_t *)
 {
     return 0;
 }
 
-int spxl_set_mp_msg_to_port_configmsg(const xl_device_t *device, xl_uint8_t index, xl_uint8_t protocol, xl_uint8_t instance, xl_uint32_t id)
+int spxl_set_mp_msg_to_port_configmsg(const xl_device_t *, xl_uint8_t , xl_uint8_t , xl_uint8_t , xl_uint32_t )
 {
     return 0;
 }
 
-int spxl_set_mp_port_to_msg_configio(const xl_device_t *device, xl_uint8_t index, uint8_t match, xl_mpmsg_iocfg_t *iocfg_msg)
+int spxl_set_mp_port_to_msg_configio(const xl_device_t *, xl_uint8_t , uint8_t , xl_mpmsg_iocfg_t *)
 {
     return 0;
 }
 
-int spxl_set_mp_port_to_msg_configsig(const xl_device_t *device, xl_uint8_t index, xl_mpmsg_sigcfg_t *sigcfg_msg)
+int spxl_set_mp_port_to_msg_configsig(const xl_device_t *, xl_uint8_t , xl_mpmsg_sigcfg_t *)
 {
     return 0;
 }
 
-int spxl_set_mp_port_to_msg_configmsg(const xl_device_t *device, xl_uint8_t index, xl_mpmsg_msgcfg *msgcfg_msg)
+int spxl_set_mp_port_to_msg_configmsg(const xl_device_t *, xl_uint8_t , xl_mpmsg_msgcfg *)
 {
     return 0;
 }
@@ -1170,12 +1142,12 @@ int spxl_close_blf_log_file(HANDLE file)
     return 0;
 }
 
-int spxl_enable_flexray(const xl_device_t *device)
+int spxl_enable_flexray(const xl_device_t *)
 {
     return 0;
 }
 
-int spxl_disable_flexray(const xl_device_t *device)
+int spxl_disable_flexray(const xl_device_t *)
 {
     return 0;
 }
