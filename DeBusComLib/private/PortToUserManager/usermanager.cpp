@@ -718,7 +718,7 @@ int UserManager::readMessageBlocked(C_HANDLE handle, PRxMsgVec &vec, c_uint32_t 
     auto iter=RecvHandleMap.find(us);
     if(iter==RecvHandleMap.end())
         return ERR_INVALID_HANDLE;
-    return us->readDataMessagesBlocked(vec,realread,maxtime*1000);
+    return us->readDataMessagesBlocked(vec,realread,maxtime);
 }
 
 int UserManager::setHandleRecvBusLoadCallback(C_HANDLE handle, BUSLOAD_FUNCTION_OBJ obj)

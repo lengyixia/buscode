@@ -1205,6 +1205,7 @@ SPXLIB_EXPORT int   spxl_isotp_configure_ex(const xl_device_t *device,
  * 0x01: set tx data frame padding value only(tx_fc_padding_value will be ignored)
  * 0x02: set tc flow control padding value only(tx_frame_padding_value will be ignored)
  * 0x03: set both tx frame padding value and tc flow control padding value
+ * 0x04: ignore both tx frame padding value and tc flow control padding value
  * </pre>
  * \param tx_frame_padding_value The padding value of tx data frames
  * \param tx_fc_padding_value The padding value of tx flow control frames

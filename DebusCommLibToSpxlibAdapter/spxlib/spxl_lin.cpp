@@ -1,4 +1,5 @@
 #include "spxl_lin.h"
+#include "Debus_LIN.h"
 
 int spxl_enable_lin(const xl_device_t *device, xl_uint8_t channel)
 {
@@ -6,7 +7,10 @@ int spxl_enable_lin(const xl_device_t *device, xl_uint8_t channel)
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(PROTOCOL_T::BusLIN, channel);
-    return pAdaptor->setLinChannelEnable(portName, true);
+    int ret = OpenChn(portName.toUtf8().data(), 4096);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_set_lin_version(const xl_device_t *device, xl_uint8_t channel, int version)
@@ -15,7 +19,10 @@ int spxl_set_lin_version(const xl_device_t *device, xl_uint8_t channel, int vers
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(PROTOCOL_T::BusLIN, channel);
-    return pAdaptor->setLinVersion(portName, version);
+    int ret = SetLinVersion(portName.toUtf8().data(), version);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_lin_master_send_head(const xl_device_t *device, xl_uint8_t channel, xl_uint8_t id)
@@ -24,7 +31,10 @@ int spxl_lin_master_send_head(const xl_device_t *device, xl_uint8_t channel, xl_
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(PROTOCOL_T::BusLIN, channel);
-    return pAdaptor->linMasterSendHead(portName, id);
+    int ret = LinMasterSendHead(portName.toUtf8().data(), id);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_lin_master_send_data(const xl_device_t *device, xl_uint8_t channel, xl_uint8_t id, xl_uint8_t *data, xl_uint8_t length)
@@ -33,7 +43,10 @@ int spxl_lin_master_send_data(const xl_device_t *device, xl_uint8_t channel, xl_
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(PROTOCOL_T::BusLIN, channel);
-    return pAdaptor->linMasterSendData(portName, id, data, length);
+    int ret = LinMasterSendHeadWithData(portName.toUtf8().data(), id, data, length, true);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_set_lin_slave_data(const xl_device_t *device, xl_uint8_t channel, xl_uint8_t id, xl_uint8_t *data, xl_uint8_t length)
@@ -42,7 +55,10 @@ int spxl_set_lin_slave_data(const xl_device_t *device, xl_uint8_t channel, xl_ui
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(PROTOCOL_T::BusLIN, channel);
-    return pAdaptor->setLinSlaveData(portName, id, data, length);
+    int ret = SetLinSlaveData(portName.toUtf8().data(), id, data, length, true);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_remove_lin_slave_data(const xl_device_t *device, xl_uint8_t channel, xl_uint8_t id)
@@ -51,7 +67,10 @@ int spxl_remove_lin_slave_data(const xl_device_t *device, xl_uint8_t channel, xl
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(PROTOCOL_T::BusLIN, channel);
-    return pAdaptor->removeLinSlaveData(portName, id);
+    int ret = ClearLinSlaveData(portName.toUtf8().data(), id);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_removeAll_lin_slave_data(const xl_device_t *device, xl_uint8_t channel)
@@ -60,5 +79,8 @@ int spxl_removeAll_lin_slave_data(const xl_device_t *device, xl_uint8_t channel)
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(PROTOCOL_T::BusLIN, channel);
-    return pAdaptor->removeLinSlaveData(portName, 0xff);
+    int ret = ClearLinSlaveData(portName.toUtf8().data(), 0xff);
+    if (ret)
+        return -1;
+    return 0;
 }
