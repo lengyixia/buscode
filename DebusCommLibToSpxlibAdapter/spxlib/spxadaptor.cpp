@@ -5,6 +5,7 @@
 #include "Debus_CAN.h"
 #include "Debus_LIN.h"
 #include <QDebug>
+#include "spxlnetwork.h"
 
 Spxadaptor::Spxadaptor(const QString &devName): m_devName(devName)
 {
@@ -43,7 +44,8 @@ Spxadaptor::Spxadaptor(const QString &devName): m_devName(devName)
 QString Spxadaptor::getPortName(char protocol, char index)
 {
     switch (protocol) {
-    case PROTOCOL_T::BusCAN:
+    case SPXL_PROTOCOL_CANFD:
+    case SPXL_PROTOCOL_CAN:
     {
         for (const auto &canPort: canPorts)
         {
@@ -52,7 +54,7 @@ QString Spxadaptor::getPortName(char protocol, char index)
         }
         break;
     }
-    case PROTOCOL_T::BusLIN:
+    case SPXL_PROTOCOL_LIN:
     {
         for (const auto &linPort: linPorts)
         {
@@ -61,7 +63,7 @@ QString Spxadaptor::getPortName(char protocol, char index)
         }
         break;
     }
-    case PROTOCOL_T::BusFLEXRAY:
+    case SPXL_PROTOCOL_FR:
     {
         for (const auto &frPort: frPorts)
         {
@@ -106,7 +108,8 @@ int Spxadaptor::closePort()
 int Spxadaptor::getNetInstance(int protocol, const QString &portName)
 {
     switch (protocol) {
-    case PROTOCOL_T::BusCAN:
+    case SPXL_PROTOCOL_CANFD:
+    case SPXL_PROTOCOL_CAN:
     {
         for (const auto &canPort: canPorts)
         {
@@ -117,7 +120,7 @@ int Spxadaptor::getNetInstance(int protocol, const QString &portName)
         }
         break;
     }
-    case PROTOCOL_T::BusLIN:
+    case SPXL_PROTOCOL_LIN:
     {
         for (const auto &linPort: linPorts)
         {
@@ -128,7 +131,7 @@ int Spxadaptor::getNetInstance(int protocol, const QString &portName)
         }
         break;
     }
-    case PROTOCOL_T::BusFLEXRAY:
+    case SPXL_PROTOCOL_FR:
     {
         for (const auto &frPort: frPorts)
         {

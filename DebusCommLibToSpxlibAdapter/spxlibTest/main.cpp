@@ -6,6 +6,7 @@
 #include <QThread>
 #include "spxl_can.h"
 #include "spxl_lin.h"
+#include "spxlnetwork.h"
 
 int main1(int argc, char *argv[])
 {
@@ -521,7 +522,7 @@ int main2(int argc, char *argv[])
 
 }
 
-int main(int argc, char *argv[])
+int main3(int argc, char *argv[])
 {
     int ret = spxl_init();
     qDebug() << "spxl_init" << ret;
@@ -562,4 +563,198 @@ int main(int argc, char *argv[])
     qDebug() << "spxl_lin_master_send_head" << ret;
 
     QThread::sleep(10);
+}
+
+int main(int argc, char *argv[])
+{
+    int ret = spxl_init();
+    qDebug() << "spxl_init" << ret;
+
+    xl_device_t activingDevices[255];
+    size_t activingDeviceNum = 255;
+    ret = spxl_find_alldevs(activingDevices, &activingDeviceNum);
+    qDebug() << "Activing Devices: ";
+    for (int i = 0; i < activingDeviceNum; i++)
+    {
+        qDebug() << activingDevices[i].serial;
+    }
+    xl_device_t *canDevice = nullptr;
+    xl_device_t *linDevice = nullptr;
+    for (int i = 0; i < activingDeviceNum; i++)
+    {
+        if (activingDevices[i].serial == "WB5A6666")
+        {
+            canDevice = &activingDevices[i];
+        }
+        else if (activingDevices[i].serial == "WBMHG1235")
+        {
+            linDevice = &activingDevices[i];
+        }
+    }
+    if (!canDevice || linDevice)
+    {
+        qDebug() << "Activing Device Error";
+        return -1;
+    }
+
+    // 给CAN3设置10条周期性消息
+    xl_pmsg_t canPeriodicMsgs[5];
+    canPeriodicMsgs[0].id = 0x1;
+    memcpy(canPeriodicMsgs[0].data, QByteArray::fromHex("01020304").data(), 4);
+    canPeriodicMsgs[0].isFD = false;
+    canPeriodicMsgs[0].delay = 1000;
+    canPeriodicMsgs[0].index = 0;
+    canPeriodicMsgs[0].enable = true;
+    canPeriodicMsgs[0].length = 4;
+    canPeriodicMsgs[0].period = 1000;
+    canPeriodicMsgs[0].netInstance = 0;
+    canPeriodicMsgs[0].netProtocol = SPXL_PROTOCOL_CAN;
+
+    ret = spxl_set_periodic_message(canDevice, canPeriodicMsgs);
+    if (ret)
+    {
+        qDebug() << "spxl_set_periodic_message" << ret;
+    }
+
+    canPeriodicMsgs[1].id = 0x2;
+    memcpy(canPeriodicMsgs[1].data, QByteArray::fromHex("01020304").data(), 4);
+    canPeriodicMsgs[1].isFD = false;
+    canPeriodicMsgs[1].delay = 1000;
+    canPeriodicMsgs[1].index = 1;
+    canPeriodicMsgs[1].enable = true;
+    canPeriodicMsgs[1].length = 4;
+    canPeriodicMsgs[1].period = 1000;
+    canPeriodicMsgs[1].netInstance = 0;
+    canPeriodicMsgs[1].netProtocol = SPXL_PROTOCOL_CAN;
+
+    ret = spxl_set_periodic_message(canDevice, canPeriodicMsgs + 1);
+    if (ret)
+    {
+        qDebug() << "spxl_set_periodic_message" << ret;
+    }
+
+    canPeriodicMsgs[2].id = 0x3;
+    memcpy(canPeriodicMsgs[2].data, QByteArray::fromHex("01020304").data(), 4);
+    canPeriodicMsgs[2].isFD = false;
+    canPeriodicMsgs[2].delay = 1000;
+    canPeriodicMsgs[2].index = 2;
+    canPeriodicMsgs[2].enable = true;
+    canPeriodicMsgs[2].length = 4;
+    canPeriodicMsgs[2].period = 1000;
+    canPeriodicMsgs[2].netInstance = 0;
+    canPeriodicMsgs[2].netProtocol = SPXL_PROTOCOL_CAN;
+
+    ret = spxl_set_periodic_message(canDevice, canPeriodicMsgs + 2);
+    if (ret)
+    {
+        qDebug() << "spxl_set_periodic_message" << ret;
+    }
+
+    canPeriodicMsgs[3].id = 0x4;
+    memcpy(canPeriodicMsgs[3].data, QByteArray::fromHex("01020304010203040102030401020304010203040102030401020304010203040102030401020304010203040102030401020304010203040102030401020304").data(), 64);
+    canPeriodicMsgs[3].isFD = true;
+    canPeriodicMsgs[3].delay = 1000;
+    canPeriodicMsgs[3].index = 3;
+    canPeriodicMsgs[3].enable = true;
+    canPeriodicMsgs[3].length = 64;
+    canPeriodicMsgs[3].period = 1000;
+    canPeriodicMsgs[3].netInstance = 0;
+    canPeriodicMsgs[3].netProtocol = SPXL_PROTOCOL_CANFD
+
+    ret = spxl_set_periodic_message(canDevice, canPeriodicMsgs + 3);
+    if (ret)
+    {
+        qDebug() << "spxl_set_periodic_message" << ret;
+    }
+
+    canPeriodicMsgs[4].id = 0x5;
+    memcpy(canPeriodicMsgs[4].data, QByteArray::fromHex("01020304010203040102030401020304010203040102030401020304010203040102030401020304010203040102030401020304010203040102030401020304").data(), 64);
+    canPeriodicMsgs[4].isFD = true;
+    canPeriodicMsgs[4].delay = 1000;
+    canPeriodicMsgs[4].index = 4;
+    canPeriodicMsgs[4].enable = true;
+    canPeriodicMsgs[4].length = 64;
+    canPeriodicMsgs[4].period = 1000;
+    canPeriodicMsgs[4].netInstance = 0;
+    canPeriodicMsgs[4].netProtocol = SPXL_PROTOCOL_CANFD;
+
+    ret = spxl_set_periodic_message(canDevice, canPeriodicMsgs + 4);
+    if (ret)
+    {
+        qDebug() << "spxl_set_periodic_message" << ret;
+    }
+
+    // lin1通道设置4条周期性消息
+    xl_pmsg_t linPeriodicMsgs[5];
+    linPeriodicMsgs[0].id = 0x1;
+    memcpy(linPeriodicMsgs[0].data, QByteArray::fromHex("01020304").data(), 4);
+    linPeriodicMsgs[0].delay = 1000;
+    linPeriodicMsgs[0].index = 0;
+    linPeriodicMsgs[0].enable = true;
+    linPeriodicMsgs[0].length = 4;
+    linPeriodicMsgs[0].period = 1000;
+    linPeriodicMsgs[0].netInstance = 0;
+    linPeriodicMsgs[0].netProtocol = SPXL_PROTOCOL_LIN;
+
+    ret = spxl_set_periodic_message(linDevice, linPeriodicMsgs);
+    if (ret)
+        qDebug() << "spxl_set_periodic_message" << ret;
+
+    linPeriodicMsgs[1].id = 0x2;
+    memcpy(linPeriodicMsgs[1].data, QByteArray::fromHex("01020304").data(), 4);
+    linPeriodicMsgs[1].delay = 1000;
+    linPeriodicMsgs[1].index = 0;
+    linPeriodicMsgs[1].enable = true;
+    linPeriodicMsgs[1].length = 4;
+    linPeriodicMsgs[1].period = 1000;
+    linPeriodicMsgs[1].netInstance = 0;
+    linPeriodicMsgs[1].netProtocol = SPXL_PROTOCOL_LIN;
+
+    ret = spxl_set_periodic_message(linDevice, linPeriodicMsgs + 1);
+    if (ret)
+        qDebug() << "spxl_set_periodic_message" << ret;
+
+    linPeriodicMsgs[2].id = 0x3;
+    memcpy(linPeriodicMsgs[2].data, QByteArray::fromHex("01020304").data(), 4);
+    linPeriodicMsgs[2].delay = 1000;
+    linPeriodicMsgs[2].index = 0;
+    linPeriodicMsgs[2].enable = true;
+    linPeriodicMsgs[2].length = 4;
+    linPeriodicMsgs[2].period = 1000;
+    linPeriodicMsgs[2].netInstance = 0;
+    linPeriodicMsgs[2].netProtocol = SPXL_PROTOCOL_LIN;
+
+    ret = spxl_set_periodic_message(linDevice, linPeriodicMsgs + 2);
+    if (ret)
+        qDebug() << "spxl_set_periodic_message" << ret;
+
+    linPeriodicMsgs[3].id = 0x4;
+    memcpy(linPeriodicMsgs[3].data, QByteArray::fromHex("01020304").data(), 4);
+    linPeriodicMsgs[3].delay = 1000;
+    linPeriodicMsgs[3].index = 0;
+    linPeriodicMsgs[3].enable = true;
+    linPeriodicMsgs[3].length = 4;
+    linPeriodicMsgs[3].period = 1000;
+    linPeriodicMsgs[3].netInstance = 0;
+    linPeriodicMsgs[3].netProtocol = SPXL_PROTOCOL_LIN;
+
+    ret = spxl_set_periodic_message(linDevice, linPeriodicMsgs + 3);
+    if (ret)
+        qDebug() << "spxl_set_periodic_message" << ret;
+
+    linPeriodicMsgs[4].id = 0x5;
+    memcpy(linPeriodicMsgs[4].data, QByteArray::fromHex("01020304").data(), 4);
+    linPeriodicMsgs[4].delay = 1000;
+    linPeriodicMsgs[4].index = 0;
+    linPeriodicMsgs[4].enable = true;
+    linPeriodicMsgs[4].length = 4;
+    linPeriodicMsgs[4].period = 1000;
+    linPeriodicMsgs[4].netInstance = 0;
+    linPeriodicMsgs[4].netProtocol = SPXL_PROTOCOL_LIN;
+
+    ret = spxl_set_periodic_message(linDevice, linPeriodicMsgs + 4);
+    if (ret)
+        qDebug() << "spxl_set_periodic_message" << ret;
+
+
 }
