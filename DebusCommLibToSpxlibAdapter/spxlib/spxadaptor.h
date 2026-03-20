@@ -5,6 +5,7 @@
 #include "Debus_Common.h"
 #include "Debus_Common_CPP.h"
 #include <windows.h>
+#include <QMap>
 
 using namespace std;
 class Spxadaptor
@@ -18,9 +19,13 @@ public:
     int getNetInstance(int protocol, const QString &portName);
 
 private:
-    QList<ChannelInfo> canPorts;
-    QList<ChannelInfo> linPorts;
-    QList<ChannelInfo> frPorts;
+    QMap<int,QString> canChns;
+    QMap<QString,int> CanChnIdex;
+    QMap<int,QString> linChns;
+    QMap<QString,int> LinChnIdex;
+    QMap<int,QString> frChns;
+    QMap<QString,int> frChnIdex;
+
     QString m_devName;
     C_HANDLE recvHandle;
 };

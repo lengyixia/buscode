@@ -20,17 +20,20 @@ Spxadaptor::Spxadaptor(const QString &devName): m_devName(devName)
     CreateRecvHandle(&recvHandle, 1024);
     for (int i = 0; i < realNumber; i++)
     {
-        auto channelInfo = channelInfos[i];
+        auto& channelInfo = channelInfos[i];
         auto protocol = channelInfo.protocol;
         switch (protocol) {
         case PROTOCOL_T::BusCAN:
-            canPorts.push_back(channelInfo);
+            canChns.insert(channelInfo.index,QString(channelInfo.name));
+            CanChnIdex.insert(QString(channelInfo.name),channelInfo.index);
             break;
         case PROTOCOL_T::BusLIN:
-            linPorts.push_back(channelInfo);
+            linChns.insert(channelInfo.index,QString(channelInfo.name));
+            LinChnIdex.insert(QString(channelInfo.name),channelInfo.index);
             break;
         case PROTOCOL_T::BusFLEXRAY:
-            frPorts.push_back(channelInfo);
+            frChns.insert(channelInfo.index,QString(channelInfo.name));
+            frChnIdex.insert(QString(channelInfo.name),channelInfo.index);
             break;
         default:
             break;
@@ -52,29 +55,17 @@ QString Spxadaptor::getPortName(char protocol, char index)
     case SPXL_PROTOCOL_CANFD:
     case SPXL_PROTOCOL_CAN:
     {
-        for (const auto &canPort: canPorts)
-        {
-            if (canPort.index == index)
-                return canPort.name;
-        }
+        return canChns.value(index);
         break;
     }
     case SPXL_PROTOCOL_LIN:
     {
-        for (const auto &linPort: linPorts)
-        {
-            if (linPort.index == index)
-                return linPort.name;
-        }
+        return linChns.value(index);
         break;
     }
     case SPXL_PROTOCOL_FR:
     {
-        for (const auto &frPort: frPorts)
-        {
-            if (frPort.index == index)
-                return frPort.name;
-        }
+        return frChns.value(index);
         break;
     }
     }
@@ -89,21 +80,21 @@ C_HANDLE Spxadaptor::getRecvHandle()
 int Spxadaptor::closePort()
 {
     int ret = 0;
-    for (const auto &canPort: canPorts)
+    for (const auto &canPort: canChns)
     {
-        ret = CloseChn(canPort.name);
+        ret = CloseChn(canPort.toLatin1().data());
         if (ret)
             return -1;
     }
-    for (const auto &linPort: linPorts)
+    for (const auto &canPort: linChns)
     {
-        ret = CloseChn(linPort.name);
+        ret = CloseChn(canPort.toLatin1().data());
         if (ret)
             return -1;
     }
-    for (const auto &frPort: frPorts)
+    for (const auto &canPort: frChns)
     {
-        ret = CloseChn(frPort.name);
+        ret = CloseChn(canPort.toLatin1().data());
         if (ret)
             return -1;
     }
@@ -116,35 +107,17 @@ int Spxadaptor::getNetInstance(int protocol, const QString &portName)
     case SPXL_PROTOCOL_CANFD:
     case SPXL_PROTOCOL_CAN:
     {
-        for (const auto &canPort: canPorts)
-        {
-            if (canPort.name == portName)
-            {
-                return canPort.index;
-            }
-        }
+        return CanChnIdex.value(portName);
         break;
     }
     case SPXL_PROTOCOL_LIN:
     {
-        for (const auto &linPort: linPorts)
-        {
-            if (linPort.name == portName)
-            {
-                return linPort.index;
-            }
-        }
+        return LinChnIdex.value(portName);
         break;
     }
     case SPXL_PROTOCOL_FR:
     {
-        for (const auto &frPort: frPorts)
-        {
-            if (frPort.name == portName)
-            {
-                return frPort.index;
-            }
-        }
+        return frChnIdex.value(portName);
         break;
     }
     default:
