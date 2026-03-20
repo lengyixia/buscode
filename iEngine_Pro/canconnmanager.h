@@ -132,6 +132,6 @@ private slots:
 
 };
 
-extern std::unique_ptr<CANConnManager> devCommManager;
+extern CANConnManager* devCommManager;
 
 #endif // CANCONNMANAGER_H

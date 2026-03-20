@@ -1504,12 +1504,6 @@ DeBusProtocol_T UserManager::getPortProtol(const string &port)
 
 int UserManager::addmessageFilter(const std::string &port,DeBusProtocol_T prot, const tagMessageFilter * filter)
 {
-    std::cout << "filter->idLeng" << filter->idLeng << "filter->filterType" << filter->idFilterType << std::endl;
-    std::cout << "filter->idFilterMode" << filter->idFilterMode << filter->idList[0].canId << filter->idList[1].canId << std::endl;
-    for(int i =0;i<filter->idLeng;i++)
-    {
-        std::cout << filter->idList[i].msgid << std::endl;
-    }
   OpenedPort openedPort;
   {
       std::shared_lock<std::shared_mutex> lock(portMutex);

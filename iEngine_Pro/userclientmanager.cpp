@@ -5,7 +5,7 @@
 #include <QApplication>
 
 
-std::unique_ptr<UserClientManager> userClientMng{nullptr};
+UserClientManager* userClientMng{nullptr};
 
 UserClientManager::UserClientManager(QObject *parent)
     : QObject{parent}
@@ -89,7 +89,7 @@ void UserClientManager::newClientConnect(qintptr socketDescriptor)
     });
     //-------------------------------
     connect(clinet,&StaClient::portAdded,this,&UserClientManager::addLinkPort);
-    connect(clinet,&StaClient::signalSetHighSpeedMode,devCommManager.get(),&CANConnManager::setDeviceHighSpeedEnable);
+    connect(clinet,&StaClient::signalSetHighSpeedMode,devCommManager,&CANConnManager::setDeviceHighSpeedEnable);
     connect(this,&UserClientManager::deviceChanged,clinet,&StaClient::freshDeviceInfo);
     {
         std::unique_lock<std::shared_mutex> lock(userClientListPortect);

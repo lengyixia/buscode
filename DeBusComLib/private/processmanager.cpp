@@ -29,7 +29,8 @@ bool launch_DeBusManager(const char *iEnginePath,bool asService)
     bool hasStart = false;
     HANDLE hToolHelp32Snapshot;
     hToolHelp32Snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-    PROCESSENTRY32 pe = { sizeof(PROCESSENTRY32) };
+    PROCESSENTRY32 pe = {};
+    pe.dwSize= sizeof(PROCESSENTRY32);
     BOOL  isSuccess = Process32First(hToolHelp32Snapshot, &pe);
     while (isSuccess)
     {
@@ -47,15 +48,25 @@ bool launch_DeBusManager(const char *iEnginePath,bool asService)
         isSuccess = Process32Next(hToolHelp32Snapshot, &pe);
     }
     CloseHandle(hToolHelp32Snapshot);
-    cout<<(hasStart?"iEngine is running!":"iEngine is not running");
-    STARTUPINFO si = { sizeof(si) };
-    PROCESS_INFORMATION pi;
+    cout<<(hasStart?"iEngine is running!":"iEngine is not running")<<endl;
+    STARTUPINFO si = {};
+    si.cb=sizeof(STARTUPINFO);
+    si.dwFlags = STARTF_USESHOWWINDOW;
+    si.wShowWindow = SW_SHOW;
+    PROCESS_INFORMATION pi={};
     std::string processName(iEnginePath);
     si.dwFlags = STARTF_USESHOWWINDOW;	// 指定wShowWindow成员有效
     si.wShowWindow = TRUE;			// 此成员设为TRUE的话则显示新建进程的主窗口，
     std::wstring wstr=Utf8ToWchar(processName);
     if(wstr.empty()) //字符转化失败
         return false;
+    DWORD dwCreateFlags = 0;
+    // 仅在子进程是控制台程序时用CREATE_NEW_PROCESS_GROUP，否则禁用
+    // 优先用CREATE_BREAKAWAY_FROM_JOB替代，更适配无控制台场景
+    dwCreateFlags = DETACHED_PROCESS          // 脱离控制台
+                    | CREATE_BREAKAWAY_FROM_JOB // 彻底脱离LabVIEW的作业对象
+                    | CREATE_UNICODE_ENVIRONMENT // 避免编码冲突
+                    | CREATE_NO_WINDOW;         // 禁用控制台窗口（替代冲突的CREATE_NEW_PROCESS_GROUP）
     if(!asService)
     {
         bool ret=::CreateProcess(wstr.c_str(),
@@ -63,7 +74,7 @@ bool launch_DeBusManager(const char *iEnginePath,bool asService)
                                    NULL,
                                    NULL,
                                    false,
-                                   DETACHED_PROCESS,
+                                   dwCreateFlags,
                                    NULL,
                                    NULL,
                                    &si,
@@ -71,6 +82,19 @@ bool launch_DeBusManager(const char *iEnginePath,bool asService)
                                    );
         if(!hasStart)//之前没启动过
             std::this_thread::sleep_for(std::chrono::milliseconds(2500));
+        if(ret)
+        {
+            if(pi.hThread != NULL && pi.hThread != INVALID_HANDLE_VALUE)
+            {
+                CloseHandle(pi.hThread);
+                pi.hThread=nullptr;
+            }
+            if (pi.hProcess != NULL && pi.hProcess != INVALID_HANDLE_VALUE)
+            {
+                CloseHandle(pi.hProcess);
+                pi.hProcess=nullptr;
+            }
+        }
         return ret;
     }
     else{
@@ -81,7 +105,7 @@ bool launch_DeBusManager(const char *iEnginePath,bool asService)
                                    NULL,
                                    NULL,
                                    false,
-                                   DETACHED_PROCESS,
+                                   dwCreateFlags,
                                    NULL,
                                    NULL,
                                    &si,
@@ -89,6 +113,19 @@ bool launch_DeBusManager(const char *iEnginePath,bool asService)
                                    );
         if(!hasStart)//之前没启动过
             std::this_thread::sleep_for(std::chrono::milliseconds(2500));
+        if(ret)
+        {
+            if(pi.hThread != NULL && pi.hThread != INVALID_HANDLE_VALUE)
+            {
+                CloseHandle(pi.hThread);
+                pi.hThread=nullptr;
+            }
+            if (pi.hProcess != NULL && pi.hProcess != INVALID_HANDLE_VALUE)
+            {
+                CloseHandle(pi.hProcess);
+                pi.hProcess=nullptr;
+            }
+        }
         return ret;
     }
 }

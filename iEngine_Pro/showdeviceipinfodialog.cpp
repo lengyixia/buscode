@@ -13,7 +13,7 @@ ShowDeviceIpInfoDialog::ShowDeviceIpInfoDialog(QWidget *parent)
     ui->showInfoTableView->setColumnWidth(0,150);
     ui->showInfoTableView->setColumnWidth(1,180);
     ui->showInfoTableView->setColumnWidth(2,150);
-    connect(devCommManager.get(),&CANConnManager::devIpDetected,this,&ShowDeviceIpInfoDialog::updateDevIpInfo);
+    connect(devCommManager,&CANConnManager::devIpDetected,this,&ShowDeviceIpInfoDialog::updateDevIpInfo);
     updateDevIpInfo();
 }
 

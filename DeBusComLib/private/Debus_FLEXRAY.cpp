@@ -4,6 +4,7 @@
 #include "Debus_Types.h"
 #include "usermanager.h"
 #include "icommunication.h"
+#include "factoryglobal.h"
 
 
 static int sendFrSetCommandCheckOk(const std::string &portname,const uByteArray& command,bool isDiagnose)
@@ -229,10 +230,10 @@ int  SetFrTimeTriggerMsg(const c_int8_t *chnName, c_uint8_t option, c_uint16_t s
     }
 
     uByteArray cmd{0x10};
-    //flexray设定的index字段
-    cmd.emplace_back(0x01);
-    cmd.emplace_back(idex);
 
+    //flexray设定的index字段
+    cmd.push_back(idex>>8);
+    cmd.push_back(idex);
     //counter 字段
     cmd.emplace_back(0);
 
@@ -781,4 +782,90 @@ int GetFrProtocolParaInDb(const char *chnName, const char *ecuName, Fr_Controlle
 int SetFrProtocolParaExt(const char *chnName, const Fr_ControllerParamit *para, const char *ecuName, c_uint8_t toSlave)
 {
     return OTHER_UNKNOWN_ERROR;
+}
+
+int SetFrTimeTriggerMsgUsrRollingCounter(const c_int8_t *chnName, c_uint8_t option, c_uint16_t slotid, c_uint8_t offset, c_uint8_t repetition, c_uint8_t *data, c_uint8_t datalen, const FrCycleCountCtrl *cycleCountCtr)
+{
+    std::string port(chnName);
+    MessageID id;
+    id.flexrayId.slotId=slotid;
+    id.flexrayId.offset=offset;
+    id.flexrayId.repetition=repetition;
+    int idex=-1;
+    int ret=Usermanager->requestFrMsgIndex(port,id,idex);
+    if(ret)
+        return ret;
+    if(idex==-1)
+        return  ERR_TOO_MANY_FR_MSG;
+
+    //组装Rolling counter控制报文并发送--------------
+    uByteArray cmd{0x09};
+    //整体操作编码
+    cmd.emplace_back(cycleCountCtr->globalCtrl);
+    //flexray设定的index字段
+    cmd.push_back(idex>>8);
+    cmd.push_back(idex);
+    //单体操作编码
+    cmd.emplace_back(cycleCountCtr->singalCtrl);
+    cmd.emplace_back(cycleCountCtr->mode);
+    cmd.emplace_back(cycleCountCtr->bitSize);
+    pushToVector(cmd,cycleCountCtr->startBit);
+    pushToVector(cmd,cycleCountCtr->minValue);
+    pushToVector(cmd,cycleCountCtr->maxValue);
+    Usermanager->sendChnSetCommand(port,Proto_FLEXRAY,cmd,false);
+    //--------------------------
+
+    cmd.clear();
+    cmd.emplace_back(0x10);
+    cmd.push_back(idex>>8);
+    cmd.push_back(idex);
+    //counter 字段
+    cmd.emplace_back(0);
+
+    // [3]: 操作编码:
+    //  - 0x00: Turn message XX XX ON
+    //  - 0x01: Turn message XX XX OFF
+    //  - 0x10: Delete message XX XX OFF
+    //  - 0x30: Delete all messsages
+    //  - 0xA0: Save all Time-Triggered messages
+    cmd.emplace_back(0x00);//操作编码
+
+    // [4]:
+    //- bit7: Reserved
+    //- bit6: Payload Preamble Indicator
+    //- bit5: Null Frame Indicator: 0: Null Frame; 1: Data Frame; ref: FR spec V2.1 4.2.3
+    //- bit4: Sync Frame Indicator
+    //- bit3: Startup Frame Indicator
+    //- [2..0]: Frame_ID[10:8]
+
+    char op=option<<3;
+    op|=((slotid>>8)&0x03);
+    cmd.emplace_back(op);
+    // BYTE5[5]: Frame_ID[ 7:0]
+    cmd.emplace_back(slotid);
+    // BYTE[6]:
+    // - [7..3]: Reserved
+    //- bit2: Tx Flag: 0: Event Triggered, 1: Time Triggered
+    //- bit1: Channel A
+    //- bit0: Channel B
+    char fg=0;
+    SET_BIT(fg,2); //Time Triggered
+    /// @date: 2026.01.22 change by mahg
+    /// @brief:option中bit6，7字段控制哪个通道发送
+    if(option&0x80)
+        SET_BIT(fg,1);
+    if(option&0x40)
+        SET_BIT(fg,0);
+    //为了兼容以前的程序:在老程序中bit6，7没用，都为0，默认使用A通道发送
+    if((option&0xc0)==0)
+        SET_BIT(fg,1);
+    cmd.emplace_back(fg);
+    // BYTE[7]: Base Cycle
+    cmd.emplace_back(offset);
+    // BYTE[8]: Repetition
+    cmd.emplace_back(repetition);
+
+    //BYTE[9-N]:数据
+    cmd.insert(cmd.end(),data,data+datalen);
+    return Usermanager->sendChnSetCommand(port,Proto_FLEXRAY,cmd,false);
 }

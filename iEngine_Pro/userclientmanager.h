@@ -55,5 +55,5 @@ private slots:
 
 };
 
-extern std::unique_ptr<UserClientManager> userClientMng;
+extern UserClientManager* userClientMng;
 #endif // USERCLIENTMANAGER_H

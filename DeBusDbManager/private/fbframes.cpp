@@ -624,7 +624,7 @@ std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(const FibexFrameKey &key, int i
 {
     uByteArray cmd{0x10};
     //flexray设定的index字段
-    cmd.emplace_back(0x01);
+    cmd.emplace_back(index>>8);
     cmd.emplace_back(index);
 
     //counter 字段
@@ -691,7 +691,7 @@ std::vector<uint8_t> ChnFibex::mkCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, in
 {
     uByteArray cmd{0x10};
     //flexray设定的index字段
-    cmd.emplace_back(0x01);
+    cmd.emplace_back(index>>8);
     cmd.emplace_back(index);
 
     //counter 字段

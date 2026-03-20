@@ -20,7 +20,7 @@
 #include "QsLog.h"
 #include "ftusbbackend.h"
 
-std::unique_ptr<CANConnManager> devCommManager{nullptr};
+CANConnManager* devCommManager{nullptr};
 
 CANConnManager::CANConnManager(QObject *parent)
     : QObject(parent),m_UdpDetectDeviceIpSocket(new QUdpSocket(this)),

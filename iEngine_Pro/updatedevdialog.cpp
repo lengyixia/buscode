@@ -463,7 +463,7 @@ void UpdateDevDialog::readAndAddMD5(const QString &str)
 
 void UpdateDevDialog::updateClientp(const QString &name)
 {
-    QMetaObject::invokeMethod(devCommManager.get(),"setUpdateDialogPointer",
+    QMetaObject::invokeMethod(devCommManager,"setUpdateDialogPointer",
                               Qt::BlockingQueuedConnection,
                               Q_ARG(QString,name)
                               ,Q_ARG(CANCon::Connect_Type,m_ctype)

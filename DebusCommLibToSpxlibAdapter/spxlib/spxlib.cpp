@@ -1,4 +1,4 @@
-#include "spxlib.h"
+﻿#include "spxlib.h"
 #include "Debus_Common.h"
 #include "Debus_DeviceSetting.h"
 #include "Debus_CAN.h"
@@ -11,7 +11,7 @@
 
 int spxl_get_libversion(char *version, size_t length)
 {
-    int ret = getDebusDllPath(version, length);
+    int ret = GetLibVersion(version, length);
     if (ret)
         return -1;
     return 0;
@@ -28,7 +28,10 @@ int spxl_init()
 
 int spxl_init_debug()
 {
-    return -1;
+    int ret = DebusLibInit();
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_destroy()
@@ -71,22 +74,12 @@ int spxl_get_can_transceiver(const xl_device_t *device, int bus, xl_uint8_t *txv
 
 int spxl_enable_can(const xl_device_t *device, xl_uint8_t instance)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
-    if (!pAdaptor)
-        return -1;
-
-    QString portName = pAdaptor->getPortName(PROTOCOL_T::BusCAN, instance);
-    return pAdaptor->setChannelEnable(portName);
+    return 0;
 }
 
 int spxl_disable_can(const xl_device_t *device, xl_uint8_t instance)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
-    if (!pAdaptor)
-        return -1;
-
-    QString portName = pAdaptor->getPortName(PROTOCOL_T::BusCAN, instance);
-    return pAdaptor->setChannelDisable(portName);
+    return 0;
 }
 
 int spxl_find_alldevs(xl_device_t *devices, size_t *count)
@@ -111,7 +104,7 @@ int spxl_find_alldevs(xl_device_t *devices, size_t *count)
 
 int spxl_find_alldevs_ex(xl_device_t *devices, size_t *count, char *ip, xl_uint16_t port)
 {
-    return -1;
+    return spxl_find_alldevs(devices,count);
 }
 
 int spxl_flush_clients_by_device(const char *devname, char *ip, xl_uint16_t port)
@@ -129,7 +122,7 @@ int spxl_open(const xl_device_t *device)
 
 int spxl_set_comm_version(const xl_device_t *device, xl_uint8_t version)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_close(const xl_device_t *device)
@@ -335,7 +328,7 @@ int spxl_change_chn_filter(const xl_device_t *device, NetId *chl, xl_uint8_t *ty
 
 int spxl_set_recv_mode(const xl_device_t *device, xl_uint8_t mode)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_clear_recv_filter(const xl_device_t *device, NetId *chl)
@@ -390,6 +383,7 @@ int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_ui
             rxMessage.netProtocol = PROTOCOL_T::BusCAN;
         }
     }
+    break;
     case PROTOCOL_T::BusLIN:
     {
         int ret = pAdaptor->recvMessageByChannel(portName, rxMessageList, count, timeout);
@@ -409,6 +403,7 @@ int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_ui
             rxMessage.netProtocol = PROTOCOL_T::BusLIN;
         }
     }
+    break;
     case PROTOCOL_T::BusFLEXRAY:
     {
         int ret = pAdaptor->recvMessageByChannel(portName, rxMessageList, count, timeout);
@@ -473,42 +468,42 @@ int spxl_get_channel_message_count(const xl_device_t *device, NetId *chl, xl_uin
 
 void spxl_enable_rx_polling(const xl_device_t *device)
 {
-
+    return;
 }
 
 void spxl_disable_rx_polling(const xl_device_t *device)
 {
-
+    return;
 }
 
 int spxl_flush_rx_polling(const xl_device_t *device)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_set_fr_filter_to_rx_polling(const xl_device_t *device, const bool isBlackList, const char *frMsgNameh)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_set_input_mode(const xl_device_t *device, xl_uint8_t mode)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_set_recv_msgs(const xl_device_t *device, xl_msg_t *msgs)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_set_recv_signals(const xl_device_t *device, xl_signal_t *sigs)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_set_notification(const xl_device_t *device, HANDLE ev_handle)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_get_version(const xl_device_t *device, char *response, xl_uint32_t resplen)
@@ -772,20 +767,12 @@ int spxl_isotp_request(const xl_device_t *device, xl_uint8_t instance, xl_uint8_
 
 int spxl_enable_protocol(const xl_device_t *device, xl_uint8_t protocol, xl_uint8_t instance)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
-    if (!pAdaptor)
-        return -1;
-    QString portName = pAdaptor->getPortName(protocol, instance);
-    return pAdaptor->setChannelEnable(portName);
+    return 0;
 }
 
 int spxl_disable_protocol(const xl_device_t *device, xl_uint8_t protocol, xl_uint8_t instance)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
-    if (!pAdaptor)
-        return -1;
-    QString portName = pAdaptor->getPortName(protocol, instance);
-    return pAdaptor->setChannelDisable(portName);
+    return 0;
 }
 
 int spxl_set_mp_msg_to_port_configio(const xl_device_t *device, xl_uint8_t index, xl_mpmsg_iocfg_t *iocfg_msg)
@@ -889,12 +876,12 @@ int spxl_close_blf_log_file(HANDLE file)
 
 int spxl_enable_flexray(const xl_device_t *device)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_disable_flexray(const xl_device_t *device)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_send_fr_msg_command(const xl_device_t *device, xl_msg_fr_t *fr_msg)

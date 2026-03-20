@@ -49,7 +49,7 @@ StaClient::~StaClient()
 void StaClient::getAllAvaPorts()
 {
     QByteArray arr;
-    QMetaObject::invokeMethod(devCommManager.get(),"getAllAvailblePorts",
+    QMetaObject::invokeMethod(devCommManager,"getAllAvailblePorts",
                               Qt::BlockingQueuedConnection,
                               Q_ARG(QByteArray&,arr));
     sendPortListToUser(arr);
@@ -58,7 +58,7 @@ void StaClient::getAllAvaPorts()
 void StaClient::getAllDeviceNames()
 {
     QByteArray arr;
-    QMetaObject::invokeMethod(devCommManager.get(),"getAllDevice",
+    QMetaObject::invokeMethod(devCommManager,"getAllDevice",
                               Qt::BlockingQueuedConnection,
                               Q_ARG(QByteArray&,arr));
     sendDeviceListToUser(arr);

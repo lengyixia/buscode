@@ -445,7 +445,7 @@ int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, c_uint32_t *realnum, 
         }
         else
         {
-            if((uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-startTime).count()>waitTime)
+            if((uint64_t)std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now()-startTime).count()>waitTime)
             {
                 *realnum=truenumber;
                 return  NOT_ENOUGH_MSG_RECV_IN_TIME;
@@ -567,7 +567,7 @@ int PortBasic::readDataMessagesBlocked(PRxMsgVec &vec, c_uint32_t *realnum, uint
         }
         else
         {
-            if((uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-startTime).count()>waitTime)
+            if((uint64_t)std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now()-startTime).count()>waitTime)
             {
                 *realnum=truenumber;
                 return  NOT_ENOUGH_MSG_RECV_IN_TIME;
