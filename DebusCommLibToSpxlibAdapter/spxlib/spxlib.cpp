@@ -8,6 +8,7 @@
 #include "spxadaptor.h"
 #include <QString>
 #include <QStringList>
+#include <QDebug>
 
 int spxl_get_libversion(char *version, size_t length)
 {
@@ -28,10 +29,7 @@ int spxl_init()
 
 int spxl_init_debug()
 {
-    int ret = DebusLibInit();
-    if (ret)
-        return -1;
-    return 0;
+    return spxl_init();
 }
 
 int spxl_destroy()
@@ -49,36 +47,102 @@ int spxl_disable_rx_polling_canmsg(const xl_device_t *device, xl_uint32_t rxmsg_
 
 int spxl_get_can_baudrate(const xl_device_t *device, int instance, xl_int64_t *baudrate)
 {
-    return -1;
+    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    if (!pAdaptor)
+        return -1;
+    QString portName = pAdaptor->getPortName(PROTOCOL_T::BusCAN, instance);
+    int ret = GetCanBaudrate(portName.toUtf8().data(), (c_uint64_t*)baudrate);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_set_can_baudrate(const xl_device_t *device, int instance, xl_int64_t baudrate)
 {
-    return -1;
+    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    if (!pAdaptor)
+        return -1;
+    QString portName = pAdaptor->getPortName(PROTOCOL_T::BusCAN, instance);
+    int ret = SetCanBaudrate(portName.toUtf8().data(), baudrate);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_get_canfd_options(const xl_device_t *device, int instance, xl_uint8_t *enable, xl_uint8_t *brs, xl_int64_t *arbi_rate, xl_int64_t *data_rate)
 {
-    return -1;
+    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    if (!pAdaptor)
+        return -1;
+    QString portName = pAdaptor->getPortName(PROTOCOL_T::BusCAN, instance);
+    c_uint8_t fdEnable = 0, brsEnable = 0;
+    int ret = GetCanfdOption(portName.toUtf8().data(), &fdEnable, &brsEnable);
+    if (ret)
+        return -1;
+    c_uint64_t canBaudrate = 0, dataBaudrate = 0;
+    ret = GetCanBaudrate(portName.toUtf8().data(), &canBaudrate);
+    if (ret)
+        return -1;
+    ret = GetCanDataBaudrate(portName.toUtf8().data(), &dataBaudrate);
+    if (ret)
+        return -1;
+    *enable = fdEnable;
+    *brs = brsEnable;
+    *arbi_rate = canBaudrate;
+    *data_rate = dataBaudrate;
+    return 0;
 }
 
 int spxl_set_canfd_options(const xl_device_t *device, int instance, xl_uint8_t enable, xl_uint8_t brs, xl_int64_t arbi_rate, xl_int64_t data_rate)
 {
-    return -1;
+    qDebug() << "endend";
+    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    if (!pAdaptor)
+        return -1;
+
+    QString portName = pAdaptor->getPortName(PROTOCOL_T::BusCAN, instance);
+    // 使能CAN FD
+    int ret = SetCanfdOption(portName.toUtf8().data(), enable, brs);
+    qDebug() << "SetCanfdOption" << ret;
+    if (ret)
+        return -1;
+
+    ret = SetCanBaudrate(portName.toUtf8().data(), arbi_rate);
+    if (ret)
+        return -1;
+    ret = SetCanDataBaudrate(portName.toUtf8().data(), data_rate);
+    if (ret)
+        return -1;
+    qDebug() << "endend";
+    return 0;
 }
 
 int spxl_get_can_transceiver(const xl_device_t *device, int bus, xl_uint8_t *txvr, xl_uint8_t *mode)
 {
-    return -1;
+    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    if (!pAdaptor)
+        return -1;
+    QString portName = pAdaptor->getPortName(PROTOCOL_T::BusCAN, bus);
+    int ret = GetCanWorkMode(portName.toUtf8().data(), mode);
+    if (ret)
+        return -1;
+    ret = GetCanTxQueueType(portName.toUtf8().data(), txvr);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_enable_can(const xl_device_t *device, xl_uint8_t instance)
 {
+    Q_UNUSED(device);
+    Q_UNUSED(instance);
     return 0;
 }
 
 int spxl_disable_can(const xl_device_t *device, xl_uint8_t instance)
 {
+    Q_UNUSED(device);
+    Q_UNUSED(instance);
     return 0;
 }
 
@@ -88,36 +152,44 @@ int spxl_find_alldevs(xl_device_t *devices, size_t *count)
     int ret = GetDevNames(nameBuf, 4096);
     if (ret)
         return -1; // Wizbus4接口调用失败
+
     QString deviceNames(nameBuf);
     QStringList nameList = deviceNames.split(";");
-    if (nameList.size() > *count)
+    if ((size_t)nameList.size() > *count)
         return -1; // 用户分配空间不足
+
+    int i = 0;
     for (const auto &deviceName: nameList)
     {
-        devices->device = new Spxadaptor(deviceName);
+        devices[i].device = nullptr;
+        memset(devices[i].serial, 0, 16);
         QByteArray byteArray = deviceName.toUtf8();
-        memcpy(devices->serial, byteArray.data(), byteArray.size());
-        *count = nameList.size();
+        memcpy(devices[i++].serial, byteArray.data(), byteArray.size());
     }
+    *count = nameList.size();
     return 0;
 }
 
 int spxl_find_alldevs_ex(xl_device_t *devices, size_t *count, char *ip, xl_uint16_t port)
 {
-    return spxl_find_alldevs(devices,count);
+    Q_UNUSED(ip);
+    Q_UNUSED(port);
+    return spxl_find_alldevs(devices, count);
 }
 
 int spxl_flush_clients_by_device(const char *devname, char *ip, xl_uint16_t port)
 {
-    return -1;
+    Q_UNUSED(devname);
+    Q_UNUSED(ip);
+    Q_UNUSED(port);
+    return 0;
 }
 
 int spxl_open(const xl_device_t *device)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
-    if (!pAdaptor)
-        return -1;
-    return pAdaptor->openPort();
+    if (!device->device)
+        const_cast<xl_device_t *>(device)->device = new Spxadaptor(device->serial);
+    return 0;
 }
 
 int spxl_set_comm_version(const xl_device_t *device, xl_uint8_t version)
@@ -127,10 +199,17 @@ int spxl_set_comm_version(const xl_device_t *device, xl_uint8_t version)
 
 int spxl_close(const xl_device_t *device)
 {
+
     Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
     if (!pAdaptor)
         return -1;
-    return pAdaptor->closePort();
+    int ret = pAdaptor->closePort();
+    if (device->device)
+    {
+        delete device->device;
+        const_cast<xl_device_t *>(device)->device = nullptr;
+    }
+    return ret;
 }
 
 int spxl_transmit(const xl_device_t *device, const xl_msg_t *msg)
@@ -213,12 +292,14 @@ int spxl_transmit(const xl_device_t *device, const xl_msg_t *msg)
 
 int spxl_transmit_one(const xl_device_t *device, xl_msg_t *msg, xl_uint8_t *data, size_t data_length)
 {
-    return -1;
+    msg->data = data;
+    msg->length = data_length;
+    return spxl_transmit(device, msg);
 }
 
 int spxl_transmit_rx(const xl_device_t *device, xl_msg_t *txmsg, xl_uint8_t *data, xl_uint32_t rxmsg_id, xl_msg_t *rxmsg, xl_uint32_t timeout)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_receive(const xl_device_t *device, xl_msg_t *msgs, xl_uint32_t *count, xl_uint32_t timeout)
@@ -227,8 +308,11 @@ int spxl_receive(const xl_device_t *device, xl_msg_t *msgs, xl_uint32_t *count, 
     Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
     if (!pAdaptor)
         return -1;
-    int ret = pAdaptor->receiveMsg(rxMessageList, count, timeout);
-    if (ret == -1)
+    qDebug() << count;
+    C_HANDLE recvHandle = pAdaptor->getRecvHandle();
+    int ret = RecvHandleMsgBlocked(recvHandle, rxMessageList, count, timeout);
+    qDebug() << "RecvHandleMsgBlocked" << ret;
+    if (ret && (ret != -9))
         return -1;
     for (int i = 0; i < *count; i++)
     {
@@ -238,7 +322,7 @@ int spxl_receive(const xl_device_t *device, xl_msg_t *msgs, xl_uint32_t *count, 
         case PROTOCOL_T::BusCAN:
         {
             auto &rxMessage = *((xl_msg_can_t*)&msgs[i]);
-            rxMessage.tx = sourceRxMessage->isTx;
+            rxMessage.tx = sourceRxMessage->isTx & (0x1 << 6)? 1: 0;
             rxMessage.bus = pAdaptor->getNetInstance(PROTOCOL_T::BusCAN, sourceRxMessage->chnName);
             rxMessage.arbid = sourceRxMessage->m_Id.canId;
             rxMessage.flags.B.is_can_fd = sourceRxMessage->option.CanOption.option & (0x1 << 7);
@@ -253,10 +337,10 @@ int spxl_receive(const xl_device_t *device, xl_msg_t *msgs, xl_uint32_t *count, 
         {
             auto &rxMessage = *((xl_msg_lin_t*)&msgs[i]);
             rxMessage.id = sourceRxMessage->m_Id.linId.linId;
-            rxMessage.tx = sourceRxMessage->isTx;
+            rxMessage.tx = sourceRxMessage->isTx & (0x1 << 6)? 1: 0;
             rxMessage.bus = pAdaptor->getNetInstance(PROTOCOL_T::BusLIN, sourceRxMessage->chnName);
             rxMessage.data = sourceRxMessage->data.normalLenData;
-            rxMessage.length = sourceRxMessage->dataLeng;
+            rxMessage.length = sourceRxMessage->dataLeng - 1;
             rxMessage.timestamp = sourceRxMessage->m_timestamp.alltime;
             rxMessage.netInstance = pAdaptor->getNetInstance(PROTOCOL_T::BusLIN, sourceRxMessage->chnName);
             rxMessage.netProtocol = PROTOCOL_T::BusLIN;
@@ -265,7 +349,7 @@ int spxl_receive(const xl_device_t *device, xl_msg_t *msgs, xl_uint32_t *count, 
         case PROTOCOL_T::BusFLEXRAY:
         {
             auto &rxMessage = *((xl_msg_fr_t*)&msgs[i]);
-            rxMessage.tx = sourceRxMessage->isTx;
+            rxMessage.tx = sourceRxMessage->isTx & (0x1 << 6)? 1: 0;
             rxMessage.bus = pAdaptor->getNetInstance(PROTOCOL_T::BusFLEXRAY, sourceRxMessage->chnName);
             rxMessage.data = sourceRxMessage->data.normalLenData;
             rxMessage.name = sourceRxMessage->frameName;
@@ -313,7 +397,38 @@ int spxl_receive(const xl_device_t *device, xl_msg_t *msgs, xl_uint32_t *count, 
 
 int spxl_set_recv_filter(const xl_device_t *device, NetId *chl, xl_filter_t *filter)
 {
-    return -1;
+    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    if (!pAdaptor)
+        return -1;
+    QString portName = pAdaptor->getPortName(chl->m_protocol, chl->m_instance);
+    tagMessageFilter messageFilter;
+    messageFilter.idFilterType = (IdFilterType)(filter->filterType + 1);
+
+    messageFilter.idFilterMode = (IdFilterMode)filter->filterMode;
+    qDebug() << "messageFilter.idFilterType" << messageFilter.idFilterType;
+    qDebug() << "messageFilter.idFilterMode" << messageFilter.idFilterMode;
+
+    MessageID idSegment[2];
+    if (messageFilter.idFilterType == IdFilterType::IdSegment)
+    {
+        idSegment[0].canId = filter->filterPara1;
+        idSegment[1].canId = filter->filterPara2;
+    }
+    else if (messageFilter.idFilterType == IdFilterType::IdMask)
+    {
+        idSegment[0].canId = filter->filterPara1;
+        idSegment[1].canId = filter->filterPara2;
+    }
+    messageFilter.idList = idSegment;
+    messageFilter.idLeng = 2;
+    if (chl->m_protocol == PROTOCOL_T::BusCAN)
+    {
+        messageFilter.protocol = FilterProtocol::CanAndCanfd;
+    }
+    int ret = SetRecvFilter(portName.toUtf8().data(), &messageFilter);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_set_filter_enable(const xl_device_t *device, NetId *chl, bool)
@@ -323,7 +438,40 @@ int spxl_set_filter_enable(const xl_device_t *device, NetId *chl, bool)
 
 int spxl_change_chn_filter(const xl_device_t *device, NetId *chl, xl_uint8_t *type, xl_uint8_t *mode, xl_uint32_t *para1, xl_uint32_t *para2)
 {
-    return -1;
+    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    if (!pAdaptor)
+        return -1;
+    tagMessageFilter messageFilter;
+    QString portName = pAdaptor->getPortName(chl->m_protocol, chl->m_instance);
+    int ret = GetRecvFilter(portName.toUtf8().data(), &messageFilter);
+    if (ret)
+        return -1;
+    messageFilter.idFilterType = (IdFilterType)(*type);
+    messageFilter.idFilterMode = (IdFilterMode)(*mode);
+    MessageID idSegment[2];
+    switch (chl->m_protocol) {
+    case PROTOCOL_T::BusCAN:
+    {
+        idSegment[0].canId = *para1;
+        idSegment[1].canId = *para2;
+    }
+    case PROTOCOL_T::BusLIN:
+    {
+        idSegment[0].linId.linId = *para1;
+        idSegment[1].linId.linId = *para2;
+    }
+    case PROTOCOL_T::BusFLEXRAY:
+    {
+        idSegment[0].flexrayId.slotId = *para1;
+        idSegment[1].flexrayId.slotId = *para2;
+    }
+    }
+    messageFilter.idList = idSegment;
+    messageFilter.idLeng = 2;
+    ret = SetRecvFilter(portName.toUtf8().data(), &messageFilter);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_set_recv_mode(const xl_device_t *device, xl_uint8_t mode)
@@ -333,7 +481,14 @@ int spxl_set_recv_mode(const xl_device_t *device, xl_uint8_t mode)
 
 int spxl_clear_recv_filter(const xl_device_t *device, NetId *chl)
 {
-    return -1;
+    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    if (!pAdaptor)
+        return -1;
+    QString portName = pAdaptor->getPortName(chl->m_protocol, chl->m_instance);
+    int ret = ClearRecvFilter(portName.toUtf8().data());
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_get_recv_num(const xl_device_t *device, xl_uint32_t *count)
@@ -341,7 +496,11 @@ int spxl_get_recv_num(const xl_device_t *device, xl_uint32_t *count)
     Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
     if (!pAdaptor)
         return -1;
-    return pAdaptor->getDeviceMessageCount(count);
+    C_HANDLE handle = pAdaptor->getRecvHandle();
+    int ret = GetMsgNumInRecvQueueByHandle(handle, count);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_clear_channel_message(const xl_device_t *device, NetId *chl)
@@ -350,7 +509,11 @@ int spxl_clear_channel_message(const xl_device_t *device, NetId *chl)
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(chl->m_protocol, chl->m_instance);
-    return pAdaptor->clearChannelMessage(portName);
+    qDebug() << "portName" << portName;
+    int ret = ClearRecvQueue(portName.toUtf8().data());
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_uint32_t *count, xl_uint32_t timeout)
@@ -362,12 +525,13 @@ int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_ui
     auto protocol = id->m_protocol;
     auto portNum = id->m_instance;
     QString portName = pAdaptor->getPortName(protocol, portNum);
+    int ret = ReadPortMsgBlocked(portName.toUtf8().data(), rxMessageList, count, timeout);
+    if (ret && ret != -9)
+        return -1;
     switch (protocol) {
     case PROTOCOL_T::BusCAN:
     {
-        int ret = pAdaptor->recvMessageByChannel(portName, rxMessageList, count, timeout);
-        if (ret)
-            return -1;
+
         for (int i = 0; i < *count; i++)
         {
             const auto &sourceMessage = rxMessageList[i];
@@ -376,7 +540,8 @@ int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_ui
             rxMessage.bus = pAdaptor->getNetInstance(PROTOCOL_T::BusCAN, sourceMessage->chnName);
             rxMessage.data = sourceMessage->data.normalLenData;
             rxMessage.arbid = sourceMessage->m_Id.canId;
-            rxMessage.flags.B.is_can_fd = sourceMessage->option.CanOption.option & (0x1 << 7);
+
+            rxMessage.flags.B.is_can_fd = (sourceMessage->option.CanOption.option & (0x1 << 7)) ?1: 0;
             rxMessage.length = sourceMessage->dataLeng;
             rxMessage.timestamp = sourceMessage->m_timestamp.alltime;
             rxMessage.netInstance = pAdaptor->getNetInstance(PROTOCOL_T::BusCAN, sourceMessage->chnName);
@@ -386,9 +551,6 @@ int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_ui
     break;
     case PROTOCOL_T::BusLIN:
     {
-        int ret = pAdaptor->recvMessageByChannel(portName, rxMessageList, count, timeout);
-        if (ret)
-            return -1;
         for (int i = 0; i < *count; i++)
         {
             const auto &sourceMessage = rxMessageList[i];
@@ -406,9 +568,6 @@ int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_ui
     break;
     case PROTOCOL_T::BusFLEXRAY:
     {
-        int ret = pAdaptor->recvMessageByChannel(portName, rxMessageList, count, timeout);
-        if (ret)
-            return -1;
         for (int i = 0; i < *count; i++)
         {
             const auto &sourceMessage = rxMessageList[i];
@@ -463,7 +622,10 @@ int spxl_get_channel_message_count(const xl_device_t *device, NetId *chl, xl_uin
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(chl->m_protocol, chl->m_instance);
-    return pAdaptor->getChannelMessageCount(portName, count);
+    int ret = GetMsgNumInRecvQueue(portName.toUtf8().data(), count);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 void spxl_enable_rx_polling(const xl_device_t *device)
@@ -508,7 +670,10 @@ int spxl_set_notification(const xl_device_t *device, HANDLE ev_handle)
 
 int spxl_get_version(const xl_device_t *device, char *response, xl_uint32_t resplen)
 {
-    return -1;
+    int ret = GetDevFirmware(device->serial, response, resplen);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_get_periodic_messages(const xl_device_t *device, xl_pmsg_t *pmsgs, int *count, xl_uint8_t protocol, xl_uint8_t instance)
@@ -516,46 +681,45 @@ int spxl_get_periodic_messages(const xl_device_t *device, xl_pmsg_t *pmsgs, int 
     Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
     if (!pAdaptor)
         return -1;
-    static QList<RxDataMessage> rxdataMessages;
-    QList<c_uint8_t> enableList;
-    QList<c_uint16_t> cycleList;
-    QList<c_uint16_t> delayList;
     QString portName = pAdaptor->getPortName(protocol, instance);
-    int ret = pAdaptor->getPeriodicMessages(portName, enableList, cycleList, delayList, rxdataMessages);
-    if (ret)
-        return -1;
-    if (*count <= rxdataMessages.size())
+    if (*count > 16)
     {
-        for (int i = 0; i < *count; i++)
+        *count = 16;
+        for (int i = 0; i < 16; i++)
         {
-            const auto &periodicMessage = rxdataMessages[i];
-            auto protocol = periodicMessage.protocol;
+            RxDataMessage rxdataMessage;
+            c_uint8_t enable = 0;
+            c_uint16_t cycle = 0, delay = 0;
+            int ret = GetCycleMsgInHw(portName.toUtf8().data(), i, &enable, &cycle, &delay, &rxdataMessage);
+            if (ret)
+                return -1;
+            auto protocol = rxdataMessage.protocol;
             switch (protocol) {
             case PROTOCOL_T::BusCAN:
             {
-                pmsgs[i].id = periodicMessage.m_Id.canId;
-                memcpy(pmsgs[i].data, periodicMessage.data.normalLenData, periodicMessage.dataLeng);
-                pmsgs[i].isFD = periodicMessage.option.CanOption.option & (0x1 << 7);
-                pmsgs[i].delay = delayList[i];
+                pmsgs[i].id = rxdataMessage.m_Id.canId;
+                memcpy(pmsgs[i].data, rxdataMessage.data.normalLenData, rxdataMessage.dataLeng);
+                pmsgs[i].isFD = rxdataMessage.option.CanOption.option & (0x1 << 7);
+                pmsgs[i].delay = delay;
                 pmsgs[i].index = i;
-                pmsgs[i].enable = enableList[i];
-                pmsgs[i].length = periodicMessage.dataLeng;
-                pmsgs[i].period = cycleList[i];
-                pmsgs[i].netInstance = pAdaptor->getNetInstance(protocol, periodicMessage.chnName);
-                pmsgs[i].netProtocol = periodicMessage.protocol;
+                pmsgs[i].enable = enable;
+                pmsgs[i].length = rxdataMessage.dataLeng;
+                pmsgs[i].period = cycle;
+                pmsgs[i].netInstance = pAdaptor->getNetInstance(protocol, rxdataMessage.chnName);
+                pmsgs[i].netProtocol = rxdataMessage.protocol;
                 break;
             }
             case PROTOCOL_T::BusLIN:
             {
-                pmsgs[i].id = periodicMessage.m_Id.linId.linId;
-                memcpy(pmsgs[i].data, periodicMessage.data.normalLenData, periodicMessage.dataLeng);
-                pmsgs[i].delay = delayList[i];
+                pmsgs[i].id = rxdataMessage.m_Id.linId.linId;
+                memcpy(pmsgs[i].data, rxdataMessage.data.normalLenData, rxdataMessage.dataLeng);
+                pmsgs[i].delay = delay;
                 pmsgs[i].index = i;
-                pmsgs[i].enable = enableList[i];
-                pmsgs[i].length = periodicMessage.dataLeng;
-                pmsgs[i].period = cycleList[i];
-                pmsgs[i].netInstance = pAdaptor->getNetInstance(protocol, periodicMessage.chnName);
-                pmsgs[i].netProtocol = periodicMessage.protocol;
+                pmsgs[i].enable = enable;
+                pmsgs[i].length = rxdataMessage.dataLeng;
+                pmsgs[i].period = cycle;
+                pmsgs[i].netInstance = pAdaptor->getNetInstance(protocol, rxdataMessage.chnName);
+                pmsgs[i].netProtocol = rxdataMessage.protocol;
                 break;
             }
             default:
@@ -565,36 +729,41 @@ int spxl_get_periodic_messages(const xl_device_t *device, xl_pmsg_t *pmsgs, int 
     }
     else
     {
-        for (int i = 0; i < rxdataMessages.size(); i++)
+        for (int i = 0; i < *count; i++)
         {
-            const auto &periodicMessage = rxdataMessages[i];
-            auto protocol = periodicMessage.protocol;
+            RxDataMessage rxdataMessage;
+            c_uint8_t enable = 0;
+            c_uint16_t cycle = 0, delay = 0;
+            int ret = GetCycleMsgInHw(portName.toUtf8().data(), i, &enable, &cycle, &delay, &rxdataMessage);
+            if (ret)
+                return -1;
+            auto protocol = rxdataMessage.protocol;
             switch (protocol) {
             case PROTOCOL_T::BusCAN:
             {
-                pmsgs[i].id = periodicMessage.m_Id.canId;
-                memcpy(pmsgs[i].data, periodicMessage.data.normalLenData, periodicMessage.dataLeng);
-                pmsgs[i].isFD = periodicMessage.option.CanOption.option & (0x1 << 7);
-                pmsgs[i].delay = delayList[i];
+                pmsgs[i].id = rxdataMessage.m_Id.canId;
+                memcpy(pmsgs[i].data, rxdataMessage.data.normalLenData, rxdataMessage.dataLeng);
+                pmsgs[i].isFD = rxdataMessage.option.CanOption.option & (0x1 << 7);
+                pmsgs[i].delay = delay;
                 pmsgs[i].index = i;
-                pmsgs[i].enable = enableList[i];
-                pmsgs[i].length = periodicMessage.dataLeng;
-                pmsgs[i].period = cycleList[i];
-                pmsgs[i].netInstance = pAdaptor->getNetInstance(protocol, periodicMessage.chnName);
-                pmsgs[i].netProtocol = periodicMessage.protocol;
+                pmsgs[i].enable = enable;
+                pmsgs[i].length = rxdataMessage.dataLeng;
+                pmsgs[i].period = cycle;
+                pmsgs[i].netInstance = pAdaptor->getNetInstance(protocol, rxdataMessage.chnName);
+                pmsgs[i].netProtocol = rxdataMessage.protocol;
                 break;
             }
             case PROTOCOL_T::BusLIN:
             {
-                pmsgs[i].id = periodicMessage.m_Id.linId.linId;
-                memcpy(pmsgs[i].data, periodicMessage.data.normalLenData, periodicMessage.dataLeng);
-                pmsgs[i].delay = delayList[i];
+                pmsgs[i].id = rxdataMessage.m_Id.linId.linId;
+                memcpy(pmsgs[i].data, rxdataMessage.data.normalLenData, rxdataMessage.dataLeng);
+                pmsgs[i].delay = delay;
                 pmsgs[i].index = i;
-                pmsgs[i].enable = enableList[i];
-                pmsgs[i].length = periodicMessage.dataLeng;
-                pmsgs[i].period = cycleList[i];
-                pmsgs[i].netInstance = pAdaptor->getNetInstance(protocol, periodicMessage.chnName);
-                pmsgs[i].netProtocol = periodicMessage.protocol;
+                pmsgs[i].enable = enable;
+                pmsgs[i].length = rxdataMessage.dataLeng;
+                pmsgs[i].period = cycle;
+                pmsgs[i].netInstance = pAdaptor->getNetInstance(protocol, rxdataMessage.chnName);
+                pmsgs[i].netProtocol = rxdataMessage.protocol;
                 break;
             }
             default:
@@ -624,7 +793,9 @@ int spxl_set_periodic_message(const xl_device_t *device, const xl_pmsg_t *pmsgs)
         txDataMessage.data = (c_uint8_t*)pmsgs->data;
         txDataMessage.dataLen = pmsgs->length;
         QString portName = pAdaptor->getPortName(pmsgs->netProtocol, pmsgs->netInstance);
-        return pAdaptor->setPeriodicMessage(portName.toUtf8().data(), pmsgs->index, pmsgs->period, pmsgs->delay, txDataMessage);
+        int ret = SetCycleMsgInHw(portName.toUtf8().data(), pmsgs->index, pmsgs->period, pmsgs->delay, &txDataMessage);
+        if (ret)
+            return -1;
         break;
     }
     case PROTOCOL_T::BusLIN:
@@ -634,7 +805,9 @@ int spxl_set_periodic_message(const xl_device_t *device, const xl_pmsg_t *pmsgs)
         txDataMessage.option.LinOption.needAddChecksum = true;
         txDataMessage.dataLen = pmsgs->length;
         QString portName = pAdaptor->getPortName(pmsgs->netProtocol, pmsgs->netInstance);
-        return pAdaptor->setPeriodicMessage(portName.toUtf8().data(), pmsgs->index, pmsgs->period, pmsgs->delay, txDataMessage);
+        int ret = SetCycleMsgInHw(portName.toUtf8().data(), pmsgs->index, pmsgs->period, pmsgs->delay, &txDataMessage);
+        if (ret)
+            return -1;
         break;
     }
     default:
@@ -649,7 +822,10 @@ int spxl_enable_periodic_message(const xl_device_t *device, int index, xl_uint8_
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(protocol, instance);
-    return pAdaptor->setPeriodicMessageEnable(portName.toUtf8().data(), index, enable);
+    int ret = EnableCycleMsgInHw(portName.toUtf8().data(), index, enable);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_delete_periodic_message(const xl_device_t *device, int index, xl_uint8_t protocol, xl_uint8_t instance)
@@ -658,7 +834,10 @@ int spxl_delete_periodic_message(const xl_device_t *device, int index, xl_uint8_
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(protocol, instance);
-    return pAdaptor->deletePeriodicMessage(portName.toUtf8().data(), index);
+    int ret = DelCycleMsgInHw(portName.toUtf8().data(), index);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_delete_periodic_message_all(const xl_device_t *device, xl_uint8_t protocol, xl_uint8_t instance)
@@ -667,22 +846,41 @@ int spxl_delete_periodic_message_all(const xl_device_t *device, xl_uint8_t proto
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(protocol, instance);
-    return pAdaptor->deleteAllPeriodicMessage(portName.toUtf8().data());
+    for (int i = 0; i < 16; i++)
+    {
+        int ret = DelCycleMsgInHw(portName.toUtf8().data(), i);
+        if (ret)
+            return -1;
+    }
+    return 0;
 }
 
 int spxl_set_can_transceiver(const xl_device_t *device, int instance, xl_uint8_t txvr, xl_uint8_t mode)
 {
-    return -1;
+    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    if (!pAdaptor)
+        return -1;
+    QString portName = pAdaptor->getPortName(PROTOCOL_T::BusCAN, instance);
+    int ret = SetCanWorkMode(portName.toUtf8().data(), mode);
+    if (ret)
+        return -1;
+    ret = SetCanTxQueueType(portName.toUtf8().data(), txvr);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_send_command(const xl_device_t *device, const char *cmd, int cmdlen)
 {
-    return -1;
+    int ret = SendRawDataToDev(device->serial, (c_uint8_t*)cmd, cmdlen);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_send_command_ex(const xl_device_t *device, const char *cmd, xl_uint32_t cmdlen, xl_uint8_t *response, xl_uint32_t *resplen)
 {
-    return -1;
+    return spxl_send_command(device, cmd, cmdlen);
 }
 
 int spxl_isotp_enable(const xl_device_t *device, uint8_t instance)
@@ -691,7 +889,10 @@ int spxl_isotp_enable(const xl_device_t *device, uint8_t instance)
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(PROTOCOL_T::BusCAN, instance);
-    return pAdaptor->setEnableDoCan(portName.toUtf8().data());
+    int ret = EnableDoCanByChn(portName.toUtf8().data(), true);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_isotp_canfd_enable(const xl_device_t *device, uint8_t instance, uint8_t enable, uint8_t dlc)
@@ -700,7 +901,10 @@ int spxl_isotp_canfd_enable(const xl_device_t *device, uint8_t instance, uint8_t
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(PROTOCOL_T::BusCAN, instance);
-    return pAdaptor->setEnableDoCanFd(portName.toUtf8().data(), enable, dlc);
+    int ret = EnableDoCanCanfd(portName.toUtf8().data(), enable, dlc);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_isotp_configure(const xl_device_t *device, xl_uint8_t bus, xl_uint32_t txid, xl_uint32_t rxid, xl_uint32_t txfcid, xl_uint32_t rxfcid)
@@ -709,12 +913,15 @@ int spxl_isotp_configure(const xl_device_t *device, xl_uint8_t bus, xl_uint32_t 
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(PROTOCOL_T::BusCAN, bus);
-    return pAdaptor->setDoCanId(portName, txid, rxid);
+    int ret = SetDoCanIds(portName.toUtf8().data(), txid, rxid);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_isotp_configure_ex(const xl_device_t *device, xl_uint8_t instance, xl_uint32_t txid, xl_uint8_t txxx, xl_uint8_t txyy, xl_uint32_t rxid, xl_uint8_t rxxx, xl_uint32_t rxidmask, xl_uint8_t rxxd, xl_uint8_t rxxdmask, xl_uint32_t txfcid, xl_uint8_t fcxx, xl_uint8_t fcyy, xl_uint8_t fczz, xl_uint8_t fcxd, xl_uint32_t rxfcid)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_isotp_set_padding(const xl_device_t *device, xl_uint8_t bus, xl_uint8_t subcmd, xl_uint8_t tx_frame_padding_value, xl_uint8_t tx_fc_padding_value)
@@ -722,34 +929,41 @@ int spxl_isotp_set_padding(const xl_device_t *device, xl_uint8_t bus, xl_uint8_t
     Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
     if (!pAdaptor)
         return -1;
+    int ret = 0;
     QString portName = pAdaptor->getPortName(PROTOCOL_T::BusCAN, bus);
     if (subcmd == 1)
     {
-        int ret = pAdaptor->setFlowControlPadding(portName.toUtf8().data(), tx_fc_padding_value, true);
+        ret = SetDoCanFlowControlPadding(portName.toUtf8().data(), tx_fc_padding_value, false);
         if (ret)
             return -1;
-
-        ret = pAdaptor->setFramePadding(portName.toUtf8().data(), tx_frame_padding_value, false);
+        ret = SetDoCanReqPadding(portName.toUtf8().data(), tx_frame_padding_value, true);
         if (ret)
             return -1;
     }
     else if (subcmd == 2)
     {
-        int ret = pAdaptor->setFlowControlPadding(portName.toUtf8().data(), tx_fc_padding_value, false);
+        ret = SetDoCanFlowControlPadding(portName.toUtf8().data(), tx_fc_padding_value, true);
         if (ret)
             return -1;
-
-        ret = pAdaptor->setFramePadding(portName.toUtf8().data(), tx_frame_padding_value, true);
+        ret = SetDoCanReqPadding(portName.toUtf8().data(), tx_frame_padding_value, false);
         if (ret)
             return -1;
     }
     else if (subcmd == 3)
     {
-        int ret = pAdaptor->setFlowControlPadding(portName.toUtf8().data(), tx_fc_padding_value, true);
+        ret = SetDoCanFlowControlPadding(portName.toUtf8().data(), tx_fc_padding_value, true);
         if (ret)
             return -1;
-
-        ret = pAdaptor->setFramePadding(portName.toUtf8().data(), tx_frame_padding_value, true);
+        ret = SetDoCanReqPadding(portName.toUtf8().data(), tx_frame_padding_value, true);
+        if (ret)
+            return -1;
+    }
+    else if (subcmd == 4)
+    {
+        ret = SetDoCanFlowControlPadding(portName.toUtf8().data(), tx_fc_padding_value, false);
+        if (ret)
+            return -1;
+        ret = SetDoCanReqPadding(portName.toUtf8().data(), tx_frame_padding_value, false);
         if (ret)
             return -1;
     }
@@ -762,7 +976,13 @@ int spxl_isotp_request(const xl_device_t *device, xl_uint8_t instance, xl_uint8_
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(PROTOCOL_T::BusCAN, instance);
-    return pAdaptor->sendDoCanRequest(portName, request, reqlen, response, resplen, timeout);
+    c_uint8_t option = 0x1, nrc78 = 0;
+    c_uint16_t realResponseLen = *resplen;
+    int ret = SendDoCanDataWaitResp(portName.toUtf8().data(), request, reqlen, option, 3000, true, timeout, 100000, &nrc78, response, &realResponseLen);
+    if (ret)
+        return -1;
+    *resplen = realResponseLen;
+    return 0;
 }
 
 int spxl_enable_protocol(const xl_device_t *device, xl_uint8_t protocol, xl_uint8_t instance)
@@ -777,77 +997,80 @@ int spxl_disable_protocol(const xl_device_t *device, xl_uint8_t protocol, xl_uin
 
 int spxl_set_mp_msg_to_port_configio(const xl_device_t *device, xl_uint8_t index, xl_mpmsg_iocfg_t *iocfg_msg)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_set_mp_msg_to_port_configsig(const xl_device_t *device, xl_uint8_t index, xl_mpmsg_sigcfg_t *sigcfg_msg)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_set_mp_msg_to_port_configmsg(const xl_device_t *device, xl_uint8_t index, xl_uint8_t protocol, xl_uint8_t instance, xl_uint32_t id)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_set_mp_port_to_msg_configio(const xl_device_t *device, xl_uint8_t index, uint8_t match, xl_mpmsg_iocfg_t *iocfg_msg)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_set_mp_port_to_msg_configsig(const xl_device_t *device, xl_uint8_t index, xl_mpmsg_sigcfg_t *sigcfg_msg)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_set_mp_port_to_msg_configmsg(const xl_device_t *device, xl_uint8_t index, xl_mpmsg_msgcfg *msgcfg_msg)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_set_mp_port_to_msg_configmatch(const xl_device_t *device, xl_uint8_t index, xl_uint8_t sigIndex, xl_uint8_t msgIndex, xl_uint8_t factor[], xl_uint8_t offset[])
 {
-    return -1;
+    return 0;
 }
 
 int spxl_del_mp_msg_to_port_configio(const xl_device_t *device, xl_uint8_t index)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_del_mp_msg_to_port_configsig(const xl_device_t *device, xl_uint8_t index)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_del_mp_msg_to_port_configmsg(const xl_device_t *device, xl_uint8_t index)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_del_mp_port_to_msg_configio(const xl_device_t *device, xl_uint8_t index)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_del_mp_port_to_msg_configsig(const xl_device_t *device, xl_uint8_t index)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_del_mp_port_to_msg_configmsg(const xl_device_t *device, xl_uint8_t index)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_del_mp_port_to_msg_configmatch(const xl_device_t *device, xl_uint8_t index)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_open_blf_log_file(const char *file_path, HANDLE &file)
 {
-    return CreatBlfLog(file_path, &file);
+    int ret = CreatBlfLog(file_path, &file);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_save_one_lin_frame(HANDLE file, xl_msg_t *msg)
@@ -866,12 +1089,15 @@ int spxl_save_one_lin_frame(HANDLE file, xl_msg_t *msg)
 
 int spxl_save_one_fr_frame(HANDLE file, xl_msg_t *msg)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_close_blf_log_file(HANDLE file)
 {
-    return CloseBlfLog(file);
+    int ret = CloseBlfLog(file);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_enable_flexray(const xl_device_t *device)
@@ -886,40 +1112,76 @@ int spxl_disable_flexray(const xl_device_t *device)
 
 int spxl_send_fr_msg_command(const xl_device_t *device, xl_msg_fr_t *fr_msg)
 {
-    return -1;
+    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    if (!pAdaptor)
+        return -1;
+    QString portName = pAdaptor->getPortName(fr_msg->netProtocol, fr_msg->netInstance);
+    c_uint8_t option = 0;
+    if (fr_msg->flags.B.is_frflag_startup)
+        option |= (0x1);
+    if (fr_msg->flags.B.is_frflag_sync)
+        option |= (0x1 << 1);
+    if (fr_msg->flags.B.is_frflag_nf)
+        option |= (0x1 << 2);
+    if (fr_msg->flags.B.is_frflag_pp)
+        option |= (0x1 << 3);
+    int ret = SendFrMsg(portName.toUtf8().data(), option, fr_msg->slotId, fr_msg->offset, fr_msg->repetition, fr_msg->data, fr_msg->length);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_send_fr_msg_command_ext(const xl_device_t *device, xl_msg_fr_t *fr_msg, const FrCycleCountCtrl *cycleCountCtrl)
 {
-    return -1;
+    return spxl_send_fr_msg_command(device, fr_msg);
 }
 
 int spxl_send_fr_msg_command_ex(const xl_device_t *device, xl_msg_fr_t *fr_msg, xl_uint8_t *data, xl_uint16_t dataLen)
 {
-    return -1;
+    fr_msg->data = data;
+    fr_msg->length = dataLen;
+    return spxl_send_fr_msg_command(device, fr_msg);
 }
 
 int spxl_send_fr_msg_double_array(const xl_device_t *device, xl_msg_fr_t *fr_msg, xl_uint8_t *data, xl_uint8_t colunm, xl_uint8_t row)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_send_del_fr_msg_command(const xl_device_t *device, xl_msg_fr_t *fr_msg)
 {
-    return -1;
+    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    if (!pAdaptor)
+        return -1;
+    QString portName = pAdaptor->getPortName(fr_msg->netProtocol, fr_msg->netInstance);
+    int ret = DelFrTimeTriggerMsg(portName.toUtf8().data(), fr_msg->slotId, fr_msg->offset, fr_msg->repetition);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_launch_iEngine(const char *iEnginePath)
 {
-    return DebusLibInitExt(iEnginePath, true);
+    int ret = DebusLibInitExt(iEnginePath, true);
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_save_all_configurations(const xl_device *device)
 {
-    return -1;
+    int ret = SaveUserConfig(device->serial);
+
+    if (ret)
+        return -1;
+    return 0;
 }
 
 int spxl_restore_to_default(const xl_device *device)
 {
-    return -1;
+    int ret = RestoreToDefault(device->serial);
+
+    if (ret)
+        return -1;
+    return 0;
 }

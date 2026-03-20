@@ -3,6 +3,7 @@
 #include "spxlib.h"
 #include <QDebug>
 #include <QTime>
+#include <QThread>
 
 int main(int argc, char *argv[])
 {
@@ -12,6 +13,11 @@ int main(int argc, char *argv[])
     ret = spxl_init();
     qDebug() << "spxl_init" << ret;
 
+    char libVersion[4096];
+    ret = spxl_get_libversion(libVersion, 4096);
+    qDebug() << "spxl_get_libversion" << ret;
+    qDebug() << "libVersion" << libVersion;
+
     xl_device_t deviceList[255];
     size_t count = 255;
     ret = spxl_find_alldevs(deviceList, &count);
@@ -20,5 +26,298 @@ int main(int argc, char *argv[])
 
     ret = spxl_open(&deviceList[0]);
     qDebug() << "spxl_open" << ret;
+
+//    ret = spxl_set_canfd_options(&deviceList[0], 0, false, false, 500000, 160000);
+//    qDebug() << "spxl_set_canfd_options" << ret;
+
+//    ret = spxl_set_canfd_options(&deviceList[0], 1, false, false, 500000, 160000);
+//    qDebug() << "spxl_set_canfd_options" << ret;
+
+//    ret = spxl_set_canfd_options(&deviceList[0], 2, true, true, 500000, 2000000);
+//    qDebug() << "spxl_set_canfd_options" << ret;
+
+//    ret = spxl_set_canfd_options(&deviceList[0], 3, true, true, 500000, 2000000);
+//    qDebug() << "spxl_set_canfd_options" << ret;
+
+//    ret = spxl_set_canfd_options(&deviceList[0], 4, true, true, 800000, 1250000);
+//    qDebug() << "spxl_set_canfd_options" << ret;
+
+//    ret = spxl_set_canfd_options(&deviceList[0], 5, true, true, 800000, 1250000);
+//    qDebug() << "spxl_set_canfd_options" << ret;
+
+
+//    c_uint8_t enable, brsEnable;
+//    c_int64_t arsBaudrate, dataBaudrate;
+//    ret = spxl_get_canfd_options(&deviceList[0], 0, &enable, &brsEnable, &arsBaudrate, &dataBaudrate);
+//    qDebug() << "spxl_get_canfd_options" << ret;
+//    qDebug() << "enable: " << enable << "brsEnable" << brsEnable << "arsBaudrate" << arsBaudrate << "dataBaudrate" << dataBaudrate;
+
+//    ret = spxl_get_canfd_options(&deviceList[0], 1, &enable, &brsEnable, &arsBaudrate, &dataBaudrate);
+//    qDebug() << "spxl_get_canfd_options" << ret;
+//    qDebug() << "enable: " << enable << "brsEnable" << brsEnable << "arsBaudrate" << arsBaudrate << "dataBaudrate" << dataBaudrate;
+
+//    ret = spxl_get_canfd_options(&deviceList[0], 2, &enable, &brsEnable, &arsBaudrate, &dataBaudrate);
+//    qDebug() << "spxl_get_canfd_options" << ret;
+//    qDebug() << "enable: " << enable << "brsEnable" << brsEnable << "arsBaudrate" << arsBaudrate << "dataBaudrate" << dataBaudrate;
+
+//    ret = spxl_get_canfd_options(&deviceList[0], 3, &enable, &brsEnable, &arsBaudrate, &dataBaudrate);
+//    qDebug() << "spxl_get_canfd_options" << ret;
+//    qDebug() << "enable: " << enable << "brsEnable" << brsEnable << "arsBaudrate" << arsBaudrate << "dataBaudrate" << dataBaudrate;
+
+//    ret = spxl_get_canfd_options(&deviceList[0], 4, &enable, &brsEnable, &arsBaudrate, &dataBaudrate);
+//    qDebug() << "spxl_get_canfd_options" << ret;
+//    qDebug() << "enable: " << enable << "brsEnable" << brsEnable << "arsBaudrate" << arsBaudrate << "dataBaudrate" << dataBaudrate;
+
+//    ret = spxl_get_canfd_options(&deviceList[0], 5, &enable, &brsEnable, &arsBaudrate, &dataBaudrate);
+//    qDebug() << "spxl_get_canfd_options" << ret;
+//    qDebug() << "enable: " << enable << "brsEnable" << brsEnable << "arsBaudrate" << arsBaudrate << "dataBaudrate" << dataBaudrate;
+
+//    char deviceVersion[4096];
+//    ret = spxl_get_version(&deviceList[0], deviceVersion, 4096);
+//    qDebug() << "spxl_get_version" << ret;
+//    qDebug() << "deviceVersion" << deviceVersion;
+
+//    ret = spxl_get_can_baudrate(&deviceList[0], 0, &dataBaudrate);
+//    qDebug() << "spxl_get_can_baudrate" << ret;
+//    qDebug() << "dataBaudrate" << dataBaudrate;
+
+//    ret = spxl_get_can_baudrate(&deviceList[0], 1, &dataBaudrate);
+//    qDebug() << "spxl_get_can_baudrate" << ret;
+//    qDebug() << "dataBaudrate" << dataBaudrate;
+
+//    ret = spxl_get_can_baudrate(&deviceList[0], 2, &dataBaudrate);
+//    qDebug() << "spxl_get_can_baudrate" << ret;
+//    qDebug() << "dataBaudrate" << dataBaudrate;
+
+//    ret = spxl_get_can_baudrate(&deviceList[0], 3, &dataBaudrate);
+//    qDebug() << "spxl_get_can_baudrate" << ret;
+//    qDebug() << "dataBaudrate" << dataBaudrate;
+
+//    ret = spxl_get_can_baudrate(&deviceList[0], 4, &dataBaudrate);
+//    qDebug() << "spxl_get_can_baudrate" << ret;
+//    qDebug() << "dataBaudrate" << dataBaudrate;
+
+//    ret = spxl_get_can_baudrate(&deviceList[0], 5, &dataBaudrate);
+//    qDebug() << "spxl_get_can_baudrate" << ret;
+//    qDebug() << "dataBaudrate" << dataBaudrate;
+
+////    ret = spxl_set_can_baudrate(&deviceList[0], 0, 50000);
+////    qDebug() << "spxl_set_can_baudrate" << ret;
+
+////    ret = spxl_set_can_baudrate(&deviceList[0], 1, 50000);
+////    qDebug() << "spxl_set_can_baudrate" << ret;
+
+////    ret = spxl_set_can_baudrate(&deviceList[0], 2, 100000);
+////    qDebug() << "spxl_set_can_baudrate" << ret;
+
+////    ret = spxl_set_can_baudrate(&deviceList[0], 3, 100000);
+////    qDebug() << "spxl_set_can_baudrate" << ret;
+
+////    ret = spxl_set_can_baudrate(&deviceList[0], 4, 125000);
+////    qDebug() << "spxl_set_can_baudrate" << ret;
+
+////    ret = spxl_set_can_baudrate(&deviceList[0], 5, 125000);
+////    qDebug() << "spxl_set_can_baudrate" << ret;
+
+//    xl_msg_can_t customCanMsg[10];
+//    c_uint8_t custData1[4] = {0x1, 0x2, 0x3, 0x4};
+//    customCanMsg[0].netInstance = 1;
+//    customCanMsg[0].netProtocol = PROTOCOL_T::BusCAN;
+//    customCanMsg[0].flags.B.is_can_fd = false;
+//    customCanMsg[0].arbid = 0x1;
+//    customCanMsg[0].data = custData1;
+//    customCanMsg[0].length = 4;
+
+//    customCanMsg[1].netInstance = 1;
+//    customCanMsg[1].netProtocol = PROTOCOL_T::BusCAN;
+//    customCanMsg[1].flags.B.is_can_fd = false;
+//    customCanMsg[1].arbid = 0x2;
+//    customCanMsg[1].data = custData1;
+//    customCanMsg[1].length = 4;
+
+//    ret = spxl_transmit(&deviceList[0], (xl_msg_t*)&customCanMsg[0]);
+//    qDebug() << "spxl_transmit" << ret;
+
+//    ret = spxl_transmit(&deviceList[0], (xl_msg_t*)&customCanMsg[1]);
+//    qDebug() << "spxl_transmit" << ret;
+
+//    xl_pmsg_t periodicMessage[3];
+//    periodicMessage[0].id = 0x11;
+//    periodicMessage[0].netInstance = 1;
+//    periodicMessage[0].netProtocol = PROTOCOL_T::BusCAN;
+//    periodicMessage[0].index = 0;
+//    periodicMessage[0].enable = true;
+//    periodicMessage[0].delay = 300;
+//    periodicMessage[0].period = 30;
+//    periodicMessage[0].isFD = true;
+//    periodicMessage[0].data[0] = 0x11;
+//    periodicMessage[0].data[1] = 0x22;
+//    periodicMessage[0].data[2] = 0x33;
+//    periodicMessage[0].data[3] = 0x44;
+//    periodicMessage[0].length = 4;
+
+//    periodicMessage[1].id = 0x22;
+//    periodicMessage[1].netInstance = 2;
+//    periodicMessage[1].netProtocol = PROTOCOL_T::BusCAN;
+//    periodicMessage[1].index = 0;
+//    periodicMessage[1].enable = true;
+//    periodicMessage[1].delay = 300;
+//    periodicMessage[1].period = 30;
+//    periodicMessage[1].isFD = true;
+//    periodicMessage[1].data[0] = 0x55;
+//    periodicMessage[1].data[1] = 0x66;
+//    periodicMessage[1].data[2] = 0x77;
+//    periodicMessage[1].data[3] = 0x88;
+//    periodicMessage[1].length = 4;
+
+//    periodicMessage[2].id = 0x33;
+//    periodicMessage[2].netInstance = 3;
+//    periodicMessage[2].netProtocol = PROTOCOL_T::BusCAN;
+//    periodicMessage[2].index = 0;
+//    periodicMessage[2].enable = true;
+//    periodicMessage[2].delay = 300;
+//    periodicMessage[2].period = 30;
+//    periodicMessage[2].isFD = true;
+//    periodicMessage[2].data[0] = 0x21;
+//    periodicMessage[2].data[1] = 0x22;
+//    periodicMessage[2].data[2] = 0x23;
+//    periodicMessage[2].data[3] = 0x24;
+//    periodicMessage[2].length = 4;
+
+//    ret = spxl_set_periodic_message(&deviceList[0], &periodicMessage[0]);
+//    qDebug() << "spxl_set_periodic_message" << ret;
+
+//    ret = spxl_set_periodic_message(&deviceList[0], &periodicMessage[1]);
+//    qDebug() << "spxl_set_periodic_message" << ret;
+
+//    ret = spxl_set_periodic_message(&deviceList[0], &periodicMessage[2]);
+//    qDebug() << "spxl_set_periodic_message" << ret;
+
+//    ret = spxl_enable_periodic_message(&deviceList[0], 0, true, PROTOCOL_T::BusCAN, 1);
+//    qDebug() << "spxl_enable_periodic_message" << ret;
+
+//    ret = spxl_enable_periodic_message(&deviceList[0], 0, true, PROTOCOL_T::BusCAN, 2);
+//    qDebug() << "spxl_enable_periodic_message" << ret;
+
+//    ret = spxl_enable_periodic_message(&deviceList[0], 0, true, PROTOCOL_T::BusCAN, 3);
+//    qDebug() << "spxl_enable_periodic_message" << ret;
+
+
+//    ret = spxl_delete_periodic_message(&deviceList[0], 0, PROTOCOL_T::BusCAN, 1);
+//    qDebug() << "spxl_delete_periodic_message" << ret;
+
+//    QThread::msleep(10000);
+
+//    ret = spxl_delete_periodic_message_all(&deviceList[0], PROTOCOL_T::BusCAN, 1);
+//    ret = spxl_delete_periodic_message_all(&deviceList[0], PROTOCOL_T::BusCAN, 2);
+//    ret = spxl_delete_periodic_message_all(&deviceList[0], PROTOCOL_T::BusCAN, 3);
+//    qDebug() << "spxl_delete_periodic_message" << ret;
+
+//    ret = spxl_isotp_enable(&deviceList[0], 0);
+//    qDebug() << "spxl_isotp_enable" << ret;
+//    ret = spxl_isotp_enable(&deviceList[0], 1);
+//    qDebug() << "spxl_isotp_enable" << ret;
+//    ret = spxl_isotp_enable(&deviceList[0], 2);
+//    qDebug() << "spxl_isotp_enable" << ret;
+//    ret = spxl_isotp_enable(&deviceList[0], 3);
+//    qDebug() << "spxl_isotp_enable" << ret;
+//    ret = spxl_isotp_enable(&deviceList[0], 4);
+//    qDebug() << "spxl_isotp_enable" << ret;
+//    ret = spxl_isotp_enable(&deviceList[0], 5);
+//    qDebug() << "spxl_isotp_enable" << ret;
+
+//    ret = spxl_isotp_configure(&deviceList[0], 0, 1, 2, 0, 0);
+//    qDebug() << "spxl_isotp_configure" << ret;
+
+//    ret = spxl_isotp_set_padding(&deviceList[0], 0, 4, 0x33, 0x44);
+//    qDebug() << "spxl_isotp_set_padding" << ret;
+
+//    c_uint8_t requestData[2] = {0x10, 0x01};
+//    c_uint8_t responseData[255] = {0};
+//    c_uint32_t responseLen = 255;
+//    ret = spxl_isotp_request(&deviceList[0], 0, requestData, 2, responseData, &responseLen, 3000);
+//    qDebug() << "spxl_isotp_request" << ret;
+//    qDebug() << responseLen;
+//    qDebug() << "respose data" << QByteArray::fromRawData((char*)responseData, responseLen).toHex().toUpper();
+
+
+
+
+//    xl_msg_fr_t frMsg;
+//    frMsg.netInstance = 0;
+//    frMsg.netProtocol = PROTOCOL_T::BusFLEXRAY;
+//    static QString msgName = "SdsBackBoneFr03";
+//    QByteArray byteArray = QByteArray::fromHex("0001000150000000000000000000000000000000000000000000000000000000");
+//    frMsg.name = msgName.toUtf8().data();
+//    frMsg.length = 32;
+//    frMsg.data = (c_uint8_t*)byteArray.data();
+//    frMsg.offset = 6;
+//    frMsg.slotId = 0x0b;
+//    frMsg.txMode = 1;
+//    frMsg.repetition = 16;
+//    ret = spxl_transmit(&deviceList[0], (xl_msg_t*)(&frMsg));
+//    qDebug() << "spxl_transmit" << ret;
+
+    QByteArray linMsg1 = QByteArray::fromHex("0001020304");
+    QByteArray canMsg1 = QByteArray::fromHex("01020304");
+    xl_msg_t linMsg[4];
+    ((xl_msg_lin_t*)&linMsg[0])->id = 0x12;
+    ((xl_msg_lin_t*)&linMsg[0])->netInstance = 0;
+    ((xl_msg_lin_t*)&linMsg[0])->netProtocol = PROTOCOL_T::BusLIN;
+    ((xl_msg_lin_t*)&linMsg[0])->data = (c_uint8_t*)linMsg1.constData();
+    ((xl_msg_lin_t*)&linMsg[0])->length = 5;
+
+    ((xl_msg_can_t*)&linMsg[1])->arbid = 0x02;
+    ((xl_msg_can_t*)&linMsg[1])->data = (c_uint8_t*)canMsg1.constData();
+    ((xl_msg_can_t*)&linMsg[1])->length = 4;
+    ((xl_msg_can_t*)&linMsg[1])->netInstance = 0;
+    ((xl_msg_can_t*)&linMsg[1])->netProtocol = PROTOCOL_T::BusCAN;
+    ((xl_msg_can_t*)&linMsg[1])->flags.B.is_can_fd = true;
+    ret = spxl_transmit(&deviceList[0], &linMsg[0]);
+    qDebug() << "spxl_transmit" << ret;
+    ret = spxl_transmit(&deviceList[0], &linMsg[1]);
+    qDebug() << "spxl_transmit" << ret;
+
+
+    xl_msg_t xlMsgs[255];
+    c_uint32_t recvCounts = 255;
+
+    ret = spxl_receive(&deviceList[0], xlMsgs, &recvCounts, 3000);
+    qDebug() << "spxl_receive" << ret;
+
+    qDebug() << "recvCounts" << recvCounts;
+    for (int i = 0; i < recvCounts; i++)
+    {
+        switch (xlMsgs[i].netProtocol) {
+        case PROTOCOL_T::BusCAN:
+        {
+            xl_msg_can_t *tmpCanMsg = (xl_msg_can_t*)(&xlMsgs[i]);
+            qDebug() << tmpCanMsg->tx << tmpCanMsg->bus << QByteArray((char*)tmpCanMsg->data, tmpCanMsg->length).toHex().toUpper()
+                     << tmpCanMsg->flags.B.is_can_fd << tmpCanMsg->timestamp << tmpCanMsg->netInstance << tmpCanMsg->netProtocol;
+            break;
+        }
+        case PROTOCOL_T::BusLIN:
+        {
+            xl_msg_lin_t *tmpLinMsg = (xl_msg_lin_t *)(&xlMsgs[i]);
+            qDebug() << "Protocol" << tmpLinMsg->id
+                     << tmpLinMsg->tx << tmpLinMsg->bus
+                     << tmpLinMsg->timestamp << QByteArray((char*)tmpLinMsg->data, tmpLinMsg->length).toHex().toUpper();
+
+        }
+        }
+    }
+    xl_pmsg_t xlPmsgs[255];
+    xlPmsgs[0].id = 0x11;
+    memcpy(xlPmsgs[0].data, linMsg1.constData(), linMsg1.size());
+    xlPmsgs[0].delay = 100;
+    xlPmsgs[0].index = 0;
+    xlPmsgs[0].enable = true;
+    xlPmsgs[0].length = 5;
+    xlPmsgs[0].period = 100;
+    xlPmsgs[0].netInstance = 0;
+    xlPmsgs[0].netProtocol = PROTOCOL_T::BusLIN;
+    ret = spxl_set_periodic_message(&deviceList[0], &xlPmsgs[0]);
+    ret = spxl_enable_periodic_message(&deviceList[0], 0, 1, xlPmsgs[0].netProtocol, xlPmsgs[0].netInstance);
+
     return a.exec();
 }

@@ -6133,8 +6133,11 @@ void DeviceConfig::on_comboBox_2_currentIndexChanged(int index)
 {
     if(ui->fxrGroupBox->title().split(":").size()<2)
         return;
-    int chnIdx = ui->fxrGroupBox->title().split(":")[1].split("-").at(1).toInt();
 
+    QString vChnName = AppSingleton<DeviceLinkManager>::instance().getVirualName(ui->fxrGroupBox->title().split(":")[1]);
+    if (!vChnName.contains("-"))
+        return;
+    int chnIdx = vChnName.split("-").at(1).toInt();
     if(index==0)
     {
         ui->checkBox_isEnableFlexRayChannel2->hide();

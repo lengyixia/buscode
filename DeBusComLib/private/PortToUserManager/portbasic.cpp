@@ -148,7 +148,7 @@ void PortBasic::recvBusStatisticMessage(const SPData &data, const std::string &p
     return;
 }
 
-int PortBasic::readDataMessages(RxDataMessage *msg, c_uint32_t *realnum, uint64_t waitTime)
+int PortBasic::readDataMessages(RxDataMessage *msg, c_uint32_t *realnum, std::chrono::milliseconds waitTime)
 {
     if(!msg||!realnum||*realnum==0)
             return ERR_FUNCTION_WRONG_PARAMIT;
@@ -242,7 +242,7 @@ int PortBasic::readDataMessages(RxDataMessage *msg, c_uint32_t *realnum, uint64_
     return NO_MESSAGE_RECIEVED;
 }
 
-int PortBasic::readDataMessages(PRxMsgVec &vec, c_uint32_t *realnum, uint64_t waitTime)
+int PortBasic::readDataMessages(PRxMsgVec &vec, c_uint32_t *realnum, std::chrono::milliseconds waitTime)
 {
     if(*realnum==0)
     *realnum=1;
@@ -346,7 +346,7 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, c_uint32_t *realnum, uint64_t wa
     return NO_MESSAGE_RECIEVED;
 }
 
-int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, c_uint32_t *realnum, uint64_t waitTime)
+int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, c_uint32_t *realnum, std::chrono::milliseconds waitTime)
 {
     if(!msg||!realnum||*realnum==0)
         return ERR_FUNCTION_WRONG_PARAMIT;
@@ -445,7 +445,7 @@ int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, c_uint32_t *realnum, 
         }
         else
         {
-            if((uint64_t)std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now()-startTime).count()>waitTime)
+            if(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-startTime).count()>waitTime.count())
             {
                 *realnum=truenumber;
                 return  NOT_ENOUGH_MSG_RECV_IN_TIME;
@@ -460,7 +460,7 @@ int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, c_uint32_t *realnum, 
     return SUCCESS;
 }
 
-int PortBasic::readDataMessagesBlocked(PRxMsgVec &vec, c_uint32_t *realnum, uint64_t waitTime)
+int PortBasic::readDataMessagesBlocked(PRxMsgVec &vec, c_uint32_t *realnum, std::chrono::milliseconds waitTime)
 {
     if(*realnum==0)
         *realnum=1;
@@ -567,7 +567,7 @@ int PortBasic::readDataMessagesBlocked(PRxMsgVec &vec, c_uint32_t *realnum, uint
         }
         else
         {
-            if((uint64_t)std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now()-startTime).count()>waitTime)
+            if(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-startTime).count()>waitTime.count())
             {
                 *realnum=truenumber;
                 return  NOT_ENOUGH_MSG_RECV_IN_TIME;
