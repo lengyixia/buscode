@@ -1,4 +1,4 @@
-#include "spxlib.h"
+﻿#include "spxlib.h"
 #include "Debus_Common.h"
 #include "Debus_DeviceSetting.h"
 #include "Debus_CAN.h"
@@ -555,6 +555,7 @@ int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_ui
         }
         break;
     }
+    break;
     case PROTOCOL_T::BusLIN:
     {
         for (int i = 0; i < *count; i++)
@@ -572,6 +573,7 @@ int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_ui
         }
         break;
     }
+    break;
     case PROTOCOL_T::BusFLEXRAY:
     {
         for (int i = 0; i < *count; i++)
@@ -1108,12 +1110,12 @@ int spxl_close_blf_log_file(HANDLE file)
 
 int spxl_enable_flexray(const xl_device_t *device)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_disable_flexray(const xl_device_t *device)
 {
-    return -1;
+    return 0;
 }
 
 int spxl_send_fr_msg_command(const xl_device_t *device, xl_msg_fr_t *fr_msg)

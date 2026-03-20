@@ -121,7 +121,7 @@ int UserManager::readMessage(const std::string &port, DeBusProtocol_T prtc, RxDa
           return ERR_OPERATE_NOT_MATCH_PROTOCOL;
       p=openedPort.second;
   }
-  return p->readDataMessages(message,realread,maxtime*1000);
+  return p->readDataMessages(message,realread,std::chrono::milliseconds(maxtime));
 }
 
 int UserManager::readMessage(const std::string &port, DeBusProtocol_T prtc, PRxMsgVec &vec, c_uint32_t *realread, int maxtime)
@@ -137,7 +137,7 @@ int UserManager::readMessage(const std::string &port, DeBusProtocol_T prtc, PRxM
           return ERR_OPERATE_NOT_MATCH_PROTOCOL;
       p=openedPort.second;
   }
-  return p->readDataMessages(vec,realread,maxtime*1000);
+  return p->readDataMessages(vec,realread,std::chrono::milliseconds(maxtime));
 }
 
 int UserManager::readMessageBlocked(const string &port, DeBusProtocol_T prtc, RxDataMessage *message, c_uint32_t *realread, int maxtime)
@@ -155,7 +155,7 @@ int UserManager::readMessageBlocked(const string &port, DeBusProtocol_T prtc, Rx
             return ERR_OPERATE_NOT_MATCH_PROTOCOL;
         p=openedPort.second;
     }
-    return p->readDataMessagesBlocked(message,realread,maxtime);
+    return p->readDataMessagesBlocked(message,realread,std::chrono::milliseconds(maxtime));
 }
 
 int UserManager::readMessageBlocked(const string &port, DeBusProtocol_T prtc, PRxMsgVec &vec, c_uint32_t *realread, int maxtime)
@@ -171,7 +171,7 @@ int UserManager::readMessageBlocked(const string &port, DeBusProtocol_T prtc, PR
             return ERR_OPERATE_NOT_MATCH_PROTOCOL;
         p=openedPort.second;
     }
-    return p->readDataMessagesBlocked(vec,realread,maxtime);
+    return p->readDataMessagesBlocked(vec,realread,std::chrono::milliseconds(maxtime));
 }
 
 int UserManager::readOneDiagnoseMessage(const std::string &port, uByteArray &message, int maxtime)
@@ -691,7 +691,7 @@ int UserManager::readMessage(C_HANDLE handle, RxDataMessage *message, c_uint32_t
   auto iter=RecvHandleMap.find(us);
   if(iter==RecvHandleMap.end())
       return ERR_INVALID_HANDLE;
-  return us->readDataMessages(message,realread,maxtime*1000);
+  return us->readDataMessages(message,realread,std::chrono::milliseconds(maxtime));
 }
 
 int UserManager::readMessageBlocked(C_HANDLE handle, RxDataMessage *message, c_uint32_t *realread, int maxtime)
@@ -700,7 +700,7 @@ int UserManager::readMessageBlocked(C_HANDLE handle, RxDataMessage *message, c_u
     auto iter=RecvHandleMap.find(us);
     if(iter==RecvHandleMap.end())
         return ERR_INVALID_HANDLE;
-    return us->readDataMessagesBlocked(message,realread,maxtime*1000);
+    return us->readDataMessagesBlocked(message,realread,std::chrono::milliseconds(maxtime));
 }
 
 int UserManager::readMessage(C_HANDLE handle, PRxMsgVec &vec, c_uint32_t *realread, int maxtime)
@@ -709,7 +709,7 @@ int UserManager::readMessage(C_HANDLE handle, PRxMsgVec &vec, c_uint32_t *realre
   auto iter=RecvHandleMap.find(us);
   if(iter==RecvHandleMap.end())
       return ERR_INVALID_HANDLE;
-  return us->readDataMessages(vec,realread,maxtime*1000);
+  return us->readDataMessages(vec,realread,std::chrono::milliseconds(maxtime));
 }
 
 int UserManager::readMessageBlocked(C_HANDLE handle, PRxMsgVec &vec, c_uint32_t *realread, int maxtime)
@@ -718,7 +718,7 @@ int UserManager::readMessageBlocked(C_HANDLE handle, PRxMsgVec &vec, c_uint32_t 
     auto iter=RecvHandleMap.find(us);
     if(iter==RecvHandleMap.end())
         return ERR_INVALID_HANDLE;
-    return us->readDataMessagesBlocked(vec,realread,maxtime);
+    return us->readDataMessagesBlocked(vec,realread,std::chrono::milliseconds(maxtime));
 }
 
 int UserManager::setHandleRecvBusLoadCallback(C_HANDLE handle, BUSLOAD_FUNCTION_OBJ obj)
@@ -1504,12 +1504,6 @@ DeBusProtocol_T UserManager::getPortProtol(const string &port)
 
 int UserManager::addmessageFilter(const std::string &port,DeBusProtocol_T prot, const tagMessageFilter * filter)
 {
-    std::cout << "filter->idLeng" << filter->idLeng << "filter->filterType" << filter->idFilterType << std::endl;
-    std::cout << "filter->idFilterMode" << filter->idFilterMode << filter->idList[0].canId << filter->idList[1].canId << std::endl;
-    for(int i =0;i<filter->idLeng;i++)
-    {
-        std::cout << filter->idList[i].msgid << std::endl;
-    }
   OpenedPort openedPort;
   {
       std::shared_lock<std::shared_mutex> lock(portMutex);

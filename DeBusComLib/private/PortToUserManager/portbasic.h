@@ -81,10 +81,10 @@ public:
     void recvBusLoadMessage(const SPData& data,const std::string& portName);
     void recvBusErrorMessage(const SPData& data,const std::string& portName);
     void recvBusStatisticMessage(const SPData& data,const std::string& portName);
-    int readDataMessages(RxDataMessage* msg, c_uint32_t *realnum, uint64_t waitTime);//读取数据
-    int readDataMessages(PRxMsgVec& vec,c_uint32_t *realnum,uint64_t waitTime);//读取数据
-    int readDataMessagesBlocked(RxDataMessage* msg, c_uint32_t *realnum, uint64_t waitTime);//堵塞读取数据，一直等到读取到最多，或返回超时（每读到最大个数）
-    int readDataMessagesBlocked(PRxMsgVec& vec,c_uint32_t *realnum,uint64_t waitTime);//堵塞读取数据，一直等到读取到最多，或返回超时（每读到最大个数）
+    int readDataMessages(RxDataMessage* msg, c_uint32_t *realnum, std::chrono::milliseconds waitTime);//读取数据
+    int readDataMessages(PRxMsgVec& vec,c_uint32_t *realnum,std::chrono::milliseconds waitTime);//读取数据
+    int readDataMessagesBlocked(RxDataMessage* msg, c_uint32_t *realnum, std::chrono::milliseconds waitTime);//堵塞读取数据，一直等到读取到最多，或返回超时（每读到最大个数）
+    int readDataMessagesBlocked(PRxMsgVec& vec,c_uint32_t *realnum,std::chrono::milliseconds waitTime);//堵塞读取数据，一直等到读取到最多，或返回超时（每读到最大个数）
     int getMsgNum()const;
     void setRecvCallBack(RECV_FUNCITON_OBJECT obj);
     virtual void setEnalbePolling(bool v){m_enablePolling=v;}

@@ -612,6 +612,16 @@ struct CanE2EOption{ //X86:40字节 ,X64:52字节
     c_uint32_t reserved;
 };
 
+typedef struct FrCycleCountCtrl{
+    uint8_t globalCtrl; //bit7:开启,bit6:清除所有，bit5：1：保存配置，bit4：清除所有保存配置
+    uint8_t singalCtrl; //bit7:开启,bit6:清除单个
+    uint8_t mode;//0:递增
+    uint8_t bitSize; //位个数
+    uint16_t startBit; //起始位
+    uint16_t minValue; //最小值
+    uint16_t maxValue; //最大值
+}tagFrCycleCountCtrl;
+
 struct EthStaticsticData{
     struct{
         int totalRecievePacket;

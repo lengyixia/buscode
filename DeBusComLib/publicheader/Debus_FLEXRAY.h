@@ -113,6 +113,17 @@ DEBUS_EXPORT int     SetFrTimeTriggerMsg(const c_int8_t *chnName,
                                                     c_uint8_t* data,
                                                     c_uint8_t datalen
                                              );
+/// @date: 2026.03.19 change by mahg
+/// @brief:让用户能发送自定义的带rouling counter的数据
+DEBUS_EXPORT int     SetFrTimeTriggerMsgUsrRollingCounter(const c_int8_t *chnName,
+                                     c_uint8_t  option,
+                                     c_uint16_t slotid,
+                                     c_uint8_t offset,
+                                     c_uint8_t repetition,
+                                     c_uint8_t* data,
+                                     c_uint8_t datalen,
+                                     const FrCycleCountCtrl* cycleCountCtr
+                                     );
 /*!
  *  Enable/disable a time trigger msg in the DeBusDevice.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'

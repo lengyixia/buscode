@@ -26,7 +26,7 @@ private:
 
     //存储当前配置的index和id映射表，初始化为0
     bool indexUsed[MAXINDEX]={};
-    std::map<int/*slotidoffsetrepe*/,int/*index*/> IdToIndex;
+    std::map<int/*slotidoffsetrepe*/,c_uint16_t/*index*/> IdToIndex;
 
 };
 
