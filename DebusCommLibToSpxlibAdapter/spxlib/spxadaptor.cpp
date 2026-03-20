@@ -1,4 +1,4 @@
-#include "spxadaptor.h"
+﻿#include "spxadaptor.h"
 #include "Debus_Common.h"
 #include "Debus_DeviceSetting.h"
 #include "Debus_Common_CPP.h"
@@ -39,6 +39,11 @@ Spxadaptor::Spxadaptor(const QString &devName): m_devName(devName)
         OpenChn(channelInfo.name, 4096);
         EnableRecvByChn(channelInfo.name, true);
     }
+}
+
+Spxadaptor::~Spxadaptor()
+{
+    closePort();
 }
 
 QString Spxadaptor::getPortName(char protocol, char index)

@@ -659,7 +659,7 @@ int main(int argc, char *argv[])
     canPeriodicMsgs[3].length = 64;
     canPeriodicMsgs[3].period = 1000;
     canPeriodicMsgs[3].netInstance = 0;
-    canPeriodicMsgs[3].netProtocol = SPXL_PROTOCOL_CANFD
+    canPeriodicMsgs[3].netProtocol = SPXL_PROTOCOL_CANFD;
 
     ret = spxl_set_periodic_message(canDevice, canPeriodicMsgs + 3);
     if (ret)

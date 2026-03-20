@@ -70,7 +70,7 @@ int spxl_remove_lin_slave_data(const xl_device_t *device, xl_uint8_t channel, xl
     Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
     if (!pAdaptor)
         return -1;
-    QString portName = pAdaptor->getPortName(SPXL_PROTOCOL_LIN channel);
+    QString portName = pAdaptor->getPortName(SPXL_PROTOCOL_LIN, channel);
     int ret = ClearLinSlaveData(portName.toUtf8().data(), id, true);
     if (ret)
         return -1;

@@ -1,4 +1,4 @@
-#ifndef SPXADAPTOR_H
+﻿#ifndef SPXADAPTOR_H
 #define SPXADAPTOR_H
 #include <QString>
 #include <QList>
@@ -11,6 +11,7 @@ class Spxadaptor
 {
 public:
     Spxadaptor(const QString& devName);
+    ~Spxadaptor();
     QString getPortName(char protocol, char index);
     C_HANDLE getRecvHandle();
     int closePort();

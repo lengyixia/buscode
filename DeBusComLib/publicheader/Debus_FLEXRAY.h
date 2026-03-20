@@ -122,7 +122,7 @@ DEBUS_EXPORT int     SetFrTimeTriggerMsgUsrRollingCounter(const c_int8_t *chnNam
                                      c_uint8_t repetition,
                                      c_uint8_t* data,
                                      c_uint8_t datalen,
-                                     const FrCycleCountCtrl* cycleCountCtr
+                                     const FrUserDefinedRollCounter* cycleCountCtr
                                      );
 /*!
  *  Enable/disable a time trigger msg in the DeBusDevice.
