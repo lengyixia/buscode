@@ -1616,7 +1616,7 @@ void EcuWidget::apply_2()
             currentOpenchn=portName;
             EnableRecvByChn(portName.toUtf8().data(),1);
             auto setCallBackRet{SetRecvCallBackObj(portName.toUtf8().data(),[&](PRxMsg par){
-                    QByteArray byteArray(reinterpret_cast<const char*>(par->data), par->dataLeng);
+                    QByteArray byteArray(reinterpret_cast<const char*>(par->data.normalLenData), par->dataLeng);
                     emit sigGetCalibrationCanData(par->m_Id.msgid,byteArray);
                 })};
             m_isRunning=true;
