@@ -784,7 +784,7 @@ int SetFrProtocolParaExt(const char *chnName, const Fr_ControllerParamit *para, 
     return OTHER_UNKNOWN_ERROR;
 }
 
-int SetFrTimeTriggerMsgUsrRollingCounter(const c_int8_t *chnName, c_uint8_t option, c_uint16_t slotid, c_uint8_t offset, c_uint8_t repetition, c_uint8_t *data, c_uint8_t datalen, const FrCycleCountCtrl *cycleCountCtr)
+int SetFrTimeTriggerMsgUsrRollingCounter(const c_int8_t *chnName, c_uint8_t option, c_uint16_t slotid, c_uint8_t offset, c_uint8_t repetition, c_uint8_t *data, c_uint8_t datalen, const FrUserDefinedRollCounter *cycleCountCtr)
 {
     std::string port(chnName);
     MessageID id;

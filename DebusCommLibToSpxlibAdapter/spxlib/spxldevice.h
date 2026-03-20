@@ -1,4 +1,4 @@
-#ifndef SPXLDEVICE_H
+﻿#ifndef SPXLDEVICE_H
 #define SPXLDEVICE_H
 
 #include "spxltypes.h"
@@ -16,7 +16,7 @@ typedef void* xl_device_handle_t;
 #pragma pack(push, 1)
 
 typedef struct xl_device {
-    xl_device_handle_t device;
+    xl_device_handle_t device=nullptr;
     char serial[SPXL_DEVICE_SERIAL_LEN];
 } xl_device_t;
 
