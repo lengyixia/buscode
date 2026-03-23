@@ -655,7 +655,9 @@ void DeviceConfig::on_btnSaveConfig_clicked()
 void DeviceConfig::on_cbFR1Controller_currentIndexChanged(int index)
 {
     if(index==-1) return;
-    queryFxrDbHelper(ui->fxrGroupBox->title().split(":").last());
+    QString rChnName = ui->fxrGroupBox->title().split(":").last();
+    QString vChnName = AppSingleton<DeviceLinkManager>::instance().getVirualName(rChnName);
+    queryFxrDbHelper(vChnName);
 }
 
 int DeviceConfig::getSampleList(const QString &rChnName,c_uint64_t rate, bool isDataField)

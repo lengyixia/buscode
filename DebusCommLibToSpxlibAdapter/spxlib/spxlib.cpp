@@ -112,9 +112,14 @@ int spxl_set_canfd_options(const xl_device_t *device, int instance, xl_uint8_t e
     ret = SetCanBaudrate(arr.data(), arbi_rate);
     if (ret)
         return -1;
-    ret = SetCanDataBaudrate(arr.data(), data_rate);
-    if (ret)
-        return -1;
+
+    if (enable)
+    {
+        ret = SetCanDataBaudrate(arr.data(), data_rate);
+        if (ret)
+            return -1;
+    }
+
     return 0;
 }
 
@@ -335,7 +340,7 @@ int spxl_receive(const xl_device_t *device, xl_msg_t *msgs, xl_uint32_t *count, 
             rxMessage.tx = sourceRxMessage->isTx & (0x1 << 6)? 1: 0;
             rxMessage.bus = pAdaptor->getNetInstance(SPXL_PROTOCOL_CAN, sourceRxMessage->chnName);
             rxMessage.arbid = sourceRxMessage->m_Id.canId;
-            rxMessage.flags.B.is_can_fd = sourceRxMessage->option.CanOption.option & (0x1 << 7);
+            rxMessage.flags.B.is_can_fd = sourceRxMessage->option.CanOption.option & (0x1 << 7) ?1:0;
             rxMessage.netInstance = pAdaptor->getNetInstance(SPXL_PROTOCOL_CAN, sourceRxMessage->chnName);
             rxMessage.netProtocol = rxMessage.flags.B.is_can_fd? SPXL_PROTOCOL_CANFD: SPXL_PROTOCOL_CAN;
             rxMessage.timestamp = sourceRxMessage->m_timestamp.alltime;
@@ -564,7 +569,7 @@ int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_ui
             if ((sourceMessage->option.CanOption.option & (0x1 << 7)))
                 continue;
             auto &rxMessage = *((xl_msg_can_t*)&msgs[index++]);
-            rxMessage.tx = sourceMessage->isTx;
+            rxMessage.tx = (sourceMessage->isTx & 0x1 << 6)? 1: 0;
             rxMessage.bus = pAdaptor->getNetInstance(SPXL_PROTOCOL_CAN, sourceMessage->chnName);
             rxMessage.data = sourceMessage->data.normalLenData;
             rxMessage.arbid = sourceMessage->m_Id.canId;
@@ -586,7 +591,7 @@ int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_ui
             if (!(sourceMessage->option.CanOption.option & (0x1 << 7)))
                 continue;
             auto &rxMessage = *((xl_msg_can_t*)&msgs[index++]);
-            rxMessage.tx = sourceMessage->isTx;
+            rxMessage.tx = (sourceMessage->isTx & 0x1 << 6)? 1: 0;
             rxMessage.bus = pAdaptor->getNetInstance(SPXL_PROTOCOL_CAN, sourceMessage->chnName);
             rxMessage.data = sourceMessage->data.normalLenData;
             rxMessage.arbid = sourceMessage->m_Id.canId;
@@ -606,7 +611,7 @@ int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_ui
             const auto &sourceMessage = rxMessageList[i];
             auto &rxMessage = *((xl_msg_lin_t*)&msgs[i]);
             rxMessage.id = sourceMessage->m_Id.linId.linId;
-            rxMessage.tx = sourceMessage->isTx;
+            rxMessage.tx = (sourceMessage->isTx & 0x1 << 6)? 1: 0;
             rxMessage.bus = pAdaptor->getNetInstance(SPXL_PROTOCOL_LIN, sourceMessage->chnName);
             rxMessage.data = sourceMessage->data.normalLenData;
             rxMessage.length = sourceMessage->dataLeng;
@@ -622,7 +627,7 @@ int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_ui
         {
             const auto &sourceMessage = rxMessageList[i];
             auto &rxMessage = *((xl_msg_fr_t*)&msgs[i]);
-            rxMessage.tx = sourceMessage->isTx;
+            rxMessage.tx = (sourceMessage->isTx & 0x1 << 6)? 1: 0;
             rxMessage.bus = pAdaptor->getNetInstance(SPXL_PROTOCOL_FR, sourceMessage->chnName);
             rxMessage.data = sourceMessage->data.normalLenData;
             rxMessage.name = sourceMessage->frameName;
@@ -732,6 +737,7 @@ int spxl_get_periodic_messages(const xl_device_t *device, xl_pmsg_t *pmsgs, int 
     Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
     if (!pAdaptor)
         return -1;
+
     QString portName = pAdaptor->getPortName(protocol, instance);
     switch (protocol) {
     case SPXL_PROTOCOL_CAN:
@@ -745,7 +751,10 @@ int spxl_get_periodic_messages(const xl_device_t *device, xl_pmsg_t *pmsgs, int 
             c_uint16_t cycle = 0, delay = 0;
             int ret = GetCycleMsgInHw(portName.toUtf8().data(), i, &enable, &cycle, &delay, &rxdataMessage);
             if (ret)
+            {
+                *count = index;
                 return -1;
+            }
             auto &objRxMessage = pmsgs[index++];
             objRxMessage.id = rxdataMessage.m_Id.canId;
             memcpy(objRxMessage.data, rxdataMessage.data.normalLenData, rxdataMessage.dataLeng);
@@ -757,10 +766,8 @@ int spxl_get_periodic_messages(const xl_device_t *device, xl_pmsg_t *pmsgs, int 
             objRxMessage.period = cycle;
             objRxMessage.netInstance = pAdaptor->getNetInstance(SPXL_PROTOCOL_CANFD, rxdataMessage.chnName);
             objRxMessage.netProtocol = pmsgs[i].isFD? SPXL_PROTOCOL_CANFD: SPXL_PROTOCOL_CAN;
-            break;
         }
     }break;
-
     case SPXL_PROTOCOL_LIN:
     {
         int index = 0;
@@ -771,7 +778,10 @@ int spxl_get_periodic_messages(const xl_device_t *device, xl_pmsg_t *pmsgs, int 
             c_uint16_t cycle = 0, delay = 0;
             int ret = GetCycleMsgInHw(portName.toUtf8().data(), i, &enable, &cycle, &delay, &rxdataMessage);
             if (ret)
+            {
+                *count = i;
                 return -1;
+            }
             auto &objRxMessage = pmsgs[index++];
             objRxMessage.id = rxdataMessage.m_Id.linId.linId;
             memcpy(objRxMessage.data, rxdataMessage.data.normalLenData, rxdataMessage.dataLeng);
@@ -782,11 +792,11 @@ int spxl_get_periodic_messages(const xl_device_t *device, xl_pmsg_t *pmsgs, int 
             objRxMessage.period = cycle;
             objRxMessage.netInstance = pAdaptor->getNetInstance(SPXL_PROTOCOL_LIN, rxdataMessage.chnName);
             objRxMessage.netProtocol = SPXL_PROTOCOL_LIN;
-            break;
         }
     }break;
     }
-    *count = 16;
+        *count = 16;
+
 
     return 0;
 }

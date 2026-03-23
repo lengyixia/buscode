@@ -20,7 +20,15 @@ int spxl_set_lin_version(const xl_device_t *device, xl_uint8_t channel, int vers
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(SPXL_PROTOCOL_LIN, channel);
-    int ret = SetLinVersion(portName.toUtf8().data(), version);
+    int ret = 0;
+    if (version == 0x13)
+    {
+        ret = SetLinVersion(portName.toUtf8().data(), 0);
+    }
+    else if (version == 0x20)
+    {
+        ret = SetLinVersion(portName.toUtf8().data(), 1);
+    }
     if (ret)
         return -1;
     return 0;

@@ -13,7 +13,7 @@ int spxl_send_can_msg(const xl_device_t *device, xl_uint8_t channel, xl_uint32_t
         option |= (0x1 << 7);
         option |= (0x1 << 6);
     }
-    int ret = SendCanDataMsg(portName.toUtf8().data(), id, data, dataleng, useCanFd);
+    int ret = SendCanDataMsg(portName.toUtf8().data(), id, data, dataleng, option);
     if (ret)
         return -1;
     return 0;
