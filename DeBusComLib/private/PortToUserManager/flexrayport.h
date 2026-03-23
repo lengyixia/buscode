@@ -4,7 +4,9 @@
 #include "listensendport.h"
 #include "GlobalDefine.h"
 
-#define MAXINDEX 128
+constexpr int MAXINDEX = 128;
+constexpr int BEGINIDEX = 0x100;
+constexpr int ENDIDEX = MAXINDEX+BEGINIDEX;
 
 class FlexrayPort : public ListenSendPort
 {
