@@ -41,6 +41,16 @@ public:
     void setTxFlag(quint8 txFlag);
     void setComment(const QString &comment) { m_comment = comment; }
     void setActive(bool active);
+    void setGlobalCtrl(quint8 globalCtrl);
+    void setSignalCtrl(quint8 signalCtrl);
+    void setMode(quint8 mode);
+    void setBitSize(quint8 bitSize);
+    void setStartBit(quint16 startBit);
+    void setMinValue(quint16 minValue);
+    void setMaxValue(quint16 maxValue);
+    bool setUsrRollingCounter();
+    bool clearUserRollingCounter();
+    bool saveUserRollingCounter();
 
     quint16 getId() { return m_id; }
     quint8 getOffset() { return m_offset; }
@@ -57,6 +67,13 @@ public:
     QString getComment() { return m_comment; }
     bool isActive() { return m_active; }
     int getChannelFlexrayChannel();
+    quint8 getGlobalCtrl();
+    quint8 getSignalCtrl();
+    quint8 getMode();
+    quint8 getBitSize();
+    quint8 getStartBit();
+    quint8 getMinValue();
+    quint8 getMaxValue();
 
     void setDataFromDb(const QString &chnName,const FibexFrameKey &key);
     QString toString() const;
@@ -83,6 +100,13 @@ private:
     bool    m_enable;
     quint8  m_txFlag;       //0:Event Triggered 1:Time Triggered
     QString m_comment;
+    quint8 m_globalCtrl = 0x80;
+    quint8 m_singnalCtrl = 0x80;
+    quint8 m_mode = 0;
+    quint8 m_bitSize = 0;
+    quint8 m_startBit = 0;
+    quint8 m_minValue = 0;
+    quint8 m_maxValue = 0;
 
     bool m_active;          //所在节点是否激活
     // 0: Channel A 1: Channel B 2: Channel A And B

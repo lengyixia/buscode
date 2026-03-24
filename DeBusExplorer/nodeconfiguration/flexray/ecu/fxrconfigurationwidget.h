@@ -5,6 +5,7 @@
 #include "FibexKey.h"
 
 #include <QWidget>
+#include <QMenu>
 class FxrPeriodicMessage;
 class FxrMsgModel;
 class FxrMsgDelegate;
@@ -56,6 +57,8 @@ private slots:
 
     void on_addFromDbBtn_clicked();
 
+    void on_msgTableView_customContextMenuRequested(const QPoint &pos);
+
 private:
     void initMsgView(const Channel &chn,QList<FxrPeriodicMessage*> &fxrPeriodicMsgs);
     void initSigView(const Channel &chn,QList<FxrPeriodicMessage*> &fxrPeriodicMsgs);
@@ -75,6 +78,7 @@ private:
     bool m_active = true;
 
     bool m_doubleClickEnabled = true;
+    QMenu *p_menu = nullptr;
 };
 
 #endif // FXRCONFIGURATIONWIDGET_H

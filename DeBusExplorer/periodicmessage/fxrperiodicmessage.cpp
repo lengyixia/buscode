@@ -199,9 +199,169 @@ void FxrPeriodicMessage::setActive(bool active)
     }
 }
 
+void FxrPeriodicMessage::setGlobalCtrl(quint8 globalCtrl)
+{
+    m_globalCtrl = globalCtrl;
+}
+
+void FxrPeriodicMessage::setSignalCtrl(quint8 signalCtrl)
+{
+    m_singnalCtrl = signalCtrl;
+}
+
+void FxrPeriodicMessage::setMode(quint8 mode)
+{
+    m_mode = mode;
+}
+
+void FxrPeriodicMessage::setBitSize(quint8 bitSize)
+{
+    m_bitSize = bitSize;
+}
+
+void FxrPeriodicMessage::setStartBit(quint16 startBit)
+{
+    m_startBit = startBit;
+}
+
+void FxrPeriodicMessage::setMinValue(quint16 minValue)
+{
+    m_minValue = minValue;
+}
+
+void FxrPeriodicMessage::setMaxValue(quint16 maxValue)
+{
+    m_maxValue = maxValue;
+}
+
+bool FxrPeriodicMessage::setUsrRollingCounter()
+{
+    quint8 option = 0x00;
+    if(m_sync==1) option = 0x2;
+    else if(m_sync==2) option = 0x1;
+    if(!m_nf) option |= 0x4;
+    if(m_pp) option |= 0x8;
+    if(m_channelType == 0)
+    {
+        option |= 0x80;
+    }
+    else if(m_channelType == 1)
+    {
+        option |= 0x40;
+    }
+    else if(m_channelType == 2)
+    {
+        option |= 0x80;
+        option |= 0x40;
+    }
+    FrUserDefinedRollCounter userDefinedRollCounter;
+    userDefinedRollCounter.mode = m_mode;
+    userDefinedRollCounter.bitSize = m_bitSize;
+    userDefinedRollCounter.maxValue = m_maxValue;
+    userDefinedRollCounter.minValue = m_minValue;
+    userDefinedRollCounter.startBit = m_startBit;
+    userDefinedRollCounter.globalCtrl = 0x80;
+    userDefinedRollCounter.singalCtrl = 0x80;
+    if (::SetFrTimeTriggerMsgUsrRollingCounter(m_chnName.toUtf8().data(), option, m_id, m_offset, m_repetition,
+                                           (c_uint8_t*)m_message.data(), m_message.size(), &userDefinedRollCounter))
+        return false;
+    return true;
+}
+
+bool FxrPeriodicMessage::clearUserRollingCounter()
+{
+    quint8 option = 0x00;
+    if(m_sync==1) option = 0x2;
+    else if(m_sync==2) option = 0x1;
+    if(!m_nf) option |= 0x4;
+    if(m_pp) option |= 0x8;
+    if(m_channelType == 0)
+    {
+        option |= 0x80;
+    }
+    else if(m_channelType == 1)
+    {
+        option |= 0x40;
+    }
+    else if(m_channelType == 2)
+    {
+        option |= 0x80;
+        option |= 0x40;
+    }
+    FrUserDefinedRollCounter userDefinedRollCounter;
+    userDefinedRollCounter.globalCtrl = 0x1 << 4;
+    if(::SetFrTimeTriggerMsgUsrRollingCounter(m_chnName.toUtf8().data(), option, m_id, m_offset, m_repetition,
+                                           (c_uint8_t*)m_message.data(), m_message.size(), &userDefinedRollCounter))
+        return false;
+    return true;
+}
+
+bool FxrPeriodicMessage::saveUserRollingCounter()
+{
+    quint8 option = 0x00;
+    if(m_sync==1) option = 0x2;
+    else if(m_sync==2) option = 0x1;
+    if(!m_nf) option |= 0x4;
+    if(m_pp) option |= 0x8;
+    if(m_channelType == 0)
+    {
+        option |= 0x80;
+    }
+    else if(m_channelType == 1)
+    {
+        option |= 0x40;
+    }
+    else if(m_channelType == 2)
+    {
+        option |= 0x80;
+        option |= 0x40;
+    }
+    FrUserDefinedRollCounter userDefinedRollCounter;
+    userDefinedRollCounter.globalCtrl = 0x1 << 5;
+    if (::SetFrTimeTriggerMsgUsrRollingCounter(m_chnName.toUtf8().data(), option, m_id, m_offset, m_repetition,
+                                           (c_uint8_t*)m_message.data(), m_message.size(), &userDefinedRollCounter))
+        return false;
+    return true;
+}
+
 int FxrPeriodicMessage::getChannelFlexrayChannel()
 {
     return m_channelType;
+}
+
+quint8 FxrPeriodicMessage::getGlobalCtrl()
+{
+    return m_globalCtrl;
+}
+
+quint8 FxrPeriodicMessage::getSignalCtrl()
+{
+    return m_singnalCtrl;
+}
+
+quint8 FxrPeriodicMessage::getMode()
+{
+    return m_mode;
+}
+
+quint8 FxrPeriodicMessage::getBitSize()
+{
+    return m_bitSize;
+}
+
+quint8 FxrPeriodicMessage::getStartBit()
+{
+    return m_startBit;
+}
+
+quint8 FxrPeriodicMessage::getMinValue()
+{
+    return m_minValue;
+}
+
+quint8 FxrPeriodicMessage::getMaxValue()
+{
+    return m_maxValue;
 }
 
 void FxrPeriodicMessage::setDataFromDb(const QString &chnName,const FibexFrameKey &key)
