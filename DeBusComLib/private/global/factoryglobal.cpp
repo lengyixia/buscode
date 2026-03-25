@@ -147,7 +147,17 @@ ListenSendPort *CreatPort(const std::string &portname, PortOption option, c_uint
 #ifdef _WIN32  // Windows平台
 std::wstring GetDynamicLibraryPathW()
 {
-    HMODULE hModule = GetModuleHandleA(BUILD_OUTPUT_NAME);
+    /// @date: 2026.03.25 change by mahg
+    /// @brief:根据本函数地址获取dll路径，不再依赖dll名称，dll名称修改时也不会出错
+    // HMODULE hModule = GetModuleHandleA(BUILD_OUTPUT_NAME);
+    // 改为：
+    // 1. 获取当前 DLL 的模块句柄（关键：GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS）
+    HMODULE hModule = nullptr;
+    GetModuleHandleExW(
+        GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS,
+        (LPCWSTR)GetDynamicLibraryPathW,   // 用本函数地址定位所在模块
+        &hModule
+        );
     WCHAR path[MAX_PATH];
     GetModuleFileName(hModule, path, MAX_PATH);
     std::wstring fullPath(path);

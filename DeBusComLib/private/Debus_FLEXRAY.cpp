@@ -900,7 +900,11 @@ int SetFrTimeTriggerMsgExt(const c_int8_t *chnName, c_uint8_t option, c_uint16_t
         }
     }
 
-    uByteArray cmd{0x10};
+    uByteArray cmd;
+    if(operateType==0x7f)
+        cmd.push_back(0x11);
+    else
+        cmd.push_back(0x10);
 
     //flexray设定的index字段
     cmd.push_back(idex>>8);
