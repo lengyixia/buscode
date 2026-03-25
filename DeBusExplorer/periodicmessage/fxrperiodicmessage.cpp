@@ -367,7 +367,7 @@ bool FxrPeriodicMessage::saveMsg()
         option |= 0x40;
     }
     QString realName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
-    if (::SetFrTimeTriggerMsgExt(realName.toUtf8().data(), option, m_id, m_offset, m_repetition, (c_uint8_t*)m_message.data(), m_message.size(), 0x1))
+    if (::SetFrTimeTriggerMsgExt(realName.toUtf8().data(), option, m_id, m_offset, m_repetition, (c_uint8_t*)m_message.data(), m_message.size(), 0x7f))
     {
         return false;
     }

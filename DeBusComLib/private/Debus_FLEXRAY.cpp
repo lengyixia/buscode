@@ -918,7 +918,14 @@ int SetFrTimeTriggerMsgExt(const c_int8_t *chnName, c_uint8_t option, c_uint16_t
     //  - 0x10: Delete message XX XX OFF
     //  - 0x30: Delete all messsages
     //  - 0xA0: Save all Time-Triggered messages
-    cmd.emplace_back(operateType);//操作编码
+    if (operateType == 0x7f)
+    {
+        cmd.emplace_back(0x00);
+    }
+    else
+    {
+        cmd.emplace_back(operateType);
+    }
 
     // [4]:
     //- bit7: Reserved
