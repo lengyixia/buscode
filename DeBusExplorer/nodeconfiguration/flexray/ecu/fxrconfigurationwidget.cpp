@@ -79,6 +79,20 @@ FxrConfigurationWidget::FxrConfigurationWidget(const Channel &chn, QList<FxrPeri
     });
     p_menu->addAction(actionClear);
 
+    QAction* actionSaveMsg = new QAction(p_menu);
+    actionSaveMsg->setText("Save Message");
+    connect(actionSaveMsg, &QAction::triggered, this, [this](){
+        auto selIndex = ui->msgTableView->currentIndex();
+        if (!selIndex.isValid() || selIndex.row() >= m_fxrPeriodicMsgs.size())
+            return;
+        if (!m_fxrPeriodicMsgs[selIndex.row()]->saveMsg())
+        {
+            QMessageBox::warning(this, tr("Warning"), tr("Failed to save message."));
+            return;
+        }
+    });
+    p_menu->addAction(actionSaveMsg);
+
     initMsgView(chn,fxrPeriodicMsgs);
     initSigView(chn,fxrPeriodicMsgs);
 

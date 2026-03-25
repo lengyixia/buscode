@@ -30,7 +30,7 @@ bool ConfigSlotCountDialog::getSlotConfig()
     if (!isOK)
         return false;
     m_periodicMessage->setBitSize(bitSize);
-    quint16 startBit = ui->le_bitSize->text().toUInt(&isOK);
+    quint16 startBit = ui->le_startBit->text().toUInt(&isOK);
     m_periodicMessage->setStartBit(startBit);
     quint16 minValue = ui->le_minValue->text().toUInt(&isOK);
     if (!isOK)

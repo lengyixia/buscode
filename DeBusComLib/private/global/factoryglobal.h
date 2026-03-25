@@ -89,7 +89,7 @@ template <typename T>
 void pushToVector(uByteArray& dest,const T& t)
 {
     static_assert(std::is_arithmetic_v<T>, "T must be arithmetic");
-    std::vector<uint8_t> vec(&t,&t+sizeof(T));
+    std::vector<uint8_t> vec((uint8_t*)&t,(uint8_t*)&t+sizeof(T));
     std::reverse(vec.begin(),vec.end());
     pushback(dest,vec);
 }

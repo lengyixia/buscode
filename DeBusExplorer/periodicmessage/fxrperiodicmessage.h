@@ -2,7 +2,12 @@
 #define FXRPERIODICMESSAGE_H
 
 #include <QString>
+#include <QSharedPointer>
 class FibexFrameKey;
+namespace DeBusDevice
+{
+struct FrUserDefinedRollCounter;
+}
 
 enum class FxrMsgColumn
 {
@@ -51,6 +56,7 @@ public:
     bool setUsrRollingCounter();
     bool clearUserRollingCounter();
     bool saveUserRollingCounter();
+    bool saveMsg();
 
     quint16 getId() { return m_id; }
     quint8 getOffset() { return m_offset; }
@@ -111,6 +117,7 @@ private:
     bool m_active;          //所在节点是否激活
     // 0: Channel A 1: Channel B 2: Channel A And B
     int m_channelType = 0;
+    QSharedPointer<DeBusDevice::FrUserDefinedRollCounter> p_frUserDefinedRollCounter;
 };
 
 #endif // FXRPERIODICMESSAGE_H
