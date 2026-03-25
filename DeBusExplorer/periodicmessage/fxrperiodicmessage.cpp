@@ -296,18 +296,14 @@ bool FxrPeriodicMessage::clearUserRollingCounter()
         option |= 0x80;
         option |= 0x40;
     }
-    if(!p_frUserDefinedRollCounter)
-    {
-        return true;
-    }
-    else
-    {
-        p_frUserDefinedRollCounter->globalCtrl = 0x1 <<4;
-        QString realName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
-        if(::SetFrTimeTriggerMsgUsrRollingCounter(realName.toUtf8().data(), option, m_id, m_offset, m_repetition,
-                                               (c_uint8_t*)m_message.data(), m_message.size(), p_frUserDefinedRollCounter.data()))
-            return false;
-    }
+    FrUserDefinedRollCounter frUserDefinedRollCounter;
+    frUserDefinedRollCounter.globalCtrl = 0x1 <<4;
+    QString realName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
+    if(::SetFrTimeTriggerMsgUsrRollingCounter(realName.toUtf8().data(), option, m_id, m_offset, m_repetition,
+                                           (c_uint8_t*)m_message.data(), m_message.size(), &frUserDefinedRollCounter))
+        return false;
+    notifyUi();
+    m_enable = true;
     return true;
 }
 
@@ -339,6 +335,10 @@ bool FxrPeriodicMessage::saveUserRollingCounter()
         p_frUserDefinedRollCounter->globalCtrl |= 0x1 << 7;
         p_frUserDefinedRollCounter->singalCtrl = 0x1 << 5;
         QString realName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
+        if (::SetFrTimeTriggerMsgExt(realName.toUtf8().data(), option, m_id, m_offset, m_repetition, (c_uint8_t*)m_message.data(), m_message.size(), 0x00, true))
+        {
+            return false;
+        }
         if (::SetFrTimeTriggerMsgUsrRollingCounter(realName.toUtf8().data(), option, m_id, m_offset, m_repetition,
                                                (c_uint8_t*)m_message.data(), m_message.size(), p_frUserDefinedRollCounter.data()))
             return false;
@@ -348,11 +348,31 @@ bool FxrPeriodicMessage::saveUserRollingCounter()
 
 bool FxrPeriodicMessage::saveMsg()
 {
+    quint8 option = 0x00;
+    if(m_sync==1) option = 0x2;
+    else if(m_sync==2) option = 0x1;
+    if(!m_nf) option |= 0x4;
+    if(m_pp) option |= 0x8;
+    if(m_channelType == 0)
+    {
+        option |= 0x80;
+    }
+    else if(m_channelType == 1)
+    {
+        option |= 0x40;
+    }
+    else if(m_channelType == 2)
+    {
+        option |= 0x80;
+        option |= 0x40;
+    }
     QString realName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
-    if (::SaveFrTimeTriggerMsg(realName.toUtf8().data(), m_id, m_offset, m_repetition))
+    if (::SetFrTimeTriggerMsgExt(realName.toUtf8().data(), option, m_id, m_offset, m_repetition, (c_uint8_t*)m_message.data(), m_message.size(), 0x00, true))
     {
         return false;
     }
+    notifyUi();
+    m_enable = true;
     return true;
 }
 
