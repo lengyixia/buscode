@@ -302,6 +302,8 @@ bool FxrPeriodicMessage::clearUserRollingCounter()
     if(::SetFrTimeTriggerMsgUsrRollingCounter(realName.toUtf8().data(), option, m_id, m_offset, m_repetition,
                                            (c_uint8_t*)m_message.data(), m_message.size(), &frUserDefinedRollCounter))
         return false;
+    notifyUi();
+    m_enable = true;
     return true;
 }
 
@@ -333,6 +335,10 @@ bool FxrPeriodicMessage::saveUserRollingCounter()
         p_frUserDefinedRollCounter->globalCtrl |= 0x1 << 7;
         p_frUserDefinedRollCounter->singalCtrl = 0x1 << 5;
         QString realName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
+        if (::SetFrTimeTriggerMsgExt(realName.toUtf8().data(), option, m_id, m_offset, m_repetition, (c_uint8_t*)m_message.data(), m_message.size(), 0x00, true))
+        {
+            return false;
+        }
         if (::SetFrTimeTriggerMsgUsrRollingCounter(realName.toUtf8().data(), option, m_id, m_offset, m_repetition,
                                                (c_uint8_t*)m_message.data(), m_message.size(), p_frUserDefinedRollCounter.data()))
             return false;
@@ -365,6 +371,8 @@ bool FxrPeriodicMessage::saveMsg()
     {
         return false;
     }
+    notifyUi();
+    m_enable = true;
     return true;
 }
 
