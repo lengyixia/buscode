@@ -91,6 +91,7 @@ private:
     static QVector<FxrPeriodicMessage*> initAllFxrMsg();
     void sendEventFrame();
     void configureToDev();
+    void saveMessageTodevice();
     void removeFromDev();
     void notifyUi();
 

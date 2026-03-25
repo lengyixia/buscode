@@ -348,8 +348,26 @@ bool FxrPeriodicMessage::saveUserRollingCounter()
 
 bool FxrPeriodicMessage::saveMsg()
 {
+    quint8 option = 0x00;
+    if(m_sync==1) option = 0x2;
+    else if(m_sync==2) option = 0x1;
+    if(!m_nf) option |= 0x4;
+    if(m_pp) option |= 0x8;
+    if(m_channelType == 0)
+    {
+        option |= 0x80;
+    }
+    else if(m_channelType == 1)
+    {
+        option |= 0x40;
+    }
+    else if(m_channelType == 2)
+    {
+        option |= 0x80;
+        option |= 0x40;
+    }
     QString realName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_chnName);
-    if (::SaveFrTimeTriggerMsg(realName.toUtf8().data(), m_id, m_offset, m_repetition))
+    if (::SetFrTimeTriggerMsgExt(realName.toUtf8().data(), option, m_id, m_offset, m_repetition, (c_uint8_t*)m_message.data(), m_message.size(), 0x1))
     {
         return false;
     }
