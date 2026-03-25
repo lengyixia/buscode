@@ -43,6 +43,7 @@ FORMS += \
     busyindicator/busyindicator.ui \
     canE2eSetting/cane2e.ui \
     carconfig/carconfigwindow.ui \
+    configslotcountdialog.ui \
     configurepage/databasepage.ui \
     configurepage/mappingpage.ui \
     dbdisplaydialog/arxmlfiledialog.ui \
@@ -159,6 +160,7 @@ HEADERS += \
     canE2eSetting/cane2e.h \
     canbittiming.h \
     carconfig/carconfigwindow.h \
+    configslotcountdialog.h \
     configurepage/databasepage.h \
     configurepage/mappingpage.h \
     conversion.h \
@@ -423,6 +425,7 @@ SOURCES += \
     canE2eSetting/cane2e.cpp \
     canbittiming.cpp \
     carconfig/carconfigwindow.cpp \
+    configslotcountdialog.cpp \
     configurepage/databasepage.cpp \
     configurepage/mappingpage.cpp \
     conversion.cpp \

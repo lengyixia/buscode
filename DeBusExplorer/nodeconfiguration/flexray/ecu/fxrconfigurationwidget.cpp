@@ -20,6 +20,7 @@
 #include "bscore.h"
 #include "autosararxmllib.h"
 #include "AutosarArxmlHandle.h"
+#include "configslotcountdialog.h"
 
 #include <QTimer>
 #include <QDebug>
@@ -32,6 +33,65 @@ FxrConfigurationWidget::FxrConfigurationWidget(const Channel &chn, QList<FxrPeri
     , m_fromEcu(fromEcu)
 {
     ui->setupUi(this);
+
+    ui->msgTableView->setContextMenuPolicy(Qt::ContextMenuPolicy::CustomContextMenu);
+    p_menu = new QMenu(this);
+    QAction* actionSet = new QAction(p_menu);
+    actionSet->setText("Config Slot Count");
+    connect(actionSet, &QAction::triggered, this, [this](){
+        auto selIndex = ui->msgTableView->currentIndex();
+        if (!selIndex.isValid() || selIndex.row() >= m_fxrPeriodicMsgs.size())
+            return;
+        ConfigSlotCountDialog dialog(m_fxrPeriodicMsgs[selIndex.row()]);
+        if (!dialog.getSlotConfig())
+        {
+            QMessageBox::warning(this, tr("Warning"), tr("Failed to set user-defined Rolling Counter parameters."));
+            return;
+        }
+    });
+    p_menu->addAction(actionSet);
+
+    QAction* actionSave = new QAction(p_menu);
+    actionSave->setText("Save Slot Count");
+    connect(actionSave, &QAction::triggered, this, [this](){
+        auto selIndex = ui->msgTableView->currentIndex();
+        if (!selIndex.isValid() || selIndex.row() >= m_fxrPeriodicMsgs.size())
+            return;
+        if (!m_fxrPeriodicMsgs[selIndex.row()]->saveUserRollingCounter())
+        {
+            QMessageBox::warning(this, tr("Warning"), tr("Failed to save user-defined Rolling Counter parameters."));
+            return;
+        }
+    });
+    p_menu->addAction(actionSave);
+
+    QAction* actionClear = new QAction(p_menu);
+    actionClear->setText("Clear Slot Count");
+    connect(actionClear, &QAction::triggered, this, [this](){
+        auto selIndex = ui->msgTableView->currentIndex();
+        if (!selIndex.isValid() || selIndex.row() >= m_fxrPeriodicMsgs.size())
+            return;
+        if (!m_fxrPeriodicMsgs[selIndex.row()]->clearUserRollingCounter())
+        {
+            QMessageBox::warning(this, tr("Warning"), tr("Failed to clear user-defined Rolling Counter parameters."));
+            return;
+        }
+    });
+    p_menu->addAction(actionClear);
+
+    QAction* actionSaveMsg = new QAction(p_menu);
+    actionSaveMsg->setText("Save Message");
+    connect(actionSaveMsg, &QAction::triggered, this, [this](){
+        auto selIndex = ui->msgTableView->currentIndex();
+        if (!selIndex.isValid() || selIndex.row() >= m_fxrPeriodicMsgs.size())
+            return;
+        if (!m_fxrPeriodicMsgs[selIndex.row()]->saveMsg())
+        {
+            QMessageBox::warning(this, tr("Warning"), tr("Failed to save message."));
+            return;
+        }
+    });
+    p_menu->addAction(actionSaveMsg);
 
     initMsgView(chn,fxrPeriodicMsgs);
     initSigView(chn,fxrPeriodicMsgs);
@@ -500,4 +560,13 @@ void FxrConfigurationWidget::on_addFromDbBtn_clicked()
 {
     ui->msgTableView->setCurrentIndex(m_msgModel->index(m_fxrPeriodicMsgs.size(),0));
     setMessageFromDb();
+}
+
+void FxrConfigurationWidget::on_msgTableView_customContextMenuRequested(const QPoint &pos)
+{
+    auto selIndex = ui->msgTableView->indexAt(pos);
+    if (!selIndex.isValid())
+        return;
+    // 菜单在鼠标位置弹出
+    p_menu->exec(QCursor::pos());
 }

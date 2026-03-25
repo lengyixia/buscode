@@ -521,20 +521,18 @@ int  SaveFrFrameToDevice(const char *chnName, const char *frameName)
 int  SaveFrTimeTriggerMsg(const c_int8_t *chnName, c_uint16_t slotid, c_uint8_t offset, c_uint8_t repetition)
 {
     std::string port(chnName);
-    uByteArray cmd{0x10};
-    //flexray设定的index字段
-    cmd.emplace_back(0x01);
+    uByteArray cmd{0x11};
     MessageID id;
     id.flexrayId.slotId=slotid;
     id.flexrayId.offset=offset;
     id.flexrayId.repetition=repetition;
     int index=-1;
     int ret=Usermanager->getFrMsgIndex(port,id,index);
-    if(!ret)
+    if(ret)
         return ret;
     if(index==-1)
         return ERR_FR_MSG_NOT_CONFIG;
-    cmd.emplace_back(index);
+    pushToVector(cmd, (uint16_t)index);
 
     //counter 字段
     cmd.emplace_back(0);

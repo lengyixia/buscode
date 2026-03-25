@@ -1461,6 +1461,7 @@ void DeviceConfig::configureCanFilter()
     QString rChnName=strList.at(1);
     if(rChnName.isEmpty()) return;
     const auto&& curPortName{rChnName.toLatin1()};
+
     if(!ui->groupBox_canMain->isChecked())
     {
         ClearRecvFilter(curPortName.data());
@@ -1962,6 +1963,21 @@ void DeviceConfig::configureCanSettings()
     if(rChnName.isEmpty()) return;
 
     int ret = 0;
+    {
+        quint8 fdEnable = ui->checkBox_enableCanFD->isChecked();
+        if (!fdEnable)
+        {
+            if (QMessageBox::warning(this,
+                                    tr("Warning"),
+                                    tr("Can Fd is not Enabled, continue?"),
+                                    QMessageBox::Ok | QMessageBox::Cancel,  // 关键：添加两个按钮
+                                    QMessageBox::Cancel)  // 默认选中取消
+                    != QMessageBox::Ok)  // 只有点OK才继续，否则return
+            {
+                return;  // 现在：点取消 / 点关闭 × 都会执行这里！
+            }
+        }
+    }
     //1.设置终端电阻
     {
         quint8 enable = ui->terminalresistance->isChecked();
@@ -2006,6 +2022,7 @@ void DeviceConfig::configureCanSettings()
         quint8 fdEnable = ui->checkBox_enableCanFD->isChecked();
         ret = SetCanfdOption(rChnName.toLatin1().data(),fdEnable,false);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
+
     }
     //5.设置CAN FD的波特率和采样点参数
     if(ui->checkBox_enableCanFD->isChecked())
