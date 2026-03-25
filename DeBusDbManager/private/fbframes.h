@@ -27,8 +27,8 @@ public://funcitons
      void setAutosarArxmlHandle(AutosarArxmlHandle * file);
      ASAM::FIBEX::File* fibexHandle();
      void getFrEcuList(QStringList &list);
-     int  mkSendFrameCmd(const QString& frameName,int index,c_uint8_t option,c_uint8_t operateCode,std::vector<uByteArray>& cmdList);
-     int  mkSendFrameCmd(const FibexFrameKey& key, int index, c_uint8_t option, c_uint8_t operateCode, const uByteArray& data, std::vector<uByteArray>& cmdList);
+     int  mkSendFrameCmd(const QString& frameName,int index,c_uint8_t option,c_uint8_t operateCode,c_uint8_t canBeSaved,std::vector<uByteArray>& cmdList);
+     int  mkSendFrameCmd(const FibexFrameKey& key, int index, c_uint8_t option, c_uint8_t operateCode,c_uint8_t canBeSaved, const uByteArray& data, std::vector<uByteArray>& cmdList);
      int generateData(const QString& frameName, uByteArray &arr);
 
      int setSigPhyValueToFrameRaw(const QString& frameName, const QString& sigName, double value,uint8_t *data,const uint16_t len);
@@ -57,9 +57,9 @@ private:
      std::string m_ChnName;
 
      bool isUserFibex=false;
-     std::vector<uint8_t> mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame,int index,c_uint8_t option,c_uint8_t operateCode);
-     std::vector<uint8_t> mkNoCounterMsgCmd(const FibexFrameKey& key,int index,c_uint8_t option,c_uint8_t operateCode,const uByteArray& data);
-     std::vector<uint8_t> mkCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, int index, int counter, c_uint8_t option,c_uint8_t operateCode, const std::vector<uint8_t>& data);
+     std::vector<uint8_t> mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame,int index,c_uint8_t option,c_uint8_t operateCode,c_uint8_t canBeSaved);
+     std::vector<uint8_t> mkNoCounterMsgCmd(const FibexFrameKey& key,int index,c_uint8_t option,c_uint8_t operateCode,c_uint8_t canBeSaved,const uByteArray& data);
+     std::vector<uint8_t> mkCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, int index, int counter, c_uint8_t option,c_uint8_t operateCode,c_uint8_t canBeSaved, const std::vector<uint8_t>& data);
 
 };
 

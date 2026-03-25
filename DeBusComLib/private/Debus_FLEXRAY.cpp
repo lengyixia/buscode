@@ -210,13 +210,13 @@ int  SetFrTimeTriggerMsg(const c_int8_t *chnName, c_uint8_t option, c_uint16_t s
         return ret;
     if(idex==-1)
         return  ERR_TOO_MANY_FR_MSG;
-    typedef int(*FUNC2)(const char*,int,c_uint8_t,c_uint8_t,int,c_uint8_t,const uByteArray&,std::vector<uByteArray>&,c_uint8_t);
+    typedef int(*FUNC2)(const char*,int,c_uint8_t,c_uint8_t,int,c_uint8_t,const uByteArray&,std::vector<uByteArray>&,c_uint8_t,c_uint8_t);
     FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbMkStartSendFrameDataCmd");
     if(fun2)
     {
         uByteArray dataarr(data,data+datalen);
         std::vector<uByteArray> cmdList;
-        int ret= fun2(chnName,slotid,offset,repetition,idex,option,dataarr,cmdList,0x00);
+        int ret= fun2(chnName,slotid,offset,repetition,idex,option,dataarr,cmdList,0x00,0x00);
         if(ret==SUCCESS)
         {
             for(auto& cmd:cmdList)
@@ -868,7 +868,8 @@ int SetFrTimeTriggerMsgUsrRollingCounter(const c_int8_t *chnName, c_uint8_t opti
     return Usermanager->sendChnSetCommand(port,Proto_FLEXRAY,cmd,false);
 }
 
-int SetFrTimeTriggerMsgExt(const c_int8_t *chnName, c_uint8_t option, c_uint16_t slotid, c_uint8_t offset, c_uint8_t repetition, c_uint8_t *data, c_uint8_t datalen, c_uint8_t operateType)
+int SetFrTimeTriggerMsgExt(const c_int8_t *chnName, c_uint8_t option, c_uint16_t slotid, c_uint8_t offset, c_uint8_t repetition,
+                           c_uint8_t *data, c_uint8_t datalen, c_uint8_t operateType,c_uint8_t canBeSaved)
 {
     std::string port(chnName);
     MessageID id;
@@ -881,13 +882,13 @@ int SetFrTimeTriggerMsgExt(const c_int8_t *chnName, c_uint8_t option, c_uint16_t
         return ret;
     if(idex==-1)
         return  ERR_TOO_MANY_FR_MSG;
-    typedef int(*FUNC2)(const char*,int,c_uint8_t,c_uint8_t,int,c_uint8_t,const uByteArray&,std::vector<uByteArray>&,c_uint8_t);
+    typedef int(*FUNC2)(const char*,int,c_uint8_t,c_uint8_t,int,c_uint8_t,const uByteArray&,std::vector<uByteArray>&,c_uint8_t,c_uint8_t);
     FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbMkStartSendFrameDataCmd");
     if(fun2)
     {
         uByteArray dataarr(data,data+datalen);
         std::vector<uByteArray> cmdList;
-        int ret= fun2(chnName,slotid,offset,repetition,idex,option,dataarr,cmdList,operateType);
+        int ret= fun2(chnName,slotid,offset,repetition,idex,option,dataarr,cmdList,operateType,canBeSaved);
         if(ret==SUCCESS)
         {
             for(auto& cmd:cmdList)
@@ -901,8 +902,10 @@ int SetFrTimeTriggerMsgExt(const c_int8_t *chnName, c_uint8_t option, c_uint16_t
     }
 
     uByteArray cmd;
-    if(operateType==0x7f)
+    if(canBeSaved) //保存
+    {
         cmd.push_back(0x11);
+    }
     else
         cmd.push_back(0x10);
 
@@ -968,7 +971,8 @@ int SetFrTimeTriggerMsgExt(const c_int8_t *chnName, c_uint8_t option, c_uint16_t
 
 }
 
-int SetFrFrame(const char *chnName, const char *frameName, c_uint8_t option, c_uint8_t operateType)
+int SetFrFrame(const char *chnName, const char *frameName,
+               c_uint8_t option, c_uint8_t operateType,c_uint8_t canBeSaved)
 {
     std::string port(chnName);
     MessageID id;
@@ -982,12 +986,12 @@ int SetFrFrame(const char *chnName, const char *frameName, c_uint8_t option, c_u
         int index=-1;
         ret=Usermanager->requestFrMsgIndex(port,id,index);
         if(!ret&&index!=-1){
-            typedef int(*FUNC3)(const char*,const char*,int,c_uint8_t,std::vector<uByteArray>&,c_uint8_t);
+            typedef int(*FUNC3)(const char*,const char*,int,c_uint8_t,std::vector<uByteArray>&,c_uint8_t,c_uint8_t);
             FUNC3 fun3= (FUNC3)Usermanager->getDatabaseFuncAddr("dbMkStartSendFrFrameCmd");
             if(fun3)
             {
                 std::vector<uByteArray> cmdList;
-                fun3(chnName,frameName,index,option,cmdList,operateType);
+                fun3(chnName,frameName,index,option,cmdList,operateType,canBeSaved);
                 for(auto& cmd:cmdList)
                 {
                     ret=Usermanager->sendChnSetCommand(port,Proto_FLEXRAY,cmd,false);

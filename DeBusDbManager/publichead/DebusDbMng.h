@@ -72,7 +72,8 @@ extern "C" {
                                int index,
                                c_uint8_t option,                              
                               std::vector<uByteArray>& cmdList,
-                                c_uint8_t operateCode=0x00);
+                                c_uint8_t operateCode=0x00,
+                                c_uint8_t canBeSaved=0x0);
 
     int DEBUS_DATABASE_EXPORT dbMkStartSendFrameDataCmd(const char* chnName,
                                                     int slotid,
@@ -82,7 +83,8 @@ extern "C" {
                                                     c_uint8_t option, 
                                                     const uByteArray& data,
                                                     std::vector<uByteArray>& cmdList,
-                                                    c_uint8_t operateCode=0x00
+                                                    c_uint8_t operateCode=0x00,
+                                                    c_uint8_t canBeSaved=0x00
                                                     );
 
     int DEBUS_DATABASE_EXPORT dbGetFrSignalRawValue(const char* chnName,
