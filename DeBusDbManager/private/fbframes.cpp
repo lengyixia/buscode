@@ -267,6 +267,7 @@ int ChnFibex::mkSendFrameCmd(const QString &frameName,
                              int index,
                              c_uint8_t option ,
                              c_uint8_t operateCode,
+                             c_uint8_t canBeSaved,
                              std::vector<uByteArray>& cmdList)
 {
     if(fibexFile)
@@ -284,7 +285,7 @@ int ChnFibex::mkSendFrameCmd(const QString &frameName,
             }
         }
         if (aliveCounterSignals.empty()) {
-            cmdList.push_back(mkNoCounterMsgCmd(fbFrame,index,option,operateCode));
+            cmdList.push_back(mkNoCounterMsgCmd(fbFrame,index,option,operateCode,canBeSaved));
         } else {
             uByteArray data;
             generateData(frameName,data);
@@ -355,7 +356,7 @@ int ChnFibex::mkSendFrameCmd(const QString &frameName,
                     uchar crc=CalculateCRC8((uchar*)Data.data(),Data.length(),0,0x1d);
                     pSignal->encode(reinterpret_cast<uint8_t *>(data.data()), crc);
                 }
-                cmdList.emplace_back(mkCounterMsgCmd(fbFrame,index,counter,option,operateCode,data));
+                cmdList.emplace_back(mkCounterMsgCmd(fbFrame,index,counter,option,operateCode,canBeSaved,data));
             }
         }
         return SUCCESS;
@@ -371,7 +372,7 @@ int ChnFibex::mkSendFrameCmd(const QString &frameName,
             pdu->encodeToFrameData(data.data(),data.size());
         }
         FibexFrameKey key{fbframes->slotId,fbframes->offset,fbframes->repetation};
-        cmdList.push_back(mkNoCounterMsgCmd(key,index,option,operateCode,data));
+        cmdList.push_back(mkNoCounterMsgCmd(key,index,option,operateCode,canBeSaved,data));
         return SUCCESS;
     }
     return OTHER_UNKNOWN_ERROR;
@@ -380,7 +381,8 @@ int ChnFibex::mkSendFrameCmd(const QString &frameName,
 int ChnFibex::mkSendFrameCmd(const FibexFrameKey &key,
                              int index,
                              c_uint8_t option,
-                             c_uint8_t operateCode, //操作编码
+                             c_uint8_t operateCode,
+                             c_uint8_t canBeSaved, //操作编码
                              const uByteArray &txdata,
                              std::vector<uByteArray> &cmdList)
 {
@@ -389,7 +391,7 @@ int ChnFibex::mkSendFrameCmd(const FibexFrameKey &key,
         auto chanel=fibexFile->fibex()->getChannelByName();
         auto fbFrame=chanel->m_frames.value(key,nullptr);
         if(!fbFrame){ //数据库中没这帧数据
-            cmdList.push_back(mkNoCounterMsgCmd(key,index,option,operateCode,txdata));
+            cmdList.push_back(mkNoCounterMsgCmd(key,index,option,operateCode,canBeSaved,txdata));
             return SUCCESS;
         }
         else
@@ -404,11 +406,11 @@ int ChnFibex::mkSendFrameCmd(const FibexFrameKey &key,
                 }
             }
             if (aliveCounterSignals.empty()) {
-                cmdList.push_back(mkNoCounterMsgCmd(key,index,option,operateCode,txdata));
+                cmdList.push_back(mkNoCounterMsgCmd(key,index,option,operateCode,canBeSaved,txdata));
             } else {
                 if(txdata.size()<fbFrame->byteLength())
                 {
-                    cmdList.push_back(mkNoCounterMsgCmd(key,index,option,operateCode,txdata));
+                    cmdList.push_back(mkNoCounterMsgCmd(key,index,option,operateCode,canBeSaved,txdata));
                 }
                 else
                 {
@@ -476,7 +478,7 @@ int ChnFibex::mkSendFrameCmd(const FibexFrameKey &key,
                             uchar crc=CalculateCRC8((uchar*)Data.data(),Data.length(),0,0x1d);
                             pSignal->encode(reinterpret_cast<uint8_t *>(data.data()), crc);
                         }
-                        cmdList.emplace_back(mkCounterMsgCmd(fbFrame,index,counter,option,operateCode,data));
+                        cmdList.emplace_back(mkCounterMsgCmd(fbFrame,index,counter,option,operateCode,canBeSaved,data));
                     }
                 }
             }
@@ -485,7 +487,7 @@ int ChnFibex::mkSendFrameCmd(const FibexFrameKey &key,
     }
     else
     {
-        cmdList.push_back(mkNoCounterMsgCmd(key,index,option,operateCode,txdata));
+        cmdList.push_back(mkNoCounterMsgCmd(key,index,option,operateCode,canBeSaved,txdata));
         return SUCCESS;
     }
 
@@ -558,11 +560,13 @@ void ChnFibex::CalcFrMesageId(int cyclecount, MessageID &id, std::string &framen
 }
 
 
-std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, int index, c_uint8_t option, c_uint8_t operateCode)
+std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, int index, c_uint8_t option, c_uint8_t operateCode, c_uint8_t canBeSaved)
 {
     uByteArray cmd;
-    if(operateCode==0x7f)
+    if(canBeSaved)
+    {
         cmd.push_back(0x11);
+    }
     else
         cmd.push_back(0x10);
     //flexray设定的index字段
@@ -629,10 +633,10 @@ std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, 
     return cmd;
 }
 
-std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(const FibexFrameKey &key, int index, c_uint8_t option, c_uint8_t operateCode, const uByteArray &data)
+std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(const FibexFrameKey &key, int index, c_uint8_t option, c_uint8_t operateCode, c_uint8_t canBeSaved, const uByteArray &data)
 {
     uByteArray cmd;
-    if(operateCode==0x7f)
+    if(canBeSaved)
         cmd.push_back(0x11);
     else
         cmd.push_back(0x10);
@@ -700,10 +704,10 @@ std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(const FibexFrameKey &key, int i
     return cmd;
 }
 
-std::vector<uint8_t> ChnFibex::mkCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, int index, int counter, c_uint8_t option , c_uint8_t operateCode, const std::vector<uint8_t> &data)
+std::vector<uint8_t> ChnFibex::mkCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, int index, int counter, c_uint8_t option , c_uint8_t operateCode, c_uint8_t canBeSaved, const std::vector<uint8_t> &data)
 {
     uByteArray cmd;
-    if(operateCode==0x7f)
+    if(canBeSaved)
         cmd.push_back(0x11);
     else
         cmd.push_back(0x10);

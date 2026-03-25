@@ -773,12 +773,12 @@ int dbSetFrSignalPhyValue(const char *chnName, const char *frameName, const char
     return pf->setSigPhyValue(frameName,signalName,phy_Nalue);
 }
 
-int dbMkStartSendFrFrameCmd(const char *chnName, const char *frameName, int index, c_uint8_t option, std::vector<uByteArray> &cmdList, c_uint8_t operateCode)
+int dbMkStartSendFrFrameCmd(const char *chnName, const char *frameName, int index, c_uint8_t option, std::vector<uByteArray> &cmdList, c_uint8_t operateCode, c_uint8_t canBeSaved)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
         return DATABASE_NOT_LOADED;
-    return pf->mkSendFrameCmd(frameName,index,option,operateCode,cmdList);
+    return pf->mkSendFrameCmd(frameName,index,option,operateCode,canBeSaved,cmdList);
 }
 
 int dbGetFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_uint64_t *rawValue)
@@ -902,15 +902,15 @@ int dbSetFibexByChn(const char *chnName, PFibex pfibex)
 }
 
 int dbMkStartSendFrameDataCmd(const char *chnName,
-                          int slotid,
-                          c_uint8_t offset,
-                          c_uint8_t repetition,
-                          int index,
-                          c_uint8_t option,
-                          const uByteArray& data,
-                          std::vector<uByteArray> &cmdList, //操作编码
-                          c_uint8_t operateCode
-                          )
+                              int slotid,
+                              c_uint8_t offset,
+                              c_uint8_t repetition,
+                              int index,
+                              c_uint8_t option,
+                              const uByteArray& data,
+                              std::vector<uByteArray> &cmdList, //操作编码
+                              c_uint8_t operateCode
+                              , c_uint8_t canBeSaved)
 {
     auto pf=ChnFibexMap.value(QString(chnName));
     if(!pf)
@@ -919,7 +919,7 @@ int dbMkStartSendFrameDataCmd(const char *chnName,
     key.m_slotId=slotid;
     key.m_baseCycle=offset;
     key.m_cycleRepetition=repetition;
-    return pf->mkSendFrameCmd(key,index,option,operateCode,data,cmdList);
+    return pf->mkSendFrameCmd(key,index,option,operateCode,canBeSaved,data,cmdList);
 }
 
 int dbGetAllFrFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][FRAMENAME_LEN], int *number, bool isOutput)
