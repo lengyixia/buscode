@@ -9,7 +9,9 @@ namespace Constants {
 /// @date: 2026.02.02 change by mahg
 /// @brief:version change:1.4.2->1.5.0
 /// calcUdsKeyFromSeed 添加了iOptData参数
-#define APP_VERSION 1.5.0
+/// @date: 2026.03.25 change by mahg
+/// @brief:升级到1.5.1
+#define APP_VERSION 1.5.1
 
 
 #define APP_VERSION_STR STRINGIFY(APP_VERSION)

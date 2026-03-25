@@ -560,7 +560,11 @@ void ChnFibex::CalcFrMesageId(int cyclecount, MessageID &id, std::string &framen
 
 std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, int index, c_uint8_t option, c_uint8_t operateCode)
 {
-    uByteArray cmd{0x10};
+    uByteArray cmd;
+    if(operateCode==0x7f)
+        cmd.push_back(0x11);
+    else
+        cmd.push_back(0x10);
     //flexray设定的index字段
     cmd.emplace_back(0x01);
     cmd.emplace_back(index);
@@ -627,7 +631,11 @@ std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, 
 
 std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(const FibexFrameKey &key, int index, c_uint8_t option, c_uint8_t operateCode, const uByteArray &data)
 {
-    uByteArray cmd{0x10};
+    uByteArray cmd;
+    if(operateCode==0x7f)
+        cmd.push_back(0x11);
+    else
+        cmd.push_back(0x10);
     //flexray设定的index字段
     cmd.emplace_back(index>>8);
     cmd.emplace_back(index);
@@ -694,7 +702,11 @@ std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(const FibexFrameKey &key, int i
 
 std::vector<uint8_t> ChnFibex::mkCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, int index, int counter, c_uint8_t option , c_uint8_t operateCode, const std::vector<uint8_t> &data)
 {
-    uByteArray cmd{0x10};
+    uByteArray cmd;
+    if(operateCode==0x7f)
+        cmd.push_back(0x11);
+    else
+        cmd.push_back(0x10);
     //flexray设定的index字段
     cmd.emplace_back(index>>8);
     cmd.emplace_back(index);
