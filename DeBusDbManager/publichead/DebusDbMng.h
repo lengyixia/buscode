@@ -64,20 +64,25 @@ extern "C" {
                                  const char *frameName,
                                  const char *signalName,
                                  double phyNalue);
+
+    /// @date: 2026.03.25 change by mahg
+    /// @brief:根据协议，添加操作编码参数
     int DEBUS_DATABASE_EXPORT dbMkStartSendFrFrameCmd(const char* chnName,
                                const char *frameName,
                                int index,
-                               c_uint8_t option,
-                              std::vector<uByteArray>& cmdList);
+                               c_uint8_t option,                              
+                              std::vector<uByteArray>& cmdList,
+                                c_uint8_t operateCode=0x00);
 
     int DEBUS_DATABASE_EXPORT dbMkStartSendFrameDataCmd(const char* chnName,
                                                     int slotid,
                                                     c_uint8_t offset,
                                                     c_uint8_t repetition,
                                                     int index,
-                                                    c_uint8_t option,
+                                                    c_uint8_t option, 
                                                     const uByteArray& data,
-                                                    std::vector<uByteArray>& cmdList
+                                                    std::vector<uByteArray>& cmdList,
+                                                    c_uint8_t operateCode=0x00
                                                     );
 
     int DEBUS_DATABASE_EXPORT dbGetFrSignalRawValue(const char* chnName,

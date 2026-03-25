@@ -210,13 +210,13 @@ int  SetFrTimeTriggerMsg(const c_int8_t *chnName, c_uint8_t option, c_uint16_t s
         return ret;
     if(idex==-1)
         return  ERR_TOO_MANY_FR_MSG;
-    typedef int(*FUNC2)(const char*,int,c_uint8_t,c_uint8_t,int,c_uint8_t,const uByteArray&,std::vector<uByteArray>&);
+    typedef int(*FUNC2)(const char*,int,c_uint8_t,c_uint8_t,int,c_uint8_t,const uByteArray&,std::vector<uByteArray>&,c_uint8_t);
     FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbMkStartSendFrameDataCmd");
     if(fun2)
     {
         uByteArray dataarr(data,data+datalen);
         std::vector<uByteArray> cmdList;
-        int ret= fun2(chnName,slotid,offset,repetition,idex,option,dataarr,cmdList);
+        int ret= fun2(chnName,slotid,offset,repetition,idex,option,dataarr,cmdList,0x00);
         if(ret==SUCCESS)
         {
             for(auto& cmd:cmdList)
@@ -470,12 +470,12 @@ int  StartSendFrFrame(const char *chnName, const char *frameName, c_uint8_t opti
         int index=-1;
         ret=Usermanager->requestFrMsgIndex(port,id,index);
         if(!ret&&index!=-1){
-            typedef int(*FUNC3)(const char*,const char*,int,c_uint8_t,std::vector<uByteArray>&);
+            typedef int(*FUNC3)(const char*,const char*,int,c_uint8_t,std::vector<uByteArray>&,c_uint8_t);
             FUNC3 fun3= (FUNC3)Usermanager->getDatabaseFuncAddr("dbMkStartSendFrFrameCmd");
             if(fun3)
             {
                 std::vector<uByteArray> cmdList;
-                fun3(chnName,frameName,index,option,cmdList);
+                fun3(chnName,frameName,index,option,cmdList,0x00);
                 for(auto& cmd:cmdList)
                 {
                     ret=Usermanager->sendChnSetCommand(port,Proto_FLEXRAY,cmd,false);
@@ -866,4 +866,125 @@ int SetFrTimeTriggerMsgUsrRollingCounter(const c_int8_t *chnName, c_uint8_t opti
     //BYTE[9-N]:数据
     cmd.insert(cmd.end(),data,data+datalen);
     return Usermanager->sendChnSetCommand(port,Proto_FLEXRAY,cmd,false);
+}
+
+int SetFrTimeTriggerMsgExt(const c_int8_t *chnName, c_uint8_t option, c_uint16_t slotid, c_uint8_t offset, c_uint8_t repetition, c_uint8_t *data, c_uint8_t datalen, c_uint8_t operateType)
+{
+    std::string port(chnName);
+    MessageID id;
+    id.flexrayId.slotId=slotid;
+    id.flexrayId.offset=offset;
+    id.flexrayId.repetition=repetition;
+    int idex=-1;
+    int ret=Usermanager->requestFrMsgIndex(port,id,idex);
+    if(ret)
+        return ret;
+    if(idex==-1)
+        return  ERR_TOO_MANY_FR_MSG;
+    typedef int(*FUNC2)(const char*,int,c_uint8_t,c_uint8_t,int,c_uint8_t,const uByteArray&,std::vector<uByteArray>&,c_uint8_t);
+    FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbMkStartSendFrameDataCmd");
+    if(fun2)
+    {
+        uByteArray dataarr(data,data+datalen);
+        std::vector<uByteArray> cmdList;
+        int ret= fun2(chnName,slotid,offset,repetition,idex,option,dataarr,cmdList,operateType);
+        if(ret==SUCCESS)
+        {
+            for(auto& cmd:cmdList)
+            {
+                ret=Usermanager->sendChnSetCommand(port,Proto_FLEXRAY,cmd,false);
+                if(ret)
+                    return ret;
+            }
+            return ret;
+        }
+    }
+
+    uByteArray cmd{0x10};
+
+    //flexray设定的index字段
+    cmd.push_back(idex>>8);
+    cmd.push_back(idex);
+    //counter 字段
+    cmd.emplace_back(0);
+
+    // [3]: 操作编码:
+    //  - 0x00: Turn message XX XX ON
+    //  - 0x01: Turn message XX XX OFF
+    //  - 0x10: Delete message XX XX OFF
+    //  - 0x30: Delete all messsages
+    //  - 0xA0: Save all Time-Triggered messages
+    cmd.emplace_back(operateType);//操作编码
+
+    // [4]:
+    //- bit7: Reserved
+    //- bit6: Payload Preamble Indicator
+    //- bit5: Null Frame Indicator: 0: Null Frame; 1: Data Frame; ref: FR spec V2.1 4.2.3
+    //- bit4: Sync Frame Indicator
+    //- bit3: Startup Frame Indicator
+    //- [2..0]: Frame_ID[10:8]
+
+    char op=option<<3;
+    op|=((slotid>>8)&0x03);
+    cmd.emplace_back(op);
+    // BYTE5[5]: Frame_ID[ 7:0]
+    cmd.emplace_back(slotid);
+    // BYTE[6]:
+    // - [7..3]: Reserved
+    //- bit2: Tx Flag: 0: Event Triggered, 1: Time Triggered
+    //- bit1: Channel A
+    //- bit0: Channel B
+    char fg=0;
+    SET_BIT(fg,2); //Time Triggered
+    /// @date: 2026.01.22 change by mahg
+    /// @brief:option中bit6，7字段控制哪个通道发送
+    if(option&0x80)
+        SET_BIT(fg,1);
+    if(option&0x40)
+        SET_BIT(fg,0);
+    //为了兼容以前的程序:在老程序中bit6，7没用，都为0，默认使用A通道发送
+    if((option&0xc0)==0)
+        SET_BIT(fg,1);
+    cmd.emplace_back(fg);
+    // BYTE[7]: Base Cycle
+    cmd.emplace_back(offset);
+    // BYTE[8]: Repetition
+    cmd.emplace_back(repetition);
+
+    //BYTE[9-N]:数据
+    cmd.insert(cmd.end(),data,data+datalen);
+    return Usermanager->sendChnSetCommand(port,Proto_FLEXRAY,cmd,false);
+
+}
+
+int SetFrFrame(const char *chnName, const char *frameName, c_uint8_t option, c_uint8_t operateType)
+{
+    std::string port(chnName);
+    MessageID id;
+    typedef int(*FUNC2)(const char*,const char*,MessageID&);
+    FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbGetMsgIdByName");
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    int ret=fun2(chnName,frameName,id);
+    if(!ret)
+    {
+        int index=-1;
+        ret=Usermanager->requestFrMsgIndex(port,id,index);
+        if(!ret&&index!=-1){
+            typedef int(*FUNC3)(const char*,const char*,int,c_uint8_t,std::vector<uByteArray>&,c_uint8_t);
+            FUNC3 fun3= (FUNC3)Usermanager->getDatabaseFuncAddr("dbMkStartSendFrFrameCmd");
+            if(fun3)
+            {
+                std::vector<uByteArray> cmdList;
+                fun3(chnName,frameName,index,option,cmdList,operateType);
+                for(auto& cmd:cmdList)
+                {
+                    ret=Usermanager->sendChnSetCommand(port,Proto_FLEXRAY,cmd,false);
+                    if(ret)
+                        return ret;
+                }
+            }
+        }
+    }
+    return ret;
 }

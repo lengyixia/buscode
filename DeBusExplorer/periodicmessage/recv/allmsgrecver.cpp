@@ -55,9 +55,7 @@ void AllMsgRecver::onRecvTimerTimeout()
     /// @date: 2025.05.29 change by mahg
     /// @brief:根据当前队列中有多少个数据进行读取
     GetMsgNumInRecvQueueByHandle(m_handle,&msglen);
-    qDebug()<<"start read:"<<QDateTime::currentMSecsSinceEpoch();
     ret = RecvHandleMsg(m_handle,*msg,&msglen,10);
-    qDebug()<<"read over:"<<QDateTime::currentMSecsSinceEpoch()<<"ret:"<<ret<<"num:"<<msglen;
     if(ret==SUCCESS)
     {
         emit recvNewMsg(msg);
