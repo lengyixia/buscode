@@ -41,7 +41,7 @@ public slots:
     void sendDeviceListToUser(const QByteArray &arr);
     //只能按值传递，可能在多个线程调用
     void sendFrameToUser(PChMessage);
-    void sendFrameToUser(PLPChMessage list);
+    void sendFramesToUser(PLPChMessage list);
 
 
     QStringList getListenPortList();

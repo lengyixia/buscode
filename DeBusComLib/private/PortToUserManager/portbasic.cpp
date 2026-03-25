@@ -239,6 +239,7 @@ int PortBasic::readDataMessages(RxDataMessage *msg, c_uint32_t *realnum, std::ch
             return SUCCESS;
         }
     }
+    *realnum=0;
     return NO_MESSAGE_RECIEVED;
 }
 
@@ -343,6 +344,7 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, c_uint32_t *realnum, std::chrono
             return SUCCESS;
         }
     }
+    *realnum=0;
     return NO_MESSAGE_RECIEVED;
 }
 

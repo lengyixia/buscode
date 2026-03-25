@@ -7,7 +7,7 @@ namespace Constants {
 #define STRINGIFY(x) STRINGIFY_INTERNAL(x)
 
 
-#define APP_VERSION 1.2.2
+#define APP_VERSION 1.2.3
 /// @date: 2026.02.05 change by mahg
 /// @brief:版本变更，修复一个退出时可能导致崩溃，导致有残留问题
 /// 优化upgrade界面显示
@@ -19,6 +19,8 @@ namespace Constants {
 /// 在CANConnManager中也添加一个内存buffer，实现向上的队列和向下的队列分离，避免多线程竞争
 /// @date: 2026.03.19 change by mahg
 /// @brief:版本由1.2.1升级到V1.2.2,修复设备插拔时会导致崩溃的bug
+/// @date: 2026.03.24 change by mahg
+/// @brief:版本由1.2.2升级为1.2.3：解决客户提的接收数据延迟的问题
 #define APP_VERSION_STR STRINGIFY(APP_VERSION)
 
 

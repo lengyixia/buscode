@@ -26,7 +26,9 @@ StaClient::StaClient(qintptr socketDescriptor, quint64 clinetId, QObject *parent
 
 
     sendToUserDlay=new QTimer(this);
-    sendToUserDlay->start(20);
+    /// @date: 2026.03.24 change by mahg
+    /// @brief:延迟时间由20ms缩减为2ms，减少上位机接收数据的延迟
+    sendToUserDlay->start(2);
     sendToUserDlay->callOnTimeout(this,&StaClient::sendBufferToUser);
 
     detectConnectTime=new QTimer(this);
@@ -313,7 +315,7 @@ void StaClient::sendFrameToUser(PChMessage msg)
     }
 }
 
-void StaClient::sendFrameToUser(PLPChMessage list)
+void StaClient::sendFramesToUser(PLPChMessage list)
 {
     if(!sendToUserEnable)
         return;

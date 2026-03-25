@@ -219,9 +219,9 @@ void FlexrayPort::packDataFrame(const TxDataMessage *message, uByteArray &dest)
     /// @brief:option中bit6，7字段控制哪个通道发送
     c_uint8_t fg=0;
     //bit2为0：代表发送1次
-    if(op&0x80)
+    if(op&0x80)//A通道
         SET_BIT(fg,1);
-    if(op&0x40)
+    if(op&0x40)//B通道
         SET_BIT(fg,0);
     //为了兼容以前的程序:在老程序中bit6，7没用，都为0，默认使用A通道发送
     if((op&0xc0)==0)

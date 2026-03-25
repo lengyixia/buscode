@@ -109,10 +109,7 @@ void UserClientManager::recievedFrameFromDev(quint64 userid, PLPChMessage msgLis
     auto iter=userClientList.find(userid);
     if(iter!=userClientList.end())
     {
-        for(auto&msg : *msgList )
-        {
-            iter->second->sendFrameToUser(msg);
-        }
+        iter->second->sendFramesToUser(msgList);
     }
 }
 
