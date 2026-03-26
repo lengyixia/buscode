@@ -93,6 +93,7 @@ void pushToVector(uByteArray& dest,const T& t)
     std::reverse(vec.begin(),vec.end());
     pushback(dest,vec);
 }
+
 template<>
 inline void pushToVector<std::string>(uByteArray& dest,const std::string& t)
 {

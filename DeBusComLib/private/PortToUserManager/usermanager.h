@@ -168,11 +168,14 @@ public:
 private:
 
     //接收到的所有消息列表
-    mutable std::shared_mutex portMutex;
     typedef std::shared_ptr<PortBasic> ShPortBasic;
 
-    std::unordered_map<std::string,ProPortl> userPortMap;
-    std::unordered_map<PortBasic*,ShPortBasic> RecvHandleMap;
+    mutable std::shared_mutex portMutex;
+    std::unordered_map<std::string,ProPortl> userPortMap;//打开的端口
+
+    // std::shared_mutex handleMutex; //handle建议在开始创建，在最后销毁
+    std::unordered_map<PortBasic*,ShPortBasic> RecvHandleMap; //创建的handle
+
     std::shared_mutex DIInputMutex;
     std::unordered_map<std::string,int> DIInputMap;
     uByteArray lastDeviceErrorCode;
