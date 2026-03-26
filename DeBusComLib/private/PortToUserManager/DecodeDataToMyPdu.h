@@ -15,39 +15,56 @@ constexpr size_t total_size(const T& first, const Args&... rest) {
 }
 
 //作为可变参数模板递归终止条件
-inline bool parseDataToPara(uByteArray& srcData,int beginIndex)
+inline void parseData(uByteArray& srcData,int beginIndex)
 {
-    return true;
+    return;
 }
 
-inline bool parseDataToPara(uByteArray& srcData,int beginIndex,int& endIndex)
+inline void parseData(uByteArray& srcData,int beginIndex,int& endIndex)
 {
     endIndex=beginIndex;
-    return true;
+    return;
 }
+
+
+
+template<typename T,typename... Args>
+void parseData(uByteArray& srcData,int beginIndex,T& p1,Args&...p2)
+{
+    p1 = *reinterpret_cast<T*>(srcData.data()+beginIndex);
+    changeEndianSelf(p1);
+    parseData(srcData,beginIndex+sizeof(T),p2...);
+}
+
 
 template<typename T,typename... Args>
 bool parseDataToPara(uByteArray& srcData,int beginIndex,T& p1,Args&...p2)
 {
-    size_t totalSize=total_size(p1,p2...);
+    constexpr size_t totalSize=total_size(p1,p2...);
     if(totalSize+beginIndex>srcData.size())
         return false;
+    parseData(srcData,beginIndex,p1,p2...);
+    return true;
+}
+
+template<typename T,typename... Args>
+void parseData(uByteArray& srcData,int beginIndex,int &endIndex,T& p1,Args&...p2)
+{
     p1 = *reinterpret_cast<T*>(srcData.data()+beginIndex);
     changeEndianSelf(p1);
-    return parseDataToPara(srcData,beginIndex+sizeof(T),p2...);
+    parseData(srcData,beginIndex+sizeof(T),endIndex,p2...);
 }
 
 template<typename T,typename... Args>
 bool parseDataToPara(uByteArray& srcData,int beginIndex,int &endIndex,T& p1,Args&...p2)
 {
-    size_t totalSize=total_size(p1,p2...);
+    constexpr size_t totalSize=total_size(p1,p2...);
     if(totalSize+beginIndex>srcData.size())
     {
         return false;
     }
-    p1 = *reinterpret_cast<T*>(srcData.data()+beginIndex);
-    changeEndianSelf(p1);
-    return parseDataToPara(srcData,beginIndex+sizeof(T),endIndex,p2...);
+    parseData(srcData,beginIndex,endIndex,p1,p2...);
+    return true;
 }
 
 

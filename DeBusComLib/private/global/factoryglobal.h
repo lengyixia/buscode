@@ -51,24 +51,40 @@ public:
 template <typename T>
 T changeEndian(const T& t){
     static_assert(std::is_arithmetic_v<T>, "T必须为算数类型");
-    T t1(t);
-    std::reverse((char*)&t1,(char*)&t1+sizeof(T));
-    return t1;
+    if constexpr(sizeof(T)<2)
+        return t;
+    else
+    {
+        T t1(t);
+        std::reverse((char*)&t1,(char*)&t1+sizeof(T));
+        return t1;
+    }
 }
 
 template <typename T>
 void changeEndianSelf(T& t){
     static_assert(std::is_arithmetic_v<T>, "T必须为算数类型");
-    std::reverse((char*)&t,(char*)&t+sizeof(T));
+    if constexpr(sizeof(T)<2)
+        return;
+    else
+        std::reverse((char*)&t,(char*)&t+sizeof(T));
 }
 
 template <typename T>
 void changeEndian(const T& t,uByteArray& dest)
 {
     static_assert(std::is_arithmetic_v<T>, "T必须为算数类型");
-    std::vector<uint8_t> vec(&t,&t+sizeof(T));
-    std::reverse(vec.begin(),vec.end());
-    dest.swap(vec);
+    if constexpr(sizeof(T)<2)
+    {
+        dest.emplace_back(t);
+        return;
+    }
+    else
+    {
+        std::vector<uint8_t> vec(&t,&t+sizeof(T));
+        std::reverse(vec.begin(),vec.end());
+        dest.swap(vec);
+    }
 }
 
 template <typename T>
@@ -76,7 +92,8 @@ uByteArray changeEndianToBytes(const T& t)
 {
     static_assert(std::is_arithmetic_v<T>, "T必须为算数类型");
     std::vector<uint8_t> vec(&t,&t+sizeof(T));
-    std::reverse(vec.begin(),vec.end());
+    if constexpr(sizeof(T)>=2)
+        std::reverse(vec.begin(),vec.end());
     return vec;
 }
 
@@ -89,10 +106,19 @@ template <typename T>
 void pushToVector(uByteArray& dest,const T& t)
 {
     static_assert(std::is_arithmetic_v<T>, "T must be arithmetic");
-    std::vector<uint8_t> vec((uint8_t*)&t,(uint8_t*)&t+sizeof(T));
-    std::reverse(vec.begin(),vec.end());
-    pushback(dest,vec);
+    if constexpr(sizeof(T)<2) //编译期分支选择
+    {
+        dest.emplace_back(t);
+        return;
+    }
+    else
+    {
+        std::vector<uint8_t> vec((uint8_t*)&t,(uint8_t*)&t+sizeof(T));
+        std::reverse(vec.begin(),vec.end());
+        pushback(dest,vec);
+    }
 }
+
 template<>
 inline void pushToVector<std::string>(uByteArray& dest,const std::string& t)
 {
@@ -133,20 +159,18 @@ bool contains(const T1& t1,const T2& t2)
 }
 
 template<typename T>
-void bytesToValue(const uByteArray& bytes,int& startPos,T& value)
+void bytesToValue(const uByteArray& bytes,int startPos,int& endPosition,T& value)
 {
     static_assert(std::is_arithmetic_v<T>, "T must be arithmetic");
-    int mid=startPos;
-    startPos+=sizeof(T);
-    value= changeEndian(*reinterpret_cast<const T*>(bytes.data()+mid));
+    endPosition=startPos+sizeof(T);
+    value= changeEndian(*reinterpret_cast<const T*>(bytes.data()+startPos));
 }
 
 template<>
-inline void bytesToValue<std::string>(const uByteArray& bytes,int &startPos,std::string& value)
+inline void bytesToValue<std::string>(const uByteArray& bytes,int startPos,int& endPosition,std::string& value)
 {
-    int mid=startPos;
-    startPos+=strlen((char*)bytes.data()+startPos)+1;
-    value= std::string((char*)bytes.data()+mid);
+    endPosition=startPos+strlen((char*)bytes.data()+startPos)+1;
+    value= std::string((char*)bytes.data()+startPos);
 }
 
 DeBusProtocol getBusProtocol(PROTOCOL_T t);

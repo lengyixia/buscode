@@ -567,7 +567,9 @@ int UserManager::creatRecvHandel(C_HANDLE *h, uint16_t maxbuffer)
     return ERR_TOO_MANY_HANDLE_CREATED;
 
   PortBasic* handle=new MultiListenPort(maxbuffer);
-  RecvHandleMap.insert(std::make_pair(handle,ShPortBasic(handle)));
+  {
+    RecvHandleMap.insert(std::make_pair(handle,ShPortBasic(handle)));
+  }
   *h=handle;
   return SUCCESS;
 }
@@ -584,7 +586,7 @@ void UserManager::removeRecvHandle(C_HANDLE handle)
 
 void UserManager::clearRecvHandle()
 {
-  RecvHandleMap.clear();
+    RecvHandleMap.clear();
 }
 
 int UserManager::addListenPort(C_HANDLE handel, const std::string &portname)
