@@ -812,7 +812,7 @@ void DeviceConfig::queryParentItemData(int pageIdx)
     case TreeWidgetHardwareRow::kA2BSettings:
     {
         ui->stackedWidget->setCurrentIndex(IndexA2BSettings);
-        ui->gb_A2b->setEnabled(false);
+        ui->gb_A2b->setEnabled(true);
         break;
     }
     }
