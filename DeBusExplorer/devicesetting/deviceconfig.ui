@@ -25223,9 +25223,9 @@ QTreeWidget {
              <property name="geometry">
               <rect>
                <x>0</x>
-               <y>-61</y>
+               <y>0</y>
                <width>840</width>
-               <height>759</height>
+               <height>760</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_77">
@@ -25252,13 +25252,6 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QPushButton" name="pb_discovery">
-                     <property name="text">
-                      <string>Discovery</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
                     <spacer name="horizontalSpacer_169">
                      <property name="orientation">
                       <enum>Qt::Horizontal</enum>
@@ -25270,655 +25263,6 @@ QTreeWidget {
                       </size>
                      </property>
                     </spacer>
-                   </item>
-                  </layout>
-                 </item>
-                </layout>
-               </widget>
-              </item>
-              <item>
-               <widget class="QGroupBox" name="groupBox_16">
-                <property name="title">
-                 <string>TDM Config</string>
-                </property>
-                <layout class="QHBoxLayout" name="horizontalLayout_214">
-                 <item>
-                  <layout class="QGridLayout" name="gridLayout_16">
-                   <item row="0" column="0">
-                    <layout class="QHBoxLayout" name="horizontalLayout_213">
-                     <item>
-                      <widget class="QLabel" name="label_352">
-                       <property name="minimumSize">
-                        <size>
-                         <width>83</width>
-                         <height>0</height>
-                        </size>
-                       </property>
-                       <property name="maximumSize">
-                        <size>
-                         <width>83</width>
-                         <height>16777215</height>
-                        </size>
-                       </property>
-                       <property name="text">
-                        <string>A2B/DSP:</string>
-                       </property>
-                      </widget>
-                     </item>
-                     <item>
-                      <widget class="QComboBox" name="comboBox">
-                       <item>
-                        <property name="text">
-                         <string>A2B</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string>DSP</string>
-                        </property>
-                       </item>
-                      </widget>
-                     </item>
-                    </layout>
-                   </item>
-                   <item row="1" column="0">
-                    <layout class="QHBoxLayout" name="horizontalLayout_162">
-                     <item>
-                      <widget class="QLabel" name="label_353">
-                       <property name="minimumSize">
-                        <size>
-                         <width>83</width>
-                         <height>0</height>
-                        </size>
-                       </property>
-                       <property name="maximumSize">
-                        <size>
-                         <width>83</width>
-                         <height>16777215</height>
-                        </size>
-                       </property>
-                       <property name="text">
-                        <string>TDM Mode:</string>
-                       </property>
-                      </widget>
-                     </item>
-                     <item>
-                      <widget class="QComboBox" name="comboBox_3">
-                       <item>
-                        <property name="text">
-                         <string>TDM2</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string>TDM4</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string>TDM8</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string>TDM16</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string>TDM32</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string/>
-                        </property>
-                       </item>
-                      </widget>
-                     </item>
-                    </layout>
-                   </item>
-                   <item row="1" column="1">
-                    <layout class="QHBoxLayout" name="horizontalLayout_160">
-                     <item>
-                      <widget class="QLabel" name="label_383">
-                       <property name="minimumSize">
-                        <size>
-                         <width>83</width>
-                         <height>0</height>
-                        </size>
-                       </property>
-                       <property name="maximumSize">
-                        <size>
-                         <width>83</width>
-                         <height>16777215</height>
-                        </size>
-                       </property>
-                       <property name="text">
-                        <string>TDM Size(bit):</string>
-                       </property>
-                      </widget>
-                     </item>
-                     <item>
-                      <widget class="QComboBox" name="comboBox_7">
-                       <item>
-                        <property name="text">
-                         <string>16</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string>32</string>
-                        </property>
-                       </item>
-                      </widget>
-                     </item>
-                    </layout>
-                   </item>
-                  </layout>
-                 </item>
-                </layout>
-               </widget>
-              </item>
-              <item>
-               <widget class="QGroupBox" name="groupBox_14">
-                <property name="title">
-                 <string>Sub Node</string>
-                </property>
-                <layout class="QGridLayout" name="gridLayout_18">
-                 <item row="3" column="3">
-                  <layout class="QHBoxLayout" name="horizontalLayout_219">
-                   <item>
-                    <widget class="QLabel" name="label_395">
-                     <property name="minimumSize">
-                      <size>
-                       <width>75</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>DNMASK3:</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QLineEdit" name="lineEdit_37"/>
-                   </item>
-                   <item>
-                    <widget class="QToolButton" name="tb_leftChannel_5">
-                     <property name="text">
-                      <string>...</string>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
-                 </item>
-                 <item row="4" column="3">
-                  <layout class="QHBoxLayout" name="horizontalLayout_224">
-                   <item>
-                    <widget class="QLabel" name="label_406">
-                     <property name="minimumSize">
-                      <size>
-                       <width>75</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>UPMASK3:</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QLineEdit" name="lineEdit_41"/>
-                   </item>
-                   <item>
-                    <widget class="QToolButton" name="tb_leftChannel_9">
-                     <property name="text">
-                      <string>...</string>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
-                 </item>
-                 <item row="3" column="0">
-                  <layout class="QHBoxLayout" name="horizontalLayout_216">
-                   <item>
-                    <widget class="QLabel" name="label_390">
-                     <property name="minimumSize">
-                      <size>
-                       <width>75</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>DNMASK0:</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QLineEdit" name="lineEdit_34"/>
-                   </item>
-                   <item>
-                    <widget class="QToolButton" name="tb_leftChannel_2">
-                     <property name="text">
-                      <string>...</string>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
-                 </item>
-                 <item row="5" column="0">
-                  <layout class="QHBoxLayout" name="horizontalLayout_156">
-                   <item>
-                    <widget class="QLabel" name="label_414">
-                     <property name="minimumSize">
-                      <size>
-                       <width>75</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="maximumSize">
-                      <size>
-                       <width>75</width>
-                       <height>16777215</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>RX1:</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QCheckBox" name="checkBox_5">
-                     <property name="text">
-                      <string/>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
-                 </item>
-                 <item row="2" column="2">
-                  <layout class="QHBoxLayout" name="horizontalLayout_220">
-                   <item>
-                    <widget class="QLabel" name="label_397">
-                     <property name="minimumSize">
-                      <size>
-                       <width>75</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>LUPSLOTS:</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QLineEdit" name="le_ldnslots_5"/>
-                   </item>
-                  </layout>
-                 </item>
-                 <item row="1" column="1">
-                  <layout class="QHBoxLayout" name="horizontalLayout_215">
-                   <item>
-                    <widget class="QLabel" name="label_386">
-                     <property name="minimumSize">
-                      <size>
-                       <width>75</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>UPSLOTS:</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QLineEdit" name="le_ldnslots_4"/>
-                   </item>
-                  </layout>
-                 </item>
-                 <item row="3" column="1">
-                  <layout class="QHBoxLayout" name="horizontalLayout_217">
-                   <item>
-                    <widget class="QLabel" name="label_391">
-                     <property name="minimumSize">
-                      <size>
-                       <width>75</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>DNMASK1:</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QLineEdit" name="lineEdit_35"/>
-                   </item>
-                   <item>
-                    <widget class="QToolButton" name="tb_leftChannel_3">
-                     <property name="text">
-                      <string>...</string>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
-                 </item>
-                 <item row="2" column="3">
-                  <layout class="QHBoxLayout" name="horizontalLayout_227">
-                   <item>
-                    <widget class="QLabel" name="label_411">
-                     <property name="minimumSize">
-                      <size>
-                       <width>75</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>SLOTFMT:</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QLineEdit" name="le_ldnslots_8"/>
-                   </item>
-                  </layout>
-                 </item>
-                 <item row="4" column="1">
-                  <layout class="QHBoxLayout" name="horizontalLayout_222">
-                   <item>
-                    <widget class="QLabel" name="label_402">
-                     <property name="minimumSize">
-                      <size>
-                       <width>75</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>UPMASK1:</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QLineEdit" name="lineEdit_39"/>
-                   </item>
-                   <item>
-                    <widget class="QToolButton" name="tb_leftChannel_7">
-                     <property name="text">
-                      <string>...</string>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
-                 </item>
-                 <item row="5" column="1">
-                  <layout class="QHBoxLayout" name="horizontalLayout_172">
-                   <item>
-                    <widget class="QLabel" name="label_432">
-                     <property name="minimumSize">
-                      <size>
-                       <width>75</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="maximumSize">
-                      <size>
-                       <width>75</width>
-                       <height>16777215</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>TX1:</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QCheckBox" name="checkBox_8">
-                     <property name="text">
-                      <string/>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
-                 </item>
-                 <item row="1" column="2">
-                  <layout class="QHBoxLayout" name="horizontalLayout_225">
-                   <item>
-                    <widget class="QLabel" name="label_407">
-                     <property name="minimumSize">
-                      <size>
-                       <width>75</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>DNOFFSET:</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QLineEdit" name="le_ldnslots_6"/>
-                   </item>
-                  </layout>
-                 </item>
-                 <item row="2" column="1">
-                  <layout class="QHBoxLayout" name="horizontalLayout_211">
-                   <item>
-                    <widget class="QLabel" name="label_382">
-                     <property name="minimumSize">
-                      <size>
-                       <width>75</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>LDNSLOTS:</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QLineEdit" name="le_ldnslots_2"/>
-                   </item>
-                  </layout>
-                 </item>
-                 <item row="2" column="0">
-                  <layout class="QHBoxLayout" name="horizontalLayout_154">
-                   <item>
-                    <widget class="QLabel" name="label_381">
-                     <property name="minimumSize">
-                      <size>
-                       <width>75</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="maximumSize">
-                      <size>
-                       <width>75</width>
-                       <height>16777215</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>DNMASKEN</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QCheckBox" name="checkBox_4">
-                     <property name="text">
-                      <string/>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
-                 </item>
-                 <item row="1" column="3">
-                  <layout class="QHBoxLayout" name="horizontalLayout_226">
-                   <item>
-                    <widget class="QLabel" name="label_410">
-                     <property name="minimumSize">
-                      <size>
-                       <width>75</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>UPOFFSET:</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QLineEdit" name="le_ldnslots_7"/>
-                   </item>
-                  </layout>
-                 </item>
-                 <item row="4" column="2">
-                  <layout class="QHBoxLayout" name="horizontalLayout_223">
-                   <item>
-                    <widget class="QLabel" name="label_403">
-                     <property name="minimumSize">
-                      <size>
-                       <width>75</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>UPMASK2:</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QLineEdit" name="lineEdit_40"/>
-                   </item>
-                   <item>
-                    <widget class="QToolButton" name="tb_leftChannel_8">
-                     <property name="text">
-                      <string>...</string>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
-                 </item>
-                 <item row="0" column="0">
-                  <layout class="QHBoxLayout" name="horizontalLayout_140">
-                   <item>
-                    <widget class="QLabel" name="label_348">
-                     <property name="minimumSize">
-                      <size>
-                       <width>75</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="maximumSize">
-                      <size>
-                       <width>75</width>
-                       <height>16777215</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>Sub Nodes:</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QComboBox" name="cb_subNodes"/>
-                   </item>
-                  </layout>
-                 </item>
-                 <item row="4" column="0">
-                  <layout class="QHBoxLayout" name="horizontalLayout_221">
-                   <item>
-                    <widget class="QLabel" name="label_398">
-                     <property name="minimumSize">
-                      <size>
-                       <width>75</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>UPMASK0:</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QLineEdit" name="lineEdit_38"/>
-                   </item>
-                   <item>
-                    <widget class="QToolButton" name="tb_leftChannel_6">
-                     <property name="text">
-                      <string>...</string>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
-                 </item>
-                 <item row="3" column="2">
-                  <layout class="QHBoxLayout" name="horizontalLayout_218">
-                   <item>
-                    <widget class="QLabel" name="label_394">
-                     <property name="minimumSize">
-                      <size>
-                       <width>75</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>DNMASK2:</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QLineEdit" name="lineEdit_36"/>
-                   </item>
-                   <item>
-                    <widget class="QToolButton" name="tb_leftChannel_4">
-                     <property name="text">
-                      <string>...</string>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
-                 </item>
-                 <item row="1" column="0">
-                  <layout class="QGridLayout" name="gridLayout_7">
-                   <item row="0" column="0">
-                    <layout class="QHBoxLayout" name="horizontalLayout_212">
-                     <item>
-                      <widget class="QLabel" name="label_384">
-                       <property name="minimumSize">
-                        <size>
-                         <width>75</width>
-                         <height>0</height>
-                        </size>
-                       </property>
-                       <property name="text">
-                        <string>DNSLOTS:</string>
-                       </property>
-                      </widget>
-                     </item>
-                     <item>
-                      <widget class="QLineEdit" name="le_ldnslots_3"/>
-                     </item>
-                    </layout>
-                   </item>
-                  </layout>
-                 </item>
-                 <item row="5" column="2">
-                  <layout class="QHBoxLayout" name="horizontalLayout_261">
-                   <item>
-                    <widget class="QLabel" name="label_454">
-                     <property name="minimumSize">
-                      <size>
-                       <width>75</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>Lable Length:</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QLineEdit" name="le_ldnslots_23"/>
                    </item>
                   </layout>
                  </item>
@@ -26023,7 +25367,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QLineEdit" name="le_slottfmt"/>
+                    <widget class="QSpinBox" name="spinBox"/>
                    </item>
                   </layout>
                  </item>
@@ -26055,9 +25399,761 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QLineEdit" name="le_respcycs_2"/>
+                    <widget class="QSpinBox" name="spinBox_2"/>
                    </item>
                   </layout>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item>
+               <widget class="QGroupBox" name="groupBox_16">
+                <property name="title">
+                 <string>TDM Config</string>
+                </property>
+                <layout class="QHBoxLayout" name="horizontalLayout_214">
+                 <item>
+                  <layout class="QGridLayout" name="gridLayout_16">
+                   <item row="0" column="0">
+                    <layout class="QHBoxLayout" name="horizontalLayout_213">
+                     <item>
+                      <widget class="QLabel" name="label_352">
+                       <property name="minimumSize">
+                        <size>
+                         <width>110</width>
+                         <height>0</height>
+                        </size>
+                       </property>
+                       <property name="maximumSize">
+                        <size>
+                         <width>110</width>
+                         <height>16777215</height>
+                        </size>
+                       </property>
+                       <property name="text">
+                        <string>A2B/DSP:</string>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QComboBox" name="comboBox">
+                       <item>
+                        <property name="text">
+                         <string>A2B</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>DSP</string>
+                        </property>
+                       </item>
+                      </widget>
+                     </item>
+                    </layout>
+                   </item>
+                   <item row="1" column="0">
+                    <layout class="QHBoxLayout" name="horizontalLayout_162">
+                     <item>
+                      <widget class="QLabel" name="label_353">
+                       <property name="minimumSize">
+                        <size>
+                         <width>110</width>
+                         <height>0</height>
+                        </size>
+                       </property>
+                       <property name="maximumSize">
+                        <size>
+                         <width>110</width>
+                         <height>16777215</height>
+                        </size>
+                       </property>
+                       <property name="text">
+                        <string>TDM Mode:</string>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QComboBox" name="comboBox_3">
+                       <item>
+                        <property name="text">
+                         <string>TDM2</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>TDM4</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>TDM8</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>TDM16</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>TDM32</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string/>
+                        </property>
+                       </item>
+                      </widget>
+                     </item>
+                    </layout>
+                   </item>
+                   <item row="1" column="1">
+                    <layout class="QHBoxLayout" name="horizontalLayout_160">
+                     <item>
+                      <widget class="QLabel" name="label_383">
+                       <property name="minimumSize">
+                        <size>
+                         <width>110</width>
+                         <height>0</height>
+                        </size>
+                       </property>
+                       <property name="maximumSize">
+                        <size>
+                         <width>110</width>
+                         <height>16777215</height>
+                        </size>
+                       </property>
+                       <property name="text">
+                        <string>TDM Size(bit):</string>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QComboBox" name="comboBox_7">
+                       <item>
+                        <property name="text">
+                         <string>16</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>32</string>
+                        </property>
+                       </item>
+                      </widget>
+                     </item>
+                    </layout>
+                   </item>
+                  </layout>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item>
+               <widget class="QGroupBox" name="groupBox_14">
+                <property name="title">
+                 <string>Sub Node</string>
+                </property>
+                <layout class="QGridLayout" name="gridLayout_18">
+                 <item row="3" column="3">
+                  <layout class="QHBoxLayout" name="horizontalLayout_219">
+                   <item>
+                    <widget class="QLabel" name="label_395">
+                     <property name="minimumSize">
+                      <size>
+                       <width>88</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>88</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>DNMASK3:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="lineEdit_37"/>
+                   </item>
+                   <item>
+                    <widget class="QToolButton" name="tb_leftChannel_5">
+                     <property name="text">
+                      <string>...</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                 <item row="4" column="3">
+                  <layout class="QHBoxLayout" name="horizontalLayout_224">
+                   <item>
+                    <widget class="QLabel" name="label_406">
+                     <property name="minimumSize">
+                      <size>
+                       <width>88</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>88</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>UPMASK3:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="lineEdit_41"/>
+                   </item>
+                   <item>
+                    <widget class="QToolButton" name="tb_leftChannel_9">
+                     <property name="text">
+                      <string>...</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                 <item row="3" column="0">
+                  <layout class="QHBoxLayout" name="horizontalLayout_216">
+                   <item>
+                    <widget class="QLabel" name="label_390">
+                     <property name="minimumSize">
+                      <size>
+                       <width>88</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>88</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>DNMASK0:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="lineEdit_34"/>
+                   </item>
+                   <item>
+                    <widget class="QToolButton" name="tb_leftChannel_2">
+                     <property name="text">
+                      <string>...</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                 <item row="5" column="0">
+                  <layout class="QHBoxLayout" name="horizontalLayout_156">
+                   <item>
+                    <widget class="QLabel" name="label_414">
+                     <property name="minimumSize">
+                      <size>
+                       <width>88</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>88</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>RX1:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QCheckBox" name="checkBox_5">
+                     <property name="text">
+                      <string/>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                 <item row="2" column="2">
+                  <layout class="QHBoxLayout" name="horizontalLayout_220">
+                   <item>
+                    <widget class="QLabel" name="label_397">
+                     <property name="minimumSize">
+                      <size>
+                       <width>88</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>88</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>LUPSLOTS:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="le_ldnslots_5"/>
+                   </item>
+                  </layout>
+                 </item>
+                 <item row="1" column="1">
+                  <layout class="QHBoxLayout" name="horizontalLayout_215">
+                   <item>
+                    <widget class="QLabel" name="label_386">
+                     <property name="minimumSize">
+                      <size>
+                       <width>88</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>88</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>UPSLOTS:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="le_ldnslots_4"/>
+                   </item>
+                  </layout>
+                 </item>
+                 <item row="3" column="1">
+                  <layout class="QHBoxLayout" name="horizontalLayout_217">
+                   <item>
+                    <widget class="QLabel" name="label_391">
+                     <property name="minimumSize">
+                      <size>
+                       <width>88</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>88</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>DNMASK1:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="lineEdit_35"/>
+                   </item>
+                   <item>
+                    <widget class="QToolButton" name="tb_leftChannel_3">
+                     <property name="text">
+                      <string>...</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                 <item row="2" column="3">
+                  <layout class="QHBoxLayout" name="horizontalLayout_227">
+                   <item>
+                    <widget class="QLabel" name="label_411">
+                     <property name="minimumSize">
+                      <size>
+                       <width>88</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>88</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>SLOTFMT:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="le_ldnslots_8"/>
+                   </item>
+                  </layout>
+                 </item>
+                 <item row="4" column="1">
+                  <layout class="QHBoxLayout" name="horizontalLayout_222">
+                   <item>
+                    <widget class="QLabel" name="label_402">
+                     <property name="minimumSize">
+                      <size>
+                       <width>88</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>88</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>UPMASK1:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="lineEdit_39"/>
+                   </item>
+                   <item>
+                    <widget class="QToolButton" name="tb_leftChannel_7">
+                     <property name="text">
+                      <string>...</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                 <item row="5" column="1">
+                  <layout class="QHBoxLayout" name="horizontalLayout_172">
+                   <item>
+                    <widget class="QLabel" name="label_432">
+                     <property name="minimumSize">
+                      <size>
+                       <width>88</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>88</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>TX1:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QCheckBox" name="checkBox_8">
+                     <property name="text">
+                      <string/>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                 <item row="1" column="2">
+                  <layout class="QHBoxLayout" name="horizontalLayout_225">
+                   <item>
+                    <widget class="QLabel" name="label_407">
+                     <property name="minimumSize">
+                      <size>
+                       <width>88</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>88</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>DNOFFSET:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="le_ldnslots_6"/>
+                   </item>
+                  </layout>
+                 </item>
+                 <item row="2" column="1">
+                  <layout class="QHBoxLayout" name="horizontalLayout_211">
+                   <item>
+                    <widget class="QLabel" name="label_382">
+                     <property name="minimumSize">
+                      <size>
+                       <width>88</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>88</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>LDNSLOTS:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="le_ldnslots_2"/>
+                   </item>
+                  </layout>
+                 </item>
+                 <item row="2" column="0">
+                  <layout class="QHBoxLayout" name="horizontalLayout_154">
+                   <item>
+                    <widget class="QLabel" name="label_381">
+                     <property name="minimumSize">
+                      <size>
+                       <width>88</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>88</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>DNMASKEN</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QCheckBox" name="checkBox_4">
+                     <property name="text">
+                      <string/>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                 <item row="1" column="3">
+                  <layout class="QHBoxLayout" name="horizontalLayout_226">
+                   <item>
+                    <widget class="QLabel" name="label_410">
+                     <property name="minimumSize">
+                      <size>
+                       <width>88</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>88</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>UPOFFSET:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="le_ldnslots_7"/>
+                   </item>
+                  </layout>
+                 </item>
+                 <item row="4" column="2">
+                  <layout class="QHBoxLayout" name="horizontalLayout_223">
+                   <item>
+                    <widget class="QLabel" name="label_403">
+                     <property name="minimumSize">
+                      <size>
+                       <width>88</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>88</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>UPMASK2:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="lineEdit_40"/>
+                   </item>
+                   <item>
+                    <widget class="QToolButton" name="tb_leftChannel_8">
+                     <property name="text">
+                      <string>...</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                 <item row="0" column="0">
+                  <layout class="QHBoxLayout" name="horizontalLayout_140">
+                   <item>
+                    <widget class="QLabel" name="label_348">
+                     <property name="minimumSize">
+                      <size>
+                       <width>88</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>88</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>Sub Nodes:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QComboBox" name="cb_subNodes"/>
+                   </item>
+                  </layout>
+                 </item>
+                 <item row="4" column="0">
+                  <layout class="QHBoxLayout" name="horizontalLayout_221">
+                   <item>
+                    <widget class="QLabel" name="label_398">
+                     <property name="minimumSize">
+                      <size>
+                       <width>88</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>88</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>UPMASK0:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="lineEdit_38"/>
+                   </item>
+                   <item>
+                    <widget class="QToolButton" name="tb_leftChannel_6">
+                     <property name="text">
+                      <string>...</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                 <item row="3" column="2">
+                  <layout class="QHBoxLayout" name="horizontalLayout_218">
+                   <item>
+                    <widget class="QLabel" name="label_394">
+                     <property name="minimumSize">
+                      <size>
+                       <width>88</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>88</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>DNMASK2:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="lineEdit_36"/>
+                   </item>
+                   <item>
+                    <widget class="QToolButton" name="tb_leftChannel_4">
+                     <property name="text">
+                      <string>...</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                 <item row="1" column="0">
+                  <layout class="QGridLayout" name="gridLayout_7">
+                   <item row="0" column="0">
+                    <layout class="QHBoxLayout" name="horizontalLayout_212">
+                     <item>
+                      <widget class="QLabel" name="label_384">
+                       <property name="minimumSize">
+                        <size>
+                         <width>88</width>
+                         <height>0</height>
+                        </size>
+                       </property>
+                       <property name="maximumSize">
+                        <size>
+                         <width>88</width>
+                         <height>16777215</height>
+                        </size>
+                       </property>
+                       <property name="text">
+                        <string>DNSLOTS:</string>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QLineEdit" name="le_ldnslots_3"/>
+                     </item>
+                    </layout>
+                   </item>
+                  </layout>
+                 </item>
+                 <item row="5" column="2">
+                  <layout class="QHBoxLayout" name="horizontalLayout_261">
+                   <item>
+                    <widget class="QLabel" name="label_454">
+                     <property name="minimumSize">
+                      <size>
+                       <width>88</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>88</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>Wire Length(m):</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QDoubleSpinBox" name="doubleSpinBox"/>
+                   </item>
+                  </layout>
+                 </item>
+                 <item row="0" column="1">
+                  <widget class="QPushButton" name="pb_discovery">
+                   <property name="text">
+                    <string>Discovery</string>
+                   </property>
+                  </widget>
                  </item>
                 </layout>
                </widget>
@@ -26074,13 +26170,13 @@ QTreeWidget {
                     <widget class="QLabel" name="label_377">
                      <property name="minimumSize">
                       <size>
-                       <width>75</width>
+                       <width>110</width>
                        <height>0</height>
                       </size>
                      </property>
                      <property name="maximumSize">
                       <size>
-                       <width>75</width>
+                       <width>110</width>
                        <height>16777215</height>
                       </size>
                      </property>
@@ -26130,13 +26226,13 @@ QTreeWidget {
                     <widget class="QLabel" name="label_379">
                      <property name="minimumSize">
                       <size>
-                       <width>75</width>
+                       <width>110</width>
                        <height>0</height>
                       </size>
                      </property>
                      <property name="maximumSize">
                       <size>
-                       <width>75</width>
+                       <width>110</width>
                        <height>16777215</height>
                       </size>
                      </property>
@@ -26163,13 +26259,13 @@ QTreeWidget {
                     <widget class="QLabel" name="label_380">
                      <property name="minimumSize">
                       <size>
-                       <width>75</width>
+                       <width>110</width>
                        <height>0</height>
                       </size>
                      </property>
                      <property name="maximumSize">
                       <size>
-                       <width>75</width>
+                       <width>110</width>
                        <height>16777215</height>
                       </size>
                      </property>
@@ -26200,13 +26296,13 @@ QTreeWidget {
                     <widget class="QLabel" name="label_378">
                      <property name="minimumSize">
                       <size>
-                       <width>75</width>
+                       <width>110</width>
                        <height>0</height>
                       </size>
                      </property>
                      <property name="maximumSize">
                       <size>
-                       <width>75</width>
+                       <width>110</width>
                        <height>16777215</height>
                       </size>
                      </property>
@@ -26256,13 +26352,13 @@ QTreeWidget {
                         <widget class="QLabel" name="label_435">
                          <property name="minimumSize">
                           <size>
-                           <width>75</width>
+                           <width>110</width>
                            <height>0</height>
                           </size>
                          </property>
                          <property name="maximumSize">
                           <size>
-                           <width>75</width>
+                           <width>110</width>
                            <height>16777215</height>
                           </size>
                          </property>
@@ -26297,13 +26393,13 @@ QTreeWidget {
                       <widget class="QLabel" name="label_374">
                        <property name="minimumSize">
                         <size>
-                         <width>75</width>
+                         <width>110</width>
                          <height>0</height>
                         </size>
                        </property>
                        <property name="maximumSize">
                         <size>
-                         <width>75</width>
+                         <width>110</width>
                          <height>16777215</height>
                         </size>
                        </property>
@@ -26330,8 +26426,14 @@ QTreeWidget {
                       <widget class="QLabel" name="label_376">
                        <property name="minimumSize">
                         <size>
-                         <width>75</width>
+                         <width>110</width>
                          <height>0</height>
+                        </size>
+                       </property>
+                       <property name="maximumSize">
+                        <size>
+                         <width>110</width>
+                         <height>16777215</height>
                         </size>
                        </property>
                        <property name="text">
@@ -26361,13 +26463,13 @@ QTreeWidget {
                       <widget class="QLabel" name="label_375">
                        <property name="minimumSize">
                         <size>
-                         <width>75</width>
+                         <width>110</width>
                          <height>0</height>
                         </size>
                        </property>
                        <property name="maximumSize">
                         <size>
-                         <width>75</width>
+                         <width>110</width>
                          <height>16777215</height>
                         </size>
                        </property>
