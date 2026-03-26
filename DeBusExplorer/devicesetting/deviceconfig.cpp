@@ -4649,7 +4649,7 @@ void DeviceConfig::configSomeipSetting()
 
 void DeviceConfig::queryA2BSettings(int chnIdx)
 {
-    ui->gb_A2b->setEnabled(false);
+    ui->gb_A2b->setEnabled(true);
 //    const QString vChnName = QString("A2B-%1").arg(chnIdx);
 //    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
 //    if(rChnName.isEmpty()) return;
@@ -7021,22 +7021,22 @@ void DeviceConfig::on_tb_rightChannel_clicked()
 
 void DeviceConfig::onA2BModeSwitch(int mode)
 {
-    if (mode)
-    {
-        ui->pb_discovery->setEnabled(true);
-        ui->groupBox_10->setEnabled(true);
-        ui->groupBox_14->setEnabled(true);
-        ui->groupBox_11->setEnabled(true);
-        ui->groupBox_13->setEnabled(true);
-        ui->cb_subNodes->setEnabled(true);
-    }
-    else
-    {
-        ui->pb_discovery->setEnabled(false);
-        ui->groupBox_10->setEnabled(false);
-        ui->groupBox_14->setEnabled(false);
-        ui->groupBox_11->setEnabled(false);
-        ui->groupBox_13->setEnabled(false);
-        ui->cb_subNodes->setEnabled(false);
-    }
+//    if (mode)
+//    {
+//        ui->pb_discovery->setEnabled(true);
+//        ui->groupBox_10->setEnabled(true);
+//        ui->groupBox_14->setEnabled(true);
+//        ui->groupBox_11->setEnabled(true);
+//        ui->groupBox_13->setEnabled(true);
+//        ui->cb_subNodes->setEnabled(true);
+//    }
+//    else
+//    {
+//        ui->pb_discovery->setEnabled(false);
+//        ui->groupBox_10->setEnabled(false);
+//        ui->groupBox_14->setEnabled(false);
+//        ui->groupBox_11->setEnabled(false);
+//        ui->groupBox_13->setEnabled(false);
+//        ui->cb_subNodes->setEnabled(false);
+//    }
 }
