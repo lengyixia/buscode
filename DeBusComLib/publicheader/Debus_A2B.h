@@ -71,8 +71,8 @@ DEBUS_EXPORT int     getSlaveNodeWireLength(const c_int8_t *chnName,c_uint8_t* w
 DEBUS_EXPORT int     findSlaveNodes(const c_int8_t *chnName,c_uint8_t* slaveNumber);
 
 //设置将要配置的从节点参数
-DEBUS_EXPORT int     setSlavePara(const c_int8_t *chnName,const SlaveNodePara* para,c_uint8_t paraNumber);
-DEBUS_EXPORT int     getSlavePara(const c_int8_t *chnName,SlaveNodePara* para,c_uint8_t* paraNumber);
+DEBUS_EXPORT int     setSlavePara(const c_int8_t *chnName,const A2BSlaveNodePara* para,c_uint8_t paraNumber);
+DEBUS_EXPORT int     getSlavePara(const c_int8_t *chnName,A2BSlaveNodePara* para,c_uint8_t* paraNumber);
 //把设置好的从节点参数配置到从节点
 DEBUS_EXPORT int     configSlaveParaToNodes(const c_int8_t *chnName);
 

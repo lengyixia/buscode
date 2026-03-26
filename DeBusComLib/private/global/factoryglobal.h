@@ -133,16 +133,20 @@ bool contains(const T1& t1,const T2& t2)
 }
 
 template<typename T>
-T bytesToValue(const uByteArray& bytes,int startPos)
+void bytesToValue(const uByteArray& bytes,int& startPos,T& value)
 {
     static_assert(std::is_arithmetic_v<T>, "T must be arithmetic");
-    return changeEndian(*reinterpret_cast<const T*>(bytes.data()+startPos));
+    int mid=startPos;
+    startPos+=sizeof(T);
+    value= changeEndian(*reinterpret_cast<const T*>(bytes.data()+mid));
 }
 
 template<>
-inline std::string bytesToValue<std::string>(const uByteArray& bytes,int startPos)
+inline void bytesToValue<std::string>(const uByteArray& bytes,int &startPos,std::string& value)
 {
-    return std::string((char*)bytes.data()+startPos);
+    int mid=startPos;
+    startPos+=strlen((char*)bytes.data()+startPos)+1;
+    value= std::string((char*)bytes.data()+mid);
 }
 
 DeBusProtocol getBusProtocol(PROTOCOL_T t);

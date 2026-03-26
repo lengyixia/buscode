@@ -2,7 +2,7 @@
 #include "icommunication.h"
 #include "usermanager.h"
 #include "factoryglobal.h"
-
+#include "DecodeDataToMyPdu.h"
 
 
 
@@ -190,11 +190,9 @@ int getAudioOutputVolume(const c_int8_t *chnName, c_uint8_t *isSilent, c_int16_t
     int ret=sendA2BSetCommandWaitResponse(port,arr,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
-        if(response.size()<3)
-            return ERR_DEVICE_RESPONSE_INVALID;
-        *isSilent=response.at(0);
-        *Volume=bytesToValue<c_int16_t>(response,1);
-        return SUCCESS;
+        c_uint8_t& s=*isSilent;
+        c_int16_t& v=*Volume;
+        return parseDataToPara(response,0,s,v)?SUCCESS:ERR_DEVICE_RESPONSE_INVALID;
     }
     return ret;
 
@@ -268,11 +266,7 @@ int getAudioInputVolume(const c_int8_t *chnName, c_uint8_t *isSilent, c_int16_t 
     int ret=sendA2BSetCommandWaitResponse(port,arr,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
-        if(response.size()<3)
-            return ERR_DEVICE_RESPONSE_INVALID;
-        *isSilent=response.at(0);
-        *Volume=bytesToValue<c_int16_t>(response,1);
-        return SUCCESS;
+        return parseDataToPara(response,0,*isSilent,*Volume)?SUCCESS:ERR_DEVICE_RESPONSE_INVALID;
     }
     return ret;
 }
@@ -295,10 +289,7 @@ int getInsideAudioSourceFrequency(const c_int8_t *chnName, c_int16_t *Frequency)
     int ret=sendA2BSetCommandWaitResponse(port,arr,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
-        if(response.size()<3)
-            return ERR_DEVICE_RESPONSE_INVALID;
-        *Frequency=bytesToValue<c_int16_t>(response,0);
-        return SUCCESS;
+        return parseDataToPara(response,0,*Frequency)?SUCCESS:ERR_DEVICE_RESPONSE_INVALID;
     }
     return ret;
 }
@@ -322,11 +313,8 @@ int getSlotBitSize(const c_int8_t *chnName, c_uint8_t *downBitNumber, c_uint8_t 
     int ret=sendA2BSetCommandWaitResponse(port,arr,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
-        if(response.size()<3)
-            return ERR_DEVICE_RESPONSE_INVALID;
-        *downBitNumber=bytesToValue<c_uint8_t>(response,0);
-        *upperBitNumber=bytesToValue<c_uint8_t>(response,1);
-        return SUCCESS;
+        return parseDataToPara(response,0,*downBitNumber,*upperBitNumber)?SUCCESS:ERR_DEVICE_RESPONSE_INVALID;
+
     }
     return ret;
 }
@@ -352,11 +340,7 @@ int getTDMPara(const c_int8_t *chnName, c_uint8_t dest, c_uint8_t *tdmMode, c_ui
     int ret=sendA2BSetCommandWaitResponse(port,arr,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
-        if(response.size()<3)
-            return ERR_DEVICE_RESPONSE_INVALID;
-        *tdmMode=bytesToValue<c_uint8_t>(response,1);
-        *tdmSize=bytesToValue<c_uint8_t>(response,2);
-        return SUCCESS;
+        return parseDataToPara(response,1,*tdmMode,*tdmSize)?SUCCESS:ERR_DEVICE_RESPONSE_INVALID;
     }
     return ret;
 }
@@ -380,11 +364,7 @@ int getSlotsNumber(const c_int8_t *chnName, c_uint8_t *downSlotsNumber, c_uint8_
     int ret=sendA2BSetCommandWaitResponse(port,arr,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
-        if(response.size()<2)
-            return ERR_DEVICE_RESPONSE_INVALID;
-        *downSlotsNumber=bytesToValue<c_uint8_t>(response,0);
-        *upperSlotsNumber=bytesToValue<c_uint8_t>(response,1);
-        return SUCCESS;
+        return parseDataToPara(response,0,*downSlotsNumber,*upperSlotsNumber)?SUCCESS:ERR_DEVICE_RESPONSE_INVALID;
     }
     return ret;
 }
@@ -423,27 +403,44 @@ int findSlaveNodes(const c_int8_t *chnName, c_uint8_t *slaveNumber)
     int ret=sendA2BSetCommandWaitResponse(port,arr,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
-        *slaveNumber=response.at(0);
-        return SUCCESS;
+        return parseDataToPara(response,0,*slaveNumber)?SUCCESS:ERR_DEVICE_RESPONSE_INVALID;
     }
     return ret;
 }
 
 //待补充
-int setSlavePara(const c_int8_t *chnName, const SlaveNodePara *para, c_uint8_t paraNumber)
+int setSlavePara(const c_int8_t *chnName, const A2BSlaveNodePara *para, c_uint8_t paraNumber)
 {
     std::string port(chnName);
     uByteArray arr={SET_SLAVE_PARA};
     for(c_uint8_t i=0;i<paraNumber;++i)
     {
-
+        pushToVector(arr,para[i].slaveIndex);
+        pushToVector(arr,para[i].dnSlots);
+        pushToVector(arr,para[i].upSlots);
+        pushToVector(arr,para[i].i2sgCfg);
+        pushToVector(arr,para[i].i2sCfg);
+        pushToVector(arr,para[i].idnSlots);
+        pushToVector(arr,para[i].iupSlots);
+        pushToVector(arr,para[i].i2cCfg);
+        pushToVector(arr,para[i].upMask0);
+        pushToVector(arr,para[i].upMask1);
+        pushToVector(arr,para[i].upMask2);
+        pushToVector(arr,para[i].upMask3);
+        pushToVector(arr,para[i].upOffset);
+        pushToVector(arr,para[i].dnMask0);
+        pushToVector(arr,para[i].dnMask1);
+        pushToVector(arr,para[i].dnMask2);
+        pushToVector(arr,para[i].dnMask3);
+        pushToVector(arr,para[i].dnOffset);
+        pushToVector(arr,para[i].fmtSlot);
     }
 
     int ret=sendA2BSetCommandCheckOk(port,arr);
     return ret;
 }
 
-int getSlavePara(const c_int8_t *chnName, SlaveNodePara *para, c_uint8_t *paraNumber)
+int getSlavePara(const c_int8_t *chnName, A2BSlaveNodePara *para, c_uint8_t *paraNumber)
 {
     std::string port(chnName);
     uByteArray arr={SET_SLAVE_PARA};
@@ -451,13 +448,41 @@ int getSlavePara(const c_int8_t *chnName, SlaveNodePara *para, c_uint8_t *paraNu
     int ret=sendA2BSetCommandWaitResponse(port,arr,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
-        std::vector<SlaveNodePara> devPara;
-        int currentPos=0;
-        while(currentPos<response.size())
+        std::vector<A2BSlaveNodePara> devPara;
+        int currentPos=0,endIndex=0;
+        A2BSlaveNodePara last;
+        while(parseDataToPara(response,currentPos,endIndex,
+                               last.slaveIndex,
+                               last.dnSlots,
+                               last.upSlots,
+                               last.i2sgCfg,
+                               last.i2sCfg,
+                               last.idnSlots,
+                               last.iupSlots,
+                               last.i2cCfg,
+                               last.upMask0,
+                               last.upMask1,
+                               last.upMask2,
+                               last.upMask3,
+                               last.upOffset,
+                               last.dnMask0,
+                               last.dnMask1,
+                               last.dnMask2,
+                               last.dnMask3,
+                               last.dnOffset,
+                               last.fmtSlot
+                               ))
         {
-            SlaveNodePara last;
-            devPara.push_back(last);
+            devPara.emplace_back(last);
+            currentPos=endIndex;
         }
+        if(*paraNumber<devPara.size())
+        {
+            *paraNumber=devPara.size();
+            return ERR_NO_ENOUGH_SPACE;
+        }
+        *paraNumber=devPara.size();
+        memcpy(para,devPara.data(),*paraNumber*sizeof(A2BSlaveNodePara));
         return SUCCESS;
     }
     return ret;
