@@ -25395,7 +25395,7 @@ QTreeWidget {
                         </size>
                        </property>
                        <property name="text">
-                        <string>TDM Size:</string>
+                        <string>TDM Size(bit):</string>
                        </property>
                       </widget>
                      </item>
@@ -25943,13 +25943,13 @@ QTreeWidget {
                      </property>
                      <property name="minimumSize">
                       <size>
-                       <width>83</width>
+                       <width>110</width>
                        <height>0</height>
                       </size>
                      </property>
                      <property name="maximumSize">
                       <size>
-                       <width>83</width>
+                       <width>110</width>
                        <height>16777215</height>
                       </size>
                      </property>
@@ -25975,13 +25975,13 @@ QTreeWidget {
                      </property>
                      <property name="minimumSize">
                       <size>
-                       <width>83</width>
+                       <width>110</width>
                        <height>0</height>
                       </size>
                      </property>
                      <property name="maximumSize">
                       <size>
-                       <width>83</width>
+                       <width>110</width>
                        <height>16777215</height>
                       </size>
                      </property>
@@ -26007,18 +26007,18 @@ QTreeWidget {
                      </property>
                      <property name="minimumSize">
                       <size>
-                       <width>83</width>
+                       <width>110</width>
                        <height>0</height>
                       </size>
                      </property>
                      <property name="maximumSize">
                       <size>
-                       <width>83</width>
+                       <width>110</width>
                        <height>16777215</height>
                       </size>
                      </property>
                      <property name="text">
-                      <string>Up Slot Size:</string>
+                      <string>Up Slot Size(bit):</string>
                      </property>
                     </widget>
                    </item>
@@ -26039,18 +26039,18 @@ QTreeWidget {
                      </property>
                      <property name="minimumSize">
                       <size>
-                       <width>83</width>
+                       <width>110</width>
                        <height>0</height>
                       </size>
                      </property>
                      <property name="maximumSize">
                       <size>
-                       <width>83</width>
+                       <width>110</width>
                        <height>16777215</height>
                       </size>
                      </property>
                      <property name="text">
-                      <string>Down Slot Size:</string>
+                      <string>Down Slot Size(bit):</string>
                      </property>
                     </widget>
                    </item>
