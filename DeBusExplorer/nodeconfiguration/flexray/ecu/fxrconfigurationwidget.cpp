@@ -567,6 +567,11 @@ void FxrConfigurationWidget::on_msgTableView_customContextMenuRequested(const QP
     auto selIndex = ui->msgTableView->indexAt(pos);
     if (!selIndex.isValid())
         return;
-    // 菜单在鼠标位置弹出
-    p_menu->exec(QCursor::pos());
+    qDebug() << selIndex.column();
+    auto aa = selIndex.siblingAtColumn(11).data().toString();
+    if (aa == "Time Triggered")
+    {
+        p_menu->exec(QCursor::pos());
+    }
+
 }
