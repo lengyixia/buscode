@@ -256,11 +256,7 @@ void FxrConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
         {
             if(m_fxrPeriodicMsgs.count() <= index.row()) return;
             FxrPeriodicMessage *fpm = m_fxrPeriodicMsgs[index.row()];
-            QByteArray ba = fpm->getMessage();
-            HexEditDialog dialog(&ba,ChannelType::FLEXRAY,false,this);
-            connect(&dialog,&HexEditDialog::dataChanged,[&ba,fpm](){
-                fpm->setMessage(ba);
-            });
+            HexEditDialog dialog(&fpm->getMessageRef(),ChannelType::FLEXRAY,false,this);
             dialog.exec();
             m_msgModel->refresh();
             break;
@@ -567,7 +563,6 @@ void FxrConfigurationWidget::on_msgTableView_customContextMenuRequested(const QP
     auto selIndex = ui->msgTableView->indexAt(pos);
     if (!selIndex.isValid())
         return;
-    qDebug() << selIndex.column();
     auto aa = selIndex.siblingAtColumn(11).data().toString();
     if (aa == "Time Triggered")
     {

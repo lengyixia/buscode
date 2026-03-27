@@ -19,7 +19,7 @@ extern const char STR_FRFORMAT_DYNAMIC[];
 }
 
 enum ChannelType{
-    CAN,LIN,FLEXRAY,ETHERNET, A2B
+    CAN,LIN,FLEXRAY,ETHERNET, A2B, IO_CONTROL
 };
 
 //Graphic Window Mode

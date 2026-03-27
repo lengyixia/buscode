@@ -35,6 +35,8 @@ public:
         else if(str.startsWith("LIN")) return LIN;
         else if(str.startsWith("FlexRay")) return FLEXRAY;
         else if(str.startsWith("Ethernet")) return ETHERNET;
+        else if(str.startsWith("A2B")) return A2B;
+        else if(str.startsWith("IO")) return IO_CONTROL;
         else Q_ASSERT(false);
 
 
@@ -47,6 +49,8 @@ public:
         else if(type==LIN) return "LIN";
         else if(type==FLEXRAY) return "FlexRay";
         else if(type==ETHERNET) return "Ethernet";
+        else if(type==A2B) return "A2B";
+        else if(type==IO_CONTROL) return "IO";
         else Q_ASSERT(false);
 
         return QString();
