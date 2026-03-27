@@ -50,7 +50,7 @@ int spxl_disable_rx_polling_canmsg(const xl_device_t *device, xl_uint32_t rxmsg_
 
 int spxl_get_can_baudrate(const xl_device_t *device, int instance, xl_int64_t *baudrate)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(SPXL_PROTOCOL_CAN, instance);
@@ -62,7 +62,7 @@ int spxl_get_can_baudrate(const xl_device_t *device, int instance, xl_int64_t *b
 
 int spxl_set_can_baudrate(const xl_device_t *device, int instance, xl_int64_t baudrate)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(SPXL_PROTOCOL_CAN, instance);
@@ -74,7 +74,7 @@ int spxl_set_can_baudrate(const xl_device_t *device, int instance, xl_int64_t ba
 
 int spxl_get_canfd_options(const xl_device_t *device, int instance, xl_uint8_t *enable, xl_uint8_t *brs, xl_int64_t *arbi_rate, xl_int64_t *data_rate)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(SPXL_PROTOCOL_CAN, instance);
@@ -99,7 +99,7 @@ int spxl_get_canfd_options(const xl_device_t *device, int instance, xl_uint8_t *
 
 int spxl_set_canfd_options(const xl_device_t *device, int instance, xl_uint8_t enable, xl_uint8_t brs, xl_int64_t arbi_rate, xl_int64_t data_rate)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
 
@@ -126,7 +126,7 @@ int spxl_set_canfd_options(const xl_device_t *device, int instance, xl_uint8_t e
 
 int spxl_get_can_transceiver(const xl_device_t *device, int bus, xl_uint8_t *txvr, xl_uint8_t *mode)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(SPXL_PROTOCOL_CAN, bus);
@@ -228,7 +228,7 @@ int spxl_close(const xl_device_t *device)
 
 int spxl_transmit(const xl_device_t *device, const xl_msg_t *msg)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     switch (msg->netProtocol) {
@@ -325,7 +325,7 @@ int spxl_receive(const xl_device_t *device, xl_msg_t *msgs, xl_uint32_t *count, 
 {
     static PRxMsgVec rxMessageList;
     rxMessageList.clear();
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     C_HANDLE recvHandle = pAdaptor->getRecvHandle();
@@ -416,7 +416,7 @@ int spxl_receive(const xl_device_t *device, xl_msg_t *msgs, xl_uint32_t *count, 
 
 int spxl_set_recv_filter(const xl_device_t *device, NetId *chl, xl_filter_t *filter)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(chl->m_protocol, chl->m_instance);
@@ -465,7 +465,7 @@ int spxl_set_filter_enable(const xl_device_t *, NetId *, bool)
 
 int spxl_change_chn_filter(const xl_device_t *device, NetId *chl, xl_uint8_t *type, xl_uint8_t *mode, xl_uint32_t *para1, xl_uint32_t *para2)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     tagMessageFilter messageFilter;
@@ -514,7 +514,7 @@ int spxl_set_recv_mode(const xl_device_t *, xl_uint8_t )
 
 int spxl_clear_recv_filter(const xl_device_t *device, NetId *chl)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(chl->m_protocol, chl->m_instance);
@@ -526,7 +526,7 @@ int spxl_clear_recv_filter(const xl_device_t *device, NetId *chl)
 
 int spxl_get_recv_num(const xl_device_t *device, xl_uint32_t *count)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     C_HANDLE handle = pAdaptor->getRecvHandle();
@@ -538,7 +538,7 @@ int spxl_get_recv_num(const xl_device_t *device, xl_uint32_t *count)
 
 int spxl_clear_channel_message(const xl_device_t *device, NetId *chl)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(chl->m_protocol, chl->m_instance);
@@ -551,7 +551,7 @@ int spxl_clear_channel_message(const xl_device_t *device, NetId *chl)
 int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_uint32_t *count, xl_uint32_t timeout)
 {
     static PRxMsgVec rxMessageList;
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     auto protocol = id->m_protocol;
@@ -677,7 +677,7 @@ int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_ui
 
 int spxl_get_channel_message_count(const xl_device_t *device, NetId *chl, xl_uint32_t *count)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(chl->m_protocol, chl->m_instance);
@@ -737,7 +737,7 @@ int spxl_get_version(const xl_device_t *device, char *response, xl_uint32_t resp
 
 int spxl_get_periodic_messages(const xl_device_t *device, xl_pmsg_t *pmsgs, int *count, xl_uint8_t protocol, xl_uint8_t instance)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
 
@@ -806,7 +806,7 @@ int spxl_get_periodic_messages(const xl_device_t *device, xl_pmsg_t *pmsgs, int 
 
 int spxl_set_periodic_message(const xl_device_t *device, const xl_pmsg_t *pmsgs)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     static TxDataMessage txDataMessage;
@@ -866,7 +866,7 @@ int spxl_set_periodic_message(const xl_device_t *device, const xl_pmsg_t *pmsgs)
 
 int spxl_enable_periodic_message(const xl_device_t *device, int index, xl_uint8_t enable, xl_uint8_t protocol, xl_uint8_t instance)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(protocol, instance);
@@ -878,7 +878,7 @@ int spxl_enable_periodic_message(const xl_device_t *device, int index, xl_uint8_
 
 int spxl_delete_periodic_message(const xl_device_t *device, int index, xl_uint8_t protocol, xl_uint8_t instance)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(protocol, instance);
@@ -890,7 +890,7 @@ int spxl_delete_periodic_message(const xl_device_t *device, int index, xl_uint8_
 
 int spxl_delete_periodic_message_all(const xl_device_t *device, xl_uint8_t protocol, xl_uint8_t instance)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(protocol, instance);
@@ -905,7 +905,7 @@ int spxl_delete_periodic_message_all(const xl_device_t *device, xl_uint8_t proto
 
 int spxl_set_can_transceiver(const xl_device_t *device, int instance, xl_uint8_t txvr, xl_uint8_t mode)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(SPXL_PROTOCOL_CANFD, instance);
@@ -933,7 +933,7 @@ int spxl_send_command_ex(const xl_device_t *device, const char *cmd, xl_uint32_t
 
 int spxl_isotp_enable(const xl_device_t *device, uint8_t instance)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(SPXL_PROTOCOL_CANFD, instance);
@@ -945,7 +945,7 @@ int spxl_isotp_enable(const xl_device_t *device, uint8_t instance)
 
 int spxl_isotp_canfd_enable(const xl_device_t *device, uint8_t instance, uint8_t enable, uint8_t dlc)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(SPXL_PROTOCOL_CANFD, instance);
@@ -957,7 +957,7 @@ int spxl_isotp_canfd_enable(const xl_device_t *device, uint8_t instance, uint8_t
 
 int spxl_isotp_configure(const xl_device_t *device, xl_uint8_t bus, xl_uint32_t txid, xl_uint32_t rxid, xl_uint32_t, xl_uint32_t)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(SPXL_PROTOCOL_CANFD, bus);
@@ -974,7 +974,7 @@ int spxl_isotp_configure_ex(const xl_device_t *device, xl_uint8_t instance, xl_u
 
 int spxl_isotp_set_padding(const xl_device_t *device, xl_uint8_t bus, xl_uint8_t subcmd, xl_uint8_t tx_frame_padding_value, xl_uint8_t tx_fc_padding_value)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     int ret = 0;
@@ -1020,7 +1020,7 @@ int spxl_isotp_set_padding(const xl_device_t *device, xl_uint8_t bus, xl_uint8_t
 
 int spxl_isotp_request(const xl_device_t *device, xl_uint8_t instance, xl_uint8_t *request, xl_uint32_t reqlen, xl_uint8_t *response, xl_uint32_t *resplen, xl_uint32_t timeout)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(SPXL_PROTOCOL_CANFD, instance);
@@ -1167,7 +1167,7 @@ int spxl_disable_flexray(const xl_device_t *)
 
 int spxl_send_fr_msg_command(const xl_device_t *device, xl_msg_fr_t *fr_msg)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(SPXL_PROTOCOL_FR, fr_msg->netInstance);
@@ -1204,7 +1204,7 @@ int spxl_send_fr_msg_command(const xl_device_t *device, xl_msg_fr_t *fr_msg)
 
 int spxl_send_fr_msg_command_ext(const xl_device_t *device, xl_msg_fr_t *fr_msg, const FrCycleCountCtrl *cycleCountCtrl)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(fr_msg->netProtocol, fr_msg->netInstance);
@@ -1243,7 +1243,7 @@ int spxl_send_fr_msg_double_array(const xl_device_t *device, xl_msg_fr_t *fr_msg
 
 int spxl_send_del_fr_msg_command(const xl_device_t *device, xl_msg_fr_t *fr_msg)
 {
-    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
     QString portName = pAdaptor->getPortName(SPXL_PROTOCOL_FR, fr_msg->netInstance);
