@@ -84,7 +84,7 @@ int FlexrayPort::requestMsgIndex(const MessageID &id)
     }
     else
     {
-        for(int i=BEGINIDEX;i<MAXINDEX;i++)
+        for(int i=BEGINIDEX;i<ENDIDEX;i++)
         {
             if(!indexUsedVec[i])
             {

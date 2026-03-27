@@ -686,7 +686,11 @@ int  SetFrDbHandle(const char *chnName, PDatabase handle,int type)
     int ret= func(chnName,handle);
     if(ret)
         return ret;
-
+    if(!handle) //为清除handle
+    {
+        Usermanager->delIdCalcFunc(chnName);
+        return SUCCESS;
+    }
     typedef int(*FUNC2)(const char*,std::function<void (int,MessageID &,std::string &)>& func);
     FUNC2 fun2=(FUNC2)Usermanager->getDatabaseFuncAddr("dbGetChnCalcIdFunc");
     std::function<void (int,MessageID &id,std::string &framename)> funccallback=nullptr;
