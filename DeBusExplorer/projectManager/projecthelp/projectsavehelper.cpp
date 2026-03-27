@@ -102,6 +102,8 @@ bool ProjectSaveHelper::checkSaveProject()
     closeDialog(m_mainWindow->mappingpage);
     closeDialog(m_mainWindow->databasepage);
     closeDialog(m_mainWindow->m_devConfig);
+    DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
+    dbObj.unLoadAllDatabases();
 
     m_mainWindow->databasepage->clearAllPathDisp();
 
@@ -119,9 +121,6 @@ bool ProjectSaveHelper::checkSaveProject()
     {
         dlManager.unbindChannel(it.key());
     }
-
-    DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
-    dbObj.unLoadAllDatabases();
 
     auto &pythonHandler = AppSingleton<PythonHandlerControl>::instance();
     pythonHandler.clearPythonHandler();
