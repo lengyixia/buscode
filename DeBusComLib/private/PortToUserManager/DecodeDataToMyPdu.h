@@ -14,13 +14,18 @@ constexpr size_t total_size(const T& first, const Args&... rest) {
     return sizeof(first) + total_size(rest...);
 }
 
+template<typename... Args>
+constexpr size_t total_size() {
+    return (sizeof(Args) + ...); // C++17 折叠表达式
+}
+
 //作为可变参数模板递归终止条件
 inline void parseData(uByteArray& srcData,int beginIndex)
 {
     return;
 }
 
-inline void parseData(uByteArray& srcData,int beginIndex,int& endIndex)
+inline void parseDataOutEndIndex(uByteArray& srcData,int beginIndex,int& endIndex)
 {
     endIndex=beginIndex;
     return;
@@ -40,7 +45,7 @@ void parseData(uByteArray& srcData,int beginIndex,T& p1,Args&...p2)
 template<typename T,typename... Args>
 bool parseDataToPara(uByteArray& srcData,int beginIndex,T& p1,Args&...p2)
 {
-    constexpr size_t totalSize=total_size(p1,p2...);
+    constexpr size_t totalSize=total_size<T,Args...>();
     if(totalSize+beginIndex>srcData.size())
         return false;
     parseData(srcData,beginIndex,p1,p2...);
@@ -48,22 +53,22 @@ bool parseDataToPara(uByteArray& srcData,int beginIndex,T& p1,Args&...p2)
 }
 
 template<typename T,typename... Args>
-void parseData(uByteArray& srcData,int beginIndex,int &endIndex,T& p1,Args&...p2)
+void parseDataOutEndIndex(uByteArray& srcData,int beginIndex,int &endIndex,T& p1,Args&...p2)
 {
     p1 = *reinterpret_cast<T*>(srcData.data()+beginIndex);
     changeEndianSelf(p1);
-    parseData(srcData,beginIndex+sizeof(T),endIndex,p2...);
+    parseDataOutEndIndex(srcData,beginIndex+sizeof(T),endIndex,p2...);
 }
 
 template<typename T,typename... Args>
-bool parseDataToPara(uByteArray& srcData,int beginIndex,int &endIndex,T& p1,Args&...p2)
+bool parseDataToParaOutEndIndex(uByteArray& srcData,int beginIndex,int &endIndex,T& p1,Args&...p2)
 {
-    constexpr size_t totalSize=total_size(p1,p2...);
+    constexpr size_t totalSize=total_size<T,Args...>();
     if(totalSize+beginIndex>srcData.size())
     {
         return false;
     }
-    parseData(srcData,beginIndex,endIndex,p1,p2...);
+    parseDataOutEndIndex(srcData,beginIndex,endIndex,p1,p2...);
     return true;
 }
 

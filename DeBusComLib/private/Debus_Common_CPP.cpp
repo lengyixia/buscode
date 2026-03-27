@@ -180,5 +180,5 @@ int  SetEthVPortStatisticCallBackObj(const c_int8_t *portname, EthDataStatisticC
 
 int setIOValueCallbackObj(const c_int8_t *portname, IOValueCallbakerObj obj)
 {
-
+    return SUCCESS;
 }

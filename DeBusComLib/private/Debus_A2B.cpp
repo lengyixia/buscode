@@ -451,7 +451,7 @@ int getSlavePara(const c_int8_t *chnName, A2BSlaveNodePara *para, c_uint8_t *par
         std::vector<A2BSlaveNodePara> devPara;
         int currentPos=0,endIndex=0;
         A2BSlaveNodePara last;
-        while(parseDataToPara(response,currentPos,endIndex,
+        while(parseDataToParaOutEndIndex(response,currentPos,endIndex,
                                last.slaveIndex,
                                last.dnSlots,
                                last.upSlots,

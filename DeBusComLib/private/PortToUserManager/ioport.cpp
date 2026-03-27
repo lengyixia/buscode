@@ -28,7 +28,7 @@ void IOPort::setIOVlaueCallback(IOValueCallbakerObj cb)
 
 int IOPort::readIOValue(IOValue *value, int *number)
 {
-
+    return SUCCESS;
 }
 
 
@@ -92,6 +92,7 @@ PortBasic::RecvResult IOPort::recvDataMessage(const SPData &data, const std::str
     checkRxBufferSize();
     return RecvSuccess;
     */
+     return RecvSuccess;
 }
 
 void IOPort::packDataFrame(const TxDataMessage *message, uByteArray &dest)

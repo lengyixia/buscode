@@ -1,4 +1,4 @@
-#include "ioconfigpage.h"
+﻿#include "ioconfigpage.h"
 #include "ui_ioconfigpage.h"
 
 #include <QLabel>
@@ -85,7 +85,7 @@ QToolButton *IOConfigPage::makeToolbutton(const QRgb &checkRgb, const QRgb &unch
                                         QToolButton:checked:pressed { \
                                             background-color: %2; \
                                         } \
-                                        ").arg(uncheckColor).arg(checkColor);
+                                        ").arg(uncheckColor,checkColor);
     button->setStyleSheet(styleSheet);
     button->setFixedSize(36, 36);
     button->setCheckable(true);
@@ -125,6 +125,6 @@ void IOConfigPage::setButtonState(const QList<quint8> &buttonStates)
         return;
     for (int i = 0; i < m_buttonList.size(); i++)
     {
-        m_buttonList[i]->setChecked(buttonStates[i]? Qt::Checked: Qt::Unchecked);
+        m_buttonList[i]->setChecked((bool)buttonStates[i]? Qt::Checked : Qt::Unchecked);
     }
 }

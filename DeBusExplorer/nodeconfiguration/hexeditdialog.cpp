@@ -1,4 +1,4 @@
-#include "hexeditdialog.h"
+﻿#include "hexeditdialog.h"
 #include "ui_hexeditdialog.h"
 #include "hexitemmodel.h"
 
@@ -187,14 +187,14 @@ bool HexEditDialog::fillModelSourceByteArray(QString &sourceStr, QByteArray &sou
         bool flag{true};
         if(sourceStr.size()>=2)
         {
-            uint codeNum=sourceStr.left(2).toUInt(&flag,16);
+            uint codeNum=sourceStr.leftRef(2).toUInt(&flag,16);
             if(codeNum>0xff||!flag) return false;
             souceByteArray.append(codeNum);
             sourceStr=sourceStr.remove(0,2);
         }
         else
         {
-            uint codeNum=sourceStr.left(sourceStr.size()).toUInt(&flag,16);
+            uint codeNum=sourceStr.leftRef(sourceStr.size()).toUInt(&flag,16);
             if(codeNum>0xff||!flag) return false;
             souceByteArray.append(codeNum);
             sourceStr=sourceStr.remove(0,sourceStr.size());
@@ -211,7 +211,7 @@ bool HexEditDialog::fillModelSourceByteArrayContainsDot(QString &sourceStr, QByt
         bool flag{true};
         auto xIndex{byteStr.indexOf('x')};
         if(xIndex==-1) return false;
-        uint codeNum{byteStr.right(byteStr.size()-xIndex-1).toUInt(&flag,16)};
+        uint codeNum{byteStr.rightRef(byteStr.size()-xIndex-1).toUInt(&flag,16)};
         if(codeNum>0xff||!flag) return false;
         souceByteArray.append(codeNum);
     }
@@ -228,7 +228,7 @@ bool HexEditDialog::fillModelSourceByteArrayContainsSpace(QString &sourceStr, QB
         uint codeNum=0;
         if(xIndex!=-1)
         {
-            codeNum=byteStr.right(sourceStr.size()-xIndex-1).toUInt(&flag,16);
+            codeNum=byteStr.rightRef(sourceStr.size()-xIndex-1).toUInt(&flag,16);
         }
         else
         {
@@ -280,7 +280,7 @@ void HexEditDialog::fillLineEdit(QByteArray *byteArray)
     QString result;
     for (int i = 0; i < hexStr.size(); i += 2)
     {
-        result.append(hexStr.mid(i, 2));
+        result.append(hexStr.midRef(i, 2));
         if (i + 2 < hexStr.size()) {
             result.append(' ');
         }

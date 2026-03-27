@@ -27,7 +27,7 @@ private:
     virtual uByteArray packSendCommand(const uByteArray& command,bool isDiagnose,uByteArray& dest)override;
 
     //存储当前配置的index和id映射表，初始化为0
-    bool indexUsed[MAXINDEX]={};
+    std::vector<bool> indexUsedVec=std::vector<bool>(ENDIDEX,false);
     std::map<int/*slotidoffsetrepe*/,c_uint16_t/*index*/> IdToIndex;
 
 };

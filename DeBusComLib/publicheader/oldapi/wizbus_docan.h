@@ -120,6 +120,7 @@ DEBUS_EXPORT int    wbGetDoCanRespExtId(const wb_int8_t *chnName,
  * \param@in stmin：the stmin value to be set.
  * \return Function execution result，see wizbus_error.h defined.
  * */
+[[deprecated("Users do not need to call this function in most situations!")]]
 DEBUS_EXPORT int    wbSetDoCanFlowControlSTmin(const wb_int8_t *chnName,
                                                          wb_uint8_t stmin
                                                      );
@@ -135,6 +136,7 @@ DEBUS_EXPORT int    wbGetDoCanFlowControlSTmin(const wb_int8_t *chnName,
  * \param@in blocksize：the blocksize value to be set.
  * \return Function execution result，see wizbus_error.h defined.
  * */
+[[deprecated("Users do not need to call this function in most situations!")]]
 DEBUS_EXPORT int    wbSetDoCanFlowControlBlockSize(const wb_int8_t *chnName,
                                                              wb_uint8_t blocksize
                                                         );
