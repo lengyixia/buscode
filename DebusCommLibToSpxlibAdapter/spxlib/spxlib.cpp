@@ -10,6 +10,7 @@
 #include <QStringList>
 #include <QDebug>
 #include "spxlnetwork.h"
+#include <thread>
 
 QMap<QString,Spxadaptor*> AdaptorMap;
 int spxl_get_libversion(char *version, size_t length)
@@ -155,6 +156,8 @@ int spxl_disable_can(const xl_device_t *device, xl_uint8_t instance)
 
 int spxl_find_alldevs(xl_device_t *devices, size_t *count)
 {
+    spxl_init();
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     char nameBuf[4096];
     int ret = GetDevNames(nameBuf, 4096);
     if (ret)
@@ -166,7 +169,7 @@ int spxl_find_alldevs(xl_device_t *devices, size_t *count)
         return -1; // 用户分配空间不足
 
     int i = 0;
-    for (const auto& deviceName: nameList)
+    for (const auto& deviceName: std::as_const(nameList))
     {
         devices[i].device = nullptr;
         memset(devices[i].serial, 0, 16);
@@ -192,7 +195,7 @@ int spxl_flush_clients_by_device(const char *devname, char *ip, xl_uint16_t port
     return 0;
 }
 
-int spxl_open(const xl_device_t *device)
+int spxl_open(xl_device_t *device)
 {
     const_cast<xl_device_t*>(device)->device = AdaptorMap.value(QString(device->serial),nullptr);
     if (!device->device)
@@ -289,7 +292,7 @@ int spxl_transmit(const xl_device_t *device, const xl_msg_t *msg)
         {
             ret = SetFrTimeTriggerMsg(channelName.toUtf8().data(), option, xlMsgfr->slotId, xlMsgfr->offset, xlMsgfr->repetition, xlMsgfr->data, xlMsgfr->length);
             if (ret)
-                return -1;
+                return -2;
             ret = EnableFrTimeTriggerMsg(channelName.toUtf8().data(), xlMsgfr->slotId, xlMsgfr->offset, xlMsgfr->repetition, true);
         }
         else
@@ -297,13 +300,13 @@ int spxl_transmit(const xl_device_t *device, const xl_msg_t *msg)
             ret = SendFrMsg(channelName.toUtf8().data(), option, xlMsgfr->slotId, xlMsgfr->offset, xlMsgfr->repetition, xlMsgfr->data, xlMsgfr->length);
         }
         if (ret)
-            return -1;
+            return -3;
         break;
     }
     default:
-        return -1;
+        return -4;
     }
-    return 0;
+    return 5;
 }
 
 int spxl_transmit_one(const xl_device_t *device, xl_msg_t *msg, xl_uint8_t *data, size_t data_length)

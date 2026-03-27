@@ -80,19 +80,19 @@ C_HANDLE Spxadaptor::getRecvHandle()
 int Spxadaptor::closePort()
 {
     int ret = 0;
-    for (const auto &canPort: canChns)
+    for (const auto &canPort: std::as_const(canChns))
     {
         ret = CloseChn(canPort.toLatin1().data());
         if (ret)
             return -1;
     }
-    for (const auto &canPort: linChns)
+    for (const auto &canPort: std::as_const(linChns))
     {
         ret = CloseChn(canPort.toLatin1().data());
         if (ret)
             return -1;
     }
-    for (const auto &canPort: frChns)
+    for (const auto &canPort: std::as_const(frChns))
     {
         ret = CloseChn(canPort.toLatin1().data());
         if (ret)

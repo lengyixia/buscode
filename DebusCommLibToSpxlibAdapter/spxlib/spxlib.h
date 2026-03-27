@@ -1,4 +1,4 @@
-#ifndef SPXLIB_H
+﻿#ifndef SPXLIB_H
 #define SPXLIB_H
 
 #include "spxlib_global.h"
@@ -454,7 +454,7 @@ void foo( void )
  * \defgroup spxl_open spxl_open
  * \ingroup spxl_ctrl
  */
-SPXLIB_EXPORT int   spxl_open(const xl_device_t *device);
+SPXLIB_EXPORT int   spxl_open(xl_device_t *device);
 
 //新增：设定下位机协议版本，5242、5252只支持V1协议，5612 支持V2协议，默认为V1协议
 SPXLIB_EXPORT int   spxl_set_comm_version(const xl_device_t *device,
