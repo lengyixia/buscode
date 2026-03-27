@@ -205,12 +205,10 @@ PortBasic::RecvResult CanPort::recvDataMessage(const SPData &data, const std::st
             memcpy(msg->data.normalLenData,data->data()+sizeof(MessageID)+3,dataleng);
             strncpy((char*)msg->chnName,portName.c_str(),MAX_PORTNAME_LEN);
 
-            auto&& IdCalcFunction=Usermanager->getCalIdFunc(portName);
-            if(IdCalcFunction)
+            std::string msgName;
+            bool calcRet=Usermanager->calcFrameName(portName,msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+            if(calcRet)
             {
-
-                std::string msgName;
-                IdCalcFunction(msg->option.FrOption.cycleCount,msg->m_Id,msgName);
                 strncpy(msg->frameName,msgName.c_str(),120);
             }
 

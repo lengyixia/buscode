@@ -315,3 +315,4 @@ int ListenSendPort::stopAutoTestPresent()
         sendAutoTesterPresentThread.join();
     return SUCCESS;
 }
+

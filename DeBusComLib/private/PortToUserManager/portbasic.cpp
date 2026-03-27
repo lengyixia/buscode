@@ -194,18 +194,15 @@ int PortBasic::readDataMessages(RxDataMessage *msg, c_uint32_t *realnum, std::ch
              msg[i].option.CanOption.option=pdt->at(2);
              msg[i].protocol=getBusFromProtocol((DeBusProtocol)pdt->at(0));
             }
+            strncpy((char*)msg[i].chnName,lastReadBuffer[i]->first.c_str(),MAX_PORTNAME_LEN);
 
-
-            auto&& IdCalcFunction=Usermanager->getCalIdFunc(lastReadBuffer[i]->first);
-            if(IdCalcFunction)
+            std::string msgName;
+            bool calcRet=Usermanager->calcFrameName(msg[i].chnName,msg[i].option.FrOption.cycleCount,msg[i].m_Id,msgName);
+            if(calcRet)
             {
-
-                std::string msgName;
-                IdCalcFunction(msg[i].option.FrOption.cycleCount,msg[i].m_Id,msgName);
                 strncpy(msg[i].frameName,msgName.c_str(),120);
             }
 
-            strncpy((char*)msg[i].chnName,lastReadBuffer[i]->first.c_str(),MAX_PORTNAME_LEN);
             msg[i].m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
             msg[i].m_timestamp.stamp.time_t=time_Us/1000000;
             msg[i].m_timestamp.stamp.microsecond=time_Us%1000;
@@ -300,16 +297,14 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, c_uint32_t *realnum, std::chrono
                 msg->m_Id.canId=changeEndian(msg->m_Id.canId);
                 msg->option.CanOption.option=pdt->at(2);
             }
+            strncpy(msg->chnName,lastReadBuffer[i]->first.c_str(),MAX_PORTNAME_LEN);
 
-            auto&& IdCalcFunction=Usermanager->getCalIdFunc(lastReadBuffer[i]->first);
-            if(IdCalcFunction)
+            std::string msgName;
+            bool calcRet=Usermanager->calcFrameName(lastReadBuffer[i]->first,msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+            if(calcRet)
             {
-                std::string msgName;
-                IdCalcFunction(msg->option.FrOption.cycleCount,msg->m_Id,msgName);
                 strncpy(msg->frameName,msgName.c_str(),120);
             }
-
-            strncpy(msg->chnName,lastReadBuffer[i]->first.c_str(),MAX_PORTNAME_LEN);
 
             msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
             msg->m_timestamp.stamp.time_t=time_Us/1000000;
@@ -402,17 +397,15 @@ int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, c_uint32_t *realnum, 
                     msg[index].protocol=getBusFromProtocol((DeBusProtocol)pdt->at(0));
                 }
 
+                strncpy((char*)msg[index].chnName,pda->first.c_str(),MAX_PORTNAME_LEN);
 
-                auto&& IdCalcFunction=Usermanager->getCalIdFunc(pda->first);
-                if(IdCalcFunction)
+                std::string msgName;
+                bool calcRet=Usermanager->calcFrameName(pda->first,msg[index].option.FrOption.cycleCount,msg[index].m_Id,msgName);
+                if(calcRet)
                 {
-
-                    std::string msgName;
-                    IdCalcFunction(msg[index].option.FrOption.cycleCount,msg[index].m_Id,msgName);
                     strncpy(msg[index].frameName,msgName.c_str(),120);
                 }
 
-                strncpy((char*)msg[index].chnName,pda->first.c_str(),MAX_PORTNAME_LEN);
                 msg[index].m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
                 msg[index].m_timestamp.stamp.time_t=time_Us/1000000;
                 msg[index].m_timestamp.stamp.microsecond=time_Us%1000;
@@ -525,11 +518,10 @@ int PortBasic::readDataMessagesBlocked(PRxMsgVec &vec, c_uint32_t *realnum, std:
                     msg->option.CanOption.option=pdt->at(2);
                 }
 
-                auto&& IdCalcFunction=Usermanager->getCalIdFunc(pdu->first);
-                if(IdCalcFunction)
+                std::string msgName;
+                bool calcRet=Usermanager->calcFrameName(pdu->first,msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+                if(calcRet)
                 {
-                    std::string msgName;
-                    IdCalcFunction(msg->option.FrOption.cycleCount,msg->m_Id,msgName);
                     strncpy(msg->frameName,msgName.c_str(),120);
                 }
 

@@ -173,14 +173,14 @@ PortBasic::RecvResult FlexrayPort::recvDataMessage(const SPData &data, const std
                 msg->m_Id.flexrayId.offset=0;
                 msg->m_Id.flexrayId.repetition=0;
             }
-            auto&& IdCalcFunction=Usermanager->getCalIdFunc(portName);
-            if(IdCalcFunction)
-            {
+            std::string msgName;
 
-                std::string msgName;
-                IdCalcFunction(msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+            bool calcRet=Usermanager->calcFrameName(portName,msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+            if(calcRet)
+            {
                 strncpy(msg->frameName,msgName.c_str(),120);
             }
+
             int dataleng=data->size()-3-sizeof(MessageID)-sizeof(TIMESTAMP)-sizeof(uint16_t);
             msg->dataLeng=dataleng;
             memcpy(msg->data.normalLenData,data->data()+sizeof(MessageID)+3,dataleng);

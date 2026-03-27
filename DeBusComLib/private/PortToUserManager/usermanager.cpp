@@ -25,8 +25,6 @@ UserManager::~UserManager()
     devRawDataCallBackMap.clear();
     lastDeviceErrorCode.clear();
 
-    IdCalFuncMap.clear();
-
     if(WizbusDbMngHandle)
     {
         gdl_Close(WizbusDbMngHandle);
@@ -906,10 +904,10 @@ void UserManager::registerIdCalcFunc(const std::string & port, const IdCalcFunc 
     IdCalFuncMap[port]=func;
 }
 
-void UserManager::delIdCalcFunc(const std::string &name)
+void UserManager::delIdCalcFunc(const std::string &portname)
 {
     std::unique_lock<std::shared_mutex> lock(CalcIdMutex);
-    IdCalFuncMap[name]=nullptr;
+    IdCalFuncMap.erase(portname);
 }
 
 int UserManager::requestFrMsgIndex(const std::string & port, const MessageID &id, int& index)
@@ -1036,10 +1034,14 @@ MODULE_HANDLE UserManager::getBinLogHandle()
     return binLogHandle;
 }
 
-IdCalcFunc UserManager::getCalIdFunc(const string &name)
+bool UserManager::calcFrameName(const string &chnName, int op, MessageID & id, string &msgName)
 {
-    std::shared_lock<std::shared_mutex> lock(CalcIdMutex);
-    return IdCalFuncMap[name];
+    std::shared_lock lock(CalcIdMutex);
+    auto iter=IdCalFuncMap.find(chnName);
+    if(iter==IdCalFuncMap.end())
+        return false;
+    iter->second(op,id,msgName);
+    return true;
 }
 
 void UserManager::setCalcCanE2eCallback(const string &name, CalcCanE2eCallbackFuncObj obj)

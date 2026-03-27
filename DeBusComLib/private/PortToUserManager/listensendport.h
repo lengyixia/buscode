@@ -34,6 +34,8 @@ public:
     virtual void packDiagnoseDataFrame(const TxDataMessage* message,uByteArray& dest)=0;
     int startAutoTesterPresent(uint8_t option,uint32_t maxDelay,DEAL_UDS_RESP_FUNC respCallbakc);
     int stopAutoTestPresent();
+
+    void setCalcFrameNameFunc(IdCalcFunc func);
 protected:    
     //发送端口配置相关命令
     virtual uByteArray packSendCommand(const uByteArray& command,bool isDiagnose,uByteArray& dest)=0;
@@ -79,6 +81,7 @@ protected:
 private:
     bool isAutoTesterRunning=false;
     std::thread sendAutoTesterPresentThread;
+
 
 
 };
