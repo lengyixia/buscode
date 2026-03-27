@@ -12,7 +12,7 @@ CONFIG += c++17
 #版本控制
 MAJOR_VERSION = 2
 MINOR_VERSION = 0
-RELEASE_VERSION = 16
+RELEASE_VERSION = 17
 DEFINES += APP_VERSION_MAJOR=$${MAJOR_VERSION}
 DEFINES += APP_VERSION_MINOR=$${MINOR_VERSION}
 DEFINES += APP_VERSION_RELEASE=$${RELEASE_VERSION}
@@ -22,6 +22,7 @@ DEFINES += APP_VERSION_RELEASE=$${RELEASE_VERSION}
 #生成一个临时文件，给用到version的文件调用，防止版本改变时，文件没及时重新编译
 #V2.0.15 修复一个加载CAN的ARXML数据库，添加ECU时，应该显示为CAN-FD帧，但是显示为CAN帧的问题
 #V2.0.16 修复flexray设定界面切换channel会导致崩溃问题，修复iengine在设备插拔时会崩溃的问题
+#V2.0.17 修复加载数据库并接收数据时，重新打开项目会导致崩溃问题，修复data window加载项目失败的问题
 APP_VERSION=V$${MAJOR_VERSION}.$${MINOR_VERSION}.$${RELEASE_VERSION}
 VERSION_HEADER = $$PWD/version_auto.h
 system(echo //justtoupdateversion$${APP_VERSION}>$${VERSION_HEADER})

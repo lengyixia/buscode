@@ -197,7 +197,7 @@ int spxl_flush_clients_by_device(const char *devname, char *ip, xl_uint16_t port
 
 int spxl_open(xl_device_t *device)
 {
-    const_cast<xl_device_t*>(device)->device = AdaptorMap.value(QString(device->serial),nullptr);
+    device->device = AdaptorMap.value(QString(device->serial),nullptr);
     if (!device->device)
     {
         const_cast<xl_device_t *>(device)->device = new Spxadaptor(device->serial);
