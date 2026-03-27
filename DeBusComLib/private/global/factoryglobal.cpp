@@ -82,6 +82,8 @@ DeBusProtocol getBusProtocol(PROTOCOL_T t)
   case BusLIN:return Proto_LIN;
   case BusFLEXRAY:return Proto_FLEXRAY;
   case BusETHERNET:return Proto_ETHERNET;
+  case BusA2B: return Proto_A2B;
+  case BusIOMODULE: return Proto_IOControl;
      break;
   default:
      return Proto_UNKNOWN;
@@ -110,6 +112,10 @@ PROTOCOL_T getBusFromProtocol(DeBusProtocol p)
      return
          BusETHERNET;
      break;
+  case Proto_A2B:
+      return BusA2B;
+  case Proto_IOControl:
+      return BusIOMODULE;
   default:
      return BusOTHER;
      break;

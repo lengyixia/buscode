@@ -167,7 +167,7 @@ void MappingPage::onEthNumChange(int num)
 
 void MappingPage::onA2BNumChange(int num)
 {
-    setControlRowNum(A2B,ui->ethernetLayout,"A2B",num);
+    setControlRowNum(A2B,ui->ethernetLayout_5,"A2B",num);
     ui->a2bNumberSbox->setValue(num);
 }
 

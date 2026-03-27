@@ -66,6 +66,7 @@ public:
     bool isNF() { return m_nf; }
     bool isPP() { return m_pp; }
     QByteArray getMessage() { return m_message; }
+    QByteArray& getMessageRef() { return m_message; }
     int getMessageLen() { return m_message.size(); }
     quint8 getBitData(int column) const { return m_message[column]; }
     bool isEnable() { return m_enable; }
