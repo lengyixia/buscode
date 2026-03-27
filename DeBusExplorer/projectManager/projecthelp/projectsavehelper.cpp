@@ -697,7 +697,7 @@ void ProjectSaveHelper::saveDataWindow(const QString &path, bool isExport)
             else
             {
                 // sigpath: frame-signame
-                restoreContent = chnName + ":" + sigPath;
+                restoreContent = sigPath;
             }
             const QString rowName = QString("Row%1").arg(j);
             pageArray->setAttribute(rowName, restoreContent);
