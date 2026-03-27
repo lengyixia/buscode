@@ -102,6 +102,8 @@ bool ProjectSaveHelper::checkSaveProject()
     closeDialog(m_mainWindow->mappingpage);
     closeDialog(m_mainWindow->databasepage);
     closeDialog(m_mainWindow->m_devConfig);
+    DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
+    dbObj.unLoadAllDatabases();
 
     m_mainWindow->databasepage->clearAllPathDisp();
 
@@ -119,9 +121,6 @@ bool ProjectSaveHelper::checkSaveProject()
     {
         dlManager.unbindChannel(it.key());
     }
-
-    DataBaseManager &dbObj = AppSingleton<DataBaseManager>::instance();
-    dbObj.unLoadAllDatabases();
 
     auto &pythonHandler = AppSingleton<PythonHandlerControl>::instance();
     pythonHandler.clearPythonHandler();
@@ -698,7 +697,7 @@ void ProjectSaveHelper::saveDataWindow(const QString &path, bool isExport)
             else
             {
                 // sigpath: frame-signame
-                restoreContent = chnName + ":" + sigPath;
+                restoreContent = sigPath;
             }
             const QString rowName = QString("Row%1").arg(j);
             pageArray->setAttribute(rowName, restoreContent);

@@ -469,6 +469,8 @@ void PanelSiganalDisplayDialog::setMsgSignalItemVisibility(const QByteArray &vis
                 if(item->data(SIGNAL_PROTOCOL).toInt()!=SOMEIP_FRM)
                 {
                     auto type=item->data(SIGNAL_TYPE).toInt();
+                    if (type == 255)
+                        return;
                     setItemVisibilityFlags(item,visibleArray.at(type));
                 }
                 else //对于someip，这一层为field

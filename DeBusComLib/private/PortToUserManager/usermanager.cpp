@@ -904,12 +904,14 @@ void UserManager::registerIdCalcFunc(const std::string & port, const IdCalcFunc 
         return;
     std::unique_lock<std::shared_mutex> lock(CalcIdMutex);
     IdCalFuncMap[port]=func;
+    cout<<"regester:"<<port<<endl;
 }
 
 void UserManager::delIdCalcFunc(const std::string &portname)
 {
     std::unique_lock<std::shared_mutex> lock(CalcIdMutex);
     IdCalFuncMap.erase(portname);
+    cout<<"erease:"<<portname<<endl;
 }
 
 int UserManager::requestFrMsgIndex(const std::string & port, const MessageID &id, int& index)
