@@ -900,6 +900,8 @@ void UserManager::packCanDataMsg(int chnNum, const TxDataMessage *msg, std::vect
 
 void UserManager::registerIdCalcFunc(const std::string & port, const IdCalcFunc &func)
 {
+    if(port.empty())
+        return;
     std::unique_lock<std::shared_mutex> lock(CalcIdMutex);
     IdCalFuncMap[port]=func;
 }
