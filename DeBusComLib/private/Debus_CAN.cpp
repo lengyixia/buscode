@@ -1084,6 +1084,10 @@ int  GetCanEcuListInDb(const char *chnName, char *ecuName, c_uint16_t length)
 
 int  SetCanDbHandle(const char *chnName, PDatabase handle,int handleType)
 {
+    if(!handle) //为清除handle
+    {
+        return UnloadCanDbFile(chnName);
+    }
     typedef int(*FUNC)(const char *, PDatabase );
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbSetDbcByChn");
     if(!func)
@@ -1091,11 +1095,6 @@ int  SetCanDbHandle(const char *chnName, PDatabase handle,int handleType)
     int ret=func(chnName,handle);
     if(ret)
         return ret;
-    if(!handle) //为清除handle
-    {
-        Usermanager->delIdCalcFunc(chnName);
-        return SUCCESS;
-    }
 
     typedef int(*FUNC2)(const char*,std::function<void (int,MessageID &,std::string &)>& func);
     FUNC2 fun2=(FUNC2)Usermanager->getDatabaseFuncAddr("dbGetCanChnCalcIdFunc");
