@@ -25203,7 +25203,7 @@ QTreeWidget {
        </item>
       </layout>
      </widget>
-     <widget class="QWidget" name="page_8">
+     <widget class="QWidget" name="A2BSettings">
       <layout class="QVBoxLayout" name="verticalLayout_74" stretch="0">
        <item>
         <widget class="QGroupBox" name="gb_A2b">
@@ -25223,9 +25223,9 @@ QTreeWidget {
              <property name="geometry">
               <rect>
                <x>0</x>
-               <y>0</y>
+               <y>-245</y>
                <width>840</width>
-               <height>760</height>
+               <height>759</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_77">
@@ -25335,7 +25335,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QLineEdit" name="le_upSlots"/>
+                    <widget class="QLineEdit" name="le_mupSlots"/>
                    </item>
                   </layout>
                  </item>
@@ -25367,7 +25367,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QSpinBox" name="spinBox"/>
+                    <widget class="QComboBox" name="cb_upSlotSize"/>
                    </item>
                   </layout>
                  </item>
@@ -25399,7 +25399,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QSpinBox" name="spinBox_2"/>
+                    <widget class="QComboBox" name="cb_dnSlotSize"/>
                    </item>
                   </layout>
                  </item>
@@ -25436,7 +25436,7 @@ QTreeWidget {
                       </widget>
                      </item>
                      <item>
-                      <widget class="QComboBox" name="comboBox">
+                      <widget class="QComboBox" name="cb_tdmType">
                        <item>
                         <property name="text">
                          <string>A2B</string>
@@ -25473,7 +25473,7 @@ QTreeWidget {
                       </widget>
                      </item>
                      <item>
-                      <widget class="QComboBox" name="comboBox_3">
+                      <widget class="QComboBox" name="cb_tdmMode">
                        <item>
                         <property name="text">
                          <string>TDM2</string>
@@ -25530,7 +25530,7 @@ QTreeWidget {
                       </widget>
                      </item>
                      <item>
-                      <widget class="QComboBox" name="comboBox_7">
+                      <widget class="QComboBox" name="cb_tdmSize">
                        <item>
                         <property name="text">
                          <string>16</string>
@@ -25578,7 +25578,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QLineEdit" name="lineEdit_37"/>
+                    <widget class="QLineEdit" name="le_dnMask3"/>
                    </item>
                    <item>
                     <widget class="QToolButton" name="tb_leftChannel_5">
@@ -25611,7 +25611,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QLineEdit" name="lineEdit_41"/>
+                    <widget class="QLineEdit" name="le_upMask3"/>
                    </item>
                    <item>
                     <widget class="QToolButton" name="tb_leftChannel_9">
@@ -25644,7 +25644,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QLineEdit" name="lineEdit_34"/>
+                    <widget class="QLineEdit" name="le_dnMask0"/>
                    </item>
                    <item>
                     <widget class="QToolButton" name="tb_leftChannel_2">
@@ -25677,7 +25677,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QCheckBox" name="checkBox_5">
+                    <widget class="QCheckBox" name="cb_rx1">
                      <property name="text">
                       <string/>
                      </property>
@@ -25707,7 +25707,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QLineEdit" name="le_ldnslots_5"/>
+                    <widget class="QLineEdit" name="le_lupSlots"/>
                    </item>
                   </layout>
                  </item>
@@ -25733,7 +25733,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QLineEdit" name="le_ldnslots_4"/>
+                    <widget class="QLineEdit" name="le_supSlots"/>
                    </item>
                   </layout>
                  </item>
@@ -25759,7 +25759,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QLineEdit" name="lineEdit_35"/>
+                    <widget class="QLineEdit" name="le_dnMask1"/>
                    </item>
                    <item>
                     <widget class="QToolButton" name="tb_leftChannel_3">
@@ -25792,7 +25792,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QLineEdit" name="le_ldnslots_8"/>
+                    <widget class="QLineEdit" name="le_slotfmt"/>
                    </item>
                   </layout>
                  </item>
@@ -25818,7 +25818,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QLineEdit" name="lineEdit_39"/>
+                    <widget class="QLineEdit" name="le_upMask1"/>
                    </item>
                    <item>
                     <widget class="QToolButton" name="tb_leftChannel_7">
@@ -25851,7 +25851,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QCheckBox" name="checkBox_8">
+                    <widget class="QCheckBox" name="cb_tx1">
                      <property name="text">
                       <string/>
                      </property>
@@ -25881,7 +25881,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QLineEdit" name="le_ldnslots_6"/>
+                    <widget class="QLineEdit" name="le_dnoffset"/>
                    </item>
                   </layout>
                  </item>
@@ -25907,7 +25907,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QLineEdit" name="le_ldnslots_2"/>
+                    <widget class="QLineEdit" name="le_ldnSlots"/>
                    </item>
                   </layout>
                  </item>
@@ -25933,7 +25933,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QCheckBox" name="checkBox_4">
+                    <widget class="QCheckBox" name="cb_dnMasken">
                      <property name="text">
                       <string/>
                      </property>
@@ -25963,7 +25963,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QLineEdit" name="le_ldnslots_7"/>
+                    <widget class="QLineEdit" name="le_upOffset"/>
                    </item>
                   </layout>
                  </item>
@@ -25989,7 +25989,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QLineEdit" name="lineEdit_40"/>
+                    <widget class="QLineEdit" name="le_upMask2"/>
                    </item>
                    <item>
                     <widget class="QToolButton" name="tb_leftChannel_8">
@@ -26048,7 +26048,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QLineEdit" name="lineEdit_38"/>
+                    <widget class="QLineEdit" name="le_upMask0"/>
                    </item>
                    <item>
                     <widget class="QToolButton" name="tb_leftChannel_6">
@@ -26081,7 +26081,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QLineEdit" name="lineEdit_36"/>
+                    <widget class="QLineEdit" name="le_dnMask2"/>
                    </item>
                    <item>
                     <widget class="QToolButton" name="tb_leftChannel_4">
@@ -26116,7 +26116,7 @@ QTreeWidget {
                       </widget>
                      </item>
                      <item>
-                      <widget class="QLineEdit" name="le_ldnslots_3"/>
+                      <widget class="QLineEdit" name="le_sdnSlots"/>
                      </item>
                     </layout>
                    </item>
@@ -26144,7 +26144,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QDoubleSpinBox" name="doubleSpinBox"/>
+                    <widget class="QDoubleSpinBox" name="db_wireLength"/>
                    </item>
                   </layout>
                  </item>
@@ -26186,7 +26186,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QComboBox" name="comboBox_6">
+                    <widget class="QComboBox" name="cb_inputObj">
                      <property name="minimumSize">
                       <size>
                        <width>170</width>
@@ -26242,7 +26242,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QLineEdit" name="lineEdit_33"/>
+                    <widget class="QLineEdit" name="le_leftChannels"/>
                    </item>
                    <item>
                     <widget class="QToolButton" name="tb_leftChannel">
@@ -26275,7 +26275,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QSlider" name="horizontalSlider_2">
+                    <widget class="QSlider" name="hs_volume1">
                      <property name="orientation">
                       <enum>Qt::Horizontal</enum>
                      </property>
@@ -26312,7 +26312,7 @@ QTreeWidget {
                     </widget>
                    </item>
                    <item>
-                    <widget class="QLineEdit" name="lineEdit_32"/>
+                    <widget class="QLineEdit" name="le_rightChannels"/>
                    </item>
                    <item>
                     <widget class="QToolButton" name="tb_rightChannel">
@@ -26368,7 +26368,7 @@ QTreeWidget {
                         </widget>
                        </item>
                        <item>
-                        <widget class="QLineEdit" name="lineEdit_52"/>
+                        <widget class="QLineEdit" name="le_frequence"/>
                        </item>
                       </layout>
                      </item>
@@ -26386,7 +26386,7 @@ QTreeWidget {
                 </property>
                 <layout class="QVBoxLayout" name="verticalLayout_78">
                  <item>
-                  <layout class="QGridLayout" name="gridLayout_12" columnstretch="1,1,0" columnminimumwidth="0,0,0">
+                  <layout class="QGridLayout" name="gridLayout_12" columnstretch="1,1" columnminimumwidth="0,0">
                    <item row="1" column="0">
                     <layout class="QHBoxLayout" name="horizontalLayout_203">
                      <item>
@@ -26409,7 +26409,7 @@ QTreeWidget {
                       </widget>
                      </item>
                      <item>
-                      <widget class="QComboBox" name="comboBox_4">
+                      <widget class="QComboBox" name="cb_leftChannel">
                        <property name="minimumSize">
                         <size>
                          <width>0</width>
@@ -26442,7 +26442,7 @@ QTreeWidget {
                       </widget>
                      </item>
                      <item>
-                      <widget class="QSlider" name="horizontalSlider">
+                      <widget class="QSlider" name="hs_volume2">
                        <property name="orientation">
                         <enum>Qt::Horizontal</enum>
                        </property>
@@ -26479,7 +26479,7 @@ QTreeWidget {
                       </widget>
                      </item>
                      <item>
-                      <widget class="QComboBox" name="comboBox_5">
+                      <widget class="QComboBox" name="cb_rightChannel">
                        <property name="minimumSize">
                         <size>
                          <width>0</width>

@@ -454,6 +454,8 @@ void DeviceConfig::on_btnApply_clicked()
     case IndexSomeIpSettings:
         configSomeipSetting();
         break;
+    case IndexA2BSettings:
+        break;
     default:
         Q_ASSERT(false);
         break;
@@ -4647,42 +4649,213 @@ void DeviceConfig::configSomeipSetting()
     }
 }
 
+void DeviceConfig::configA2BSettings()
+{
+    if(ui->gb_A2b->title().split(":").size()<2)
+        return;
+    if(!ui->gb_A2b->isEnabled()) return;
+    const QString rChnName = ui->gb_A2b->title().split(":")[1];
+    if(rChnName.isEmpty()) return;
+    int ret = 0;
+
+    auto workMode = ui->rb_masterMode->isChecked()? true: false;
+    if (workMode)
+    {
+        c_uint8_t upSlotSize = ui->cb_upSlotSize->currentIndex();
+        c_uint8_t downSlotSize = ui->cb_dnSlotSize->currentIndex();
+        ret = setSlotBitSize(rChnName.toUtf8().data(), downSlotSize, upSlotSize);
+        if (ret)
+            return;
+
+        c_uint8_t upSlotNumber = ui->le_mupSlots->text().toUInt();
+        c_uint8_t downSlotNumber = ui->le_mDnslots->text().toUInt();
+        ret = setSlotsNumber(rChnName.toUtf8().data(), downSlotNumber, upSlotNumber);
+        if (ret)
+            return;
+
+        QList<A2BSlaveNodePara> paraList;
+        for (int i = 0; i < ui->cb_subNodes->count(); ++i)
+        {
+            A2BSlaveNodePara para;
+            para.slaveIndex = i;
+            para.dnMask0 = ui->le_dnMask0->text().toUInt();
+            para.dnMask1 = ui->le_dnMask1->text().toUInt();
+            para.dnMask2 = ui->le_dnMask2->text().toUInt();
+            para.dnMask3 = ui->le_dnMask3->text().toUInt();
+
+            para.upMask0 = ui->le_upMask0->text().toUInt();
+            para.upMask1 = ui->le_upMask1->text().toUInt();
+            para.upMask2 = ui->le_upMask2->text().toUInt();
+            para.upMask3 = ui->le_upMask3->text().toUInt();
+
+            para.idnSlots = 0x0;
+            para.idnSlots |= ui->le_ldnSlots->text().toUInt();
+            para.idnSlots |= ui->cb_dnMasken->isChecked() << 7;
+            para.iupSlots = ui->le_lupSlots->text().toUInt();
+            para.fmtSlot = ui->le_slotfmt->text().toUInt();
+            paraList.push_back(para);
+        }
+        ret = setSlavePara(rChnName.toUtf8().data(), paraList.toVector().data(), paraList.size());
+        if (ret)
+            return;
+
+        // TDM Config
+        c_uint8_t tdmType = ui->cb_tdmType->currentIndex();        c_uint8_t tdmMode = ui->cb_tdmMode->currentText().toUInt();
+        c_uint8_t tdmSize = ui->cb_tdmSize->currentText().toUInt();
+        ret = setTDMPara(rChnName.toUtf8().data(), tdmType, tdmMode, tdmSize);
+        if (ret)
+            return;
+
+        // Input Setup
+        c_uint8_t innerSource = ui->cb_inputObj->currentIndex();
+        ret = setAudioInputSource(rChnName.toUtf8().data(), innerSource);
+        if (ret)
+            return;
+        c_uint8_t volume = ui->hs_volume1->value();
+        ret = setAudioInputVolume(rChnName.toUtf8().data(), ui->checkBox_3->isChecked(), volume);
+        if (ret)
+            return;
+        QList<c_uint8_t> leftIndexList, rightIndexList;
+        QStringList leftChannelList = ui->le_leftChannels->text().split(",");
+        QStringList rightChannelList = ui->le_rightChannels->text().split(",");
+        for (const auto &leftChannel: leftChannelList)
+        {
+            leftIndexList.push_back(leftChannel.toUInt());
+        }
+        for (const auto &rightChannel: rightChannelList)
+        {
+            rightIndexList.push_back(rightChannel.toUInt());
+        }
+        ret = setAudioInputSlotsMapping(rChnName.toUtf8().data(), leftIndexList.toVector().data(), leftIndexList.size(), rightIndexList.toVector().data(), rightIndexList.size());
+        if (ret)
+            return;
+
+        // 如果Input输入为内置音源，需要设置频率参数
+        if (innerSource)
+        {
+            c_uint8_t frequence = ui->le_frequence->text().toUInt();
+            ret = setInsideAudioSourceFrequency(rChnName.toUtf8().data(), frequence);
+            if (ret)
+                return;
+        }
+        ret = setAudioOutputSlots(rChnName.toUtf8().data(), ui->cb_leftChannel->currentData(Qt::UserRole + 1).toInt(), ui->cb_rightChannel->currentData(Qt::UserRole + 1).toInt());
+        if (ret)
+            return;
+
+        ret = setAudioOutputVolume(rChnName.toUtf8().data(), ui->hs_volume2->value(), ui->checkBox_2->isChecked());
+        if (ret)
+            return;
+
+    }
+
+}
+
 void DeviceConfig::queryA2BSettings(int chnIdx)
 {
+    const QString vChnName = QString("A2B-%1").arg(chnIdx);
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
+    if(rChnName.isEmpty()) return;
+    char devNames[255];
+    int ret = GetDeviceNameByChn(rChnName.toLatin1().data(),devNames,255);
+    QString deviceName(devNames);
+    if(!ret)
+        ui->gb_A2b->setTitle(deviceName+":"+rChnName);
+    else
+    {
+        ui->gb_A2b->setTitle(vChnName);
+        return;
+    }
+    // 成功获取到设备名称让界面使能
     ui->gb_A2b->setEnabled(true);
-//    const QString vChnName = QString("A2B-%1").arg(chnIdx);
-//    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
-//    if(rChnName.isEmpty()) return;
-//    char devNames[255];
-//    int ret = GetDeviceNameByChn(rChnName.toLatin1().data(),devNames,255);
-//    QString deviceName(devNames);
-//    if(!ret)
-//        ui->gb_A2b->setTitle(deviceName+":"+rChnName);
-//    else
-//    {
-//        ui->gb_A2b->setTitle(vChnName);
-//        return;
-//    }
-//    ui->gb_A2b->setEnabled(true);
-//    c_uint8_t workMode = 0;
-//    ret = getA2BWorkMode(rChnName.toUtf8().data(), &workMode);
-//    if (ret)
-//    {
-//        qDebug() << __LINE__ << ret << workMode;
-//    }
-//    if (workMode)
-//    {
-//        ui->rb_masterMode->setChecked(true);
-//    }
-//    else
-//    {
-//        ui->rb_slaveMode->setChecked(true);
-//    }
-//    onA2BModeSwitch(workMode);
-//    if (workMode)
-//    {
+    c_uint8_t workMode = 0;
+    ret = getA2BWorkMode(rChnName.toUtf8().data(), &workMode);
+    if (ret)
+    {
+        qDebug() << __LINE__ << ret << workMode;
+    }
+    if (workMode)
+    {
+        ui->rb_masterMode->setChecked(true);
+    }
+    else
+    {
+        ui->rb_slaveMode->setChecked(true);
+    }
+    // 根据工作模式切换页面控件的有效性
+    onA2BModeSwitch(workMode);
+    // 获取TDMConfig信息
+    c_uint8_t tdmMode = 0, tdmSize = 0;
+    ret = getTDMPara(rChnName.toUtf8().data(), 0, &tdmMode, &tdmSize);
+    if (ret)
+        return;
+    ui->cb_tdmType->setCurrentIndex(0);
+    ui->cb_tdmMode->setCurrentIndex(tdmMode);
+    ui->cb_tdmSize->setCurrentIndex(tdmSize);
+    // 获取Input Setup信息
+    c_uint8_t inputSource = 0;
+    ret = getAudioInputSource(rChnName.toUtf8().data(), &inputSource);
+    if (ret)
+        return;
+    ui->cb_inputObj->setCurrentIndex(inputSource);
+    c_uint8_t isSilent = 0;
+    c_int16_t inputVolume = 0;
+    ret = getAudioInputVolume(rChnName.toUtf8().data(), &isSilent, &inputVolume);
+    if (ret)
+        return;
+    ui->hs_volume1->setValue(inputVolume);
+    ui->checkBox_3->setChecked(isSilent);
+    c_uint8_t leftChannels[255], rightChannels[255];
+    c_uint8_t leftChannelNumber, rightChannelNumber;
+    ret = getAudioInputSlotsMapping(rChnName.toUtf8().data(), leftChannels, &leftChannelNumber, rightChannels, &rightChannelNumber);
+    if (ret)
+        return;
+    QStringList leftChannelStrs, rightChannelStrs;
+    for (int i = 0; i < leftChannelNumber; i++)
+    {
+        leftChannelStrs.push_back(QString::number(leftChannels[i]));
+    }
+    for (int i = 0; i < rightChannelNumber; i++)
+    {
+        rightChannelStrs.push_back(QString::number(rightChannels[i]));
+    }
+    ui->le_leftChannels->setText(leftChannelStrs.join(","));
+    ui->le_rightChannels->setText(rightChannelStrs.join(","));
+    // 如果是内置声源还要获取其频率信息
+    if (inputSource)
+    {
+        c_int16_t frequency = 0;
+        ret = getInsideAudioSourceFrequency(rChnName.toUtf8().data(), &frequency);
+        if (ret)
+            return;
+        ui->le_frequence->setText(QString::number(frequency));
+    }
+    // 获取Output Setup信息
+    c_uint8_t leftChannelslots, rightChannelslots;
+    ret = getAudioOutputSlots(rChnName.toUtf8().data(), &leftChannelslots, &rightChannelslots);
+    if (ret)
+        return;
+    ui->cb_leftChannel->setCurrentIndex(leftChannelslots);
+    ui->cb_rightChannel->setCurrentIndex(rightChannelslots);
+    c_uint8_t isSilent2;
+    c_int16_t volume2;
+    ret = getAudioInputVolume(rChnName.toUtf8().data(), &isSilent2, &volume2);
+    if (ret)
+        return;
+    ui->hs_volume2->setValue(volume2);
+    ui->checkBox_2->setChecked(isSilent2);
 
-//    }
+    // 获取Master信息
+    c_uint8_t downSlotsNumber = 0, upSlotsNumber = 0;
+    c_uint8_t downSlotsBitSize = 0, upSlotsBitSize = 0;
+    ret = getSlotsNumber(rChnName.toUtf8().data(), &downSlotsNumber, &upSlotsNumber);
+    if (ret)
+        return;
+    ui->le_mupSlots->setText(QString::number(upSlotsNumber));
+    ui->le_mDnslots->setText(QString::number(downSlotsNumber));
+    ret = getSlotBitSize(rChnName.toUtf8().data(), &downSlotsBitSize, &upSlotsBitSize);
+    if (ret)
+        return;
+
 }
 
 bool DeviceConfig::hasInterfaceConflict(QString &conflictInterface)

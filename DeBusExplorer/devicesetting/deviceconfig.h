@@ -270,6 +270,7 @@ private:
     //SOMEIP 设置页面
     void querySomeipSetting();
     void configSomeipSetting();
+    void configA2BSettings();
 
     // A2BSettings页面
     void queryA2BSettings(int chnIdx);
