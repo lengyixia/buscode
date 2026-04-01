@@ -368,6 +368,8 @@ void foo( void )
  */
 SPXLIB_EXPORT int   spxl_find_alldevs(xl_device_t *devices, size_t *count);
 
+SPXLIB_EXPORT int   spxl_find_all_lin_devs(xl_device_t *devices, size_t *count);
+
 /*!
  * spxlibc.h
  * <pre>

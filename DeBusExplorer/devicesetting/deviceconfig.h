@@ -454,6 +454,16 @@ private slots:
     // mode: 0 Master 1 Slave
     void onA2BModeSwitch(int mode);
 
+    void on_rb_masterMode_toggled(bool checked);
+
+    void on_rb_slaveMode_toggled(bool checked);
+
+    void on_pb_discovery_clicked();
+
+    void on_pb_subNodeConfig_clicked();
+
+    void on_ck_consumeocontribute_toggled(bool checked);
+
 signals:
     void deviceNumChanged(const QString  names);
 private:

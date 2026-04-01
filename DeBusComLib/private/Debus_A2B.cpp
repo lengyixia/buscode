@@ -18,10 +18,12 @@ enum A2B_CONFIG_COMMAND{
     SET_SLOT_NUMBER,
     SET_PDM_PARA,
     SET_SLAVE_NODE_WIRE_LENGTH,
+    SET_RESP_CYCLE,
     FIND_SLAVE_NODES,
     SET_SLAVE_PARA,
     CONFIG_SLAVE_PARA_TO_SLAVE,
-
+    SET_LOCAL_PARA,
+    SET_TXRX_ENABLE,
     USER_CMD=0xF0,
 };
 
@@ -493,5 +495,62 @@ int configSlaveParaToNodes(const c_int8_t *chnName)
     std::string port(chnName);
     uByteArray arr={CONFIG_SLAVE_PARA_TO_SLAVE};
     int ret=sendA2BSetCommandCheckOk(port,arr);
+    return ret;
+}
+
+int setLocalNodePara(const c_int8_t *chnName, const A2BLocalNodePara *para)
+{
+    std::string port(chnName);
+    uByteArray arr={SET_LOCAL_PARA};
+    pushToVector(arr,para->dnSlots);
+    pushToVector(arr,para->upSlots);
+    pushToVector(arr,para->i2sgCfg);
+    pushToVector(arr,para->i2sCfg);
+    pushToVector(arr,para->idnSlots);
+    pushToVector(arr,para->iupSlots);
+    pushToVector(arr,para->i2cCfg);
+    pushToVector(arr,para->upMask0);
+    pushToVector(arr,para->upMask1);
+    pushToVector(arr,para->upMask2);
+    pushToVector(arr,para->upMask3);
+    pushToVector(arr,para->upOffset);
+    pushToVector(arr,para->dnMask0);
+    pushToVector(arr,para->dnMask1);
+    pushToVector(arr,para->dnMask2);
+    pushToVector(arr,para->dnMask3);
+    pushToVector(arr,para->dnOffset);
+    pushToVector(arr,para->fmtSlot);
+    int ret=sendA2BSetCommandCheckOk(port,arr);
+    return ret;
+}
+
+int setTx1Rx1Enable(const c_int8_t *chnName, c_uint8_t enable)
+{
+    std::string port(chnName);
+    uByteArray arr={SET_TXRX_ENABLE};
+    pushToVector(arr, enable);
+    int ret = sendA2BSetCommandCheckOk(port, arr);
+    return ret;
+}
+
+int getTx1Rx1Enable(const c_int8_t *chnName, c_uint8_t *enable)
+{
+    std::string port(chnName);
+    uByteArray arr = {SET_TXRX_ENABLE};
+    uByteArray response;
+    int ret = sendA2BSetCommandWaitResponse(port, arr, response, MAX_RESPONSE_TIME);
+    if (!ret)
+    {
+        return parseDataToPara(response ,0 ,*enable)? SUCCESS: ERR_DEVICE_RESPONSE_INVALID;
+    }
+    return ret;
+}
+
+int setRespCycle(const c_int8_t *chnName, c_uint8_t respcycle)
+{
+    std::string port(chnName);
+    uByteArray arr = {SET_RESP_CYCLE};
+    pushToVector(arr, respcycle);
+    int ret = sendA2BSetCommandCheckOk(port, arr);
     return ret;
 }
