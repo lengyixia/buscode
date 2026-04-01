@@ -135,7 +135,7 @@ void VbfFileManagerDialog::on_toolButton_flashingFileConfig_clicked()
         if (itemRole == FILE_ITEM)
         {
             DyUdsDownloadLib::ProgrammingFileHandle handle = curIndex.data(RESTORE_HANDLE).toULongLong();
-            FlashingFileConfigDialog dialog(FlushConfigWidgetType::FileFlushConfigDialog, handle);
+            UserServiceConfigDialog dialog(FlushConfigWidgetType::FileFlushConfigDialog, handle);
             dialog.getFlashingConfig();
         }
     }

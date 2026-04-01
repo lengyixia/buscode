@@ -255,7 +255,7 @@ void MainWindow::on_toolButton_fileConfig_clicked()
 
 void MainWindow::on_toolButton_configUserService_clicked()
 {
-    FlashingFileConfigDialog dialog(FlushConfigWidgetType::FlushConfigDialog);
+    UserServiceConfigDialog dialog(FlushConfigWidgetType::FlushConfigDialog);
     dialog.getFlashingConfig();
 }
 

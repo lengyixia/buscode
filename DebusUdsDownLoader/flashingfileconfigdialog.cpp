@@ -56,7 +56,7 @@ QString byteArrayToHexString(const QByteArray &byteArray, bool uppercase = true,
     return hexStr;
 }
 
-FlashingFileConfigDialog::FlashingFileConfigDialog(FlushConfigWidgetType widgetType, const DyUdsDownloadLib::ProgrammingFileHandle &handle, QWidget *parent) :
+UserServiceConfigDialog::UserServiceConfigDialog(FlushConfigWidgetType widgetType, const DyUdsDownloadLib::ProgrammingFileHandle &handle, QWidget *parent) :
     QDialog(parent),
     ui(new Ui::FlashingFileConfigDialog),
     m_widgetType(widgetType), m_handle(handle)
@@ -73,7 +73,7 @@ FlashingFileConfigDialog::FlashingFileConfigDialog(FlushConfigWidgetType widgetT
     initTablewidget();
 }
 
-int FlashingFileConfigDialog::getFlashingConfig()
+int UserServiceConfigDialog::getFlashingConfig()
 {
     if (exec() == QDialog::Accepted)
     {
@@ -137,42 +137,42 @@ int FlashingFileConfigDialog::getFlashingConfig()
     return 0;
 }
 
-FlashingFileConfigDialog::~FlashingFileConfigDialog()
+UserServiceConfigDialog::~UserServiceConfigDialog()
 {
     delete ui;
 }
 
-void FlashingFileConfigDialog::on_toolButton_bAddServiec_clicked()
+void UserServiceConfigDialog::on_toolButton_bAddServiec_clicked()
 {
     addServiceOnTablewidget(ui->tableWidget_beforeflashing);
 }
 
-void FlashingFileConfigDialog::on_toolButton_bDeleteService_clicked()
+void UserServiceConfigDialog::on_toolButton_bDeleteService_clicked()
 {
     delServiceOnTablewidget(ui->tableWidget_beforeflashing);
 }
 
-void FlashingFileConfigDialog::on_toolButton_bUpperService_clicked()
+void UserServiceConfigDialog::on_toolButton_bUpperService_clicked()
 {
     upperServiceOnTablewidget(ui->tableWidget_beforeflashing);
 }
 
-void FlashingFileConfigDialog::on_toolButton_aAddService_clicked()
+void UserServiceConfigDialog::on_toolButton_aAddService_clicked()
 {
     addServiceOnTablewidget(ui->tableWidget_afterflashing);
 }
 
-void FlashingFileConfigDialog::on_toolButton_aDeleteService_clicked()
+void UserServiceConfigDialog::on_toolButton_aDeleteService_clicked()
 {
     delServiceOnTablewidget(ui->tableWidget_afterflashing);
 }
 
-void FlashingFileConfigDialog::on_toolButton_aUpperService_clicked()
+void UserServiceConfigDialog::on_toolButton_aUpperService_clicked()
 {
     upperServiceOnTablewidget(ui->tableWidget_beforeflashing);
 }
 
-void FlashingFileConfigDialog::addServiceOnTablewidget(QTableWidget *widget)
+void UserServiceConfigDialog::addServiceOnTablewidget(QTableWidget *widget)
 {
     auto row = widget->rowCount();
     widget->setRowCount(row + 1);
@@ -182,7 +182,7 @@ void FlashingFileConfigDialog::addServiceOnTablewidget(QTableWidget *widget)
     widget->setItem(row, 3, new QTableWidgetItem(""));
 }
 
-void FlashingFileConfigDialog::delServiceOnTablewidget(QTableWidget *widget)
+void UserServiceConfigDialog::delServiceOnTablewidget(QTableWidget *widget)
 {
     auto selRows = widget->selectedItems();
     if (selRows.size() < 1) return;
@@ -190,7 +190,7 @@ void FlashingFileConfigDialog::delServiceOnTablewidget(QTableWidget *widget)
     widget->removeRow(selRow);
 }
 
-void FlashingFileConfigDialog::upperServiceOnTablewidget(QTableWidget *widget)
+void UserServiceConfigDialog::upperServiceOnTablewidget(QTableWidget *widget)
 {
     widget->blockSignals(true);
     int currentRow = widget->currentRow();
@@ -208,7 +208,7 @@ void FlashingFileConfigDialog::upperServiceOnTablewidget(QTableWidget *widget)
     widget->blockSignals(false);
 }
 
-void FlashingFileConfigDialog::initTablewidget()
+void UserServiceConfigDialog::initTablewidget()
 {
     UserDefineService serviceFlush[32];
     int realLength;

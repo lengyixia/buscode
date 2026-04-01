@@ -10,7 +10,7 @@
 class QListWidgetItem;
 class ProjectLoader;
 class ProjectSaver;
-class FlashingFileConfigDialog;
+class UserServiceConfigDialog;
 class QTreeWidgetItem;
 class ActivePeriodicMessage;
 
