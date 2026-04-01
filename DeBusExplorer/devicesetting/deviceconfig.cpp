@@ -454,6 +454,8 @@ void DeviceConfig::on_btnApply_clicked()
     case IndexSomeIpSettings:
         configSomeipSetting();
         break;
+    case IndexA2BSettings:
+        break;
     default:
         Q_ASSERT(false);
         break;
@@ -4647,42 +4649,170 @@ void DeviceConfig::configSomeipSetting()
     }
 }
 
+void DeviceConfig::configA2BSettings()
+{
+    if (!ui->gb_A2b->isEnabled())
+        return;
+    auto list = ui->gb_A2b->title().split(":");
+    if(list.size() < 2)
+        return;
+    const QString rChnName = list.at(1);
+    if(rChnName.isEmpty())
+        return;
+
+    int ret = 0;
+    if (ui->gb_updownstreamSettings->isEnabled())
+    {
+        ret = setSlotBitSize(rChnName.toUtf8().data(), ui->cb_downstreamSlotSize->currentIndex(), ui->cb_upstreamSlotSize->currentIndex());
+        if (ret)
+            return;
+        ret = setSlotsNumber(rChnName.toUtf8().data(), ui->sp_downstreamSlotNumber->value(), ui->sp_upstreamSlotNumber->value());
+        if (ret)
+            return;
+    }
+    if (ui->gb_i2sSettings->isEnabled())
+    {
+        ret = setTDMPara(rChnName.toUtf8().data(), 0, ui->cb_i2stdmmode->currentIndex(), ui->cb_i2stdmchannelsize->currentIndex());
+        if (ret)
+            return;
+        ret = setTx1Rx1Enable(rChnName.toUtf8().data(), ui->ck_tx1enable->isChecked());
+        if (ret)
+            return;
+    }
+    if (ui->gb_dspSettings->isEnabled())
+    {
+        ret = setTDMPara(rChnName.toUtf8().data(), 1, ui->cb_dsptdmmode->currentIndex(), ui->cb_dsptdmchannelsize->currentIndex());
+        if (ret)
+            return;
+    }
+    if (ui->gb_injectSettings->isEnabled())
+    {
+        ret = setAudioInputSource(rChnName.toUtf8().data(), ui->cb_inputObj->currentIndex());
+        if (ret)
+            return;
+        ret = setAudioInputVolume(rChnName.toUtf8().data(), ui->ck_injectVolume->isChecked(), ui->hs_volume1->value());
+        if (ret)
+            return;
+        vector<c_uint8_t> lChannels, rChannels;
+        QStringList leftChannels = ui->le_leftChannels->text().split(",");
+        QStringList rightChannels = ui->le_rightChannels->text().split(",");
+        for (const auto &leftChannel: leftChannels)
+        {
+            lChannels.push_back(leftChannel.toUInt());
+        }
+        for (const auto &rightChannel: rightChannels)
+        {
+            rChannels.push_back(rightChannel.toUInt());
+        }
+        ret = setAudioInputSlotsMapping(rChnName.toUtf8().data(), lChannels.data(), lChannels.size(), rChannels.data(), rChannels.size());
+        if (ret)
+            return;
+        if (ui->cb_inputObj->currentIndex())
+        {
+            ret = setInsideAudioSourceFrequency(rChnName.toUtf8().data(), ui->le_frequence->text().toUInt());
+            if (ret)
+                return;
+        }
+    }
+    if (ui->gb_outputSettings->isEnabled())
+    {
+        ret = setAudioOutputSlots(rChnName.toUtf8().data(), ui->cb_leftChannel->currentIndex(), ui->cb_rightChannel->currentIndex());
+        if (ret)
+            return;
+        ret = setAudioOutputVolume(rChnName.toUtf8().data(), ui->ck_outputVolume->isChecked(), ui->hs_volume2->value());
+        if (ret)
+            return;
+    }
+
+}
+
 void DeviceConfig::queryA2BSettings(int chnIdx)
 {
-    ui->gb_A2b->setEnabled(true);
-//    const QString vChnName = QString("A2B-%1").arg(chnIdx);
-//    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
-//    if(rChnName.isEmpty()) return;
-//    char devNames[255];
-//    int ret = GetDeviceNameByChn(rChnName.toLatin1().data(),devNames,255);
-//    QString deviceName(devNames);
-//    if(!ret)
-//        ui->gb_A2b->setTitle(deviceName+":"+rChnName);
-//    else
-//    {
-//        ui->gb_A2b->setTitle(vChnName);
-//        return;
-//    }
-//    ui->gb_A2b->setEnabled(true);
-//    c_uint8_t workMode = 0;
-//    ret = getA2BWorkMode(rChnName.toUtf8().data(), &workMode);
-//    if (ret)
-//    {
-//        qDebug() << __LINE__ << ret << workMode;
-//    }
-//    if (workMode)
-//    {
-//        ui->rb_masterMode->setChecked(true);
-//    }
-//    else
-//    {
-//        ui->rb_slaveMode->setChecked(true);
-//    }
-//    onA2BModeSwitch(workMode);
-//    if (workMode)
-//    {
+    ui->gb_A2b->setEnabled(false);
+    const QString vChnName = QString("A2B-%1").arg(chnIdx);
+    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
+    if(rChnName.isEmpty()) return;
+    char devNames[255];
+    int ret = GetDeviceNameByChn(rChnName.toLatin1().data(), devNames, 255);
+    QString deviceName(devNames);
+    if (!ret)
+        ui->gb_A2b->setTitle(deviceName + ":" + rChnName);
+    else
+    {
+        ui->gb_A2b->setTitle(vChnName);
+        return;
+    }
 
-//    }
+    c_uint8_t downBitNumber = 0, upperBitNumber = 0;
+    ret = getSlotBitSize(rChnName.toUtf8().data(), &downBitNumber, &upperBitNumber);
+    if (ret)
+        return;
+    ui->cb_upstreamSlotSize->setCurrentIndex(upperBitNumber);
+    ui->cb_downstreamSlotSize->setCurrentIndex(downBitNumber);
+    c_uint8_t downSlotsNumber = 0, upperSlotsNumber = 0;
+    ret = getSlotsNumber(rChnName.toUtf8().data(), &downSlotsNumber, &upperSlotsNumber);
+    if (ret)
+        return;
+
+    c_uint8_t tdmMode = 0, tdmSize = 0;
+    ret = getTDMPara(rChnName.toUtf8().data(), 0, &tdmMode, &tdmSize);
+    if (ret)
+        return;
+    c_uint8_t enable = 0;
+    ret = getTx1Rx1Enable(rChnName.toUtf8().data(), &enable);
+    ui->ck_tx1enable->setChecked(enable);
+
+    ret = getTDMPara(rChnName.toUtf8().data(), 1, &tdmMode, &tdmSize);
+    if (ret)
+        return;
+    ui->cb_dsptdmmode->setCurrentIndex(tdmMode);
+    ui->cb_dsptdmchannelsize->setCurrentIndex(tdmSize);
+
+    c_uint8_t source = 0;
+    ret = getAudioInputSource(rChnName.toUtf8().data(), &source);
+    if (ret)
+        return;
+    ui->cb_inputObj->setCurrentIndex(source);
+    c_uint8_t isSilent = 0;
+    c_int16_t volume = 0;
+    ret = getAudioInputVolume(rChnName.toUtf8().data(), &isSilent, &volume);
+    if (ret)
+        return;
+    ui->hs_volume1->setValue(volume);
+    ui->ck_injectVolume->setChecked(!isSilent);
+    c_uint8_t lSlots[255], rSlots[255];
+    c_uint8_t leftNumber, rightNumber;
+    ret = getAudioInputSlotsMapping(rChnName.toUtf8().data(), lSlots, &leftNumber, rSlots, &rightNumber);
+    if (ret)
+        return;
+    QStringList leftChannels, rightChannels;
+    for (int i = 0; i < leftNumber; i++)
+    {
+        leftChannels.push_back(QString::number(lSlots[i]));
+    }
+    for (int i = 0; i < rightNumber; i++)
+    {
+        rightChannels.push_back(QString::number(rSlots[i]));
+    }
+    ui->le_leftChannels->setText(leftChannels.join(","));
+    ui->le_rightChannels->setText(rightChannels.join(","));
+    c_int16_t frequency = 0;
+    ret = getInsideAudioSourceFrequency(rChnName.toUtf8().data(), &frequency);
+    if (ret)
+        return;
+    ui->le_frequence->setText(QString::number(frequency));
+
+    c_uint8_t leftChannelSlot, rightChannelSlot;
+    ret = getAudioOutputSlots(rChnName.toUtf8().data(), &leftChannelSlot, &rightChannelSlot);
+    if (ret)
+        return;
+    ui->cb_leftChannel->setCurrentIndex(leftChannelSlot);
+    ui->cb_rightChannel->setCurrentIndex(rightChannelSlot);
+    ret = getAudioOutputVolume(rChnName.toUtf8().data(), &isSilent, &volume);
+    if (ret)
+        return;
+    ui->hs_volume2->setValue(volume);
+    ui->ck_outputVolume->setChecked(!isSilent);
 }
 
 bool DeviceConfig::hasInterfaceConflict(QString &conflictInterface)
@@ -7008,14 +7138,14 @@ void DeviceConfig::on_groupBox_canMain_clicked(bool checked)
 void DeviceConfig::on_tb_leftChannel_clicked()
 {
     GetSelectSlotsDialog dialog;
-    dialog.setSlotsNum(16);
+    QList<c_uint8_t> maskList;
+
     dialog.exec();
 }
 
 void DeviceConfig::on_tb_rightChannel_clicked()
 {
     GetSelectSlotsDialog dialog;
-    dialog.setSlotsNum(16);
     dialog.exec();
 }
 
@@ -7039,4 +7169,104 @@ void DeviceConfig::onA2BModeSwitch(int mode)
 //        ui->groupBox_13->setEnabled(false);
 //        ui->cb_subNodes->setEnabled(false);
 //    }
+}
+
+void DeviceConfig::on_rb_masterMode_toggled(bool checked)
+{
+    if (checked)
+    {
+        ui->gb_updownstreamSettings->setEnabled(true);
+        ui->gb_i2sSettings->setEnabled(true);
+        ui->gb_dspSettings->setEnabled(true);
+        ui->gb_othernodesSettings->setEnabled(true);
+    }
+}
+
+void DeviceConfig::on_rb_slaveMode_toggled(bool checked)
+{
+    if (checked)
+    {
+        ui->gb_updownstreamSettings->setEnabled(false);
+        ui->gb_i2sSettings->setEnabled(false);
+        ui->gb_dspSettings->setEnabled(false);
+        ui->gb_othernodesSettings->setEnabled(false);
+    }
+}
+
+void DeviceConfig::on_pb_discovery_clicked()
+{
+    QString rChnName = ui->fxrGroupBox->title().split(":").last();
+    if (rChnName.isEmpty())
+        return;
+    int ret = setRespCycle(rChnName.toUtf8().data(), ui->le_respcycles->text().toUInt());
+    c_uint8_t slaveNumber = 0;
+    ret = findSlaveNodes(rChnName.toUtf8().data(), &slaveNumber);
+    if (ret) return;
+    QStringList slaveList;
+    for (int i = 0; i < slaveNumber; i++)
+    {
+        slaveList << QString("Slave%1").arg(i);
+    }
+    ui->cb_nodeIndexs->addItems(slaveList);
+    QString vChnName = AppSingleton<DeviceLinkManager>::instance().getVirualName(rChnName);
+}
+
+void DeviceConfig::on_pb_subNodeConfig_clicked()
+{
+    QString rChnName = ui->gb_A2b->title().split(":").last();
+    if (rChnName.isEmpty())
+        return;
+    int index = ui->cb_nodeIndexs->currentIndex();
+    A2BSlaveNodePara para;
+    para.slaveIndex = index;
+
+    // i2s settings
+    para.i2sCfg  |= ui->ck_othernodetx1enable->isChecked() << 4;
+    para.i2sCfg  |= ui->ck_othernodetx1enable->isChecked() << 1;
+    para.i2sgCfg |= ui->cb_othernodei2stdmmode->currentIndex();
+    para.i2sgCfg |= ui->cb_othernodei2stdmchannelsize->currentIndex() << 4;
+
+    // upstream settings
+    para.iupSlots = ui->le_localcontributeslots->text().toUInt();
+    para.upSlots  = ui->le_uptransparentslots->text().toUInt();
+    para.upOffset = ui->le_uplocalcontributeoffset->text().toUInt();
+    QStringList upMaskList = ui->le_upi2stxslots->text().split(',');
+    if (upMaskList.size() == 4)
+    {
+        para.upMask0 = upMaskList[0].toUInt();
+        para.upMask1 = upMaskList[1].toUInt();
+        para.upMask2 = upMaskList[2].toUInt();
+        para.upMask3 = upMaskList[3].toUInt();
+    }
+
+    // downstrean settings
+    para.dnSlots  = ui->le_downtransparentslots->text().toUInt();
+    para.dnOffset = ui->le_downlocalcontributeoffset->text().toUInt();
+    if (ui->ck_consumeocontribute->isChecked())
+    {
+        para.idnSlots |= 0x1 << 7;
+        para.idnSlots |= ui->le_downcontributeslots->text().toUInt();
+        QStringList downMaskList = ui->le_i2stxslots->text().split(',');
+        if (downMaskList.size() == 4)
+        {
+            para.dnMask0 = downMaskList[0].toUInt();
+            para.dnMask1 = downMaskList[1].toUInt();
+            para.dnMask2 = downMaskList[2].toUInt();
+            para.dnMask3 = downMaskList[3].toUInt();
+        }
+    }
+    else
+    {
+        para.idnSlots |= ui->le_downconsumeslots->text().toUInt();
+    }
+}
+
+void DeviceConfig::on_ck_consumeocontribute_toggled(bool checked)
+{
+    ui->stackedWidget_6->setCurrentIndex(checked);
+}
+
+void DeviceConfig::on_pb_upi2stxslots_clicked()
+{
+
 }

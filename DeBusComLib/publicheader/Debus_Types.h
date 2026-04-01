@@ -1169,6 +1169,27 @@ struct A2BSlaveNodePara{
     c_uint8_t fmtSlot;
 };
 
+struct A2BLocalNodePara{
+    c_uint8_t dnSlots;
+    c_uint8_t upSlots;
+    c_uint8_t i2sgCfg;
+    c_uint8_t i2sCfg;
+    c_uint8_t idnSlots;
+    c_uint8_t iupSlots;
+    c_uint8_t i2cCfg;
+    c_uint8_t upMask0;
+    c_uint8_t upMask1;
+    c_uint8_t upMask2;
+    c_uint8_t upMask3;
+    c_uint8_t upOffset;
+    c_uint8_t dnMask0;
+    c_uint8_t dnMask1;
+    c_uint8_t dnMask2;
+    c_uint8_t dnMask3;
+    c_uint8_t dnOffset;
+    c_uint8_t fmtSlot;
+};
+
 }//namespace
 
 #endif // DEBUS_TYPES_H
