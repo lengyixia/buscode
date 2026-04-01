@@ -464,6 +464,8 @@ private slots:
 
     void on_ck_consumeocontribute_toggled(bool checked);
 
+    void on_pb_upi2stxslots_clicked();
+
 signals:
     void deviceNumChanged(const QString  names);
 private:

@@ -2,6 +2,9 @@
 #define GETSELECTSLOTSDIALOG_H
 
 #include <QDialog>
+#include <cstdint>
+#include <QList>
+using namespace std;
 
 namespace Ui {
 class GetSelectSlotsDialog;
@@ -13,7 +16,7 @@ class GetSelectSlotsDialog : public QDialog
 
 public:
     explicit GetSelectSlotsDialog(QWidget *parent = nullptr);
-    void setSlotsNum(int num);
+    QList<uint8_t> getSelectSlots();
     ~GetSelectSlotsDialog();
 
 private:

@@ -7138,14 +7138,14 @@ void DeviceConfig::on_groupBox_canMain_clicked(bool checked)
 void DeviceConfig::on_tb_leftChannel_clicked()
 {
     GetSelectSlotsDialog dialog;
-    dialog.setSlotsNum(16);
+    QList<c_uint8_t> maskList;
+
     dialog.exec();
 }
 
 void DeviceConfig::on_tb_rightChannel_clicked()
 {
     GetSelectSlotsDialog dialog;
-    dialog.setSlotsNum(16);
     dialog.exec();
 }
 
@@ -7198,8 +7198,9 @@ void DeviceConfig::on_pb_discovery_clicked()
     QString rChnName = ui->fxrGroupBox->title().split(":").last();
     if (rChnName.isEmpty())
         return;
+    int ret = setRespCycle(rChnName.toUtf8().data(), ui->le_respcycles->text().toUInt());
     c_uint8_t slaveNumber = 0;
-    int ret = findSlaveNodes(rChnName.toUtf8().data(), &slaveNumber);
+    ret = findSlaveNodes(rChnName.toUtf8().data(), &slaveNumber);
     if (ret) return;
     QStringList slaveList;
     for (int i = 0; i < slaveNumber; i++)
@@ -7263,4 +7264,9 @@ void DeviceConfig::on_pb_subNodeConfig_clicked()
 void DeviceConfig::on_ck_consumeocontribute_toggled(bool checked)
 {
     ui->stackedWidget_6->setCurrentIndex(checked);
+}
+
+void DeviceConfig::on_pb_upi2stxslots_clicked()
+{
+
 }
