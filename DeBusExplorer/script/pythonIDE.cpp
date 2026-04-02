@@ -1009,14 +1009,6 @@ int pythonIDE::saveFile(int tabIndex)
             {
                 return 2;
             }
-            else
-            {
-                auto filePath{reinterpret_cast<QsciScintilla *>(ui->twCodeWindow->widget(tabIndex))->getFilePath()};
-                QString pyPath = appsk::utils::convertSapyToPy(filePath, Constants::execPyDir);
-                BsCore &bsCore = AppSingleton<BsCore>::instance();
-                bsCore.addSapyFile(filePath,ui->chanelList->currentText());
-                bsCore.addNodeFile(pyPath,ui->chanelList->currentText());
-            }
         }
         else
         {

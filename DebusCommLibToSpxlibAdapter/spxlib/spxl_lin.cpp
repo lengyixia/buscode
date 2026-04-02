@@ -4,7 +4,11 @@
 
 int spxl_enable_lin(const xl_device_t *device, xl_uint8_t channel)
 {
-    int ret = OpenChn(device->serial, 4096);
+    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    if (!pAdaptor)
+        return -1;
+    QString portName = pAdaptor->getPortName(PROTOCOL_T::BusLIN, channel);
+    int ret = OpenChn(portName.toUtf8().data(), 4096);
     if (ret)
         return -1;
     return 0;
@@ -12,14 +16,18 @@ int spxl_enable_lin(const xl_device_t *device, xl_uint8_t channel)
 
 int spxl_set_lin_version(const xl_device_t *device, xl_uint8_t channel, int version)
 {
+    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    if (!pAdaptor)
+        return -1;
+    QString portName = pAdaptor->getPortName(SPXL_PROTOCOL_LIN, channel);
     int ret = 0;
     if (version == 0x13)
     {
-        ret = SetLinVersion(device->serial, 0);
+        ret = SetLinVersion(portName.toUtf8().data(), 0);
     }
     else if (version == 0x20)
     {
-        ret = SetLinVersion(device->serial, 1);
+        ret = SetLinVersion(portName.toUtf8().data(), 1);
     }
     if (ret)
         return -1;
@@ -28,7 +36,11 @@ int spxl_set_lin_version(const xl_device_t *device, xl_uint8_t channel, int vers
 
 int spxl_lin_master_send_head(const xl_device_t *device, xl_uint8_t channel, xl_uint8_t id)
 {
-    int ret = LinMasterSendHead(device->serial, id);
+    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    if (!pAdaptor)
+        return -1;
+    QString portName = pAdaptor->getPortName(SPXL_PROTOCOL_LIN, channel);
+    int ret = LinMasterSendHead(portName.toUtf8().data(), id);
     if (ret)
         return -1;
     return 0;
@@ -36,7 +48,11 @@ int spxl_lin_master_send_head(const xl_device_t *device, xl_uint8_t channel, xl_
 
 int spxl_lin_master_send_data(const xl_device_t *device, xl_uint8_t channel, xl_uint8_t id, xl_uint8_t *data, xl_uint8_t length)
 {
-    int ret = LinMasterSendHeadWithData(device->serial, id, data, length, true);
+    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    if (!pAdaptor)
+        return -1;
+    QString portName = pAdaptor->getPortName(SPXL_PROTOCOL_LIN, channel);
+    int ret = LinMasterSendHeadWithData(portName.toUtf8().data(), id, data, length, true);
     if (ret)
         return -1;
     return 0;
@@ -44,10 +60,14 @@ int spxl_lin_master_send_data(const xl_device_t *device, xl_uint8_t channel, xl_
 
 int spxl_set_lin_slave_data(const xl_device_t *device, xl_uint8_t channel, xl_uint8_t id, xl_uint8_t *data, xl_uint8_t length)
 {
-    int ret = SetLinSlaveData(device->serial, id, data, length, true);
+    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    if (!pAdaptor)
+        return -1;
+    QString portName = pAdaptor->getPortName(SPXL_PROTOCOL_LIN, channel);
+    int ret = SetLinSlaveData(portName.toUtf8().data(), id, data, length, true);
     if (ret)
         return -1;
-    ret = EnableLinSlaveData(device->serial, id, true, true);
+    ret = EnableLinSlaveData(portName.toUtf8().data(), id, true, true);
     if (ret)
         return -1;
     return 0;
@@ -55,7 +75,11 @@ int spxl_set_lin_slave_data(const xl_device_t *device, xl_uint8_t channel, xl_ui
 
 int spxl_remove_lin_slave_data(const xl_device_t *device, xl_uint8_t channel, xl_uint8_t id)
 {
-    int ret = ClearLinSlaveData(device->serial, id, true);
+    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    if (!pAdaptor)
+        return -1;
+    QString portName = pAdaptor->getPortName(SPXL_PROTOCOL_LIN, channel);
+    int ret = ClearLinSlaveData(portName.toUtf8().data(), id, true);
     if (ret)
         return -1;
     return 0;
@@ -63,7 +87,11 @@ int spxl_remove_lin_slave_data(const xl_device_t *device, xl_uint8_t channel, xl
 
 int spxl_removeAll_lin_slave_data(const xl_device_t *device, xl_uint8_t channel)
 {
-    int ret = ClearLinSlaveData(device->serial, 0xff, true);
+    Spxadaptor * pAdaptor = static_cast<Spxadaptor*>(device->device);
+    if (!pAdaptor)
+        return -1;
+    QString portName = pAdaptor->getPortName(SPXL_PROTOCOL_LIN, channel);
+    int ret = ClearLinSlaveData(portName.toUtf8().data(), 0xff, true);
     if (ret)
         return -1;
     return 0;
