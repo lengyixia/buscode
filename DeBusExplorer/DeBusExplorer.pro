@@ -137,6 +137,7 @@ FORMS += \
     simplecontrols/appinputdialog.ui \
     simplecontrols/appmessagebox.ui \
     simplecontrols/timecurve.ui \
+    simulationpage/addecudialog.ui \
     simulationpage/fieldproperties.ui \
     simulationpage/instanceproperties.ui \
     simulationpage/replaywidget/replaycanwidget.ui \
@@ -371,6 +372,7 @@ HEADERS += \
     simplecontrols/workmdisubwindow.h \
     simplecontrols/workwindowproxystyle.h \
     simulationpage/SomeipItemType.h \
+    simulationpage/addecudialog.h \
     simulationpage/addnode.h \
     simulationpage/busnode.h \
     simulationpage/customtreeview.h \
@@ -630,6 +632,7 @@ SOURCES += \
     simplecontrols/workmdisubwindow.cpp \
     simplecontrols/workwindowproxystyle.cpp \
     simulationpage/SomeipItemType.cpp \
+    simulationpage/addecudialog.cpp \
     simulationpage/addnode.cpp \
     simulationpage/busnode.cpp \
     simulationpage/customtreeview.cpp \

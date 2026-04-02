@@ -575,7 +575,7 @@ void DataBaseManager::unLoadAllDatabases()
 //判断一个端口是否加载数据库了
 DataBaseLoadState DataBaseManager::getDataBaseLoadState(const Channel &chn)
 {
-    if(m_dbFileMap.value(chn,qMakePair(NotLoad,nullptr)).first==Loaded||m_arxmlFileMap.value(chn,qMakePair(NotLoad,nullptr)).first==Loaded)
+    if((m_dbFileMap.value(chn,qMakePair(NotLoad,nullptr)).first==Loaded)||(m_arxmlFileMap.value(chn,qMakePair(NotLoad,nullptr)).first==Loaded))
         return Loaded;
     if(m_dbFileMap.value(chn,qMakePair(NotLoad,nullptr)).first==IsLoding||m_arxmlFileMap.value(chn,qMakePair(NotLoad,nullptr)).first==IsLoding)
         return IsLoding;

@@ -730,6 +730,7 @@ void ProjectSaveHelper::saveEcuWindow()
             for(int j=0;j<canAreaList.size();++j)
             {
                 PAttriArray indexArray = pageArray->addChild(QString("Index%1").arg(j));
+                indexArray->setAttribute("Channel", canAreaList[j]->getChannelName());
                 QList<BusNode*> canNodeList = canAreaList[j]->getVirtualNode();
                 for(int k =0;k<canNodeList.size();++k)
                 {
@@ -752,6 +753,7 @@ void ProjectSaveHelper::saveEcuWindow()
             for(int j=0;j<linAreaList.size();++j)
             {
                 PAttriArray indexArray = pageArray->addChild(QString("Index%1").arg(j));
+                indexArray->setAttribute("Channel", linAreaList[j]->getChannelName());
                 QList<BusNode*> linNodeList = linAreaList[j]->getVirtualNode();
                 for(int k =0;k<linNodeList.size();++k)
                 {
@@ -797,6 +799,7 @@ void ProjectSaveHelper::saveEcuWindow()
             for(int j=0;j<fxrAreaList.size();++j)
             {
                 PAttriArray indexArray = pageArray->addChild(QString("Index%1").arg(j));
+                indexArray->setAttribute("Channel", fxrAreaList[j]->getChannelName());
                 QList<BusNode*> canNodeList = fxrAreaList[j]->getVirtualNode();
                 for(int k =0;k<canNodeList.size();++k)
                 {
