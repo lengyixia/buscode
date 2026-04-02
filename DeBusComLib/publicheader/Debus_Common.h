@@ -407,6 +407,7 @@ DEBUS_EXPORT int     ClearRecvQueue(const c_int8_t *chnName);
  * \return Function execution result，see ReturnCode defined in  Type.h.
  * */
 DEBUS_EXPORT int     SendMsg(const c_int8_t *chnName, TxDataMessage* msg);
+DEBUS_EXPORT int     SendMsgExt(const c_int8_t *chnName, MessageID msg,c_uint16_t dataLen,const c_uint8_t* data,OPTION option);
 
 /*!
  *  Read received messages

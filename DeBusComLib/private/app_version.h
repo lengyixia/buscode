@@ -11,7 +11,9 @@ namespace Constants {
 /// calcUdsKeyFromSeed 添加了iOptData参数
 /// @date: 2026.03.25 change by mahg
 /// @brief:升级到1.5.1
-#define APP_VERSION 1.5.1
+/// @date: 2026.03.25 change by mahg
+/// @brief:升级到1.5.2:增加了SendMsgExt接口
+#define APP_VERSION 1.5.2
 
 
 #define APP_VERSION_STR STRINGIFY(APP_VERSION)

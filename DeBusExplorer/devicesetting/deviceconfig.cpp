@@ -1824,11 +1824,20 @@ void DeviceConfig::queryCanSettings(int chnIdx)
 
     ui->canGroupBox->setEnabled(true);
 
+    //0.获取CAN 工作模式
+    {
+        quint8 enable = 0;
+        ret = GetCanTxQueueType(rChnName.toLatin1().data(),
+                                    &enable);
+        if(ret != SUCCESS) qDebug() << __LINE__ << ret;
+        ui->radioButton->setChecked(!enable);
+        ui->radioButton_2->setChecked(enable);
+    }
     //1.获取终端电阻是否enable
     {
         quint8 enable = 0;
         ret = GetCanResistorState(rChnName.toLatin1().data(),
-                                    &enable);
+                                  &enable);
         if(ret != SUCCESS) qDebug() << __LINE__ << ret;
         ui->terminalresistance->setChecked(enable);
     }
@@ -1979,6 +1988,12 @@ void DeviceConfig::configureCanSettings()
                 return;  // 现在：点取消 / 点关闭 × 都会执行这里！
             }
         }
+    }
+    //0.设置CAN 工作模式
+    {
+        quint8 enable = ui->radioButton_2->isChecked();
+        ret = SetCanTxQueueType(rChnName.toLatin1().data(),enable);
+        if(ret != SUCCESS) qDebug() << __LINE__ << ret;
     }
     //1.设置终端电阻
     {
