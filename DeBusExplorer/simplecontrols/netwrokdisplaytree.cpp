@@ -15,32 +15,65 @@ NetWrokDisplayTree::NetWrokDisplayTree(ChannelType type,QWidget *parent)
     if(type == CAN)
     {
         m_rootItem = new QTreeWidgetItem(this,QStringList()<<tr("CAN NetWorks"));
-        connect(&obj,&ProjectObject::canNumChange,this,&NetWrokDisplayTree::onCanNumChange);
-        onCanNumChange(obj.getChannelNum(CAN));
+//        connect(&obj,&ProjectObject::canNumChange,this,&NetWrokDisplayTree::onCanNumChange);
+//        onCanNumChange(obj.getChannelNum(CAN));
     }
     else if(type == LIN)
     {
         m_rootItem = new QTreeWidgetItem(this,QStringList()<<tr("LIN NetWorks"));
-        connect(&obj,&ProjectObject::linNumChange,this,&NetWrokDisplayTree::onLinNumChange);
-        onLinNumChange(obj.getChannelNum(LIN));
+//        connect(&obj,&ProjectObject::linNumChange,this,&NetWrokDisplayTree::onLinNumChange);
+//        onLinNumChange(obj.getChannelNum(LIN));
     }
     else if(type == FLEXRAY)
     {
         m_rootItem = new QTreeWidgetItem(this,QStringList()<<tr("FlexRay NetWorks"));
-        connect(&obj,&ProjectObject::fxrNumChange,this,&NetWrokDisplayTree::onFxrNumChange);
-        onFxrNumChange(obj.getChannelNum(FLEXRAY));
+//        connect(&obj,&ProjectObject::fxrNumChange,this,&NetWrokDisplayTree::onFxrNumChange);
+//        onFxrNumChange(obj.getChannelNum(FLEXRAY));
     }
     else if(type == ETHERNET)
     {
         m_rootItem = new QTreeWidgetItem(this,QStringList()<<tr("Ethernet NetWorks"));
-        connect(&obj,&ProjectObject::ethNumChange,this,&NetWrokDisplayTree::onEthNumChange);
-        onEthNumChange(obj.getChannelNum(ETHERNET));
+//        connect(&obj,&ProjectObject::ethNumChange,this,&NetWrokDisplayTree::onEthNumChange);
+//        onEthNumChange(obj.getChannelNum(ETHERNET));
     }
     else
     {
         Q_ASSERT(false);
     }
     connect(this,&NetWrokDisplayTree::itemClicked,this,&NetWrokDisplayTree::onItemClicked);
+}
+
+void NetWrokDisplayTree::addChannelItem(const QString &channelName)
+{
+    auto item = new QTreeWidgetItem(QStringList() << channelName);
+    item->setData(0, Qt::UserRole + 1, 1);
+    m_rootItem->addChild(item);
+    this->expandAll();
+}
+
+void NetWrokDisplayTree::removeChannelItem(const QString &channelName)
+{
+    auto childCount = m_rootItem->childCount();
+    for (int i = 0; i < childCount; i++)
+    {
+        auto item = m_rootItem->child(i);
+        if (item && item->text(0) == channelName)
+        {
+            m_rootItem->removeChild(item);
+            delete item;
+            break;
+        }
+
+    }
+}
+
+void NetWrokDisplayTree::clearChannelItem()
+{
+    auto childList = m_rootItem->takeChildren();
+    for (const auto &childItem: childList)
+    {
+        delete childItem;
+    }
 }
 
 void NetWrokDisplayTree::setRowItemCount(int count, const QString &prefix)

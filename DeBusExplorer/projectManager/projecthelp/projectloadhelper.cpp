@@ -414,15 +414,17 @@ void ProjectLoadHelper::loadEcuWindow()
                 const QString indexName = QString("Index%1").arg(j);
                 PAttriArray indexArray = pageArray->getChild(indexName);
                 if(!indexArray) break;
-
-                SimulationArea *curArea = areaList[j];
+                const QString channelName = indexArray->getAttriValue("Channel").toString();
+                auto simulationArea = s->addSimulationArea(channelName);
+                if (!simulationArea)
+                    break;
                 for(int k=0;;++k)
                 {
                     const QString posName = QString("Pos%1").arg(k);
                     PAttriArray posArray = indexArray->getChild(posName);
                     if(!posArray) break;
                     const QVariantMap &posMap = posArray->getAttriMap();
-                    CanPredefinedNode *canNode = curArea->addEmptyCanEcuNode(posMap["Name"].toString());
+                    CanPredefinedNode *canNode = simulationArea->addEmptyCanEcuNode(posMap["Name"].toString());
 
                     QList<QString> dataStrList;
                     for(int l=0;;++l)
@@ -443,9 +445,12 @@ void ProjectLoadHelper::loadEcuWindow()
             {
                 const QString indexName = QString("Index%1").arg(j);
                 PAttriArray indexArray = pageArray->getChild(indexName);
-                if(!indexArray) break;
-
-                SimulationArea *curArea = areaList[j];
+                if(!indexArray)
+                    break;
+                const QString channelName = indexArray->getAttriValue("Channel").toString();
+                auto simulationArea = s->addSimulationArea(channelName);
+                if (!simulationArea)
+                    break;
                 for(int k=0;;++k)
                 {
                     const QString posName = QString("Pos%1").arg(k);
@@ -459,7 +464,7 @@ void ProjectLoadHelper::loadEcuWindow()
                         if(!posMap.contains(rowName)) break;
                         dataRows.append(posMap[rowName].toString());
                     }
-                    auto node=curArea->addLinNode(posMap["Type"].toString(),posMap["Name"].toString(),dataRows);
+                    auto node=simulationArea->addLinNode(posMap["Type"].toString(),posMap["Name"].toString(),dataRows);
                     bool b=posMap.value("Enable",false).toBool();
                     node->setIsEnable(b);
                 }
@@ -472,8 +477,10 @@ void ProjectLoadHelper::loadEcuWindow()
                 const QString indexName = QString("Index%1").arg(j);
                 PAttriArray indexArray = pageArray->getChild(indexName);
                 if(!indexArray) break;
-
-                SimulationArea *curArea = areaList[j];
+                const QString channelName = indexArray->getAttriValue("Channel").toString();
+                auto simulationArea = s->addSimulationArea(channelName);
+                if (!simulationArea)
+                    break;
                 for(int k=0;;++k)
                 {
                     const QString posName = QString("Pos%1").arg(k);
@@ -487,7 +494,7 @@ void ProjectLoadHelper::loadEcuWindow()
                         if(!posMap.contains(rowName)) break;
                         dataRows.append(posMap[rowName].toString());
                     }
-                    auto node=curArea->addFxrNode(posMap["Name"].toString(),dataRows);
+                    auto node=simulationArea->addFxrNode(posMap["Name"].toString(),dataRows);
                     bool b=posMap.value("Enable",false).toBool();
                     node->setIsEnable(b);
                 }

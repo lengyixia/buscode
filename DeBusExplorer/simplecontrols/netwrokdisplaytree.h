@@ -11,6 +11,10 @@ class NetWrokDisplayTree : public QTreeWidget
     Q_OBJECT
 public:
     explicit NetWrokDisplayTree(ChannelType type,QWidget *parent = nullptr);
+    void addChannelItem(const QString &channelName);
+    void removeChannelItem(const QString &channelName);
+    void clearChannelItem();
+
 
 signals:
     void customItemClicked(int row);
