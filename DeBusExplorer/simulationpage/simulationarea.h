@@ -1,4 +1,4 @@
-#ifndef SIMULATIONAREA_H
+﻿#ifndef SIMULATIONAREA_H
 #define SIMULATIONAREA_H
 
 #include <QScrollArea>
@@ -33,7 +33,7 @@ public:
     void addRealNode(BusNode *realNode);
     QString getChannelName() const;
     QString addNodeFromDb(const QString &nodeNameInDb,const QString &linNodeType="");//linNodeType=slave or schedule
-
+    void updatePage();
 private slots:
     void onAddNodeClicked();
 
@@ -41,7 +41,7 @@ protected:
     void resizeEvent(QResizeEvent *event) override;
 
 private:
-    void updateNodePos(const QSize &size);
+
     void updateCenterWidget();
     VirtualNode *createCanNode();
     VirtualNode *createLinNode();
@@ -57,7 +57,7 @@ private:
     static const int m_lineHeight = 8;      //线条的高度
 
     Channel m_channel;
-    QSize m_needSize;                   //展示整个界面需要的大小
+    QSize m_OriginNeedSize;                   //界面初始的大小
     QWidget *m_centerWidget = nullptr;  //中心窗口
 
     QLabel *m_lineLabel = nullptr;      //显示线条的标签

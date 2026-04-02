@@ -1,4 +1,4 @@
-#ifndef LINPREDEFINEDNODE_H
+﻿#ifndef LINPREDEFINEDNODE_H
 #define LINPREDEFINEDNODE_H
 
 #include "virtualnode.h"
@@ -18,7 +18,7 @@ public:
 
     void initDisplayBtn() override {}
     void addPeriodicMessageFromDb(const QString &dbNodeName);
-    void setNodeConfigureWidgetName(const QString& name);
+    void setActive(bool b);
 
 protected:
     void onLeftButtonDoubleClicked() override;
@@ -27,6 +27,7 @@ protected:
 private:
     QList<LinPeriodicMessage*> m_linperiodicMsgs;
     LinConfigurationWidget *m_nodeConfigureWidget = nullptr;
+    bool active=true;
 };
 
 #endif // LINPREDEFINEDNODE_H

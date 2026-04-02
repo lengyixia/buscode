@@ -14,19 +14,20 @@ CanPredefinedNode::CanPredefinedNode(const QString &chnName, const QString &dbNo
 {
     setName(dbNodeName);
     if(!dbNodeName.isEmpty()) addPeriodicMessageFromDb(dbNodeName);
-    m_nodeConfigureWidget = new CanConfigurationWidget(Channel(CAN,m_chnName),m_msgList,false,this);
-    m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
-    m_nodeConfigureWidget->resize(1000,700);
-    m_nodeConfigureWidget->setWindowTitle(getName());
+
     /// @date: 2025.09.09 change by mahg
     /// @brief:创建时就开始发送
-    m_nodeConfigureWidget->startAll();
+    for(int i =0;i<m_msgList.size();++i)
+    {
+        m_msgList[i]->setEnable(true);
+    }
 }
 
 CanPredefinedNode::~CanPredefinedNode()
 {
     //需要提前释放该窗口
-    delete m_nodeConfigureWidget;
+    if(m_nodeConfigureWidget)
+        delete m_nodeConfigureWidget;
     qDeleteAll(m_msgList);
 }
 
@@ -106,7 +107,7 @@ void CanPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
         auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(m_chnName);
         QList<quint32> idList = DataBaseManager::getIdByDbNodeName(network,dbNodeName);
 
-        for(const auto &id : idList)
+        for(const auto &id : std::as_const(idList))
         {
             CanPeriodicMessage *cpm = new CanPeriodicMessage;
             cpm->setDataFromDb(m_chnName,id);
@@ -115,18 +116,28 @@ void CanPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
     }
 }
 
-CanConfigurationWidget *CanPredefinedNode::getCanConfigurationWidget()
+void CanPredefinedNode::setActive(bool b)
 {
-    return m_nodeConfigureWidget;
+    active=b;
+    for(auto& msg : m_msgList)
+    {
+        msg->setActive(b);
+    }
 }
 
 void CanPredefinedNode::onLeftButtonDoubleClicked()
 {
-    m_nodeConfigureWidget->close(); //为了双击出现
-    m_nodeConfigureWidget->show();
+    if(!m_nodeConfigureWidget)
+    {
+        m_nodeConfigureWidget = new CanConfigurationWidget(Channel(CAN,m_chnName),m_msgList,active,false,this);
+        m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
+        m_nodeConfigureWidget->resize(1000,700);
+        m_nodeConfigureWidget->setWindowTitle(getName());
+    }
+    m_nodeConfigureWidget->showNormal();
 }
 
 void CanPredefinedNode::setActiveState(bool active)
 {
-    m_nodeConfigureWidget->setActive(active);
+    setActive(active);
 }

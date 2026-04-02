@@ -337,6 +337,11 @@
                 </item>
                 <item>
                  <property name="text">
+                  <string>85.00</string>
+                 </property>
+                </item>
+                <item>
+                 <property name="text">
                   <string>87.50</string>
                  </property>
                 </item>

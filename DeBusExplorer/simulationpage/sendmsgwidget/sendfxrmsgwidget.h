@@ -1,4 +1,4 @@
-#ifndef SENDFXRMSGWIDGET_H
+﻿#ifndef SENDFXRMSGWIDGET_H
 #define SENDFXRMSGWIDGET_H
 
 #include <QWidget>
@@ -18,6 +18,7 @@ public:
 
 private:
     QList<FxrPeriodicMessage*> m_fxrPeriodicMsgs;
+    bool isActive=true;
 };
 
 #endif // SENDFXRMSGWIDGET_H

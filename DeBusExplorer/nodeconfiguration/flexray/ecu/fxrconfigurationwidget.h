@@ -20,17 +20,13 @@ class FxrConfigurationWidget : public QWidget
 {
     Q_OBJECT
 public:
-    explicit FxrConfigurationWidget(const Channel &chn,QList<FxrPeriodicMessage*> &fxrPeriodicMsgs,bool fromEcu,QWidget *parent = nullptr);
+    explicit FxrConfigurationWidget(const Channel &chn,QList<FxrPeriodicMessage*> &fxrPeriodicMsgs,bool& act,bool fromEcu,QWidget *parent = nullptr);
     ~FxrConfigurationWidget();
-
-    void setActive(bool active);
-
     //panel特殊使用
     void panelDisbale();
     void panelEnable();
     void hideSomeAction();
     void delesignal(QString,quint32,QString);
-    void startAll();
     //panel使用
     void addMessage(const QString , FibexFrameKey);
 
@@ -75,7 +71,7 @@ private:
 
     Channel m_channel;
     bool m_fromEcu;         //true:node窗口，false：sendmessage窗口
-    bool m_active = true;
+    bool& m_active;
 
     bool m_doubleClickEnabled = true;
     QMenu *p_menu = nullptr;

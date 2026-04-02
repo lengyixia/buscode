@@ -1,4 +1,4 @@
-#ifndef LINCUSTOMNODE_H
+﻿#ifndef LINCUSTOMNODE_H
 #define LINCUSTOMNODE_H
 
 #include "virtualnode.h"
@@ -17,6 +17,7 @@ public:
     void setMessageDatas(const QStringList &list);
 
     void initDisplayBtn() override {}
+    void setActive(bool b);
 
 protected:
     void onLeftButtonDoubleClicked() override;
@@ -25,6 +26,7 @@ protected:
 private:
     QList<LinPeriodicMessage*> m_linperiodicMsgs;
     LinConfigurationWidget *m_nodeConfigureWidget = nullptr;
+    bool active=true;
 };
 
 #endif // LINCUSTOMNODE_H

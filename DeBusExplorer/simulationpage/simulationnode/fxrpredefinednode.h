@@ -1,4 +1,4 @@
-#ifndef FXRPREDEFINEDNODE_H
+﻿#ifndef FXRPREDEFINEDNODE_H
 #define FXRPREDEFINEDNODE_H
 
 #include "virtualnode.h"
@@ -17,8 +17,7 @@ public:
     void setMessageDatas(const QStringList &list);
     void initDisplayBtn() override {}
     void addPeriodicMessageFromDb(const QString &dbNodeName);
-    void setNodeConfigureWidgetName(const QString& nodeConfigureWidgetName);
-
+    void setActive(bool active);
 protected:
     void onLeftButtonDoubleClicked() override;
     void setActiveState(bool active) override;
@@ -26,6 +25,7 @@ protected:
 private:
     QList<FxrPeriodicMessage*> m_fxrperiodicMsgs;
     FxrConfigurationWidget *m_nodeConfigureWidget = nullptr;
+    bool active=true;
 };
 
 #endif // FXRPREDEFINEDNODE_H

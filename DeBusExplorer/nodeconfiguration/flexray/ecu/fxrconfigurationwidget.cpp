@@ -25,12 +25,13 @@
 #include <QTimer>
 #include <QDebug>
 
-FxrConfigurationWidget::FxrConfigurationWidget(const Channel &chn, QList<FxrPeriodicMessage *> &fxrPeriodicMsgs, bool fromEcu, QWidget *parent)
+FxrConfigurationWidget::FxrConfigurationWidget(const Channel &chn, QList<FxrPeriodicMessage *> &fxrPeriodicMsgs, bool &act, bool fromEcu, QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::FxrConfigurationWidget)
     , m_fxrPeriodicMsgs(fxrPeriodicMsgs)
     , m_channel(chn)
-    , m_fromEcu(fromEcu)
+    , m_fromEcu(fromEcu),
+    m_active(act)
 {
     ui->setupUi(this);
 
@@ -132,15 +133,6 @@ FxrConfigurationWidget::~FxrConfigurationWidget()
     delete ui;
 }
 
-void FxrConfigurationWidget::setActive(bool active)
-{
-    m_active = active;
-    for(int i =0;i<m_fxrPeriodicMsgs.size();++i)
-    {
-        m_fxrPeriodicMsgs[i]->setActive(active);
-        QThread::msleep(15);
-    }
-}
 
 void FxrConfigurationWidget::panelDisbale()
 {
@@ -208,10 +200,6 @@ void FxrConfigurationWidget::delesignal(QString chnName, quint32 id, QString sig
     }
 }
 
-void FxrConfigurationWidget::startAll()
-{
-    on_enablebtn_clicked();
-}
 
 void FxrConfigurationWidget::onFxrMsgModelDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight)
 {
@@ -482,7 +470,7 @@ void FxrConfigurationWidget::on_enablebtn_clicked()
     for(int i=0;i<m_fxrPeriodicMsgs.size();++i)
     {
         m_fxrPeriodicMsgs[i]->setEnable(true);
-        QThread::msleep(15);
+        QThread::msleep(2);
     }
     m_msgModel->refresh();
 }

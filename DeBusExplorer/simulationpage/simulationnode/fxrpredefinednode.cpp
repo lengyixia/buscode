@@ -1,8 +1,9 @@
-#include "fxrpredefinednode.h"
+﻿#include "fxrpredefinednode.h"
 #include "fxrconfigurationwidget.h"
 #include "fxrperiodicmessage.h"
 #include "databasemanager.h"
 #include "AutosarArxmlHandle.h"
+#include <QThread>
 
 FxrPredefinedNode::FxrPredefinedNode(const QString &chnName, const QString &dbNodeName, QWidget *parent)
     : VirtualNode(chnName,parent)
@@ -10,12 +11,11 @@ FxrPredefinedNode::FxrPredefinedNode(const QString &chnName, const QString &dbNo
     setName(dbNodeName);
     if(!dbNodeName.isEmpty()) addPeriodicMessageFromDb(dbNodeName);
 
-    m_nodeConfigureWidget = new FxrConfigurationWidget(Channel(FLEXRAY,m_chnName),m_fxrperiodicMsgs,true,this);
-    m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
-    m_nodeConfigureWidget->resize(1100,700);
-    m_nodeConfigureWidget->setWindowTitle(this->getName());
-
-    m_nodeConfigureWidget->startAll();
+    for(int i=0;i<m_fxrperiodicMsgs.size();++i)
+    {
+        m_fxrperiodicMsgs[i]->setEnable(true);
+        QThread::msleep(2);
+    }
 }
 
 FxrPredefinedNode::~FxrPredefinedNode()
@@ -103,18 +103,29 @@ void FxrPredefinedNode::addPeriodicMessageFromDb(const QString &dbNodeName)
 
 }
 
-void FxrPredefinedNode::setNodeConfigureWidgetName(const QString &nodeConfigureWidgetName)
+void FxrPredefinedNode::setActive(bool b)
 {
-    m_nodeConfigureWidget->setWindowTitle(nodeConfigureWidgetName);
+    active=b;
+    for(int i =0;i<m_fxrperiodicMsgs.size();++i)
+    {
+        m_fxrperiodicMsgs[i]->setActive(active);
+    }
 }
+
 
 void FxrPredefinedNode::onLeftButtonDoubleClicked()
 {
-    m_nodeConfigureWidget->close();
-    m_nodeConfigureWidget->show();
+    if(!m_nodeConfigureWidget)
+    {
+        m_nodeConfigureWidget = new FxrConfigurationWidget(Channel(FLEXRAY,m_chnName),m_fxrperiodicMsgs,active,true,this);
+        m_nodeConfigureWidget->setWindowFlags(m_nodeConfigureWidget->windowFlags() | Qt::Dialog);
+        m_nodeConfigureWidget->resize(1100,700);
+        m_nodeConfigureWidget->setWindowTitle(this->getName());
+    }
+    m_nodeConfigureWidget->showNormal();
 }
 
 void FxrPredefinedNode::setActiveState(bool active)
 {
-    m_nodeConfigureWidget->setActive(active);
+    setActive(active);
 }

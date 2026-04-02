@@ -1,4 +1,4 @@
-#ifndef SENDCANMSGWIDGET_H
+﻿#ifndef SENDCANMSGWIDGET_H
 #define SENDCANMSGWIDGET_H
 
 #include <QWidget>
@@ -22,6 +22,7 @@ public slots:
 private:
     QList<CanPeriodicMessage*> m_periodicMessages;
     CanConfigurationWidget *m_configWidget = nullptr;
+    bool active=true;
 };
 
 #endif // SENDCANMSGWIDGET_H
