@@ -30,17 +30,12 @@ SimulationPage::SimulationPage(ChannelType type, QWidget *parent)
         QString channelName = dialog.getChannelName();
         if (channelName.isEmpty())
             return;
-        if (m_chnSet.contains(channelName))
+        SimulationArea *area = addSimulationArea(channelName);
+        if (!area)
         {
             QMessageBox::warning(this, tr("Warning"), tr("ECU Widget is already existing."));
             return;
         }
-        m_chnSet.insert(channelName);
-        Channel chn(m_chnType, channelName);
-        p_displayTree->addChannelItem(channelName);
-        SimulationArea *area = new SimulationArea(chn);
-        m_simulationPages.push_back(area);
-        m_stackedWidget->addWidget(area);
     });
     QToolButton *toolbuttonDel = new QToolButton();
     toolbuttonDel->setIcon(QIcon(":/resource/images/monitorpage/deleteSignal.png"));
@@ -159,10 +154,7 @@ SimulationArea* SimulationPage::addSimulationArea(const QString &channelName)
     if (channelName.isEmpty())
         return nullptr;
     if (m_chnSet.contains(channelName))
-    {
-        QMessageBox::warning(this, tr("Warning"), tr("ECU Widget is already existing."));
         return nullptr;
-    }
     m_chnSet.insert(channelName);
     Channel chn(m_chnType, channelName);
     p_displayTree->addChannelItem(channelName);
