@@ -168,14 +168,14 @@ int EcuDownLoader::configChannelParameter()
                 return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
 
             len = sizeof(sampleList) / sizeof(DeBusDevice::SamplePoint);
-            ret = GetCanSamplePointList(m_channelName.data(),diagnoseParameter.transPara.docanPara.userTransParamit.abitBaudrate, sampleList, &len, true);
+            ret = GetCanSamplePointList(m_channelName.data(),diagnoseParameter.transPara.docanPara.userTransParamit.dbitBaudrate, sampleList, &len, true);
             if (ret)
                 return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
 
             f = INFINITY;
             useds = nullptr;
             for(int i = 0; i < len; i++){
-                auto minus=abs(sampleList[i].sample - diagnoseParameter.transPara.docanPara.userTransParamit.abitSamplePoint);
+                auto minus=abs(sampleList[i].sample - diagnoseParameter.transPara.docanPara.userTransParamit.dbitSamplePoint);
                 if(minus < f)
                 {
                     useds = &sampleList[i];

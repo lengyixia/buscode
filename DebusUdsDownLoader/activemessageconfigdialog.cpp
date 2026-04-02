@@ -1,4 +1,4 @@
-#include "activemessageconfigdialog.h"
+﻿#include "activemessageconfigdialog.h"
 #include "ui_activemessageconfigdialog.h"
 
 #include "hexeditdialog.h"
@@ -59,6 +59,9 @@ void ActiveMessageConfigDialog::getActivePeriodicMessageList()
     if (exec() == QDialog::Accepted)
     {
         auto &activePeriodicMessageList = MainWindow::getActivePeriodicMessageList();
+        activePeriodicMessageList.clear();
+        if(!ui->groupBox->isChecked())
+            return;
         int row = ui->tableWidget_periodicMessage->rowCount();
         for (int i = 0; i < row; i++)
         {

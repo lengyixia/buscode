@@ -26,7 +26,11 @@ UpdateDevDialog::UpdateDevDialog(const QString &devName, CANCon::Connect_Type ct
     ui->progressBar->setMinimum(0);
     ui->label_14->setText(m_devName);
     setWindowTitle("Device Firmware Upgrade");
-
+    auto&&  list=ui->handwidget->findChildren<QLabel*>();
+    for(auto& li:list)
+    {
+        li->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
+    }
     qRegisterMetaType<UPGRADESTEP>("UPGRADESTEP");
 
     setStep(0);
@@ -185,29 +189,29 @@ void UpdateDevDialog::setStep(int step)
 
 void UpdateDevDialog::showHand(int number)
 {
-    auto  list=ui->handwidget->findChildren<QLabel*>();
-    for(auto li:list)
+    auto&&  list=ui->handwidget->findChildren<QLabel*>();
+    for(auto& li:list)
     {
       li->setVisible(false);
     }
     switch (number) {
     case 6:
-        ui->label_16->show();
+        ui->label_16->setVisible(true);
       break;
     case 1:
-        ui->label_8->show();
+        ui->label_8->setVisible(true);
         break;
     case 2:
-      ui->label_9->show();
+      ui->label_9->setVisible(true);
       break;
     case 3:
-      ui->label_10->show();
+      ui->label_10->setVisible(true);
       break;
     case 4:
-      ui->label_11->show();
+      ui->label_11->setVisible(true);
       break;
     case 5:
-      ui->label_12->show();
+      ui->label_12->setVisible(true);
       break;
     default:
       break;

@@ -277,7 +277,7 @@
                 </property>
                 <property name="maximumSize">
                  <size>
-                  <width>96</width>
+                  <width>120</width>
                   <height>16777215</height>
                  </size>
                 </property>
@@ -527,7 +527,7 @@
                 </property>
                 <property name="maximumSize">
                  <size>
-                  <width>96</width>
+                  <width>120</width>
                   <height>16777215</height>
                  </size>
                 </property>
@@ -1835,7 +1835,7 @@
            </font>
           </property>
           <property name="text">
-           <string>iPOpiton String:</string>
+           <string>iPOption String:</string>
           </property>
          </widget>
         </item>
@@ -2310,6 +2310,22 @@
     <hint type="destinationlabel">
      <x>542</x>
      <y>558</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>radioButton</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>lineEdit_IpOption</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>32</x>
+     <y>310</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>192</x>
+     <y>396</y>
     </hint>
    </hints>
   </connection>

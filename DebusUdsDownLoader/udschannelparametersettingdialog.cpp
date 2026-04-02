@@ -91,6 +91,7 @@ void UdsChannelParameterSettingDialog::initParameter()
     ui->lineEdit_dllPath->setEnabled(para.unlockParameter.calKeyFromDll);
     ui->toolButton_loaddllPath->setEnabled(para.unlockParameter.calKeyFromDll);
     ui->lineEdit_variantkey->setEnabled(para.unlockParameter.calKeyFromDll);
+    ui->lineEdit_IpOption->setEnabled(para.unlockParameter.calKeyFromDll);
     ui->radioButton_2->setChecked(!para.unlockParameter.calKeyFromDll);
     ui->lineEdit->setEnabled(!para.unlockParameter.calKeyFromDll);
     ui->lineEdit_dllPath->setText(para.unlockParameter.calcKeyDllPath);
@@ -120,10 +121,6 @@ void UdsChannelParameterSettingDialog::initParameter()
     ui->spinBox_2->setValue(dopippara.ecuDoipPort);
 
 }
-
-
-
-
 
 
 void UdsChannelParameterSettingDialog::on_pushButton_2_clicked()

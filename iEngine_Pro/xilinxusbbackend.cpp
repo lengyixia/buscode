@@ -117,8 +117,9 @@ void XilinxUsbBackend::sendUsersDataToDev()
             return;
         std::mutex mutex;
         std::unique_lock lock(mutex);
-
-        if(writeDataCv.wait_for(lock,std::chrono::milliseconds(10),[this](){
+        /// @date: 2026.03.31 change by mahg
+        /// @brief:客户反应延迟较多，由10ms改为2ms
+        if(writeDataCv.wait_for(lock,std::chrono::milliseconds(2),[this](){
             return newUserDataCome.load(std::memory_order_acquire);
             }))
         {

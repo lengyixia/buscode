@@ -10,14 +10,14 @@ namespace Ui {
 class FlashingFileConfigDialog;
 }
 
-class FlashingFileConfigDialog : public QDialog
+class UserServiceConfigDialog : public QDialog
 {
     Q_OBJECT
 
 public:
-    explicit FlashingFileConfigDialog(FlushConfigWidgetType widgetType = FlushConfigWidgetType::FlushConfigDialog, const DyUdsDownloadLib::ProgrammingFileHandle &handle = 0, QWidget *parent = nullptr);
+    explicit UserServiceConfigDialog(FlushConfigWidgetType widgetType = FlushConfigWidgetType::FlushConfigDialog, const DyUdsDownloadLib::ProgrammingFileHandle &handle = 0, QWidget *parent = nullptr);
     int getFlashingConfig();
-    ~FlashingFileConfigDialog();
+    ~UserServiceConfigDialog();
 
 private slots:
     void on_toolButton_bAddServiec_clicked();
