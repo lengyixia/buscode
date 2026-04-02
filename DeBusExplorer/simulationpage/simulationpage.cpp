@@ -22,7 +22,6 @@ SimulationPage::SimulationPage(ChannelType type, QWidget *parent)
 
     QWidget *buttonWidget = new QWidget(this);
     QVBoxLayout *vboxLayout = new QVBoxLayout();
-    buttonWidget->setLayout(vboxLayout);
     QHBoxLayout *hboxLayout = new QHBoxLayout();
     QToolButton *toolbuttonAdd = new QToolButton();
     toolbuttonAdd->setIcon(QIcon(":/resource/images/monitorpage/addSignal.png"));
@@ -75,20 +74,21 @@ SimulationPage::SimulationPage(ChannelType type, QWidget *parent)
     hboxLayout->addWidget(toolbuttonDelAll);
     hboxLayout->addItem(new QSpacerItem(10, 10, QSizePolicy::Expanding));
     vboxLayout->addLayout(hboxLayout);
-
+    buttonWidget->setLayout(vboxLayout);
     p_displayTree = new NetWrokDisplayTree(m_chnType);
     vboxLayout->addWidget(p_displayTree);
-    p_displayTree->setMinimumWidth(100);
+    buttonWidget->setMinimumWidth(100);
     splitter->addWidget(buttonWidget);
     splitter->setCollapsible(0,false);
 
     m_stackedWidget = new QStackedWidget(this);
     splitter->addWidget(m_stackedWidget);
-    splitter->setSizes({150, 100000});
+
     QVBoxLayout *vLayout = new QVBoxLayout(this);
     vLayout->setSpacing(0);
     vLayout->setContentsMargins(0,0,0,0);
     vLayout->addWidget(splitter);
+    splitter->setSizes({150, 100000});
 
     connect(p_displayTree,&NetWrokDisplayTree::customItemClicked,this,&SimulationPage::onCustomItemClicked);
 
