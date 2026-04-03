@@ -61,7 +61,7 @@
 { "functionName": "add_node_to_ecu_window", "insertedCode": "ret=add_node_to_ecu_window(can_window_name,'CAN-2','ACD')#can_window_name=CAN ECU Window 1" },
 { "functionName": "new_message_window", "insertedCode": "window_name=new_message_window('CAN')" },
 { "functionName": "add_send_message_to_window", "insertedCode": "ret=add_send_message_to_window(window_name,'CAN-2','AC1')#window_name=Send CAN Message Window 1" },
-{ "functionName": "send_can_frame", "insertedCode": "send_can_frame('CAN-1', 'ABBM1', 0x00)" },
+{ "functionName": "send_can_frame_indb", "insertedCode": "send_can_frame_indb('CAN-1', 'ABBM1', 0x00)" },
 { "functionName": "recv_can_msg", "insertedCode": "ret = recv_can_msg('CAN-2', max_wait_time)" },
 { "functionName": "recv_can_msg_ext", "insertedCode": "ret = recv_can_msg_ext('CAN-2', max_wait_time)" },
 { "functionName": "send_lin_raw_data", "insertedCode": "ret=send_lin_raw_data('LIN-1',0x11, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]),1)" },
