@@ -1169,7 +1169,7 @@
 </html>
 
 <div class="section">
-    <h2 id="send_can_frame">send_can_frame(busName:str,frameName:str,option:int) -> int</h2>
+    <h2 id="send_can_frame_indb">send_can_frame_indb(busName:str,frameName:str,option:int) -> int</h2>
     <ul>
     <li>busName:通道名，比如'CAN-1'</li>
     <li>frameName:通道名，数据库中的CAN消息名称，加载数据库后可通过IDE右侧Sybols一列查看和复制名称</li>
@@ -1179,8 +1179,8 @@
     <p>用于从脚本发送一帧数据库中的CAN消息，例:</p>
     <pre>
     <code>
-    ret=send_can_frame('CAN-1', 0x66, bytes([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]),0x80)#option=0发送CAN消息，option=0X80发送CAN FD消息,不使能BRS，option=0xc0发送CAN FD消息且使能BRS
-    print('send_can_frame:',ret)
+    ret=send_can_frame_indb('CAN-1', 'ABBM1', 0x80)#option=0发送CAN消息，option=0X80发送CAN FD消息,不使能BRS，option=0xc0发送CAN FD消息且使能BRS
+    print('send_can_frame_indb:',ret)
     </code>
     </pre>
 </div>

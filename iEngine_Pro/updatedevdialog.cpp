@@ -164,7 +164,7 @@ void UpdateDevDialog::showErrorMessage()
         QMessageBox::critical(this,"Error","upgrade file check md5 fail!");
         break;
     case 0:
-      QMessageBox::information(this,"Success","Wizbus fmware update success!");
+      QMessageBox::information(this,"Success","Firmware upgrade success!");
       break;
     case 1:
       QMessageBox::critical(this,"Error","Update fail because of MD5 check fail");

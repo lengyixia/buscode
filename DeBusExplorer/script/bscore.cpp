@@ -254,6 +254,8 @@ int BsCore::updateSignalByName(QString frName, QString sigName, double phyValue,
     auto sig = network->findMsgByName(frName); //根据帧名获取id
     if(!sig) return -1;
     auto sig1 = network->findSignalByName(sigName);
+    if (!sig1)
+        return -1;
 
     QMutexLocker locker(&CanPeriodicMessage::m_allMsgMutex);
     for(const auto &pmsg : CanPeriodicMessage::m_allCycleMessage)

@@ -1703,10 +1703,17 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
     QStringList nextExecServiceData;
     if(this->getneededInfo(name,pro,op))
     {
-        QList<ModelItem*> serviceItemList=modelItem->child;
+        QList<ModelItem*> serviceItemList;
+        for(auto& iten:modelItem->child)
+        {
+            if(iten->isEnable)
+                serviceItemList<<iten;
+        }
         if(serviceItemList.size()==0)
             return;
+
         ModelItem *execItem=serviceItemList[0];
+
         DiagnoseScriptPara scriptPara;
         scriptPara.isTask=true;
         execItem->startDiagnose(pro,name,op,scriptPara);

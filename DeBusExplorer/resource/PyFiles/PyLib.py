@@ -175,7 +175,7 @@ def recv_can_msg_ext(bus_name:str,max_wait_time:int) -> list:
     ret,flag,can_id,received_data,timestamp,err_code,message_name=m_bscore.sdevRecvCanMsgExt(bus_name,max_wait_time)
     return [ret,flag,can_id,received_data.data(),timestamp,err_code,message_name]
 
-def send_can_frame(bus_name:str,frame_name:str,option:int) -> int:
+def send_can_frame_indb(bus_name:str,frame_name:str,option:int) -> int:
     return m_bscore.sdevSendCanFrame(bus_name,frame_name,option)
 
 def send_can_data_has_e2e(bus_name:str,frame_name:str,can_id:int,option:int,data:bytes,rolling_counter:int,callback) -> int:
