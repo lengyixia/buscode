@@ -22,8 +22,9 @@ void IOConfigPage::setPortNum(int num, const QRgb &checkRgb, const QRgb &uncheck
 {
     int row = 1, col = 0;
     ui->gridLayout->addWidget(new QLabel("Index", this), 0, 0);
+    int index = 1;
     while (num > 8) {
-        ui->gridLayout->addWidget(new QLabel(QString("D%1 - D%2").arg((row - 1) * 8).arg((row) * 8 - 1)), row, col++);
+        ui->gridLayout->addWidget(new QLabel(QString("Mask%1").arg(index++)), row, col++);
         ui->gridLayout->addItem(new QSpacerItem(72, 36), row, col++);
         for (int i = 0; i < 8; i++)
         {
@@ -38,7 +39,7 @@ void IOConfigPage::setPortNum(int num, const QRgb &checkRgb, const QRgb &uncheck
     }
     if (num > 0)
     {
-        ui->gridLayout->addWidget(new QLabel(QString("D%1 - D%2").arg((row - 1) * 8).arg((row - 1) * 8 + num)), row, col++);
+        ui->gridLayout->addWidget(new QLabel(QString("Mask%1").arg(index++)), row, col++);
         ui->gridLayout->addItem(new QSpacerItem(72, 36), row, col++);
         for (int i = 0; i < num; i++)
         {

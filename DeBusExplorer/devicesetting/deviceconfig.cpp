@@ -4713,11 +4713,11 @@ void DeviceConfig::configA2BSettings()
         QStringList rightChannels = ui->le_rightChannels->text().split(",");
         for (const auto &leftChannel: leftChannels)
         {
-            lChannels.push_back(leftChannel.toUInt());
+            lChannels.push_back(leftChannel.toUInt(nullptr, 16));
         }
         for (const auto &rightChannel: rightChannels)
         {
-            rChannels.push_back(rightChannel.toUInt());
+            rChannels.push_back(rightChannel.toUInt(nullptr, 16));
         }
         ret = setAudioInputSlotsMapping(rChnName.toUtf8().data(), lChannels.data(), lChannels.size(), rChannels.data(), rChannels.size());
         if (ret)
@@ -7152,16 +7152,26 @@ void DeviceConfig::on_groupBox_canMain_clicked(bool checked)
 
 void DeviceConfig::on_tb_leftChannel_clicked()
 {
-    GetSelectSlotsDialog dialog;
-    QList<c_uint8_t> maskList;
-
-    dialog.exec();
+    GetSelectSlotsDialog dialog(ui->le_leftChannels->text().split(','));
+    QList<c_uint8_t> maskList = dialog.getSelectSlots();
+    QStringList maskStrList;
+    for (const auto &mask: maskList)
+    {
+        maskStrList.append(QString::number(mask, 16));
+    }
+    ui->le_leftChannels->setText(maskStrList.join(","));
 }
 
 void DeviceConfig::on_tb_rightChannel_clicked()
 {
-    GetSelectSlotsDialog dialog;
-    dialog.exec();
+    GetSelectSlotsDialog dialog(ui->le_rightChannels->text().split(','));
+    QList<c_uint8_t> maskList = dialog.getSelectSlots();
+    QStringList maskStrList;
+    for (const auto &mask: maskList)
+    {
+        maskStrList.append(QString::number(mask, 16));
+    }
+    ui->le_rightChannels->setText(maskStrList.join(","));
 }
 
 void DeviceConfig::onA2BModeSwitch(int mode)
@@ -7279,9 +7289,41 @@ void DeviceConfig::on_pb_subNodeConfig_clicked()
 void DeviceConfig::on_ck_consumeocontribute_toggled(bool checked)
 {
     ui->stackedWidget_6->setCurrentIndex(checked);
+    ui->pb_downcontributeslots->setEnabled(checked);
 }
 
 void DeviceConfig::on_pb_upi2stxslots_clicked()
 {
+    GetSelectSlotsDialog dialog(ui->le_upi2stxslots->text().split(','));
+    QList<c_uint8_t> maskList = dialog.getSelectSlots();
+    QStringList maskStrList;
+    for (const auto &mask: maskList)
+    {
+        maskStrList.append(QString::number(mask, 16));
+    }
+    ui->le_upi2stxslots->setText(maskStrList.join(","));
+}
 
+void DeviceConfig::on_pb_downcontributeslots_clicked()
+{
+    GetSelectSlotsDialog dialog(ui->le_downconsumeslots->text().split(','));
+    QList<c_uint8_t> maskList = dialog.getSelectSlots();
+    QStringList maskStrList;
+    for (const auto &mask: maskList)
+    {
+        maskStrList.append(QString::number(mask, 16));
+    }
+    ui->le_downconsumeslots->setText(maskStrList.join(","));
+}
+
+void DeviceConfig::on_ck_i2stxslots_clicked()
+{
+    GetSelectSlotsDialog dialog(ui->le_i2stxslots->text().split(','));
+    QList<c_uint8_t> maskList = dialog.getSelectSlots();
+    QStringList maskStrList;
+    for (const auto &mask: maskList)
+    {
+        maskStrList.append(QString::number(mask, 16));
+    }
+    ui->le_i2stxslots->setText(maskStrList.join(","));
 }

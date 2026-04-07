@@ -44,9 +44,9 @@ enum TransProtocol{
 struct UserTransParamit
 {
     int abitBaudrate=500000;
-    float abitSamplePoint=80.0;
+    float abitSamplePoint=85.0;
     int dbitBaudrate=2000000;
-    float dbitSamplePoint=80.0;
+    float dbitSamplePoint=85.0;
 };
 
 struct UnlockParameter
