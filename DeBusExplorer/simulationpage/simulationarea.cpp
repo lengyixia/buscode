@@ -29,7 +29,7 @@ SimulationArea::SimulationArea(const Channel &channel, QWidget *parent)
     int lineWidth = m_reserveLength * 2 + BusNode::m_normNodeSize.width();
     int w = m_leftMargin + lineWidth + BusNode::m_rootNodeSize.width();
     int h = (BusNode::m_labHeight + BusNode::m_normNodeSize.height() + BusNode::m_lineSize.height()) * 2 + m_lineHeight;
-    m_needSize = QSize(w,h);
+    m_OriginNeedSize = QSize(w,h);
 
     //初始化中心窗口
     m_centerWidget = new QWidget;
@@ -58,7 +58,6 @@ CanPredefinedNode *SimulationArea::addEmptyCanEcuNode(const QString &name)
     CanPredefinedNode *vnode = new CanPredefinedNode(m_channel.name,"",m_centerWidget);
     vnode->setName(name);
     vnode->initDisplayBtn();
-    vnode->getCanConfigurationWidget()->setWindowTitle(name);
     connect(vnode,&VirtualNode::removeThisNode,[this,vnode](){
         delVirtualNode(vnode);
     });
@@ -74,7 +73,6 @@ VirtualNode *SimulationArea::addLinNode(const QString &type, const QString &name
         LinPredefinedNode *pn = new LinPredefinedNode(m_channel.name,"",m_centerWidget);
         pn->setName(name);
         pn->setMessageDatas(dataRows);
-        pn->setNodeConfigureWidgetName(name);
         vNode = pn;
     }
     else if(type == "Custom")
@@ -103,7 +101,6 @@ FxrPredefinedNode *SimulationArea::addFxrNode(const QString &name, const QString
     vNode->setName(name);
     vNode->setMessageDatas(dataRows);
     vNode->initDisplayBtn();
-    vNode->setNodeConfigureWidgetName(name);
     connect(vNode,&VirtualNode::removeThisNode,[this,vNode](){
         delVirtualNode(vNode);
     });
@@ -111,15 +108,11 @@ FxrPredefinedNode *SimulationArea::addFxrNode(const QString &name, const QString
     return vNode;
 }
 
-void SimulationArea::addVirtualNode(BusNode *virtualNode)
+void SimulationArea::addVirtualNode(BusNode* virtualNode)
 {
     int idx = m_virtualNodeList.size() -1;
     m_virtualNodeList.insert(idx,virtualNode);
 
-    int addlen = BusNode::m_normNodeSize.width() + m_nodeMargin;
-    m_lineLabel->setFixedWidth(m_lineLabel->width() + addlen);
-    m_needSize += QSize(addlen,0);
-    updateNodePos(this->size());
 }
 
 void SimulationArea::delVirtualNode(BusNode *virtualNode)
@@ -142,10 +135,7 @@ void SimulationArea::delVirtualNode(BusNode *virtualNode)
     m_virtualNodeList.removeOne(virtualNode);
     virtualNode->deleteLater();
 
-    int dellen = BusNode::m_normNodeSize.width() + m_nodeMargin;
-    m_lineLabel->setFixedWidth(m_lineLabel->width() - dellen);
-    m_needSize -= QSize(dellen,0);
-    updateNodePos(this->size());
+    updatePage();
 }
 
 void SimulationArea::addRealNode(BusNode *realNode)
@@ -184,23 +174,32 @@ void SimulationArea::onAddNodeClicked()
         delVirtualNode(vnode);
     });
     addVirtualNode(vnode);
+    updatePage();
 }
 
 void SimulationArea::resizeEvent(QResizeEvent *event)
 {
-    updateNodePos(event->size());
+    updatePage();
     return QScrollArea::resizeEvent(event);
 }
 
 //传入值为SimulationArea的大小
-void SimulationArea::updateNodePos(const QSize &size)
+void SimulationArea::updatePage()
 {
+    //更新线条长度
+    int num=m_virtualNodeList.size();
+    int addlen = (BusNode::m_normNodeSize.width() + m_nodeMargin)*num;
+    m_lineLabel->setFixedWidth(m_lineLabel->width() + addlen);
+
+    //更新界面宽度
+    auto size=this->size();
+    QSize m_needSize =m_OriginNeedSize+ QSize(addlen,0);
     int w = qMax(m_needSize.width(),size.width());
     int h = qMax(m_needSize.height(),size.height());
-
     QWidget *centerWidget = this->takeWidget();
     Q_ASSERT(m_centerWidget == centerWidget);
     centerWidget->resize(w,h);
+
     updateCenterWidget();
     this->setWidget(centerWidget);
 }

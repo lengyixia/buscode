@@ -19,11 +19,9 @@ class LinConfigurationWidget : public QWidget
 {
     Q_OBJECT
 public:
-    explicit LinConfigurationWidget(const Channel &chn,QList<LinPeriodicMessage*> &linPeriodicMsgs,
+    explicit LinConfigurationWidget(const Channel &chn,QList<LinPeriodicMessage*> &linPeriodicMsgs,bool& act,
                                     bool isMaster,bool isCustom,QWidget *parent = nullptr);
     ~LinConfigurationWidget();
-    void startAll();
-    void setActive(bool active);
     QString addPeriodicMessageByScript(const QString channelName,const QString &messageName);
 
 private slots:
@@ -56,7 +54,7 @@ private:
     Channel m_channel;
     bool m_isMaster;
     bool m_isCustom;
-    bool m_active;
+    bool& m_active;
 };
 
 #endif // LINCONFIGURATIONWIDGET_H

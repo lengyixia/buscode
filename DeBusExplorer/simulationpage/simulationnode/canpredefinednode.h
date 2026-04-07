@@ -1,4 +1,4 @@
-#ifndef CANPREDEFINEDNODE_H
+﻿#ifndef CANPREDEFINEDNODE_H
 #define CANPREDEFINEDNODE_H
 
 #include "virtualnode.h"
@@ -21,8 +21,7 @@ public:
 
     void initDisplayBtn() override {}
     void addPeriodicMessageFromDb(const QString &dbNodeName);
-
-    CanConfigurationWidget *getCanConfigurationWidget();
+    void setActive(bool b);
 
 protected:
     void onLeftButtonDoubleClicked() override;
@@ -30,6 +29,7 @@ protected:
 
 private:
     MsgList m_msgList;
+    bool active=true;
     CanConfigurationWidget *m_nodeConfigureWidget = nullptr;
 };
 

@@ -1,4 +1,4 @@
-#ifndef SERVICEINFO_H
+﻿#ifndef SERVICEINFO_H
 #define SERVICEINFO_H
 #include <QString>
 #include <QList>
@@ -24,9 +24,6 @@ enum VKeyGenResultEx
   KGRE_SecurityLevelInvalid = 2,
   KGRE_VariantInvalid = 3,
   KGRE_UnspecifiedError = 4,
-//mahg dingyi
-  KGRE_CalKeyByteExe32Fail = 5,
-  KGRE_OPEN_32EXEFAIL = 6
 };
 
 struct DownloadContent {

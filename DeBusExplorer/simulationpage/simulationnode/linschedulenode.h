@@ -1,4 +1,4 @@
-#ifndef LINSCHEDULENODE_H
+﻿#ifndef LINSCHEDULENODE_H
 #define LINSCHEDULENODE_H
 
 #include "virtualnode.h"
@@ -13,6 +13,7 @@ public:
     LinScheduleNode(const QString &chnName,QWidget *parent = nullptr);
 
     void initDisplayBtn() override{};
+    void setActive(bool b);
 
 protected:
     void onLeftButtonDoubleClicked() override;
@@ -20,6 +21,7 @@ protected:
 
 private:
     LinScheduleDialog *m_linScheduleDialog = nullptr;
+    bool active=true;
 };
 
 #endif // LINSCHEDULENODE_H

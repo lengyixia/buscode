@@ -20,10 +20,9 @@ class CanConfigurationWidget : public QWidget
     Q_OBJECT
     friend class SendCanMsgWidget;
 public:
-    explicit CanConfigurationWidget(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages,bool canSetChn,QWidget *parent = nullptr);
+    explicit CanConfigurationWidget(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages,bool& actRef,bool canSetChn,QWidget *parent = nullptr);
     ~CanConfigurationWidget();
 
-    void setActive(bool active);
     void addMessage(const QString , quint32);
     void delesignal(quint32);
     void delesignal(QString,quint32);
@@ -80,8 +79,7 @@ protected:
 
     Channel m_channel;
     bool m_canSetChannel;
-    bool m_active = true;
-
+    bool &activeRef;
     bool isEnable=false;
 
     bool m_doubleClickEnabled = true;

@@ -1,4 +1,4 @@
-#include "linschedulenode.h"
+﻿#include "linschedulenode.h"
 #include "linscheduledialog.h"
 
 LinScheduleNode::LinScheduleNode(const QString &chnName, QWidget *parent)
@@ -9,6 +9,11 @@ LinScheduleNode::LinScheduleNode(const QString &chnName, QWidget *parent)
     m_linScheduleDialog->setWindowTitle("Schedule Table");
     m_linScheduleDialog->resize(500,400);
     m_linScheduleDialog->startAll();
+}
+
+void LinScheduleNode::setActive(bool b)
+{
+    active=b;
 }
 
 void LinScheduleNode::onLeftButtonDoubleClicked()

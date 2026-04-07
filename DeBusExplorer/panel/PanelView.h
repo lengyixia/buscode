@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <QWidget>
 #include"PanelWidgetBase.h"
 #include"periodicmsgreceiver.h"
@@ -178,6 +178,7 @@ private:
     bool isSelecting = false;
     bool hasSelection = false;
     bool isResizing = false;
+    bool active=true;
     QPoint dragStart;
     QPoint resizeStart;
     QPoint offset;

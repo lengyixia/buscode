@@ -1992,8 +1992,8 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
 //设置panel是使用can收发消息还是使用flexray收发消息
 void PanelView::configMsgWidget()
 {
-    m_configWidget = new CanConfigurationWidget(Channel(CAN,"CAN-1"),m_periodicMessages,true,this);
-    m_FlexconfigWidget = new FxrConfigurationWidget(Channel(FLEXRAY,"FlexRay-1"),m_flexPeriodicMessages,false,this);
+    m_configWidget = new CanConfigurationWidget(Channel(CAN,"CAN-1"),m_periodicMessages,active,true,this);
+    m_FlexconfigWidget = new FxrConfigurationWidget(Channel(FLEXRAY,"FlexRay-1"),m_flexPeriodicMessages,active,false,this);
     m_someipConfigWidget = new EthernetConfigurationWidget(m_someipPeriodicMessages, this);
     m_tabWidget = new QTabWidget(this);
     m_tabWidget->addTab(m_configWidget, "CAN");

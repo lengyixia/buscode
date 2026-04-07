@@ -392,6 +392,8 @@ void ProjectLoadHelper::loadLoggingWindow()
 
 void ProjectLoadHelper::loadEcuWindow()
 {
+    QElapsedTimer elpsedTimer;
+    elpsedTimer.start();
     PModule module = ProjectManager::instance()->getModule(NoTypeModule,"Ecu");
     for(int i =0;;++i)
     {
@@ -437,6 +439,7 @@ void ProjectLoadHelper::loadEcuWindow()
                     bool b=posMap.value("Enable",false).toBool();
                     canNode->setIsEnable(b);
                 }
+                simulationArea->updatePage();
             }
         }
         else if(chnType == LIN)
@@ -468,6 +471,7 @@ void ProjectLoadHelper::loadEcuWindow()
                     bool b=posMap.value("Enable",false).toBool();
                     node->setIsEnable(b);
                 }
+                simulationArea->updatePage();
             }
         }
         else if(chnType == FLEXRAY)
@@ -498,6 +502,7 @@ void ProjectLoadHelper::loadEcuWindow()
                     bool b=posMap.value("Enable",false).toBool();
                     node->setIsEnable(b);
                 }
+                simulationArea->updatePage();
             }
         }
         WorkMdiSubWindow *workSub = m_mainWindow.createWorkWidnow(m_mainWindow.m_ecuMenu,

@@ -1,4 +1,4 @@
-#include "sendfxrmsgwidget.h"
+﻿#include "sendfxrmsgwidget.h"
 #include "fxrconfigurationwidget.h"
 #include "fxrperiodicmessage.h"
 
@@ -8,7 +8,7 @@
 SendFxrMsgWidget::SendFxrMsgWidget(QWidget *parent)
     : QWidget(parent)
 {
-    FxrConfigurationWidget *fcw = new FxrConfigurationWidget(Channel(FLEXRAY,"FlexRay-1"),m_fxrPeriodicMsgs,false,this);
+    FxrConfigurationWidget *fcw = new FxrConfigurationWidget(Channel(FLEXRAY,"FlexRay-1"),m_fxrPeriodicMsgs,isActive,false,this);
     QHBoxLayout *layout = new QHBoxLayout(this);
     layout->setSpacing(0);
     layout->setMargin(0);

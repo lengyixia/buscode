@@ -953,7 +953,7 @@ QString DiagnoseWindow::getCalculateSeedErrorString(int ret)
     case VKeyGenResultEx::KGRE_BufferToSmall:
         retStr.append("A larger buffer is required.");
         break;
-    case VKeyGenResultEx::KGRE_OPEN_32EXEFAIL:
+    case ReturnCode::OPEN_UDSKey_Exe32_FAIL:
         retStr.append("Failed to open the 32-bit seed calculation program.");
         break;
     case VKeyGenResultEx::KGRE_VariantInvalid:
@@ -962,8 +962,11 @@ QString DiagnoseWindow::getCalculateSeedErrorString(int ret)
     case VKeyGenResultEx::KGRE_UnspecifiedError:
         retStr.append("An Unspecified Error has occurred.");
         break;
-    case VKeyGenResultEx::KGRE_CalKeyByteExe32Fail:
+    case ReturnCode::CAL_UDSKey_Exe32_FAIL:
         retStr.append("There is a calculation error in the 32-bit seed calculation program.");
+        break;
+    case ReturnCode::CAL_UDSKey_FAIL:
+        retStr.append("Calc the uds key by dll fail.");
         break;
     case VKeyGenResultEx::KGRE_SecurityLevelInvalid:
         retStr.append("The parameter \"SecurityLevel\" is invalid.");
@@ -1703,10 +1706,17 @@ void DiagnoseWindow::runServiceGroup(ModelItem* modelItem)
     QStringList nextExecServiceData;
     if(this->getneededInfo(name,pro,op))
     {
-        QList<ModelItem*> serviceItemList=modelItem->child;
+        QList<ModelItem*> serviceItemList;
+        for(auto& iten:modelItem->child)
+        {
+            if(iten->isEnable)
+                serviceItemList<<iten;
+        }
         if(serviceItemList.size()==0)
             return;
+
         ModelItem *execItem=serviceItemList[0];
+
         DiagnoseScriptPara scriptPara;
         scriptPara.isTask=true;
         execItem->startDiagnose(pro,name,op,scriptPara);

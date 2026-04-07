@@ -20,12 +20,13 @@
 #include "mainwindow.h"
 #include "bscore.h"
 
-CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages,bool canSetChn,QWidget *parent)
+CanConfigurationWidget::CanConfigurationWidget(const Channel &chn,QList<CanPeriodicMessage*> &periodicMessages,bool& actRef,bool canSetChn,QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::CanConfigurationWidget)
     , m_periodicMessages(periodicMessages)
     , m_channel(chn)
-    , m_canSetChannel(canSetChn)
+    , m_canSetChannel(canSetChn),
+     activeRef(actRef)
 {
     ui->setupUi(this);
     initMsgView(chn,periodicMessages);
@@ -66,20 +67,11 @@ CanConfigurationWidget::~CanConfigurationWidget()
     delete ui;
 }
 
-void CanConfigurationWidget::setActive(bool active)
-{
-    m_active = active;
-    for(auto *msg : m_periodicMessages)
-    {
-        msg->setActive(active);
-        QThread::msleep(15);
-    }
-}
 
 //此函数给pannel界面使用添加消息
 void CanConfigurationWidget::addMessage(const QString chnName,  quint32 id)
 {
-    m_msgmodel->addNewRow(m_periodicMessages.size(),m_active,isEnable);
+    m_msgmodel->addNewRow(m_periodicMessages.size(),activeRef,isEnable);
     //修改数据内容
     m_periodicMessages.last()->setDataFromDb(chnName,id);
 }
@@ -202,7 +194,7 @@ void CanConfigurationWidget::hideSomeAction()
 QString CanConfigurationWidget::addPeriodicMessageByScript(const QString channelName,const QString &messageName)
 {
     int row = m_periodicMessages.size();
-    m_msgmodel->addNewRow(m_periodicMessages.size(),m_active,false);
+    m_msgmodel->addNewRow(m_periodicMessages.size(),activeRef,false);
     //修改数据内容
     auto ret{m_periodicMessages[row]->setDataFromDbByScript(channelName,messageName)};
     m_periodicMessages[row]->setEnable(true);
@@ -260,7 +252,7 @@ void CanConfigurationWidget::setMessageFromDb()
     int row = ui->msgTableView->currentIndex().row();
     if(row == m_periodicMessages.size())//创建
     {
-        m_msgmodel->addNewRow(m_periodicMessages.size(),m_active,false);
+        m_msgmodel->addNewRow(m_periodicMessages.size(),activeRef,false);
     }
     //修改数据内容
     m_periodicMessages[row]->setDataFromDb(std::get<1>(selectMsg),std::get<3>(selectMsg));
@@ -287,7 +279,7 @@ void CanConfigurationWidget::on_msgTableView_doubleClicked(const QModelIndex &in
         {
             return;
         }
-        m_msgmodel->addNewRow(index.row(),m_active,false);
+        m_msgmodel->addNewRow(index.row(),activeRef,false);
         break;
     }
     case CanMsgColumn::Add:
@@ -323,7 +315,7 @@ void CanConfigurationWidget::on_copyBtn_clicked()
 
 void CanConfigurationWidget::on_addBtn_clicked()
 {
-    m_msgmodel->addNewRow(m_periodicMessages.size(),m_active,false);
+    m_msgmodel->addNewRow(m_periodicMessages.size(),activeRef,false);
 }
 
 void CanConfigurationWidget::on_delBtn_clicked()

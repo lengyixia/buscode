@@ -1671,3 +1671,13 @@ int calcUdsKeyFromSeed(const char *dllPath,
     memcpy(keyBuffer,key.data(),key.size());
     return ret;
 }
+
+int SendMsgExt(const c_int8_t *chnName,
+               MessageID msgId,
+               c_uint16_t dataLen,
+               const c_uint8_t *data,
+               OPTION option)
+{
+    TxDataMessage msg{msgId,dataLen,data,option};
+    return SendMsg(chnName,&msg);
+}

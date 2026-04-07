@@ -20,14 +20,14 @@
 #include "mainwindow.h"
 #include "bscore.h"
 
-LinConfigurationWidget::LinConfigurationWidget(const Channel &chn, QList<LinPeriodicMessage *> &linPeriodicMsgs,bool isMaster, bool isCustom, QWidget *parent)
+LinConfigurationWidget::LinConfigurationWidget(const Channel &chn, QList<LinPeriodicMessage *> &linPeriodicMsgs, bool &act, bool isMaster, bool isCustom, QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::LinConfigurationWidget)
     , m_linPeriodicMsgs(linPeriodicMsgs)
     , m_channel(chn)
     , m_isMaster(isMaster)
     , m_isCustom(isCustom)
-    , m_active(true)
+    , m_active(act)
 {
     ui->setupUi(this);
     initMsgView(chn,linPeriodicMsgs);
@@ -92,41 +92,6 @@ LinConfigurationWidget::~LinConfigurationWidget()
     delete ui;
 }
 
-void LinConfigurationWidget::startAll()
-{
-    on_enablebtn_clicked();
-}
-
-void LinConfigurationWidget::setActive(bool active)
-{
-    if((this->windowTitle() != "Schedule Table")&&!m_isMaster)
-    {
-        m_active = active;
-        QString realName = AppSingleton<DeviceLinkManager>::instance().getRealName(m_channel.name);
-        if(realName.isEmpty()) return;
-        if(!active)
-        {
-            for(int i=0;i < m_linPeriodicMsgs.size();++i)
-            {
-                int ret = ClearLinSlaveData(realName.toLatin1().data(),m_linPeriodicMsgs[i]->getId());
-            }
-        }
-        else
-        {
-            for(int i=0;i < m_linPeriodicMsgs.size();++i)
-            {
-                int ret = 0;
-                ret = SetLinSlaveData(realName.toLatin1().data(),
-                                        m_linPeriodicMsgs[i]->getId(),
-                                        (c_uint8_t *)m_linPeriodicMsgs[i]->getMessage().data(),
-                                        m_linPeriodicMsgs[i]->getMessageLen(),1);
-                ret = EnableLinSlaveData(realName.toLatin1().data(),
-                                           m_linPeriodicMsgs[i]->getId(),
-                                           1);
-            }
-        }
-    }
-}
 
 QString LinConfigurationWidget::addPeriodicMessageByScript(const QString channelName, const QString &messageName)
 {
@@ -313,7 +278,6 @@ void LinConfigurationWidget::on_delBtn_clicked()
 
 void LinConfigurationWidget::on_enablebtn_clicked()
 {
-    setActive(true);
     for(int i=0;i<m_linPeriodicMsgs.size();++i)
     {
         m_linPeriodicMsgs[i]->setEnable(true);
@@ -323,7 +287,6 @@ void LinConfigurationWidget::on_enablebtn_clicked()
 
 void LinConfigurationWidget::on_disableBtn_clicked()
 {
-    setActive(false);
     for(int i=0;i<m_linPeriodicMsgs.size();++i)
     {
         m_linPeriodicMsgs[i]->setEnable(false);

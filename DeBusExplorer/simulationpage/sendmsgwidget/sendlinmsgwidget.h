@@ -1,4 +1,4 @@
-#ifndef SENDLINMSGWIDGET_H
+﻿#ifndef SENDLINMSGWIDGET_H
 #define SENDLINMSGWIDGET_H
 
 #include <QWidget>
@@ -23,6 +23,7 @@ public slots:
 private:
     QList<LinPeriodicMessage*> m_linperiodicMsgs;
     LinConfigurationWidget *m_configWidget = nullptr;
+    bool active=true;
 };
 
 #endif // SENDLINMSGWIDGET_H
