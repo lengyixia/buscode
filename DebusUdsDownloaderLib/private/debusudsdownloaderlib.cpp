@@ -5,7 +5,8 @@
 
 int DyDownloadLibInit()
 {
-    pVbfDownLoaderManager = std::make_shared<VbfDownLoaderManager>();
+    if (!pVbfDownLoaderManager)
+        pVbfDownLoaderManager = std::make_shared<VbfDownLoaderManager>();
     return DyUdsDownloadLib::SUCCESS;
 }
 
@@ -207,4 +208,10 @@ int setPgmFileStartAddress(ProgrammingFileHandle handle, uint32_t address)
     if (!pVbfDownLoaderManager)
         return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
     return pVbfDownLoaderManager->setPgmFileStartAddress(handle, address);
+}
+
+int DyDownloadLibExit()
+{
+    pVbfDownLoaderManager.reset();
+    return DyUdsDownloadLib::RESULT::SUCCESS;
 }

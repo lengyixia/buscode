@@ -10,6 +10,7 @@ extern "C" {
 #endif
 
 int Q_DECL_EXPORT DyDownloadLibInit();
+int Q_DECL_EXPORT DyDownloadLibExit();
 
 /**
  * @brief     打开编程文件文件（.bin、.hex、.s19、.vbf），获取文件句柄

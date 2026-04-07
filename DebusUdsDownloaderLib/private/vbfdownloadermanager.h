@@ -26,7 +26,7 @@ class VbfDownLoaderManager
 {
 public:
     VbfDownLoaderManager();
-
+    ~VbfDownLoaderManager();
     // 操作刷写文件队列
     int loadProgramFile(const string &filePath, DyUdsDownloadLib::ProgrammingFileHandle* handle);
     int removeProgramFile(DyUdsDownloadLib::ProgrammingFileHandle handle);

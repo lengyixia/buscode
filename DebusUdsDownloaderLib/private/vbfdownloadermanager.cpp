@@ -14,6 +14,12 @@ VbfDownLoaderManager::VbfDownLoaderManager()
     doIpInit();
 }
 
+VbfDownLoaderManager::~VbfDownLoaderManager()
+{
+    DebusLibExit();
+    dopIpExit();
+}
+
 int VbfDownLoaderManager::loadProgramFile(const string &filePath, DyUdsDownloadLib::ProgrammingFileHandle *handle)
 {
     VbfFileToDownLoadPtr vbfFileInfo = make_shared<VbfFileToDownLoad>();
