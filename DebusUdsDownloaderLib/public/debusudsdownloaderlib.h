@@ -25,7 +25,7 @@ int Q_DECL_EXPORT openPgmFile(const char* filePath, DyUdsDownloadLib::Programmin
  * @brief 设置bin文件的起始烧写地址
  *
  * @param[in] handle 已打开的bin文件句柄
- * @param[in] address 待设置的文件起始地址（32位无符号整型）
+ * @param[in] address 起始地址（32位无符号整型）
  *
  * @return    函数执行状态码 参见udsdownloaderdefine.h定义
  */
