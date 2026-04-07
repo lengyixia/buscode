@@ -504,9 +504,9 @@ void AscLogWritter::writeCanFrame(const std::shared_ptr<BusDataFrame> &frame, in
         writeSpace();
         writeSpace();
 
-        m_stream->setFieldAlignment(QTextStream::AlignLeft);
-        writeWithFieldWidth(m_symbolicNameFieldWidth, SymbolicName);
-        writeSpace();
+//        m_stream->setFieldAlignment(QTextStream::AlignLeft);
+//        writeWithFieldWidth(m_symbolicNameFieldWidth, SymbolicName);
+//        writeSpace();
 
         writeWithFieldWidth(m_canFdBRSFieldWidth, BRS);
         writeSpace();
