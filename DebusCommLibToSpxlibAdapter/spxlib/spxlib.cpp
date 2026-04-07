@@ -164,7 +164,7 @@ int spxl_find_alldevs(xl_device_t *devices, size_t *count)
         return -1; // Wizbus4接口调用失败
 
     QString deviceNames(nameBuf);
-    QStringList nameList = deviceNames.split(";");
+    QStringList nameList = deviceNames.split(",");
     if ((size_t)nameList.size() > *count)
         return -1; // 用户分配空间不足
 
