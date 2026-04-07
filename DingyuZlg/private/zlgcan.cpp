@@ -2,7 +2,7 @@
 #include "dytozlgmng.h"
 #include "globalfunction.h"
 #include "wizbus_devsetting.h"
-#include "wizbus_message.h"
+#include "wizbus_types.h"
 #include "wizbus_basic.h"
 #include "wizbus_can.h"
 #include <algorithm>
@@ -360,7 +360,7 @@ UINT ZCAN_Receive(CHANNEL_HANDLE channel_handle, ZCAN_Receive_Data* pReceive, UI
             msg.timestamp=reg.m_timestamp.stamp.time_t;
             msg.frame.can_id = reg.m_Id.canId;
             msg.frame.can_dlc=reg.dataLeng;
-            memcpy(msg.frame.data,reg.data,reg.dataLeng);
+            memcpy(msg.frame.data,reg.data.normalLenData,reg.dataLeng);
         }
         return num;
     }else {
@@ -412,7 +412,7 @@ UINT ZCAN_ReceiveFD(CHANNEL_HANDLE channel_handle, ZCAN_ReceiveFD_Data* pReceive
             msg.timestamp=reg.m_timestamp.alltime;
             msg.frame.can_id = reg.m_Id.msgid;
             msg.frame.len=reg.dataLeng;
-            memcpy(msg.frame.data,reg.data,reg.dataLeng);
+            memcpy(msg.frame.data,reg.data.normalLenData,reg.dataLeng);
         }
         return num;
     }
@@ -504,7 +504,7 @@ UINT ZCAN_ReceiveData(DEVICE_HANDLE device_handle, ZCANDataObj* pReceive, UINT l
                dest.data.zcanCANFDData.frame.can_id|=0x80000000;
             dest.data.zcanCANFDData.frame.len=canmsg.dataLeng;
             dest.data.zcanCANFDData.timeStamp=canmsg.m_timestamp.stamp.time_t;
-            memcpy(dest.data.zcanCANFDData.frame.data,canmsg.data,canmsg.dataLeng);
+            memcpy(dest.data.zcanCANFDData.frame.data,canmsg.data.normalLenData,canmsg.dataLeng);
         }
             break;
         case 1:
@@ -523,7 +523,7 @@ UINT ZCAN_ReceiveData(DEVICE_HANDLE device_handle, ZCANDataObj* pReceive, UINT l
             dest.data.zcanLINData.PID.unionVal.ID=linmsg.m_Id.linId.linId;
             dest.data.zcanLINData.RxData.timeStamp=linmsg.m_timestamp.stamp.time_t;
             dest.data.zcanLINData.RxData.dataLen=linmsg.dataLeng;
-            memcpy(dest.data.zcanLINData.RxData.data,linmsg.data,linmsg.dataLeng);
+            memcpy(dest.data.zcanLINData.RxData.data,linmsg.data.normalLenData,linmsg.dataLeng);
         }
         break;
         default:
@@ -715,7 +715,7 @@ UINT ZCAN_ReceiveLIN(CHANNEL_HANDLE channel_handle, PZCAN_LIN_MSG pReceive, UINT
             ref.data.zcanLINData.RxData.timeStamp=linmsg.m_timestamp.stamp.time_t;
             ref.data.zcanLINData.PID.unionVal.ID=linmsg.m_Id.linId.linId;
             ref.data.zcanLINData.RxData.dataLen=linmsg.dataLeng;
-            memcpy(ref.data.zcanLINData.RxData.data,linmsg.data,linmsg.dataLeng);
+            memcpy(ref.data.zcanLINData.RxData.data,linmsg.data.normalLenData,linmsg.dataLeng);
         }
         return num;
     }
