@@ -229,20 +229,47 @@ int Q_DECL_EXPORT getTransportParams(DyUdsDownloadLib::ProgrammingInstance ins, 
  * @return    函数执行状态码 参见udsdownloaderdefine.h定义
  */
 int Q_DECL_EXPORT checkParaValidable();
-//cb 用于在本次下载结束时接收通知，可以为nullptr
+
+/**
+ * @brief 启动刷程任务
+ *
+ * @param[in]  ins        编程实例
+ * @param[in]  cb 用于在本次下载结束时接收通知  progressCb  用于接收下载过程信息可以为nullptr
+ *
+ * @return    函数执行状态码 参见udsdownloaderdefine.h定义
+ */
 int Q_DECL_EXPORT startDownLoadTask(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::ProgrammingNotifyCb cb, DyUdsDownloadLib::DonwLoadProgressCB progressCb=nullptr);
 
 //cb 用于在本次下载结束时接收通知，可以为nullptr C++使用
 int Q_DECL_EXPORT startDownLoadTaskCpp(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::ProgrammingNotifyFunc cb, DyUdsDownloadLib::DownloadProgressFunc progressCb);
 
+/**
+ * @brief 查询状态和下载进度
+ *
+ * @param[in]  ins        编程实例
+ * @param[in]  state  编程状态 参见udsdownloaderdefine.h定义
+ *
+ * @return    函数执行状态码 参见udsdownloaderdefine.h定义
+ */
 //查询状态和下载进度
 int Q_DECL_EXPORT getDownloadTaskRunState(DyUdsDownloadLib::ProgrammingInstance ins,int* state,int* err,int* progress);
 
-//取消下载
+/**
+ * @brief 停止下载任务
+ *
+ * @param[in]  ins        编程实例
+ *
+ * @return    函数执行状态码 参见udsdownloaderdefine.h定义
+ */
 int Q_DECL_EXPORT stopDownLoadTask(DyUdsDownloadLib::ProgrammingInstance ins);
 
-// 添加周期
-
+/**
+ * @brief 检验设备连接状态
+ *
+ * @param[in]  ins        编程实例
+ *
+ * @return    函数执行状态码 参见udsdownloaderdefine.h定义
+ */
 int Q_DECL_EXPORT testConnect(DyUdsDownloadLib::ProgrammingInstance ins);
 
 #ifdef __cplusplus
