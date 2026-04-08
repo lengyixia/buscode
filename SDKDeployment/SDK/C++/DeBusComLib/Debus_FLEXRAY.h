@@ -113,6 +113,33 @@ DEBUS_EXPORT int     SetFrTimeTriggerMsg(const c_int8_t *chnName,
                                                     c_uint8_t* data,
                                                     c_uint8_t datalen
                                              );
+//功能同SetFrTimeTriggerMsg，添加了operateType 参数：
+//0x00:turn msg on
+//0x01:turn msg off
+//0x10:delete msg
+//0x30:delete all msg
+//0x7f:save msg
+DEBUS_EXPORT int     SetFrTimeTriggerMsgExt(const c_int8_t *chnName,
+                                     c_uint8_t  option,
+                                     c_uint16_t slotid,
+                                     c_uint8_t offset,
+                                     c_uint8_t repetition,
+                                     c_uint8_t* data,
+                                     c_uint8_t datalen,
+                                     c_uint8_t operateType,
+                                     c_uint8_t canBeSaved
+                                     );
+/// @date: 2026.03.19 change by mahg
+/// @brief:让用户能发送自定义的带rouling counter的数据
+DEBUS_EXPORT int     SetFrTimeTriggerMsgUsrRollingCounter(const c_int8_t *chnName,
+                                     c_uint8_t  option,
+                                     c_uint16_t slotid,
+                                     c_uint8_t offset,
+                                     c_uint8_t repetition,
+                                     c_uint8_t* data,
+                                     c_uint8_t datalen,
+                                     const FrUserDefinedRollCounter* cycleCountCtr
+                                     );
 /*!
  *  Enable/disable a time trigger msg in the DeBusDevice.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
@@ -186,7 +213,7 @@ DEBUS_EXPORT int     ClearFrRecvQueue(const c_int8_t *chnName);
  * \return Function execution result，see ReturnCode defined.
  * */
 DEBUS_EXPORT int     RecvFrMsg(const c_int8_t *chnName,
-                                       c_uint8_t* flag,
+                                       c_uint8_t* flag,//bit0:tx/rx标志，bit6：CHNNEL B标志，bit7：CHANNEL A标志
                                        c_uint16_t* id,
                                        c_uint8_t* offset,
                                        c_uint8_t* repetition,
@@ -368,6 +395,14 @@ DEBUS_EXPORT int   SendFrFrameOnce(const char* chnName,
 DEBUS_EXPORT int   StartSendFrFrame(const char* chnName,
                                         const char *frameName,
                                         c_uint8_t  option);
+/// @date: 2026.03.25 change by mahg
+/// @brief:新增，操作编码参数
+DEBUS_EXPORT int   SetFrFrame(const char* chnName,
+                                  const char *frameName,
+                                  c_uint8_t  option,
+                                  c_uint8_t operateType,
+                                  c_uint8_t canBeSaved
+                            );
 /*!
  *  stop a time trigger msg named 'frameName' in the DeBusDevice.
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'

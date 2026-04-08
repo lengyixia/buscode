@@ -19,7 +19,7 @@ using namespace  DeBusDevice ;
  * */
 typedef std::shared_ptr<RxDataMessage> PRxMsg;
 typedef std::function<void(PRxMsg&&)> RECV_FUNCITON_OBJECT;
-
+typedef std::vector<PRxMsg> PRxMsgVec;
 
 /*!
  *  Prototype of using CAN paramitor to receive CAN message callback function object
@@ -215,7 +215,7 @@ DEBUS_EXPORT int  SetDIInputChangeCallBackObj(const c_int8_t *devname,DIInputCal
 **/
 /// @date: 2025.05.29 change by mahg
 /// @brief:为保持接口参数一致，readNum 类型由c_uint16_t 改为 c_uint32_t
-typedef std::vector<PRxMsg> PRxMsgVec;
+
 DEBUS_EXPORT int  RecvHandleMsg(C_HANDLE handle,PRxMsgVec& vec,c_uint32_t* readNum,c_uint16_t maxwaittime);
 DEBUS_EXPORT int  RecvHandleMsgBlocked(C_HANDLE handle,PRxMsgVec& vec,c_uint32_t* readNum,c_uint16_t maxwaittime);
 DEBUS_EXPORT int  ReadPortMsg(const c_int8_t *chnName, PRxMsgVec& vec, c_uint32_t *readNum, c_uint16_t maxwaittime);
@@ -229,6 +229,11 @@ typedef std::shared_ptr<EthStaticsticData> PEthStaticsticData;
 using EthDataStatisticCbObj=std::function<void(const PEthStaticsticData&& data)>;
 DEBUS_EXPORT int  SetEthCPortStatisticCallBackObj(const c_int8_t *devname,EthDataStatisticCbObj obj);
 DEBUS_EXPORT int  SetEthVPortStatisticCallBackObj(const c_int8_t *portname,EthDataStatisticCbObj obj);
+
+//读取IO状态的回调函数C++形式
+typedef std::function<void(const char* ioname,const IOValue* value,int number)> IOValueCallbakerObj;
+DEBUS_EXPORT int setIOValueCallbackObj(const c_int8_t *portname,IOValueCallbakerObj obj);
+
 
 #ifdef __cplusplus
 } // extern "C"

@@ -148,7 +148,7 @@ int  GetEthChns(c_int8_t *chns, c_uint16_t len)
     return SUCCESS;
 }
 
-int  OpenEthChn(const char *portname,c_uint16_t bufferSize)
+int  OpenEthChn(const c_int8_t *portname,c_uint16_t bufferSize)
 {
     if(Usermanager->portIsOpen(portname))
         return SUCCESS;
@@ -224,7 +224,7 @@ int  CloseEthChn(const c_int8_t *portname)
 //    return ret;
 //}
 
-int  SetEthChnLanMacAddr(const c_int8_t *chnName, char *macStr)
+int  SetEthChnLanMacAddr(const c_int8_t *chnName, const char *macStr)
 {
     uByteArray arr={0x02};
     int mac[6];
@@ -338,7 +338,7 @@ int  GetEthChnMode(const c_int8_t *chnName, c_int8_t *selfNegotiating, c_int8_t 
 //    return ret;
 //}
 
-int  SetTargetEcuIpv4(const c_int8_t *devName, c_int8_t index, c_int8_t *ip, c_int8_t *mask)
+int  SetTargetEcuIpv4(const c_int8_t *devName, c_uint8_t index, c_int8_t *ip, c_int8_t *mask)
 {
     std::string name(devName);
     uByteArray arr{0x05};
@@ -387,7 +387,7 @@ int  SetTargetEcuIpv4(const c_int8_t *devName, c_int8_t index, c_int8_t *ip, c_i
 //    }
 //    return ret;
 //}
-int  GetTargetEcuIpv4(const c_int8_t *devName, c_int8_t index, IpString *ipStr, IpString *mask)
+int  GetTargetEcuIpv4(const c_int8_t *devName, c_uint8_t index, IpString *ipStr, IpString *mask)
 {
     std::string ports(devName);
     uByteArray arr{0x11};
@@ -503,7 +503,7 @@ int  GetTargetEcuIpv4(const c_int8_t *devName, c_int8_t index, IpString *ipStr, 
 //    return ret;
 //}
 
-int  SetEthChnLanIpv6(const c_int8_t *chnName, c_int8_t index, char* ip)
+int  SetEthChnLanIpv6(const c_int8_t *chnName, c_uint8_t index, char* ip)
 {
     string port(chnName);
 
@@ -563,7 +563,7 @@ int  SetEthChnLanIpv6(const c_int8_t *chnName, c_int8_t index, char* ip)
 //    return ret;
 //}
 
-int  GetEthChnLanIpv6(const c_int8_t *chnName, c_int8_t index, IpString *ipStr)
+int  GetEthChnLanIpv6(const c_int8_t *chnName, c_uint8_t index, IpString *ipStr)
 {
     std::string port(chnName);
     uByteArray arr{0x13};
@@ -686,7 +686,7 @@ int  GetEthChnLanIpv6(const c_int8_t *chnName, c_int8_t index, IpString *ipStr)
 //    return ret;
 //}
 
-int  SetTargetEcuIpv6(const c_int8_t *devName, c_int8_t index, c_int8_t* ip, c_int8_t mask)
+int  SetTargetEcuIpv6(const c_int8_t *devName, c_uint8_t index, c_int8_t* ip, c_int8_t mask)
 {
     std::string name(devName);
     // 定义一个数组来存储解析后的IPv6地址，每个元素为16位（2字节）
@@ -758,7 +758,7 @@ int  SetTargetEcuIpv6(const c_int8_t *devName, c_int8_t index, c_int8_t* ip, c_i
 //    return ret;
 //}
 
-int  GetTargetEcuIpv6(const c_int8_t *devName, c_int8_t index, IpString *ipStr, c_int8_t *mask)
+int  GetTargetEcuIpv6(const c_int8_t *devName, c_uint8_t index, IpString *ipStr, c_int8_t *mask)
 {
     std::string ports(devName);
     uByteArray arr{0x14};
@@ -802,7 +802,7 @@ int  GetTargetEcuIpv6(const c_int8_t *devName, c_int8_t index, IpString *ipStr, 
 //    return ret;
 //}
 
-int  SetEcuVlanId(const c_int8_t *devName, c_int8_t index, c_uint16_t id)
+int  SetEcuVlanId(const c_int8_t *devName, c_uint8_t index, c_uint16_t id)
 {
     std::string name(devName);
     uByteArray arr{0x07};
@@ -836,7 +836,7 @@ int  SetEcuVlanId(const c_int8_t *devName, c_int8_t index, c_uint16_t id)
 //    return ret;
 //}
 
-int  GetEcuVlanId(const c_int8_t *devName, c_int8_t index, c_uint16_t *id)
+int  GetEcuVlanId(const c_int8_t *devName, c_uint8_t index, c_uint16_t *id)
 {
     std::string ports(devName);
     uByteArray arr{0x12};
@@ -885,7 +885,7 @@ int  GetEcuVlanId(const c_int8_t *devName, c_int8_t index, c_uint16_t *id)
 //    return ret;
 //}
 
-int  SetSpecifyDeviceIpV4(const c_int8_t *chnName, c_int8_t index, c_int8_t *ip)
+int  SetSpecifyDeviceIpV4(const c_int8_t *chnName, c_uint8_t index, const c_int8_t *ip)
 {
     std::string name(chnName);
     uByteArray arr{0x08};
@@ -901,7 +901,7 @@ int  SetSpecifyDeviceIpV4(const c_int8_t *chnName, c_int8_t index, c_int8_t *ip)
     return ret;
 }
 
-int  SetTesterIpv4(const c_int8_t *chnName, c_int8_t *ip)
+int  SetTesterIpv4(const c_int8_t *chnName, const c_int8_t *ip)
 {
     std::string name(chnName);
     uByteArray arr{0x0a};
@@ -916,7 +916,7 @@ int  SetTesterIpv4(const c_int8_t *chnName, c_int8_t *ip)
     return ret;
 }
 
-int  SetTesterIpv6(const c_int8_t *chnName, c_int8_t *ip)
+int  SetTesterIpv6(const c_int8_t *chnName, const c_int8_t *ip)
 {
   std::vector<uint8_t> ipv6;
   unCompressIpv6(ip,ipv6);
@@ -993,7 +993,7 @@ int  GetTesterIpv6(const c_int8_t *chnName, c_int8_t *ip,c_uint16_t len)
 //    return ret;
 //}
 
-int  SetSpecifyDeviceIpV6(const c_int8_t *chnName, c_int8_t index, c_int8_t* ip)
+int  SetSpecifyDeviceIpV6(const c_int8_t *chnName, c_uint8_t index, c_int8_t* ip)
 {
     std::string devName(chnName);
     // 定义一个数组来存储解析后的IPv6地址，每个元素为16位（2字节）
@@ -1058,7 +1058,7 @@ int  SetSpecifyDeviceIpV6(const c_int8_t *chnName, c_int8_t index, c_int8_t* ip)
 //    return ret;
 //}
 
-int  GetSpecifyDeviceIpV6(const c_int8_t *chnName, c_int8_t index, IpString *ipStr)
+int  GetSpecifyDeviceIpV6(const c_int8_t *chnName, c_uint8_t index, IpString *ipStr)
 {
     std::string ports(chnName);
     uByteArray arr{0x16};
@@ -1104,7 +1104,7 @@ int  GetSpecifyDeviceIpV6(const c_int8_t *chnName, c_int8_t index, IpString *ipS
 //    return ret;
 //}
 
-int  GetSpecifyDeviceIpV4(const c_int8_t *chnName, c_int8_t index, IpString *ipStr)
+int  GetSpecifyDeviceIpV4(const c_int8_t *chnName, c_uint8_t index, IpString *ipStr)
 {
     std::string ports(chnName);
     uByteArray arr{0x15};
@@ -1332,7 +1332,7 @@ int  GetStaticARP(const c_int8_t *chnName, StaticARP *sarp, c_uint16_t length, c
     return ret;
 }
 
-int  SetEcuVlanIdIpv6(const c_int8_t *chnName, c_int8_t index, c_uint16_t id)
+int  SetEcuVlanIdIpv6(const c_int8_t *chnName, c_uint8_t index, c_uint16_t id)
 {
     uByteArray arr{0x17};
     arr.emplace_back(index);
@@ -1343,7 +1343,7 @@ int  SetEcuVlanIdIpv6(const c_int8_t *chnName, c_int8_t index, c_uint16_t id)
     return ret;
 }
 
-int  GetEcuVlanIdIpv6(const c_int8_t *chnName, c_int8_t index, c_uint16_t *id)
+int  GetEcuVlanIdIpv6(const c_int8_t *chnName, c_uint8_t index, c_uint16_t *id)
 {
     std::string ports(chnName);
     uByteArray arr{0x18};

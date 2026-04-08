@@ -32,7 +32,7 @@ DEBUS_EXPORT int  GetEthChns(c_int8_t *chns, c_uint16_t len);
  * @param bufferSize 缓冲区大小
  * @return int 操作结果状态码
  */
-DEBUS_EXPORT int  OpenEthChn(const char* chnName, c_uint16_t bufferSize);
+DEBUS_EXPORT int  OpenEthChn(const c_int8_t* chnName, c_uint16_t bufferSize);
 
 /**
  * @brief  CloseEthChn 关闭以太网通道
@@ -66,7 +66,7 @@ DEBUS_EXPORT int  GetEthChnLanIpv4(const c_int8_t *chnName, c_uint8_t index, IpS
  * @param ip IPv6地址字符串
  * @return int 操作结果状态码
  */
-DEBUS_EXPORT int  SetEthChnLanIpv6(const c_int8_t *chnName, c_int8_t index, char* ip);
+DEBUS_EXPORT int  SetEthChnLanIpv6(const c_int8_t *chnName, c_uint8_t index, char* ip);
 
 /**
  * @brief  GetEthChnLanIpv6 获取以太网通道的IPv6地址
@@ -75,7 +75,7 @@ DEBUS_EXPORT int  SetEthChnLanIpv6(const c_int8_t *chnName, c_int8_t index, char
  * @param ipStr 存储获取的IPv6地址的结构体指针
  * @return int 操作结果状态码
  */
-DEBUS_EXPORT int  GetEthChnLanIpv6(const c_int8_t *chnName, c_int8_t index, IpString *ipStr);
+DEBUS_EXPORT int  GetEthChnLanIpv6(const c_int8_t *chnName, c_uint8_t index, IpString *ipStr);
 
 /**
  * @brief  SetEthChnLanMacAddr 设置以太网通道的MAC地址
@@ -83,7 +83,7 @@ DEBUS_EXPORT int  GetEthChnLanIpv6(const c_int8_t *chnName, c_int8_t index, IpSt
  * @param macStr MAC地址字符串
  * @return int 操作结果状态码
  */
-DEBUS_EXPORT int  SetEthChnLanMacAddr(const c_int8_t *chnName, char *macStr);
+DEBUS_EXPORT int  SetEthChnLanMacAddr(const c_int8_t *chnName, const char *macStr);
 
 /**
  * @brief  GetEthChnLanMacAddr 获取以太网通道的MAC地址
@@ -129,7 +129,7 @@ DEBUS_EXPORT int  GetEthChnMode(const c_int8_t *chnName, c_int8_t* selfNegotiati
  * @param mask 子网掩码
  * @return int 操作结果状态码
  */
-DEBUS_EXPORT int  SetTargetEcuIpv4(const c_int8_t *chnName, c_int8_t index, c_int8_t *ip, c_int8_t *mask);
+DEBUS_EXPORT int  SetTargetEcuIpv4(const c_int8_t *chnName, c_uint8_t index, c_int8_t *ip, c_int8_t *mask);
 
 /**
  * @brief  GetTargetEcuIpv4 获取目标ECU的IPv4地址
@@ -139,7 +139,7 @@ DEBUS_EXPORT int  SetTargetEcuIpv4(const c_int8_t *chnName, c_int8_t index, c_in
  * @param mask 存储子网掩码的结构体指针
  * @return int 操作结果状态码
  */
-DEBUS_EXPORT int  GetTargetEcuIpv4(const c_int8_t *chnName, c_int8_t index, IpString *ipStr, IpString *mask);
+DEBUS_EXPORT int  GetTargetEcuIpv4(const c_int8_t *chnName, c_uint8_t index, IpString *ipStr, IpString *mask);
 
 /**
  * @brief  SetTargetEcuIpv6 设置目标ECU的IPv6地址
@@ -149,7 +149,7 @@ DEBUS_EXPORT int  GetTargetEcuIpv4(const c_int8_t *chnName, c_int8_t index, IpSt
  * @param mask 子网掩码
  * @return int 操作结果状态码
  */
-DEBUS_EXPORT int  SetTargetEcuIpv6(const c_int8_t *chnName, c_int8_t index, c_int8_t* ip, c_int8_t mask);
+DEBUS_EXPORT int  SetTargetEcuIpv6(const c_int8_t *chnName, c_uint8_t index, c_int8_t* ip, c_int8_t mask);
 
 /**
  * @brief  GetTargetEcuIpv6 获取目标ECU的IPv6地址
@@ -159,7 +159,7 @@ DEBUS_EXPORT int  SetTargetEcuIpv6(const c_int8_t *chnName, c_int8_t index, c_in
  * @param mask 子网掩码
  * @return int 操作结果状态码
  */
-DEBUS_EXPORT int  GetTargetEcuIpv6(const c_int8_t *chnName, c_int8_t index, IpString *ipStr, c_int8_t *mask);
+DEBUS_EXPORT int  GetTargetEcuIpv6(const c_int8_t *chnName, c_uint8_t index, IpString *ipStr, c_int8_t *mask);
 
 /**
  * @brief  SetEcuVlanId 设置ECU的VLAN
@@ -168,7 +168,7 @@ DEBUS_EXPORT int  GetTargetEcuIpv6(const c_int8_t *chnName, c_int8_t index, IpSt
  * @param id VLAN
  * @return int 操作结果状态码
  */
-DEBUS_EXPORT int  SetEcuVlanId(const c_int8_t *chnName, c_int8_t index, c_uint16_t id);
+DEBUS_EXPORT int  SetEcuVlanId(const c_int8_t *chnName, c_uint8_t index, c_uint16_t id);
 
 /**
  * @brief  GetEcuVlanId 获取ECU的VLAN
@@ -177,7 +177,7 @@ DEBUS_EXPORT int  SetEcuVlanId(const c_int8_t *chnName, c_int8_t index, c_uint16
  * @param id 存储VLAN的缓存
  * @return int 操作结果状态码
  */
-DEBUS_EXPORT int  GetEcuVlanId(const c_int8_t *chnName, c_int8_t index, c_uint16_t *id);
+DEBUS_EXPORT int  GetEcuVlanId(const c_int8_t *chnName, c_uint8_t index, c_uint16_t *id);
 
 /**
  * @brief  SetTesterIpv4 设置上位机电脑的IPv4地址
@@ -185,7 +185,7 @@ DEBUS_EXPORT int  GetEcuVlanId(const c_int8_t *chnName, c_int8_t index, c_uint16
  * @param ip IPv4地址
  * @return int 操作结果状态码
  */
-DEBUS_EXPORT int  SetTesterIpv4(const c_int8_t *chnName, c_int8_t* ip);
+DEBUS_EXPORT int  SetTesterIpv4(const c_int8_t *chnName, const c_int8_t* ip);
 
 /**
  * @brief  GetTesterIpv4 获取上位机电脑的IPv4地址
@@ -201,7 +201,7 @@ DEBUS_EXPORT int  GetTesterIpv4(const c_int8_t *chnName, c_int32_t* ip);
  * @param ip IPv6地址
  * @return int 操作结果状态码
  */
-DEBUS_EXPORT int  SetTesterIpv6(const c_int8_t *chnName, c_int8_t* ip);
+DEBUS_EXPORT int  SetTesterIpv6(const c_int8_t *chnName, const c_int8_t* ip);
 
 /**
  * @brief  GetTesterIpv6 获取上位机电脑的IPv6地址
@@ -219,7 +219,7 @@ DEBUS_EXPORT int  GetTesterIpv6(const c_int8_t *chnName, c_int8_t* ip, c_uint16_
  * @param ip IPv4地址
  * @return int 操作结果状态码
  */
-DEBUS_EXPORT int  SetSpecifyDeviceIpV4(const c_int8_t *chnName, c_int8_t index, c_int8_t *ip);
+DEBUS_EXPORT int  SetSpecifyDeviceIpV4(const c_int8_t *chnName, c_uint8_t index, const c_int8_t *ip);
 
 /**
  * @brief  GetSpecifyDeviceIpV4 获取指定设备的IPv4地址
@@ -228,7 +228,7 @@ DEBUS_EXPORT int  SetSpecifyDeviceIpV4(const c_int8_t *chnName, c_int8_t index, 
  * @param ipStr 存储IPv4地址的结构体指针
  * @return int 操作结果状态码
  */
-DEBUS_EXPORT int  GetSpecifyDeviceIpV4(const c_int8_t *chnName, c_int8_t index, IpString *ipStr);
+DEBUS_EXPORT int  GetSpecifyDeviceIpV4(const c_int8_t *chnName, c_uint8_t index, IpString *ipStr);
 
 /**
  * @brief  SetSpecifyDeviceIpV6 设置指定设备的IPv6地址
@@ -237,7 +237,7 @@ DEBUS_EXPORT int  GetSpecifyDeviceIpV4(const c_int8_t *chnName, c_int8_t index, 
  * @param ip IPv6地址
  * @return int 操作结果状态码
  */
-DEBUS_EXPORT int  SetSpecifyDeviceIpV6(const c_int8_t *chnName, c_int8_t index, c_int8_t* ip);
+DEBUS_EXPORT int  SetSpecifyDeviceIpV6(const c_int8_t *chnName, c_uint8_t index, c_int8_t* ip);
 
 /**
  * @brief  GetSpecifyDeviceIpV6 获取指定设备的IPv6地址
@@ -246,7 +246,7 @@ DEBUS_EXPORT int  SetSpecifyDeviceIpV6(const c_int8_t *chnName, c_int8_t index, 
  * @param ipStr 存储IPv6地址的结构体指针
  * @return int 操作结果状态码
  */
-DEBUS_EXPORT int  GetSpecifyDeviceIpV6(const c_int8_t *chnName, c_int8_t index, IpString *ipStr);
+DEBUS_EXPORT int  GetSpecifyDeviceIpV6(const c_int8_t *chnName, c_uint8_t index, IpString *ipStr);
 
 /**
  * @brief  SetRoutingIpv4 设置路由模式时的IPv4
@@ -334,7 +334,7 @@ DEBUS_EXPORT int  GetStaticARP(const c_int8_t *chnName, StaticARP* sarp, c_uint1
  * @param id VLAN
  * @return int 操作结果状态码
  */
-DEBUS_EXPORT int  SetEcuVlanIdIpv6(const c_int8_t *chnName, c_int8_t index, c_uint16_t id);
+DEBUS_EXPORT int  SetEcuVlanIdIpv6(const c_int8_t *chnName, c_uint8_t index, c_uint16_t id);
 
 /**
  * @brief  GetEcuVlanIdIpv6 获取ECU的IPv6 VLAN
@@ -343,7 +343,7 @@ DEBUS_EXPORT int  SetEcuVlanIdIpv6(const c_int8_t *chnName, c_int8_t index, c_ui
  * @param id 存储VLAN的指针
  * @return int 操作结果状态码
  */
-DEBUS_EXPORT int  GetEcuVlanIdIpv6(const c_int8_t *chnName, c_int8_t index, c_uint16_t *id);
+DEBUS_EXPORT int  GetEcuVlanIdIpv6(const c_int8_t *chnName, c_uint8_t index, c_uint16_t *id);
 
 
 DEBUS_EXPORT int  SetEthRawDataCallBack(EthRawDataFromSomeipCallback cb);

@@ -45,6 +45,7 @@ typedef long long c_int64_t;
 typedef unsigned long long c_uint64_t;
 typedef float c_float32_t;
 typedef void* C_HANDLE;
+typedef c_int8_t* CString;
 
 typedef std::vector<c_uint8_t> uByteArray;
 //CAN 波特率定义

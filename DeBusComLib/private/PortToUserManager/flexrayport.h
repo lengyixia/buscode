@@ -3,6 +3,7 @@
 
 #include "listensendport.h"
 #include "GlobalDefine.h"
+#include <bitset>
 
 constexpr int MAXINDEX = 128;
 constexpr int BEGINIDEX = 0x100;
@@ -27,7 +28,7 @@ private:
     virtual uByteArray packSendCommand(const uByteArray& command,bool isDiagnose,uByteArray& dest)override;
 
     //存储当前配置的index和id映射表，初始化为0
-    std::vector<bool> indexUsedVec=std::vector<bool>(ENDIDEX,false);
+    std::bitset<ENDIDEX> indexUsedVec;
     std::map<int/*slotidoffsetrepe*/,c_uint16_t/*index*/> IdToIndex;
 
 };

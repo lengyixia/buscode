@@ -86,10 +86,10 @@ int FlexrayPort::requestMsgIndex(const MessageID &id)
     {
         for(int i=BEGINIDEX;i<ENDIDEX;i++)
         {
-            if(!indexUsedVec[i])
+            if(!indexUsedVec.test(i))
             {
                 index=i;
-                indexUsedVec[i]=true;
+                indexUsedVec.set(i);
                 IdToIndex[msgid]=index;
                 break;
             }
@@ -104,7 +104,7 @@ void FlexrayPort::removeMsgIndex(const MessageID &id)
     auto iter=IdToIndex.find(msgid);
     if(iter!=IdToIndex.end())
     {
-        indexUsedVec[iter->second]=false;
+        indexUsedVec.reset(iter->second);;
         IdToIndex.erase(iter);       
     }
     return;
