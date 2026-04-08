@@ -466,6 +466,10 @@ private slots:
 
     void on_pb_upi2stxslots_clicked();
 
+    void on_pb_downcontributeslots_clicked();
+
+    void on_ck_i2stxslots_clicked();
+
 signals:
     void deviceNumChanged(const QString  names);
 private:

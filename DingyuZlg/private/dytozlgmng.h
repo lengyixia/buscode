@@ -3,13 +3,12 @@
 
 #include "config.h"
 #include <map>
-#include "wizbus_message.h"
+#include "wizbus_types.h"
 
-using namespace wizbus;
 
 
 struct CustomTxDataMessage {
-    wizbus::TxDataMessage message;
+    TxDataMessage message;
     int chn; //zlg通道值
 };
 

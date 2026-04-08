@@ -164,7 +164,7 @@ int spxl_find_alldevs(xl_device_t *devices, size_t *count)
         return -1; // Wizbus4接口调用失败
 
     QString deviceNames(nameBuf);
-    QStringList nameList = deviceNames.split(";");
+    QStringList nameList = deviceNames.split(",");
     if ((size_t)nameList.size() > *count)
         return -1; // 用户分配空间不足
 
@@ -349,6 +349,7 @@ int spxl_receive(const xl_device_t *device, xl_msg_t *msgs, xl_uint32_t *count, 
             rxMessage.timestamp = sourceRxMessage->m_timestamp.alltime;
             rxMessage.data = sourceRxMessage->data.normalLenData;
             rxMessage.length = sourceRxMessage->dataLeng;
+            rxMessage.flags.B.complete_code = 0x10;
             break;
         }
         case PROTOCOL_T::BusLIN:
@@ -362,6 +363,7 @@ int spxl_receive(const xl_device_t *device, xl_msg_t *msgs, xl_uint32_t *count, 
             rxMessage.timestamp = sourceRxMessage->m_timestamp.alltime;
             rxMessage.netInstance = pAdaptor->getNetInstance(SPXL_PROTOCOL_LIN, sourceRxMessage->chnName);
             rxMessage.netProtocol = SPXL_PROTOCOL_LIN;
+            rxMessage.flags.B.complete_code = 0x10;
             break;
         }
         case PROTOCOL_T::BusFLEXRAY:
@@ -405,6 +407,7 @@ int spxl_receive(const xl_device_t *device, xl_msg_t *msgs, xl_uint32_t *count, 
             rxMessage.nameLength = string(rxMessage.name).size();
             rxMessage.netInstance = pAdaptor->getNetInstance(SPXL_PROTOCOL_FR, sourceRxMessage->chnName);
             rxMessage.netProtocol = SPXL_PROTOCOL_FR;
+            rxMessage.flags.B.complete_code = 0x10;
         }
         break;
         default:
@@ -575,6 +578,7 @@ int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_ui
             rxMessage.timestamp = sourceMessage->m_timestamp.alltime;
             rxMessage.netInstance = pAdaptor->getNetInstance(SPXL_PROTOCOL_CAN, sourceMessage->chnName);
             rxMessage.netProtocol = SPXL_PROTOCOL_CAN;
+            rxMessage.flags.B.complete_code = 0x10;
         }
     }
     break;
@@ -597,6 +601,7 @@ int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_ui
             rxMessage.timestamp = sourceMessage->m_timestamp.alltime;
             rxMessage.netInstance = pAdaptor->getNetInstance(SPXL_PROTOCOL_CAN, sourceMessage->chnName);
             rxMessage.netProtocol = SPXL_PROTOCOL_CANFD;
+            rxMessage.flags.B.complete_code = 0x10;
         }
     }
     break;
@@ -614,6 +619,7 @@ int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_ui
             rxMessage.timestamp = sourceMessage->m_timestamp.alltime;
             rxMessage.netInstance = pAdaptor->getNetInstance(SPXL_PROTOCOL_LIN, sourceMessage->chnName);
             rxMessage.netProtocol = SPXL_PROTOCOL_LIN;
+            rxMessage.flags.B.complete_code = 0x10;
         }
     }
     break;
@@ -661,6 +667,7 @@ int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_ui
             rxMessage.nameLength = string(rxMessage.name).size();
             rxMessage.netInstance = pAdaptor->getNetInstance(SPXL_PROTOCOL_FR, sourceMessage->chnName);
             rxMessage.netProtocol = SPXL_PROTOCOL_FR;
+            rxMessage.flags.B.complete_code = 0x10;
         }
     }
     break;
@@ -962,7 +969,7 @@ int spxl_isotp_configure(const xl_device_t *device, xl_uint8_t bus, xl_uint32_t 
 
 int spxl_isotp_configure_ex(const xl_device_t *device, xl_uint8_t instance, xl_uint32_t txid, xl_uint8_t txxx, xl_uint8_t txyy, xl_uint32_t rxid, xl_uint8_t rxxx, xl_uint32_t rxidmask, xl_uint8_t rxxd, xl_uint8_t rxxdmask, xl_uint32_t txfcid, xl_uint8_t fcxx, xl_uint8_t fcyy, xl_uint8_t fczz, xl_uint8_t fcxd, xl_uint32_t rxfcid)
 {
-    return -1;
+    return spxl_isotp_configure(device, instance, txid, rxid, 0, 0);
 }
 
 int spxl_isotp_set_padding(const xl_device_t *device, xl_uint8_t bus, xl_uint8_t subcmd, xl_uint8_t tx_frame_padding_value, xl_uint8_t tx_fc_padding_value)

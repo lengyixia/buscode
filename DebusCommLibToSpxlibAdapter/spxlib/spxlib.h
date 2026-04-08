@@ -1180,7 +1180,7 @@ void foo( void )
  * \ingroup spxl_ctrl
  */
 SPXLIB_EXPORT int   spxl_isotp_configure_ex(const xl_device_t *device,
-                                                xl_uint8_t instance,
+                                                xl_uint8_t bus,
                                                 xl_uint32_t txid, xl_uint8_t txxx, xl_uint8_t txyy,
                                                 xl_uint32_t rxid, xl_uint8_t rxxx, xl_uint32_t rxidmask, xl_uint8_t rxxd, xl_uint8_t rxxdmask,
                                                 xl_uint32_t txfcid, xl_uint8_t fcxx, xl_uint8_t fcyy, xl_uint8_t fczz, xl_uint8_t fcxd,

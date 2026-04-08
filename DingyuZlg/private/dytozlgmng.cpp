@@ -330,8 +330,8 @@ int DyToZlgMng::setFilter(uint8_t chn)
     int ret;
 
     filter.idList = idlist;
-    filter.filterType = 0;  //id段过滤
-    filter.filterMode = 0;  //白名单
+    filter.idFilterType = IdFilterType::IdSegment;  //id段过滤
+    filter.idFilterMode = IdFilterMode::White;  //白名单
     ret = wbSetCanRecvFilter(canChnName[chn].c_str(),&filter);
     if(ret == 0)
         return 1;
@@ -353,7 +353,7 @@ int DyToZlgMng::clearFilter(uint8_t chn)
 int DyToZlgMng::setFilterMode(uint8_t)
 {
 //    filter.filterMode = mode;
-    filter.filterMode = 0;//始终白名单
+    filter.idFilterMode = IdFilterMode::White;//始终白名单
     return 1;
 }
 
@@ -375,9 +375,9 @@ int DyToZlgMng::setFilterEnable(uint8_t chn, uint8_t en)
 int DyToZlgMng::changeFilter(uint8_t chn, uint8_t type, uint8_t mode, uint32_t p1, uint32_t p2)
 {
     if(mode)
-        filter.filterMode = mode;
+        filter.idFilterMode = IdFilterMode(mode);
     if(type)
-        filter.filterType = type;
+        filter.idFilterType = IdFilterType(type);
     if(p1)
         filter.idList[0].msgid = p1;
     if(p2)
@@ -839,7 +839,7 @@ const void *DyToZlgMng::getAutoSendData(const WzConfig &config)
             ref.interval = reg.m_timestamp.alltime;
             ref.obj.frame.can_dlc = reg.dataLeng;
             ref.obj.frame.can_id = reg.m_Id.canId;
-            memcpy(ref.obj.frame.data,reg.data,reg.dataLeng);
+            memcpy(ref.obj.frame.data,reg.data.normalLenData,reg.dataLeng);
             j++;
         }
 
@@ -870,7 +870,7 @@ const void *DyToZlgMng::getAutoSendCanfdData(const WzConfig &config)
             ref.interval = reg.m_timestamp.alltime;
             ref.obj.frame.len = reg.dataLeng;
             ref.obj.frame.can_id = reg.m_Id.canId;
-            memcpy(ref.obj.frame.data,reg.data,reg.dataLeng);
+            memcpy(ref.obj.frame.data,reg.data.normalLenData,reg.dataLeng);
             j++;
         }
 

@@ -9,51 +9,167 @@ class VbfDownLoaderManager;
 extern "C" {
 #endif
 
+/**
+ * 初始化Dll，初始化运行时使用到的资源
+ * @param 无
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note 全局仅调用1次，用完需调用SDK_Destroy释放
+ */
 int Q_DECL_EXPORT DyDownloadLibInit();
 
-// 文件操作相关函数，支持添加、删除、移动文件、获取文件信息
+/**
+ * 添加编程文件到刷写队列当中
+ * @param filePath：指向存储文件名称的缓冲区首地址  handle：文件指针，由用户传入，
+ * 函数调用成功返回一个与该文件关联的句柄，之后文件相关操作通过该句柄进行
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
+ */
 int Q_DECL_EXPORT openPgmFile(const char* filePath, DyUdsDownloadLib::ProgrammingFileHandle* handle);
 
-// bin类型文件中不会定义地址信息，需用户手动调用该函数实现
+/**
+ * bin文件不会存储编程首地址，需用户自己设置
+ * @param handle：目标文件对应的文件句柄 address：首地址
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
+ */
 int Q_DECL_EXPORT setPgmFileStartAddress(DyUdsDownloadLib::ProgrammingFileHandle handle, uint32_t address);
 
+/**
+ * 将目标文件移除编程队列
+ * @param handle：目标文件对应的文件句柄
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
+ */
 int Q_DECL_EXPORT closePgmFile(DyUdsDownloadLib::ProgrammingFileHandle handle);
 
+/**
+ * 将目标文件在编程队列中向前移动一位
+ * @param handle：目标文件对应的文件句柄
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
+ */
 int Q_DECL_EXPORT movePgmFileUp(DyUdsDownloadLib::ProgrammingFileHandle handle);
 
+/**
+ * 获取目标文件编程过程的详细配置信息，详见DownloadFileInfo定义
+ * @param handle：目标文件对应的文件句柄 VbfFileInfo：用户传入用户获取配置信息的指针
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
+ */
 int Q_DECL_EXPORT getPgmFileInfo(DyUdsDownloadLib::ProgrammingFileHandle handle, DyUdsDownloadLib::DownloadFileInfo *VbfFileInfo);
 
-// 对文件刷写之前用户自定义服务相关操作
+/**
+ * 配置刷写目标文件前需要执行的自定义UDS服务
+ * @param handle：目标文件对应的文件句柄 VbfFileInfo：用户传入用户获取配置信息的指针
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
+ */
 int Q_DECL_EXPORT addServiceRunBeforeThisFile(DyUdsDownloadLib::ProgrammingFileHandle handle, const char *name, char serviceId, char *data, uint32_t dataLen, char *respectResp, uint32_t respectRespLen);
 
+
+/**
+ * 清除刷写目标文件前需要执行的自定义UDS服务
+ * @param handle：目标文件对应的文件句柄
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
+ */
 int Q_DECL_EXPORT clearServiceRunBeforeThisFile(DyUdsDownloadLib::ProgrammingFileHandle handle);
 
+/**
+ * 获取刷写目标文件前需要执行的自定义UDS服务
+ * @param handle：目标文件对应的文件句柄
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
+ */
 int Q_DECL_EXPORT getServiceRunBeforeThisFile(DyUdsDownloadLib::ProgrammingFileHandle handle, UserDefineService *buffer, int length, int *realLength);
 
-// 对文件刷写之后用户自定义服务相关操作
+/**
+ * 配置刷写目标文件后需要执行的自定义UDS服务
+ * @param handle：目标文件对应的文件句柄 VbfFileInfo：用户传入用户获取配置信息的指针
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
+ */
 int Q_DECL_EXPORT addServiceRunAfterThisFile(DyUdsDownloadLib::ProgrammingFileHandle handle, const char *name, char serviceId, char *data, uint32_t dataLen, char *respectResp, uint32_t respectRespLen);
 
+/**
+ * 清除刷写目标文件前需要执行的自定义UDS服务
+ * @param handle：目标文件对应的文件句柄
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
+ */
 int Q_DECL_EXPORT clearServiceRunAfterThisFile(DyUdsDownloadLib::ProgrammingFileHandle handle);
 
+/**
+ * 获取刷写目标文件前需要执行的自定义UDS服务
+ * @param handle：目标文件对应的文件句柄
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
+ */
 int Q_DECL_EXPORT getServiceRunAfterThisFile(DyUdsDownloadLib::ProgrammingFileHandle handle, UserDefineService *buffer, int length, int *realLength);
 
-// 刷写流程执行前用户自定义服务的相关操作
+/**
+ * 配置刷写任务开始前需要执行的UDS服务
+ * @param name：service名称 serviceId：service id data：指向存储要发送的UDS请求数据的缓冲区首地址 dataLen：请求数据的长度 respectResp：用户传入用户
+ * 接收应答的缓冲区首地址 respectRespLen：用于接收应答的缓冲区大小
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
+ */
 int Q_DECL_EXPORT addServiceRunBeforeProgramming(const char *name, char serviceId, char *data, uint32_t dataLen, char *respectResp, uint32_t respectRespLen);
 
+/**
+ * 清除刷写任务开始前需要执行的自定义UDS服务
+ * @param
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
+ */
 int Q_DECL_EXPORT clearServiceRunBeforeProgramming();
 
+/**
+ * 获取刷写任务开始前需要执行的自定义UDS服务
+ * @param
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
+ */
 int Q_DECL_EXPORT getServiceRunBeforeProgramming(UserDefineService *buffer, int length, int *realLength);
 
-// 刷写流程执行后用户自定义服务的相关操作
+/**
+ * 添加刷写任务完成后需要执行的自定义UDS服务
+ * @param
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
+ */
 int Q_DECL_EXPORT addServiceRunAfterProgramming(const char *name, char serviceId, char *data, uint32_t dataLen, char *respectResp, uint32_t respectRespLen);
 
+/**
+ * 清除刷写任务完成后需要执行的自定义UDS服务
+ * @param
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
+ */
 int Q_DECL_EXPORT clearServiceRunAfterProgramming();
 
+/**
+ * 获取刷写任务完成后需要执行的自定义UDS服务
+ * @param
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
+ */
 int Q_DECL_EXPORT getServiceRunAfterProgramming(UserDefineService *buffer, int length, int *realLength);
 
-// uds层参数配置与读取
+/**
+ * 配置UDS层参数，详见DiagParamit定义
+ * @param
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
+ */
 int Q_DECL_EXPORT setTransParamiter(const DyUdsDownloadLib::DiagParamit* para);
 
+/**
+ * 获取UDS层参数，详见DiagParamit定义
+ * @param
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
+ */
 int Q_DECL_EXPORT getTransParameter(DyUdsDownloadLib::DiagParamit* para);
 
 //可以创建多个刷程实例
