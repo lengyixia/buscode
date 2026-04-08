@@ -1,4 +1,4 @@
-#include "dytozlgmng.h"
+﻿#include "dytozlgmng.h"
 #include "wizbus_devsetting.h"
 #include "wizbus_can.h"
 #include "wizbus_lin.h"
@@ -720,9 +720,9 @@ int DyToZlgMng::setSamplePoint(UINT channelIdx, float sampling)
     int diff=INT_MAX;
     for(int i=0;i<len;i++)
     {
-        if(abs(sampleArray[i].sample-sampling)<diff)
+        if(std::abs(sampleArray[i].sample-sampling)<diff)
         {
-            diff=abs(sampleArray[i].sample-sampling);
+            diff=std::abs(sampleArray[i].sample-sampling);
             useSamplePoint=sampleArray[i];
         }
     }
@@ -754,9 +754,9 @@ int DyToZlgMng::setDataSamplePoint(UINT channelIdx, float sampling)
     int diff=INT_MAX;
     for(int i=0;i<len;i++)
     {
-        if(abs(sampleArray[i].sample-sampling)<diff)
+        if(std::abs(sampleArray[i].sample-sampling)<diff)
         {
-            diff=abs(sampleArray[i].sample-sampling);
+            diff=std::abs(sampleArray[i].sample-sampling);
             useSamplePoint=sampleArray[i];
         }
     }
@@ -822,7 +822,7 @@ const void *DyToZlgMng::getAutoSendCanfdCount(const WzConfig &config)
 const void *DyToZlgMng::getAutoSendData(const WzConfig &config)
 {
     int ret;
-    RxDataMessage msg[auto_send_can];
+    RxDataMessage msg[16];
     wb_uint8_t enable;
     wb_uint16_t cycle;
     wb_uint16_t delay;
@@ -842,9 +842,6 @@ const void *DyToZlgMng::getAutoSendData(const WzConfig &config)
             memcpy(ref.obj.frame.data,reg.data.normalLenData,reg.dataLeng);
             j++;
         }
-
-        if(j == auto_send_can)
-            break;
     }
 
     return static_cast<const void*>(AutoCan);
@@ -853,7 +850,7 @@ const void *DyToZlgMng::getAutoSendData(const WzConfig &config)
 const void *DyToZlgMng::getAutoSendCanfdData(const WzConfig &config)
 {
     int ret;
-    RxDataMessage msg[auto_send_canfd];
+    RxDataMessage msg[16];
     wb_uint8_t enable;
     wb_uint16_t cycle;
     wb_uint16_t delay;
@@ -874,8 +871,6 @@ const void *DyToZlgMng::getAutoSendCanfdData(const WzConfig &config)
             j++;
         }
 
-        if(j == auto_send_canfd)
-            break;
     }
 
     return static_cast<const void*>(AutoCanfd);

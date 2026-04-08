@@ -1,4 +1,4 @@
-#ifndef DEBUSUDSDOWNLOADERLIB_H
+﻿#ifndef DEBUSUDSDOWNLOADERLIB_H
 #define DEBUSUDSDOWNLOADERLIB_H
 
 #include "DebusUdsDownloaderLib_global.h"
@@ -9,16 +9,21 @@ class VbfDownLoaderManager;
 extern "C" {
 #endif
 
+/**
+ * 初始化Dll，初始化运行时使用到的资源
+ * @param 无
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note 全局仅调用1次，用完需调用SDK_Destroy释放
+ */
 int Q_DECL_EXPORT DyDownloadLibInit();
 int Q_DECL_EXPORT DyDownloadLibExit();
 
 /**
- * @brief     打开编程文件文件（.bin、.hex、.s19、.vbf），获取文件句柄
- *
- * @param[in] filePath  编程文件路径
- * @param[out] handle   输出参数，成功打开后返回的文件句柄，用于后续文件读取/关闭等操作
- *
- * @return    函数执行状态码 参见udsdownloaderdefine.h定义
+ * 添加编程文件到刷写队列当中
+ * @param filePath：指向存储文件名称的缓冲区首地址  handle：文件指针，由用户传入，
+ * 函数调用成功返回一个与该文件关联的句柄，之后文件相关操作通过该句柄进行
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
  */
 int Q_DECL_EXPORT openPgmFile(const char* filePath, DyUdsDownloadLib::ProgrammingFileHandle* handle);
 
@@ -47,6 +52,7 @@ int Q_DECL_EXPORT closePgmFile(DyUdsDownloadLib::ProgrammingFileHandle handle);
  * @param[in] handle 已打开的编程文件操作句柄
  *
  * @return    函数执行状态码 参见udsdownloaderdefine.h定义
+
  */
 int Q_DECL_EXPORT movePgmFileUp(DyUdsDownloadLib::ProgrammingFileHandle handle);
 
@@ -68,14 +74,15 @@ int Q_DECL_EXPORT getPgmFileInfo(DyUdsDownloadLib::ProgrammingFileHandle handle,
  *
  * @return    函数执行状态码 参见udsdownloaderdefine.h定义
  */
+
 int Q_DECL_EXPORT addServiceRunBeforeThisFile(DyUdsDownloadLib::ProgrammingFileHandle handle, const char *name, char serviceId, char *data, uint32_t dataLen, char *respectResp, uint32_t respectRespLen);
 
+
 /**
- * @brief 清空指定文件刷写前需要执行的用户自定义UDS服务
- *
- * @param[in]  handle      已打开的编程文件句柄
- *
- * @return    函数执行状态码 参见udsdownloaderdefine.h定义
+ * 清除刷写目标文件前需要执行的自定义UDS服务
+ * @param handle：目标文件对应的文件句柄
+ * @return 0成功，负数为错误码，见udsdownloaderdefine.h定义
+ * @note
  */
 int Q_DECL_EXPORT clearServiceRunBeforeThisFile(DyUdsDownloadLib::ProgrammingFileHandle handle);
 

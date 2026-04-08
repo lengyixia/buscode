@@ -1,4 +1,4 @@
-#ifndef DYTOZLGMNG_H
+﻿#ifndef DYTOZLGMNG_H
 #define DYTOZLGMNG_H
 
 #include "config.h"
