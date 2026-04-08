@@ -5,7 +5,8 @@
 
 int DyDownloadLibInit()
 {
-    pVbfDownLoaderManager = std::make_shared<VbfDownLoaderManager>();
+    if(!pVbfDownLoaderManager)
+        pVbfDownLoaderManager = std::make_shared<VbfDownLoaderManager>();
     return DyUdsDownloadLib::SUCCESS;
 }
 
