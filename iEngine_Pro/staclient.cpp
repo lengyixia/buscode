@@ -18,28 +18,12 @@ StaClient::StaClient(qintptr socketDescriptor, quint64 clinetId, QObject *parent
     :QObject(parent),myClientId(clinetId),socketDicription(socketDescriptor),
     TxBuffer(MAX_TX_BUFFER_SIZE),vecTx(1000),tcpSocket(new QTcpSocket(this))
 {
-    txToUserArr.reserve(8192);
     tcpSocket->setSocketDescriptor(socketDescriptor);
     m_sAddress = tcpSocket->peerAddress().toString() + ":" + QString::number(tcpSocket->peerPort());
     connect(tcpSocket, &QTcpSocket::readyRead, this, &StaClient::dataRecived);
     connect(tcpSocket, &QTcpSocket::disconnected, this, &StaClient::disconnetced);
 
-
-    sendToUserDlay=new QTimer(this);
-    /// @date: 2026.03.24 change by mahg
-    /// @brief:延迟时间由20ms缩减为2ms，减少上位机接收数据的延迟
-    sendToUserDlay->start(2);
-    sendToUserDlay->callOnTimeout(this,&StaClient::sendBufferToUser);
-
-    detectConnectTime=new QTimer(this);
-    detectConnectTime->callOnTimeout(this,[this](){
-        QByteArray txarr;
-        QByteArray arr;
-        arr.append('\0');
-        UserCommProtocol::packedDataToUser(OnlyToIengine,SetWorkMode,arr,txarr);
-        writeFrame(std::move(txarr));
-    });
-    detectConnectTime->start(1000);
+    writeThread=std::thread(&StaClient::sendBufferToUser,this);
 }
 
 StaClient::~StaClient()
@@ -66,41 +50,6 @@ void StaClient::getAllDeviceNames()
     sendDeviceListToUser(arr);
 }
 
-void StaClient::writeFrame(QByteArray data)
-{
-    if(!tcpSocket->isOpen())
-        return;
-    int nums=tcpSocket->write(data);
-    if(nums!=data.size()) //写入错误
-    {
-        stopWorkByUser();
-    }
-    else
-    {
-    QLOG_TRACE()<<
-               QString("Tx data to User[%2]:%1")
-                           .arg(QString(data.toHex(' ')))
-                           .arg(socketDicription);
-    }
-}
-
-void StaClient::writeFrame(PByteArr data)
-{
-    if(!tcpSocket->isOpen())
-        return;
-    int nums=tcpSocket->write(*data);
-    if(nums!=data->size()) //写入错误
-    {
-        stopWorkByUser();
-    }
-    else
-    {
-        QLOG_TRACE()<<
-            QString("Tx data to User[%2]:%1")
-                .arg(QString(data->toHex(' ')))
-                .arg(socketDicription);
-    }
-}
 
 void StaClient::dataRecived()
 {
@@ -209,29 +158,15 @@ void StaClient::disconnetced()
 
 }
 
-void StaClient::checkTxBufferSize()
-{
-    while(TxBuffer.size_approx()>MAX_TX_BUFFER_SIZE+OVER_BUFFER_LIMIT_SIZE)
-    {
-        std::vector<PChMessage> throwAway(OVER_BUFFER_LIMIT_SIZE);
-        int num=TxBuffer.try_dequeue_bulk(throwAway.begin(),OVER_BUFFER_LIMIT_SIZE);
-        QLOG_ERROR()<<QString("tx to User %1 is full,throw away %2 pieces").
-                        arg(socketDicription).
-                        arg(num);
-
-    }
-}
-
 void StaClient::stopWorkByUser()
 {
-
-    sendToUserEnable=false;
-    sendToUserDlay->stop();
-    delete sendToUserDlay;
-
-    detectConnectTime->stop();
-    delete detectConnectTime;
-
+    {
+        std::unique_lock lock(writeMutex);
+        sendToUserEnable=false;
+    }
+    writeCv.notify_all();
+    if(writeThread.joinable())
+        writeThread.join();
     QList<PortClient> list;
     for(auto& port:listenPortList)
         list<<qMakePair(port,myClientId);
@@ -254,25 +189,20 @@ void StaClient::setHighSped(const QString &str, bool enable)
             emit signalSetHighSpeedMode(str,true);
     }
     highSpedState[str]=enable;
-    for(auto& state:highSpedState)
-        if(state)
-        {
-            isHighSped=true;
-            return;
-        }
-    isHighSped=false;
 }
 
 
 
 void StaClient::proFinishClose()
 {
-    sendToUserEnable=false;
-    sendToUserDlay->stop();
-    delete sendToUserDlay;
-
-    detectConnectTime->stop();
-    delete detectConnectTime;
+    {
+        std::unique_lock lock(writeMutex);
+        sendToUserEnable=false;
+    }
+    needSend.store(true);
+    writeCv.notify_all();
+    if(writeThread.joinable())
+        writeThread.join();
     tcpSocket->disconnect();
     delete tcpSocket;
     qDebug()<<"close socket:"<<socketDicription;
@@ -283,8 +213,11 @@ void StaClient::sendPortListToUser(const QByteArray &arr)
     if(!sendToUserEnable)
         return;
     QByteArray txarr;
-    UserCommProtocol::packedDataToUser(OnlyToIengine,RequestPort,arr,txarr);
-    writeFrame(std::move(txarr));
+    UserCommProtocol::packedFuncData(OnlyToIengine,RequestPort,arr,txarr);
+
+    TxBuffer.enqueue(std::move(txarr));
+    needSend.store(true,std::memory_order_acq_rel);
+    writeCv.notify_all();
 }
 
 void StaClient::sendDeviceListToUser(const QByteArray &arr)
@@ -292,46 +225,35 @@ void StaClient::sendDeviceListToUser(const QByteArray &arr)
     if(!sendToUserEnable)
         return;
     QByteArray txarr;
-    UserCommProtocol::packedDataToUser(OnlyToIengine,RequestDevice,arr,txarr);
-    writeFrame(std::move(txarr));
+    UserCommProtocol::packedFuncData(OnlyToIengine,RequestDevice,arr,txarr);
+    TxBuffer.enqueue(std::move(txarr));
+    needSend.store(true,std::memory_order_acq_rel);
+    writeCv.notify_all();
 }
 
 void StaClient::sendFrameToUser(PChMessage msg)
 {
     if(!sendToUserEnable)
         return;
-    TxBuffer.enqueue(std::move(msg));
-    checkTxBufferSize();
-    if(isHighSped)
-    {
-        WriteState e=WriteOver;
-        WriteState s=HasNewDataToWrite;
-        if(writeState.compare_exchange_strong(e,s,std::memory_order_release))
-        {
-            QMetaObject::invokeMethod(this,"sendBufferToUser");
-            return;
-        }
-        writeState.store(HasNewDataToWrite,std::memory_order_release);
-    }
+    QByteArray txarr;
+    UserCommProtocol::packedDataToUser(msg,txarr);
+    TxBuffer.enqueue(std::move(txarr));
+    needSend.store(true,std::memory_order_acq_rel);
+    writeCv.notify_all();
 }
 
 void StaClient::sendFramesToUser(PLPChMessage list)
 {
     if(!sendToUserEnable)
         return;
-    TxBuffer.enqueue_bulk(list->begin(),list->size());
-    checkTxBufferSize();
-    if(isHighSped)
+    QByteArray txarr;
+    for(int i=0;i<list->size();i++)
     {
-        WriteState e=WriteOver;
-        WriteState s=HasNewDataToWrite;
-        if(writeState.compare_exchange_strong(e,s,std::memory_order_release))
-        {
-            QMetaObject::invokeMethod(this,"sendBufferToUser");
-            return;
-        }
-        writeState.store(HasNewDataToWrite,std::memory_order_release);
+        UserCommProtocol::packedDataToUser(list->at(i),txarr);
     }
+    TxBuffer.enqueue(std::move(txarr));
+    needSend.store(true,std::memory_order_acq_rel);
+    writeCv.notify_all();
 }
 
 QStringList StaClient::getListenPortList()
@@ -347,37 +269,48 @@ void StaClient::sendSomeIpDataToWizbus(LPChMessage &msg)
     for(auto& msgdata:msg){
         UserCommProtocol::packedSomeIpDataToUser(msgdata->data,dataToTx);
     }
-    writeFrame(std::move(dataToTx));
+    TxBuffer.enqueue(std::move(dataToTx));
+    needSend.store(true,std::memory_order_acq_rel);
+    writeCv.notify_all();
 }
 
 void StaClient::sendBufferToUser()
 {
-         sendToUserDlay->stop();
-         writeState.store(Writing,std::memory_order_release);
-         int num=0;
-Sending: while((num=TxBuffer.try_dequeue_bulk(vecTx.begin(),1000))>0)
-         {
-             for(int i=0;i<num;i++)
-             {
-                 UserCommProtocol::packedDataToUser(vecTx[i],txToUserArr);
-             }
-             writeFrame(txToUserArr);
-             txToUserArr.clear();
-         }
-         WriteState e=Writing;
-         WriteState s=WriteOver;
-    //当前值还为Writing时，说明在发送期间没有数据到来,标志位置为WriteOver，并返回
-        if(writeState.compare_exchange_strong(e,s,std::memory_order_release))
+    moodycamel::ConsumerToken ctok(TxBuffer);
+    int dequeNum=0;
+    for(;;)
+    {
+        if((dequeNum=TxBuffer.try_dequeue_bulk(ctok,vecTx.begin(),1000))>0)
         {
-            if(sendToUserEnable)
-                sendToUserDlay->start();
-            return;
-        }
+            for(int i=0;i<dequeNum;i++)
+            {
+                auto& txToUserArr=vecTx.at(i);
+                int nums=send(socketDicription,txToUserArr.data(),txToUserArr.size(),0);
+                if(nums!=txToUserArr.size()) //写入错误
+                {
+                    stopWorkByUser();
+                    return;
+                }
+                else
+                {
+                    QLOG_TRACE()<<
+                        QString("Tx data to User[%2]:%1")
+                            .arg(QString(txToUserArr.toHex(' ')))
+                            .arg(socketDicription);
+                }
+            }
 
-        //有数据到来
-        writeState.store(Writing,std::memory_order_relaxed);
-        //再开始发送一次
-        goto Sending;
+            continue;
+        }
+        std::unique_lock<std::mutex> lock(writeMutex);
+        if(!sendToUserEnable)
+        {
+            break;
+        }
+        writeCv.wait(lock,[this](){return needSend.load(std::memory_order_acq_rel);});
+        needSend.store(false,std::memory_order_relaxed);
+    }
+
 }
 
 void StaClient::addConnectAlias(const QString & name)

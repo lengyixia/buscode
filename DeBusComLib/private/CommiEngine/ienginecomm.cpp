@@ -177,7 +177,9 @@ void IEngineConnect::readTask()
 {
     int	len, ret;
     fd_set fdread;
-    struct timeval tv = {0, 1000*1}; //监视时间1ms
+    /// @date: 2026.04.09 change by mahg
+    /// @brief:select超时时间设置为永久等待
+    // struct timeval tv = {0, 1000*1}; //监视时间1ms
     for(;;) {
         if(!readEnable)
         {
@@ -196,7 +198,10 @@ void IEngineConnect::readTask()
         FD_SET(m_socket, &fdread);
         /// @date: 2025.02.14 change by mahg
         /// @brief:linux下必须为监控的最大fd+1
-        ret = select(m_socket+1, &fdread, nullptr, nullptr, &tv);
+        // ret = select(m_socket+1, &fdread, nullptr, nullptr, &tv);
+        /// @date: 2026.04.09 change by mahg
+        /// @brief:见181行
+        ret = select(m_socket+1, &fdread, nullptr, nullptr, nullptr);
         if (ret > 0) {
                 if (FD_ISSET(m_socket, &fdread)) {
                     len = recv(m_socket, (char*)rxVector.data()+RXHEADERSIZE,RXBODYSIZE , 0);
@@ -218,12 +223,15 @@ void IEngineConnect::readTask()
         } else if (ret == SOCKET_ERROR) {
             closeIengineSocket();//关闭连接，等待重连
 
-        } else {
-                //暂时没有数据
-            /// @date: 2024.10.30 change by mahg
-            /// @brief:测试，为提高数据实时性，由10ms改为100us
-                std::this_thread::sleep_for(std::chrono::microseconds(100));
         }
+        /// @date: 2026.04.09 change by mahg
+        /// @brief:select设置为永久等待，不需要了
+        // else {
+        //         //暂时没有数据
+        //     /// @date: 2024.10.30 change by mahg
+        //     /// @brief:测试，为提高数据实时性，由10ms改为100us
+        //         std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        // }
     }
     return;
 }

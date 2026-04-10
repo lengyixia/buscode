@@ -226,7 +226,6 @@ MainWindow::~MainWindow()
     devmngthread->quit();
     devmngthread->wait();
     delete devmngthread;
-
     usermngthread->quit();
     usermngthread->wait();
     delete usermngthread;

@@ -167,7 +167,7 @@ void UserCommProtocol::analysisDataFromUser(QByteArray& sorcedata,LPChMessage &r
     }
 }
 
-void UserCommProtocol::packedDataToUser(Function func, IEngFunction func2, const QByteArray &data, QByteArray &dest)
+void UserCommProtocol::packedFuncData(Function func, IEngFunction func2, const QByteArray &data, QByteArray &dest)
 {
     QByteArray arr;
     arr.reserve(1024);
@@ -179,7 +179,7 @@ void UserCommProtocol::packedDataToUser(Function func, IEngFunction func2, const
     return;
 }
 
-void UserCommProtocol::packedDataToUser(PChMessage &msg, QByteArray &dest)
+void UserCommProtocol::packedDataToUser(const PChMessage &msg, QByteArray &dest)
 {
     int size=0;
     dest.append(0xff).append(0xaa);

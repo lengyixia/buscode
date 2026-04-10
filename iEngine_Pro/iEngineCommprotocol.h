@@ -1,4 +1,4 @@
-
+﻿
 #ifndef IENGINECOMMPROTOCOL_H
 #define IENGINECOMMPROTOCOL_H
 
@@ -79,8 +79,8 @@ public:
     //解析和封装和上位机通信数据
     // static void unpackDataFromUser(const QByteArray& data,size_t start,size_t leng, QList<PByteArr> &ret,QByteArray& left);
     static void analysisDataFromUser(QByteArray& sorcedata, LPChMessage &ret);
-    static void packedDataToUser(Function func,IEngFunction func2 ,const QByteArray &data,QByteArray& dest);
-    static void packedDataToUser(PChMessage& msg, QByteArray& dest);
+    static void packedFuncData(Function func,IEngFunction func2 ,const QByteArray &data,QByteArray& dest);
+    static void packedDataToUser(const PChMessage &msg, QByteArray& dest);
     static void packedSomeIpDataToUser(const QByteArray &SomeIpData, QByteArray& dest);
 private:
     static void packedDataToUser(QByteArray& data);
