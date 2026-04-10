@@ -74,61 +74,6 @@ void Wizbus4CommProtocol::packDataToDev(PByteArr &data, uchar version, bool isSe
 }
 
 
-/*
-void UserCommProtocol::unpackDataFromUser(const QByteArray &mrxBuffer, size_t start, size_t leng, QList<PByteArr> &ret, QByteArray &left)
-{
-    decltype(mrxBuffer.begin()) begin=mrxBuffer.begin()+start;
-    decltype(mrxBuffer.begin()) lastUseIter=begin;
-    decltype(mrxBuffer.begin()) end=mrxBuffer.begin()+start+leng;
-    decltype(mrxBuffer.begin()) iter=std::search(begin,end,startOfFrame.begin(),startOfFrame.end());
-    while(iter!=end)
-    {
-        lastUseIter=iter;
-        if(iter+UserheadLeng>end)//超出有效数据范围
-            break;
-        quint16 leng=*((quint16*)(iter+HEADSIZE));
-        if(leng>USER_MAX_DATA_LENG) //长度值不可能这么大
-        {
-            lastUseIter=iter+HEADSIZE;
-            iter=std::search(lastUseIter,end,startOfFrame.begin(),startOfFrame.end());
-            continue;
-        }
-        if(iter+UserheadLeng+leng+EndFrameSize>end)//长度过短
-        {
-            break;
-        }
-        quint16 willDataLeng=UserheadLeng+leng+EndFrameSize;
-        QByteArray data(mrxBuffer.data()+(iter-mrxBuffer.begin()),willDataLeng);
-
-        if(data.endsWith(endOfFrame))//数据正确
-        {
-            data.detach();
-            data.remove(0,UserheadLeng);
-            data.remove(data.size()-EndFrameSize,EndFrameSize);
-
-            PByteArr rt(new QByteArray);
-            rt->swap(data);
-            ret.append(rt);
-            lastUseIter=iter+willDataLeng;
-            iter=std::search(lastUseIter,end,startOfFrame.begin(),startOfFrame.end());
-            continue;
-        }
-        else //数据不正确，移除到head字段后继续重新找头部
-        {
-            lastUseIter=iter+startOfFrame;
-            iter=std::search(lastUseIter,end,startOfFrame.begin(),startOfFrame.end());
-            continue;
-        }
-    }
-    if(end!=lastUseIter)
-    {
-        left=mrxBuffer.mid(lastUseIter-mrxBuffer.begin(),end-lastUseIter);
-    }
-    else
-        left.clear();
-}
-*/
-
 void UserCommProtocol::analysisDataFromUser(QByteArray& sorcedata,LPChMessage &ret)
 {
     int startindex=sorcedata.indexOf(startOfFrame);
