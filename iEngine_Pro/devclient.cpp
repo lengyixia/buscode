@@ -229,6 +229,12 @@ QString DevClient::getChannelNameByRec(const QByteArray &arr) const
     case 5:
         type=BUS_FLEXRAY;
         break;
+    case 8:
+        type=BUS_IOCONTROLLER;
+        break;
+    case 9:
+        type=BUS_AToB;
+        break;
     default:
         QLOG_ERROR()<<QString("[dev %1 error:]unrecognise protocol! data:%2").arg(m_DeviceName,QString(arr.toHex(',')));
         return "";
