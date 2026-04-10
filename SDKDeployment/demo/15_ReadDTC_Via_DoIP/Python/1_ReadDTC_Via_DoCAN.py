@@ -26,7 +26,7 @@ Demo运行条件：
 2. 其中一个端口的名称为CAN1
 3. 运行环境：Python 3.x（需安装对应的依赖库）
 """
-from SDK.PythonLib.SDev_DoCAN import *
+from SDK.PythonLib.Debus_DoCAN import *
 
 import time
 
@@ -37,7 +37,7 @@ import time
     @param ena_docan_fd_brs 使用CAN FD诊断时是否使能可变波特率
     @return 诊断响应数据，诊断失败时返回空内容
 """
-def send_docan_data(docan: SDev_DoCAN, request_data: bytes, ena_docan_fd_brs: c_bool):        
+def send_docan_data(docan: Debus_DoCAN, request_data: bytes, ena_docan_fd_brs: c_bool):        
     enable_brs = ena_docan_fd_brs # 使用CAN FD时是否使用可变波特率
     max_send_req_time = 1000      # 如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
     need_resp = True              # 需要ECU回复响应时设为true，不需要响应时设为false（如抑制正响应）。
@@ -61,7 +61,7 @@ def send_docan_data(docan: SDev_DoCAN, request_data: bytes, ena_docan_fd_brs: c_
 def open_and_configure_can_channel(chn_name: str):
     buffer_size = 2000  # CAN1通道可缓存2000帧消息
     # 实例化CAN通道
-    chn_can1 = SDev_CAN(chn_name, buffer_size)
+    chn_can1 = Debus_CAN(chn_name, buffer_size)
     # 打开CAN通道，在open函数中会启动使能通道接收功能
     result = chn_can1.open()
     if result != RESULT.SUCCESS:
@@ -133,7 +133,7 @@ def open_and_configure_can_channel(chn_name: str):
     @param ena_canfd_brs 是否使用CAN FD可变波特率
     @return true=解锁成功，false=解锁失败
 """
-def unlock(docan: SDev_DoCAN, dll_path: str, ena_canfd_brs: c_bool):
+def unlock(docan: Debus_DoCAN, dll_path: str, ena_canfd_brs: c_bool):
     enable_brs = ena_canfd_brs # 使用CAN FD时是否使用可变波特率
     max_sendreq_time = 1000 # 如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
     need_resp = True # 需要ECU回复切换成功的消息
@@ -158,7 +158,7 @@ def unlock(docan: SDev_DoCAN, dll_path: str, ena_canfd_brs: c_bool):
             key_buffer = bytearray(b'')
             cal_ret = c_int32(0)
             acc_type = 0
-            result = SDev_Global.calcUdskeyFromseed(dll_path, bytes(seed), acc_type, None, cal_ret, key_buffer)
+            result = Debus_Global.calcUdskeyFromseed(dll_path, bytes(seed), acc_type, None, cal_ret, key_buffer)
             if result.value != 0:
                 print('calcUdskeyFromseed', result)
                 return False
@@ -191,7 +191,7 @@ def unlock(docan: SDev_DoCAN, dll_path: str, ena_canfd_brs: c_bool):
     @param ena_canfd_brs 是否使能CAN FD可变波特率
     @return
 """
-def enter_extended_diagnostic_session(docan: SDev_DoCAN, ena_canfd_brs: c_bool):
+def enter_extended_diagnostic_session(docan: Debus_DoCAN, ena_canfd_brs: c_bool):
     data = b'\x10\x03' # 诊断数据,切换到扩展会话
     enable_brs = ena_canfd_brs # 使用CAN FD时是否使用可变波特率
     max_sendreq_time = 1000 # 如果超过这个时间上位机没收到下位机发送成功的命令，则判定这次诊断请求发送失败
@@ -215,7 +215,7 @@ def enter_extended_diagnostic_session(docan: SDev_DoCAN, ena_canfd_brs: c_bool):
             # 在demo中使用的相对路径去查找dll，用户在使用时,需替换成自己的密钥dll，
             # 也可以直接指定绝对路径
             dll_path_buffer = bytearray(b'')
-            result = SDev_Global.getLibPath(dll_path_buffer) # 获取wizbus_lib.dll路径
+            result = Debus_Global.getLibPath(dll_path_buffer) # 获取wizbus_lib.dll路径
             if result != RESULT.SUCCESS:
                 print('getLibPath', result)
                 return False
@@ -233,8 +233,8 @@ def enter_extended_diagnostic_session(docan: SDev_DoCAN, ena_canfd_brs: c_bool):
     @param can_chn WizbusCAN实例对象
     @return result参见RespResult，docan WizbusDocan类型对象
 """
-def set_docan_parameters(can_chn: SDev_DoCAN):
-    docan = SDev_DoCAN(can_chn)
+def set_docan_parameters(can_chn: Debus_CAN):
+    docan = Debus_DoCAN(can_chn)
     # 使能端口诊断功能并设置是否使用CANFD诊断
     enable_docan = True
     enable_docanfd = True
@@ -294,7 +294,7 @@ def set_docan_parameters(can_chn: SDev_DoCAN):
     @param docan WizbusDoCAN类型对象
     @param can_chn WizbusCAN类型对象
 """
-def exit_demo(docan: SDev_DoCAN, can_chn: SDev_CAN):
+def exit_demo(docan: Debus_DoCAN, can_chn: Debus_CAN):
     # 结束诊断流程
     if docan is not None:
         data_length_code = 64
@@ -308,7 +308,7 @@ def exit_demo(docan: SDev_DoCAN, can_chn: SDev_CAN):
         result = can_chn.close()
         print('close', result)
     
-    result = SDev_Global.LibExit()
+    result = Debus_Global.LibExit()
     print('LibExit', result)
     
 """
@@ -316,7 +316,7 @@ def exit_demo(docan: SDev_DoCAN, can_chn: SDev_CAN):
     @param docan WizbusDoCAN 类型对象
     @param ena_docan_fdbrs 是否启用CAN FD可变波特率
 """
-def start_read_dtc(docan: SDev_DoCAN, ena_docan_fdbrs: c_bool):
+def start_read_dtc(docan: Debus_DoCAN, ena_docan_fdbrs: c_bool):
     cycle_count = 100 # 读取100次DTC
     read_dtc_cmd = b'\x19\x03\x08' # 诊断数据,读取DTC
     while cycle_count > 0:
@@ -337,7 +337,7 @@ def start_read_dtc(docan: SDev_DoCAN, ena_docan_fdbrs: c_bool):
     @param can_chn SDev_CAN 类型实例对象
     @param docan SDev_DoCAN 类型实例对象
 """
-def run_diagnostic_work(docan: SDev_DoCAN):
+def run_diagnostic_work(docan: Debus_DoCAN):
     enable_docan_fdbrs = True # 针对CAN FD诊断时是否启用可变波特率
     # 5.请求进入扩展会话.请求密钥，计算key并发送，解锁扩展会话
     if enter_extended_diagnostic_session(docan, enable_docan_fdbrs): # 进入扩展会话
@@ -362,7 +362,7 @@ def run_diagnostic_work(docan: SDev_DoCAN):
 # Demo实现的功能：展示使用SDeviceLib的API开发CAN诊断的流程,用户可基于此DEMO流程，开发自己的业务逻辑。     
 def main():
     # 1.初始化库并启动驱动程序
-    result = SDev_Global.LibInitAndStartSDeviceManager()
+    result = Debus_Global.LibInitAndStartDebusManager()
     if result != RESULT.SUCCESS:
         exit_demo(None, None)
         print("启动iEngine_Pro失败，请检查路径是否有误")

@@ -330,7 +330,7 @@ int spxl_receive(const xl_device_t *device, xl_msg_t *msgs, xl_uint32_t *count, 
         return -1;
     C_HANDLE recvHandle = pAdaptor->getRecvHandle();
     int ret = RecvHandleMsgBlocked(recvHandle, rxMessageList, count, timeout);
-    if (ret && (ret != -9))
+    if (ret && (ret != -9) && (ret != -5))
         return -1;
     for (int i = 0; i < *count; i++)
     {
@@ -549,6 +549,7 @@ int spxl_clear_channel_message(const xl_device_t *device, NetId *chl)
 int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_uint32_t *count, xl_uint32_t timeout)
 {
     static PRxMsgVec rxMessageList;
+    rxMessageList.clear();
     Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
@@ -556,7 +557,7 @@ int spxl_recv_by_chn(const xl_device_t *device, NetId *id, xl_msg_t *msgs, xl_ui
     auto portNum = id->m_instance;
     QString portName = pAdaptor->getPortName(protocol, portNum);
     int ret = ReadPortMsgBlocked(portName.toUtf8().data(), rxMessageList, count, timeout);
-    if (ret && ret != -9)
+    if (ret && ret != -9 && ret != -5)
         return -1;
     switch (protocol) {
     case SPXL_PROTOCOL_CAN:

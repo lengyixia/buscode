@@ -526,7 +526,7 @@ int PortBasic::readDataMessagesBlocked(PRxMsgVec &vec, c_uint32_t *realnum, std:
                 }
 
                 strncpy(msg->chnName,pdu->first.c_str(),MAX_PORTNAME_LEN);
-
+                std::cout << msg->chnName << std::endl;
                 msg->m_timestamp.stamp.millisecond=(time_Us/1000)%1000;
                 msg->m_timestamp.stamp.time_t=time_Us/1000000;
                 msg->m_timestamp.stamp.microsecond=time_Us%1000;
