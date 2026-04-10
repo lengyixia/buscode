@@ -236,6 +236,7 @@ void StaClient::sendFrameToUser(PChMessage msg)
     if(!sendToUserEnable)
         return;
     QByteArray txarr;
+    txarr.reserve(1024);
     UserCommProtocol::packedDataToUser(msg,txarr);
     TxBuffer.enqueue(std::move(txarr));
     needSend.store(true,std::memory_order_acq_rel);
@@ -247,6 +248,7 @@ void StaClient::sendFramesToUser(PLPChMessage list)
     if(!sendToUserEnable)
         return;
     QByteArray txarr;
+    txarr.reserve(4096);
     for(int i=0;i<list->size();i++)
     {
         UserCommProtocol::packedDataToUser(list->at(i),txarr);
@@ -266,6 +268,7 @@ void StaClient::sendSomeIpDataToWizbus(LPChMessage &msg)
     if(!sendToUserEnable)
         return;
     QByteArray dataToTx;
+    dataToTx.reserve(4096);
     for(auto& msgdata:msg){
         UserCommProtocol::packedSomeIpDataToUser(msgdata->data,dataToTx);
     }

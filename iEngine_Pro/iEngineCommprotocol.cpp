@@ -210,13 +210,17 @@ void UserCommProtocol::packedSomeIpDataToUser(const QByteArray &SomeIpData, QByt
 
 void UserCommProtocol::packedDataToUser(QByteArray &data)
 {
+    QByteArray mid;
     quint32 size=data.size();
-    data.prepend((char*)&size,4);
-    data.prepend(size>65535?1:0);
-    data.prepend(0xaa);
-    data.prepend(0xff);
+    mid.reserve(4096);
+    mid.append(0xff);
+    mid.append(0xaa);
+    mid.append(size>65535?1:0);
+    mid.append((char*)&size,4);
+    mid.append(data);
     data.append(0xff);
     data.append(0xbb);
+    mid.swap(data);
 }
 
 void Wizbus3USBCommProtocol::packDataToDev(const QByteArray &data, QByteArray &ret)
