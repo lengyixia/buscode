@@ -37,7 +37,7 @@ constexpr BusIdentifier busIdentifier[]={
     {BUS_FLEXRAY,Wizbus,"Fr","Flexray","flexray"},
     {BUS_ETHERNET,EthGateWay,"Eth","Ethernet","ethernet"},
     {BUS_IOCONTROLLER,WizbusWithIOController,"IO","IOModule","iocontroller"},
-    {BUS_AToB,WizbusA2B,"Atb","A2B","a2b"}
+    {BUS_AToB,WizbusA2B,"A2B","A2B","a2b"}
 
 };
 
