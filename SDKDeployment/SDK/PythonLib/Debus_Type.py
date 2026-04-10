@@ -759,3 +759,389 @@ class LinDiagScheduleTableMsg(Structure):
     maxTimeIfNRC78: c_uint32
     delay: c_uint16
     respCallBack: c_void_p
+
+class Type(c_char):
+    DIO  = 0
+    AI   = 1
+    AO   = 2
+    Sig  = 3
+    MsgType = 4
+
+class tagDIOMode(Structure):
+    _fields_ = [
+        ('index', c_uint16),
+        ('mode', c_uint8),
+    ]
+    # 类型注解
+    index: c_uint16
+    mode: c_uint8
+
+class DoDrivePara(Structure):
+    _fields_ = [
+        ('frequency', c_uint16),  # 频率 0-10K
+        ('duty', c_uint16),       # 占空比 duty/1000
+    ]
+    # 类型注解（与你统一风格）
+    frequency: c_uint16
+    duty: c_uint16
+
+class tagSDoDrivePara(Structure):
+    _fields_ = [
+        ('index', c_uint16),
+        ('para', DoDrivePara),
+    ]
+    index: c_uint16
+    para: DoDrivePara
+
+class tagOutputState(Structure):
+    _fields_ = [
+        ('index', c_uint16),
+        ('state', c_uint8),
+    ]
+    # 类型注解（统一风格）
+    index: c_uint16
+    state: c_uint8
+
+class AIVolRange(c_char):
+    Range_N10_TO_P10 = 0
+    Range_N5_TO_P5   = 1
+    Range_N2P5_TO_P2P5 = 2
+    Range_ZERO_TO_P10  = 3
+    Range_ZERO_TO_P5   = 4
+
+class tagSAIVolRange(Structure):
+    _fields_ = [
+        ('index', c_uint16),
+        ('range', AIVolRange),
+    ]
+    # 类型注解（统一风格）
+    index: c_uint16
+    range: AIVolRange
+
+class tagAIEnable(Structure):
+    _fields_ = [
+        ('index', c_uint16),
+        ('enable', c_uint8),
+    ]
+    # 类型注解（统一风格）
+    index: c_uint16
+    range: c_uint8
+
+tagAOEnable = tagAIEnable
+
+class AOOutputMode(c_char):
+    LINE  = 0
+    SINE  = 1
+    SQUARE = 2
+
+class AOOutputPara(Structure):
+    _fields_ = [
+        ('mode', c_int),             # AOOutputMode 枚举
+        ('baseVoltage', c_uint16),   # 基准电压
+        ('rangeVoltage', c_uint16),  # 范围电压
+        ('frequency', c_uint16),     # 频率
+        ('duty', c_uint16),          # 占空比 duty/1000
+    ]
+    # 类型注解（统一风格）
+    mode: c_int
+    baseVoltage: c_uint16
+    rangeVoltage: c_uint16
+    frequency: c_uint16
+    duty: c_uint16
+
+class tagSAOOutputPara(Structure):
+    _fields_ = [
+        ('index', c_uint8),
+        ('para', AOOutputPara),
+    ]
+    # 类型注解（统一风格）
+    index: c_uint8
+    para: AOOutputPara
+
+class IOSignalInfo(Structure):
+    _fields_ = [
+        ("byteOrder", c_uint8),            # 字节序
+        ("valueType", c_uint8),            # 值类型
+        ("factor", c_double),              # 比例因子
+        ("offset", c_double),              # 偏移量
+        ("sigLen", c_uint16),              # 信号长度
+        ("startBit", c_uint16),            # 起始位
+        ("initValue", c_uint32),           # 初始值
+        ("signalName", c_int8 * 64),       # 信号名 长度64的int8数组
+    ]
+    # 类型注解（统一风格）
+    byteOrder: c_uint8
+    valueType: c_uint8
+    factor: c_double
+    offset: c_double
+    sigLen: c_uint16
+    startBit: c_uint16
+    initValue: c_uint32
+    signalName: c_int8 * 64
+
+class IOSigConfig(Structure):
+    _fields_ = [
+        ("index", c_uint8),
+        ("sigInfo", IOSignalInfo),
+    ]
+    # 类型注解（统一风格）
+    index: c_uint8
+    sigInfo: IOSignalInfo
+
+class IOSignalConnector(Structure):
+    _fields_ = [
+        ("sigIndex", c_uint8),
+        ("ioType", c_uint8),
+        ("startIoIndex", c_uint8),
+        ("endIoIndex", c_uint8)
+    ]
+    # 类型注解（统一风格）
+    sigIndex: c_uint8
+    ioType: c_uint8
+    startIoIndex: c_uint8
+    endIoIndex: c_uint8
+
+class IOMsgInfo(Structure):
+    _fields_ = [
+        ("busType", c_uint8),            # 总线类型
+        ("msgIndex", c_uint8),           # 消息索引
+        ("option", c_uint8),             # 选项
+        ("msgId", c_uint32),             # 消息ID
+        ("dataLen", c_uint32),           # 数据长度
+        ("msgName", c_int8 * 64),        # 消息名 长度64数组
+    ]
+    # 类型注解（统一风格）
+    busType: c_uint8
+    msgIndex: c_uint8
+    option: c_uint8
+    msgId: c_uint32
+    dataLen: c_uint32
+    msgName: c_int8 * 64
+
+class MsgCycleConfig(Structure):
+    _fields_ = [
+        ("index", c_uint8),
+        ("delay", c_uint16),
+        ("cycle", c_uint16),
+    ]
+    # 类型注解（统一风格）
+    index: c_uint8
+    delay: c_uint16
+    cycle: c_uint16
+
+class IOMsgConfig(Structure):
+    _fields_ = [
+        ("index", c_uint8),
+        ("msgInfo", IOMsgInfo),
+    ]
+    # 类型注解（统一风格）
+    index: c_uint8
+    msgInfo: IOMsgInfo
+
+class SigInfoItem(Structure):
+    _fields_ = [
+        ("sigindex", c_uint8),    # 信号索引
+        ("startBit", c_uint16),   # 起始位
+    ]
+    sigindex: c_uint8
+    startBit: c_uint16
+
+class IOSignalInMsg(Structure):
+    _fields_ = [
+        ("msgIndex", c_uint8),                        # 消息索引
+        ("SigInfo", SigInfoItem * 255),               # 长度255的结构体数组
+        ("sigNum", c_uint8),                          # 信号数量
+    ]
+    # 类型注解（统一风格）
+    msgIndex: c_uint8
+    SigInfo: SigInfoItem * 255
+    sigNum: c_uint8
+
+class tagAOValue(Structure):
+    _fields_ = [
+        ("index", c_uint8),
+        ("Value", c_uint16),
+    ]
+    # 类型注解（统一风格）
+    index: c_uint8
+    Value: c_uint16
+
+class tagAIValue(Structure):
+    _fields_ = [
+        ("index", c_uint8),              # 通道索引
+        ("value", POINTER(c_uint16)),    # 数值指针 c_uint16_t*
+        ("valueNumber", c_uint16),       # 数值数量
+    ]
+    # 类型注解（统一风格）
+    index: c_uint8
+    value: POINTER(c_uint16)
+    valueNumber: c_uint16
+
+class tagDIOValue(Structure):
+    _fields_ = [
+        ("index", c_uint8),       # 通道索引
+        ("state", c_uint8),       # 状态
+        ("frequency", c_uint16),  # 频率
+        ("duty", c_uint16),       # 占空比
+    ]
+    # 类型注解（统一风格）
+    index: c_uint8
+    state: c_uint8
+    frequency: c_uint16
+    duty: c_uint16
+
+class SigValue(Structure):
+    _fields_ = [
+        ("index", c_uint8),    # 信号索引
+        ("value", c_float),    # 浮点数值
+    ]
+    # 类型注解（统一风格）
+    index: c_uint8
+    value: c_float
+
+class DIOValueStruct(Structure):
+    _fields_ = [
+        ("value", POINTER(tagDIOValue)),  # const tagDIOValue*
+        ("number", c_int),                # int
+    ]
+    value: POINTER(tagDIOValue)
+    number: c_int
+
+class AIValueStruct(Structure):
+    _fields_ = [
+        ("value", POINTER(tagAIValue)),
+        ("number", c_int),
+    ]
+    value: POINTER(tagAIValue)
+    number: c_int
+
+class AOValueStruct(Structure):
+    _fields_ = [
+        ("value", POINTER(tagAOValue)),
+        ("number", c_int),
+    ]
+    value: POINTER(tagAOValue)
+    number: c_int
+
+class SignalValueStruct(Structure):
+    _fields_ = [
+        ("value", POINTER(SigValue)),
+        ("number", c_int),
+    ]
+    value: POINTER(SigValue)
+    number: c_int
+
+# ------------------------------
+# 主结构体 IOValue（最终版）
+# ------------------------------
+class IOValue(Structure):
+    _fields_ = [
+        ("DIOValue", DIOValueStruct),
+        ("AIValue", AIValueStruct),
+        ("AOValue", AOValueStruct),
+        ("SignalValue", SignalValueStruct),
+        ("timeStmp", c_uint64),  # 时间戳
+    ]
+    # 类型注解（统一风格）
+    DIOValue: DIOValueStruct
+    AIValue: AIValueStruct
+    AOValue: AOValueStruct
+    SignalValue: SignalValueStruct
+    timeStmp: c_uint64
+
+IOValueCallbaker = CFUNCTYPE(
+    None,                # 返回值 void
+    POINTER(c_char),     # const char* ioname
+    POINTER(IOValue),    # const IOValue* value
+    c_int                # int number
+)
+
+# ==============================================
+# 2. A2B 从节点参数 A2BSlaveNodePara
+# ==============================================
+class A2BSlaveNodePara(Structure):
+    _fields_ = [
+        ("slaveIndex", c_uint8),
+        ("dnSlots", c_uint8),
+        ("upSlots", c_uint8),
+        ("i2sgCfg", c_uint8),
+        ("i2sCfg", c_uint8),
+        ("idnSlots", c_uint8),
+        ("iupSlots", c_uint8),
+        ("i2cCfg", c_uint8),
+        ("upMask0", c_uint8),
+        ("upMask1", c_uint8),
+        ("upMask2", c_uint8),
+        ("upMask3", c_uint8),
+        ("upOffset", c_uint8),
+        ("dnMask0", c_uint8),
+        ("dnMask1", c_uint8),
+        ("dnMask2", c_uint8),
+        ("dnMask3", c_uint8),
+        ("dnOffset", c_uint8),
+        ("fmtSlot", c_uint8),
+    ]
+    # 类型注解
+    slaveIndex: c_uint8
+    dnSlots: c_uint8
+    upSlots: c_uint8
+    i2sgCfg: c_uint8
+    i2sCfg: c_uint8
+    idnSlots: c_uint8
+    iupSlots: c_uint8
+    i2cCfg: c_uint8
+    upMask0: c_uint8
+    upMask1: c_uint8
+    upMask2: c_uint8
+    upMask3: c_uint8
+    upOffset: c_uint8
+    dnMask0: c_uint8
+    dnMask1: c_uint8
+    dnMask2: c_uint8
+    dnMask3: c_uint8
+    dnOffset: c_uint8
+    fmtSlot: c_uint8
+
+# ==============================================
+# 3. A2B 本地节点参数 A2BLocalNodePara
+# ==============================================
+class A2BLocalNodePara(Structure):
+    _fields_ = [
+        ("dnSlots", c_uint8),
+        ("upSlots", c_uint8),
+        ("i2sgCfg", c_uint8),
+        ("i2sCfg", c_uint8),
+        ("idnSlots", c_uint8),
+        ("iupSlots", c_uint8),
+        ("i2cCfg", c_uint8),
+        ("upMask0", c_uint8),
+        ("upMask1", c_uint8),
+        ("upMask2", c_uint8),
+        ("upMask3", c_uint8),
+        ("upOffset", c_uint8),
+        ("dnMask0", c_uint8),
+        ("dnMask1", c_uint8),
+        ("dnMask2", c_uint8),
+        ("dnMask3", c_uint8),
+        ("dnOffset", c_uint8),
+        ("fmtSlot", c_uint8),
+    ]
+    # 类型注解
+    dnSlots: c_uint8
+    upSlots: c_uint8
+    i2sgCfg: c_uint8
+    i2sCfg: c_uint8
+    idnSlots: c_uint8
+    iupSlots: c_uint8
+    i2cCfg: c_uint8
+    upMask0: c_uint8
+    upMask1: c_uint8
+    upMask2: c_uint8
+    upMask3: c_uint8
+    upOffset: c_uint8
+    dnMask0: c_uint8
+    dnMask1: c_uint8
+    dnMask2: c_uint8
+    dnMask3: c_uint8
+    dnOffset: c_uint8
+    fmtSlot: c_uint8

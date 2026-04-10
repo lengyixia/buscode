@@ -976,6 +976,7 @@ int main4(int argc, char *argv[])
 
 int main(int argc, char *argv[])
 {
+    qDebug() << "dsajlkdsa";
     QCoreApplication a(argc, argv);
     int ret = spxl_init();
     if (ret)
@@ -999,10 +1000,31 @@ int main(int argc, char *argv[])
         qDebug() << "spxl_open" << ret;
         return -1;
     }
-
-    NetId netId;
+        NetId netId;
     netId.m_protocol = SPXL_PROTOCOL_CAN;
-    netId.m_instance = 1;
+
+    xl_msg_t recvMsg[255];
+    xl_uint32_t recvCount = 0;
+    while (1) {
+        for (int i = 0; i < 18; i ++)
+        {
+            recvCount = 255;
+            netId.m_instance = i;
+            int ret = spxl_recv_by_chn(&xldevices[0], &netId, recvMsg, &recvCount, 3000);
+            qDebug() << "spxl_recv_by_chn" << ret;
+            for (int j = 0; j < recvCount; j ++)
+            {
+                        auto canMsg = (xl_msg_can_t*)(recvMsg + i);
+                        qDebug() << canMsg->tx << canMsg->bus << QByteArray::fromRawData((char*)canMsg->data, canMsg->length).toHex().toUpper() << canMsg->arbid;
+            }
+            QThread::sleep(1);
+        }
+
+    }
+
+
+
+
     xl_filter_t filter;
     filter.filterMode = 1;
     filter.filterType = 0;
