@@ -38,7 +38,7 @@ signals:
     void updateConnectInfoDialog();
 
 public slots:
-    void newClientConnect(qintptr socketDescriptor);
+    void newClientConnect(SOCKET socketDescriptor, int port);
     void userMngfinishWork();//软件关闭时执行
     void addLinkPort(const QString&, quint64 client);
     void getConnectInfo(SocketInfoMap& infomp);

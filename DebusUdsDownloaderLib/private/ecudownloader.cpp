@@ -250,8 +250,8 @@ int EcuDownLoader::enterDownLoadSession()
     int ret = sendReqWaitResp(ProgrameSession, responseData);
     if (ret || !responseData.size() || responseData.at(0) != 0x50)
     {
-        runProgramCallback("Enter download session fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
-        return DyUdsDownloadLib::RESULT::ERROR_1002;
+        runProgramCallback("Enter download session fail", DyUdsDownloadLib::RESULT::ERROR_ENTER_DOWNLOAD_SESSION, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+        return DyUdsDownloadLib::RESULT::ERROR_ENTER_DOWNLOAD_SESSION;
     }
     runProgramCallback("Enter download session success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
     // 2701
@@ -262,8 +262,8 @@ int EcuDownLoader::enterDownLoadSession()
     ret = sendReqWaitResp(reqSeedArr, responseData);
     if (ret || !responseData.size() || responseData.at(0) != 0x67)
     {
-        runProgramCallback("Unlock fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
-        return DyUdsDownloadLib::RESULT::ERROR_2701;
+        runProgramCallback("Unlock fail", DyUdsDownloadLib::RESULT::ERROR_REQUEST_UNLOCK_KEY, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+        return DyUdsDownloadLib::RESULT::ERROR_REQUEST_UNLOCK_KEY;
     }
     // 获取请求的seed存储在responseData
     responseData.erase(responseData.begin(), responseData.begin() + 2);
@@ -285,9 +285,9 @@ int EcuDownLoader::enterDownLoadSession()
         reqData.insert(reqData.end(), diagnoseParameter.unlockParameter.userKey.begin(), diagnoseParameter.unlockParameter.userKey.end());
         vector<char> responseData;
         int ret = sendReqWaitResp(reqData, responseData);
-        if (ret)
+        if (ret || !responseData.size() || responseData[0] != 0x67)
         {
-            runProgramCallback("Unlock fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+            runProgramCallback("Unlock fail", ERROR_UNLOCK_FAIL, DyUdsDownloadLib::ProgramState::PROGRAMMING);
             return DyUdsDownloadLib::RESULT::UNLOCK_FAIL;
         }
     }
@@ -296,7 +296,7 @@ int EcuDownLoader::enterDownLoadSession()
         ret = calcUdsKeyFromSeed(diagnoseParameter.unlockParameter.calcKeyDllPath.data(), (c_uint8_t*)responseData.data(), responseData.size(), 2, diagnoseParameter.unlockParameter.calcKeyVariant.data(), nullptr, &calret, (c_uint8_t*)key.data(), key.size(), &keysize);
         if (ret)
         {
-            runProgramCallback("Unlock fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+            runProgramCallback("Unlock fail", CALC_KEY_ERROR, DyUdsDownloadLib::ProgramState::PROGRAMMING);
             return DyUdsDownloadLib::RESULT::CALC_KEY_ERROR;
         }
         key.resize(keysize);
@@ -307,8 +307,8 @@ int EcuDownLoader::enterDownLoadSession()
         ret = sendReqWaitResp(reqData, responseData);
         if (ret || !responseData.size() || responseData[0] != 0x67)
         {
-            runProgramCallback("Unlock fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
-            return DyUdsDownloadLib::RESULT::ERROR_2702;
+            runProgramCallback("Unlock fail", DyUdsDownloadLib::RESULT::ERROR_UNLOCK_FAIL, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+            return DyUdsDownloadLib::RESULT::ERROR_UNLOCK_FAIL;
         }
     }
     runProgramCallback("Unlock success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
@@ -349,7 +349,7 @@ int EcuDownLoader::startDownLoad()
             if (ret || search(respData.begin(), respData.end(),
                               userDefineService.checkedRespData.begin(), userDefineService.checkedRespData.end()) == respData.end())
             {
-                runProgramCallback("Run user service " + userDefineService.serviceName + "fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+                runProgramCallback("Run user service " + userDefineService.serviceName + "fail", USERSERVICE_ERROR, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::USERSERVICE_ERROR;
             }
             runProgramCallback("Run user service " + userDefineService.serviceName + "success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
@@ -376,7 +376,7 @@ int EcuDownLoader::startDownLoad()
             ret = sendReqWaitResp(eraseArr, respData, 15000);
             if (ret || respData.size() < 1 || respData[0] != 0x71)
             {
-                runProgramCallback("Run routine erase flash fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+                runProgramCallback("Run routine erase flash fail", ERASE_FAIL, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::ERASE_FAIL;
             }
             runProgramCallback("Run routine erase flash success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
@@ -395,7 +395,7 @@ int EcuDownLoader::startDownLoad()
             int ret = sendReqWaitResp(reqData, respData);
             if (ret || (respData.size() > 1 && respData[0] != 0x74))
             {
-                runProgramCallback("Req download fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+                runProgramCallback("Req download fail", ERROR_0x34, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::ERROR_0x34;
             }
             if(userStopDownLoad)
@@ -415,7 +415,7 @@ int EcuDownLoader::startDownLoad()
                 int ret = sendReqWaitResp(data_0x36, respData);
                 if (ret || !respData.size() || respData[0] != 0x76)
                 {
-                    runProgramCallback("Data Transfer Fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+                    runProgramCallback("Data Transfer Fail", ERROR_36xx, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                     return DyUdsDownloadLib::RESULT::ERROR_36xx;
                 }
                 flushSize += data_0x36.size() - 2;
@@ -430,7 +430,7 @@ int EcuDownLoader::startDownLoad()
             ret = sendReqWaitResp(EndTranster, respData);
             if (ret || !respData.size() || respData[0] != 0x77)
             {
-                runProgramCallback("Exit Data Transfer Fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+                runProgramCallback("Exit Data Transfer Fail", ERROR_0x37, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::ERROR_0x37;
             }
             if(userStopDownLoad)
@@ -453,7 +453,7 @@ int EcuDownLoader::startDownLoad()
                 int ret = sendReqWaitResp(checkCrcData, responseData);
                 if (ret || !responseData.size() || responseData[0] != 0x71)
                 {
-                    runProgramCallback("Run Calc CRC Routine Fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+                    runProgramCallback("Run Calc CRC Routine Fail", CALC_CRC32_FAIL, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                     return DyUdsDownloadLib::RESULT::CALC_CRC32_FAIL;
                 }
 
@@ -470,7 +470,7 @@ int EcuDownLoader::startDownLoad()
             ret=sendReqWaitResp(runcalladdrdata, responseData, 15000);
             if(ret || !responseData.size() || responseData[0] != 0x71)
             {
-                runProgramCallback("Run call active bootloader routine fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+                runProgramCallback("Run call active bootloader routine fail", CALL_FAIL, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::CALL_FAIL;
             }
             runProgramCallback("Run call active bootloader routine success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
@@ -485,7 +485,7 @@ int EcuDownLoader::startDownLoad()
             if (ret || search(respData.begin(), respData.end(),
                               userDefineService.checkedRespData.begin(), userDefineService.checkedRespData.end()) == respData.end())
             {
-                runProgramCallback("Run user service " + userDefineService.serviceName + " fail", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+                runProgramCallback("Run user service " + userDefineService.serviceName + " fail", USERSERVICE_ERROR, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::USERSERVICE_ERROR;
             }
             runProgramCallback("Run user service " + userDefineService.serviceName + " success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);

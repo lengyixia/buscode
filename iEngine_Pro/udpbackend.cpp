@@ -137,7 +137,7 @@ void UDPBackend::sendUsersDataToDev()
         std::mutex mutex;
         std::unique_lock lock(mutex);
 
-        if(writeDataCv.wait_for(lock,std::chrono::milliseconds(10),[this](){
+        if(writeDataCv.wait_for(lock,std::chrono::milliseconds(2),[this](){
                 return newUserDataCome.load(std::memory_order_acquire);
             }))
         {

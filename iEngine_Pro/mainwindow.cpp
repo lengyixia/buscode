@@ -50,7 +50,7 @@ std::string IENGINE_SHARED_MEMERY_NAME("/iengine_pro_shm");
 #endif
 
 #define MAX_DEVDETECT_TIME      5
-#define INIT_LISTEN_PORT      53214
+
 
 //和iengine共享内存的结构体，需和wizbuslib中定义保持一致,其他程序通过共享内存发现 iengine的监听端口
 struct IENGINE_SHARE_MEM{
@@ -97,7 +97,7 @@ MainWindow::MainWindow(QWidget *parent) :
     qRegisterMetaType<QList<PortClient>>("QList<PortClient>");
     qRegisterMetaType<SocketInfoMap>("SocketInfoMap");
     qRegisterMetaType<PDeviceChannelInfo>("PDeviceChannelInfo");
-
+    qRegisterMetaType<SOCKET>("SOCKET");
     //初始化log
     readLogSettings();
     //初始化下位机管理类
@@ -129,9 +129,16 @@ MainWindow::MainWindow(QWidget *parent) :
     });
     usermngthread->start();
     //初始化服务器端
-    int port =INIT_LISTEN_PORT;
-    m_staServer= creatServer(port,true);
+
+    m_staServer= new StaServer(this);
     connect(m_staServer,&StaServer::newComingConnection,m_userManager,&UserClientManager::newClientConnect);
+    int port;
+    if(m_staServer->startListen(port))
+    {
+        QLOG_INFO()<<"Create TCP Server success!";
+        creatMMapWritePort(port);
+        ui->statusBar->showMessage(tr("Server start listen on port %1").arg(port), 0);
+    }
 
     //Init Can Table
     QFont font;
@@ -176,21 +183,13 @@ MainWindow::MainWindow(QWidget *parent) :
     connect(m_aliasDialog, &AliasDialog::sigAliasAccepted, m_connMgr, &CANConnManager::changeAliasName);
 
     statusDisTimer=new QTimer(this);
-    connect(statusDisTimer,&QTimer::timeout,this,[&](){
-        if(!m_staServer)
+    connect(statusDisTimer,&QTimer::timeout,this,[this,port](){
+        if(!m_staServer->getStatus())
             {
-            ui->statusBar->showMessage(tr("Create TCP Server fail!"),0);
+            ui->statusBar->showMessage(tr("Server listen fail!"),0);
             return;
         }
-        if(m_staServer->isListening())
-        {
-            auto port=m_staServer->serverPort();
-            ui->statusBar->showMessage(tr("Server start listen on port %1").arg(port), 0);
-        }
-        else
-        {
-            ui->statusBar->showMessage(tr("Server listen fail"), 0);
-        }
+        ui->statusBar->showMessage(tr("Server start listen on port %1").arg(port), 0);
     });
     statusDisTimer->start(1000*60);
 }
@@ -226,7 +225,6 @@ MainWindow::~MainWindow()
     devmngthread->quit();
     devmngthread->wait();
     delete devmngthread;
-
     usermngthread->quit();
     usermngthread->wait();
     delete usermngthread;
@@ -480,45 +478,7 @@ void MainWindow::creatMMapWritePort(int port)
 
 }
 
-StaServer *MainWindow::creatServer(int port, bool chooseOther)
-{
-    auto server = new StaServer(this);   
-    if(!server)
-        return nullptr;
 
-
-    //设置独占模式
-#ifdef __WIN32__
-    auto sk=server->socketDescriptor();
-    BOOL Ownaddr = FALSE;
-    setsockopt(sk, SOL_SOCKET, SO_REUSEADDR, (const char*)&Ownaddr, sizeof(BOOL));
-#elif __linux__
-    auto sk=server->socketDescriptor();
-    BOOL Ownaddr = FALSE;
-    setsockopt(sk, SOL_SOCKET, SO_REUSEADDR, (const char*)&Ownaddr, sizeof(BOOL));
-
-#endif
-
-    if (!server->listen(QHostAddress::LocalHost, port)) {
-        if(!chooseOther)
-        {
-            server->deleteLater();
-            return nullptr;
-        }
-        QMessageBox::warning(NULL,
-                             tr("Warning"),
-                             tr("Failed to start the SDevice Server on configured port %1, we will auto choose "
-                                "another one. \nPlease change the client app port by mannual also.").arg(port),
-                             QMessageBox::Ok);
-
-        while (!server->listen(QHostAddress::LocalHost, ++port));
-
-    }
-    QLOG_INFO()<<"Create TCP Server success!";
-    creatMMapWritePort(port);
-    ui->statusBar->showMessage(tr("Server start listen on port %1").arg(port), 0);
-    return server;
-}
 
 void MainWindow::readLogSettings()
 {
@@ -649,7 +609,7 @@ bool MainWindow::nativeEvent(const QByteArray &eventType, void *message, long *r
 void MainWindow::showEvent(QShowEvent *ev)
 {
     if(m_staServer)
-        ui->statusBar->showMessage(tr("Server started listening on port %1").arg(m_staServer->serverPort()), 0);
+        ui->statusBar->showMessage(tr("Server started listening on port %1").arg(m_staServer->getListenPort()), 0);
     return QMainWindow::showEvent(ev);
 }
 
@@ -734,7 +694,7 @@ void MainWindow::on_actionSettings_triggered()
 {
     using namespace QsLogging;
 
-    int tcpport = m_staServer->serverPort();
+    int tcpport = m_staServer->getListenPort();
     int udpport=devCommManager->getDevcieUdpPort();
     SettingsDialog dialog(tcpport,udpport,logLevel,logDest,this);
 
@@ -854,20 +814,7 @@ void MainWindow::refreshDisplay()
 
 void MainWindow::setLocolTcpPort(int port)
 {
-    if(port==m_staServer->serverPort())
-        return ;
-    auto server=creatServer(port,false);
-    if(server)
-    {
-        m_staServer->close();
-        m_staServer->deleteLater();
-        m_staServer=server;
-        connect(m_staServer,&StaServer::newComingConnection,userClientMng,&UserClientManager::newClientConnect);
-    }
-    else
-    {
-        QMessageBox::warning(this,"warning","reset port fail,port has been used!");
-    }
+    return;
 
 }
 

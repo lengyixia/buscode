@@ -415,7 +415,7 @@ DEBUS_EXPORT int     SendMsgExt(const c_int8_t *chnName, MessageID msg,c_uint16_
  * \param@in/out msg：user input a pointer of a RxDataMessage array and function will put the readed msgs in it.
  * \param@in/out msgNum：When calling, the number of array elements is passed in,
  *  and when returning, the actual number of messages read is passed out
- * \param@in maxWaitTime：Maximum waiting time (in ms), infinite when 0
+ * \param@in maxWaitTime：Maximum waiting time (in ms), return imiditly when 0
  * \return Function execution result，see ReturnCode defined in  Type.h.
  * */
 /// @date: 2025.05.29 change by mahg

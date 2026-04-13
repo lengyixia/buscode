@@ -1,25 +1,28 @@
-#ifndef STASERVER_H
+﻿#ifndef STASERVER_H
 #define STASERVER_H
 
 #include <QObject>
-#include <QTcpSocket>
-#include <QTcpServer>
+#include <winsock2.h>
+#include <thread>
 
-class TaskManager;
-class StaServerPrivate;
-
-class StaServer : public QTcpServer
+class StaServer : public QObject
 {
     Q_OBJECT
-    Q_DECLARE_PRIVATE(StaServer)
 public:
     explicit StaServer(QObject *parent = nullptr);
     ~StaServer();
-	
-protected:
-    void incomingConnection(qintptr socketDescriptor);
+    bool startListen(int& realPort);
+    void close();
+    bool getStatus()const{return status;}
+    int getListenPort(){return listenPort;}
 signals:
-    void newComingConnection(qintptr socketDescriptor);
+    void newComingConnection(SOCKET socketDescriptor,int port);
+
+private:
+    SOCKET TcpServerSocket=INVALID_SOCKET;
+    std::thread listenThread;
+    bool status=false;
+    int listenPort=-1;
 
 };
 
