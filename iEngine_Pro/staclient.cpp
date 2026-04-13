@@ -3,32 +3,33 @@
 
 #include <QDataStream>
 #include <QByteArray>
-#include <QHostAddress>
-#include <QDebug>
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#include <windows.h>
+
+#include <QDateTime>
 
 #include "canconnmanager.h"
-#include <QDateTime>
+
 #include "userclientmanager.h"
 #include "iEngineCommprotocol.h"
 #define  MAX_TX_BUFFER_SIZE 20000
 #define  OVER_BUFFER_LIMIT_SIZE   1000
 
 
-StaClient::StaClient(qintptr socketDescriptor, quint64 clinetId, QObject *parent)
+StaClient::StaClient(qintptr socketDescriptor, quint64 clinetId, int port, QObject *parent)
     :QObject(parent),myClientId(clinetId),socketDicription(socketDescriptor),
-    TxBuffer(MAX_TX_BUFFER_SIZE),vecTx(1000),tcpSocket(new QTcpSocket(this))
+    TxBuffer(MAX_TX_BUFFER_SIZE),vecTx(1000),sport(port)
 {
-    tcpSocket->setSocketDescriptor(socketDescriptor);
-    m_sAddress = tcpSocket->peerAddress().toString() + ":" + QString::number(tcpSocket->peerPort());
-    connect(tcpSocket, &QTcpSocket::readyRead, this, &StaClient::dataRecived);
-    connect(tcpSocket, &QTcpSocket::disconnected, this, &StaClient::disconnetced);
 
     writeThread=std::thread(&StaClient::sendBufferToUser,this);
+    readThread=std::thread(&StaClient::readSocketData,this);
 }
 
 StaClient::~StaClient()
 {
-
+    if(readThread.joinable())
+        readThread.join();
 }
 
 //刷新设备
@@ -51,102 +52,111 @@ void StaClient::getAllDeviceNames()
 }
 
 
-void StaClient::dataRecived()
+void StaClient::readSocketData()
 {
-    int num=tcpSocket->bytesAvailable();
-    auto snum=mRxBufer.size();
-    mRxBufer.resize(num+snum);
-    tcpSocket->read(mRxBufer.data()+snum,num);
-    QLOG_TRACE()<<QString("Recv User[%1] data:%2").arg(socketDicription).arg(QString(mRxBufer.right(num).toHex(' ')));
-    //---------------------
-    LPChMessage ret;
-    UserCommProtocol::analysisDataFromUser(mRxBufer,ret);
-    PLPChMessage msgList=std::make_shared<LPChMessage>();
-    for(auto& msg:ret)
+    int bytesReadOneTime=4096;
+    for(;;)
     {
-        auto& by=msg->data;
-        if(by.size()<2)
-            continue;
-        Function func=(Function)by.at(0);
-        switch (func) {
-        case ToDevice:
-        case ToPort:
+        auto snum=mRxBufer.size();
+        mRxBufer.resize(bytesReadOneTime+snum);
+        int readNum=recv(socketDicription,mRxBufer.data()+snum,bytesReadOneTime,0);
+        if(readNum<=0)//关闭或出错
         {
-            QString name(by.data()+1);
-            by.remove(0,name.size()+2/*2为func字节和字符串后的空字节*/);
-            msg->name=std::move(name);
-            msgList->append(msg);
+            disconnetced();
+            return;
         }
-        break;
-
-        case OnlyToIengine:
+        mRxBufer.resize(snum+readNum);
+        QLOG_TRACE()<<QString("Recv User[%1] data:%2").arg(socketDicription).arg(QString(mRxBufer.right(readNum).toHex(' ')));
+        LPChMessage ret;
+        UserCommProtocol::analysisDataFromUser(mRxBufer,ret);
+        PLPChMessage msgList=std::make_shared<LPChMessage>();
+        for(auto& msg:ret)
         {
-            IEngFunction ifuc=(IEngFunction)by.at(1);
-            switch (ifuc) {
-            case RequestPort:
-                getAllAvaPorts();
-                break;
-            case RequestDevice:
-                getAllDeviceNames();
-                break;
-            case AddListenPort:
+            auto& by=msg->data;
+            if(by.size()<2)
+                continue;
+            Function func=(Function)by.at(0);
+            switch (func) {
+            case ToDevice:
+            case ToPort:
             {
-                by.remove(0,2);
-                QString name(by);
-                addConnectAlias(name);
-            }
-            break;
-            case RmListenPort:
-            {
-                by.remove(0,2);
-                QString name(by);
-                removeConnectAlias(name);
-            }
-            break;
-            case EnableHighSpeedMode:
-            {
-                by.remove(0,2);
-                QString name(by);
-                setHighSped(name,true);
-            }
-            break;
-            case DisableHighSpeedMode:
-            {
-                by.remove(0,2);
-                QString name(by);
-                setHighSped(name,false);
-            }
-            break;
-            case SetWorkMode:
-            {
-                by.remove(0,2);
-                setWorkMode(StaClient::ClientWorkMode(by.at(0)));
-            }
-            break;
-            case SomeIpData:
-            {
+                QString name(by.data()+1);
+                by.remove(0,name.size()+2/*2为func字节和字符串后的空字节*/);
+                msg->name=std::move(name);
                 msgList->append(msg);
+            }
+            break;
+
+            case OnlyToIengine:
+            {
+                IEngFunction ifuc=(IEngFunction)by.at(1);
+                switch (ifuc) {
+                case RequestPort:
+                    getAllAvaPorts();
+                    break;
+                case RequestDevice:
+                    getAllDeviceNames();
+                    break;
+                case AddListenPort:
+                {
+                    by.remove(0,2);
+                    QString name(by);
+                    addConnectAlias(name);
+                }
+                break;
+                case RmListenPort:
+                {
+                    by.remove(0,2);
+                    QString name(by);
+                    removeConnectAlias(name);
+                }
+                break;
+                case EnableHighSpeedMode:
+                {
+                    by.remove(0,2);
+                    QString name(by);
+                    setHighSped(name,true);
+                }
+                break;
+                case DisableHighSpeedMode:
+                {
+                    by.remove(0,2);
+                    QString name(by);
+                    setHighSped(name,false);
+                }
+                break;
+                case SetWorkMode:
+                {
+                    by.remove(0,2);
+                    setWorkMode(StaClient::ClientWorkMode(by.at(0)));
+                }
+                break;
+                case SomeIpData:
+                {
+                    msgList->append(msg);
+                }
+                break;
+                default:
+                    break;
+                }
             }
             break;
             default:
                 break;
             }
         }
-        break;
-        default:
-            break;
+        if(!msgList->isEmpty()){
+            if(workMode==StaClient::WizbusClient)
+                devCommManager->UserSendMessageToDev(myClientId,std::move(msgList));
+            else
+                userClientMng->sendSomeIpDataToWizbusSDK(std::move(msgList));
         }
-    }
-    if(!msgList->isEmpty()){
-        if(workMode==StaClient::WizbusClient)
-            devCommManager->UserSendMessageToDev(myClientId,std::move(msgList));
-        else
-            userClientMng->sendSomeIpDataToWizbusSDK(std::move(msgList));
     }
 }
 
 void StaClient::disconnetced()
 {
+    stopWorkByUser();
     for(auto iter=highSpedState.begin();iter!=highSpedState.end();iter++)
     {
         if(iter.value())
@@ -154,7 +164,6 @@ void StaClient::disconnetced()
             emit signalSetHighSpeedMode(iter.key(),false);
         }
     }
-    stopWorkByUser();
 
 }
 
@@ -162,17 +171,21 @@ void StaClient::stopWorkByUser()
 {
     {
         std::unique_lock lock(writeMutex);
-        sendToUserEnable=false;
+        if(!socketAvaliable)
+            return;
+        socketAvaliable=false;
     }
+
+    needSend.store(true);
     writeCv.notify_all();
-    if(writeThread.joinable())
+    if(writeThread.joinable()) //等待写线程关闭
         writeThread.join();
+    closesocket(socketDicription);
     QList<PortClient> list;
     for(auto& port:listenPortList)
         list<<qMakePair(port,myClientId);
     userClientMng->removeLinkPort(list);
     emit willFinishByUser(myClientId);
-
 }
 
 void StaClient::setHighSped(const QString &str, bool enable)
@@ -197,20 +210,23 @@ void StaClient::proFinishClose()
 {
     {
         std::unique_lock lock(writeMutex);
-        sendToUserEnable=false;
+        socketAvaliable=false;
     }
     needSend.store(true);
     writeCv.notify_all();
-    if(writeThread.joinable())
+    if(writeThread.joinable()) //等待写线程关闭
         writeThread.join();
-    tcpSocket->disconnect();
-    delete tcpSocket;
+
+    closesocket(socketDicription);
+    if(readThread.joinable()) //等待读线程关闭
+        readThread.join();
+
     qDebug()<<"close socket:"<<socketDicription;
 }
 
 void StaClient::sendPortListToUser(const QByteArray &arr)
 {
-    if(!sendToUserEnable)
+    if(!socketAvaliable)
         return;
     QByteArray txarr;
     UserCommProtocol::packedFuncData(OnlyToIengine,RequestPort,arr,txarr);
@@ -222,8 +238,6 @@ void StaClient::sendPortListToUser(const QByteArray &arr)
 
 void StaClient::sendDeviceListToUser(const QByteArray &arr)
 {
-    if(!sendToUserEnable)
-        return;
     QByteArray txarr;
     UserCommProtocol::packedFuncData(OnlyToIengine,RequestDevice,arr,txarr);
     TxBuffer.enqueue(std::move(txarr));
@@ -233,8 +247,6 @@ void StaClient::sendDeviceListToUser(const QByteArray &arr)
 
 void StaClient::sendFrameToUser(PChMessage msg)
 {
-    if(!sendToUserEnable)
-        return;
     QByteArray txarr;
     txarr.reserve(1024);
     UserCommProtocol::packedDataToUser(msg,txarr);
@@ -245,8 +257,6 @@ void StaClient::sendFrameToUser(PChMessage msg)
 
 void StaClient::sendFramesToUser(PLPChMessage list)
 {
-    if(!sendToUserEnable)
-        return;
     QByteArray txarr;
     txarr.reserve(4096);
     for(int i=0;i<list->size();i++)
@@ -265,8 +275,6 @@ QStringList StaClient::getListenPortList()
 
 void StaClient::sendSomeIpDataToWizbus(LPChMessage &msg)
 {
-    if(!sendToUserEnable)
-        return;
     QByteArray dataToTx;
     dataToTx.reserve(4096);
     for(auto& msgdata:msg){
@@ -291,7 +299,7 @@ void StaClient::sendBufferToUser()
                 int nums=send(socketDicription,txToUserArr.data(),txToUserArr.size(),0);
                 if(nums!=txToUserArr.size()) //写入错误
                 {
-                    stopWorkByUser();
+                    qDebug()<<"tx data to user error!";
                     return;
                 }
                 else
@@ -306,7 +314,7 @@ void StaClient::sendBufferToUser()
             continue;
         }
         std::unique_lock<std::mutex> lock(writeMutex);
-        if(!sendToUserEnable)
+        if(!socketAvaliable)
         {
             break;
         }
@@ -343,10 +351,11 @@ qintptr StaClient::getClientSocketDescriptor() const
     return socketDicription;
 }
 
-QString StaClient::getClientAddress() const
+int StaClient::getClientPort() const
 {
-    return m_sAddress;
+    return sport;
 }
+
 
 bool StaClient::ifIsMyId(quint64 id) const
 {

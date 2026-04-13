@@ -1,4 +1,4 @@
-#ifndef IENGINECOMM_H
+﻿#ifndef IENGINECOMM_H
 #define IENGINECOMM_H
 
 #include <vector>
@@ -42,14 +42,13 @@ public:
     void startRead();
     int  writeData(const uByteArray& data);
     std::pair<uint16_t,bool> getPortAndState()const;
-
-    void stopRead();
+    void closeSocketWhenQuit();
 
 private:
     ICommunication* m_parent;
     void readTask();
-    void closeIengineSocket();
-    void closeSocketWhenQuit();
+    void setCommDisable();
+
     void connectEngineWhenStart();
     void reconnectIengine();
     SOCKET m_socket = INVALID_SOCKET;
@@ -57,7 +56,7 @@ private:
     uint16_t m_usedServerPort;
     std::atomic<ConnectState> connectState=ConnectNotStart;
     std::thread readThread;
-    bool readEnable=true;
+    std::atomic<bool> readEnable=true;
     std::vector<uint8_t> rxVector;
     std::vector<uint8_t> lastTimeLeft; //上次处理剩下的数据
     bool readPortFromShanm(uint16_t& port);//从共享内存读取

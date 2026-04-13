@@ -1041,7 +1041,6 @@ void SomeIpManager::startTcpServer()
     TcpServerSocket=socket(AF_INET,SOCK_STREAM,0);//确定用什么协议，用tcp ip 小于0代表失败
     if(TcpServerSocket==INVALID_SOCKET)
     {
-//        cout<<"Open Tcp Server fail!"<<endl;
         return;
     }
 

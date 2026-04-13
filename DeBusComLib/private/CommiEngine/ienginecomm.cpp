@@ -164,14 +164,6 @@ std::pair<uint16_t, bool> IEngineConnect::getPortAndState() const
     return std::make_pair(m_usedServerPort,connectState.load(std::memory_order_relaxed)==ConnectSuccess);
 }
 
-void IEngineConnect::stopRead()
-{
-    readEnable=false;
-    if(readThread.joinable())
-    {
-        readThread.join();   //等待读线程关闭
-    }
-}
 
 void IEngineConnect::readTask()
 {
@@ -217,42 +209,33 @@ void IEngineConnect::readTask()
                         }
                         CommInstance->dealRecievedData(rxVector,coeff,len+leftsize,lastTimeLeft);
                     } else {
-                        closeIengineSocket();//关闭连接，等待重连
+                        //对方（强制）断开连接，或本地主动（windows下）断开
+                        cout<<"read error,maybe remote or local is closed!"<<endl;
+                        setCommDisable();//关闭连接，等待重连
                     }
                 }
-        } else if (ret == SOCKET_ERROR) {
-            closeIengineSocket();//关闭连接，等待重连
+        }
+        else if (ret == SOCKET_ERROR) {
+            {
+             //windows 下一般select不会返回-1
+                setCommDisable();
+            }
 
         }
-        /// @date: 2026.04.09 change by mahg
-        /// @brief:select设置为永久等待，不需要了
-        // else {
-        //         //暂时没有数据
-        //     /// @date: 2024.10.30 change by mahg
-        //     /// @brief:测试，为提高数据实时性，由10ms改为100us
-        //         std::this_thread::sleep_for(std::chrono::milliseconds(1));
-        // }
     }
     return;
 }
 
-void IEngineConnect::closeIengineSocket()
+void IEngineConnect::setCommDisable()
 {
-    if(INVALID_SOCKET!=m_socket)
-    {
-#if defined(__WIN32__)
-     closesocket(m_socket);
-#elif defined(__linux__)
-     close(m_socket);
-#endif
-        m_socket = INVALID_SOCKET;
-    }
     connectState.store(ConnectNotStart,std::memory_order_relaxed);
     m_parent->noticefyCommStateChange(false);
 }
 
 void IEngineConnect::closeSocketWhenQuit()
 {
+    readEnable=false;
+
     if(INVALID_SOCKET!=m_socket)
     {
 #if defined(__WIN32__)
@@ -263,6 +246,8 @@ void IEngineConnect::closeSocketWhenQuit()
         m_socket = INVALID_SOCKET;
     }
     connectState.store(ConnectNotStart,std::memory_order_relaxed);
+    if(readThread.joinable())
+        readThread.join();
 }
 
 void IEngineConnect::connectEngineWhenStart()
@@ -305,13 +290,15 @@ void IEngineConnect::reconnectIengine()
     SOCKADDR_IN serverAddr;
     int status;
 
+    if(m_socket != INVALID_SOCKET)
+        closesocket(m_socket);
+
+    m_socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
     if (m_socket == INVALID_SOCKET) {
-        m_socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-        if (m_socket == INVALID_SOCKET) {
                 std::this_thread::sleep_for(std::chrono::milliseconds(1000));
                 return;
-        }
     }
+
     bool ret=readPortFromShanm(m_usedServerPort);
     if(!ret){
             return;

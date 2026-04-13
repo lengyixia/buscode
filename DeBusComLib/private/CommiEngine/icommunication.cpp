@@ -137,6 +137,9 @@ void ICommunication::dealRecievedData(uByteArray &buffer, int start, int dataLen
                 }
                 isPortRequest=true;
                 getPortInfoCv.notify_all();
+
+                startReAddNowPort();
+
             }
 
                 break;
@@ -504,7 +507,7 @@ int ICommunication::sendDataToIengine(const TxDataArray &data)
     arr.reserve(1024);
     IengineCommProtocol::packDataToEngine(*data,arr);
 
-    int ret=m_EngConnect->writeData(arr);
+    m_EngConnect->writeData(arr);
     //需不需要处理写长度和实际写长度不符的情况？
     return SUCCESS;
 }
@@ -517,7 +520,7 @@ int ICommunication::sendDataToIengine(const std::vector<TxDataArray> &data, int 
         {
             IengineCommProtocol::packDataToEngine(*(data[i]),arr);
         }
-    int ret=m_EngConnect->writeData(arr);
+    m_EngConnect->writeData(arr);
     //需不需要处理写长度和实际写长度不符的情况？
     return SUCCESS;
 }
@@ -553,7 +556,7 @@ void ICommunication::closeIengineComm()
     {
       sendDataToIengine(data);
     }
-    m_EngConnect->stopRead();
+    m_EngConnect->closeSocketWhenQuit();
 }
 
 void ICommunication::init()

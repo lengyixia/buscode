@@ -1,11 +1,11 @@
 ﻿#ifndef STACLIENT_H
 #define STACLIENT_H
 
-#include <QTcpSocket>
 #include <QObject>
 #include <QMultiHash>
 #include <thread>
 #include <mutex>
+#include <QMap>
 #include <condition_variable>
 #include "WbChnMessage.h"
 #include "QTimer"
@@ -25,11 +25,11 @@ public:
         WizbusClient,
         SomeIpClient
     };
-    StaClient(qintptr socketDescriptor,quint64 clinetId,QObject* parent);
-    virtual ~StaClient();
+    StaClient(qintptr socketDescriptor,quint64 clinetId,int port,QObject* parent);
+    ~StaClient();
 
     qintptr getClientSocketDescriptor()const;
-    QString getClientAddress()const;
+    int getClientPort()const;
 
     bool ifIsMyId(quint64 id)const;
     void setWorkMode(ClientWorkMode mode){workMode=mode;}
@@ -53,7 +53,7 @@ public slots:
     //因为iengine 关闭导致的停止
     void proFinishClose();
 private slots:
-    void dataRecived();
+    void readSocketData();
     void disconnetced();
 signals:   
     void willFinishByUser(quint64);//因为通信错误或者应用层socket关闭
@@ -79,20 +79,18 @@ private:
 
     void setHighSped(const QString& str, bool enable);
     ClientWorkMode workMode=WizbusClient;
-    /// @date: 2026.04.09 change by mahg
-    /// @brief:不用QTcpSocket,跨线程使用效率太低
-    QTcpSocket* tcpSocket;
-    QString m_sAddress;
+    unsigned short sport;
     QByteArray mRxBufer;
 
-    std::thread writeThread;
+    std::thread  writeThread;
+    std::thread  readThread;
     std::mutex writeMutex;
     std::condition_variable writeCv;
 
 #ifdef TEST_USB_PERFERMENCE
     int allWillTxSize=0;
 #endif
-    bool sendToUserEnable=true;
+    bool socketAvaliable=true;
     std::atomic<bool> needSend=false;
     void sendBufferToUser();
 };

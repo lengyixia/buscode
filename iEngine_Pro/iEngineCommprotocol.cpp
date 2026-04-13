@@ -34,22 +34,22 @@ void Wizbus4CommProtocol::packDataToDev(QByteArray &data, uchar version, bool is
 {
     if(data.isEmpty()||data.length()>MAX_DATA_LENG)
         return;
+    QByteArray mid;
+    mid.reserve(1024);
     uchar ctr=0;
     ctr|=(version<<6);
     ctr|=(isSeprate<<5);
     ctr|=(hasnext<<4);
     quint16 size=data.size();
     qToBigEndian(size,&size);
-    data.prepend((char*)&size,2);
-    data.prepend(sequce);
-    data.prepend(ctr);
 
-    data.prepend(0xaa);
-    data.prepend(0xff);
+    mid.append(0xff).append(0xaa);
+    mid.append(ctr).append(sequce);
+    mid.append((char*)&size,2);
+    mid.append(data);
+    mid.append(0xff).append(0xbb);
 
-    data.append(0xff);
-    data.append(0xbb);
-
+    data.swap(mid);
 }
 
 void Wizbus4CommProtocol::packDataToDev(PByteArr &data, uchar version, bool isSeprate, bool hasnext, uchar sequce)
@@ -62,15 +62,16 @@ void Wizbus4CommProtocol::packDataToDev(PByteArr &data, uchar version, bool isSe
     ctr|=(hasnext<<4);
     quint16 size=data->size();
     qToBigEndian(size,&size);
-    data->prepend((char*)&size,2);
-    data->prepend(sequce);
-    data->prepend(ctr);
+    QByteArray mid;
+    mid.reserve(1024);
 
-    data->prepend(0xaa);
-    data->prepend(0xff);
+    mid.append(0xff).append(0xaa);
+    mid.append(ctr).append(sequce);
+    mid.append((char*)&size,2);
+    mid.append(*data);
+    mid.append(0xff).append(0xbb);
 
-    data->append(0xff);
-    data->append(0xbb);
+    data->swap(mid);
 }
 
 
@@ -90,7 +91,7 @@ void UserCommProtocol::analysisDataFromUser(QByteArray& sorcedata,LPChMessage &r
             continue;
         }
         quint32 willDataLeng=startindex+minFrameSize+leng;
-        if(willDataLeng>sorcedata.size())//长度过短
+        if(willDataLeng>(quint32)sorcedata.size())//长度过短
             break;
 
         QByteArray arr=sorcedata.left(willDataLeng);
@@ -163,8 +164,8 @@ void UserCommProtocol::packedDataToUser(QByteArray &data)
     mid.append(size>65535?1:0);
     mid.append((char*)&size,4);
     mid.append(data);
-    data.append(0xff);
-    data.append(0xbb);
+    mid.append(0xff);
+    mid.append(0xbb);
     mid.swap(data);
 }
 
