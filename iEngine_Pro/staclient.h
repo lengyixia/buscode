@@ -1,9 +1,12 @@
 ﻿#ifndef STACLIENT_H
 #define STACLIENT_H
 
-#include <QTcpSocket>
 #include <QObject>
 #include <QMultiHash>
+#include <thread>
+#include <mutex>
+#include <QMap>
+#include <condition_variable>
 #include "WbChnMessage.h"
 #include "QTimer"
 
@@ -22,11 +25,11 @@ public:
         WizbusClient,
         SomeIpClient
     };
-    StaClient(qintptr socketDescriptor,quint64 clinetId,QObject* parent);
-    virtual ~StaClient();
+    StaClient(qintptr socketDescriptor,quint64 clinetId,int port,QObject* parent);
+    ~StaClient();
 
     qintptr getClientSocketDescriptor()const;
-    QString getClientAddress()const;
+    int getClientPort()const;
 
     bool ifIsMyId(quint64 id)const;
     void setWorkMode(ClientWorkMode mode){workMode=mode;}
@@ -50,10 +53,7 @@ public slots:
     //因为iengine 关闭导致的停止
     void proFinishClose();
 private slots:
-    void sendBufferToUser();
-    void writeFrame(QByteArray data);
-    void writeFrame(PByteArr data);
-    void dataRecived();
+    void readSocketData();
     void disconnetced();
 signals:   
     void willFinishByUser(quint64);//因为通信错误或者应用层socket关闭
@@ -67,38 +67,32 @@ private:
     //接收什么协议的，哪个别名设备的消息
     QStringList listenPortList;
 
-    QTimer* detectConnectTime;
-    moodycamel::ConcurrentQueue<PChMessage> TxBuffer;
+    moodycamel::ConcurrentQueue<QByteArray> TxBuffer;
 
     void addConnectAlias(const QString&);//增加监视的设备
     void removeConnectAlias(const QString&); //删除监视的设备
-    void checkTxBufferSize();
     //因为上层导致的停止，如SDK的应用关闭
     void stopWorkByUser();
-    std::vector<PChMessage> vecTx;
+    std::vector<QByteArray> vecTx;
 
     QMap<QString,bool> highSpedState;
 
     void setHighSped(const QString& str, bool enable);
     ClientWorkMode workMode=WizbusClient;
-    QTcpSocket* tcpSocket;
-    QString m_sAddress;
+    unsigned short sport;
     QByteArray mRxBufer;
+
+    std::thread  writeThread;
+    std::thread  readThread;
+    std::mutex writeMutex;
+    std::condition_variable writeCv;
 
 #ifdef TEST_USB_PERFERMENCE
     int allWillTxSize=0;
 #endif
-    QTimer* sendToUserDlay;
-    QByteArray txToUserArr;
-    bool isHighSped=false;
-    bool sendToUserEnable=true;
-    enum WriteState{
-      HasNewDataToWrite,
-      Writing,
-      WriteOver,
-    };
-
-    std::atomic<WriteState> writeState=WriteOver;
+    bool socketAvaliable=true;
+    std::atomic<bool> needSend=false;
+    void sendBufferToUser();
 };
 
 #endif // STACLIENT_H

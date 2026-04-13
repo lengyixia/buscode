@@ -106,7 +106,6 @@ private:
 #endif
     void* pMemBuffer=nullptr;
     void creatMMapWritePort(int port);
-    StaServer* creatServer(int port,bool chooseOther);
     void readLogSettings();
 
     /// @date: 2024.06.26 change by mahg

@@ -213,7 +213,7 @@ void ECUDownloader::flushProgressCallback(int progress)
 void ECUDownloader::flushProgramCallBack(const DyUdsDownloadLib::NoticeInformation *info)
 {
     QMetaObject::invokeMethod(this, "displayAndLog", Qt::QueuedConnection,
-                              Q_ARG(const QString &, QString("%1 %2").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(info->runstate.errorInfo)),
+                              Q_ARG(const QString &, QString("%1 %2").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),info->runstate.errorInfo)),
                               Q_ARG(int, info->runstate.state),
                               Q_ARG(int, info->runstate.error));
     if (info->runstate.error || info->runstate.state == DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING)
@@ -326,6 +326,7 @@ void ECUDownloader::on_startButton_clicked()
         if(bt!=QMessageBox::Yes)
             return;
         stopDownload();
+        setButtonText("Start");
     }
     else
     {
@@ -350,6 +351,7 @@ void ECUDownloader::on_startButton_clicked()
                 return;
         }
         startDownloadTask();
+        setButtonText("Stop");
     }
 }
 

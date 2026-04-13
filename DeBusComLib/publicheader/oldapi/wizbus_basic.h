@@ -494,13 +494,13 @@ DEBUS_EXPORT int    wbBindFilterToHandle(const WB_HANDLE handle,
  * \return Function execution result，see wizbus_error.h defined.
  * */
 DEBUS_EXPORT int    wbSetFilterParaOfHandle(const WB_HANDLE handle,
-                                                PROTOCOL_T p,
+                                                PROTOCOL_T p, //CAN /LIN /FR
                                                 wb_uint8_t direction,
                                                 wb_uint8_t filterType,
                                                 wb_uint8_t filterMode,
                                                 MessageID* idList,
                                                 wb_uint32_t idLen,
-                                                wb_uint8_t protocol
+                                                wb_uint8_t protocol  //对于CAN总线:区分CAN/CANFD,其他总线无效
                                                 );
 
 /*!

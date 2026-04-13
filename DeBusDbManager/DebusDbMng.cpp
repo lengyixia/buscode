@@ -1450,7 +1450,6 @@ int dbSetLinSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, c_ui
 }
 
 
-
 int dbSetCalcE2eOption(const char *chnName, const char *frameName, const CanE2EOption *option)
 {
     auto pf=ChnDbcMap.value(QString(chnName));
@@ -1490,4 +1489,12 @@ int dbCalcFrSignalRawValueFromRaw(const char *chnName, const char *frameName, co
     if(!pf)
         return DATABASE_NOT_LOADED;
     return pf->calSignalRawValue(frameName,signalName,rawData,rawDataLen,*rawValue);
+}
+
+int dbGetCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_uint64_t *rawValue)
+{
+    auto pf=ChnDbcMap.value(QString(chnName));
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    return pf->getSignalRawValue(frameName,signalName,*rawValue);
 }

@@ -11,6 +11,7 @@ UserClientManager::UserClientManager(QObject *parent)
     : QObject{parent}
 {
     qRegisterMetaType<QAbstractSocket::SocketError>();
+
     //每2分钟检查一次申请的队列
     thowAwayMsg.resize(deleteSize);
     checkMsgFullTimer=new QTimer(this);
@@ -64,7 +65,7 @@ PChMessage UserClientManager::GetUserMsgMaked()
 }
 
 
-void UserClientManager::newClientConnect(qintptr socketDescriptor)
+void UserClientManager::newClientConnect(SOCKET socketDescriptor, int port)
 {
     QLOG_INFO()<<QString("new User connect %1 is comming!").arg(socketDescriptor);
     /// @date: 2025.08.05 change by mahg
@@ -73,17 +74,13 @@ void UserClientManager::newClientConnect(qintptr socketDescriptor)
     /// ，socketDescriptor可能会重复，旧链接删除时，把心链接监听的端口给删了
     /// 导致新链接收不到数据，添加一个时间，提升复杂度
     auto clientId=std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count()+socketDescriptor;
-    auto clinet=new StaClient(socketDescriptor,clientId,nullptr);
-    QThread* thread=new QThread();
-    connect(clinet,&StaClient::willFinishByUser,this,[=](quint64 clientId){
+    auto clinet=new StaClient(socketDescriptor,clientId,port,this);
+    connect(clinet,&StaClient::willFinishByUser,this,[this,clinet,socketDescriptor](quint64 clientId){
         {
             std::unique_lock<std::shared_mutex> lock(userClientListPortect);
             userClientList.erase(clientId);
         }
         delete clinet;
-        thread->quit();
-        thread->wait();
-        delete thread;
         QLOG_INFO()<<QString("User connect %1 is closed!").arg(socketDescriptor);
 
     });
@@ -95,13 +92,9 @@ void UserClientManager::newClientConnect(qintptr socketDescriptor)
         std::unique_lock<std::shared_mutex> lock(userClientListPortect);
         userClientList[clientId]=clinet;
     }
-    clinet->moveToThread(thread);
-    thread->start();
     QTimer::singleShot(3000,clinet,&StaClient::freshDevWhenConnect);
     emit updateConnectInfoDialog();
 }
-
-
 
 void UserClientManager::recievedFrameFromDev(quint64 userid, PLPChMessage msgList)
 {
@@ -131,15 +124,8 @@ void UserClientManager::userMngfinishWork()
         std::unique_lock<std::shared_mutex> lock(userClientListPortect);
         for(auto iter=userClientList.begin();iter!=userClientList.end();iter++)
         {
-            QMetaObject::invokeMethod(iter->second,"proFinishClose",Qt::BlockingQueuedConnection);
-            auto thread=iter->second->thread();
+            iter->second->proFinishClose();
             delete iter->second;
-            if(thread)
-            {
-                thread->quit();
-                thread->wait();
-                delete thread;
-            }
         }
         userClientList.clear();
     }
