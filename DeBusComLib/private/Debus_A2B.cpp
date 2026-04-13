@@ -442,49 +442,38 @@ int setSlavePara(const c_int8_t *chnName, const A2BSlaveNodePara *para, c_uint8_
     return ret;
 }
 
-int getSlavePara(const c_int8_t *chnName, A2BSlaveNodePara *para, c_uint8_t *paraNumber)
+int getSlavePara(const c_int8_t *chnName, c_uint8_t slaveIndex, A2BSlaveNodePara *para)
 {
     std::string port(chnName);
     uByteArray arr={SET_SLAVE_PARA};
+    pushToVector(arr, slaveIndex);
     uByteArray response;
     int ret=sendA2BSetCommandWaitResponse(port,arr,response,MAX_RESPONSE_TIME);
     if(!ret)
     {
         std::vector<A2BSlaveNodePara> devPara;
         int currentPos=0,endIndex=0;
-        A2BSlaveNodePara last;
-        while(parseDataToParaOutEndIndex(response,currentPos,endIndex,
-                               last.slaveIndex,
-                               last.dnSlots,
-                               last.upSlots,
-                               last.i2sgCfg,
-                               last.i2sCfg,
-                               last.idnSlots,
-                               last.iupSlots,
-                               last.i2cCfg,
-                               last.upMask0,
-                               last.upMask1,
-                               last.upMask2,
-                               last.upMask3,
-                               last.upOffset,
-                               last.dnMask0,
-                               last.dnMask1,
-                               last.dnMask2,
-                               last.dnMask3,
-                               last.dnOffset,
-                               last.fmtSlot
-                               ))
-        {
-            devPara.emplace_back(last);
-            currentPos=endIndex;
-        }
-        if(*paraNumber<devPara.size())
-        {
-            *paraNumber=devPara.size();
-            return ERR_NO_ENOUGH_SPACE;
-        }
-        *paraNumber=devPara.size();
-        memcpy(para,devPara.data(),*paraNumber*sizeof(A2BSlaveNodePara));
+        parseDataToParaOutEndIndex(response,currentPos,endIndex,
+                                       para->slaveIndex,
+                                       para->dnSlots,
+                                       para->upSlots,
+                                       para->i2sgCfg,
+                                       para->i2sCfg,
+                                       para->idnSlots,
+                                       para->iupSlots,
+                                       para->i2cCfg,
+                                       para->upMask0,
+                                       para->upMask1,
+                                       para->upMask2,
+                                       para->upMask3,
+                                       para->upOffset,
+                                       para->dnMask0,
+                                       para->dnMask1,
+                                       para->dnMask2,
+                                       para->dnMask3,
+                                       para->dnOffset,
+                                       para->fmtSlot
+                                       );
         return SUCCESS;
     }
     return ret;

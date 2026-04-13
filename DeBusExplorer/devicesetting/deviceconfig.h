@@ -452,7 +452,7 @@ private slots:
     void on_tb_rightChannel_clicked();
 
     // mode: 0 Master 1 Slave
-    void onA2BModeSwitch(int mode);
+    void onA2BModeSwitch(int asMaster);
 
     void on_rb_masterMode_toggled(bool checked);
 
@@ -462,13 +462,19 @@ private slots:
 
     void on_pb_subNodeConfig_clicked();
 
-    void on_ck_consumeocontribute_toggled(bool checked);
+    void on_ck_injectVolume_toggled(bool checked);
 
-    void on_pb_upi2stxslots_clicked();
+    void on_ck_outputVolume_toggled(bool checked);
 
-    void on_pb_downcontributeslots_clicked();
+    void on_sp_volume1_valueChanged(int arg1);
 
-    void on_ck_i2stxslots_clicked();
+    void on_sp_volume2_valueChanged(int arg1);
+
+    void on_hs_volume1_valueChanged(int value);
+
+    void on_hs_volume2_valueChanged(int value);
+
+    void on_pb_subNodeRefresh_clicked();
 
 signals:
     void deviceNumChanged(const QString  names);

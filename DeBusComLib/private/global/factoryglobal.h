@@ -81,7 +81,7 @@ void changeEndian(const T& t,uByteArray& dest)
     }
     else
     {
-        std::vector<uint8_t> vec(&t,&t+sizeof(T));
+        std::vector<uint8_t> vec((uint8_t*)&t,(uint8_t*)&t+sizeof(T));
         std::reverse(vec.begin(),vec.end());
         dest.swap(vec);
     }
@@ -91,7 +91,7 @@ template <typename T>
 uByteArray changeEndianToBytes(const T& t)
 {
     static_assert(std::is_arithmetic_v<T>, "T必须为算数类型");
-    std::vector<uint8_t> vec(&t,&t+sizeof(T));
+    std::vector<uint8_t> vec((uint8_t*)&t,(uint8_t*)&t+sizeof(T));
     if constexpr(sizeof(T)>=2)
         std::reverse(vec.begin(),vec.end());
     return vec;

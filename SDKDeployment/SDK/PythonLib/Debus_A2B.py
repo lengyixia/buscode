@@ -14,8 +14,8 @@ class Debus_A2B(Debus_Channel):
     def get_a2b_chns(chns_list: list):
         buffer = b'\x00' * 4095
         ret = Debus_Global.dll.GetA2BChns(buffer, 4095)
-        if ret == RESULT.SUCCESS:
-            chns_list.extend(buffer.split(','))
+        if ret == RESULT.SUCCESS.value:
+            chns_list.extend(buffer.decode().rstrip('\x00').split(','))
         return RESULT(ret)
 
     '''打开A2B通道
@@ -225,12 +225,12 @@ class Debus_A2B(Debus_Channel):
 
     def find_slavenodes(self, slave_number: c_uint8):
         port_bytes = bytes(self.channelName, 'utf-8')
-        ret = self.dll.setSlaveNodeWireLength(port_bytes, byref(slave_number))
+        ret = self.dll.findSlaveNodes(port_bytes, byref(slave_number))
         return RESULT(ret) 
 
-    def set_slavepara(self, para: list):
+    def set_slavepara(self, para, para_size: int):
         port_bytes = bytes(self.channelName, 'utf-8')
-        ret = self.dll.setSlavePara(port_bytes, para, len(para))
+        ret = self.dll.setSlavePara(port_bytes, para, para_size)
         return RESULT(ret) 
 
     def get_slavepara(self, para: list):
@@ -239,20 +239,25 @@ class Debus_A2B(Debus_Channel):
 
     def config_slavepara_tonodes(self):
         port_bytes = bytes(self.channelName, 'utf-8')
-        return self.dll.configSlaveParaToNodes(port_bytes)
+        ret = self.dll.configSlaveParaToNodes(port_bytes)
+        return RESULT(ret)
 
     def set_localnode_para(self, para: A2BLocalNodePara):
         port_bytes = bytes(self.channelName, 'utf-8')
-        return self.dll.setLocalNodePara(port_bytes, para)
+        ret = self.dll.setLocalNodePara(port_bytes, para)
+        return RESULT(ret)
     
     def set_tx1rx1_enable(self, enable: c_uint8):
         port_bytes = bytes(self.channelName, 'utf-8')
-        return self.dll.setTx1Rx1Enable(port_bytes, enable)
+        ret = self.dll.setTx1Rx1Enable(port_bytes, enable)
+        return RESULT(ret)
 
     def get_tx1rx1_enable(self, enable: c_uint8):
         port_bytes = bytes(self.channelName, 'utf-8')
-        return self.dll.getTx1Rx1Enable(port_bytes, byref(enable))
+        ret = self.dll.getTx1Rx1Enable(port_bytes, byref(enable))
+        return RESULT(ret)
 
     def set_respcycle(self, resp_cycle: c_uint8):
         port_bytes = bytes(self.channelName, 'utf-8')
-        return self.dll.setRespCycle(port_bytes, resp_cycle) 
+        ret = self.dll.setRespCycle(port_bytes, resp_cycle) 
+        return RESULT(ret)
