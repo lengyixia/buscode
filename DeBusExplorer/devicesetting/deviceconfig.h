@@ -451,9 +451,6 @@ private slots:
 
     void on_tb_rightChannel_clicked();
 
-    // mode: 0 Master 1 Slave
-    void onA2BModeSwitch(int asMaster);
-
     void on_rb_masterMode_toggled(bool checked);
 
     void on_rb_slaveMode_toggled(bool checked);
@@ -475,6 +472,8 @@ private slots:
     void on_hs_volume2_valueChanged(int value);
 
     void on_pb_subNodeRefresh_clicked();
+
+    void on_cb_inputObj_currentIndexChanged(int index);
 
 signals:
     void deviceNumChanged(const QString  names);

@@ -25042,9 +25042,9 @@
              <property name="geometry">
               <rect>
                <x>0</x>
-               <y>-539</y>
+               <y>-472</y>
                <width>840</width>
-               <height>1053</height>
+               <height>1083</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_81">
@@ -25347,27 +25347,27 @@
                        <widget class="QComboBox" name="cb_i2stdmmode">
                         <item>
                          <property name="text">
-                          <string>2-bit</string>
+                          <string>TDM2</string>
                          </property>
                         </item>
                         <item>
                          <property name="text">
-                          <string>4-bit</string>
+                          <string>TDM4</string>
                          </property>
                         </item>
                         <item>
                          <property name="text">
-                          <string>8-bit</string>
+                          <string>TDM8</string>
                          </property>
                         </item>
                         <item>
                          <property name="text">
-                          <string>16-bit</string>
+                          <string>TDM16</string>
                          </property>
                         </item>
                         <item>
                          <property name="text">
-                          <string>32-bit</string>
+                          <string>TDM32</string>
                          </property>
                         </item>
                        </widget>
@@ -25481,27 +25481,27 @@
                        <widget class="QComboBox" name="cb_dsptdmmode">
                         <item>
                          <property name="text">
-                          <string>2-bit</string>
+                          <string>TDM2</string>
                          </property>
                         </item>
                         <item>
                          <property name="text">
-                          <string>4-bit</string>
+                          <string>TDM4</string>
                          </property>
                         </item>
                         <item>
                          <property name="text">
-                          <string>8-bit</string>
+                          <string>TDM8</string>
                          </property>
                         </item>
                         <item>
                          <property name="text">
-                          <string>16-bit</string>
+                          <string>TDM16</string>
                          </property>
                         </item>
                         <item>
                          <property name="text">
-                          <string>32-bit</string>
+                          <string>TDM32</string>
                          </property>
                         </item>
                        </widget>
@@ -25671,10 +25671,10 @@
                     <string>Paramit Settings</string>
                    </property>
                    <layout class="QGridLayout" name="gridLayout_16">
-                    <item row="0" column="0">
-                     <layout class="QHBoxLayout" name="horizontalLayout_225">
+                    <item row="3" column="0">
+                     <layout class="QHBoxLayout" name="horizontalLayout_234">
                       <item>
-                       <widget class="QLabel" name="label_406">
+                       <widget class="QLabel" name="label_420">
                         <property name="minimumSize">
                          <size>
                           <width>130</width>
@@ -25688,222 +25688,12 @@
                          </size>
                         </property>
                         <property name="text">
-                         <string>DnSlots(0x):</string>
+                         <string>Upmask2(0x):</string>
                         </property>
                        </widget>
                       </item>
                       <item>
-                       <widget class="QLineEdit" name="le_subDnSlots">
-                        <property name="text">
-                         <string>0</string>
-                        </property>
-                       </widget>
-                      </item>
-                     </layout>
-                    </item>
-                    <item row="0" column="1">
-                     <layout class="QHBoxLayout" name="horizontalLayout_226">
-                      <item>
-                       <widget class="QLabel" name="label_410">
-                        <property name="minimumSize">
-                         <size>
-                          <width>130</width>
-                          <height>0</height>
-                         </size>
-                        </property>
-                        <property name="maximumSize">
-                         <size>
-                          <width>110</width>
-                          <height>16777215</height>
-                         </size>
-                        </property>
-                        <property name="text">
-                         <string>UpSlots(0x):</string>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <widget class="QLineEdit" name="le_subUpslots">
-                        <property name="text">
-                         <string>0</string>
-                        </property>
-                       </widget>
-                      </item>
-                     </layout>
-                    </item>
-                    <item row="0" column="2">
-                     <layout class="QHBoxLayout" name="horizontalLayout_229">
-                      <item>
-                       <widget class="QLabel" name="label_415">
-                        <property name="minimumSize">
-                         <size>
-                          <width>130</width>
-                          <height>0</height>
-                         </size>
-                        </property>
-                        <property name="maximumSize">
-                         <size>
-                          <width>110</width>
-                          <height>16777215</height>
-                         </size>
-                        </property>
-                        <property name="text">
-                         <string>I2sGcfg(0x):</string>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <widget class="QLineEdit" name="le_subI2sGcfg">
-                        <property name="text">
-                         <string>0</string>
-                        </property>
-                       </widget>
-                      </item>
-                     </layout>
-                    </item>
-                    <item row="1" column="0">
-                     <layout class="QHBoxLayout" name="horizontalLayout_227">
-                      <item>
-                       <widget class="QLabel" name="label_411">
-                        <property name="minimumSize">
-                         <size>
-                          <width>130</width>
-                          <height>0</height>
-                         </size>
-                        </property>
-                        <property name="maximumSize">
-                         <size>
-                          <width>110</width>
-                          <height>16777215</height>
-                         </size>
-                        </property>
-                        <property name="text">
-                         <string>I2sCfg(0x):</string>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <widget class="QLineEdit" name="le_subI2sCfg">
-                        <property name="text">
-                         <string>0</string>
-                        </property>
-                       </widget>
-                      </item>
-                     </layout>
-                    </item>
-                    <item row="1" column="1">
-                     <layout class="QHBoxLayout" name="horizontalLayout_228">
-                      <item>
-                       <widget class="QLabel" name="label_414">
-                        <property name="minimumSize">
-                         <size>
-                          <width>130</width>
-                          <height>0</height>
-                         </size>
-                        </property>
-                        <property name="maximumSize">
-                         <size>
-                          <width>110</width>
-                          <height>16777215</height>
-                         </size>
-                        </property>
-                        <property name="text">
-                         <string>LdnSlots(0x):</string>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <widget class="QLineEdit" name="le_subLdnSLots">
-                        <property name="text">
-                         <string>0</string>
-                        </property>
-                       </widget>
-                      </item>
-                     </layout>
-                    </item>
-                    <item row="1" column="2">
-                     <layout class="QHBoxLayout" name="horizontalLayout_230">
-                      <item>
-                       <widget class="QLabel" name="label_416">
-                        <property name="minimumSize">
-                         <size>
-                          <width>130</width>
-                          <height>0</height>
-                         </size>
-                        </property>
-                        <property name="maximumSize">
-                         <size>
-                          <width>110</width>
-                          <height>16777215</height>
-                         </size>
-                        </property>
-                        <property name="text">
-                         <string>LupSlots(0x):</string>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <widget class="QLineEdit" name="le_subLupSLots">
-                        <property name="text">
-                         <string>0</string>
-                        </property>
-                       </widget>
-                      </item>
-                     </layout>
-                    </item>
-                    <item row="2" column="0">
-                     <layout class="QHBoxLayout" name="horizontalLayout_231">
-                      <item>
-                       <widget class="QLabel" name="label_417">
-                        <property name="minimumSize">
-                         <size>
-                          <width>130</width>
-                          <height>0</height>
-                         </size>
-                        </property>
-                        <property name="maximumSize">
-                         <size>
-                          <width>110</width>
-                          <height>16777215</height>
-                         </size>
-                        </property>
-                        <property name="text">
-                         <string>I2cCfg(0x):</string>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <widget class="QLineEdit" name="le_subI2cCfg">
-                        <property name="text">
-                         <string>0</string>
-                        </property>
-                       </widget>
-                      </item>
-                     </layout>
-                    </item>
-                    <item row="2" column="1">
-                     <layout class="QHBoxLayout" name="horizontalLayout_232">
-                      <item>
-                       <widget class="QLabel" name="label_418">
-                        <property name="minimumSize">
-                         <size>
-                          <width>130</width>
-                          <height>0</height>
-                         </size>
-                        </property>
-                        <property name="maximumSize">
-                         <size>
-                          <width>110</width>
-                          <height>16777215</height>
-                         </size>
-                        </property>
-                        <property name="text">
-                         <string>Upmask0(0x):</string>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <widget class="QLineEdit" name="le_subUpmask0">
+                       <widget class="QLineEdit" name="le_subUpmask2">
                         <property name="text">
                          <string>0</string>
                         </property>
@@ -25941,10 +25731,10 @@
                       </item>
                      </layout>
                     </item>
-                    <item row="3" column="0">
-                     <layout class="QHBoxLayout" name="horizontalLayout_234">
+                    <item row="0" column="0">
+                     <layout class="QHBoxLayout" name="horizontalLayout_225">
                       <item>
-                       <widget class="QLabel" name="label_420">
+                       <widget class="QLabel" name="label_406">
                         <property name="minimumSize">
                          <size>
                           <width>130</width>
@@ -25958,12 +25748,12 @@
                          </size>
                         </property>
                         <property name="text">
-                         <string>Upmask2(0x):</string>
+                         <string>DnSlots(0x):</string>
                         </property>
                        </widget>
                       </item>
                       <item>
-                       <widget class="QLineEdit" name="le_subUpmask2">
+                       <widget class="QLineEdit" name="le_subDnSlots">
                         <property name="text">
                          <string>0</string>
                         </property>
@@ -25994,6 +25784,96 @@
                       </item>
                       <item>
                        <widget class="QLineEdit" name="le_subUpmask3">
+                        <property name="text">
+                         <string>0</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                    <item row="5" column="1">
+                     <layout class="QHBoxLayout" name="horizontalLayout_241">
+                      <item>
+                       <widget class="QLabel" name="label_427">
+                        <property name="minimumSize">
+                         <size>
+                          <width>130</width>
+                          <height>0</height>
+                         </size>
+                        </property>
+                        <property name="maximumSize">
+                         <size>
+                          <width>110</width>
+                          <height>16777215</height>
+                         </size>
+                        </property>
+                        <property name="text">
+                         <string>DnOffset(0x):</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="le_subDnoffset">
+                        <property name="text">
+                         <string>0</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                    <item row="1" column="2">
+                     <layout class="QHBoxLayout" name="horizontalLayout_230">
+                      <item>
+                       <widget class="QLabel" name="label_416">
+                        <property name="minimumSize">
+                         <size>
+                          <width>130</width>
+                          <height>0</height>
+                         </size>
+                        </property>
+                        <property name="maximumSize">
+                         <size>
+                          <width>110</width>
+                          <height>16777215</height>
+                         </size>
+                        </property>
+                        <property name="text">
+                         <string>LupSlots(0x):</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="le_subLupSLots">
+                        <property name="text">
+                         <string>0</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                    <item row="5" column="0">
+                     <layout class="QHBoxLayout" name="horizontalLayout_240">
+                      <item>
+                       <widget class="QLabel" name="label_426">
+                        <property name="minimumSize">
+                         <size>
+                          <width>130</width>
+                          <height>0</height>
+                         </size>
+                        </property>
+                        <property name="maximumSize">
+                         <size>
+                          <width>110</width>
+                          <height>16777215</height>
+                         </size>
+                        </property>
+                        <property name="text">
+                         <string>DnMask3(0x):</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="le_subDnmask3">
                         <property name="text">
                          <string>0</string>
                         </property>
@@ -26061,10 +25941,10 @@
                       </item>
                      </layout>
                     </item>
-                    <item row="4" column="1">
-                     <layout class="QHBoxLayout" name="horizontalLayout_238">
+                    <item row="1" column="0">
+                     <layout class="QHBoxLayout" name="horizontalLayout_227">
                       <item>
-                       <widget class="QLabel" name="label_424">
+                       <widget class="QLabel" name="label_411">
                         <property name="minimumSize">
                          <size>
                           <width>130</width>
@@ -26078,12 +25958,132 @@
                          </size>
                         </property>
                         <property name="text">
-                         <string>DnMask1(0x):</string>
+                         <string>I2sCfg(0x):</string>
                         </property>
                        </widget>
                       </item>
                       <item>
-                       <widget class="QLineEdit" name="le_subDnmask1">
+                       <widget class="QLineEdit" name="le_subI2sCfg">
+                        <property name="text">
+                         <string>0</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                    <item row="5" column="2">
+                     <layout class="QHBoxLayout" name="horizontalLayout_242">
+                      <item>
+                       <widget class="QLabel" name="label_428">
+                        <property name="minimumSize">
+                         <size>
+                          <width>130</width>
+                          <height>0</height>
+                         </size>
+                        </property>
+                        <property name="maximumSize">
+                         <size>
+                          <width>110</width>
+                          <height>16777215</height>
+                         </size>
+                        </property>
+                        <property name="text">
+                         <string>SlotFmt(0x):</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="le_subSlotFmt">
+                        <property name="text">
+                         <string>0</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                    <item row="0" column="1">
+                     <layout class="QHBoxLayout" name="horizontalLayout_226">
+                      <item>
+                       <widget class="QLabel" name="label_410">
+                        <property name="minimumSize">
+                         <size>
+                          <width>130</width>
+                          <height>0</height>
+                         </size>
+                        </property>
+                        <property name="maximumSize">
+                         <size>
+                          <width>110</width>
+                          <height>16777215</height>
+                         </size>
+                        </property>
+                        <property name="text">
+                         <string>UpSlots(0x):</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="le_subUpslots">
+                        <property name="text">
+                         <string>0</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                    <item row="0" column="2">
+                     <layout class="QHBoxLayout" name="horizontalLayout_229">
+                      <item>
+                       <widget class="QLabel" name="label_415">
+                        <property name="minimumSize">
+                         <size>
+                          <width>130</width>
+                          <height>0</height>
+                         </size>
+                        </property>
+                        <property name="maximumSize">
+                         <size>
+                          <width>110</width>
+                          <height>16777215</height>
+                         </size>
+                        </property>
+                        <property name="text">
+                         <string>I2sGcfg(0x):</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="le_subI2sGcfg">
+                        <property name="text">
+                         <string>0</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                    <item row="1" column="1">
+                     <layout class="QHBoxLayout" name="horizontalLayout_228">
+                      <item>
+                       <widget class="QLabel" name="label_414">
+                        <property name="minimumSize">
+                         <size>
+                          <width>130</width>
+                          <height>0</height>
+                         </size>
+                        </property>
+                        <property name="maximumSize">
+                         <size>
+                          <width>110</width>
+                          <height>16777215</height>
+                         </size>
+                        </property>
+                        <property name="text">
+                         <string>LdnSlots(0x):</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="le_subLdnSLots">
                         <property name="text">
                          <string>0</string>
                         </property>
@@ -26121,10 +26121,10 @@
                       </item>
                      </layout>
                     </item>
-                    <item row="5" column="0">
-                     <layout class="QHBoxLayout" name="horizontalLayout_240">
+                    <item row="4" column="1">
+                     <layout class="QHBoxLayout" name="horizontalLayout_238">
                       <item>
-                       <widget class="QLabel" name="label_426">
+                       <widget class="QLabel" name="label_424">
                         <property name="minimumSize">
                          <size>
                           <width>130</width>
@@ -26138,12 +26138,12 @@
                          </size>
                         </property>
                         <property name="text">
-                         <string>DnMask3(0x):</string>
+                         <string>DnMask1(0x):</string>
                         </property>
                        </widget>
                       </item>
                       <item>
-                       <widget class="QLineEdit" name="le_subDnmask3">
+                       <widget class="QLineEdit" name="le_subDnmask1">
                         <property name="text">
                          <string>0</string>
                         </property>
@@ -26151,10 +26151,10 @@
                       </item>
                      </layout>
                     </item>
-                    <item row="5" column="1">
-                     <layout class="QHBoxLayout" name="horizontalLayout_241">
+                    <item row="2" column="0">
+                     <layout class="QHBoxLayout" name="horizontalLayout_231">
                       <item>
-                       <widget class="QLabel" name="label_427">
+                       <widget class="QLabel" name="label_417">
                         <property name="minimumSize">
                          <size>
                           <width>130</width>
@@ -26168,12 +26168,12 @@
                          </size>
                         </property>
                         <property name="text">
-                         <string>DnOffset(0x):</string>
+                         <string>I2cCfg(0x):</string>
                         </property>
                        </widget>
                       </item>
                       <item>
-                       <widget class="QLineEdit" name="le_subDnoffset">
+                       <widget class="QLineEdit" name="le_subI2cCfg">
                         <property name="text">
                          <string>0</string>
                         </property>
@@ -26181,10 +26181,10 @@
                       </item>
                      </layout>
                     </item>
-                    <item row="5" column="2">
-                     <layout class="QHBoxLayout" name="horizontalLayout_242">
+                    <item row="2" column="1">
+                     <layout class="QHBoxLayout" name="horizontalLayout_232">
                       <item>
-                       <widget class="QLabel" name="label_428">
+                       <widget class="QLabel" name="label_418">
                         <property name="minimumSize">
                          <size>
                           <width>130</width>
@@ -26198,12 +26198,42 @@
                          </size>
                         </property>
                         <property name="text">
-                         <string>SlotFmt(0x):</string>
+                         <string>Upmask0(0x):</string>
                         </property>
                        </widget>
                       </item>
                       <item>
-                       <widget class="QLineEdit" name="le_subSlotFmt">
+                       <widget class="QLineEdit" name="le_subUpmask0">
+                        <property name="text">
+                         <string>0</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                    <item row="6" column="0">
+                     <layout class="QHBoxLayout" name="horizontalLayout_243">
+                      <item>
+                       <widget class="QLabel" name="label_429">
+                        <property name="minimumSize">
+                         <size>
+                          <width>130</width>
+                          <height>0</height>
+                         </size>
+                        </property>
+                        <property name="maximumSize">
+                         <size>
+                          <width>110</width>
+                          <height>16777215</height>
+                         </size>
+                        </property>
+                        <property name="text">
+                         <string>Cable Length(m):</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLineEdit" name="le_cableLenght">
                         <property name="text">
                          <string>0</string>
                         </property>

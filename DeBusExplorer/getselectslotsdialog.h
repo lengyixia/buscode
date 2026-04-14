@@ -15,7 +15,7 @@ class GetSelectSlotsDialog : public QDialog
     Q_OBJECT
 
 public:
-    explicit GetSelectSlotsDialog(const QStringList &maskList, bool flag, QWidget *parent = nullptr);
+    explicit GetSelectSlotsDialog(const QStringList &maskList, QWidget *parent = nullptr);
     QList<uint8_t> getSelectSlots();
     QList<uint8_t> getSelectSlotsExt();
     ~GetSelectSlotsDialog();

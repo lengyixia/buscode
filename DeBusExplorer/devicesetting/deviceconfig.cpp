@@ -4717,11 +4717,17 @@ void DeviceConfig::configA2BSettings()
         QStringList rightChannels = ui->le_rightChannels->text().split(",");
         for (const auto &leftChannel: leftChannels)
         {
-            lChannels.push_back(leftChannel.toUInt(nullptr));
+            bool flag = false;
+            auto channel = leftChannel.toUInt(&flag);
+            if (flag)
+                lChannels.push_back(channel);
         }
         for (const auto &rightChannel: rightChannels)
         {
-            rChannels.push_back(rightChannel.toUInt(nullptr));
+            bool flag = false;
+            auto channel = rightChannel.toUInt(&flag);
+            if (flag)
+                rChannels.push_back(channel);
         }
         ret = setAudioInputSlotsMapping(rChnName.toUtf8().data(), lChannels.data(), lChannels.size(), rChannels.data(), rChannels.size());
         if (ret)
@@ -4769,7 +4775,7 @@ void DeviceConfig::queryA2BSettings(int chnIdx)
     if (asMaster)
         ui->rb_masterMode->setChecked(true);
     else
-        ui->rb_masterMode->setChecked(false);
+        ui->rb_slaveMode->setChecked(true);
 
     c_uint8_t downSlotSize = 0, upSlotSize = 0;
     ret = getSlotBitSize(rChnName.toUtf8().data(), &downSlotSize, &upSlotSize);
@@ -4806,6 +4812,7 @@ void DeviceConfig::queryA2BSettings(int chnIdx)
     if (ret)
         return;
     ui->cb_inputObj->setCurrentIndex(source);
+    on_cb_inputObj_currentIndexChanged(source);
 
     c_uint8_t isSilent = 0;
     c_int16_t volume = 0;
@@ -6835,6 +6842,8 @@ void DeviceConfig::on_pushButtonSave_clicked()
         saveUserConfigByChannel(tmpVChnName);
         break;
     }
+    case IndexA2BSettings:
+        break;
     default:
         Q_ASSERT(false);
         break;
@@ -7175,33 +7184,59 @@ void DeviceConfig::on_groupBox_canMain_clicked(bool checked)
 
 void DeviceConfig::on_tb_leftChannel_clicked()
 {
-    GetSelectSlotsDialog dialog(ui->le_leftChannels->text().split(','), false);
-    QList<c_uint8_t> maskList = dialog.getSelectSlotsExt();
-    QStringList maskStrList;
-    for (const auto &mask: maskList)
+    QStringList maskList;
+    if (ui->le_leftChannels->text().isEmpty())
     {
-        maskStrList.append(QString::number(mask));
+        GetSelectSlotsDialog dialog(maskList);
+        QList<c_uint8_t> maskList = dialog.getSelectSlotsExt();
+        QStringList maskStrList;
+        for (const auto &mask: maskList)
+        {
+            maskStrList.append(QString::number(mask));
+        }
+        ui->le_leftChannels->setText(maskStrList.join(","));
     }
-    ui->le_leftChannels->setText(maskStrList.join(","));
+    else
+    {
+        GetSelectSlotsDialog dialog(ui->le_leftChannels->text().split(','));
+        QList<c_uint8_t> maskList = dialog.getSelectSlotsExt();
+        QStringList maskStrList;
+        for (const auto &mask: maskList)
+        {
+            maskStrList.append(QString::number(mask));
+        }
+        ui->le_leftChannels->setText(maskStrList.join(","));
+    }
+
 }
 
 void DeviceConfig::on_tb_rightChannel_clicked()
 {
-    GetSelectSlotsDialog dialog(ui->le_rightChannels->text().split(','), false);
-    QList<c_uint8_t> maskList = dialog.getSelectSlotsExt();
-    QStringList maskStrList;
-    for (const auto &mask: maskList)
+    QStringList maskList;
+    if (ui->le_rightChannels->text().isEmpty())
     {
-        maskStrList.append(QString::number(mask));
+        GetSelectSlotsDialog dialog(maskList);
+        QList<c_uint8_t> maskList = dialog.getSelectSlotsExt();
+        QStringList maskStrList;
+        for (const auto &mask: maskList)
+        {
+            maskStrList.append(QString::number(mask));
+        }
+        ui->le_rightChannels->setText(maskStrList.join(","));
     }
-    ui->le_rightChannels->setText(maskStrList.join(","));
-}
+    else
+    {
+        maskList = ui->le_rightChannels->text().split(',');
+        GetSelectSlotsDialog dialog(maskList);
+        QList<c_uint8_t> maskList = dialog.getSelectSlotsExt();
+        QStringList maskStrList;
+        for (const auto &mask: maskList)
+        {
+            maskStrList.append(QString::number(mask));
+        }
+        ui->le_rightChannels->setText(maskStrList.join(","));
+    }
 
-void DeviceConfig::onA2BModeSwitch(int asMaster)
-{
-    ui->gb_updownstreamSettings->setEnabled(asMaster);
-    ui->gb_i2sSettings->setEnabled(asMaster);
-    ui->gb_othernodesSettings->setEnabled(asMaster);
 }
 
 void DeviceConfig::on_rb_masterMode_toggled(bool checked)
@@ -7233,6 +7268,7 @@ void DeviceConfig::on_pb_discovery_clicked()
     c_uint8_t slaveNumber = 0;
     ret = findSlaveNodes(rChnName.toUtf8().data(), &slaveNumber);
     if (ret) return;
+    ui->cb_nodeIndexs->clear();
     QStringList slaveList;
     for (int i = 0; i < slaveNumber; i++)
     {
@@ -7275,6 +7311,8 @@ void DeviceConfig::on_pb_subNodeConfig_clicked()
         return;
     }
     ret = configSlaveParaToNodes(rChnName.toUtf8().data());
+
+    ret = setSlaveNodeWireLength(rChnName.toUtf8().data(), index, ui->le_cableLenght->text().toUInt());
 
 }
 
@@ -7347,4 +7385,13 @@ void DeviceConfig::on_pb_subNodeRefresh_clicked()
     ui->le_subDnoffset->setText(QString::number(slavePara.dnOffset, 16));
     ui->le_subSlotFmt->setText(QString::number(slavePara.fmtSlot, 16));
 
+    if (index < wireNum)
+    {
+        ui->le_cableLenght->setText(QString::number(wireLengths[index]));
+    }
+}
+
+void DeviceConfig::on_cb_inputObj_currentIndexChanged(int index)
+{
+    ui->stackedWidget_5->setCurrentIndex(index);
 }
