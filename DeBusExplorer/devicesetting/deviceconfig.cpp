@@ -7272,7 +7272,10 @@ void DeviceConfig::on_pb_subNodeConfig_clicked()
     if (ret)
     {
         qDebug() << __LINE__;
+        return;
     }
+    ret = configSlaveParaToNodes(rChnName.toUtf8().data());
+
 }
 
 void DeviceConfig::on_ck_injectVolume_toggled(bool checked)

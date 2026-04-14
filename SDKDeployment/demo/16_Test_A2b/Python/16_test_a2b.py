@@ -48,7 +48,7 @@ ret = a2b_chn1.find_slavenodes(slave_number)
 print('find_slavenodes', ret)
 print('slave_number', slave_number.value)
 
-ret = a2b_chn1.set_audio_input_source(1)
+ret = a2b_chn1.set_audio_input_source(0)
 print('set_audio_input_source', ret)
 
 ret = a2b_chn1.set_audio_inputvolume(0, 20)
