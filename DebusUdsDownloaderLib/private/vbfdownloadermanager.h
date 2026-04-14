@@ -35,20 +35,20 @@ public:
     // 文件前后自定义服务配置
     int addServiceBeforeFileFlush(DyUdsDownloadLib::ProgrammingFileHandle handle, const UserDefineService &userService);
     int clearServiceBeforeFileFlush(DyUdsDownloadLib::ProgrammingFileHandle handle);
-    int getUserServiceBeforeFileFlush(DyUdsDownloadLib::ProgrammingFileHandle handle, UserDefineService *buffer, int length, int *realLength);
+    int getUserServiceBeforeFileFlush(DyUdsDownloadLib::ProgrammingFileHandle handle, UserDefinedServiceInfo *buffer, int length, int *realLength);
 
     int addServiceAfterFileFlush(DyUdsDownloadLib::ProgrammingFileHandle handle, const UserDefineService &userService);
     int clearServiceAfterFileFlush(DyUdsDownloadLib::ProgrammingFileHandle handle);
-    int getUserServiceAfterFileFlush(DyUdsDownloadLib::ProgrammingFileHandle handle, UserDefineService *buffer, int length, int *realLength);
+    int getUserServiceAfterFileFlush(DyUdsDownloadLib::ProgrammingFileHandle handle, UserDefinedServiceInfo *buffer, int length, int *realLength);
 
     // 刷写流程前后自定义服务配置
     int addServiceAfterFlush(const UserDefineService &userService);
     int clearUserServiceAfterFlush();
-    int getUserServiceAfterFlush(UserDefineService *buffer, int length, int *realLength);
+    int getUserServiceAfterFlush(UserDefinedServiceInfo *buffer, int length, int *realLength);
 
     int addServiceBeforeFlush(const UserDefineService &userService);
     int clearUserServiceBeforeFlush();
-    int getUserServiceBeforeFlush(UserDefineService *buffer, int length, int *realLength);
+    int getUserServiceBeforeFlush(UserDefinedServiceInfo *buffer, int length, int *realLength);
 
     // 获取解析的VBF信息
     int getVbfInfo(DyUdsDownloadLib::ProgrammingFileHandle handle, DyUdsDownloadLib::DownloadFileInfo *vbfInfo);

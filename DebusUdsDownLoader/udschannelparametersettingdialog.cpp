@@ -233,17 +233,17 @@ void UdsChannelParameterSettingDialog::on_pushButton_2_clicked()
     doippara.targetAddr=ui->lineEdit_9->text().toUInt(nullptr,16);
 
     auto&& strdllpath=ui->lineEdit_dllPath->text().toStdString();
-    diagParamit.unlockParameter.calcKeyDllPath = strdllpath.data();
+    strcpy(diagParamit.unlockParameter.calcKeyDllPath,strdllpath.data());
     auto&& strvarkey=ui->lineEdit_variantkey->text().toStdString();
-    diagParamit.unlockParameter.calcKeyVariant = strvarkey.data();
+    strcpy(diagParamit.unlockParameter.calcKeyVariant,strvarkey.data());
     diagParamit.enableTesterPresent = ui->checkBox_testerPresent->isChecked();
     diagParamit.unlockParameter.unlockLevel = ui->comboBox->currentText().toInt();
     diagParamit.unlockParameter.calKeyFromDll = ui->radioButton->isChecked();
     QByteArray bytesArray = QByteArray::fromHex(ui->lineEdit->text().toUtf8()).data();
-    diagParamit.unlockParameter.userKey = bytesArray.data();
+    memcpy(diagParamit.unlockParameter.userKey ,bytesArray.data(),bytesArray.size());
     diagParamit.unlockParameter.userKeyLength = bytesArray.size();
     auto&& calcKeyIOption=ui->lineEdit_IpOption->text().toStdString();
-    diagParamit.unlockParameter.calcKeyIOption = calcKeyIOption.data();
+    strcpy(diagParamit.unlockParameter.calcKeyIOption,calcKeyIOption.data());
     setTransParamiter(&diagParamit);
 
     accept();

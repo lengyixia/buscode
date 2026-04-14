@@ -102,7 +102,7 @@ int addServiceRunAfterProgramming(const char *name, char serviceId, char *data, 
     return pVbfDownLoaderManager->addServiceAfterFlush(userDefineService);
 }
 
-int getServiceRunBeforeThisFile(DyUdsDownloadLib::ProgrammingFileHandle handle, UserDefineService *buffer, int length, int *realLength)
+int getServiceRunBeforeThisFile(DyUdsDownloadLib::ProgrammingFileHandle handle, DyUdsDownloadLib::UserDefinedServiceInfo *buffer, int length, int *realLength)
 {
     if (!pVbfDownLoaderManager) return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
     return pVbfDownLoaderManager->getUserServiceBeforeFileFlush(handle, buffer, length, realLength);
@@ -120,7 +120,7 @@ int clearServiceRunAfterThisFile(DyUdsDownloadLib::ProgrammingFileHandle handle)
     return pVbfDownLoaderManager->clearServiceAfterFileFlush(handle);
 }
 
-int getServiceRunAfterThisFile(DyUdsDownloadLib::ProgrammingFileHandle handle, UserDefineService *buffer, int length, int *realLength)
+int getServiceRunAfterThisFile(DyUdsDownloadLib::ProgrammingFileHandle handle, DyUdsDownloadLib::UserDefinedServiceInfo *buffer, int length, int *realLength)
 {
     if (!pVbfDownLoaderManager) return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
     return pVbfDownLoaderManager->getUserServiceAfterFileFlush(handle, buffer, length, realLength);
@@ -132,7 +132,7 @@ int clearServiceRunAfterProgramming()
     return pVbfDownLoaderManager->clearUserServiceAfterFlush();
 }
 
-int getServiceRunAfterProgramming(UserDefineService *buffer, int length, int *realLength)
+int getServiceRunAfterProgramming(DyUdsDownloadLib::UserDefinedServiceInfo *buffer, int length, int *realLength)
 {
     if (!pVbfDownLoaderManager) return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
     return pVbfDownLoaderManager->getUserServiceAfterFlush(buffer, length, realLength);
@@ -144,7 +144,7 @@ int clearServiceRunBeforeProgramming()
     return pVbfDownLoaderManager->clearUserServiceBeforeFlush();
 }
 
-int getServiceRunBeforeProgramming(UserDefineService *buffer, int length, int *realLength)
+int getServiceRunBeforeProgramming(DyUdsDownloadLib::UserDefinedServiceInfo *buffer, int length, int *realLength)
 {
     if (!pVbfDownLoaderManager) return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
     return pVbfDownLoaderManager->getUserServiceBeforeFlush(buffer, length, realLength);

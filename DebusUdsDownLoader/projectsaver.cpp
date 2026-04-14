@@ -4,10 +4,11 @@
 #include "activeperiodicmessage.h"
 #include "debusudsdownloaderlib.h"
 #include "udschannelparametersettingdialog.h"
-
+#include "udsdownloaderdefine.h"
 #include <QDebug>
 #include <vector>
 
+typedef std::vector<char> ByteArray;
 // vector<char> (16进制数据) 转 十六进制字符串(QString)
 QString vectorCharHexToQString(const std::vector<char>& vec)
 {
@@ -181,7 +182,7 @@ void ProjectSaver::savePeriodicMessage(QSettings &settings)
 void ProjectSaver::saveFlushConfig(QSettings &settings)
 {
     settings.beginGroup("FlushConfig");
-    UserDefineService userServiceList[255];
+    DyUdsDownloadLib::UserDefinedServiceInfo userServiceList[255];
     int realService = 0;
     if (::getServiceRunBeforeProgramming(userServiceList, 255, &realService))
     {
@@ -192,11 +193,10 @@ void ProjectSaver::saveFlushConfig(QSettings &settings)
     for (int i = 0; i < realService; i++)
     {
         auto userService = userServiceList[i];
-        settings.beginGroup(userService.serviceName.data());
+        settings.beginGroup(userService.name);
         settings.setValue("ServiceId", userService.serviceId);
-        settings.setValue("reqdata", vectorCharHexToQString(userService.reqdata));
-        settings.setValue("checkedRespData", vectorCharHexToQString(userService.checkedRespData));
-        qDebug() << vectorCharHexToQString(userService.checkedRespData);
+        settings.setValue("reqdata", vectorCharHexToQString(ByteArray(userService.reqData,userService.reqData+userService.reqDataLen)));
+        settings.setValue("checkedRespData", vectorCharHexToQString(ByteArray(userService.checkedRespData,userService.checkedRespData+userService.checkedRespDataLen)));
         settings.endGroup();
     }
     settings.endGroup();
@@ -210,11 +210,10 @@ void ProjectSaver::saveFlushConfig(QSettings &settings)
     for (int i = 0; i < realService; i++)
     {
         auto userService = userServiceList[i];
-        settings.beginGroup(userService.serviceName.data());
+        settings.beginGroup(userService.name);
         settings.setValue("ServiceId", userService.serviceId);
-        settings.setValue("reqdata", vectorCharHexToQString(userService.reqdata));
-        settings.setValue("checkedRespData", vectorCharHexToQString(userService.checkedRespData));
-        qDebug() << vectorCharHexToQString(userService.checkedRespData);
+        settings.setValue("reqdata", vectorCharHexToQString(ByteArray(userService.reqData,userService.reqData+userService.reqDataLen)));
+        settings.setValue("checkedRespData", vectorCharHexToQString(ByteArray(userService.checkedRespData,userService.checkedRespData+userService.checkedRespDataLen)));
         settings.endGroup();
     }
     settings.endGroup();

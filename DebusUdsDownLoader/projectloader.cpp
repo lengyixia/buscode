@@ -140,10 +140,10 @@ void ProjectLoader::loadUdsAndChannelParameter(QSettings &settings)
         QString userKey = settings.value("userKey").toString();
         tmpuserKey = qStringHexToVectorChar(userKey);
     optionVariant = settings.value("calcKeyOption").toString().toStdString();
-    diagPara.unlockParameter.calcKeyDllPath = calcKeyDllPath.data();
-    diagPara.unlockParameter.calcKeyVariant = calcKeyVariant.data();
-    diagPara.unlockParameter.calcKeyIOption = optionVariant.data();
-    diagPara.unlockParameter.userKey = tmpuserKey.data();
+    strcpy(diagPara.unlockParameter.calcKeyDllPath, calcKeyDllPath.data());
+    strcpy(diagPara.unlockParameter.calcKeyVariant,calcKeyVariant.data());
+    strcpy(diagPara.unlockParameter.calcKeyIOption,optionVariant.data());
+    memcpy(diagPara.unlockParameter.userKey,tmpuserKey.data(),tmpuserKey.size());
     diagPara.unlockParameter.userKeyLength = tmpuserKey.size();
     settings.endGroup();
     settings.beginGroup("RoutineId");
@@ -209,7 +209,7 @@ void ProjectLoader::loadPeriodicMessage(QSettings &settings)
 
 void ProjectLoader::loadFlushConfig(QSettings &settings)
 {
-    UserDefineService userServiceList[255];
+    DyUdsDownloadLib::UserDefinedServiceInfo userServiceList[255];
     int realLength = 0;
     if (::getServiceRunBeforeProgramming(userServiceList, 255, &realLength))
     {
@@ -218,7 +218,7 @@ void ProjectLoader::loadFlushConfig(QSettings &settings)
     settings.beginGroup("FlushConfig");
     settings.beginGroup("ServiceBeforeDownload");
     auto childGroups = settings.childGroups();
-    for (auto childGroup: childGroups)
+    for (auto& childGroup: childGroups)
     {
         settings.beginGroup(childGroup);
         vector<char> reqData = qStringHexToVectorChar(settings.value("reqdata").toString());
@@ -230,7 +230,7 @@ void ProjectLoader::loadFlushConfig(QSettings &settings)
 
     settings.beginGroup("ServiceAfterDownload");
     childGroups = settings.childGroups();
-    for (auto childGroup: childGroups)
+    for (auto& childGroup: childGroups)
     {
         settings.beginGroup(childGroup);
         vector<char> reqData = qStringHexToVectorChar(settings.value("reqdata").toString());

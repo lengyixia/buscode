@@ -52,18 +52,20 @@ struct UserTransParamit
 struct UnlockParameter
 {
     bool calKeyFromDll = true;
-    char *calcKeyDllPath = nullptr;
-    char *calcKeyVariant = nullptr;
-    char *calcKeyIOption = nullptr;
-    char *userKey = nullptr;
-    int userKeyLength = 0;
     char unlockLevel = 1;
+    char calcKeyDllPath[128];
+    char calcKeyVariant[64];
+    char calcKeyIOption[64];
+    char userKey[32];
+    uint16_t reserved;  //保留，用于字节对齐
+    int userKeyLength = 0;
 };
 
 struct RoutineId
 {
     int id = -1; //id
     char type = 0x01; //操作类型：1启动，2停止
+    char reserved[3];//保留，用于字节对齐
 };
 
 struct RoutingIds{
@@ -74,43 +76,54 @@ struct RoutingIds{
     RoutineId CheckValidApplicationId; //程序有效性检查，一般在所有程序刷完之后
     //后续待添加
 };
-
+//4字节对齐
 struct DoCanPara
 {
-    uint32_t requestId=0x783;
-    uint32_t responseId=0x78b;
-    bool enableFPadding=true;
-    uint8_t framePadding=0x0;
-    bool enableFcPadding=true;
-    uint8_t fcPadding=0x0;
-    bool diagnoseOnCanfd=false;
-    uint8_t dlc=8;
-    bool enableBrs=false;
-    bool useUserTransParamit=false;
+    bool enableFPadding;
+    uint8_t framePadding;
+    bool enableFcPadding;
+    uint8_t fcPadding;
+    bool diagnoseOnCanfd;
+    uint8_t dlc;
+    bool enableBrs;
+    bool useUserTransParamit;
+    uint32_t requestId;
+    uint32_t responseId;
     UserTransParamit userTransParamit;
 };
 
+//总共136字节，2字节对齐
 struct DoIpPara{
-    uint8_t routineActiveType=0x01;
-    uint8_t disableroutineActive=false; //为1时不需要路由激活
-    int8_t interfaceIp[128]={0}; //使用的接口ip
-    uint16_t ecuDoipPort=13400;//目标ECU的doip端口，一般为13400
-    uint16_t sourceAddr=0x0e80;
-    uint16_t targetAddr=0x104f;
+    uint8_t routineActiveType;
+    uint8_t disableroutineActive; //为1时不需要路由激活
+    uint16_t ecuDoipPort;//目标ECU的doip端口，一般为13400
+    uint16_t sourceAddr;
+    uint16_t targetAddr;
+    int8_t interfaceIp[128]; //使用的接口ip
 };
 
-struct TransPara
+//136字节：4字节对齐
+union TransPara
 {
+    TransPara():docanPara{true,0x0,true,0x0,false,8,false,false,0x783,0x78b,UserTransParamit{}}
+    {}
     DoCanPara docanPara;
     DoIpPara dopIpPara;
 };
 
+//476字节
 struct DiagParamit{
-    TransPara transPara;
-    bool enableTesterPresent = false;
-    UnlockParameter unlockParameter;
-    RoutingIds  routingIdDef;
+    TransPara transPara; //136字节
+    bool enableTesterPresent = false; //1字节
+    char reserved[3]; //保留，用于字节对齐 //3字节
+    UnlockParameter unlockParameter; //296字节 /4字节对齐
+    RoutingIds  routingIdDef;   //40字节 /4字节对齐
 };
+
+//编译时验证结构体大小
+#define TO_STRING(x) #x
+static_assert(sizeof(DiagParamit) == 476,
+              "size of DiagParamit：" TO_STRING(sizeof(DiagParamit)));
 
 struct UnlockParameterCpp
 {
@@ -156,7 +169,7 @@ enum ProgramState{
 struct ProgramRunState{
     ProgramState state;
     int error;
-    char* errorInfo;
+    const char* errorInfo;
 };
 
 struct NoticeInformation{
@@ -174,6 +187,15 @@ struct ProgramRunStateCpp{
 struct NoticeInformationCpp{
     string name;
     ProgramRunStateCpp runstate;
+};
+
+struct UserDefinedServiceInfo{
+    char name[32];
+    char serviceId;
+    char reqData[32];
+    int reqDataLen;
+    char checkedRespData[32];
+    int checkedRespDataLen;
 };
 
 typedef void (*DonwLoadProgressCB)(int progress);

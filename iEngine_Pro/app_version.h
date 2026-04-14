@@ -24,6 +24,9 @@ namespace Constants {
 /// @date: 2026.03.24 change by mahg
 /// @brief:版本由1.2.3升级为1.2.4：xinlix USB 中下发数据的周期由10ms改为2ms，缩短数据延迟
 /// 修复升级界面，箭头显示错误的问题
+/// @date: 2026.03.24 change by mahg
+/// @brief:版本由1.2.4升级为1.3.0：和SDK通信由QTcpSocket改用系统socket接口，服务器也改为用socket实现
+///
 #define APP_VERSION_STR STRINGIFY(APP_VERSION)
 
 
