@@ -821,9 +821,7 @@ void foo( void )
  */
 SPXLIB_EXPORT int   spxl_get_periodic_messages(const xl_device_t *device,
                                                    xl_pmsg_t *pmsgs,
-                                                   int *count,
-                                                   xl_uint8_t protocol,
-                                                   xl_uint8_t instance);
+                                                   int *count);
 
 /*!
  * spxlibc.h
@@ -888,9 +886,7 @@ void foo( void )
  */
 SPXLIB_EXPORT int   spxl_enable_periodic_message(const xl_device_t *device,
                                                      int index,
-                                                     xl_uint8_t enable,
-                                                     xl_uint8_t protocol,
-                                                     xl_uint8_t instance);
+                                                     xl_uint8_t enable);
 
 /*!
  * spxlibc.h
@@ -920,9 +916,7 @@ void foo( void )
  * \ingroup spxl_ctrl
  */
 SPXLIB_EXPORT int   spxl_delete_periodic_message(const xl_device_t *device,
-                                                     int index,
-                                                     xl_uint8_t protocol,
-                                                     xl_uint8_t instance);
+                                                     int index);
 
 /*!
  * spxlibc.h
@@ -950,9 +944,7 @@ void foo( void )
  * \defgroup spxl_delete_periodic_message_all spxl_delete_periodic_message_all
  * \ingroup spxl_ctrl
  */
-SPXLIB_EXPORT int   spxl_delete_periodic_message_all(const xl_device_t *device,
-                                                         xl_uint8_t protocol,
-                                                         xl_uint8_t instance);
+SPXLIB_EXPORT int   spxl_delete_periodic_message_all(const xl_device_t *device);
 
 
 

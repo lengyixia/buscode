@@ -14,6 +14,9 @@ public:
     Spxadaptor(const QString& devName);
     ~Spxadaptor();
     QString getPortName(char protocol, char index);
+    QList<QPair<QString, int>> getCanPortList();
+    QList<QPair<QString, int>> getLinPortList();
+    QList<QPair<QString, int>> getFlexrayPortList();
     C_HANDLE getRecvHandle();
     int closePort();
     int getNetInstance(int protocol, const QString &portName);

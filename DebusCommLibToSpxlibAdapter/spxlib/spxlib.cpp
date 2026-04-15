@@ -736,24 +736,25 @@ int spxl_get_version(const xl_device_t *device, char *response, xl_uint32_t resp
     return 0;
 }
 
-int spxl_get_periodic_messages(const xl_device_t *device, xl_pmsg_t *pmsgs, int *count, xl_uint8_t protocol, xl_uint8_t instance)
+int spxl_get_periodic_messages(const xl_device_t *device, xl_pmsg_t *pmsgs, int *count)
 {
     Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
-
-    QString portName = pAdaptor->getPortName(protocol, instance);
-    switch (protocol) {
-    case SPXL_PROTOCOL_CAN:
-    case SPXL_PROTOCOL_CANFD:
+    int index = 0;
+    auto canPortList = pAdaptor->getCanPortList();
+    for (const auto &canPortPair: canPortList)
     {
-        int index = 0;
+        auto canPort = canPortPair.first;
+        auto index = canPortPair.second;
         for (int i = 0; i < 16; i++)
         {
+            if (index >= *count)
+                return 0;
             RxDataMessage rxdataMessage;
             c_uint8_t enable = 0;
             c_uint16_t cycle = 0, delay = 0;
-            int ret = GetCycleMsgInHw(portName.toUtf8().data(), i, &enable, &cycle, &delay, &rxdataMessage);
+            int ret = GetCycleMsgInHw(canPort.toUtf8().data(), i, &enable, &cycle, &delay, &rxdataMessage);
             if (ret)
             {
                 *count = index;
@@ -768,22 +769,26 @@ int spxl_get_periodic_messages(const xl_device_t *device, xl_pmsg_t *pmsgs, int 
             objRxMessage.enable = enable;
             objRxMessage.length = rxdataMessage.dataLeng;
             objRxMessage.period = cycle;
-            objRxMessage.netInstance = pAdaptor->getNetInstance(SPXL_PROTOCOL_CANFD, rxdataMessage.chnName);
+            objRxMessage.netInstance = index;
             objRxMessage.netProtocol = pmsgs[i].isFD? SPXL_PROTOCOL_CANFD: SPXL_PROTOCOL_CAN;
         }
-    }break;
-    case SPXL_PROTOCOL_LIN:
+    }
+    auto linPortList = pAdaptor->getLinPortList();
+    for (const auto &linPortPair: linPortList)
     {
-        int index = 0;
+        auto linPort = linPortPair.first;
+        auto index = linPortPair.second;
         for (int i = 0; i < 16; i++)
         {
+            if (index >= *count)
+                return 0;
             RxDataMessage rxdataMessage;
             c_uint8_t enable = 0;
             c_uint16_t cycle = 0, delay = 0;
-            int ret = GetCycleMsgInHw(portName.toUtf8().data(), i, &enable, &cycle, &delay, &rxdataMessage);
+            int ret = GetCycleMsgInHw(linPort.toUtf8().data(), i, &enable, &cycle, &delay, &rxdataMessage);
             if (ret)
             {
-                *count = i;
+                *count = index;
                 return -1;
             }
             auto &objRxMessage = pmsgs[index++];
@@ -797,11 +802,9 @@ int spxl_get_periodic_messages(const xl_device_t *device, xl_pmsg_t *pmsgs, int 
             objRxMessage.netInstance = pAdaptor->getNetInstance(SPXL_PROTOCOL_LIN, rxdataMessage.chnName);
             objRxMessage.netProtocol = SPXL_PROTOCOL_LIN;
         }
-    }break;
     }
-        *count = 16;
 
-
+    *count = index;
     return 0;
 }
 
@@ -865,41 +868,80 @@ int spxl_set_periodic_message(const xl_device_t *device, const xl_pmsg_t *pmsgs)
     return 0;
 }
 
-int spxl_enable_periodic_message(const xl_device_t *device, int index, xl_uint8_t enable, xl_uint8_t protocol, xl_uint8_t instance)
+int spxl_enable_periodic_message(const xl_device_t *device, int index, xl_uint8_t enable)
 {
     Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
     if (!pAdaptor)
         return -1;
-    QString portName = pAdaptor->getPortName(protocol, instance);
-    int ret = EnableCycleMsgInHw(portName.toUtf8().data(), index, enable);
-    if (ret)
-        return -1;
-    return 0;
-}
-
-int spxl_delete_periodic_message(const xl_device_t *device, int index, xl_uint8_t protocol, xl_uint8_t instance)
-{
-    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
-    if (!pAdaptor)
-        return -1;
-    QString portName = pAdaptor->getPortName(protocol, instance);
-    int ret = DelCycleMsgInHw(portName.toUtf8().data(), index);
-    if (ret)
-        return -1;
-    return 0;
-}
-
-int spxl_delete_periodic_message_all(const xl_device_t *device, xl_uint8_t protocol, xl_uint8_t instance)
-{
-    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
-    if (!pAdaptor)
-        return -1;
-    QString portName = pAdaptor->getPortName(protocol, instance);
-    for (int i = 0; i < 16; i++)
+    auto canPortList = pAdaptor->getCanPortList();
+    for (const auto &canPortPair: canPortList)
     {
-        int ret = DelCycleMsgInHw(portName.toUtf8().data(), i);
+        auto canPort = canPortPair.first;
+        int ret = EnableCycleMsgInHw(canPort.toUtf8().data(), index, enable);
         if (ret)
             return -1;
+    }
+    auto linPortList = pAdaptor->getLinPortList();
+    for (const auto &linPortPair: linPortList)
+    {
+        auto linPort = linPortPair.first;
+        int ret = EnableCycleMsgInHw(linPort.toUtf8().data(), index, enable);
+        if (ret)
+            return -1;
+    }
+    return 0;
+}
+
+int spxl_delete_periodic_message(const xl_device_t *device, int index)
+{
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
+    if (!pAdaptor)
+        return -1;
+    auto canPortList = pAdaptor->getCanPortList();
+    for (const auto &canPortPair: canPortList)
+    {
+        auto canPort = canPortPair.first;
+        int ret = DelCycleMsgInHw(canPort.toUtf8().data(), index);
+        if (ret)
+            return -1;
+    }
+    auto linPortList = pAdaptor->getLinPortList();
+    for (const auto &linPortPair: linPortList)
+    {
+        auto linPort = linPortPair.first;
+        int ret = DelCycleMsgInHw(linPort.toUtf8().data(), index);
+        if (ret)
+            return -1;
+    }
+    return 0;
+}
+
+int spxl_delete_periodic_message_all(const xl_device_t *device)
+{
+    Spxadaptor * pAdaptor = AdaptorMap.value(QString(device->serial),nullptr);
+    if (!pAdaptor)
+        return -1;
+    auto canPortList = pAdaptor->getCanPortList();
+    for (const auto &canPortPair: canPortList)
+    {
+        auto canPort = canPortPair.first;
+        for (int i = 0; i < 16; i++)
+        {
+            int ret = DelCycleMsgInHw(canPort.toUtf8().data(), i);
+            if (ret)
+                return -1;
+        }
+    }
+    auto linPortList = pAdaptor->getLinPortList();
+    for (const auto &linPortPair: linPortList)
+    {
+        auto linPort = linPortPair.first;
+        for (int i = 0; i < 16; i++)
+        {
+            int ret = DelCycleMsgInHw(linPort.toUtf8().data(), i);
+            if (ret)
+                return -1;
+        }
     }
     return 0;
 }
