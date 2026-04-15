@@ -45,6 +45,7 @@ typedef long long c_int64_t;
 typedef unsigned long long c_uint64_t;
 typedef float c_float32_t;
 typedef void* C_HANDLE;
+typedef c_int8_t* CString;
 
 typedef std::vector<c_uint8_t> uByteArray;
 //CAN 波特率定义
@@ -1149,6 +1150,27 @@ typedef void (*IOValueCallbaker)(const char* ioname,const IOValue* value,int num
 //A2B相关结构体参数
 struct A2BSlaveNodePara{
     c_uint8_t slaveIndex;
+    c_uint8_t dnSlots;
+    c_uint8_t upSlots;
+    c_uint8_t i2sgCfg;
+    c_uint8_t i2sCfg;
+    c_uint8_t idnSlots;
+    c_uint8_t iupSlots;
+    c_uint8_t i2cCfg;
+    c_uint8_t upMask0;
+    c_uint8_t upMask1;
+    c_uint8_t upMask2;
+    c_uint8_t upMask3;
+    c_uint8_t upOffset;
+    c_uint8_t dnMask0;
+    c_uint8_t dnMask1;
+    c_uint8_t dnMask2;
+    c_uint8_t dnMask3;
+    c_uint8_t dnOffset;
+    c_uint8_t fmtSlot;
+};
+
+struct A2BLocalNodePara{
     c_uint8_t dnSlots;
     c_uint8_t upSlots;
     c_uint8_t i2sgCfg;

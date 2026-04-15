@@ -72,6 +72,36 @@ QString Spxadaptor::getPortName(char protocol, char index)
     return "";
 }
 
+QList<QPair<QString, int>> Spxadaptor::getCanPortList()
+{
+    QList<QPair<QString, int>> result;
+    for (auto it = canChns.begin(); it != canChns.end(); it ++)
+    {
+        result.push_back({it.value(), it.key()});
+    }
+    return result;
+}
+
+QList<QPair<QString, int> > Spxadaptor::getLinPortList()
+{
+    QList<QPair<QString, int>> result;
+    for (auto it = linChns.begin(); it != linChns.end(); it ++)
+    {
+        result.push_back({it.value(), it.key()});
+    }
+    return result;
+}
+
+QList<QPair<QString, int> > Spxadaptor::getFlexrayPortList()
+{
+    QList<QPair<QString, int>> result;
+    for (auto it = frChns.begin(); it != frChns.end(); it ++)
+    {
+        result.push_back({it.value(), it.key()});
+    }
+    return result;
+}
+
 C_HANDLE Spxadaptor::getRecvHandle()
 {
     return recvHandle;

@@ -72,7 +72,13 @@ DEBUS_EXPORT int     findSlaveNodes(const c_int8_t *chnName,c_uint8_t* slaveNumb
 
 //设置将要配置的从节点参数
 DEBUS_EXPORT int     setSlavePara(const c_int8_t *chnName,const A2BSlaveNodePara* para,c_uint8_t paraNumber);
-DEBUS_EXPORT int     getSlavePara(const c_int8_t *chnName,A2BSlaveNodePara* para,c_uint8_t* paraNumber);
+DEBUS_EXPORT int     getSlavePara(const c_int8_t *chnName, c_uint8_t slaveIndex, A2BSlaveNodePara* para);
+
+DEBUS_EXPORT int     setLocalNodePara(const c_int8_t *chnName, const A2BLocalNodePara* para);
+DEBUS_EXPORT int     setTx1Rx1Enable(const c_int8_t *chnName, c_uint8_t enable);
+DEBUS_EXPORT int     getTx1Rx1Enable(const c_int8_t *chnName, c_uint8_t *enable);
+
+DEBUS_EXPORT int     setRespCycle(const c_int8_t *chnName, c_uint8_t respcycle);
 //把设置好的从节点参数配置到从节点
 DEBUS_EXPORT int     configSlaveParaToNodes(const c_int8_t *chnName);
 
