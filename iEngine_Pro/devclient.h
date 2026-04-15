@@ -23,7 +23,7 @@ enum UPGRADESTEP:uchar{
 
 
 
-typedef std::function<int(QString&,PChMessage&)> MATCHFUNCTION;
+typedef std::function<int(QString&,PDeviceMsg&)> MATCHFUNCTION;
 class QTimer;
 
 //和下位机的连接管理类，一个下位机一个对象
@@ -73,13 +73,13 @@ signals:
     void channelInfoChange(bool isPortChange,bool isBootLoader);
     void recieveUpdateUnswer(UPGRADESTEP,quint8);//执行更新时的信号
     void devCommError(int errocode,bool isTx); //下位机通信失败
-    void recvDeviceErrorCode(const QString& name,const PChMessage& errcode);
+    void recvDeviceErrorCode(const QString& name,const PDeviceMsg& errcode);
 public slots:
     int startWork();
     void pauseWork();
     //停止，并将删除此设备
     void stopWork();
-    void sendUserDataToDev(quint64 userid, QByteArray& data);
+    void sendUserDataToDev(quint64 userid, std::vector<QByteArray> &data);
     bool setAlias(BusType,int channel,const QString& alis);//修改某一通道别名
 
     //下发下位机升级包，升级专用
@@ -87,8 +87,8 @@ public slots:
     void feedDog();
     void updateValidPort(QStringList& list);
     void setEnable(bool b);
-    void setHighSpeedEnable(bool enable);
-    void recDevData(PLPChMessage data);
+    void setSendToDevMode(char mode);
+    void recDevData(LPDeviceMsg &data);
 private:
     //重要字段，下位机名称，默认为连接的名称
     QString m_DeviceName;
@@ -126,7 +126,6 @@ private:
     /// @date: 2024.11.12 change by mahg
     /// @brief:funciton 采用加密算法，解密funciton
     int decryptyFunciton(const QByteArray& arr);
-    int highSpeedEnableNum=0;
     TagDeviceType devType=UNKNOWN;
 
 private slots:
@@ -137,9 +136,9 @@ private slots:
     void dealDevCommError(int errorcode,bool isTx);
     void disConnectWizbus();//与下位机断开连接
     int  connectToWizbus(); //连接下位机
-    bool analysisCommandAnswer(QString &string, PChMessage &arr);
+    bool analysisCommandAnswer(QString &string, PDeviceMsg &arr);
     //当正在升级固件时此函数不发任何数据
-    int checkUnswerFunction(quint64 userId, QByteArray head, QDateTime settime, QString &name, PChMessage &rec);
+    int checkUnswerFunction(quint64 userId, QByteArray head, QDateTime settime, QString &name, PDeviceMsg &rec);
     bool getPortIsValid(const QString& portname);//端口是否可用：端口没重名，或者在重名的第一个
 
 };

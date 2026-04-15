@@ -1,4 +1,4 @@
-#include "serialbackend.h"
+﻿#include "serialbackend.h"
 #include "serialbackend_p.h"
 #include "QsLog.h"
 
@@ -12,9 +12,6 @@
 SerialBackendPrivate::SerialBackendPrivate(SerialBackend *parent)
     : q_ptr(parent)
 {
-//    Q_Q(SerialBackend);
-//    QObject::connect(q, &CANConnection::frameToBeWrite, q, &SerialBackend::handle_frameToBeWrite,
-//        Qt::QueuedConnection);
 }
 
 SerialBackendPrivate::~SerialBackendPrivate()

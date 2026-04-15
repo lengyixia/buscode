@@ -443,7 +443,7 @@ DEBUS_EXPORT int  wbSetUserTimeToDevice(const wb_int8_t *devName,
 /*!
  *  Set iEngine high speed for this device
  * \param@in devName: the device's name to be operate
- * \param@in enable: open/close
+ * \param@in enable: open/close,默认：开启
  * \return Function execution result，see wizbus_error.h defined.
  * */
 DEBUS_EXPORT int  wbSetiEngineHighSpeedEnable(const wb_int8_t *devName,

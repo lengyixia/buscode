@@ -47,8 +47,8 @@ public:
     quint16 getUdpDetectSelfPort()const{return m_UdpDetectDeviceIpPort;}
 
     //有可能被其他线程直接调用，需加锁保护内部资源
-    void UserSendMessageToDev(quint64, PLPChMessage);
-    PChMessage GetDevMsgMaked();
+    void UserSendMessageToDev(quint64, UserSendDataMap &);
+    PDeviceMsg GetDevMsgMaked();
 signals:
     void protocolPortChanged(PDeviceChannelInfo info);//通知界面更新
     void errorChangeAliasToExsitNanme(const QString& alias);
@@ -59,7 +59,7 @@ public slots:
     void changeAliasName(const QString &keyNameStr,BusType ptype,quint16 channel,const QString& toAlias);//修改别名
     void stopManager();
 
-    void setDeviceHighSpeedEnable(const QString& devName,bool enable);
+    void setDeviceSendMode(const QString& devName,char mode);
     void getAllAvailblePorts(QByteArray &arr);
     void getAllDevice(QByteArray &arr);
     void setUpdateDialogPointer(const QString& devName,CANCon::Connect_Type,QPointer<UpdateDevDialog>);
@@ -110,9 +110,9 @@ private:
 
     /// @date: 2026.03.17 change by mahg
     /// @brief:向下发送和向上发送各用一个队列，降低设备数量多时对队列的竞争
-    moodycamel::ConcurrentQueue<ChMessage*> devSendToUserMsgMaked; //已经创建的对象重复使用
+    moodycamel::ConcurrentQueue<DeviceMsg*> devSendToUserMsgMaked; //已经创建的对象重复使用
     QTimer* checkMsgFullTimer;
-    std::vector<ChMessage*> thowAwayMsg;
+    std::vector<DeviceMsg*> thowAwayMsg;
 private slots:
     void removeFinishedDev();
     void manageDev(const ConnectKey& deviceKey,
@@ -128,7 +128,7 @@ private slots:
     void recvUdpDetectData();
     void deviceDogOverTime();
     void refreshDev(bool portChanged,bool isBootLoader);
-    void recvErrCode(const QString& name, const PChMessage &code);
+    void recvErrCode(const QString& name, const PDeviceMsg &code);
 
 };
 

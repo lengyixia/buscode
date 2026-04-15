@@ -19,6 +19,10 @@
 #include <userclientmanager.h>
 #include "QsLog.h"
 #include "ftusbbackend.h"
+#ifdef _WIN32
+#include <windows.h>
+#include <mmsystem.h>
+#endif
 
 CANConnManager* devCommManager{nullptr};
 
@@ -26,6 +30,9 @@ CANConnManager::CANConnManager(QObject *parent)
     : QObject(parent),m_UdpDetectDeviceIpSocket(new QUdpSocket(this)),
     m_UdpDetectTimer(new QTimer(this))
 {
+#ifdef _WIN32
+    timeBeginPeriod(1); //设置系统时钟精度达到1ms，不设置一般为15ms
+#endif
     QSettings settings(SettingsManager::getConfigFilePath(),QSettings::IniFormat);
     int port = settings.value(QStringLiteral("clientPort"), Constants::CONFIG_CLIENTPORT).toInt();
     if (port != 0) {
@@ -484,7 +491,7 @@ void CANConnManager::refreshDev(bool portChanged, bool isBootLoader)
     emit devicePortChange(portChanged,isBootLoader);
 }
 
-void CANConnManager::recvErrCode(const QString &name, const PChMessage &code)
+void CANConnManager::recvErrCode(const QString &name, const PDeviceMsg &code)
 {
         QString errstr=QString("[Device Error],DeviceName:%1,ErrorCode data:%2").arg(name,
                                                                     QString(code->data.toHex(' ')));
@@ -493,7 +500,7 @@ void CANConnManager::recvErrCode(const QString &name, const PChMessage &code)
 
 CANConnManager::~CANConnManager()
 {
-    ChMessage* willmsg;
+    DeviceMsg* willmsg;
     while(devSendToUserMsgMaked.try_dequeue(willmsg))
         delete willmsg;
     libusb_exit(context);
@@ -548,45 +555,43 @@ void CANConnManager::stopManager()
 
 }
 
-void CANConnManager::UserSendMessageToDev(quint64 userid,PLPChMessage list)
+void CANConnManager::UserSendMessageToDev(quint64 userid,UserSendDataMap& list)
 {
-
     std::shared_lock<std::shared_mutex> lock(devMapMutex);
-    for(auto& msg: *list)
+    for(auto& keyValue:list)
     {
-        auto dev=m_AllDevMap.value(msg->name,nullptr);
-        if(dev)
-            dev->sendUserDataToDev(userid,msg->data);
+     auto dev=m_AllDevMap.value(keyValue.first,nullptr);
+     if(dev)
+        dev->sendUserDataToDev(userid,keyValue.second);
     }
-
 }
 
-PChMessage CANConnManager::GetDevMsgMaked()
+PDeviceMsg CANConnManager::GetDevMsgMaked()
 {
-    PChMessage msg;
-    ChMessage* willmsg;
+    PDeviceMsg msg;
+    DeviceMsg* willmsg;
     if(devSendToUserMsgMaked.try_dequeue(willmsg))
     {
         //自定义删除器,不释放内存，放入队列，留着下次使用
-        msg = std::shared_ptr<ChMessage>(willmsg,
-                                         [this](ChMessage* used){
+        msg = std::shared_ptr<DeviceMsg>(willmsg,
+                                         [this](DeviceMsg* used){
                                              devSendToUserMsgMaked.enqueue(used);
                                          });
     }
     else
     {
-        msg=std::shared_ptr<ChMessage>(new ChMessage,[this](ChMessage* used){
+        msg=std::shared_ptr<DeviceMsg>(new DeviceMsg,[this](DeviceMsg* used){
             devSendToUserMsgMaked.enqueue(used);
         });
     }
     return msg;
 }
 
-void CANConnManager::setDeviceHighSpeedEnable(const QString &devName, bool enable)
+void CANConnManager::setDeviceSendMode(const QString &devName, char mode)
 {
     auto dev=m_AllDevMap.value(devName,nullptr);
     if(dev)
-        dev->setHighSpeedEnable(enable);
+        dev->setSendToDevMode(mode);
 }
 
 void CANConnManager::getAllAvailblePorts(QByteArray &arr)

@@ -259,7 +259,7 @@ int wbSetUserTimeToDevice(const wb_int8_t *devName, wb_int8_t *time)
 
 int wbSetiEngineHighSpeedEnable(const wb_int8_t *devName, bool enable)
 {
-    return SetiEngineHighSpeedEnable(devName, enable);
+    return SetDevDriverWorkMode(devName, enable?immediateSendMode:cyclelySendMode);
 }
 
 int wbSetEthDeviceWorkMode(const wb_int8_t *devName, char mode)

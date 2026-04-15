@@ -524,7 +524,7 @@ void FTUSBBackend::procRXChar(const QByteArray &mrxBuffer, size_t start, size_t 
    decltype(mrxBuffer.begin()) lastUseIter=begin;
    decltype(mrxBuffer.begin()) end=mrxBuffer.begin()+start+dtleng;
    decltype(mrxBuffer.begin()) iter=std::search(begin,end,endTagV1.begin(),endTagV1.end());
-   PLPChMessage list(new LPChMessage);
+   LPDeviceMsg list;
    while(iter<end)
    {
         if(iter==lastUseIter)
@@ -548,10 +548,10 @@ void FTUSBBackend::procRXChar(const QByteArray &mrxBuffer, size_t start, size_t 
         else
         {
             rmFFinByteArr(bef);//移除中间填充的 FF
-            PChMessage pmsg=devCommManager->GetDevMsgMaked();
+            PDeviceMsg pmsg=devCommManager->GetDevMsgMaked();
             pmsg->data=std::move(bef);
 
-            list->append(pmsg);
+            list.append(std::move(pmsg));
             lastUseIter=iter+endTagV1Size;
             if(lastUseIter>=end)
                 break;
@@ -565,7 +565,7 @@ void FTUSBBackend::procRXChar(const QByteArray &mrxBuffer, size_t start, size_t 
    }
    else
         left.clear();
-   if(!list->isEmpty())
+   if(!list.isEmpty())
        m_parentDev->recDevData(list);
 }
 

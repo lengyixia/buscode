@@ -43,12 +43,11 @@ public slots:
     void sendPortListToUser(const QByteArray &arr);
     void sendDeviceListToUser(const QByteArray &arr);
     //只能按值传递，可能在多个线程调用
-    void sendFrameToUser(PChMessage);
-    void sendFramesToUser(PLPChMessage list);
-
+    void sendFrameToUser(const PDeviceMsg &);
+    void sendFramesToUser(const LPDeviceMsg &list);
 
     QStringList getListenPortList();
-    void sendSomeIpDataToWizbus(LPChMessage &msg);
+    void sendSomeIpDataToWizbus(PSomeIpMsg msg);
 
     //因为iengine 关闭导致的停止
     void proFinishClose();
@@ -58,7 +57,7 @@ private slots:
 signals:   
     void willFinishByUser(quint64);//因为通信错误或者应用层socket关闭
     void portAdded(const QString& str,quint64);
-    void signalSetHighSpeedMode(const QString&,bool enable);
+    void signalSetDevSendMode(const QString&,char mode);
 protected:
 
 private:
@@ -74,10 +73,7 @@ private:
     //因为上层导致的停止，如SDK的应用关闭
     void stopWorkByUser();
     std::vector<QByteArray> vecTx;
-
-    QMap<QString,bool> highSpedState;
-
-    void setHighSped(const QString& str, bool enable);
+    void setDevSendMode(const QString& str, char mode);
     ClientWorkMode workMode=WizbusClient;
     unsigned short sport;
     QByteArray mRxBufer;

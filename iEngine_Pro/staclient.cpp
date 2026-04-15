@@ -67,12 +67,12 @@ void StaClient::readSocketData()
         }
         mRxBufer.resize(snum+readNum);
         QLOG_TRACE()<<QString("Recv User[%1] data:%2").arg(socketDicription).arg(QString(mRxBufer.right(readNum).toHex(' ')));
-        LPChMessage ret;
+        UserSendDataArray ret;
+        ret.reserve(1024);
         UserCommProtocol::analysisDataFromUser(mRxBufer,ret);
-        PLPChMessage msgList=std::make_shared<LPChMessage>();
-        for(auto& msg:ret)
+        UserSendDataMap msgListMap;
+        for(auto& by:ret)
         {
-            auto& by=msg->data;
             if(by.size()<2)
                 continue;
             Function func=(Function)by.at(0);
@@ -82,8 +82,7 @@ void StaClient::readSocketData()
             {
                 QString name(by.data()+1);
                 by.remove(0,name.size()+2/*2为func字节和字符串后的空字节*/);
-                msg->name=std::move(name);
-                msgList->append(msg);
+                msgListMap[name].push_back(std::move(by));
             }
             break;
 
@@ -111,18 +110,18 @@ void StaClient::readSocketData()
                     removeConnectAlias(name);
                 }
                 break;
-                case EnableHighSpeedMode:
+                case immdiatelySendMode:
                 {
                     by.remove(0,2);
                     QString name(by);
-                    setHighSped(name,true);
+                    setDevSendMode(name,0);
                 }
                 break;
-                case DisableHighSpeedMode:
+                case cyclelySendMode:
                 {
                     by.remove(0,2);
                     QString name(by);
-                    setHighSped(name,false);
+                    setDevSendMode(name,1);
                 }
                 break;
                 case SetWorkMode:
@@ -133,7 +132,7 @@ void StaClient::readSocketData()
                 break;
                 case SomeIpData:
                 {
-                    msgList->append(msg);
+                    msgListMap["someip"].push_back(std::move(by));
                 }
                 break;
                 default:
@@ -145,11 +144,11 @@ void StaClient::readSocketData()
                 break;
             }
         }
-        if(!msgList->isEmpty()){
+        if(!msgListMap.empty()){
             if(workMode==StaClient::WizbusClient)
-                devCommManager->UserSendMessageToDev(myClientId,std::move(msgList));
+                devCommManager->UserSendMessageToDev(myClientId,msgListMap);
             else
-                userClientMng->sendSomeIpDataToWizbusSDK(std::move(msgList));
+                userClientMng->sendSomeIpDataToWizbusSDK(msgListMap["someip"]);
         }
     }
 }
@@ -157,14 +156,6 @@ void StaClient::readSocketData()
 void StaClient::disconnetced()
 {
     stopWorkByUser();
-    for(auto iter=highSpedState.begin();iter!=highSpedState.end();iter++)
-    {
-        if(iter.value())
-        {
-            emit signalSetHighSpeedMode(iter.key(),false);
-        }
-    }
-
 }
 
 void StaClient::stopWorkByUser()
@@ -188,20 +179,9 @@ void StaClient::stopWorkByUser()
     emit willFinishByUser(myClientId);
 }
 
-void StaClient::setHighSped(const QString &str, bool enable)
+void StaClient::setDevSendMode(const QString &str, char mode)
 {
-    bool lastState=highSpedState.value(str,false);
-    if(lastState)
-    {
-        if(!enable)
-            emit signalSetHighSpeedMode(str,false);
-    }
-    if(!lastState)
-    {
-        if(enable)
-            emit signalSetHighSpeedMode(str,true);
-    }
-    highSpedState[str]=enable;
+    emit signalSetDevSendMode(str,mode);
 }
 
 
@@ -245,7 +225,7 @@ void StaClient::sendDeviceListToUser(const QByteArray &arr)
     writeCv.notify_all();
 }
 
-void StaClient::sendFrameToUser(PChMessage msg)
+void StaClient::sendFrameToUser(const PDeviceMsg& msg)
 {
     QByteArray txarr;
     txarr.reserve(1024);
@@ -255,13 +235,13 @@ void StaClient::sendFrameToUser(PChMessage msg)
     writeCv.notify_all();
 }
 
-void StaClient::sendFramesToUser(PLPChMessage list)
+void StaClient::sendFramesToUser(const LPDeviceMsg &list)
 {
     QByteArray txarr;
     txarr.reserve(4096);
-    for(int i=0;i<list->size();i++)
+    for(int i=0;i<list.size();i++)
     {
-        UserCommProtocol::packedDataToUser(list->at(i),txarr);
+        UserCommProtocol::packedDataToUser(list.at(i),txarr);
     }
     TxBuffer.enqueue(std::move(txarr));
     needSend.store(true,std::memory_order_acq_rel);
@@ -273,12 +253,12 @@ QStringList StaClient::getListenPortList()
     return listenPortList;
 }
 
-void StaClient::sendSomeIpDataToWizbus(LPChMessage &msg)
+void StaClient::sendSomeIpDataToWizbus(PSomeIpMsg msg)
 {
     QByteArray dataToTx;
     dataToTx.reserve(4096);
-    for(auto& msgdata:msg){
-        UserCommProtocol::packedSomeIpDataToUser(msgdata->data,dataToTx);
+    for(auto& msgdata:*msg){
+        UserCommProtocol::packedSomeIpDataToUser(msgdata,dataToTx);
     }
     TxBuffer.enqueue(std::move(dataToTx));
     needSend.store(true,std::memory_order_acq_rel);

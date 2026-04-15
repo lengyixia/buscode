@@ -183,8 +183,6 @@ int XilinxUsbBackend::open()
     }
     commEnable=true;
     requestDeviceInfo();
-    // connect(m_WriteTimer,&QTimer::timeout,this,&XilinxUsbBackend::PackDataAndSendToDev);
-    // m_WriteTimer->start();
     writeThread=std::thread(&XilinxUsbBackend::sendUsersDataToDev,this);
 
     startAutoRead();    

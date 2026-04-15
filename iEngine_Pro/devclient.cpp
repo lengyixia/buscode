@@ -151,13 +151,9 @@ void DevClient::setEnable(bool b)
     connection->setEnable(m_isEnable);
 }
 
-void DevClient::setHighSpeedEnable(bool enable)
+void DevClient::setSendToDevMode(char enable)
 {
-   if(enable)
-       highSpeedEnableNum++;
-   else
-       highSpeedEnableNum--;
-   QMetaObject::invokeMethod(connection.data(),"setHighSpeedEnable",Q_ARG(bool,highSpeedEnableNum!=0));
+   QMetaObject::invokeMethod(connection.data(),"setSendToDevMode",Q_ARG(char,enable));
 }
 
 std::pair<BusType, int> DevClient::getAliasInfo(const QString & alais)
@@ -187,7 +183,7 @@ int DevClient::connectToWizbus()
     return ret;
 }
 
-bool DevClient::analysisCommandAnswer(QString& string, PChMessage &arr)
+bool DevClient::analysisCommandAnswer(QString& string, PDeviceMsg &arr)
 {
     for(int i=0;i<functionList.size();i++)
     {
@@ -274,7 +270,7 @@ int DevClient::decryptyFunciton(const QByteArray &arr)
     return 0;
 }
 
-int DevClient::checkUnswerFunction(quint64 userId, QByteArray head, QDateTime settime,QString& name, PChMessage &rec)
+int DevClient::checkUnswerFunction(quint64 userId, QByteArray head, QDateTime settime,QString& name, PDeviceMsg &rec)
 {
     // QLOG_INFO()<<QString("[%1]rx cmd resp:%2").arg(m_DeviceName,rec->toHex(' '));
     if(settime.secsTo(QDateTime::currentDateTime())>=3)//消息超过3秒没回复
@@ -290,14 +286,14 @@ int DevClient::checkUnswerFunction(quint64 userId, QByteArray head, QDateTime se
         if(name.isEmpty()) //af 设定回复时没有设备名
         {          
           rec->name=m_DeviceName;
-          rec->isPortData=0;
+          rec->isChnData=0;
           userClientMng->recieveCommnadAnswerFromDev(userId,std::move(rec));
           return 1;
         }
         else
         {
             rec->name=std::move(name);
-            rec->isPortData=true;
+            rec->isChnData=true;
             userClientMng->recieveCommnadAnswerFromDev(userId,std::move(rec));
             return 1;
         }
@@ -370,21 +366,21 @@ void DevClient::stopWork()
     emit finishedWork();
 }
 
-void DevClient::sendUserDataToDev(quint64 userid, QByteArray& data)
+void DevClient::sendUserDataToDev(quint64 userid, std::vector<QByteArray>& dataList)
 {
     if(!m_isEnable) //设备被禁用
         return;
-    if(data.size()<2)
-        return;
-    QLOG_DEBUG()<<QString("USER[%1] tx[%2] data:%3").arg(userid).arg(m_DeviceName,data.toHex(' '));
-    if(data.at(1)&0x80) //下发的命令
+    for(auto& data:dataList)
     {
-        QByteArray left=data.left(3);
-        auto  func=std::bind(&DevClient::checkUnswerFunction,this,userid,left,
-                              QDateTime::currentDateTime(),std::placeholders::_1,std::placeholders::_2);
-        functionList.append(func);
+        if(data.size()>=2&&data.at(1)&0x80)
+        {
+            QByteArray left=data.left(3);
+            auto  func=std::bind(&DevClient::checkUnswerFunction,this,userid,left,
+                                  QDateTime::currentDateTime(),std::placeholders::_1,std::placeholders::_2);
+            functionList.append(func);
+        }
     }
-    connection->enquequeDataToSend(data);
+    connection->enquequeDataToSend(dataList);
 }
 
 void DevClient::sendUpdateDataToDev(const PByteArr &data)
@@ -409,11 +405,11 @@ void DevClient::pauseWork()
     disConnectWizbus();
 }
 
-void DevClient::recDevData(PLPChMessage list)
+void DevClient::recDevData(LPDeviceMsg& list)
 {
     feedDog();
-    QMap<quint64,PLPChMessage> msgList;
-    for(auto& pmsg:*list)
+    QMap<quint64,LPDeviceMsg> msgList;
+    for(auto& pmsg:list)
     {
         auto& data=pmsg->data;
         if(data.size()<4)
@@ -511,7 +507,6 @@ void DevClient::recDevData(PLPChMessage list)
                   /// @date: 2024.02.23 change by mahg
                   /// @brief:wizbus3升级到wizbus4的程序命令回复为  0xc0,给与为0x80
                   data[1]=data[1]&0xbf;
-
                   analysisCommandAnswer(portname,pmsg);
               }
               else //数据
@@ -519,12 +514,15 @@ void DevClient::recDevData(PLPChMessage list)
                   if(!getPortIsValid(portname))
                       continue;
                   auto&& list=userClientMng->getPortListener(portname);
-                  pmsg->isPortData=true;
+                  for(auto& li:list)
+                  {
+                      auto iter=msgList.insert(li,LPDeviceMsg());
+                      iter.value().reserve(1024);
+                  }
+                  pmsg->isChnData=true;
                   pmsg->name=std::move(portname);
                   for(auto& li:list){
-                      if(!msgList.contains(li))
-                          msgList.insert(li,std::make_shared<LPChMessage>());
-                      msgList.value(li)->append(pmsg);
+                      msgList[li].append(pmsg);
                   }
 
               }

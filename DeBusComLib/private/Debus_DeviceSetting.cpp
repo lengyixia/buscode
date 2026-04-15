@@ -852,11 +852,11 @@ int  GetDeviceFunctionFromDevice(const c_int8_t *devName, c_uint32_t *function)
     return ret;
 }
 
-int  SetiEngineHighSpeedEnable(const c_int8_t *devName, bool enable)
+int  SetDevDriverWorkMode(const c_int8_t *devName, DevDriverWorkMode enable)
 {
     string dev(devName);
     auto key=CommInstance->getDeviceKey(dev);
-    int ret=CommInstance->setiEngineDeviceHighSpeedEnable(key,enable);
+    int ret=CommInstance->setiEngineDeviceWorkMode(key,(bool)enable);
     return ret;
 }
 

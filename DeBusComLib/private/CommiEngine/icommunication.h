@@ -29,8 +29,8 @@ public:
         RequestDevice ,
         AddListenPort,
         RmListenPort,
-        EnableHighSpeedMode,
-        DisableHighSpeedMode,
+        immdiatelySendMode,
+        cyclelySendMode,
         SetWorkMode,  //指明连接方的功能： 0：Wizbus,1:Someip
         SomeIpData,  //传输的是SomeIp数据
     };
@@ -67,7 +67,7 @@ public:
     void noticefyCommStateChange(bool b);
 
     void getDevChnInfo(const std::string& devName,std::vector<ChannelInfo>& info);
-    int setiEngineDeviceHighSpeedEnable(const std::string& devName,bool b);
+    int setiEngineDeviceWorkMode(const std::string& devName,bool b);
     void setEthRawDataCallback(EthRawDataFromSomeipCallbackObj cb);
     bool getIsPortHasRequested()const{return isPortRequest;}
 private:

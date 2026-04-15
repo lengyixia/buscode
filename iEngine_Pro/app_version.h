@@ -26,7 +26,8 @@ namespace Constants {
 /// 修复升级界面，箭头显示错误的问题
 /// @date: 2026.03.24 change by mahg
 /// @brief:版本由1.2.4升级为1.3.0：和SDK通信由QTcpSocket改用系统socket接口，服务器也改为用socket实现
-///
+/// @date: 2026.04.15 change by mahg
+/// @brief:版本由1.3.0升级为1.3.1：canconnection.h77行默认为高速模式，由用户手动关闭高速模式
 #define APP_VERSION_STR STRINGIFY(APP_VERSION)
 
 

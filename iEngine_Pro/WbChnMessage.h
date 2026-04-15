@@ -1,21 +1,18 @@
-#ifndef WBCHNMESSAGE_H
+﻿#ifndef WBCHNMESSAGE_H
 #define WBCHNMESSAGE_H
 #include "GlobalDefine.h"
 
-//用于上位机线程和下位机线程之间通信传输数据
-class ChMessage{
-public:
-    QString name; //下发时为ConnectKeyStr，上传时为 设备名
+//用于下位机向上位机数据传输的结构体
+struct DeviceMsg{
+    QString name;
     QByteArray data;
-    bool isPortData; //端口数据标识
-    ChMessage()=default;
-    ChMessage(const QString& name,const QByteArray& dt);
-    ChMessage(const QString& name, QByteArray&& dt);
-
-    ~ChMessage();
-
+    bool isChnData;
 };
-typedef std::shared_ptr<ChMessage> PChMessage;
-typedef QList<PChMessage> LPChMessage;
-typedef std::shared_ptr<LPChMessage> PLPChMessage;
+typedef std::shared_ptr<DeviceMsg> PDeviceMsg;
+typedef QList<PDeviceMsg> LPDeviceMsg;
+
+//用于上位机向下位机传输数据
+typedef std::vector<QByteArray> UserSendDataArray;
+typedef std::shared_ptr<UserSendDataArray> PSomeIpMsg;
+typedef std::map<QString,UserSendDataArray> UserSendDataMap;
 #endif // WBCHNMESSAGE_H

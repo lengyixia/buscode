@@ -19,6 +19,27 @@ CANConnection::~CANConnection()
 	
 }
 
+void CANConnection::enquequeDataToSend(std::vector<QByteArray> &dataList)
+{
+    if(!sendEnable)
+    {
+        return;
+    }
+    dataToTxDev.enqueue_bulk(std::make_move_iterator(dataList.begin()),dataList.size());
+    if(dataToTxDev.size_approx()>MAX_TX_BUFFER_COUNT)//超出最大条数限制
+    {
+        std::vector<QByteArray> throwAway(MAX_TX_OVER_COUNT);
+        dataToTxDev.try_dequeue_bulk(throwAway.begin(),MAX_TX_OVER_COUNT);
+        QLOG_ERROR()<<QString("[Tx Buffer Full:] device %1 tx buffer full,throw away 1000 buffer lines ")
+                            .arg(connectKey.getConnectKeyStr());
+    }
+    if(immidiateMode==sendToDevMode)
+    {
+        newUserDataCome.store(true,std::memory_order_release);
+        writeDataCv.notify_all();
+    }
+}
+
 void CANConnection::enquequeDataToSend(QByteArray &data)
 {
     if(!sendEnable)
@@ -33,18 +54,13 @@ void CANConnection::enquequeDataToSend(QByteArray &data)
         QLOG_ERROR()<<QString("[Tx Buffer Full:] device %1 tx buffer full,throw away 1000 buffer lines ")
                             .arg(connectKey.getConnectKeyStr());
     }
-    if(workHighSped)
+    if(immidiateMode==sendToDevMode)
     {
         newUserDataCome.store(true,std::memory_order_release);
         writeDataCv.notify_all();
     }
 }
 
-void CANConnection::setHighSpeedEnable(bool b)
-{
-    workHighSped=b;
-    // m_WriteTimer->setInterval(b?0:10);
-}
 
 void CANConnection::requestDeviceInfo()
 {
@@ -60,7 +76,8 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
     decltype(mrxBuffer.begin()) lastUseIter=begin;
     decltype(mrxBuffer.begin()) end=mrxBuffer.begin()+start+dtleng;
     decltype(mrxBuffer.begin()) iter=std::search(begin,end,startOfFrame.begin(),startOfFrame.end());
-    PLPChMessage list(new LPChMessage);
+    LPDeviceMsg list;
+    list.reserve(1024);
     while(iter<end)
     {
         lastUseIter=iter;
@@ -112,9 +129,9 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
                         if(nextSeperateNumber==byte1)
                         {
                             seperateLongData.append(data);
-                            PChMessage pmsg=devCommManager->GetDevMsgMaked();
+                            PDeviceMsg pmsg=devCommManager->GetDevMsgMaked();
                             pmsg->data=std::move(seperateLongData);
-                            list->append(pmsg);
+                            list.append(pmsg);
                         }
                         else
                         {
@@ -132,9 +149,9 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
                 iter=std::search(lastUseIter,end,startOfFrame.begin(),startOfFrame.end());
                 continue;
             }
-            PChMessage pmsg=devCommManager->GetDevMsgMaked();
+            PDeviceMsg pmsg=devCommManager->GetDevMsgMaked();
             pmsg->data=std::move(data);
-            list->append(pmsg);
+            list.append(pmsg);
             lastUseIter=iter+willDataLeng;
             if(lastUseIter>=end-headLeng) //剩余的数据不足
                 break;
@@ -157,11 +174,11 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer,size_t start,size_t d
     }
     else
         left.clear();
-    if(!list->isEmpty())
+    if(!list.isEmpty())
         m_parentDev->recDevData(list);
 }
 
-void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t dtleng, LPChMessage &ret, QByteArray& left)
+void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t dtleng, LPDeviceMsg &ret, QByteArray& left)
 {
     decltype(mrxBuffer.begin()) begin=mrxBuffer.begin()+start;
     decltype(mrxBuffer.begin()) lastUseIter=begin;
@@ -219,7 +236,7 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t
                         if(nextSeperateNumber==byte1)
                         {
                             seperateLongData.append(data);
-                            PChMessage pmsg=devCommManager->GetDevMsgMaked();
+                            PDeviceMsg pmsg=devCommManager->GetDevMsgMaked();
                             pmsg->data=std::move(seperateLongData);
                             ret.append(pmsg);
                         }
@@ -239,9 +256,9 @@ void CANConnection::procRXChar(const QByteArray& mrxBuffer, size_t start, size_t
                 iter=std::search(lastUseIter,end,startOfFrame.begin(),startOfFrame.end());
                 continue;
             }
-            PChMessage pmsg=devCommManager->GetDevMsgMaked();
+            PDeviceMsg pmsg=devCommManager->GetDevMsgMaked();
             pmsg->data=std::move(data);
-            ret.append(pmsg);
+            ret.append(std::move(pmsg));
             lastUseIter=iter+willDataLeng;
             if(lastUseIter>=end-headLeng) //剩余的数据不足
                 break;
@@ -311,6 +328,11 @@ void CANConnection::setDeviceTime()
     arr.append((char*)&timet_us,sizeof(timet_us));
     Wizbus4CommProtocol::packDataToDev(arr,0,false,false,0);
     write(arr);
+}
+
+void CANConnection::setSendToDevMode(char mode)
+{
+    sendToDevMode=(SendToDevMode)mode;
 }
 
 

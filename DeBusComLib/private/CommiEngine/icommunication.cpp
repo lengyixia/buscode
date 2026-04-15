@@ -482,10 +482,10 @@ void ICommunication::getDevChnInfo(const std::string &devName, std::vector<Chann
     }
 }
 
-int ICommunication::setiEngineDeviceHighSpeedEnable(const string &devName, bool b)
+int ICommunication::setiEngineDeviceWorkMode(const string &devName, bool b)
 {
     TxDataArray txarr(new uByteArray());
-    makeIengineFuncData(b?EnableHighSpeedMode:DisableHighSpeedMode,txarr,devName);
+    makeIengineFuncData(b?cyclelySendMode:immdiatelySendMode,txarr,devName);
     return addDataToTxList(txarr);
 }
 

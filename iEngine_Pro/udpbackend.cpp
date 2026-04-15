@@ -33,8 +33,6 @@ int UDPBackend::open()
    if(ret<0)
        return ret;
    requestDeviceInfo();
-   // connect(m_WriteTimer,&QTimer::timeout,this,&UDPBackend::PackDataAndSendToDev);
-   // m_WriteTimer->start();
    writeThread=std::thread(&UDPBackend::sendUsersDataToDev,this);
    startAutoRead();
    return 0;
@@ -159,7 +157,8 @@ void UDPBackend::readPendingDatagrams()
         qDebug()<<QDateTime::currentMSecsSinceEpoch()<<bytesRecved<<allRecvBytes;
 #endif
         QLOG_INFO()<<QString("UDP[%1] recv data:%2").arg(connectKey.getConnectName(),QString(QByteArray(rxBuffer.data()+RXBUFFERHEAD,bytesRecved).toHex(' ')));
-        PLPChMessage list(new LPChMessage());
+        LPDeviceMsg list;
+        list.reserve(1024);
         int leftsize=lastLeft.size();
         int coeff=RXBUFFERHEAD;
         if(leftsize&&leftsize<=RXBUFFERHEAD) //上次解析有遗留的数据
@@ -168,7 +167,7 @@ void UDPBackend::readPendingDatagrams()
             bytesRecved+=leftsize;
             memcpy(rxBuffer.data()+coeff,lastLeft.data(),leftsize);
         }
-        procRXChar(rxBuffer,coeff,bytesRecved,*list,lastLeft);
+        procRXChar(rxBuffer,coeff,bytesRecved,list,lastLeft);
 
 #ifdef TEST_USB_PERFERMENCE
         allRecvFrames+= list->size();

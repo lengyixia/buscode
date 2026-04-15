@@ -91,9 +91,9 @@ MainWindow::MainWindow(QWidget *parent) :
     qRegisterMetaType<BusType>("BusType");
     qRegisterMetaType<PByteArr>("PByteArr");
     qRegisterMetaType<PByteArr>("PByteArr&");
-    qRegisterMetaType<PChMessage>("PChMessage");
-    qRegisterMetaType<LPChMessage>("LPChMessage&");
-    qRegisterMetaType<PLPChMessage>("PLPChMessage");
+    qRegisterMetaType<PDeviceMsg>("PDeviceMsg");
+    qRegisterMetaType<LPDeviceMsg>("LPDeviceMsg&");
+    qRegisterMetaType<PSomeIpMsg>("PSomeIpMsg");
     qRegisterMetaType<QList<PortClient>>("QList<PortClient>");
     qRegisterMetaType<SocketInfoMap>("SocketInfoMap");
     qRegisterMetaType<PDeviceChannelInfo>("PDeviceChannelInfo");

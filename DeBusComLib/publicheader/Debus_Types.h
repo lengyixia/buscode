@@ -255,6 +255,11 @@ enum ErrorCode:c_uint8_t{
 
 namespace DeBusDevice {
 
+enum DevDriverWorkMode:char{
+     immediateSendMode = 0,
+     cyclelySendMode = 1
+};
+
 //协议类型定义
 typedef enum BUSPROTOCOL:unsigned char
 {

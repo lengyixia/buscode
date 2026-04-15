@@ -13,7 +13,6 @@ using UserList=QList<quint64>;
 
 typedef QMap<qintptr, QStringList> SocketInfoMap;
 
-
 //管理用户连接的客户端
 class UserClientManager : public QObject
 {
@@ -23,13 +22,12 @@ public:
     ~UserClientManager();
 
     UserList getPortListener(const QString& port);
-    PChMessage GetUserMsgMaked();
 
     //非槽函数，需要加锁保护数据安全
-    void rxDevReportData(const QString&, const PChMessage &data);
-    void recievedFrameFromDev(quint64 userid,PLPChMessage msg);
-    void recieveCommnadAnswerFromDev(quint64 userid, PChMessage msg);
-    void sendSomeIpDataToWizbusSDK(PLPChMessage msgs);
+    void rxDevReportData(const QString&, const PDeviceMsg &data);
+    void recievedFrameFromDev(quint64 userid,LPDeviceMsg& msg);
+    void recieveCommnadAnswerFromDev(quint64 userid, PDeviceMsg msg);
+    void sendSomeIpDataToWizbusSDK(UserSendDataArray &msgs);
     void removeLinkPort(const QList<PortClient>);
 
 signals:
@@ -48,9 +46,6 @@ private:
     std::map<quint64,StaClient*> userClientList;
     std::shared_mutex PortLinkedInfoPortect;
     QMap<QString,UserList> PortLinkedInfo;
-    moodycamel::ConcurrentQueue<ChMessage*> userSendToDevMsgMaked; //已经创建的对象重复使用
-    QTimer* checkMsgFullTimer;
-    std::vector<ChMessage*> thowAwayMsg;
 private slots:
 
 };

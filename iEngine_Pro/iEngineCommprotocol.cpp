@@ -75,7 +75,7 @@ void Wizbus4CommProtocol::packDataToDev(PByteArr &data, uchar version, bool isSe
 }
 
 
-void UserCommProtocol::analysisDataFromUser(QByteArray& sorcedata,LPChMessage &ret)
+void UserCommProtocol::analysisDataFromUser(QByteArray& sorcedata,UserSendDataArray &ret)
 {
     int startindex=sorcedata.indexOf(startOfFrame);
     while(startindex!=-1)
@@ -100,9 +100,7 @@ void UserCommProtocol::analysisDataFromUser(QByteArray& sorcedata,LPChMessage &r
             arr.remove(0,startindex+allHeadLen);
             arr.remove(arr.size()-tailLeng,tailLeng);
             sorcedata.remove(0,willDataLeng);
-            PChMessage msg=userClientMng->GetUserMsgMaked();
-            msg->data.swap(arr);
-            ret.append(msg);
+            ret.push_back(std::move(arr));
         }
         else //数据不正确，移除到leng字段后继续重新找头部
         {
@@ -125,14 +123,14 @@ void UserCommProtocol::packedFuncData(Function func, IEngFunction func2, const Q
     return;
 }
 
-void UserCommProtocol::packedDataToUser(const PChMessage &msg, QByteArray &dest)
+void UserCommProtocol::packedDataToUser(const PDeviceMsg &msg, QByteArray &dest)
 {
     int size=0;
     dest.append(0xff).append(0xaa);
     size=msg->name.size()+1+1+msg->data.size();
     dest.append(size>65535?1:0);
     dest.append((char*)&size,4);
-    dest.append(msg->isPortData);
+    dest.append(msg->isChnData);
     dest.append(msg->name.toLatin1()).append('\0');
     dest.append(msg->data);
     dest.append(0xff);

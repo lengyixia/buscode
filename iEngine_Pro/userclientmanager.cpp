@@ -12,28 +12,10 @@ UserClientManager::UserClientManager(QObject *parent)
 {
     qRegisterMetaType<QAbstractSocket::SocketError>();
 
-    //每2分钟检查一次申请的队列
-    thowAwayMsg.resize(deleteSize);
-    checkMsgFullTimer=new QTimer(this);
-    checkMsgFullTimer->callOnTimeout(this,[&]()
-                                     {
-                                         if(userSendToDevMsgMaked.size_approx()>maxMsgExisteSize)
-                                         {
-                                             int size_t=userSendToDevMsgMaked.try_dequeue_bulk(thowAwayMsg.begin(),deleteSize);
-                                             for(int i=0;i<size_t;i++)
-                                             {
-                                                 delete thowAwayMsg[i];
-                                             }
-                                         }
-                                     });
-    checkMsgFullTimer->start(2000);
 }
 
 UserClientManager::~UserClientManager()
 {
-    ChMessage* willmsg;
-    while(userSendToDevMsgMaked.try_dequeue(willmsg))
-        delete willmsg;
     qDebug()<<"end UserClientManager";
 }
 
@@ -42,28 +24,6 @@ UserList UserClientManager::getPortListener(const QString &port)
     std::shared_lock<std::shared_mutex> lock(PortLinkedInfoPortect);
     return PortLinkedInfo[port];
 }
-
-PChMessage UserClientManager::GetUserMsgMaked()
-{
-    PChMessage msg;
-    ChMessage* willmsg;
-    if(userSendToDevMsgMaked.try_dequeue(willmsg))
-    {
-        //自定义删除器,不释放内存，放入队列，留着下次使用
-        msg = std::shared_ptr<ChMessage>(willmsg,
-                                         [this](ChMessage* used){
-            userSendToDevMsgMaked.enqueue(used);
-        });
-    }
-    else
-    {
-        msg=std::shared_ptr<ChMessage>(new ChMessage,[this](ChMessage* used){
-            userSendToDevMsgMaked.enqueue(used);
-        });
-    }
-    return msg;
-}
-
 
 void UserClientManager::newClientConnect(SOCKET socketDescriptor, int port)
 {
@@ -86,7 +46,7 @@ void UserClientManager::newClientConnect(SOCKET socketDescriptor, int port)
     });
     //-------------------------------
     connect(clinet,&StaClient::portAdded,this,&UserClientManager::addLinkPort);
-    connect(clinet,&StaClient::signalSetHighSpeedMode,devCommManager,&CANConnManager::setDeviceHighSpeedEnable);
+    connect(clinet,&StaClient::signalSetDevSendMode,devCommManager,&CANConnManager::setDeviceSendMode);
     connect(this,&UserClientManager::deviceChanged,clinet,&StaClient::freshDeviceInfo);
     {
         std::unique_lock<std::shared_mutex> lock(userClientListPortect);
@@ -96,7 +56,7 @@ void UserClientManager::newClientConnect(SOCKET socketDescriptor, int port)
     emit updateConnectInfoDialog();
 }
 
-void UserClientManager::recievedFrameFromDev(quint64 userid, PLPChMessage msgList)
+void UserClientManager::recievedFrameFromDev(quint64 userid, LPDeviceMsg& msgList)
 {
     std::shared_lock<std::shared_mutex> lock(userClientListPortect);
     auto iter=userClientList.find(userid);
@@ -106,7 +66,7 @@ void UserClientManager::recievedFrameFromDev(quint64 userid, PLPChMessage msgLis
     }
 }
 
-void UserClientManager::recieveCommnadAnswerFromDev(quint64 userid,PChMessage msg)
+void UserClientManager::recieveCommnadAnswerFromDev(quint64 userid,PDeviceMsg msg)
 {
     std::shared_lock<std::shared_mutex> lock(userClientListPortect);
     auto iter=userClientList.find(userid);
@@ -117,9 +77,6 @@ void UserClientManager::recieveCommnadAnswerFromDev(quint64 userid,PChMessage ms
 
 void UserClientManager::userMngfinishWork()
 {
-    checkMsgFullTimer->stop();
-    delete checkMsgFullTimer;
-    checkMsgFullTimer=nullptr;
     {
         std::unique_lock<std::shared_mutex> lock(userClientListPortect);
         for(auto iter=userClientList.begin();iter!=userClientList.end();iter++)
@@ -157,10 +114,10 @@ void UserClientManager::removeLinkPort(const QList<PortClient> po)
     emit updateConnectInfoDialog();
 }
 
-void UserClientManager::rxDevReportData(const QString& devname, const PChMessage &data)
+void UserClientManager::rxDevReportData(const QString& devname, const PDeviceMsg &data)
 {
     data->name=devname;
-    data->isPortData=false;
+    data->isChnData=false;
     std::shared_lock<std::shared_mutex> lock(userClientListPortect);
    for(auto iter=userClientList.begin();iter!=userClientList.end();iter++)
    {
@@ -183,8 +140,10 @@ void UserClientManager::getConnectInfo(SocketInfoMap& infomp)
 }
 
 
-void UserClientManager::sendSomeIpDataToWizbusSDK(PLPChMessage msgs)
+void UserClientManager::sendSomeIpDataToWizbusSDK(UserSendDataArray& msgs)
 {
+    PSomeIpMsg someIpMsg(new UserSendDataArray);
+    someIpMsg->swap(msgs);
     std::shared_lock<std::shared_mutex> lock(userClientListPortect);
     for(auto&client:userClientList)
     {
@@ -192,7 +151,7 @@ void UserClientManager::sendSomeIpDataToWizbusSDK(PLPChMessage msgs)
         {
             QMetaObject::invokeMethod(client.second,
                                       "sendSomeIpDataToWizbus",
-                                      Q_ARG(LPChMessage&,*msgs));
+                                      Q_ARG(PSomeIpMsg,someIpMsg));
         }
     }
 }

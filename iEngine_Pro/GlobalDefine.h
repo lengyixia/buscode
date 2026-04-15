@@ -53,8 +53,8 @@ enum IEngFunction{
     RequestDevice ,
     AddListenPort,
     RmListenPort,
-    EnableHighSpeedMode,
-    DisableHighSpeedMode,
+    immdiatelySendMode,
+    cyclelySendMode,
     SetWorkMode,  //指明连接方的功能： 0：Wizbus,1:Someip
     SomeIpData,  //传输的是SomeIp数据
 };

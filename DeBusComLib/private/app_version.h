@@ -15,7 +15,9 @@ namespace Constants {
 /// @brief:升级到1.5.2:增加了SendMsgExt接口
 /// @date: 2026.04.14 change by MAHG
 /// @brief:升级到1.5.3:读取socket消息线程改为select 永久堵塞
-#define APP_VERSION 1.5.3
+/// @date: 2026.04.15 change by mahg
+/// @brief:1.6.0 :修改devsetting中的wbSetiEngineHighSpeedEnable接口为SetDevDriverWorkMode，默认为高速模式
+#define APP_VERSION 1.6.0
 
 
 #define APP_VERSION_STR STRINGIFY(APP_VERSION)

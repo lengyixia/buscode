@@ -1,4 +1,4 @@
-#ifndef DEBUS_DEVICESETTING_H
+﻿#ifndef DEBUS_DEVICESETTING_H
 #define DEBUS_DEVICESETTING_H
 #include "Debus_Types.h"
 
@@ -459,8 +459,8 @@ DEBUS_EXPORT int   SetUserTimeToDevice(const c_int8_t *devName,
  * \param@in enable: open/close
  * \return Function execution result，see ReturnCode defined.
  * */
-DEBUS_EXPORT int   SetiEngineHighSpeedEnable(const c_int8_t *devName,
-                                           bool enable
+DEBUS_EXPORT int   SetDevDriverWorkMode(const c_int8_t *devName,
+                                           DevDriverWorkMode mode
                                            );
 
 /*!

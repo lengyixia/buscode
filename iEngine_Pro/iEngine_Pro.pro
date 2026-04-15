@@ -130,7 +130,7 @@ QMAKE_SUBSTITUTES += app_version.h.in
 include(libs/qtsingleapplication/src/qtsingleapplication.pri)
 include(libs/QsLog/QsLog.pri)
 
-win32: LIBS += -lws2_32
+win32: LIBS += -lws2_32 -lwinmm
 
 INCLUDEPATH += $$PWD/libs/libusb
 DEPENDPATH += $$PWD/libs/libusb
