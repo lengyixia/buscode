@@ -152,7 +152,9 @@ if ret != RESULT.SUCCESS:
     exit(-14)
 
 # 设置注入源通道映射关系
-ret = a2b_chn1.set_audio_input_slotsmapping(b'\x00\x02\x04\x06\x08', 5, b'\x01\x03\x05\07\x09', 5)
+left_slots = [0, 2, 4, 6, 8]
+right_slots = [1, 3, 5, 7, 9]
+ret = a2b_chn1.set_audio_input_slotsmapping(left_slots, right_slots)
 if ret != RESULT.SUCCESS:
     print('Audio input slots mapping config failed!')
     exit(-15)
