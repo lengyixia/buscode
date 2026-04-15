@@ -93,7 +93,7 @@ int Q_DECL_EXPORT clearServiceRunBeforeThisFile(DyUdsDownloadLib::ProgrammingFil
  * @param[out]  buffer  函数调用成功返回所有已配置的自定义服务   realLength  函数调用成功返回已配置uds服务的个数
  * @return    函数执行状态码 参见udsdownloaderdefine.h定义
  */
-int Q_DECL_EXPORT getServiceRunBeforeThisFile(DyUdsDownloadLib::ProgrammingFileHandle handle, UserDefineService *buffer, int length, int *realLength);
+int Q_DECL_EXPORT getServiceRunBeforeThisFile(DyUdsDownloadLib::ProgrammingFileHandle handle, DyUdsDownloadLib::UserDefinedServiceInfo *buffer, int length, int *realLength);
 
 /**
  * @brief 添加指定文件刷写后需要执行的用户自定义UDS服务
@@ -121,7 +121,7 @@ int Q_DECL_EXPORT clearServiceRunAfterThisFile(DyUdsDownloadLib::ProgrammingFile
  * @param[out]  buffer  函数调用成功返回所有已配置的自定义服务   realLength  函数调用成功返回已配置uds服务的个数
  * @return    函数执行状态码 参见udsdownloaderdefine.h定义
  */
-int Q_DECL_EXPORT getServiceRunAfterThisFile(DyUdsDownloadLib::ProgrammingFileHandle handle, UserDefineService *buffer, int length, int *realLength);
+int Q_DECL_EXPORT getServiceRunAfterThisFile(DyUdsDownloadLib::ProgrammingFileHandle handle, DyUdsDownloadLib::UserDefinedServiceInfo *buffer, int length, int *realLength);
 
 /**
  * @brief 添加刷写流程开始前需要执行的用户自定义UDS服务
@@ -147,7 +147,7 @@ int Q_DECL_EXPORT clearServiceRunBeforeProgramming();
  * @param[out]  buffer  函数调用成功返回所有已配置的自定义服务   realLength  函数调用成功返回已配置uds服务的个数
  * @return    函数执行状态码 参见udsdownloaderdefine.h定义
  */
-int Q_DECL_EXPORT getServiceRunBeforeProgramming(UserDefineService *buffer, int length, int *realLength);
+int Q_DECL_EXPORT getServiceRunBeforeProgramming(DyUdsDownloadLib::UserDefinedServiceInfo *buffer, int length, int *realLength);
 
 /**
  * @brief 添加刷写流程开始后需要执行的用户自定义UDS服务
@@ -173,7 +173,7 @@ int Q_DECL_EXPORT clearServiceRunAfterProgramming();
  * @param[out]  buffer  函数调用成功返回所有已配置的自定义服务   realLength  函数调用成功返回已配置uds服务的个数
  * @return    函数执行状态码 参见udsdownloaderdefine.h定义
  */
-int Q_DECL_EXPORT getServiceRunAfterProgramming(UserDefineService *buffer, int length, int *realLength);
+int Q_DECL_EXPORT getServiceRunAfterProgramming(DyUdsDownloadLib::UserDefinedServiceInfo *buffer, int length, int *realLength);
 
 /**
  * @brief 配置UDS参数以及通道参数

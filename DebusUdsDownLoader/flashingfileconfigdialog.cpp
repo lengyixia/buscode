@@ -210,7 +210,7 @@ void UserServiceConfigDialog::upperServiceOnTablewidget(QTableWidget *widget)
 
 void UserServiceConfigDialog::initTablewidget()
 {
-    UserDefineService serviceFlush[32];
+    DyUdsDownloadLib::UserDefinedServiceInfo serviceFlush[32];
     int realLength;
     if (m_widgetType == FlushConfigWidgetType::FlushConfigDialog)
     {
@@ -220,10 +220,10 @@ void UserServiceConfigDialog::initTablewidget()
             {
                 auto row = ui->tableWidget_afterflashing->rowCount();
                 ui->tableWidget_afterflashing->setRowCount(row + 1);
-                ui->tableWidget_afterflashing->setItem(row, 0, new QTableWidgetItem(serviceFlush[i].serviceName.data()));
+                ui->tableWidget_afterflashing->setItem(row, 0, new QTableWidgetItem(serviceFlush[i].name));
                 ui->tableWidget_afterflashing->setItem(row, 1, new QTableWidgetItem(QString::number(serviceFlush[i].serviceId, 16)));
-                ui->tableWidget_afterflashing->setItem(row, 2, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceFlush[i].reqdata.data(), serviceFlush[i].reqdata.size()))));
-                ui->tableWidget_afterflashing->setItem(row, 3, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceFlush[i].checkedRespData.data(), serviceFlush[i].checkedRespData.size()))));
+                ui->tableWidget_afterflashing->setItem(row, 2, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceFlush[i].reqData, serviceFlush[i].reqDataLen))));
+                ui->tableWidget_afterflashing->setItem(row, 3, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceFlush[i].checkedRespData, serviceFlush[i].checkedRespDataLen))));
             }
         }
         if (!getServiceRunBeforeProgramming(serviceFlush, 32, &realLength))
@@ -232,10 +232,10 @@ void UserServiceConfigDialog::initTablewidget()
             {
                 auto row = ui->tableWidget_beforeflashing->rowCount();
                 ui->tableWidget_beforeflashing->setRowCount(row + 1);
-                ui->tableWidget_beforeflashing->setItem(row, 0, new QTableWidgetItem(serviceFlush[i].serviceName.data()));
+                ui->tableWidget_beforeflashing->setItem(row, 0, new QTableWidgetItem(serviceFlush[i].name));
                 ui->tableWidget_beforeflashing->setItem(row, 1, new QTableWidgetItem(QString::number(serviceFlush[i].serviceId, 16)));
-                ui->tableWidget_beforeflashing->setItem(row, 2, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceFlush[i].reqdata.data(), serviceFlush[i].reqdata.size()))));
-                ui->tableWidget_beforeflashing->setItem(row, 3, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceFlush[i].checkedRespData.data(), serviceFlush[i].checkedRespData.size()))));
+                ui->tableWidget_beforeflashing->setItem(row, 2, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceFlush[i].reqData, serviceFlush[i].reqDataLen))));
+                ui->tableWidget_beforeflashing->setItem(row, 3, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceFlush[i].checkedRespData, serviceFlush[i].checkedRespDataLen))));
             }
         }
     }
@@ -247,10 +247,10 @@ void UserServiceConfigDialog::initTablewidget()
             {
                 auto row = ui->tableWidget_afterflashing->rowCount();
                 ui->tableWidget_afterflashing->setRowCount(row + 1);
-                ui->tableWidget_afterflashing->setItem(row, 0, new QTableWidgetItem(serviceFlush[i].serviceName.data()));
+                ui->tableWidget_afterflashing->setItem(row, 0, new QTableWidgetItem(serviceFlush[i].name));
                 ui->tableWidget_afterflashing->setItem(row, 1, new QTableWidgetItem(QString::number(serviceFlush[i].serviceId, 16)));
-                ui->tableWidget_afterflashing->setItem(row, 2, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceFlush[i].reqdata.data(), serviceFlush[i].reqdata.size()))));
-                ui->tableWidget_afterflashing->setItem(row, 3, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceFlush[i].checkedRespData.data(), serviceFlush[i].checkedRespData.size()))));
+                ui->tableWidget_afterflashing->setItem(row, 2, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceFlush[i].reqData, serviceFlush[i].reqDataLen))));
+                ui->tableWidget_afterflashing->setItem(row, 3, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceFlush[i].checkedRespData, serviceFlush[i].checkedRespDataLen))));
             }
         }
         if (!getServiceRunBeforeThisFile(m_handle, serviceFlush, 32, &realLength))
@@ -259,10 +259,10 @@ void UserServiceConfigDialog::initTablewidget()
             {
                 auto row = ui->tableWidget_beforeflashing->rowCount();
                 ui->tableWidget_beforeflashing->setRowCount(row + 1);
-                ui->tableWidget_beforeflashing->setItem(row, 0, new QTableWidgetItem(serviceFlush[i].serviceName.data()));
+                ui->tableWidget_beforeflashing->setItem(row, 0, new QTableWidgetItem(serviceFlush[i].name));
                 ui->tableWidget_beforeflashing->setItem(row, 1, new QTableWidgetItem(QString::number(serviceFlush[i].serviceId, 16)));
-                ui->tableWidget_beforeflashing->setItem(row, 2, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceFlush[i].reqdata.data(), serviceFlush[i].reqdata.size()))));
-                ui->tableWidget_beforeflashing->setItem(row, 3, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceFlush[i].checkedRespData.data(), serviceFlush[i].checkedRespData.size()))));
+                ui->tableWidget_beforeflashing->setItem(row, 2, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceFlush[i].reqData, serviceFlush[i].reqDataLen))));
+                ui->tableWidget_beforeflashing->setItem(row, 3, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceFlush[i].checkedRespData, serviceFlush[i].checkedRespDataLen))));
             }
         }
     }

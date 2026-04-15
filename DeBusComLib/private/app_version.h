@@ -13,7 +13,9 @@ namespace Constants {
 /// @brief:升级到1.5.1
 /// @date: 2026.03.25 change by mahg
 /// @brief:升级到1.5.2:增加了SendMsgExt接口
-#define APP_VERSION 1.5.2
+/// @date: 2026.04.14 change by MAHG
+/// @brief:升级到1.5.3:读取socket消息线程改为select 永久堵塞
+#define APP_VERSION 1.5.3
 
 
 #define APP_VERSION_STR STRINGIFY(APP_VERSION)

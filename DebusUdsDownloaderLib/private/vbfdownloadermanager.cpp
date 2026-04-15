@@ -100,7 +100,7 @@ int VbfDownLoaderManager::clearServiceBeforeFileFlush(DyUdsDownloadLib::Programm
     return DyUdsDownloadLib::RESULT::FIND_FILE_ERROR;
 }
 
-int VbfDownLoaderManager::getUserServiceBeforeFileFlush(DyUdsDownloadLib::ProgrammingFileHandle handle, UserDefineService *buffer, int length, int *realLength)
+int VbfDownLoaderManager::getUserServiceBeforeFileFlush(DyUdsDownloadLib::ProgrammingFileHandle handle, UserDefinedServiceInfo *buffer, int length, int *realLength)
 {
     int row = 0;
     for (auto it = m_programFileList.begin(); it != m_programFileList.end(); it++)
@@ -113,10 +113,12 @@ int VbfDownLoaderManager::getUserServiceBeforeFileFlush(DyUdsDownloadLib::Progra
             }
             for (const auto &userService: it->second->beforeFlush)
             {
-                buffer[row].serviceName = userService.serviceName;
+                strcpy(buffer[row].name,userService.serviceName.c_str());
                 buffer[row].serviceId = userService.serviceId;
-                buffer[row].reqdata = userService.reqdata;
-                buffer[row].checkedRespData = userService.checkedRespData;
+                memcpy(buffer[row].reqData,userService.reqdata.data(),userService.reqdata.size());
+                buffer[row].reqDataLen = userService.reqdata.size();
+                memcpy(buffer[row].checkedRespData,userService.checkedRespData.data(),userService.checkedRespData.size());
+                buffer[row].checkedRespDataLen = userService.checkedRespData.size();
                 row++;
             }
             *realLength = it->second->beforeFlush.size();
@@ -139,7 +141,7 @@ int VbfDownLoaderManager::clearServiceAfterFileFlush(DyUdsDownloadLib::Programmi
     return DyUdsDownloadLib::RESULT::FIND_FILE_ERROR;
 }
 
-int VbfDownLoaderManager::getUserServiceAfterFileFlush(DyUdsDownloadLib::ProgrammingFileHandle handle, UserDefineService *buffer, int length, int *realLength)
+int VbfDownLoaderManager::getUserServiceAfterFileFlush(DyUdsDownloadLib::ProgrammingFileHandle handle, DyUdsDownloadLib::UserDefinedServiceInfo *buffer, int length, int *realLength)
 {
     for (auto it = m_programFileList.begin(); it != m_programFileList.end(); it++)
     {
@@ -152,10 +154,12 @@ int VbfDownLoaderManager::getUserServiceAfterFileFlush(DyUdsDownloadLib::Program
             int row = 0;
             for (const auto &userService: it->second->afterFlush)
             {
-                buffer[row].serviceName = userService.serviceName;
+                strcpy(buffer[row].name,userService.serviceName.c_str());
                 buffer[row].serviceId = userService.serviceId;
-                buffer[row].reqdata = userService.reqdata;
-                buffer[row].checkedRespData = userService.checkedRespData;
+                memcpy(buffer[row].reqData,userService.reqdata.data(),userService.reqdata.size());
+                buffer[row].reqDataLen = userService.reqdata.size();
+                memcpy(buffer[row].checkedRespData,userService.checkedRespData.data(),userService.checkedRespData.size());
+                buffer[row].checkedRespDataLen = userService.checkedRespData.size();
                 row++;
             }
             *realLength = it->second->afterFlush.size();
@@ -171,7 +175,7 @@ int VbfDownLoaderManager::clearUserServiceAfterFlush()
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
-int VbfDownLoaderManager::getUserServiceAfterFlush(UserDefineService *buffer, int length, int *realLength)
+int VbfDownLoaderManager::getUserServiceAfterFlush(DyUdsDownloadLib::UserDefinedServiceInfo *buffer, int length, int *realLength)
 {
     if (length < (int)userServiceInfo.serviceAfterFlush.size())
         return DyUdsDownloadLib::RESULT::NOENOUGH_SPACE;
@@ -179,10 +183,12 @@ int VbfDownLoaderManager::getUserServiceAfterFlush(UserDefineService *buffer, in
     int row = 0;
     for (const auto &userService: userServiceInfo.serviceAfterFlush)
     {
-        buffer[row].serviceName = userService.serviceName;
+        strcpy(buffer[row].name,userService.serviceName.c_str());
         buffer[row].serviceId = userService.serviceId;
-        buffer[row].reqdata = userService.reqdata;
-        buffer[row].checkedRespData = userService.checkedRespData;
+        memcpy(buffer[row].reqData,userService.reqdata.data(),userService.reqdata.size());
+        buffer[row].reqDataLen = userService.reqdata.size();
+        memcpy(buffer[row].checkedRespData,userService.checkedRespData.data(),userService.checkedRespData.size());
+        buffer[row].checkedRespDataLen = userService.checkedRespData.size();
         row ++;
     }
     *realLength = userServiceInfo.serviceAfterFlush.size();
@@ -195,17 +201,19 @@ int VbfDownLoaderManager::clearUserServiceBeforeFlush()
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
-int VbfDownLoaderManager::getUserServiceBeforeFlush(UserDefineService *buffer, int length, int *realLength)
+int VbfDownLoaderManager::getUserServiceBeforeFlush(DyUdsDownloadLib::UserDefinedServiceInfo *buffer, int length, int *realLength)
 {
     if (length < (int)userServiceInfo.serviceBeforeFlush.size())
         return DyUdsDownloadLib::RESULT::NOENOUGH_SPACE;
     int row = 0;
     for (const auto &userService: userServiceInfo.serviceBeforeFlush)
     {
-        buffer[row].serviceName = userService.serviceName;
+        strcpy(buffer[row].name,userService.serviceName.c_str());
         buffer[row].serviceId = userService.serviceId;
-        buffer[row].reqdata = userService.reqdata;
-        buffer[row].checkedRespData = userService.checkedRespData;
+        memcpy(buffer[row].reqData,userService.reqdata.data(),userService.reqdata.size());
+        buffer[row].reqDataLen = userService.reqdata.size();
+        memcpy(buffer[row].checkedRespData,userService.checkedRespData.data(),userService.checkedRespData.size());
+        buffer[row].checkedRespDataLen = userService.checkedRespData.size();
         row ++;
     }
     *realLength = userServiceInfo.serviceBeforeFlush.size();
@@ -262,14 +270,14 @@ int VbfDownLoaderManager::getTransParameter(DyUdsDownloadLib::DiagParamit *para)
     para->transPara = m_diagnoseParameter.transPara;
     para->routingIdDef = m_diagnoseParameter.routingIdDef;
     para->enableTesterPresent = m_diagnoseParameter.enableTesterPresent;
-    para->unlockParameter.userKey = m_diagnoseParameter.unlockParameter.userKey.data();
+    memcpy(para->unlockParameter.userKey,m_diagnoseParameter.unlockParameter.userKey.data(),m_diagnoseParameter.unlockParameter.userKey.size());
     para->unlockParameter.userKeyLength = m_diagnoseParameter.unlockParameter.userKey.size();
 
     para->unlockParameter.calKeyFromDll = m_diagnoseParameter.unlockParameter.calKeyFromDll;
     para->unlockParameter.unlockLevel = m_diagnoseParameter.unlockParameter.unlockLevel;
-    para->unlockParameter.calcKeyDllPath = m_diagnoseParameter.unlockParameter.calcKeyDllPath.data();
-    para->unlockParameter.calcKeyVariant = m_diagnoseParameter.unlockParameter.calcKeyVariant.data();
-    para->unlockParameter.calcKeyIOption = m_diagnoseParameter.unlockParameter.calcOption.data();
+    strcpy(para->unlockParameter.calcKeyDllPath, m_diagnoseParameter.unlockParameter.calcKeyDllPath.c_str());
+    strcpy(para->unlockParameter.calcKeyVariant,m_diagnoseParameter.unlockParameter.calcKeyVariant.c_str());
+    strcpy(para->unlockParameter.calcKeyIOption,m_diagnoseParameter.unlockParameter.calcOption.c_str());
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
