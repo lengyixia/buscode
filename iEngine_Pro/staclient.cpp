@@ -236,7 +236,7 @@ void StaClient::sendFrameToUser(const PDeviceMsg& msg)
 }
 
 void StaClient::sendFramesToUser(const LPDeviceMsg &list)
-{
+{  
     QByteArray txarr;
     txarr.reserve(4096);
     for(int i=0;i<list.size();i++)

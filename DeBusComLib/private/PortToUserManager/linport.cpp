@@ -240,7 +240,7 @@ int LinPort::creatSchedule(const std::string &name)
     for(auto& sch:ScheduTableList)
         if(sch.tableName==name)
             return SCHEDULE_IS_EXIST;
-    ScheduTableList.push_back({name,true,std::make_unique<ScheduleTable>()});
+    ScheduTableList.push_back({name,true,ScheduleTable()});
     return SUCCESS;
 }
 
@@ -269,8 +269,45 @@ int LinPort::addScheduleData(const std::string &name, PScheduleData &data)
         return SCHEDULE_IS_RUNNING;
     for(auto iter=ScheduTableList.begin();iter!=ScheduTableList.end();iter++){
         if(iter->tableName==name){
-            iter->table->emplace_back(std::move(data));
+            iter->table.emplace_back(std::move(data));
             return SUCCESS;
+        }
+    }
+    return SCHEDULE_NOT_FOUND;
+}
+
+int LinPort::changeScheduleData(const std::string &name, PScheduleData &data)
+{
+    for(auto iter=ScheduTableList.begin();iter!=ScheduTableList.end();iter++){
+        if(iter->tableName==name){
+            for(auto& msg:iter->table)
+            {
+                if(msg->dataType==data->dataType)
+                {
+                    if(msg->dataType==ScheduleDataType::NORMALLINDATA)
+                    {
+                        auto normal=std::static_pointer_cast<NormalScheduleData>(msg);
+                        auto dt=std::static_pointer_cast<NormalScheduleData>(data);
+                        if(normal->id.linId==dt->id.linId)
+                        {
+                            msg.swap(data);
+                            return SUCCESS;
+                        }
+                    }
+                    else
+                    {
+                        auto diag=std::static_pointer_cast<DiagScheduleData>(msg);
+                        auto dt=std::static_pointer_cast<DiagScheduleData>(data);
+                        if(diag->name==dt->name)
+                        {
+                            diag->reqData=std::move(dt->reqData);
+                            return SUCCESS;
+                        }
+                    }
+                }
+
+            }
+            return SCHEDULE_ITEM_NOT_FOUND;
         }
     }
     return SCHEDULE_NOT_FOUND;
@@ -282,12 +319,12 @@ int LinPort::removeScheduleData(const std::string &name, LINID id)
         return SCHEDULE_IS_RUNNING;
     for(auto iter=ScheduTableList.begin();iter!=ScheduTableList.end();iter++){
         if(iter->tableName==name){
-            for(auto siter=iter->table->begin();siter!=iter->table->end();siter++){
+            for(auto siter=iter->table.begin();siter!=iter->table.end();siter++){
                 if(siter->get()->dataType==ScheduleDataType::NORMALLINDATA){
                     auto normal=std::static_pointer_cast<NormalScheduleData>(*siter);
                     if(normal->id.linId==id.linId)
                     {
-                        iter->table->erase(siter);
+                        iter->table.erase(siter);
                         return SUCCESS;
                     }
                 }
@@ -304,30 +341,11 @@ int LinPort::removeScheduleData(const std::string &name, const std::string &diag
         return SCHEDULE_IS_RUNNING;
     for(auto iter=ScheduTableList.begin();iter!=ScheduTableList.end();iter++){
         if(iter->tableName==name){
-            for(auto siter=iter->table->begin();siter!=iter->table->end();siter++){
+            for(auto siter=iter->table.begin();siter!=iter->table.end();siter++){
                 if(siter->get()->dataType==ScheduleDataType::DIAGREQUEST){
                     auto normal=std::static_pointer_cast<DiagScheduleData>(*siter);
                     if(normal->name==diagName)
-                        iter->table->erase(siter);
-                    return SUCCESS;
-                }
-            }
-            return SCHEDULE_ITEM_NOT_FOUND;
-        }
-    }
-    return SCHEDULE_NOT_FOUND;
-}
-
-int LinPort::changeScheduleData(const std::string &name, const std::string &diagName, uByteArray &data)
-{
-    for(auto iter=ScheduTableList.begin();iter!=ScheduTableList.end();iter++){
-        if(iter->tableName==name){
-            for(auto& msg:*iter->table)
-            {
-                if(msg->dataType==ScheduleDataType::DIAGREQUEST)
-                {
-                    auto diagmsg=std::static_pointer_cast<DiagScheduleData>(msg);
-                    diagmsg->reqData=std::move(data);
+                        iter->table.erase(siter);
                     return SUCCESS;
                 }
             }
@@ -418,11 +436,13 @@ void LinPort::runSchedule()
         std::unique_lock<std::mutex> lock(ScheduleMutex);
         for(auto& schtable:ScheduTableList)
         {
-            allTableEmpty|=bool(!schtable.table->empty());
+            allTableEmpty|=bool(!schtable.table.empty());
             if(!schtable.enable)
                 continue;
-            for(auto& shc:*schtable.table)
+            int num=schtable.table.size();
+            for(int i=0;i<num;i++)
             {
+                auto shc=schtable.table.at(i);
                 if(shc->dataType==ScheduleDataType::NORMALLINDATA){
                     auto msglin=std::static_pointer_cast<NormalScheduleData>(shc);
                     TxDataMessage msg;

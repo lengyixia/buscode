@@ -187,7 +187,6 @@ void UDPBackend::recvAndAnalysisRxData()
 
 int UDPBackend::close()
 {
-    // m_WriteTimer->stop();
     sendEnable=false;
     newUserDataCome.store(true,std::memory_order_release);
     writeDataCv.notify_all();
