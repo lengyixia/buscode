@@ -522,6 +522,16 @@ DEBUS_EXPORT int  AddScheduleDataExt(const char* chnName,
                                        const char* scheduleTableName,
                                        LinScheduleTableMsg* msg);
 
+//更新调度表中的数据，如果id没找到，返回错误
+DEBUS_EXPORT int  ModifyScheduleData(const char* chnName,
+                                 const char* scheduleTableName,
+                                 c_uint8_t id,
+                                 c_uint8_t* data=nullptr,
+                                 c_uint8_t dataLen=0,
+                                 c_uint8_t autoCheckSum=true,
+                                 c_uint8_t checkSumData=0,
+                                 c_uint32_t delayTime=30);
+
 /**
  * @brief  AddScheduleLdfFrame：向调度表添加LDF数据库中的帧
  * @param chnName：通道名

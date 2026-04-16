@@ -7,7 +7,7 @@ namespace Constants {
 #define STRINGIFY(x) STRINGIFY_INTERNAL(x)
 
 
-#define APP_VERSION 1.2.4
+#define APP_VERSION 1.3.2
 /// @date: 2026.02.05 change by mahg
 /// @brief:版本变更，修复一个退出时可能导致崩溃，导致有残留问题
 /// 优化upgrade界面显示
@@ -28,6 +28,8 @@ namespace Constants {
 /// @brief:版本由1.2.4升级为1.3.0：和SDK通信由QTcpSocket改用系统socket接口，服务器也改为用socket实现
 /// @date: 2026.04.15 change by mahg
 /// @brief:版本由1.3.0升级为1.3.1：canconnection.h77行默认为高速模式，由用户手动关闭高速模式
+/// @date: 2026.04.16 change by mahg
+/// @brief:1.3.1->1.3.2:修复发送诊断时，SDK收不到普通数据的问题，devclient 类recDevData Map同一个key重复insert
 #define APP_VERSION_STR STRINGIFY(APP_VERSION)
 
 

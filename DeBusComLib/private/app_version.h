@@ -17,7 +17,9 @@ namespace Constants {
 /// @brief:升级到1.5.3:读取socket消息线程改为select 永久堵塞
 /// @date: 2026.04.15 change by mahg
 /// @brief:1.6.0 :修改devsetting中的wbSetiEngineHighSpeedEnable接口为SetDevDriverWorkMode，默认为高速模式
-#define APP_VERSION 1.6.0
+/// @date: 2026.04.16 change by mag
+/// @brief:1.6.1:添加一个修改LIN调度表中数据的接口
+#define APP_VERSION 1.6.1
 
 
 #define APP_VERSION_STR STRINGIFY(APP_VERSION)

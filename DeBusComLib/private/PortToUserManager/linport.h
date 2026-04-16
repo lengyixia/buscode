@@ -43,6 +43,11 @@ public:
     c_uint32_t  maxTimeIfNRC78;//ms，回复78时继续等待的时间
     uint32_t m_delay;
     LinDiagScheduleRespCb respCallBack;
+    DiagScheduleData(const char* diagName,const uint8_t* data,int dataLen):ScheduleDataBase(ScheduleDataType::DIAGREQUEST),
+        name(diagName),reqData(data,data+dataLen)
+    {
+
+    }
     DiagScheduleData(const char* diagName,const LinDiagScheduleTableMsg* msg):
         ScheduleDataBase(ScheduleDataType::DIAGREQUEST),reqData(msg->reqData,msg->reqData+msg->reqDataLen),
         useNad7f(msg->useNad7f),maxSendReqTime(msg->maxSendReqTime),needResp(msg->needResp),
@@ -53,13 +58,12 @@ public:
         }
 };
 using PScheduleData=std::shared_ptr<ScheduleDataBase>;
-typedef std::list<PScheduleData>ScheduleTable;
+typedef std::vector<PScheduleData>ScheduleTable;
 
-typedef std::unique_ptr<ScheduleTable> PScheduleTable;
 struct Pst{
     std::string tableName;
     bool enable=true;
-    PScheduleTable table;
+    ScheduleTable table;
 };
 
 enum LIN_VERSION{
@@ -93,9 +97,9 @@ public:
     int creatSchedule(const std::string& name);
     int destroySchedule(const std::string& name);
     int addScheduleData(const std::string& name,PScheduleData& data);
+    int changeScheduleData(const std::string& name,PScheduleData& data);
     int removeScheduleData(const std::string& name ,LINID id);
     int removeScheduleData(const std::string& name ,const std::string& diagName);
-    int changeScheduleData(const std::string& name ,const std::string& diagName,uByteArray& data);
     int setSchetableEnabled(const std::string& name, bool enable);
     int startSchedule();
     void stopSchedule();

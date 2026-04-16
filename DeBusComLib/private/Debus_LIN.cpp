@@ -1261,8 +1261,8 @@ int  ChangeDiagnosticReqDataInSchedule(const char *chnName, const char *schedule
         return PORT_NOT_OPEN;
     if(openPort.first!=Proto_LIN)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
-    uByteArray newData(data,data+dataLen);
-    std::static_pointer_cast<LinPort>(openPort.second)->changeScheduleData(std::string(scheduleTableName),std::string(diagName),newData);
+    PScheduleData shdata=std::make_shared<DiagScheduleData>(diagName,data,dataLen);
+    std::static_pointer_cast<LinPort>(openPort.second)->changeScheduleData(std::string(scheduleTableName),shdata);
     return SUCCESS;
 }
 
@@ -1284,4 +1284,19 @@ int  GetLinSignalRawValueFromRaw(const char *chnName, const char *frameName, con
         return GET_DLL_FUNC_ERROR;
     int ret=func(chnName,frameName,signalName,rawData,rawDataLen,rawValue);
     return ret;
+}
+
+int ModifyScheduleData(const char *chnName, const char *scheduleTableName, c_uint8_t id, c_uint8_t *data, c_uint8_t dataLen, c_uint8_t autoCheckSum, c_uint8_t checkSumData, c_uint32_t delayTime)
+{
+    std::string port(chnName);
+    OpenedPort openPort=Usermanager->getOpendPort(port);
+    if(openPort.first==Proto_UNKNOWN)
+        return PORT_NOT_OPEN;
+    if(openPort.first!=Proto_LIN)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+    LINID linId;
+    linId.linId=id;
+    PScheduleData shdata=std::make_unique<NormalScheduleData>(linId,data,dataLen,autoCheckSum,checkSumData,delayTime);
+    std::static_pointer_cast<LinPort>(openPort.second)->addScheduleData(std::string(scheduleTableName),shdata);
+    return SUCCESS;
 }

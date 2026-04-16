@@ -106,6 +106,7 @@ void DevClient::startWatchDog()
                hasDataTravelling=false;
             }else
             {
+                qDebug()<<"feed dog overtime!";
                 emit feedDogOverTime();
             }
 
@@ -501,6 +502,7 @@ void DevClient::recDevData(LPDeviceMsg& list)
               }
               continue;
           default:
+
               QString portname=getChannelNameByRec(data.left(2));
               if(iscommand)
               {
@@ -514,17 +516,17 @@ void DevClient::recDevData(LPDeviceMsg& list)
                   if(!getPortIsValid(portname))
                       continue;
                   auto&& list=userClientMng->getPortListener(portname);
-                  for(auto& li:list)
-                  {
-                      auto iter=msgList.insert(li,LPDeviceMsg());
-                      iter.value().reserve(1024);
-                  }
                   pmsg->isChnData=true;
                   pmsg->name=std::move(portname);
                   for(auto& li:list){
-                      msgList[li].append(pmsg);
+                      auto iter=msgList.find(li);
+                      if(iter==msgList.end())
+                      {
+                          iter=msgList.insert(li,LPDeviceMsg());
+                          iter.value().reserve(16);
+                      }
+                      iter.value().append(pmsg);
                   }
-
               }
           }
         }

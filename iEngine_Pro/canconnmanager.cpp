@@ -19,10 +19,6 @@
 #include <userclientmanager.h>
 #include "QsLog.h"
 #include "ftusbbackend.h"
-#ifdef _WIN32
-#include <windows.h>
-#include <mmsystem.h>
-#endif
 
 CANConnManager* devCommManager{nullptr};
 
@@ -30,9 +26,6 @@ CANConnManager::CANConnManager(QObject *parent)
     : QObject(parent),m_UdpDetectDeviceIpSocket(new QUdpSocket(this)),
     m_UdpDetectTimer(new QTimer(this))
 {
-#ifdef _WIN32
-    timeBeginPeriod(1); //设置系统时钟精度达到1ms，不设置一般为15ms
-#endif
     QSettings settings(SettingsManager::getConfigFilePath(),QSettings::IniFormat);
     int port = settings.value(QStringLiteral("clientPort"), Constants::CONFIG_CLIENTPORT).toInt();
     if (port != 0) {
@@ -349,19 +342,11 @@ void CANConnManager::sendUdpDetectCommand()
         {
             continue;
         }
-        // qDebug() << "========================";
-        // qDebug() << "网卡名称：" << interface.name(); // 系统网卡名称
-        // qDebug() << "网卡友好名称：" << interface.humanReadableName(); // 可读名称（如“WLAN”“以太网”）
-        // qDebug() << "网卡硬件地址：" << interface.hardwareAddress(); // MAC地址
-        // qDebug() << "网卡标志：" << interface.flags(); // 网卡状态（是否启用、是否回环等）
         auto entries=interface.addressEntries();
         for(auto& entry:entries)
         {
             if(entry.ip().protocol()!=QAbstractSocket::IPv4Protocol)
                 continue;
-            // qDebug()<<"entry ip:"<<entry.ip().toString();
-            // qDebug()<<"mask:"<<entry.netmask().toString();
-            // qDebug()<<"broad cast:"<<entry.broadcast().toString();
             QString name=interface.name()+entry.ip().toString();
             auto udp=m_UdpDetectSocketMap.value(name,nullptr);
             if(!udp)
@@ -415,6 +400,7 @@ void CANConnManager::recvUdpDetectData()
             if(by.startsWith(head))
             {
                 QString devname(by.mid(3,by.size()-10-3));
+                QLOG_TRACE()<<"Detected UDP Device:"<<devname;
                 manageDev(ConnectKey(devname,CANCon::Connect_Type::NET_UDP),addr,port);
             }
 
