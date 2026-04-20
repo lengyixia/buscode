@@ -1414,6 +1414,12 @@ bool UserManager::sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResult &
 int UserManager::generateUDSkeyFromSeed(const string &dllPath, const uByteArray &seed, uint32_t acctype, const string& variant, const string &optData, int& dllRret, uByteArray &retKey)
 {
 
+
+
+        // 你的代码...
+
+
+
     DebusLibFuncExec::LibraryLoader libloader(dllPath);
     if(libloader.isLibAvaliable())
     {
@@ -1441,7 +1447,7 @@ int UserManager::generateUDSkeyFromSeed(const string &dllPath, const uByteArray 
             {
                 key.resize(calret);
                 retKey.swap(key);
-                return SUCCESS;
+
             }
             else
             {
@@ -1455,10 +1461,20 @@ int UserManager::generateUDSkeyFromSeed(const string &dllPath, const uByteArray 
         {
             uByteArray keyData(64, 0); //assume the size of the key equals size of seed
             unsigned int oActualKeyArraySize = 0;
+            auto start = high_resolution_clock::now();
             int ret = funcExOpt(reinterpret_cast<const unsigned char*>(seed.data()),seed.size(),acctype,variant.c_str(),optData.c_str(), (unsigned char*)keyData.data(), keyData.size(), oActualKeyArraySize);
             dllRret=ret;
             keyData.resize(oActualKeyArraySize);
             retKey.swap(keyData);
+            auto end = high_resolution_clock::now();
+            auto dur = duration_cast<microseconds>(end - start);
+
+            auto sec = duration_cast<seconds>(dur);
+            auto ms = duration_cast<milliseconds>(dur - sec);
+
+            cout << sec.count() << "S "
+                 << setw(3) << setfill('0') << ms.count() << "MS" << endl;
+            return SUCCESS;
             return SUCCESS;
         }
         return GET_DLL_FUNC_ERROR;
