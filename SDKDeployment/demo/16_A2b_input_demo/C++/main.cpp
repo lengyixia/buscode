@@ -179,7 +179,7 @@ int main()
 //    }
 
     // 设置注入源为内置音频可以设置其频率
-    ret = setAudioInputSource("A2B1", 1);
+    ret = setAudioInputSource("A2B1", 0);
     if (ret)
     {
         cout << "Audio input source failed!" << endl;

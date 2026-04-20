@@ -608,13 +608,13 @@ void AnalogInputGraphic::displayLatestData(c_uint64_t currentX)
             // currentX 是 timeStamp，直接加 1ms 调整范围
             axis->setRange(currentX + 1, range, Qt::AlignRight);
         }
-        ui->customPlot0->replot();
-        ui->customPlot1->replot();
-        ui->customPlot2->replot();
-        ui->customPlot3->replot();
-        ui->customPlot4->replot();
-        ui->customPlot5->replot();
-        ui->customPlot6->replot();
-        ui->customPlot7->replot();
+        ui->customPlot0->replot(QCustomPlot::RefreshPriority::rpQueuedRefresh);
+        ui->customPlot1->replot(QCustomPlot::RefreshPriority::rpQueuedRefresh);
+        ui->customPlot2->replot(QCustomPlot::RefreshPriority::rpQueuedRefresh);
+        ui->customPlot3->replot(QCustomPlot::RefreshPriority::rpQueuedRefresh);
+        ui->customPlot4->replot(QCustomPlot::RefreshPriority::rpQueuedRefresh);
+        ui->customPlot5->replot(QCustomPlot::RefreshPriority::rpQueuedRefresh);
+        ui->customPlot6->replot(QCustomPlot::RefreshPriority::rpQueuedRefresh);
+        ui->customPlot7->replot(QCustomPlot::RefreshPriority::rpQueuedRefresh);
     }
 }

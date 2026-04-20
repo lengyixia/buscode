@@ -205,7 +205,6 @@ void UdsChannelParameterSettingDialog::on_pushButton_2_clicked()
         diagParamit.routingIdDef.CheckProgrammingPreconditionsId.id=calcCrcId;
     }
     diagParamit.enableTesterPresent = ui->checkBox_testerPresent->isChecked();
-    currentProtocol = DyUdsDownloadLib::TransProtocol(ui->comboBox_2->currentIndex());
     //docan 部分参数
     if(currentProtocol==DyUdsDownloadLib::TransByDoCan)
     {
@@ -237,7 +236,6 @@ void UdsChannelParameterSettingDialog::on_pushButton_2_clicked()
     doippara.sourceAddr=ui->lineEdit_8->text().toUInt(nullptr,16);
     doippara.targetAddr=ui->lineEdit_9->text().toUInt(nullptr,16);
     }
-
     auto&& strdllpath=ui->lineEdit_dllPath->text().toStdString();
     strcpy(diagParamit.unlockParameter.calcKeyDllPath,strdllpath.data());
     auto&& strvarkey=ui->lineEdit_variantkey->text().toStdString();

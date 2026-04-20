@@ -1716,10 +1716,10 @@ int AutosarArxmlLib::parseE2e()
         {
             node=nodes->nodeTab[i];
             p_curXpathctx->node=node;
-            Autosar::E2EPtr e2ePtr;
+            Autosar::E2EPtr e2ePtr=std::make_shared<Autosar::E2E>();;
             e2ePtr->shortName = getXmlElementText(".//ns:SHORT-NAME",p_curXpathctx);
             e2ePtr->category =  Autosar::e2eProfileFromStringToEnum(getXmlElementText(".//ns:CATEGORY",p_curXpathctx));
-            xpathObj2 = xmlXPathEvalExpression((xmlChar*)"//ns:SD", p_curXpathctx);
+            xpathObj2 = xmlXPathEvalExpression((xmlChar*)".//ns:SD", p_curXpathctx);
             if (xpathObj2 && xpathObj2->nodesetval && xpathObj2->nodesetval->nodeNr)
             {
                 nodes2=xpathObj2->nodesetval;
@@ -1734,15 +1734,26 @@ int AutosarArxmlLib::parseE2e()
                 }
             }
             p_curXpathctx->node=node;
-            xpathObj2 = xmlXPathEvalExpression((xmlChar*)"//ns:DATA-ID", p_curXpathctx);
+            xpathObj2 = xmlXPathEvalExpression((xmlChar*)".//ns:DATA-ID", p_curXpathctx);
             if (xpathObj2 && xpathObj2->nodesetval && xpathObj2->nodesetval->nodeNr)
             {
                 nodes2=xpathObj2->nodesetval;
                 for (int j = 0; j < nodes2->nodeNr; j++)
                 {
                     node2 = nodes2->nodeTab[j];
+                    // 直接获取当前节点的文本内容（不再执行 XPath 查询）
+                    const char* text = (const char*)xmlNodeGetContent(node2);
+
+                    if (text) {
+                        try {
+                            e2ePtr->dataIds.push_back(std::stoul(text));
+                        } catch (...) {
+                            continue;
+                        }
+                    }
+                    if (text) xmlFree((void*)text);
+
                     p_curXpathctx->node=node2;
-                    e2ePtr->dataIds.push_back(std::stoul(getXmlElementText(".//ns:SHORT-NAME",p_curXpathctx)));
                 }
             }
             p_curXpathctx->node=node;

@@ -2,6 +2,7 @@
 #include "vbfdownloadermanager.h"
 #include "Debus_CAN.h"
 #include "Debus_Common.h"
+#include "QTime"
 #include <cmath>
 #include <iostream>
 #include <Debus_Doip.h>
@@ -259,7 +260,9 @@ int EcuDownLoader::enterDownLoadSession()
     vector<char> reqSeedArr;
     reqSeedArr.push_back(0x27);
     reqSeedArr.push_back(diagnoseParameter.unlockParameter.unlockLevel);
+    std::cout << QTime::currentTime().toString("HH:mm:ss.zzz").toStdString() << std::endl;
     ret = sendReqWaitResp(reqSeedArr, responseData);
+    std::cout << QTime::currentTime().toString("HH:mm:ss.zzz").toStdString() << std::endl;
     if (ret || !responseData.size() || responseData.at(0) != 0x67)
     {
         runProgramCallback("Unlock fail", DyUdsDownloadLib::RESULT::ERROR_REQUEST_UNLOCK_KEY, DyUdsDownloadLib::ProgramState::PROGRAMMING);
@@ -310,7 +313,9 @@ int EcuDownLoader::enterDownLoadSession()
         reqData.push_back(0x27);
         reqData.push_back(diagnoseParameter.unlockParameter.unlockLevel+1);
         reqData.insert(reqData.end(), key.begin(), key.end());
+        std::cout << QTime::currentTime().toString("HH:mm:ss.zzz").toStdString() << std::endl;
         ret = sendReqWaitResp(reqData, responseData);
+        std::cout << QTime::currentTime().toString("HH:mm:ss.zzz").toStdString() << std::endl;
         if (ret || !responseData.size() || responseData[0] != 0x67)
         {
             runProgramCallback("Unlock fail", DyUdsDownloadLib::RESULT::ERROR_UNLOCK_FAIL, DyUdsDownloadLib::ProgramState::PROGRAMMING);
