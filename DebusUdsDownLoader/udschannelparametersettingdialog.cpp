@@ -207,6 +207,8 @@ void UdsChannelParameterSettingDialog::on_pushButton_2_clicked()
     diagParamit.enableTesterPresent = ui->checkBox_testerPresent->isChecked();
     currentProtocol = DyUdsDownloadLib::TransProtocol(ui->comboBox_2->currentIndex());
     //docan 部分参数
+    if(currentProtocol==DyUdsDownloadLib::TransByDoCan)
+    {
     auto& docanPara=diagParamit.transPara.docanPara;
     docanPara.responseId = ui->lineEdit_responseId->text().toUInt(nullptr, 16);
     docanPara.requestId = ui->lineEdit_requestId->text().toUInt(nullptr, 16);
@@ -222,7 +224,10 @@ void UdsChannelParameterSettingDialog::on_pushButton_2_clicked()
     docanPara.userTransParamit.abitSamplePoint = ui->comboBox_aSamplingpoint->currentText().toFloat();
     docanPara.userTransParamit.dbitSamplePoint = ui->comboBox_bSamplingpoint->currentText().toFloat();
     docanPara.useUserTransParamit = ui->groupBox_4->isChecked();
+    }
+    else
 
+    {
     //doip 部分参数
     auto& doippara=diagParamit.transPara.dopIpPara;
     doippara.ecuDoipPort=ui->spinBox_2->value();
@@ -231,6 +236,7 @@ void UdsChannelParameterSettingDialog::on_pushButton_2_clicked()
     strncpy((char*)doippara.interfaceIp,ui->lineEdit_7->text().toLatin1().data(),128);
     doippara.sourceAddr=ui->lineEdit_8->text().toUInt(nullptr,16);
     doippara.targetAddr=ui->lineEdit_9->text().toUInt(nullptr,16);
+    }
 
     auto&& strdllpath=ui->lineEdit_dllPath->text().toStdString();
     strcpy(diagParamit.unlockParameter.calcKeyDllPath,strdllpath.data());

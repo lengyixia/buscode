@@ -1085,6 +1085,7 @@ int  RemoveScheduleData(const char *chnName, const char *scheduleTableName, c_ui
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
     LINID linId;
     linId.linId=id;
+    linId.reserved1=0;
     std::static_pointer_cast<LinPort>(openPort.second)->removeScheduleData(std::string(scheduleTableName),linId);
     return SUCCESS;
 }
@@ -1299,4 +1300,54 @@ int ModifyScheduleData(const char *chnName, const char *scheduleTableName, c_uin
     PScheduleData shdata=std::make_unique<NormalScheduleData>(linId,data,dataLen,autoCheckSum,checkSumData,delayTime);
     std::static_pointer_cast<LinPort>(openPort.second)->addScheduleData(std::string(scheduleTableName),shdata);
     return SUCCESS;
+}
+
+int AddScheduleLdfFrameExt(const char *chnName, const char *scheduleTableName, const char *frameName, c_uint8_t *data, c_uint8_t dataLen, c_uint8_t useUserChecksum, c_uint8_t userCheckSum, c_uint32_t delayTime)
+{
+    std::string port(chnName);
+    OpenedPort openPort=Usermanager->getOpendPort(port);
+    if(openPort.first==Proto_UNKNOWN)
+        return PORT_NOT_OPEN;
+    if(openPort.first!=Proto_LIN)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+
+    typedef int(*FUNC)(const char *, const char*,MessageID& id,
+                        uByteArray &data );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbMakeLinMsgByName");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    MessageID id;
+    uByteArray dbdata;
+    int ret=func(chnName,frameName,id,dbdata);
+    if(ret==SUCCESS)
+    {
+        PScheduleData shdata=std::make_unique<NormalScheduleData>(id.linId,data,dataLen,bool(useUserChecksum),userCheckSum,delayTime);
+        std::static_pointer_cast<LinPort>(openPort.second)->addScheduleData(std::string(scheduleTableName),shdata);
+        return SUCCESS;
+    }
+    return ret;
+}
+
+int ModifyScheduleLdfFrameData(const char *chnName, const char *scheduleTableName, const char *frameName, c_uint8_t *data, c_uint8_t dataLen, c_uint8_t useUserChecksum, c_uint8_t userCheckSum, c_uint32_t delayTime)
+{
+    std::string port(chnName);
+    OpenedPort openPort=Usermanager->getOpendPort(port);
+    if(openPort.first==Proto_UNKNOWN)
+        return PORT_NOT_OPEN;
+    if(openPort.first!=Proto_LIN)
+        return ERR_OPERATE_NOT_MATCH_PROTOCOL;
+
+    typedef int(*FUNC)(const char *, const char*,MessageID& id,
+                        uByteArray &data );
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbMakeLinMsgByName");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    MessageID id;
+    uByteArray dbdata;
+    int ret=func(chnName,frameName,id,dbdata);
+    if(ret==SUCCESS)
+    {
+        return ModifyScheduleData(chnName,scheduleTableName,id.linId.linId,data,dataLen,useUserChecksum,userCheckSum,delayTime);
+    }
+    return ret;
 }

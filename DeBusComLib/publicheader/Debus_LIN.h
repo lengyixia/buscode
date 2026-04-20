@@ -547,9 +547,29 @@ DEBUS_EXPORT int  AddScheduleLdfFrame(const char* chnName,
                                            const char* scheduleTableName,
                                            const char* frameName,
                                            c_uint8_t sendData=0, //是否发送数据
-                                           c_uint8_t useUserChecksum=0,
+                                           c_uint8_t autoCheckSum=true,
                                            c_uint8_t userCheckSum=0,
                                            c_uint32_t delayTime=30);
+
+//用用户自定义的数据填充调度表
+DEBUS_EXPORT int  AddScheduleLdfFrameExt(const char* chnName,
+                                     const char* scheduleTableName,
+                                     const char* frameName,
+                                     c_uint8_t* data=nullptr,
+                                     c_uint8_t dataLen=0,
+                                     c_uint8_t autoCheckSum=true,
+                                     c_uint8_t userCheckSum=0,
+                                     c_uint32_t delayTime=30);
+
+//通过帧名称修改调度表中的帧数据
+DEBUS_EXPORT int  ModifyScheduleLdfFrameData(const char* chnName,
+                                            const char* scheduleTableName,
+                                            const char* frameName,
+                                            c_uint8_t* data=nullptr,
+                                            c_uint8_t dataLen=0,
+                                            c_uint8_t autoCheckSum=true,
+                                            c_uint8_t userCheckSum=0,
+                                            c_uint32_t delayTime=30);
 
 /**
  * @brief  RemoveScheduleData：使用帧ID从调度表移除数据
