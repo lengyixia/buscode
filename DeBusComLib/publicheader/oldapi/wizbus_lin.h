@@ -294,13 +294,6 @@ DEBUS_EXPORT int wbGetLdfEcuList(const char* chnName,
                                      char* ecuName,
                                      wb_uint16_t length);
 /**
- * @brief wbSetLdfHandle：LIN通道与handle建立连接
- * @param chnName：通道名
- * @param handle：与一个通道或者一个数据库相关的句柄
- * @return
- */
-DEBUS_EXPORT int wbSetLdfHandle(const char* chnName,PLdf handle);
-/**
  * @brief wbGetLdfHandle：获取某个通道相关的句柄
  * @param chnName：通道名
  * @param handle：句柄

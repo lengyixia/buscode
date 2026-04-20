@@ -668,39 +668,13 @@ int  SendFrFrameOnce(const char *chnName, const char *frameName, c_uint8_t optio
 
 int  GetFrDbHandle(const char *chnName, PDatabase *handle,int* type)
 {
-  typedef int(*FUNC)(const char*, PDatabase *);
+  typedef int(*FUNC)(const char*, PDatabase *,int*);
   FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetFibexByChn");
   if(!func)
       return GET_DLL_FUNC_ERROR;
-  return func(chnName,handle);
+  return func(chnName,handle,type);
 }
 
-int  SetFrDbHandle(const char *chnName, PDatabase handle,int type)
-{
-    if(!handle) //为清除handle
-    {
-        return UnloadFrDbFile(chnName);
-    }
-    if(!CommInstance->isPortNameValid(chnName))
-        return NO_PORT_FOUND;
-    typedef int(*FUNC)(const char*, PDatabase);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbSetFibexByChn");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret= func(chnName,handle);
-    if(ret)
-        return ret;
-
-    typedef int(*FUNC2)(const char*,std::function<void (int,MessageID &,std::string &)>& func);
-    FUNC2 fun2=(FUNC2)Usermanager->getDatabaseFuncAddr("dbGetChnCalcIdFunc");
-    std::function<void (int,MessageID &id,std::string &framename)> funccallback=nullptr;
-    if(!fun2)
-        return GET_DLL_FUNC_ERROR;
-    ret=fun2(chnName,funccallback);
-    if(ret==SUCCESS)
-        Usermanager->registerIdCalcFunc(chnName,funccallback);
-    return ret;
-}
 
 int  GetAllFrFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][FRAMENAME_LEN], int *number, bool getOutputFrame)
 {

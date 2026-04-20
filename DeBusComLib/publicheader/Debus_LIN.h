@@ -261,13 +261,6 @@ DEBUS_EXPORT int  GetLinEcuListInDb(const char* chnName,
                                      char* ecuName,
                                      c_uint16_t length);
 /**
- * @brief  SetLinDbHandle：LIN通道与handle建立连接
- * @param chnName：通道名
- * @param handle：与一个通道或者一个数据库相关的句柄
- * @return
- */
-DEBUS_EXPORT int  SetLinDbHandle(const char* chnName,PDatabase handle,int type);
-/**
  * @brief  GetLinDbHandle：获取某个通道相关的句柄
  * @param chnName：通道名
  * @param handle：句柄

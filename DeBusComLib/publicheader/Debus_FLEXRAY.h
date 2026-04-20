@@ -250,16 +250,7 @@ DEBUS_EXPORT int  ClearFrRecvCallBack(const c_int8_t *chnName);
  * \return Function execution result，see ReturnCode defined.
  * */
 DEBUS_EXPORT int    LoadFrDbFile(const char* chnName,const char* databasePath);
-/*!
- * set a user opened fibex handle to channel.
- * users should not use the handle when the fibex had ben unloaded.
- * users can cast the handle to class ASAM::FIBEX::File  to use it.
- * users should not delete the handle.
- * \param@in chnName: the chn's name to operate,which is a string end with '\0'
- * \param@in handle : a fibex handle .
- * \return Function execution result，see ReturnCode defined.
- * */
-DEBUS_EXPORT int    SetFrDbHandle(const char* chnName,PDatabase handle,int type=0);
+
 /*!
  *  Unload the loaded fibex database in a channel
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'

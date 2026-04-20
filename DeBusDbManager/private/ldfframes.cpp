@@ -6,7 +6,7 @@ LdfFrames::LdfFrames(const QString &chnName):m_chnName(chnName) {
 
 LdfFrames::~LdfFrames()
 {
-    if(!isUserLdf&&ldfFile)
+    if(ldfFile)
         delete ldfFile;
 }
 
@@ -15,7 +15,6 @@ bool LdfFrames::loadLdf(const char *ldfPath)
     if(!ldfFile)
     {
         ldfFile=new ASAM::LDF::File();
-        isUserLdf=false;
     }
     return ldfFile->load(QString(ldfPath));
 }
@@ -30,13 +29,6 @@ ASAM::LDF::File *LdfFrames::getLdf() const
     return ldfFile;
 }
 
-void LdfFrames::setLdf(ASAM::LDF::File *file)
-{
-    if(ldfFile)
-        return;
-    ldfFile=file;
-    isUserLdf=true;
-}
 
 int LdfFrames::calSignalRawValue(const QString frameName, const QString sigName, const uint8_t *data, const uint16_t len, c_uint64_t &ret)
 {

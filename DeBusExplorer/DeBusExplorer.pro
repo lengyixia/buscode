@@ -12,7 +12,7 @@ CONFIG += c++17
 #版本控制
 MAJOR_VERSION = 2
 MINOR_VERSION = 0
-RELEASE_VERSION = 19d
+RELEASE_VERSION = 20d
 DEFINES += APP_VERSION_MAJOR=$${MAJOR_VERSION}
 DEFINES += APP_VERSION_MINOR=$${MINOR_VERSION}
 DEFINES += APP_VERSION_RELEASE=$${RELEASE_VERSION}
@@ -25,6 +25,7 @@ DEFINES += APP_VERSION_RELEASE=$${RELEASE_VERSION}
 #V2.0.17 修复加载数据库并接收数据时，重新打开项目会导致崩溃问题，修复data window加载项目失败的问题
 #V2.0.18 修复脚本界面发送CAN消息报错问题，修复诊断界面启动任务组，任务组中的任务没使能也会执行的问题
 #V2.0.19 修复保存成ASC 的can日志多了一列，导致别的 软件无法解析问题
+#V2.0.20d 在develop分支编译的，修复加载felxray arxml 会导致崩溃的问题
 APP_VERSION=V$${MAJOR_VERSION}.$${MINOR_VERSION}.$${RELEASE_VERSION}
 VERSION_HEADER = $$PWD/version_auto.h
 system(echo //justtoupdateversion$${APP_VERSION}>$${VERSION_HEADER})

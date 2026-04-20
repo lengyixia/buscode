@@ -36,11 +36,10 @@ extern "C" {
 
 //Flexray
     int  DEBUS_DATABASE_EXPORT dbLoadFibexFile(const char* chnName,const char* fibexPath);
-    int  DEBUS_DATABASE_EXPORT dbSetFibexByChn(const char* chnName,PFibex pfibex);
 
 
     int  DEBUS_DATABASE_EXPORT dbUnloadFibexFile(const char* chnName);
-    int  DEBUS_DATABASE_EXPORT dbGetFibexByChn(const char* chnName,PFibex* pfibex);
+    int  DEBUS_DATABASE_EXPORT dbGetFibexByChn(const char* chnName,PFibex* pfibex,int* type);
 
 
     int  DEBUS_DATABASE_EXPORT dbGetFibexEcuList(const char* chnName,
@@ -156,9 +155,8 @@ extern "C" {
 
     //CAN
     int  DEBUS_DATABASE_EXPORT dbLoadDbcFile(const char* chnName,const char* dbcPath);
-    int  DEBUS_DATABASE_EXPORT dbSetDbcByChn(const char* chnName,PDbc pdbc);
     int  DEBUS_DATABASE_EXPORT dbUnloadDbcFile(const char* chnName);
-    int  DEBUS_DATABASE_EXPORT dbGetDbcByChn(const char* chnName,PDbc* pdbc);
+    int  DEBUS_DATABASE_EXPORT dbGetDbcByChn(const char* chnName,PDbc* pdbc,int* type);
     int  DEBUS_DATABASE_EXPORT dbGetDbcEcuList(const char* chnName,
                                                  char* ecuName,
                                                  c_uint16_t length);
@@ -234,8 +232,7 @@ extern "C" {
      int  DEBUS_DATABASE_EXPORT dbGetLdfEcuList(const char* chnName,
                                           char* ecuName,
                                           c_uint16_t length);
-     int  DEBUS_DATABASE_EXPORT dbSetLdfHandle(const char* chnName,PLdf handle);
-     int  DEBUS_DATABASE_EXPORT dbGetLdfHandle(const char* chnName,PLdf* handle);
+     int  DEBUS_DATABASE_EXPORT dbGetLdfHandle(const char* chnName,PLdf* handl,int* type);
 
      int  DEBUS_DATABASE_EXPORT dbChangeLinSignalRawValue(const char* chnName,
                                                     const char *frameName,

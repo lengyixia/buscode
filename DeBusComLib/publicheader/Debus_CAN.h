@@ -393,13 +393,6 @@ DEBUS_EXPORT int  UnloadCanDbFile(const char* chnName);
 DEBUS_EXPORT int  GetCanEcuListInDb(const char* chnName,
                                        char* ecuName,
                                        c_uint16_t length);
-/*!
- * \brief  SetCanDbHandle 创建通道与DBC句柄的对应关系
- * \param chnName CAN 通道名 CAN1
- * \param handle DBC 句柄，与某个通道对应
- * \return Function execution result，see ReturnCode defined.
- */
-DEBUS_EXPORT int  SetCanDbHandle(const char* chnName,PDatabase handle,int handleType=0);
 
 /*!
  * \brief  GetCanDbHandle 通过通道名获取对应的句柄

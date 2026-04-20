@@ -55,13 +55,10 @@ ChnFibex::~ChnFibex()
 {
     FBFramesInfoMap.clear();
     FBFrmsInNodeMap.clear();
-    if(!isUserFibex)
-    {
-        if(fibexFile)
-            delete fibexFile;
-        if(autosarArxmlFile)
-            delete autosarArxmlFile;
-    }
+    if(fibexFile)
+        delete fibexFile;
+    if(autosarArxmlFile)
+        delete autosarArxmlFile;
 }
 
 bool ChnFibex::loadFibex(const char *fibexPath)
@@ -69,7 +66,7 @@ bool ChnFibex::loadFibex(const char *fibexPath)
     QString path(fibexPath);
     if(path.endsWith(".xml"))
     {
-        if(autosarArxmlFile&&!isUserFibex)
+        if(autosarArxmlFile)
         {
             delete autosarArxmlFile;
             autosarArxmlFile=nullptr;
@@ -101,7 +98,7 @@ bool ChnFibex::loadFibex(const char *fibexPath)
     }
     else if(path.endsWith(".arxml"))
     {
-        if(!isUserFibex&&fibexFile)
+        if(fibexFile)
         {
             delete fibexFile;
             fibexFile=nullptr;
@@ -181,63 +178,29 @@ int ChnFibex::calSignalPhyValue(const QString &frameName, const QString &sigName
     return OTHER_UNKNOWN_ERROR;
 }
 
+int ChnFibex::fibexHandle(void ** p, int & type)
+{
+    if(fibexFile)
+    {
+        *p=fibexFile;
+        type=0;
+        return SUCCESS;
+    }
+    if(autosarArxmlFile)
+    {
+        *p=autosarArxmlFile;
+        type=1;
+        return SUCCESS;
+    }
+    return DATABASE_NOT_LOADED;
+}
+
 
 void coutVectorData(const std::vector<uint8_t> &data, const std::string &head)
 {
     qDebug()<<QString::fromStdString(head)<<QByteArray((char*)data.data(),data.size()).toHex(' ');
 }
 
-void ChnFibex::setFibex(File *file)
-{
-    FBFramesInfoMap.clear();
-    FBFrmsInNodeMap.clear();
-
-    if(!isUserFibex&&fibexFile)
-        delete fibexFile;
-    if(!isUserFibex&&autosarArxmlFile)
-    {
-        delete autosarArxmlFile;
-        autosarArxmlFile=nullptr;
-    }
-
-    fibexFile=file;
-    for (auto& node : fibexFile->fibex()->m_ecus) {
-        for (auto& pFrame : node->m_inputFrames) {
-            FBFrmsInNodeMap[node->name()].inputFrames.insert(pFrame->name(), pFrame);
-        }
-        for (auto& pFrame : node->m_outputFrames) {
-            FBFrmsInNodeMap[node->name()].outputFrames.insert(pFrame->name(), pFrame);
-        }
-    }
-    for (auto& pFrame : fibexFile->fibex()->m_frames) {
-        FBFramesInfoMap.insert(pFrame->name(), pFrame);
-    }
-    isUserFibex=true;
-}
-
-void ChnFibex::setAutosarArxmlHandle(AutosarArxmlHandle *file)
-{
-    FBFramesInfoMap.clear();
-    FBFrmsInNodeMap.clear();
-
-    if(!isUserFibex&&fibexFile)
-    {
-        delete fibexFile;
-        fibexFile=nullptr;
-    }
-    if(!isUserFibex&&autosarArxmlFile)
-    {
-        delete autosarArxmlFile;
-    }
-
-    autosarArxmlFile=file;
-    isUserFibex=true;
-}
-
-File *ChnFibex::fibexHandle()
-{
-    return fibexFile;
-}
 
 void ChnFibex::getFrEcuList(QStringList& list)
 {

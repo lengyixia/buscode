@@ -706,38 +706,14 @@ int  GetLinEcuListInDb(const char *chnName, char *ecuName, c_uint16_t length)
     return ret;
 }
 
-int  SetLinDbHandle(const char *chnName, PDatabase handle,int type)
-{
-    if(!handle) //为清除handle
-    {
-        return UnloadLinDbFile(chnName);
-    }
-    typedef int(*FUNC)(const char *,  PDatabase );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbSetLdfHandle");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,handle);
-    if(ret)
-        return ret;
-
-    typedef int(*FUNC2)(const char*,std::function<void (int,MessageID &,std::string &)>& func);
-    FUNC2 fun2=(FUNC2)Usermanager->getDatabaseFuncAddr("dbGetLinChnCalcIdFunc");
-    std::function<void (int,MessageID &id,std::string &framename)> funccallback=nullptr;
-    if(!fun2)
-        return GET_DLL_FUNC_ERROR;
-    ret=fun2(chnName,funccallback);
-    if(ret==SUCCESS)
-        Usermanager->registerIdCalcFunc(chnName,funccallback);
-    return ret;
-}
 
 int  GetLinDbHandle(const char *chnName, PDatabase *handle,int* type)
 {
-    typedef int(*FUNC)(const char *, PDatabase* );
+    typedef int(*FUNC)(const char *, PDatabase* ,int*);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetLdfHandle");
     if(!func)
         return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,handle);
+    int ret=func(chnName,handle,type);
     return ret;
 }
 

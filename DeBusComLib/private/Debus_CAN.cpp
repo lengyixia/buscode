@@ -1109,11 +1109,11 @@ int  SetCanDbHandle(const char *chnName, PDatabase handle,int handleType)
 
 int  GetCanDbHandle(const char *chnName, PDatabase *handle,int* handleType)
 {
-    typedef int(*FUNC)(const char *, PDatabase* );
+    typedef int(*FUNC)(const char *, PDatabase*,int*);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetDbcByChn");
     if(!func)
         return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,handle);
+    int ret=func(chnName,handle,handleType);
     return ret;
 }
 

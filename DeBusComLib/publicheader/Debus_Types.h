@@ -95,6 +95,7 @@ enum ReturnCode{
     UNKNOWN_DATABASE_TYPE      =         -130,             //信号名没找到
     PDU_OF_SIGNAL_PARSE_FAIL   =         -131,          //信号所属的PDU解析失败
     OTHER_UNKNOWN_ERROR        =         -132,          //信号所属的PDU解析失败
+    TYPE_NOT_SUPPORT           =         -133,          //信号所属的PDU解析失败
 
     //LIN  Schedule
     SCHEDULE_TABLE_IS_EMPTY    =          -201,
