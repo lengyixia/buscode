@@ -209,12 +209,6 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                     delete autosarArxmlHandle;
                     autosarArxmlHandle = nullptr;
                 }
-                QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                auto ret{SetCanDbHandle(realChannel.toUtf8().data(),autosarArxmlHandle,0)};
-                if(ReturnCode::SUCCESS!=ret)
-                {
-                    qWarning()<<"SetCanDbHandle:"<<ret;
-                }
             }
             else
             {
@@ -231,13 +225,6 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                     noticeFunction(0);
                     delete file;
                     file = nullptr;
-                }
-                //解析结果发送到SDK
-                QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                auto ret{SetCanDbHandle(realChannel.toUtf8().data(),file,0)};
-                if(ReturnCode::SUCCESS!=ret)
-                {
-                    qWarning()<<"SetCanDbHandle:"<<ret;
                 }
             }
 
@@ -258,24 +245,12 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                         m_arxmlFilePathMap.insert(chn.name,dbName);
                         emit networkArxmlUpdated(m_arxmlFileMap[chn].second,chn);
                         noticeFunction(1);
-                        QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                        auto ret{SetCanDbHandle(realChannel.toUtf8().data(),autosarArxmlHandle,0)};
-                        if(ReturnCode::SUCCESS!=ret)
-                        {
-                            qWarning()<<"SetCanDbHandle:"<<ret;
-                        }
                     }
                     else
                     {
                         m_arxmlFileMap[chn]=qMakePair(NotLoad,nullptr);
                         noticeFunction(0);
                         delete autosarArxmlHandle;
-                        QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                        auto ret{SetCanDbHandle(realChannel.toUtf8().data(),nullptr,0)};
-                        if(ReturnCode::SUCCESS!=ret)
-                        {
-                            qWarning()<<"SetCanDbHandle:"<<ret;
-                        }
                     }
                     watcher->deleteLater();
                 });
@@ -295,26 +270,12 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                         m_dbFilePathMap.insert(chn.name,dbName);
                         emit networkDbUpdated(m_dbFileMap[chn].second,chn);
                         noticeFunction(1);
-                        const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                        if(!rChnName.isEmpty())
-                        {
-                            int ret = 0;
-                            ret = SetCanDbHandle(rChnName.toLatin1().data(),file);
-
-                        }
                     }
                     else
                     {
                         m_dbFileMap[chn] = qMakePair(NotLoad,nullptr);
                         noticeFunction(0);
                         delete file;
-                        const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                        if(!rChnName.isEmpty())
-                        {
-                            int ret = 0;
-                            ret = SetCanDbHandle(rChnName.toLatin1().data(),nullptr);
-
-                        }
                     }
 
                     watcher->deleteLater();
@@ -345,12 +306,6 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                     autosarArxmlHandle = nullptr;
                     noticeFunction(0);
                 }
-                QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                auto ret{SetLinDbHandle(realChannel.toUtf8().data(),autosarArxmlHandle,0)};
-                if(ReturnCode::SUCCESS!=ret)
-                {
-                    qWarning()<<"SetLinDbHandle:"<<ret;
-                }
             }
             else
             {
@@ -367,13 +322,6 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                     delete file;
                     file = nullptr;
                     noticeFunction(0);
-                }
-                //解析结果发送到SDK
-                QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                auto ret{SetLinDbHandle(realChannel.toUtf8().data(),file,0)};
-                if(ReturnCode::SUCCESS!=ret)
-                {
-                    qWarning()<<"SetLinDbHandle:"<<ret;
                 }
             }
         }
@@ -393,26 +341,12 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                         m_arxmlFilePathMap.insert(chn.name,dbName);
                         emit networkDbUpdated(m_dbFileMap[chn].second,chn);
                         noticeFunction(1);
-                        const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                        if(!rChnName.isEmpty())
-                        {
-                            int ret = 0;
-                            ret = SetLinDbHandle(rChnName.toLatin1().data(),autosarArxmlHandle,0);
-
-                        }
                     }
                     else
                     {
                         m_arxmlFileMap[chn] = qMakePair(NotLoad,nullptr);
                         delete autosarArxmlHandle;
                         noticeFunction(0);
-                        const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                        if(!rChnName.isEmpty())
-                        {
-                            int ret = 0;
-                            ret = SetLinDbHandle(rChnName.toLatin1().data(),nullptr,0);
-
-                        }
                     }
                     watch->deleteLater();
                 });
@@ -432,26 +366,12 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                         m_dbFileMap[chn] = qMakePair(Loaded,(void*)file);
                         m_dbFilePathMap.insert(chn.name,dbName);
                         emit networkDbUpdated(m_dbFileMap[chn].second,chn);
-                        const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                        if(!rChnName.isEmpty())
-                        {
-                            int ret = 0;
-                            ret = SetLinDbHandle(rChnName.toLatin1().data(),file,0);
-
-                        }
                     }
                     else
                     {
                         m_dbFileMap[chn] = qMakePair(NotLoad,nullptr);
                         delete file;
                         noticeFunction(0);
-                        const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                        if(!rChnName.isEmpty())
-                        {
-                            int ret = 0;
-                            ret = SetLinDbHandle(rChnName.toLatin1().data(),nullptr,0);
-
-                        }
                     }
                     watch->deleteLater();
                 });
@@ -475,23 +395,11 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                     m_arxmlFilePathMap.insert(chn.name,dbName);
                     emit networkArxmlUpdated(m_arxmlFileMap[chn].second,chn);
                     noticeFunction(1);
-
-                    if(!rChnName.isEmpty())
-                    {
-                        int ret = 0;
-                        ret = SetFrDbHandle(rChnName.toLatin1().data(),autosarArxmlHandle);
-                    }
                 }
                 else
                 {
                     delete autosarArxmlHandle;
                     noticeFunction(0);
-
-                    if(!rChnName.isEmpty())
-                    {
-                        int ret = 0;
-                        ret = SetFrDbHandle(rChnName.toLatin1().data(),nullptr);
-                    }
                 }
             }
             else
@@ -504,22 +412,11 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                     m_dbFileMap[chn] = qMakePair(Loaded,(void*)file);
                     m_dbFilePathMap.insert(chn.name,dbName);
                     emit networkDbUpdated(m_dbFileMap[chn].second,chn);
-                    //把数据库指针交给sdk
-                    if(!rChnName.isEmpty())
-                    {
-                        int ret = 0;
-                        ret = SetFrDbHandle(rChnName.toLatin1().data(),file);
-                    }
                 }
                 else
                 {
                     delete file;
                     noticeFunction(0);
-                    if(!rChnName.isEmpty())
-                    {
-                        int ret = 0;
-                        ret = SetFrDbHandle(rChnName.toLatin1().data(),nullptr);
-                    }
                 }
 
             }
@@ -541,22 +438,12 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                         m_arxmlFilePathMap.insert(chn.name,dbName);
                         noticeFunction(1);
                         emit networkArxmlUpdated(m_arxmlFileMap[chn].second,chn);
-                        if(!rChnName.isEmpty())
-                        {
-                            int ret = 0;
-                            ret = SetFrDbHandle(rChnName.toLatin1().data(),autosarArxmlHandle);
-                        }
                     }
                     else
                     {
                         m_arxmlFileMap[chn] = qMakePair(NotLoad,(void*)nullptr);
                         delete autosarArxmlHandle;
                         noticeFunction(0);
-                        if(!rChnName.isEmpty())
-                        {
-                            int ret = 0;
-                            ret = SetFrDbHandle(rChnName.toLatin1().data(),nullptr);
-                        }
                     }
                     watch->deleteLater();
                 });
@@ -575,25 +462,11 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                         m_dbFileMap[chn] = qMakePair(Loaded,(void*)file);
                         m_dbFilePathMap.insert(chn.name,dbName);
                         emit networkDbUpdated(m_dbFileMap[chn].second,chn);
-                        //把数据库指针交给sdk
-
-                        if(!rChnName.isEmpty())
-                        {
-                            int ret = 0;
-                            ret = SetFrDbHandle(rChnName.toLatin1().data(),file);
-
-                        }
                     }
                     else{
                         m_dbFileMap[chn] = qMakePair(NotLoad,(void*)nullptr);
                         delete file;
                         noticeFunction(0);
-                        if(!rChnName.isEmpty())
-                        {
-                            int ret = 0;
-                            ret = SetFrDbHandle(rChnName.toLatin1().data(),nullptr);
-
-                        }
                     }
                     watch->deleteLater();
                 });
@@ -613,13 +486,6 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
     if(m_dbFileMap.value(chn,qMakePair(NotLoad,nullptr)).first!=Loaded&&(m_arxmlFileMap.value(chn,qMakePair(NotLoad,nullptr)).first!=Loaded)) return;
     if(chn.type==CAN)
     {
-        //删除已经发送给SDK的解析结果
-        QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-        auto ret{SetCanDbHandle(realChannel.toUtf8().data(),nullptr,0)};
-        if(ReturnCode::SUCCESS!=ret)
-        {
-            qWarning()<<"SetCanDbHandle:"<<ret;
-        }
         Vector::DBC::DbcFile *file = (Vector::DBC::DbcFile *)m_dbFileMap[chn].second;
         AutosarArxmlHandle *arxmlHanlde=(AutosarArxmlHandle *)m_arxmlFileMap[chn].second;
         m_arxmlFileMap.remove(chn);
@@ -630,12 +496,6 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
     }
     else if(chn.type==LIN)
     {
-        QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-        auto ret{SetLinDbHandle(realChannel.toUtf8().data(),nullptr,0)};
-        if(ReturnCode::SUCCESS!=ret)
-        {
-            qWarning()<<"SetLinDbHandle:"<<ret;
-        }
 
         ASAM::LDF::File *file = (ASAM::LDF::File *)m_dbFileMap[chn].second;
         AutosarArxmlHandle *arxmlHanlde=(AutosarArxmlHandle *)m_arxmlFileMap[chn].second;
