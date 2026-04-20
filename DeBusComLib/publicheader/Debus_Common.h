@@ -688,6 +688,21 @@ DEBUS_EXPORT int calcUdsKeyFromSeed(const char* dllPath,
                                         c_uint16_t keyBufferLen,
                                         c_uint16_t* actrualkeyLen);
 
+/// @date: 2026.04.20 change by mahg
+/// @brief:当用户提供的dll是C#编译的，使用C++编译的程序直接调dll计算key耗时比较多，此时需启动一个C#程序来调用dll
+DEBUS_EXPORT int startCSCalcKeyServer(const char* exepath,int tcpServerPort,const char* dllPath);
+
+DEBUS_EXPORT int calcUdsKeyFromSeedFromCSServer(
+                                    c_uint8_t* seed,
+                                    c_uint16_t seedLen,
+                                    c_uint32_t accType,
+                                    const char* iPvariantData, //变体标识
+                                    const char* iOptData, //扩展参数，可为字符串
+                                    c_int32_t* calRet,
+                                    c_uint8_t* keyBuffer,
+                                    c_uint16_t keyBufferLen,
+                                    c_uint16_t* actrualkeyLen);
+
 #ifdef __cplusplus
 } // extern "C"
 #endif

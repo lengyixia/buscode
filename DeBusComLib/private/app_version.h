@@ -19,7 +19,9 @@ namespace Constants {
 /// @brief:1.6.0 :修改devsetting中的wbSetiEngineHighSpeedEnable接口为SetDevDriverWorkMode，默认为高速模式
 /// @date: 2026.04.16 change by mag
 /// @brief:1.6.1:添加一个修改LIN调度表中数据的接口
-#define APP_VERSION 1.6.1
+/// @date: 2026.04.20 change by mahg
+/// @brief:V1.6.2: 修改错误定义，修复一个错误码重复定义的问题，blf log错误改为700开始
+#define APP_VERSION 1.6.2
 
 
 #define APP_VERSION_STR STRINGIFY(APP_VERSION)

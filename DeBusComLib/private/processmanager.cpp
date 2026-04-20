@@ -10,7 +10,8 @@ using namespace std;
 
 
 #if defined(__WIN32__)
-const char* DevManagerName="iEngine_Pro.exe";
+const char* DevManagerName = "iEngine_Pro.exe";
+const char* CSCalcUdsKeyExeName = "UdsCalcKeyFromSeed_CS.exe";
 #include <windows.h>
 #include <tlhelp32.h>
 
@@ -227,3 +228,88 @@ bool launch_DeBusManager(const char *iEnginePath,bool asService) {
     return true;
 }
 #endif
+
+bool launch_CSCalcKeyServer(const char *exePath, int port, const char *dllPath)
+{
+    bool hasStart = false;
+    HANDLE hToolHelp32Snapshot;
+    hToolHelp32Snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    PROCESSENTRY32 pe = {};
+    pe.dwSize= sizeof(PROCESSENTRY32);
+    BOOL  isSuccess = Process32First(hToolHelp32Snapshot, &pe);
+    while (isSuccess)
+    {
+        size_t len = WideCharToMultiByte(CP_ACP, 0, pe.szExeFile, wcslen(pe.szExeFile), NULL, 0, NULL, NULL);
+        char *des = (char *)malloc(sizeof(char) * (len + 1));
+        WideCharToMultiByte(CP_ACP, 0, pe.szExeFile, wcslen(pe.szExeFile), des, len, NULL, NULL);
+        des[len] = '\0';
+        if (!strcmp(des, CSCalcUdsKeyExeName))
+        {
+            hasStart = true;
+            free(des);
+            break;
+        }
+        free(des);
+        isSuccess = Process32Next(hToolHelp32Snapshot, &pe);
+    }
+    CloseHandle(hToolHelp32Snapshot);
+    if(!hasStart)
+    {
+        cout<<"CSCalcUdsKeyServer is not running"<<endl;
+        STARTUPINFO si = {};
+        si.cb=sizeof(STARTUPINFO);
+        si.dwFlags = STARTF_USESHOWWINDOW;
+        si.wShowWindow = SW_SHOW;
+        PROCESS_INFORMATION pi={};
+        std::string processName(CSCalcUdsKeyExeName);
+        si.dwFlags = STARTF_USESHOWWINDOW;	// 指定wShowWindow成员有效
+        si.wShowWindow = TRUE;			// 此成员设为TRUE的话则显示新建进程的主窗口，
+        std::wstring wstr=Utf8ToWchar(processName);
+        if(wstr.empty()) //字符转化失败
+            return false;
+        DWORD dwCreateFlags = 0;
+        // 仅在子进程是控制台程序时用CREATE_NEW_PROCESS_GROUP，否则禁用
+        // 优先用CREATE_BREAKAWAY_FROM_JOB替代，更适配无控制台场景
+        dwCreateFlags = DETACHED_PROCESS          // 脱离控制台
+                        | CREATE_BREAKAWAY_FROM_JOB // 彻底脱离LabVIEW的作业对象
+                        | CREATE_UNICODE_ENVIRONMENT // 避免编码冲突
+                        | CREATE_NO_WINDOW;         // 禁用控制台窗口（替代冲突的CREATE_NEW_PROCESS_GROUP）
+        //参数前必须有个空格
+        std::wstring argv=L" ";
+        argv.append(std::to_wstring(port));
+        argv.append(L" ");
+        wstr += std::wstring(dllPath, dllPath + strlen(dllPath));
+        bool ret=::CreateProcess(wstr.c_str(),
+                                   const_cast<LPWSTR>(argv.c_str()),
+                                   NULL,
+                                   NULL,
+                                   false,
+                                   dwCreateFlags,
+                                   NULL,
+                                   NULL,
+                                   &si,
+                                   &pi
+                                   );
+        if(ret)
+        {
+            if(pi.hThread != NULL && pi.hThread != INVALID_HANDLE_VALUE)
+            {
+                CloseHandle(pi.hThread);
+                pi.hThread=nullptr;
+            }
+            if (pi.hProcess != NULL && pi.hProcess != INVALID_HANDLE_VALUE)
+            {
+                CloseHandle(pi.hProcess);
+                pi.hProcess=nullptr;
+            }
+
+
+        }
+        return ret;
+    }
+    else
+    {
+
+    }
+
+}
