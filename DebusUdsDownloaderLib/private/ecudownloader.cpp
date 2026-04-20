@@ -293,10 +293,20 @@ int EcuDownLoader::enterDownLoadSession()
     }
     else
     {
+<<<<<<< HEAD
         ret = calcUdsKeyFromSeed(diagnoseParameter.unlockParameter.calcKeyDllPath.data(), (c_uint8_t*)responseData.data(), responseData.size(), 1, diagnoseParameter.unlockParameter.calcKeyVariant.data(), diagnoseParameter.unlockParameter.calcOption.data(), &calret, (c_uint8_t*)key.data(), key.size(), &keysize);
+=======
+        ret = calcUdsKeyFromSeed(diagnoseParameter.unlockParameter.calcKeyDllPath.data(), (c_uint8_t*)responseData.data(), responseData.size(), 2,
+                                 diagnoseParameter.unlockParameter.calcKeyVariant.data(),
+                                 diagnoseParameter.unlockParameter.calcOption.data(),
+                                 &calret,
+                                 (c_uint8_t*)key.data(),
+                                 key.size(),
+                                 &keysize);
+>>>>>>> 4f9479cb228b2bf1aa99ac595eb4cac4d4c0de84
         if (ret)
         {
-            runProgramCallback("Unlock fail", CALC_KEY_ERROR, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+            runProgramCallback("Calc Key fail", CALC_KEY_ERROR, DyUdsDownloadLib::ProgramState::PROGRAMMING);
             return DyUdsDownloadLib::RESULT::CALC_KEY_ERROR;
         }
         key.resize(keysize);
