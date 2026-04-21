@@ -11,8 +11,10 @@ DbcFrames::DbcFrames(const QString &chnName):m_chnName(chnName)
 
 DbcFrames::~DbcFrames()
 {
-    if(!isUserDbc&&pDbcFile)
+    if(pDbcFile)
         delete pDbcFile;
+    if(autosarArxmlFile)
+        delete autosarArxmlFile;
 }
 
 bool DbcFrames::loadDbc(const char *dbcPath)
@@ -20,7 +22,7 @@ bool DbcFrames::loadDbc(const char *dbcPath)
     QString filename(dbcPath);
     if(filename.endsWith(".dbc"))
     {
-        if(autosarArxmlFile&&!isUserDbc)
+        if(autosarArxmlFile)
         {
             delete autosarArxmlFile;
             autosarArxmlFile=nullptr;
@@ -28,7 +30,6 @@ bool DbcFrames::loadDbc(const char *dbcPath)
         if(!pDbcFile)
         {
             pDbcFile=new Vector::DBC::DbcFile();
-            isUserDbc=false;
         }
         auto ret=  pDbcFile->load(QString(dbcPath));
         if((int)ret<0)
@@ -37,7 +38,7 @@ bool DbcFrames::loadDbc(const char *dbcPath)
     }
     else if(filename.endsWith(".arxml"))
     {
-        if(!isUserDbc&&pDbcFile)
+        if(pDbcFile)
         {
             delete pDbcFile;
             pDbcFile=nullptr;
@@ -55,18 +56,23 @@ std::function<void (int,MessageID &, std::string &)> DbcFrames::getCalcIdFunc()
     return std::bind(&DbcFrames::CalcCanMsgById,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3);
 }
 
-Vector::DBC::DbcFile *DbcFrames::getDbc() const
+int DbcFrames::getDbc(void **p, int &type) const
 {
-    return pDbcFile;
+    if(pDbcFile)
+    {
+        *p=pDbcFile;
+        type=0;
+        return SUCCESS;
+    }
+    if(autosarArxmlFile)
+    {
+        *p=autosarArxmlFile;
+        type=1;
+        return SUCCESS;
+    }
+    return DATABASE_NOT_LOADED;
 }
 
-void DbcFrames::setDbc(Vector::DBC::DbcFile *file)
-{
-    if(pDbcFile||autosarArxmlFile)
-        return;
-    pDbcFile=file;
-    isUserDbc=true;
-}
 
 int DbcFrames::calSignalRawValue(const QString &frameName, const QString& sigName, const uint8_t *data, const uint16_t len, c_uint64_t &ret)
 {

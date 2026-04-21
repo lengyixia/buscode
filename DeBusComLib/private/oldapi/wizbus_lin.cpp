@@ -133,11 +133,6 @@ int wbGetLdfEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
     return GetLinEcuListInDb(chnName,ecuName,length);
 }
 
-int wbSetLdfHandle(const char *chnName, PLdf handle)
-{
-    return SetLinDbHandle(chnName,handle,0);
-}
-
 int wbGetLdfHandle(const char *chnName, PLdf *handle)
 {
     int type;

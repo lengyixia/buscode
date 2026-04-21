@@ -1641,7 +1641,7 @@ void parseReturnCodeToString(int ret, CodeString str)
         sprintf(str, "GET_MSG_1500_NULL");
         return;
     default:
-        sprintf(str, "UNKNOWN_ERROR_CODE");
+        sprintf(str, "UNKNOWN_ERROR_CODE:%d",ret);
         return;
     }
 }
@@ -1680,4 +1680,9 @@ int SendMsgExt(const c_int8_t *chnName,
 {
     TxDataMessage msg{msgId,dataLen,data,option};
     return SendMsg(chnName,&msg);
+}
+
+int startCSCalcKeyServer(const char *exepath, int tcpServerPort, const char *dllPath)
+{
+
 }

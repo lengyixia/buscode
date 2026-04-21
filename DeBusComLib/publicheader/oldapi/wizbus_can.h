@@ -440,13 +440,6 @@ DEBUS_EXPORT int wbUnloadDbcFile(const char* chnName);
 DEBUS_EXPORT int wbGetDbcEcuList(const char* chnName,
                                        char* ecuName,
                                        wb_uint16_t length);
-/*!
- * \brief wbSetDbcHandle 创建通道与DBC句柄的对应关系
- * \param chnName CAN 通道名 CAN1
- * \param handle DBC 句柄，与某个通道对应
- * \return Function execution result，see wizbus_error.h defined.
- */
-DEBUS_EXPORT int wbSetDbcHandle(const char* chnName,PDbc handle);
 
 /*!
  * \brief wbGetDbcHandle 通过通道名获取对应的句柄

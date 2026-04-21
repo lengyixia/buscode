@@ -218,7 +218,7 @@ int dbUnloadFibexFile(const char *chnName)
     return SUCCESS;
 }
 
-int dbGetFibexByChn(const char *chnName, PFibex *pfibex)
+int dbGetFibexByChn(const char *chnName, PFibex *pfibex, int *type)
 {
     if(!pfibex)
         return ERR_FUNCTION_WRONG_PARAMIT;
@@ -227,8 +227,7 @@ int dbGetFibexByChn(const char *chnName, PFibex *pfibex)
         *pfibex=nullptr;
         return DATABASE_NOT_LOADED;
     }
-    *pfibex= ChnFibexMap[chnName]->fibexHandle();
-    return SUCCESS;
+    return ChnFibexMap[chnName]->fibexHandle(pfibex,*type);
 }
 
 int dbGetFibexEcuList(const char *chnName, char *ecuName, c_uint16_t length)
@@ -253,7 +252,14 @@ int dbSaveEcuParaToFile(const char *chnName, const char *ecuName, const char *fi
         return DATABASE_NOT_LOADED;
     /// @date: 2025.10.29 change by mahg
     /// @brief:后续需要添加支持autosar功能
-    auto file =ChnFibexMap[name]->fibexHandle() ;
+    PFibex f;
+    int type;
+    int ret=ChnFibexMap[name]->fibexHandle(&f,type) ;
+    if(ret)
+        return ret;
+    if(type)
+        return TYPE_NOT_SUPPORT;
+    ASAM::FIBEX::File* file=static_cast<ASAM::FIBEX::File*>(f);
     if(file->fibex()==nullptr)
         return OPEN_DATABASE_FILE_FAIL;
     auto cluster=file->fibex()->getFirstCluster();
@@ -573,11 +579,14 @@ int dbMkSetFrProtocolParaCmd(const char *portname, const char *ecuname, c_uint8_
     QString name(portname);
     if(!ChnFibexMap.contains(name))
         return DATABASE_NOT_LOADED;
-    /// @date: 2025.10.29 change by mahg
-    /// @brief:后续需要添加支持autosar功能
-    auto file =ChnFibexMap[name]->fibexHandle() ;
-    if(file->filename().isEmpty())
-        return OPEN_DATABASE_FILE_FAIL;
+    PFibex f;
+    int type;
+    int ret=ChnFibexMap[name]->fibexHandle(&f,type) ;
+    if(ret)
+        return ret;
+    if(type)
+        return TYPE_NOT_SUPPORT;
+    ASAM::FIBEX::File* file=static_cast<ASAM::FIBEX::File*>(f);
     auto cluster=file->fibex()->getFirstCluster();
     if(!cluster||!cluster->m_frCluster)
         return DATABASE_PARSE_FAIL;
@@ -890,16 +899,6 @@ int dbGetFrameRawData(const char *chnName, const char *frameName, uByteArray &da
     return pf->generateData(frameName,data);
 }
 
-int dbSetFibexByChn(const char *chnName, PFibex pfibex)
-{
-    QString name(chnName);
-    if(ChnFibexMap.contains(name))
-        return DATABASE_ALREADY_LOADED;
-    pFbFrames frame(new ChnFibex(chnName));
-    frame->setFibex((ASAM::FIBEX::File*)pfibex);
-    ChnFibexMap[QString(chnName)]=frame;
-    return SUCCESS;
-}
 
 int dbMkStartSendFrameDataCmd(const char *chnName,
                               int slotid,
@@ -958,16 +957,6 @@ int dbLoadDbcFile(const char *chnName, const char *dbcPath)
     return DATABASE_PARSE_FAIL;
 }
 
-int dbSetDbcByChn(const char *chnName, PDbc pdbc)
-{
-    QString name(chnName);
-    if(ChnDbcMap.contains(name))
-        return DATABASE_ALREADY_LOADED;
-    pDbcFrames frame(new DbcFrames(chnName));
-    frame->setDbc(static_cast<Vector::DBC::DbcFile*>(pdbc));
-    ChnDbcMap[QString(chnName)]=frame;
-    return SUCCESS;
-}
 
 int dbUnloadDbcFile(const char *chnName)
 {
@@ -975,7 +964,7 @@ int dbUnloadDbcFile(const char *chnName)
     return SUCCESS;
 }
 
-int dbGetDbcByChn(const char *chnName, PDbc *pdbc)
+int dbGetDbcByChn(const char *chnName, PDbc *pdbc,int* type)
 {
     if(!pdbc)
         return ERR_FUNCTION_WRONG_PARAMIT;
@@ -984,7 +973,7 @@ int dbGetDbcByChn(const char *chnName, PDbc *pdbc)
         *pdbc=nullptr;
         return DATABASE_NOT_LOADED;
     }
-    *pdbc= ChnDbcMap[chnName]->getDbc();
+    return ChnDbcMap[chnName]->getDbc(pdbc,*type);
     return SUCCESS;
 }
 
@@ -994,7 +983,14 @@ int dbGetDbcEcuList(const char *chnName, char *ecuName, c_uint16_t length)
     QString name(chnName);
     if(!ChnDbcMap.contains(name))
         return DATABASE_NOT_LOADED;
-    auto file =ChnDbcMap[name]->getDbc() ;
+    PDbc p;
+    int type;
+    int ret=ChnDbcMap[name]->getDbc(&p,type) ;
+    if(ret)
+        return ret;
+    if(type)
+        return TYPE_NOT_SUPPORT;
+    Vector::DBC::DbcFile* file=static_cast<Vector::DBC::DbcFile*>(p);
     if(file->filename().isEmpty())
         return OPEN_DATABASE_FILE_FAIL;
     auto list=file->network()->nodes.keys();
@@ -1053,7 +1049,14 @@ int dbGetAllCanFrameNames(const char *chnName, char msgsName[][120], int *number
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
         return DATABASE_NOT_LOADED;
-    auto file =ChnDbcMap[chnName]->getDbc() ;
+    PDbc p;
+    int type;
+    int ret=ChnDbcMap[chnName]->getDbc(&p,type) ;
+    if(ret)
+        return ret;
+    if(type)
+        return TYPE_NOT_SUPPORT;
+    Vector::DBC::DbcFile* file=static_cast<Vector::DBC::DbcFile*>(p);
     if(file->filename().isEmpty())
         return OPEN_DATABASE_FILE_FAIL;
     if(file->network()->messages.size()>*number)
@@ -1077,7 +1080,14 @@ int dbGetAllCanFrameNamesInEcu(const char *chnName, const char *ecuName, char ms
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
         return DATABASE_NOT_LOADED;
-    auto file =ChnDbcMap[chnName]->getDbc() ;
+    PDbc p;
+    int type;
+    int ret=ChnDbcMap[chnName]->getDbc(&p,type) ;
+    if(ret)
+        return ret;
+    if(type)
+        return TYPE_NOT_SUPPORT;
+    Vector::DBC::DbcFile* file=static_cast<Vector::DBC::DbcFile*>(p);
     if(file->filename().isEmpty())
         return OPEN_DATABASE_FILE_FAIL;
     if(!file->network()->nodes.contains(ecuName))
@@ -1103,7 +1113,14 @@ int dbGetAllCanSignalNames(const char *chnName, char signalNames[][120], int *nu
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
         return DATABASE_NOT_LOADED;
-    auto file =ChnDbcMap[chnName]->getDbc() ;
+    PDbc p;
+    int type;
+    int ret=ChnDbcMap[chnName]->getDbc(&p,type) ;
+    if(ret)
+        return ret;
+    if(type)
+        return TYPE_NOT_SUPPORT;
+    Vector::DBC::DbcFile* file=static_cast<Vector::DBC::DbcFile*>(p);
     if(file->filename().isEmpty())
         return OPEN_DATABASE_FILE_FAIL;
     auto&& sigs=file->network()->pSignals.keys();
@@ -1127,7 +1144,14 @@ int dbGetCanSignalsInFrame(const char *chnName, const char *frameName, char sign
     auto pf=ChnDbcMap.value(QString(chnName));
     if(!pf)
         return DATABASE_NOT_LOADED;
-    auto file =ChnDbcMap[chnName]->getDbc() ;
+    PDbc p;
+    int type;
+    int ret=ChnDbcMap[chnName]->getDbc(&p,type) ;
+    if(ret)
+        return ret;
+    if(type)
+        return TYPE_NOT_SUPPORT;
+    Vector::DBC::DbcFile* file=static_cast<Vector::DBC::DbcFile*>(p);
     if(file->filename().isEmpty())
         return OPEN_DATABASE_FILE_FAIL;
     auto msg=file->network()->findMsgByName(frameName);
@@ -1206,27 +1230,19 @@ int dbGetLdfEcuList(const char *chnName, char *ecuName, c_uint16_t length)
     return SUCCESS;
 }
 
-int dbSetLdfHandle(const char *chnName, PLdf handle)
-{
-    QString name(chnName);
-    if(ChnLdfMap.contains(name))
-        return DATABASE_ALREADY_LOADED;
-    pLdfFrames frame(new LdfFrames(chnName));
-    frame->setLdf(static_cast<ASAM::LDF::File*>(handle));
-    ChnLdfMap[QString(chnName)]=frame;
-    return SUCCESS;
-}
 
-int dbGetLdfHandle(const char *chnName, PLdf *handle)
+
+int dbGetLdfHandle(const char *chnName, PLdf *handl, int *type)
 {
-    if(!handle)
+    if(!handl)
         return ERR_FUNCTION_WRONG_PARAMIT;
     if(!ChnLdfMap.contains(chnName))
     {
-        *handle=nullptr;
+        *handl=nullptr;
         return DATABASE_NOT_LOADED;
     }
-    *handle= ChnLdfMap[chnName]->getLdf();
+    *handl= ChnLdfMap[chnName]->getLdf();
+    *type=0;
     return SUCCESS;
 }
 
@@ -1497,4 +1513,12 @@ int dbGetCanSignalRawValue(const char *chnName, const char *frameName, const cha
     if(!pf)
         return DATABASE_NOT_LOADED;
     return pf->getSignalRawValue(frameName,signalName,*rawValue);
+}
+
+int closeAllOpenedDb()
+{
+    ChnFibexMap.clear();
+    ChnDbcMap.clear();
+    ChnLdfMap.clear();
+    return SUCCESS;
 }

@@ -208,15 +208,11 @@ int wbGetDbcEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
     return GetCanEcuListInDb(chnName,ecuName,length);
 }
 
-int wbSetDbcHandle(const char *chnName, PDbc handle)
-{
-    return SetCanDbHandle(chnName,handle,0);
-}
 
-int wbGetDbcHandle(const char *chnName, PDbc *handle)
+int wbGetDbcHandle(const char *chnName, PDbc *handle,int* type)
 {
     int handleType;
-    return GetCanDbHandle(chnName,handle,&handleType);
+    return GetCanDbHandle(chnName,handle,type);
 }
 
 int wbChangeCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, wb_int64_t rawValue)

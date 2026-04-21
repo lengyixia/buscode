@@ -40,8 +40,7 @@ public:
     bool loadDbc(const char* dbcPath);
     std::function<void (int,DeBusDevice::MessageID &, std::string &)> getCalcIdFunc();
 
-    Vector::DBC::DbcFile *getDbc()const;
-    void setDbc(Vector::DBC::DbcFile * file);
+     int getDbc(void** ,int& type)const;
 
     int calSignalRawValue(const QString& frameName, const QString& sigName,
                           const uint8_t *data,const uint16_t len,c_uint64_t& ret);
@@ -66,8 +65,6 @@ private:
     QString m_chnName;
     Vector::DBC::DbcFile * pDbcFile=nullptr;
     AutosarArxmlHandle* autosarArxmlFile=nullptr;
-    bool isUserDbc=false;
-
     void CalcCanMsgById(int, const MessageID &, std::string & msgName);
     QMap<QString/*frameName*/,PQCanE2EOption> FrameE2eOption;
 };

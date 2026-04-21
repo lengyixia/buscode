@@ -262,16 +262,7 @@ typedef void* PFibex;
  * \return Function execution result，see wizbus_error.h defined.
  * */
 DEBUS_EXPORT int   wbLoadFibexFile(const char* chnName,const char* fibexPath);
-/*!
- * set a user opened fibex handle to channel.
- * users should not use the handle when the fibex had ben unloaded.
- * users can cast the handle to class ASAM::FIBEX::File  to use it.
- * users should not delete the handle.
- * \param@in chnName: the chn's name to operate,which is a string end with '\0'
- * \param@in handle : a fibex handle .
- * \return Function execution result，see wizbus_error.h defined.
- * */
-DEBUS_EXPORT int   wbSetFibexHandle(const char* chnName,PFibex handle);
+
 /*!
  *  Unload the loaded fibex database in a channel
  * \param@in chnName：the chn's name to operate,which is a string end with '\0'
@@ -301,7 +292,7 @@ DEBUS_EXPORT int   wbGetFibexEcuList(const char* chnName,
  * \return Function execution result，see wizbus_error.h defined.
  * */
 
-DEBUS_EXPORT int   wbGetFibexHandle(const char* chnName,PFibex* handle);
+DEBUS_EXPORT int   wbGetFibexHandle(const char* chnName,PFibex* handle,int* type);
 
 
 /*!

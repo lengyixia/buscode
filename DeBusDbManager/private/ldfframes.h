@@ -14,7 +14,6 @@ public:
     std::function<void (int,MessageID &, std::string &)> getCalcIdFunc();
 
     ASAM::LDF::File* getLdf()const;
-    void setLdf(ASAM::LDF::File* file);
 
     int calSignalRawValue(const QString frameName, const QString sigName, const uint8_t *data, const uint16_t len, c_uint64_t &ret);
     int calSignalPhyValue(const QString frameName, const QString sigName, const uint8_t *data,const uint16_t len,double& ret);
@@ -31,7 +30,6 @@ public:
 
 private:
     QString m_chnName;
-    bool isUserLdf=false;
     ASAM::LDF::File* ldfFile=nullptr;
 
     void CalcLinMsgById(int,const MessageID &, std::string & msgName);

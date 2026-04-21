@@ -112,11 +112,6 @@ int wbLoadFibexFile(const char *chnName, const char *fibexPath)
     return LoadFrDbFile(chnName, fibexPath);
 }
 
-int wbSetFibexHandle(const char *chnName, PFibex handle)
-{
-    return SetFrDbHandle(chnName, handle,0);
-}
-
 int wbUnloadFibexFile(const char *chnName)
 {
     return UnloadFrDbFile(chnName);
@@ -127,10 +122,9 @@ int wbGetFibexEcuList(const char *chnName, char *ecuName, wb_uint16_t length)
     return GetFrEcuListInDb(chnName,ecuName,length);
 }
 
-int wbGetFibexHandle(const char *chnName, PFibex *handle)
+int wbGetFibexHandle(const char *chnName, PFibex *handle,int* type)
 {
-    int tp;
-    return GetFrDbHandle(chnName,handle,&tp);
+    return GetFrDbHandle(chnName,handle,type);
 }
 
 int wbExportEcuParaToFile(const char *chnName, const char *ecuName, const char *filePath)

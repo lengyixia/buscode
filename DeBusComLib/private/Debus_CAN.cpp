@@ -50,6 +50,8 @@ int  OpenCanChn(const c_int8_t *portname, c_uint16_t buffersize)
         return SUCCESS;
     if(!CommInstance->getIsPortHasRequested())
         CommInstance->getAllPorts();
+    if(!CommInstance->isPortNameValid(portname))
+        return NO_PORT_FOUND;
     auto protocol=CommInstance->getPortProtocol(portname);
     if(Proto_CAN!=protocol)
         return ERR_OPERATE_NOT_MATCH_PROTOCOL;
@@ -1109,11 +1111,11 @@ int  SetCanDbHandle(const char *chnName, PDatabase handle,int handleType)
 
 int  GetCanDbHandle(const char *chnName, PDatabase *handle,int* handleType)
 {
-    typedef int(*FUNC)(const char *, PDatabase* );
+    typedef int(*FUNC)(const char *, PDatabase*,int*);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetDbcByChn");
     if(!func)
         return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,handle);
+    int ret=func(chnName,handle,handleType);
     return ret;
 }
 

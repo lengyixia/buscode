@@ -56,10 +56,10 @@ enum ReturnCode{
     NO_PORT_FOUND      =                 -1,             //未找到端口（或因端口名输入错误导致查不到端口）
     PORT_NOT_OPEN      =                 -2,             //端口未打开
     NO_DEVICE_FOUND    =                 -3,             //未找到设备
-    DRIVER_CONNECT_FAIL=                -4,             //连接IENGINE失败
+    DRIVER_CONNECT_FAIL=                 -4,             //连接IENGINE失败
     NO_MESSAGE_RECIEVED=                 -5,             //在读取消息时，在waittime时间内未收到任何消息
     DEVICE_NOT_SUPORT  =                 -6,             //下位机不支持此功能
-    LAUCH_DEBUSMANAGER_FAIL =                 -7,             //下位机不支持此功能
+    LAUCH_DEBUSMANAGER_FAIL =            -7,             //下位机不支持此功能
     INIT_SPDLOG_FAIL   =                 -8,             //
     NOT_ENOUGH_MSG_RECV_IN_TIME =        -9,             //在等待时间内没收取到足够的消息
     DATALEN_OVER_BUFFER_LEN =            -11,            //数据长度超过RxDataMsg的data长度：256字节
@@ -76,15 +76,10 @@ enum ReturnCode{
     ERR_INVALID_HANDLE         =         -108,           //无效的HANDEL
     ERR_TOO_MANY_HANDLE_CREATED =        -109,            //HANDLE 数量过多,最多允许同时创建16个handle
     ERR_TOO_MANY_FR_MSG        =         -110,            //当一个Flexray端口fr消息数量超过最大时，返回此错误
-    ERR_FR_MSG_NOT_CONFIG        =         -111,            //当一个Flexray端口fr消息数量超过最大时，返回此错误
-
-    //BLF LOG
-    ERR_BLF_CREATE_FAIL        =         -111,            //创建blf handle失败
-    ERR_BLF_FRAME_TYPE         =         -112,            //传入错误的帧类型
-    ERR_BLF_WRITE_FRAME        =         -113,            //写入blf文件失败
-    ERR_COMPRESSION_FAILED     =         -114,            //压缩ipv6地址失败
-    ERR_DATA_DETRYPT_ERROR     =         -115,            //数据加密校验失败
-    ERR_INDEX_NOT_SUPPORT      =         -116,            //下位机不支持该index
+    ERR_FR_MSG_NOT_CONFIG        =       -111,            //当一个Flexray端口fr消息数量超过最大时，返回此错误
+    ERR_COMPRESSION_FAILED     =         -112,            //压缩ipv6地址失败
+    ERR_DATA_DETRYPT_ERROR     =         -113,            //数据加密校验失败
+    ERR_INDEX_NOT_SUPPORT      =         -114,            //下位机不支持该index
 
     //FR_FIBEX
     NAME_NOT_FOUND_IN_DATABASE =         -120,          //在数据库中没找帧/节点名
@@ -100,6 +95,7 @@ enum ReturnCode{
     UNKNOWN_DATABASE_TYPE      =         -130,             //信号名没找到
     PDU_OF_SIGNAL_PARSE_FAIL   =         -131,          //信号所属的PDU解析失败
     OTHER_UNKNOWN_ERROR        =         -132,          //信号所属的PDU解析失败
+    TYPE_NOT_SUPPORT           =         -133,          //信号所属的PDU解析失败
 
     //LIN  Schedule
     SCHEDULE_TABLE_IS_EMPTY    =          -201,
@@ -113,7 +109,7 @@ enum ReturnCode{
     FRAME_E2ESIG_NAME_NOT_FOUND   =       -302,             //E2E参数没配置
     FIND_SIGS_TO_CAL_FAIL         =       -303,             //
     FRAME_ROLLSIG_NAME_NOT_FOUND  =       -304,             //
-    DATABASE_DO_NOT_SUPPORT                =       -305,             //
+    DATABASE_DO_NOT_SUPPORT       =       -305,             //
 
     //UDS
     RECV_NRC78_OVER_TIMES          =      -400,              //UDS诊断接收NRC78超次数
@@ -123,7 +119,12 @@ enum ReturnCode{
     OPEN_UDSKey_Exe32_FAIL         =      -404,
 
     //IO模块
-    INDEX_OVER_RANGE               =      -500
+    INDEX_OVER_RANGE               =      -500,
+
+    //BLF LOG
+    ERR_BLF_CREATE_FAIL        =         -700,            //创建blf handle失败
+    ERR_BLF_FRAME_TYPE         =         -701,            //传入错误的帧类型
+    ERR_BLF_WRITE_FRAME        =         -702,            //写入blf文件失败
 };
 
 enum ErrModuleName:c_uint8_t{

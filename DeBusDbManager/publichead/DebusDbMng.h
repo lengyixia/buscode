@@ -36,11 +36,10 @@ extern "C" {
 
 //Flexray
     int  DEBUS_DATABASE_EXPORT dbLoadFibexFile(const char* chnName,const char* fibexPath);
-    int  DEBUS_DATABASE_EXPORT dbSetFibexByChn(const char* chnName,PFibex pfibex);
 
 
     int  DEBUS_DATABASE_EXPORT dbUnloadFibexFile(const char* chnName);
-    int  DEBUS_DATABASE_EXPORT dbGetFibexByChn(const char* chnName,PFibex* pfibex);
+    int  DEBUS_DATABASE_EXPORT dbGetFibexByChn(const char* chnName,PFibex* pfibex,int* type);
 
 
     int  DEBUS_DATABASE_EXPORT dbGetFibexEcuList(const char* chnName,
@@ -156,9 +155,8 @@ extern "C" {
 
     //CAN
     int  DEBUS_DATABASE_EXPORT dbLoadDbcFile(const char* chnName,const char* dbcPath);
-    int  DEBUS_DATABASE_EXPORT dbSetDbcByChn(const char* chnName,PDbc pdbc);
     int  DEBUS_DATABASE_EXPORT dbUnloadDbcFile(const char* chnName);
-    int  DEBUS_DATABASE_EXPORT dbGetDbcByChn(const char* chnName,PDbc* pdbc);
+    int  DEBUS_DATABASE_EXPORT dbGetDbcByChn(const char* chnName,PDbc* pdbc,int* type);
     int  DEBUS_DATABASE_EXPORT dbGetDbcEcuList(const char* chnName,
                                                  char* ecuName,
                                                  c_uint16_t length);
@@ -234,8 +232,7 @@ extern "C" {
      int  DEBUS_DATABASE_EXPORT dbGetLdfEcuList(const char* chnName,
                                           char* ecuName,
                                           c_uint16_t length);
-     int  DEBUS_DATABASE_EXPORT dbSetLdfHandle(const char* chnName,PLdf handle);
-     int  DEBUS_DATABASE_EXPORT dbGetLdfHandle(const char* chnName,PLdf* handle);
+     int  DEBUS_DATABASE_EXPORT dbGetLdfHandle(const char* chnName,PLdf* handl,int* type);
 
      int  DEBUS_DATABASE_EXPORT dbChangeLinSignalRawValue(const char* chnName,
                                                     const char *frameName,
@@ -343,6 +340,10 @@ extern "C" {
                                                c_uint8_t* data,
                                                c_uint32_t dataLen,
                                                int rollingCounter);
+
+    /// @date: 2026.04.21 change by mahg
+    /// @brief: 在程序退出的时候SDK调用清理空间，防止直接退出库出问题（labview）
+     int  DEBUS_DATABASE_EXPORT closeAllOpenedDb();
 
 #ifdef __cplusplus
     } // extern "C"

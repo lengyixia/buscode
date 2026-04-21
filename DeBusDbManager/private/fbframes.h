@@ -23,9 +23,7 @@ public://funcitons
 
      int calSignalRawValue(const QString& frameName, const QString& sigName, const uint8_t *data,uint16_t dataLen,c_uint64_t& ret);
      int calSignalPhyValue(const QString& frameName, const QString& sigName, const uint8_t *data,uint16_t dataLen,double& ret);
-     void setFibex(ASAM::FIBEX::File * file);
-     void setAutosarArxmlHandle(AutosarArxmlHandle * file);
-     ASAM::FIBEX::File* fibexHandle();
+     int fibexHandle(void**,int&);
      void getFrEcuList(QStringList &list);
      int  mkSendFrameCmd(const QString& frameName,int index,c_uint8_t option,c_uint8_t operateCode,c_uint8_t canBeSaved,std::vector<uByteArray>& cmdList);
      int  mkSendFrameCmd(const FibexFrameKey& key, int index, c_uint8_t option, c_uint8_t operateCode,c_uint8_t canBeSaved, const uByteArray& data, std::vector<uByteArray>& cmdList);
@@ -52,11 +50,8 @@ private:
      //同一时间最多只会有地址
      ASAM::FIBEX::File* fibexFile;
      AutosarArxmlHandle* autosarArxmlFile;
-
-
      std::string m_ChnName;
 
-     bool isUserFibex=false;
      std::vector<uint8_t> mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame,int index,c_uint8_t option,c_uint8_t operateCode,c_uint8_t canBeSaved);
      std::vector<uint8_t> mkNoCounterMsgCmd(const FibexFrameKey& key,int index,c_uint8_t option,c_uint8_t operateCode,c_uint8_t canBeSaved,const uByteArray& data);
      std::vector<uint8_t> mkCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, int index, int counter, c_uint8_t option,c_uint8_t operateCode,c_uint8_t canBeSaved, const std::vector<uint8_t>& data);
