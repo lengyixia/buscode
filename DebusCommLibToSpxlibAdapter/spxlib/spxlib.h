@@ -1540,6 +1540,7 @@ void foo( void )
  * \ingroup spxl_ctrl
  */
 SPXLIB_EXPORT int   spxl_open_blf_log_file(const char *file_path, HANDLE &file);
+SPXLIB_EXPORT int   spxl_open_blf_log_file_ext(const char *file_path, HANDLE *file);
 
 /*!
  * spxlibc.h
@@ -1590,6 +1591,8 @@ void foo( void )
  */
 
 SPXLIB_EXPORT int   spxl_save_one_fr_frame(HANDLE file, xl_msg_t *msg);
+
+SPXLIB_EXPORT int   spxl_save_one_can_frame(HANDLE file, xl_msg_t *msg);
 
 /*!
  * spxlibc.h
