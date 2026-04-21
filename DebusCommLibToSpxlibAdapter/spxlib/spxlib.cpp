@@ -1156,7 +1156,7 @@ int spxl_del_mp_port_to_msg_configmatch(const xl_device_t *device, xl_uint8_t in
     return 0;
 }
 
-int spxl_open_blf_log_file(const char *file_path, HANDLE &file)
+int spxl_open_blf_log_file(const char *file_path, BLFHANDLE &file)
 {
     int ret = CreatBlfLog(file_path, &file);
     if (ret)
@@ -1164,7 +1164,7 @@ int spxl_open_blf_log_file(const char *file_path, HANDLE &file)
     return 0;
 }
 
-int spxl_save_one_lin_frame(HANDLE file, xl_msg_t *msg)
+int spxl_save_one_lin_frame(BLFHANDLE file, xl_msg_t *msg)
 {
     RxDataMessage rxdataMessage;
     xl_msg_lin_t *linMsg = reinterpret_cast<xl_msg_lin_t*>(msg);
@@ -1178,7 +1178,7 @@ int spxl_save_one_lin_frame(HANDLE file, xl_msg_t *msg)
     return WriteBlfLog(file, &rxdataMessage, linMsg->netInstance);
 }
 
-int spxl_save_one_fr_frame(HANDLE file, xl_msg_t *msg)
+int spxl_save_one_fr_frame(BLFHANDLE file, xl_msg_t *msg)
 {
     auto frmsg=reinterpret_cast<xl_msg_fr_t*>(msg);
     MessageID id;
@@ -1190,7 +1190,7 @@ int spxl_save_one_fr_frame(HANDLE file, xl_msg_t *msg)
     return WriteBlfLogEx(file,id.msgid,frmsg->data,frmsg->length,frmsg->timestamp,frmsg->tx,op.FrOption.frOption,BusFLEXRAY,0);
 }
 
-int spxl_close_blf_log_file(HANDLE file)
+int spxl_close_blf_log_file(BLFHANDLE file)
 {
     int ret = CloseBlfLog(file);
     if (ret)
@@ -1322,7 +1322,7 @@ int spxl_restore_to_default(const xl_device *device)
     return 0;
 }
 
-int spxl_save_one_can_frame(HANDLE file, xl_msg_t *msg)
+int spxl_save_one_can_frame(BLFHANDLE file, xl_msg_t *msg)
 {
     RxDataMessage rxdataMessage;
     xl_msg_can_t *canmsg = reinterpret_cast<xl_msg_can_t*>(msg);
@@ -1346,10 +1346,10 @@ int spxl_save_one_can_frame(HANDLE file, xl_msg_t *msg)
     return WriteBlfLog(file, &rxdataMessage, canmsg->netInstance);
 }
 
-int spxl_open_blf_log_file_ext(const char *file_path, HANDLE *file)
+int spxl_open_blf_log_file_ext(const char *file_path, BLFHANDLE *file)
 {
-    int ret = CreatBlfLog(file_path, file);
-    if (ret)
-        return -1;
+//    int ret = CreatBlfLog(file_path, file);
+//    if (ret)
+//        return -1;
     return 0;
 }

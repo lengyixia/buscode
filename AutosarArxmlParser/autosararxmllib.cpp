@@ -1757,10 +1757,26 @@ int AutosarArxmlLib::parseE2e()
                 }
             }
             p_curXpathctx->node=node;
-            e2ePtr->datalength = std::stoul(getXmlElementText(".//ns:DATA-LENGTH",p_curXpathctx));
-            e2ePtr->maxDeltaCounterInit = std::stoul(getXmlElementText(".//ns:MAX-DELTA-COUNTER-INIT",p_curXpathctx));
-            e2ePtr->crcOffset = std::stoul(getXmlElementText(".//ns:CRC-OFFSET",p_curXpathctx));
-            e2ePtr->counterOffset = std::stoul(getXmlElementText(".//ns:COUNTER-OFFSET",p_curXpathctx));
+            try {
+                e2ePtr->datalength = std::stoul(getXmlElementText(".//ns:DATA-LENGTH",p_curXpathctx));
+            } catch (...) {
+                e2ePtr->datalength = 0;
+            }
+            try {
+                e2ePtr->maxDeltaCounterInit = std::stoul(getXmlElementText(".//ns:MAX-DELTA-COUNTER-INIT",p_curXpathctx));
+            } catch (...) {
+                e2ePtr->maxDeltaCounterInit = 0;
+            }
+            try {
+                e2ePtr->crcOffset = std::stoul(getXmlElementText(".//ns:CRC-OFFSET",p_curXpathctx));
+            } catch (...) {
+                e2ePtr->crcOffset = 0;
+            }
+            try {
+                e2ePtr->counterOffset = std::stoul(getXmlElementText(".//ns:COUNTER-OFFSET",p_curXpathctx));
+            } catch (...) {
+                e2ePtr->counterOffset = 0;
+            }
             auto isignalIpduRoute = getXmlElementText(".//ns:I-SIGNAL-I-PDU-REF",p_curXpathctx);
             if (m_isignalIPduMap.find(isignalIpduRoute) != m_isignalIPduMap.end())
             {
