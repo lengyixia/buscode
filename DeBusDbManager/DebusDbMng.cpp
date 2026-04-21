@@ -1514,3 +1514,11 @@ int dbGetCanSignalRawValue(const char *chnName, const char *frameName, const cha
         return DATABASE_NOT_LOADED;
     return pf->getSignalRawValue(frameName,signalName,*rawValue);
 }
+
+int closeAllOpenedDb()
+{
+    ChnFibexMap.clear();
+    ChnDbcMap.clear();
+    ChnLdfMap.clear();
+    return SUCCESS;
+}

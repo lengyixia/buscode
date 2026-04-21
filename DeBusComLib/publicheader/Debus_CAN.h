@@ -236,7 +236,7 @@ DEBUS_EXPORT int     EnableCanResistor(const c_int8_t *chnName,
  * \return Function execution result，see ReturnCode defined.
  * */
 DEBUS_EXPORT int     GetCanResistorState(const c_int8_t *chnName,
-                                                    c_uint8_t* enable
+                                               c_uint8_t* enable
                                   );
 
 /*!

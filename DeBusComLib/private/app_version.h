@@ -22,7 +22,8 @@ namespace Constants {
 /// @date: 2026.04.20 change by mahg
 /// @brief:V1.7.0: 修改错误定义，修复一个错误码重复定义的问题，blf log错误改为700开始
 /// 删除 set 数据库句柄接口，因为现在支持多种类型数据库，该接口比较难处理
-#define APP_VERSION 1.6.2
+///  dbmanager添加一个删除所有打开的数据库的接口，用于程序退出时给SDK调用
+#define APP_VERSION 1.7.0
 
 
 #define APP_VERSION_STR STRINGIFY(APP_VERSION)

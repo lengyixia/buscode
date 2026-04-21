@@ -341,6 +341,10 @@ extern "C" {
                                                c_uint32_t dataLen,
                                                int rollingCounter);
 
+    /// @date: 2026.04.21 change by mahg
+    /// @brief: 在程序退出的时候SDK调用清理空间，防止直接退出库出问题（labview）
+     int  DEBUS_DATABASE_EXPORT closeAllOpenedDb();
+
 #ifdef __cplusplus
     } // extern "C"
 #endif

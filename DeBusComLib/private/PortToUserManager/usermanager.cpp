@@ -24,9 +24,15 @@ UserManager::~UserManager()
     userPortMap.clear();
     devRawDataCallBackMap.clear();
     lastDeviceErrorCode.clear();
-
+    IdCalFuncMap.clear();
     if(WizbusDbMngHandle)
     {
+        /// @date: 2026.04.21 change by mahg
+        /// @brief:在程序退出的时候清理加载的数据库
+        typedef int(*FUNC)();
+        FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("closeAllOpenedDb");
+        if(func)
+            func();
         gdl_Close(WizbusDbMngHandle);
     }
 
@@ -938,7 +944,6 @@ void UserManager::registerIdCalcFunc(const std::string & port, const IdCalcFunc 
         return;
     std::unique_lock<std::shared_mutex> lock(CalcIdMutex);
     IdCalFuncMap[port]=func;
-    cout<<"regester:"<<port<<endl;
 }
 
 void UserManager::delIdCalcFunc(const std::string &portname)
