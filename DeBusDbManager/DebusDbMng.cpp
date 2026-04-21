@@ -974,7 +974,6 @@ int dbGetDbcByChn(const char *chnName, PDbc *pdbc,int* type)
         return DATABASE_NOT_LOADED;
     }
     return ChnDbcMap[chnName]->getDbc(pdbc,*type);
-    return SUCCESS;
 }
 
 

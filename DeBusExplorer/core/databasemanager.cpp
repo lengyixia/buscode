@@ -394,6 +394,7 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
             auto func=std::bind(LoadFrDbFile, rChnArray.data(), dbArray.data());
             QFuture<int> future = QtConcurrent::run(func);
             QFutureWatcher<int>* watcher(new QFutureWatcher<int>());
+            watcher->setFuture(future);
             connect(watcher,&QFutureWatcher<int>::finished,this,[=](){
                 if(future.result() == 0)
                 {

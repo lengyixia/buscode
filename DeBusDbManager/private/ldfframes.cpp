@@ -12,11 +12,35 @@ LdfFrames::~LdfFrames()
 
 bool LdfFrames::loadLdf(const char *ldfPath)
 {
-    if(!ldfFile)
+    QString filename(ldfPath);
+    if(filename.endsWith(".ldf"))
     {
-        ldfFile=new ASAM::LDF::File();
+        if(autosarArxmlFile)
+        {
+            delete autosarArxmlFile;
+            autosarArxmlFile=nullptr;
+        }
+        if(!ldfFile)
+        {
+            ldfFile=new ASAM::LDF::File();
+        }
+        auto ret=  ldfFile->load(QString(ldfPath));
+        if((int)ret<0)
+            return false;
+        return true;
     }
-    return ldfFile->load(QString(ldfPath));
+    else if(filename.endsWith(".arxml"))
+    {
+        if(ldfFile)
+        {
+            delete ldfFile;
+            ldfFile=nullptr;
+        }
+        if(!autosarArxmlFile)
+            autosarArxmlFile=new AutosarArxmlHandle;
+        return autosarArxmlFile->parse(ldfPath)?false:true;
+    }
+    return false;
 }
 
 std::function<void (int, MessageID &, std::string &)> LdfFrames::getCalcIdFunc()

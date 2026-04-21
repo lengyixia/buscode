@@ -252,7 +252,6 @@ void CanSigDelegate::setModelData(QWidget *editor, QAbstractItemModel *model, co
     case CanSigColumn::RawValue:
     {
         value = static_cast<QLineEdit*>(editor)->text();
-        qDebug()<<"value"<<value;
         break;
     }
     case CanSigColumn::PhyValue:

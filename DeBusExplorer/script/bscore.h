@@ -825,7 +825,7 @@ public slots:
      * @param handleType：句柄类型
      * @return ：返回值：0=成功，其他=失败
      */
-    int sdevSetCanDbHandle(const QString &chnName, PDatabase handle, const int &handleType);
+//    int sdevSetCanDbHandle(const QString &chnName, PDatabase handle, const int &handleType);
 
     /**
      * @brief sdevGetCanDbHandle：获取DBC句柄

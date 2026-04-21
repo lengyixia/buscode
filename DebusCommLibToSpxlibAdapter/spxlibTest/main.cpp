@@ -7,7 +7,7 @@
 #include "spxl_can.h"
 #include "spxl_lin.h"
 #include "spxlnetwork.h"
-
+/*
 int main1(int argc, char *argv[])
 {
     QCoreApplication a(argc, argv);
@@ -973,7 +973,7 @@ int main4(int argc, char *argv[])
 //    }
     return a.exec();
 }
-
+*/
 int main(int argc, char *argv[])
 {
     qDebug() << "dsajlkdsa";
@@ -1005,229 +1005,231 @@ int main(int argc, char *argv[])
 
     xl_msg_t recvMsg[255];
     xl_uint32_t recvCount = 0;
-    while (1) {
-        for (int i = 0; i < 18; i ++)
-        {
-            recvCount = 255;
-            netId.m_instance = i;
-            int ret = spxl_recv_by_chn(&xldevices[0], &netId, recvMsg, &recvCount, 3000);
-            qDebug() << "spxl_recv_by_chn" << ret;
-            for (int j = 0; j < recvCount; j ++)
-            {
-                        auto canMsg = (xl_msg_can_t*)(recvMsg + i);
-                        qDebug() << canMsg->tx << canMsg->bus << QByteArray::fromRawData((char*)canMsg->data, canMsg->length).toHex().toUpper() << canMsg->arbid;
-            }
-            QThread::sleep(1);
-        }
-
-    }
-
-
-
-
-    xl_filter_t filter;
-    filter.filterMode = 1;
-    filter.filterType = 0;
-    filter.filterPara1 = 0x1;
-    filter.filterPara2 = 0x3;
-//    ret = spxl_set_recv_filter(&xldevices[0], &netId, &filter);
+    HANDLE handle;
+    ret = spxl_open_blf_log_file("C:\\Users\\guang-ma\\Desktop\\testab.blf", handle);
     if (ret)
+        return -1;
+    for (int i = 0; i < 18; i ++)
     {
-        qDebug() << "spxl_set_recv_filter" << ret;
+        recvCount = 255;
+        netId.m_instance = i;
+        int ret = spxl_recv_by_chn(&xldevices[0], &netId, recvMsg, &recvCount, 3000);
+        spxl_save_one_can_frame(handle, recvMsg);
+        qDebug() << "spxl_recv_by_chn" << ret;
+        for (int j = 0; j < recvCount; j ++)
+        {
+                    auto canMsg = (xl_msg_can_t*)(recvMsg + i);
+                    qDebug() << canMsg->tx << canMsg->bus << QByteArray::fromRawData((char*)canMsg->data, canMsg->length).toHex().toUpper() << canMsg->arbid;
+        }
+        QThread::sleep(1);
     }
-
-    netId.m_protocol = SPXL_PROTOCOL_LIN;
-    netId.m_instance = 1;
-//    ret = spxl_set_recv_filter(&xldevices[0], &netId, &filter);
-
-    QThread::sleep(2);
-
-    xl_msg_can_t msgCan[255];
-    msgCan[0].arbid = 0x1;
-    msgCan[0].length = 4;
-    QByteArray tmpArray1 = QByteArray::fromHex("11223344");
-    memcpy(canDataBuf[0], tmpArray1.data(), tmpArray1.size());
-    msgCan[0].data = canDataBuf[0];
-    msgCan[0].netInstance = 0;
-    msgCan[0].netProtocol = SPXL_PROTOCOL_CAN;
-    ret = spxl_transmit(&xldevices[0], (xl_msg_t*)msgCan);
-    qDebug() << "spxl_transmit" << ret;
-
-    msgCan[1].arbid = 0x2;
-    msgCan[1].length = 4;
-    QByteArray tmpArray2 = QByteArray::fromHex("11223344");
-    memcpy(canDataBuf[1], tmpArray2.data(), tmpArray2.size());
-    msgCan[1].data = canDataBuf[1];
-    msgCan[1].netInstance = 0;
-    msgCan[1].netProtocol = SPXL_PROTOCOL_CAN;
-    ret = spxl_transmit(&xldevices[0], (xl_msg_t*)msgCan + 1);
-
-    msgCan[2].arbid = 0x3;
-    msgCan[2].length = 4;
-    QByteArray tmpArray3 = QByteArray::fromHex("11223344");
-    memcpy(canDataBuf[2], tmpArray3.data(), tmpArray3.size());
-    msgCan[2].data = canDataBuf[2];
-    msgCan[2].netInstance = 0;
-    msgCan[2].netProtocol = SPXL_PROTOCOL_CAN;
-    ret = spxl_transmit(&xldevices[0], (xl_msg_t*)msgCan + 2);
-
-    msgCan[3].arbid = 0x4;
-    msgCan[3].length = 4;
-    QByteArray tmpArray4 = QByteArray::fromHex("11223344");
-    memcpy(canDataBuf[3], tmpArray4.data(), tmpArray4.size());
-    msgCan[3].data = canDataBuf[3];
-    msgCan[3].netInstance = 0;
-    msgCan[3].netProtocol = SPXL_PROTOCOL_CAN;
-    ret = spxl_transmit(&xldevices[0], (xl_msg_t*)msgCan + 3);
-
-    xl_msg_lin_t linMsgs[255];
-    linMsgs[0].id = 0x1;
-    QByteArray linArray0 = QByteArray::fromHex("11223344");
-    memcpy(linDataBuf[0], linArray0.data(), linArray0.size());
-    linMsgs[0].data = linDataBuf[0];
-    linMsgs[0].length = 4;
-    linMsgs[0].netInstance = 0;
-    linMsgs[0].netProtocol = SPXL_PROTOCOL_LIN;
-    ret = spxl_transmit(&xldevices[0], (xl_msg_t*)linMsgs);
-
-    linMsgs[1].id = 0x2;
-    QByteArray linArray1 = QByteArray::fromHex("11223344");
-    memcpy(linDataBuf[1], linArray1.data(), linArray1.size());
-    linMsgs[1].data = linDataBuf[1];
-    linMsgs[1].length = 4;
-    linMsgs[1].netInstance = 0;
-    linMsgs[1].netProtocol = SPXL_PROTOCOL_LIN;
-    ret = spxl_transmit(&xldevices[0], (xl_msg_t*)linMsgs + 1);
-
-    linMsgs[2].id = 0x3;
-    QByteArray linArray2 = QByteArray::fromHex("11223344");
-    memcpy(linDataBuf[2], linArray2.data(), linArray2.size());
-    linMsgs[2].data = linDataBuf[2];
-    linMsgs[2].length = 4;
-    linMsgs[2].netInstance = 0;
-    linMsgs[2].netProtocol = SPXL_PROTOCOL_LIN;
-    ret = spxl_transmit(&xldevices[0], (xl_msg_t*)linMsgs + 2);
-
-    linMsgs[3].id = 0x4;
-    QByteArray linArray3 = QByteArray::fromHex("11223344");
-    memcpy(linDataBuf[3], linArray3.data(), linArray3.size());
-    linMsgs[3].data = linDataBuf[3];
-    linMsgs[3].length = 4;
-    linMsgs[3].netInstance = 0;
-    linMsgs[3].netProtocol = SPXL_PROTOCOL_LIN;
-    ret = spxl_transmit(&xldevices[0], (xl_msg_t*)linMsgs + 3);
-
-    QThread::sleep(3);
-    netId.m_protocol = SPXL_PROTOCOL_CAN;
-    c_uint32_t chnMsgCount = 0;
-    ret = spxl_get_channel_message_count(&xldevices[0], &netId, &chnMsgCount);
-    qDebug() << "chnMsgCount" << chnMsgCount;
+    spxl_close_blf_log_file(handle);
 
 
-    ret = spxl_clear_channel_message(&xldevices[0], &netId);
 
-    xl_msg_t xlMsgs[255];
-    c_uint32_t msgCount = 255;
+//    xl_filter_t filter;
+//    filter.filterMode = 1;
+//    filter.filterType = 0;
+//    filter.filterPara1 = 0x1;
+//    filter.filterPara2 = 0x3;
+////    ret = spxl_set_recv_filter(&xldevices[0], &netId, &filter);
+//    if (ret)
+//    {
+//        qDebug() << "spxl_set_recv_filter" << ret;
+//    }
 
-    ret = spxl_recv_by_chn(&xldevices[0], &netId, xlMsgs, &msgCount, 5000);
-    qDebug() << "msgCount" << msgCount;
+//    netId.m_protocol = SPXL_PROTOCOL_LIN;
+//    netId.m_instance = 1;
+////    ret = spxl_set_recv_filter(&xldevices[0], &netId, &filter);
 
-    char version[255];
-    spxl_get_version(&xldevices[0], version, 255);
-    qDebug() << "version" << QString(version);
+//    QThread::sleep(2);
 
-    xl_pmsg_t periodicMessgae[6];
-    periodicMessgae[0].id = 0x1;
-    periodicMessgae[0].isFD= true;
-    periodicMessgae[0].delay = 100;
-    periodicMessgae[0].index = 0;
-    periodicMessgae[0].enable = true;
-    memcpy(periodicMessgae[0].data, canDataBuf[0], 64);
-    periodicMessgae[0].period = 100;
-    periodicMessgae[0].netInstance = 0;
-    periodicMessgae[0].netProtocol = SPXL_PROTOCOL_CANFD;
-    periodicMessgae[0].length = 4;
-    ret = spxl_set_periodic_message(&xldevices[0], periodicMessgae);
+//    xl_msg_can_t msgCan[255];
+//    msgCan[0].arbid = 0x1;
+//    msgCan[0].length = 4;
+//    QByteArray tmpArray1 = QByteArray::fromHex("11223344");
+//    memcpy(canDataBuf[0], tmpArray1.data(), tmpArray1.size());
+//    msgCan[0].data = canDataBuf[0];
+//    msgCan[0].netInstance = 0;
+//    msgCan[0].netProtocol = SPXL_PROTOCOL_CAN;
+//    ret = spxl_transmit(&xldevices[0], (xl_msg_t*)msgCan);
+//    qDebug() << "spxl_transmit" << ret;
 
-    periodicMessgae[1].id = 0x2;
-    periodicMessgae[1].delay = 100;
-    periodicMessgae[1].index = 1;
-    periodicMessgae[1].enable = true;
-    memcpy(periodicMessgae[1].data, canDataBuf[1], 64);
-    periodicMessgae[1].period = 100;
-    periodicMessgae[1].netInstance = 0;
-    periodicMessgae[1].netProtocol = SPXL_PROTOCOL_CAN;
-    periodicMessgae[1].length = 4;
-    ret = spxl_set_periodic_message(&xldevices[0], periodicMessgae + 1);
+//    msgCan[1].arbid = 0x2;
+//    msgCan[1].length = 4;
+//    QByteArray tmpArray2 = QByteArray::fromHex("11223344");
+//    memcpy(canDataBuf[1], tmpArray2.data(), tmpArray2.size());
+//    msgCan[1].data = canDataBuf[1];
+//    msgCan[1].netInstance = 0;
+//    msgCan[1].netProtocol = SPXL_PROTOCOL_CAN;
+//    ret = spxl_transmit(&xldevices[0], (xl_msg_t*)msgCan + 1);
 
-    periodicMessgae[2].id = 0x3;
-    periodicMessgae[2].delay = 100;
-    periodicMessgae[2].index = 2;
-    periodicMessgae[2].enable = true;
-    memcpy(periodicMessgae[2].data, canDataBuf[2], 64);
-    periodicMessgae[2].period = 100;
-    periodicMessgae[2].netInstance = 0;
-    periodicMessgae[2].netProtocol = SPXL_PROTOCOL_CAN;
-    periodicMessgae[2].length = 4;
-    ret = spxl_set_periodic_message(&xldevices[0], periodicMessgae + 2);
+//    msgCan[2].arbid = 0x3;
+//    msgCan[2].length = 4;
+//    QByteArray tmpArray3 = QByteArray::fromHex("11223344");
+//    memcpy(canDataBuf[2], tmpArray3.data(), tmpArray3.size());
+//    msgCan[2].data = canDataBuf[2];
+//    msgCan[2].netInstance = 0;
+//    msgCan[2].netProtocol = SPXL_PROTOCOL_CAN;
+//    ret = spxl_transmit(&xldevices[0], (xl_msg_t*)msgCan + 2);
 
-    periodicMessgae[3].id = 0x1;
-    periodicMessgae[3].delay = 100;
-    periodicMessgae[3].index = 0;
-    periodicMessgae[3].enable = true;
-    memcpy(periodicMessgae[3].data, linDataBuf[0], 64);
-    periodicMessgae[3].period = 100;
-    periodicMessgae[3].netInstance = 0;
-    periodicMessgae[3].netProtocol = SPXL_PROTOCOL_LIN;
-    periodicMessgae[3].length = 4;
-    ret = spxl_set_periodic_message(&xldevices[0], periodicMessgae + 3);
+//    msgCan[3].arbid = 0x4;
+//    msgCan[3].length = 4;
+//    QByteArray tmpArray4 = QByteArray::fromHex("11223344");
+//    memcpy(canDataBuf[3], tmpArray4.data(), tmpArray4.size());
+//    msgCan[3].data = canDataBuf[3];
+//    msgCan[3].netInstance = 0;
+//    msgCan[3].netProtocol = SPXL_PROTOCOL_CAN;
+//    ret = spxl_transmit(&xldevices[0], (xl_msg_t*)msgCan + 3);
 
-    periodicMessgae[4].id = 0x2;
-    periodicMessgae[4].delay = 100;
-    periodicMessgae[4].index = 1;
-    periodicMessgae[4].enable = true;
-    memcpy(periodicMessgae[4].data, linDataBuf[1], 64);
-    periodicMessgae[4].period = 100;
-    periodicMessgae[4].netInstance = 0;
-    periodicMessgae[4].netProtocol = SPXL_PROTOCOL_LIN;
-    periodicMessgae[4].length = 4;
-    ret = spxl_set_periodic_message(&xldevices[0], periodicMessgae + 4);
+//    xl_msg_lin_t linMsgs[255];
+//    linMsgs[0].id = 0x1;
+//    QByteArray linArray0 = QByteArray::fromHex("11223344");
+//    memcpy(linDataBuf[0], linArray0.data(), linArray0.size());
+//    linMsgs[0].data = linDataBuf[0];
+//    linMsgs[0].length = 4;
+//    linMsgs[0].netInstance = 0;
+//    linMsgs[0].netProtocol = SPXL_PROTOCOL_LIN;
+//    ret = spxl_transmit(&xldevices[0], (xl_msg_t*)linMsgs);
 
-    periodicMessgae[5].id = 0x3;
-    periodicMessgae[5].delay = 100;
-    periodicMessgae[5].index = 2;
-    periodicMessgae[5].enable = true;
-    memcpy(periodicMessgae[5].data, linDataBuf[2], 64);
-    periodicMessgae[5].period = 100;
-    periodicMessgae[5].netInstance = 0;
-    periodicMessgae[5].netProtocol = SPXL_PROTOCOL_LIN;
-    periodicMessgae[5].length = 4;
-    ret = spxl_set_periodic_message(&xldevices[0], periodicMessgae + 5);
+//    linMsgs[1].id = 0x2;
+//    QByteArray linArray1 = QByteArray::fromHex("11223344");
+//    memcpy(linDataBuf[1], linArray1.data(), linArray1.size());
+//    linMsgs[1].data = linDataBuf[1];
+//    linMsgs[1].length = 4;
+//    linMsgs[1].netInstance = 0;
+//    linMsgs[1].netProtocol = SPXL_PROTOCOL_LIN;
+//    ret = spxl_transmit(&xldevices[0], (xl_msg_t*)linMsgs + 1);
 
-    ret = spxl_enable_periodic_message(&xldevices[0], 0, false, SPXL_PROTOCOL_CAN, 0);
-    ret = spxl_enable_periodic_message(&xldevices[0], 1, false, SPXL_PROTOCOL_CAN, 0);
-    ret = spxl_enable_periodic_message(&xldevices[0], 2, false, SPXL_PROTOCOL_CAN, 0);
+//    linMsgs[2].id = 0x3;
+//    QByteArray linArray2 = QByteArray::fromHex("11223344");
+//    memcpy(linDataBuf[2], linArray2.data(), linArray2.size());
+//    linMsgs[2].data = linDataBuf[2];
+//    linMsgs[2].length = 4;
+//    linMsgs[2].netInstance = 0;
+//    linMsgs[2].netProtocol = SPXL_PROTOCOL_LIN;
+//    ret = spxl_transmit(&xldevices[0], (xl_msg_t*)linMsgs + 2);
 
-    ret = spxl_enable_periodic_message(&xldevices[0], 0, false, SPXL_PROTOCOL_LIN, 0);
-    ret = spxl_enable_periodic_message(&xldevices[0], 1, false, SPXL_PROTOCOL_LIN, 0);
-    ret = spxl_enable_periodic_message(&xldevices[0], 2, false, SPXL_PROTOCOL_LIN, 0);
+//    linMsgs[3].id = 0x4;
+//    QByteArray linArray3 = QByteArray::fromHex("11223344");
+//    memcpy(linDataBuf[3], linArray3.data(), linArray3.size());
+//    linMsgs[3].data = linDataBuf[3];
+//    linMsgs[3].length = 4;
+//    linMsgs[3].netInstance = 0;
+//    linMsgs[3].netProtocol = SPXL_PROTOCOL_LIN;
+//    ret = spxl_transmit(&xldevices[0], (xl_msg_t*)linMsgs + 3);
 
-    xl_pmsg_t psmgs[255];
-    int periodicCount = 255;
-    ret = spxl_get_periodic_messages(&xldevices[0], psmgs, &periodicCount, SPXL_PROTOCOL_LIN, 0);
-    for (int i = 0; i < periodicCount; i++)
-    {
-        qDebug() << psmgs[i].id << QByteArray::fromRawData(psmgs[i].data, psmgs[i].length).toHex()
-                 << psmgs[i].index << psmgs[i].enable << psmgs[i].period << psmgs[i].netInstance << psmgs[i].netProtocol;
-    }
-    qDebug() << "periodicCount" << periodicCount;
-    periodicCount = 255;
-    ret = spxl_get_periodic_messages(&xldevices[0], psmgs, &periodicCount, SPXL_PROTOCOL_CAN, 0);
-    for (int i = 0; i < periodicCount; i++)
-    {
-        qDebug() << psmgs[i].id << QByteArray::fromRawData(psmgs[i].data, psmgs[i].length).toHex()
-                 << psmgs[i].index << psmgs[i].enable << psmgs[i].period << psmgs[i].netInstance << psmgs[i].netProtocol;
-    }
+//    QThread::sleep(3);
+//    netId.m_protocol = SPXL_PROTOCOL_CAN;
+//    c_uint32_t chnMsgCount = 0;
+//    ret = spxl_get_channel_message_count(&xldevices[0], &netId, &chnMsgCount);
+//    qDebug() << "chnMsgCount" << chnMsgCount;
+
+
+//    ret = spxl_clear_channel_message(&xldevices[0], &netId);
+
+//    xl_msg_t xlMsgs[255];
+//    c_uint32_t msgCount = 255;
+
+//    ret = spxl_recv_by_chn(&xldevices[0], &netId, xlMsgs, &msgCount, 5000);
+//    qDebug() << "msgCount" << msgCount;
+
+//    char version[255];
+//    spxl_get_version(&xldevices[0], version, 255);
+//    qDebug() << "version" << QString(version);
+
+//    xl_pmsg_t periodicMessgae[6];
+//    periodicMessgae[0].id = 0x1;
+//    periodicMessgae[0].isFD= true;
+//    periodicMessgae[0].delay = 100;
+//    periodicMessgae[0].index = 0;
+//    periodicMessgae[0].enable = true;
+//    memcpy(periodicMessgae[0].data, canDataBuf[0], 64);
+//    periodicMessgae[0].period = 100;
+//    periodicMessgae[0].netInstance = 0;
+//    periodicMessgae[0].netProtocol = SPXL_PROTOCOL_CANFD;
+//    periodicMessgae[0].length = 4;
+//    ret = spxl_set_periodic_message(&xldevices[0], periodicMessgae);
+
+//    periodicMessgae[1].id = 0x2;
+//    periodicMessgae[1].delay = 100;
+//    periodicMessgae[1].index = 1;
+//    periodicMessgae[1].enable = true;
+//    memcpy(periodicMessgae[1].data, canDataBuf[1], 64);
+//    periodicMessgae[1].period = 100;
+//    periodicMessgae[1].netInstance = 0;
+//    periodicMessgae[1].netProtocol = SPXL_PROTOCOL_CAN;
+//    periodicMessgae[1].length = 4;
+//    ret = spxl_set_periodic_message(&xldevices[0], periodicMessgae + 1);
+
+//    periodicMessgae[2].id = 0x3;
+//    periodicMessgae[2].delay = 100;
+//    periodicMessgae[2].index = 2;
+//    periodicMessgae[2].enable = true;
+//    memcpy(periodicMessgae[2].data, canDataBuf[2], 64);
+//    periodicMessgae[2].period = 100;
+//    periodicMessgae[2].netInstance = 0;
+//    periodicMessgae[2].netProtocol = SPXL_PROTOCOL_CAN;
+//    periodicMessgae[2].length = 4;
+//    ret = spxl_set_periodic_message(&xldevices[0], periodicMessgae + 2);
+
+//    periodicMessgae[3].id = 0x1;
+//    periodicMessgae[3].delay = 100;
+//    periodicMessgae[3].index = 0;
+//    periodicMessgae[3].enable = true;
+//    memcpy(periodicMessgae[3].data, linDataBuf[0], 64);
+//    periodicMessgae[3].period = 100;
+//    periodicMessgae[3].netInstance = 0;
+//    periodicMessgae[3].netProtocol = SPXL_PROTOCOL_LIN;
+//    periodicMessgae[3].length = 4;
+//    ret = spxl_set_periodic_message(&xldevices[0], periodicMessgae + 3);
+
+//    periodicMessgae[4].id = 0x2;
+//    periodicMessgae[4].delay = 100;
+//    periodicMessgae[4].index = 1;
+//    periodicMessgae[4].enable = true;
+//    memcpy(periodicMessgae[4].data, linDataBuf[1], 64);
+//    periodicMessgae[4].period = 100;
+//    periodicMessgae[4].netInstance = 0;
+//    periodicMessgae[4].netProtocol = SPXL_PROTOCOL_LIN;
+//    periodicMessgae[4].length = 4;
+//    ret = spxl_set_periodic_message(&xldevices[0], periodicMessgae + 4);
+
+//    periodicMessgae[5].id = 0x3;
+//    periodicMessgae[5].delay = 100;
+//    periodicMessgae[5].index = 2;
+//    periodicMessgae[5].enable = true;
+//    memcpy(periodicMessgae[5].data, linDataBuf[2], 64);
+//    periodicMessgae[5].period = 100;
+//    periodicMessgae[5].netInstance = 0;
+//    periodicMessgae[5].netProtocol = SPXL_PROTOCOL_LIN;
+//    periodicMessgae[5].length = 4;
+//    ret = spxl_set_periodic_message(&xldevices[0], periodicMessgae + 5);
+
+//    ret = spxl_enable_periodic_message(&xldevices[0], 0, false, SPXL_PROTOCOL_CAN, 0);
+//    ret = spxl_enable_periodic_message(&xldevices[0], 1, false, SPXL_PROTOCOL_CAN, 0);
+//    ret = spxl_enable_periodic_message(&xldevices[0], 2, false, SPXL_PROTOCOL_CAN, 0);
+
+//    ret = spxl_enable_periodic_message(&xldevices[0], 0, false, SPXL_PROTOCOL_LIN, 0);
+//    ret = spxl_enable_periodic_message(&xldevices[0], 1, false, SPXL_PROTOCOL_LIN, 0);
+//    ret = spxl_enable_periodic_message(&xldevices[0], 2, false, SPXL_PROTOCOL_LIN, 0);
+
+//    xl_pmsg_t psmgs[255];
+//    int periodicCount = 255;
+//    ret = spxl_get_periodic_messages(&xldevices[0], psmgs, &periodicCount, SPXL_PROTOCOL_LIN, 0);
+//    for (int i = 0; i < periodicCount; i++)
+//    {
+//        qDebug() << psmgs[i].id << QByteArray::fromRawData(psmgs[i].data, psmgs[i].length).toHex()
+//                 << psmgs[i].index << psmgs[i].enable << psmgs[i].period << psmgs[i].netInstance << psmgs[i].netProtocol;
+//    }
+//    qDebug() << "periodicCount" << periodicCount;
+//    periodicCount = 255;
+//    ret = spxl_get_periodic_messages(&xldevices[0], psmgs, &periodicCount, SPXL_PROTOCOL_CAN, 0);
+//    for (int i = 0; i < periodicCount; i++)
+//    {
+//        qDebug() << psmgs[i].id << QByteArray::fromRawData(psmgs[i].data, psmgs[i].length).toHex()
+//                 << psmgs[i].index << psmgs[i].enable << psmgs[i].period << psmgs[i].netInstance << psmgs[i].netProtocol;
+//    }
 
 
     return a.exec();

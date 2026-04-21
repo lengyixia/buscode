@@ -462,8 +462,6 @@ void BusDataFrame::fillFxrDbSigInfo()
                         signal->getTextValues(tmpData.data(),valueString,valueDescription);
                         info.valueString=valueString.data();
                         info.valueDescription=valueDescription.data();
-                        qDebug()<<QByteArray::fromRawData((char*)tmpData.data(),tmpData.size()).toHex();
-                        qDebug()<<info.phyValue<<info.valueString;
                         sigMap.insert(signal->name.data(),info);
                     }
                 }

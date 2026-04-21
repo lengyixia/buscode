@@ -1539,8 +1539,8 @@ void foo( void )
  * \defgroup spxl_open_blf_log_file spxl_open_blf_log_file
  * \ingroup spxl_ctrl
  */
-SPXLIB_EXPORT int   spxl_open_blf_log_file(const char *file_path, BLFHANDLE &file);
-SPXLIB_EXPORT int   spxl_open_blf_log_file_ext(const char *file_path, BLFHANDLE *file);
+SPXLIB_EXPORT int   spxl_open_blf_log_file(const char *file_path, HANDLE &file);
+SPXLIB_EXPORT int   spxl_open_blf_log_file_ext(const char *file_path, HANDLE *file);
 
 /*!
  * spxlibc.h
@@ -1564,7 +1564,7 @@ void foo( void )
  * \defgroup spxl_save_one_lin_frame spxl_save_one_lin_frame
  * \ingroup spxl_ctrl
  */
-SPXLIB_EXPORT int   spxl_save_one_lin_frame(BLFHANDLE file, xl_msg_t *msg);
+SPXLIB_EXPORT int   spxl_save_one_lin_frame(HANDLE file, xl_msg_t *msg);
 
 /*!
  * spxlibc.h
@@ -1590,9 +1590,9 @@ void foo( void )
  * \ingroup spxl_ctrl
  */
 
-SPXLIB_EXPORT int   spxl_save_one_fr_frame(BLFHANDLE file, xl_msg_t *msg);
+SPXLIB_EXPORT int   spxl_save_one_fr_frame(HANDLE file, xl_msg_t *msg);
 
-SPXLIB_EXPORT int   spxl_save_one_can_frame(BLFHANDLE file, xl_msg_t *msg);
+SPXLIB_EXPORT int   spxl_save_one_can_frame(HANDLE file, xl_msg_t *msg);
 
 /*!
  * spxlibc.h
@@ -1616,7 +1616,7 @@ void foo( void )
  * \defgroup spxl_close_blf_log_file spxl_close_blf_log_file
  * \ingroup spxl_ctrl
  */
-SPXLIB_EXPORT int   spxl_close_blf_log_file(BLFHANDLE file);
+SPXLIB_EXPORT int   spxl_close_blf_log_file(HANDLE file);
 
 
 //使能/禁用 flexray  5282

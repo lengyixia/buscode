@@ -48,8 +48,8 @@ private:
      QMap<QString, ASAM::FIBEX::FBFrame*> FBFramesInfoMap;
      QMap<QString, FramesInNode> FBFrmsInNodeMap;
      //同一时间最多只会有地址
-     ASAM::FIBEX::File* fibexFile;
-     AutosarArxmlHandle* autosarArxmlFile;
+     ASAM::FIBEX::File* fibexFile=nullptr;
+     AutosarArxmlHandle* autosarArxmlFile=nullptr;
      std::string m_ChnName;
 
      std::vector<uint8_t> mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame,int index,c_uint8_t option,c_uint8_t operateCode,c_uint8_t canBeSaved);

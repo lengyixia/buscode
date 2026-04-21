@@ -3,6 +3,7 @@
 
 #include "Debus_Types.h"
 #include "LdfFile.h"
+#include "autosarArxmlHandle.h"
 
 using namespace DeBusDevice;
 class LdfFrames
@@ -31,6 +32,7 @@ public:
 private:
     QString m_chnName;
     ASAM::LDF::File* ldfFile=nullptr;
+    AutosarArxmlHandle* autosarArxmlFile=nullptr;
 
     void CalcLinMsgById(int,const MessageID &, std::string & msgName);
 };

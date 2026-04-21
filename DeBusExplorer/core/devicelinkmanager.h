@@ -45,8 +45,8 @@ private:
     //sdk的回调函数
     void chnsChangeCallback(const char *nameList);
     void connChangeCallback(bool enabled);
-    //如果连接了flexry端口，需要把数据库指针传给skd
-    void dealNewFxrBind(const QString &vChnName,const QString &rChnName);
+//    //如果连接了flexry端口，需要把数据库指针传给skd
+//    void dealNewFxrBind(const QString &vChnName,const QString &rChnName);
 
     QReadWriteLock m_rwMutex;
     QList<Channel> m_validChnList;
