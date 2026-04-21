@@ -181,429 +181,260 @@ ASAM::FIBEX::FBFrame *DataBaseManager::getFbFrame(const QString &chnName,int slo
 //根据端口名称和数据库路径进行数据库的加载
 void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, loadResultNotice noticeFunction,bool isSync)
 {
-
-    unLoadDatabase(chn);    //解绑当前的数据库
-    if(chn.type == CAN)
+    unLoadDatabase(chn);
+    QString vChnName = chn.name;
+    QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
+    QByteArray rChnArray = rChnName.toUtf8();
+    QByteArray dbArray = dbName.toUtf8();
+    if(isSync)
     {
-        using DBCFile=Vector::DBC::DbcFile;
-        /// @date: 2024.05.08 change by mahg
-        /// @brief:放在单独线程加载数据库，防止数据库过大导致卡顿
-        // Vector::DBC::File *file = new Vector::DBC::File;
-        // if(file->load(dbName)==Vector::DBC::Status::Ok) m_dbFileMap[chn] = (void*)file;
-        // else { delete file; return false; }
-        if(isSync)
+        if(chn.type == CAN)
         {
-            if(QFileInfo(dbName).suffix()=="arxml")
+            if (!LoadCanDbFile(rChnName.toUtf8().data(), dbName.toUtf8().data()))
             {
-                AutosarArxmlHandle *autosarArxmlHandle=new AutosarArxmlHandle;
-                if(!autosarArxmlHandle->parse(dbName.toUtf8().data()))
+                PDatabase handle;
+                int handleType = 0;
+                if (!GetCanDbHandle(rChnName.toUtf8().data(), &handle, &handleType))
                 {
-                    m_arxmlFileMap[chn]=qMakePair(Loaded,(void*)autosarArxmlHandle);
-                    m_arxmlFilePathMap.insert(chn.name,dbName);
-                    emit networkArxmlUpdated(m_arxmlFileMap[chn].second,chn);
-                    noticeFunction(1);
-                }
-                else
-                {
-                    noticeFunction(0);
-                    delete autosarArxmlHandle;
-                    autosarArxmlHandle = nullptr;
-                }
-                QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                auto ret{SetCanDbHandle(realChannel.toUtf8().data(),autosarArxmlHandle,0)};
-                if(ReturnCode::SUCCESS!=ret)
-                {
-                    qWarning()<<"SetCanDbHandle:"<<ret;
-                }
-            }
-            else
-            {
-                DBCFile *file = new DBCFile;
-                if(file->load(dbName)==Vector::DBC::Status::Ok)
-                {
-                    m_dbFileMap[chn] = qMakePair(Loaded,(void*)file);
-                    m_dbFilePathMap.insert(chn.name,dbName);
-                    emit networkDbUpdated(m_dbFileMap[chn].second,chn);
-                    noticeFunction(1);
-                }
-               else
-                {
-                    noticeFunction(0);
-                    delete file;
-                    file = nullptr;
-                }
-                //解析结果发送到SDK
-                QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                auto ret{SetCanDbHandle(realChannel.toUtf8().data(),file,0)};
-                if(ReturnCode::SUCCESS!=ret)
-                {
-                    qWarning()<<"SetCanDbHandle:"<<ret;
-                }
-            }
-
-        }
-        else
-        {
-            if(QFileInfo(dbName).suffix()=="arxml")
-            {
-                m_arxmlFileMap[chn]=qMakePair(IsLoding,nullptr);
-                AutosarArxmlHandle *autosarArxmlHandle=new AutosarArxmlHandle;
-                auto func=std::bind((int(AutosarArxmlHandle::*)(const std::string &))&AutosarArxmlHandle::parse,autosarArxmlHandle,dbName.toStdString());
-                QFuture<int> future=QtConcurrent::run(func);
-                QFutureWatcher<int>* watcher(new QFutureWatcher<int>());
-                connect(watcher,&QFutureWatcher<int>::finished,this,[=](){
-                    if(future.result()==0)
+                    if (QFileInfo(dbName).suffix() == "arxml")
                     {
-                        m_arxmlFileMap[chn]=qMakePair(Loaded,(void*)autosarArxmlHandle);
-                        m_arxmlFilePathMap.insert(chn.name,dbName);
+                        m_arxmlFileMap[chn] = qMakePair(Loaded,(void*)handle);
                         emit networkArxmlUpdated(m_arxmlFileMap[chn].second,chn);
-                        noticeFunction(1);
-                        QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                        auto ret{SetCanDbHandle(realChannel.toUtf8().data(),autosarArxmlHandle,0)};
-                        if(ReturnCode::SUCCESS!=ret)
-                        {
-                            qWarning()<<"SetCanDbHandle:"<<ret;
-                        }
                     }
                     else
                     {
-                        m_arxmlFileMap[chn]=qMakePair(NotLoad,nullptr);
-                        noticeFunction(0);
-                        delete autosarArxmlHandle;
-                        QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                        auto ret{SetCanDbHandle(realChannel.toUtf8().data(),nullptr,0)};
-                        if(ReturnCode::SUCCESS!=ret)
-                        {
-                            qWarning()<<"SetCanDbHandle:"<<ret;
-                        }
+                        m_dbFileMap[chn] = qMakePair(Loaded,(void*)handle);
+                        emit networkDbUpdated(m_dbFileMap[chn].second, chn);
                     }
-                    watcher->deleteLater();
-                });
-                watcher->setFuture(future);
+                }
+                noticeFunction(1);
             }
             else
             {
-                m_dbFileMap[chn] = qMakePair(IsLoding,nullptr);
-                DBCFile *file = new DBCFile;
-                auto func=std::bind((Vector::DBC::Status(DBCFile::*)(const QString&))&DBCFile::load,file,dbName);
-                QFuture<Vector::DBC::Status> future=QtConcurrent::run(func);
-                QFutureWatcher<Vector::DBC::Status>* watcher(new QFutureWatcher<Vector::DBC::Status>());
-                connect(watcher,&QFutureWatcher<Vector::DBC::Status>::finished,this,[=](){
-                    if(future.result()==Vector::DBC::Status::Ok)
-                    {
-                        m_dbFileMap[chn] = qMakePair(Loaded,(void*)file);
-                        m_dbFilePathMap.insert(chn.name,dbName);
-                        emit networkDbUpdated(m_dbFileMap[chn].second,chn);
-                        noticeFunction(1);
-                        const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                        if(!rChnName.isEmpty())
-                        {
-                            int ret = 0;
-                            ret = SetCanDbHandle(rChnName.toLatin1().data(),file);
-
-                        }
-                    }
-                    else
-                    {
-                        m_dbFileMap[chn] = qMakePair(NotLoad,nullptr);
-                        noticeFunction(0);
-                        delete file;
-                        const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                        if(!rChnName.isEmpty())
-                        {
-                            int ret = 0;
-                            ret = SetCanDbHandle(rChnName.toLatin1().data(),nullptr);
-
-                        }
-                    }
-
-                    watcher->deleteLater();
-                });
-                watcher->setFuture(future);
+                noticeFunction(0);
             }
         }
-    }
-    else if(chn.type == LIN)
-    {
-        using LDFFile=ASAM::LDF::File;
-
-        if(isSync)//同步
+        else if (chn.type == LIN)
         {
-            if(QFileInfo(dbName).suffix()=="arxml")
+            if (!LoadLinDbFile(rChnName.toUtf8().data(), dbName.toUtf8().data()))
             {
-                AutosarArxmlHandle *autosarArxmlHandle=new AutosarArxmlHandle;
-                if(!autosarArxmlHandle->parse(dbName.toUtf8().data()))
+                PDatabase handle;
+                int handleType = 0;
+                if (!GetLinDbHandle(rChnName.toUtf8().data(), &handle, &handleType))
                 {
-                    noticeFunction(1);
-                    m_arxmlFileMap[chn]=qMakePair(Loaded,(void*)autosarArxmlHandle);
-                    m_arxmlFilePathMap.insert(chn.name,dbName);
-                    emit networkArxmlUpdated(m_arxmlFileMap[chn].second,chn);
-                }
-                else
-                {
-                    delete autosarArxmlHandle;
-                    autosarArxmlHandle = nullptr;
-                    noticeFunction(0);
-                }
-                QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                auto ret{SetLinDbHandle(realChannel.toUtf8().data(),autosarArxmlHandle,0)};
-                if(ReturnCode::SUCCESS!=ret)
-                {
-                    qWarning()<<"SetLinDbHandle:"<<ret;
-                }
-            }
-            else
-            {
-                LDFFile *file = new LDFFile;
-                if(file->load(dbName))
-                {
-                    noticeFunction(1);
-                    m_dbFileMap[chn] = qMakePair(Loaded,(void*)file);
-                    m_dbFilePathMap.insert(chn.name,dbName);
-                    emit networkDbUpdated(m_dbFileMap[chn].second,chn);
-                }
-                else
-                {
-                    delete file;
-                    file = nullptr;
-                    noticeFunction(0);
-                }
-                //解析结果发送到SDK
-                QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                auto ret{SetLinDbHandle(realChannel.toUtf8().data(),file,0)};
-                if(ReturnCode::SUCCESS!=ret)
-                {
-                    qWarning()<<"SetLinDbHandle:"<<ret;
-                }
-            }
-        }
-        else//异步
-        {
-            if(QFileInfo(dbName).suffix()=="arxml")
-            {
-                AutosarArxmlHandle *autosarArxmlHandle=new AutosarArxmlHandle;
-                m_arxmlFileMap[chn]=qMakePair(IsLoding,nullptr);
-                auto func=std::bind((int(AutosarArxmlHandle::*)(const std::string&))&AutosarArxmlHandle::parse,autosarArxmlHandle,dbName.toStdString());
-                QFuture<int> result=QtConcurrent::run(func);
-                QFutureWatcher<int>* watch(new QFutureWatcher<int>());
-                connect(watch,&QFutureWatcher<int>::finished,this,[=](){
-                    if(result.result()==0)
+                    if (QFileInfo(dbName).suffix() == "arxml")
                     {
-                        m_arxmlFileMap[chn] = qMakePair(Loaded,(void*)autosarArxmlHandle);
-                        m_arxmlFilePathMap.insert(chn.name,dbName);
-                        emit networkDbUpdated(m_dbFileMap[chn].second,chn);
-                        noticeFunction(1);
-                        const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                        if(!rChnName.isEmpty())
-                        {
-                            int ret = 0;
-                            ret = SetLinDbHandle(rChnName.toLatin1().data(),autosarArxmlHandle,0);
-
-                        }
-                    }
-                    else
-                    {
-                        m_arxmlFileMap[chn] = qMakePair(NotLoad,nullptr);
-                        delete autosarArxmlHandle;
-                        noticeFunction(0);
-                        const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                        if(!rChnName.isEmpty())
-                        {
-                            int ret = 0;
-                            ret = SetLinDbHandle(rChnName.toLatin1().data(),nullptr,0);
-
-                        }
-                    }
-                    watch->deleteLater();
-                });
-                watch->setFuture(result);
-            }
-            else
-            {
-                LDFFile *file = new LDFFile;
-                m_dbFileMap[chn] = qMakePair(IsLoding,nullptr);
-                auto func=std::bind((bool(LDFFile::*)(const QString&))&LDFFile::load,file,dbName);
-                QFuture<bool> result=QtConcurrent::run(func);
-                QFutureWatcher<bool>* watch(new QFutureWatcher<bool>());
-                connect(watch,&QFutureWatcher<bool>::finished,this,[=](){
-                    if(result.result())
-                    {
-                        noticeFunction(1);
-                        m_dbFileMap[chn] = qMakePair(Loaded,(void*)file);
-                        m_dbFilePathMap.insert(chn.name,dbName);
-                        emit networkDbUpdated(m_dbFileMap[chn].second,chn);
-                        const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                        if(!rChnName.isEmpty())
-                        {
-                            int ret = 0;
-                            ret = SetLinDbHandle(rChnName.toLatin1().data(),file,0);
-
-                        }
-                    }
-                    else
-                    {
-                        m_dbFileMap[chn] = qMakePair(NotLoad,nullptr);
-                        delete file;
-                        noticeFunction(0);
-                        const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                        if(!rChnName.isEmpty())
-                        {
-                            int ret = 0;
-                            ret = SetLinDbHandle(rChnName.toLatin1().data(),nullptr,0);
-
-                        }
-                    }
-                    watch->deleteLater();
-                });
-                watch->setFuture(result);
-            }
-        }
-    }
-    else if(chn.type == FLEXRAY)
-    {
-        using FibexFile=ASAM::FIBEX::File;
-        FibexFile *file = new FibexFile;
-        if(isSync)
-        {
-            if(QFileInfo(dbName).suffix()=="arxml")
-            {
-                const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                AutosarArxmlHandle *autosarArxmlHandle=new AutosarArxmlHandle;
-                if(!autosarArxmlHandle->parse(dbName.toUtf8().data()))
-                {                
-                    m_arxmlFileMap[chn]=qMakePair(Loaded,(void*)autosarArxmlHandle);
-                    m_arxmlFilePathMap.insert(chn.name,dbName);
-                    emit networkArxmlUpdated(m_arxmlFileMap[chn].second,chn);
-                    noticeFunction(1);
-
-                    if(!rChnName.isEmpty())
-                    {
-                        int ret = 0;
-                        ret = SetFrDbHandle(rChnName.toLatin1().data(),autosarArxmlHandle);
-                    }
-                }
-                else
-                {
-                    delete autosarArxmlHandle;
-                    noticeFunction(0);
-
-                    if(!rChnName.isEmpty())
-                    {
-                        int ret = 0;
-                        ret = SetFrDbHandle(rChnName.toLatin1().data(),nullptr);
-                    }
-                }
-            }
-            else
-            {
-                const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-
-                if(file->load(dbName,QApplication::applicationDirPath() + "/DCS.dat"))
-                {
-                    noticeFunction(1);
-                    m_dbFileMap[chn] = qMakePair(Loaded,(void*)file);
-                    m_dbFilePathMap.insert(chn.name,dbName);
-                    emit networkDbUpdated(m_dbFileMap[chn].second,chn);
-                    //把数据库指针交给sdk
-                    if(!rChnName.isEmpty())
-                    {
-                        int ret = 0;
-                        ret = SetFrDbHandle(rChnName.toLatin1().data(),file);
-                    }
-                }
-                else
-                {
-                    delete file;
-                    noticeFunction(0);
-                    if(!rChnName.isEmpty())
-                    {
-                        int ret = 0;
-                        ret = SetFrDbHandle(rChnName.toLatin1().data(),nullptr);
-                    }
-                }
-
-            }
-        }
-        else
-        {
-            if(QFileInfo(dbName).suffix()=="arxml")
-            {
-                m_arxmlFileMap[chn]=qMakePair(IsLoding,(void*)nullptr);
-                AutosarArxmlHandle *autosarArxmlHandle=new AutosarArxmlHandle;
-                auto func=std::bind((int(AutosarArxmlHandle::*)(const std::string&))&AutosarArxmlHandle::parse,autosarArxmlHandle,dbName.toStdString());
-                QFuture<int> result=QtConcurrent::run(func);
-                QFutureWatcher<int>* watch(new QFutureWatcher<int>());
-                connect(watch,&QFutureWatcher<bool>::finished,this,[=](){
-                    const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                    if(result.result()==0)
-                    {
-                        m_arxmlFileMap[chn] = qMakePair(Loaded,(void*)autosarArxmlHandle);
-                        m_arxmlFilePathMap.insert(chn.name,dbName);
-                        noticeFunction(1);
+                        m_arxmlFileMap[chn] = qMakePair(Loaded,(void*)handle);
                         emit networkArxmlUpdated(m_arxmlFileMap[chn].second,chn);
-                        if(!rChnName.isEmpty())
-                        {
-                            int ret = 0;
-                            ret = SetFrDbHandle(rChnName.toLatin1().data(),autosarArxmlHandle);
-                        }
                     }
                     else
                     {
-                        m_arxmlFileMap[chn] = qMakePair(NotLoad,(void*)nullptr);
-                        delete autosarArxmlHandle;
-                        noticeFunction(0);
-                        if(!rChnName.isEmpty())
-                        {
-                            int ret = 0;
-                            ret = SetFrDbHandle(rChnName.toLatin1().data(),nullptr);
-                        }
+                        m_dbFileMap[chn] = qMakePair(Loaded,(void*)handle);
+                        emit networkDbUpdated(m_dbFileMap[chn].second, chn);
                     }
-                    watch->deleteLater();
-                });
-                watch->setFuture(result);
+                }
+                noticeFunction(1);
             }
             else
             {
-                const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-                m_dbFileMap[chn] = qMakePair(IsLoding,(void*)nullptr);
-                QFuture<bool> result=QtConcurrent::run(file,&FibexFile::load,dbName,QApplication::applicationDirPath() + "/DCS.dat");
-                QFutureWatcher<bool>* watch(new QFutureWatcher<bool>());
-                connect(watch,&QFutureWatcher<bool>::finished,this,[=](){
-                    if(result.result())
+                noticeFunction(0);
+            }
+        }
+        else if (chn.type == FLEXRAY)
+        {
+            if (!LoadFrDbFile(rChnName.toUtf8().data(), dbName.toUtf8().data()))
+            {
+                PDatabase handle;
+                int handleType = 0;
+                if (!GetFrDbHandle(rChnName.toUtf8().data(), &handle, &handleType))
+                {
+                    if (QFileInfo(dbName).suffix() == "arxml")
                     {
-                        noticeFunction(1);
-                        m_dbFileMap[chn] = qMakePair(Loaded,(void*)file);
-                        m_dbFilePathMap.insert(chn.name,dbName);
-                        emit networkDbUpdated(m_dbFileMap[chn].second,chn);
-                        //把数据库指针交给sdk
-
-                        if(!rChnName.isEmpty())
-                        {
-                            int ret = 0;
-                            ret = SetFrDbHandle(rChnName.toLatin1().data(),file);
-
-                        }
+                        m_arxmlFileMap[chn] = qMakePair(Loaded,(void*)handle);
+                        emit networkArxmlUpdated(m_arxmlFileMap[chn].second,chn);
                     }
-                    else{
-                        m_dbFileMap[chn] = qMakePair(NotLoad,(void*)nullptr);
-                        delete file;
-                        noticeFunction(0);
-                        if(!rChnName.isEmpty())
-                        {
-                            int ret = 0;
-                            ret = SetFrDbHandle(rChnName.toLatin1().data(),nullptr);
-
-                        }
+                    else
+                    {
+                        m_dbFileMap[chn] = qMakePair(Loaded,(void*)handle);
+                        emit networkDbUpdated(m_dbFileMap[chn].second, chn);
                     }
-                    watch->deleteLater();
-                });
-                watch->setFuture(result);
+                }
+                noticeFunction(1);
+            }
+            else
+            {
+                noticeFunction(0);
             }
         }
     }
     else
     {
-        noticeFunction(1);
+        if(chn.type == CAN)
+        {
+
+            if (QFileInfo(dbName).suffix() == "arxml")
+            {
+                m_arxmlFileMap[chn] = qMakePair(IsLoding,nullptr);
+            }
+            else
+            {
+                m_dbFileMap[chn] = qMakePair(IsLoding,nullptr);
+            }
+            auto func=std::bind(LoadCanDbFile, rChnArray.data(), dbArray.data());
+            QFuture<int> future = QtConcurrent::run(func);
+            QFutureWatcher<int>* watcher(new QFutureWatcher<int>());
+            watcher->setFuture(future);
+            connect(watcher,&QFutureWatcher<int>::finished,this,[=](){
+                if(future.result() == 0)
+                {
+                    PDatabase handle;
+                    int handleType = 0;
+                    if (!GetCanDbHandle(rChnArray.data(), &handle, &handleType))
+                    {
+                        if (QFileInfo(dbName).suffix() == "arxml")
+                        {
+                            m_arxmlFileMap[chn] = qMakePair(Loaded, (void*)handle);
+                            m_arxmlFilePathMap.insert(chn.name, dbName);
+                            emit networkDbUpdated(m_arxmlFileMap[chn].second, chn);
+                            noticeFunction(1);
+                        }
+                        else
+                        {
+                            m_dbFileMap[chn] = qMakePair(Loaded, (void*)handle);
+                            m_dbFilePathMap.insert(chn.name, dbName);
+                            emit networkDbUpdated(m_dbFileMap[chn].second, chn);
+                            noticeFunction(1);
+                        }
+                    }
+
+                }
+                else
+                {
+                    if (QFileInfo(dbName).suffix() == "arxml")
+                    {
+                        m_arxmlFileMap[chn] = qMakePair(NotLoad, nullptr);
+                        noticeFunction(0);
+                    }
+                    else
+                    {
+                        m_dbFileMap[chn] = qMakePair(NotLoad, nullptr);
+                        noticeFunction(0);
+                    }
+                }
+
+                watcher->deleteLater();
+            });
+        }
+        else if (chn.type == LIN)
+        {
+
+            if (QFileInfo(dbName).suffix() == "arxml")
+            {
+                m_arxmlFileMap[chn] = qMakePair(IsLoding,nullptr);
+            }
+            else
+            {
+                m_dbFileMap[chn] = qMakePair(IsLoding,nullptr);
+            }
+            auto func=std::bind(LoadLinDbFile, rChnArray.data(), dbArray.data());
+            QFuture<int> future = QtConcurrent::run(func);
+            QFutureWatcher<int>* watcher(new QFutureWatcher<int>());
+            watcher->setFuture(future);
+            connect(watcher,&QFutureWatcher<int>::finished,this,[=](){
+                if(future.result() == 0)
+                {
+                    PDatabase handle;
+                    int handleType = 0;
+                    if (!GetLinDbHandle(rChnArray.data(), &handle, &handleType))
+                    {
+                        if (QFileInfo(dbName).suffix() == "arxml")
+                        {
+                            m_arxmlFileMap[chn] = qMakePair(Loaded, (void*)handle);
+                            m_arxmlFilePathMap.insert(chn.name, dbName);
+                            emit networkDbUpdated(m_arxmlFileMap[chn].second, chn);
+                            noticeFunction(1);
+                        }
+                        else
+                        {
+                            m_dbFileMap[chn] = qMakePair(Loaded, (void*)handle);
+                            m_dbFilePathMap.insert(chn.name, dbName);
+                            emit networkDbUpdated(m_dbFileMap[chn].second, chn);
+                            noticeFunction(1);
+                        }
+                    }
+
+                }
+                else
+                {
+                    if (QFileInfo(dbName).suffix() == "arxml")
+                    {
+                        m_arxmlFileMap[chn] = qMakePair(NotLoad, nullptr);
+                        noticeFunction(0);
+                    }
+                    else
+                    {
+                        m_dbFileMap[chn] = qMakePair(NotLoad, nullptr);
+                        noticeFunction(0);
+                    }
+                }
+
+                watcher->deleteLater();
+            });
+        }
+        else if (chn.type == FLEXRAY)
+        {
+            if (QFileInfo(dbName).suffix() == "arxml")
+            {
+                m_arxmlFileMap[chn] = qMakePair(IsLoding,nullptr);
+            }
+            else
+            {
+                m_dbFileMap[chn] = qMakePair(IsLoding,nullptr);
+            }
+            auto func=std::bind(LoadFrDbFile, rChnArray.data(), dbArray.data());
+            QFuture<int> future = QtConcurrent::run(func);
+            QFutureWatcher<int>* watcher(new QFutureWatcher<int>());
+            connect(watcher,&QFutureWatcher<int>::finished,this,[=](){
+                if(future.result() == 0)
+                {
+                    PDatabase handle;
+                    int handleType = 0;
+                    if (!GetFrDbHandle(rChnArray.data(), &handle, &handleType))
+                    {
+                        if (QFileInfo(dbName).suffix() == "arxml")
+                        {
+                            m_arxmlFileMap[chn] = qMakePair(Loaded, (void*)handle);
+                            m_arxmlFilePathMap.insert(chn.name, dbName);
+                            emit networkDbUpdated(m_arxmlFileMap[chn].second, chn);
+                            noticeFunction(1);
+                        }
+                        else
+                        {
+                            m_dbFileMap[chn] = qMakePair(Loaded, (void*)handle);
+                            m_dbFilePathMap.insert(chn.name, dbName);
+                            emit networkDbUpdated(m_dbFileMap[chn].second, chn);
+                            noticeFunction(1);
+                        }
+                    }
+
+                }
+                else
+                {
+                    if (QFileInfo(dbName).suffix() == "arxml")
+                    {
+                        m_arxmlFileMap[chn] = qMakePair(NotLoad, nullptr);
+                        noticeFunction(0);
+                    }
+                    else
+                    {
+                        m_dbFileMap[chn] = qMakePair(NotLoad, nullptr);
+                        noticeFunction(0);
+                    }
+                }
+
+                watcher->deleteLater();
+            });
+        }
     }
 }
 
@@ -611,51 +442,19 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
 void DataBaseManager::unLoadDatabase(const Channel &chn)
 {
     if(m_dbFileMap.value(chn,qMakePair(NotLoad,nullptr)).first!=Loaded&&(m_arxmlFileMap.value(chn,qMakePair(NotLoad,nullptr)).first!=Loaded)) return;
+    QString vChnName = chn.name;
+    QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
     if(chn.type==CAN)
     {
-        //删除已经发送给SDK的解析结果
-        QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-        auto ret{SetCanDbHandle(realChannel.toUtf8().data(),nullptr,0)};
-        if(ReturnCode::SUCCESS!=ret)
-        {
-            qWarning()<<"SetCanDbHandle:"<<ret;
-        }
-        Vector::DBC::DbcFile *file = (Vector::DBC::DbcFile *)m_dbFileMap[chn].second;
-        AutosarArxmlHandle *arxmlHanlde=(AutosarArxmlHandle *)m_arxmlFileMap[chn].second;
-        m_arxmlFileMap.remove(chn);
-        m_arxmlFilePathMap.remove(chn.name);
-        if (arxmlHanlde)
-            delete arxmlHanlde;
-        delete file;
+        UnloadCanDbFile(rChnName.toUtf8().data());
     }
     else if(chn.type==LIN)
     {
-        QString realChannel = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-        auto ret{SetLinDbHandle(realChannel.toUtf8().data(),nullptr,0)};
-        if(ReturnCode::SUCCESS!=ret)
-        {
-            qWarning()<<"SetLinDbHandle:"<<ret;
-        }
-
-        ASAM::LDF::File *file = (ASAM::LDF::File *)m_dbFileMap[chn].second;
-        AutosarArxmlHandle *arxmlHanlde=(AutosarArxmlHandle *)m_arxmlFileMap[chn].second;
-        m_arxmlFileMap.remove(chn);
-        m_arxmlFilePathMap.remove(chn.name);
-        if (arxmlHanlde)
-            delete arxmlHanlde;
-        delete file;
+        UnloadLinDbFile(rChnName.toUtf8().data());
     }
     else if(chn.type==FLEXRAY)
     {
-        const QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(chn.name);
-        UnloadFrDbFile(rChnName.toLatin1().data());
-        ASAM::FIBEX::File *file = (ASAM::FIBEX::File *)m_dbFileMap[chn].second;
-        AutosarArxmlHandle *arxmlHanlde=(AutosarArxmlHandle *)m_arxmlFileMap[chn].second;
-        m_arxmlFileMap.remove(chn);
-        m_arxmlFilePathMap.remove(chn.name);
-        if (arxmlHanlde)
-            delete arxmlHanlde;
-        delete file;
+        UnloadFrDbFile(rChnName.toUtf8().data());
     }
     else if(chn.type==A2B)
     {
@@ -667,6 +466,8 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
     }
     m_dbFileMap.remove(chn);
     m_dbFilePathMap.remove(chn.name);
+    m_arxmlFileMap.remove(chn);
+    m_arxmlFilePathMap.remove(chn.name);
     emit networkDbUpdated(nullptr,chn);
 }
 

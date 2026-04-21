@@ -1321,3 +1321,35 @@ int spxl_restore_to_default(const xl_device *device)
         return -1;
     return 0;
 }
+
+int spxl_save_one_can_frame(HANDLE file, xl_msg_t *msg)
+{
+    RxDataMessage rxdataMessage;
+    xl_msg_can_t *canmsg = reinterpret_cast<xl_msg_can_t*>(msg);
+    if (!canmsg)
+        return -1;
+    if (canmsg->netProtocol != SPXL_PROTOCOL_CAN && canmsg->netProtocol != SPXL_PROTOCOL_CANFD)
+        return -1;
+    memcpy(rxdataMessage.data.normalLenData, msg->data, msg->length);
+    rxdataMessage.isTx = canmsg->tx;
+    rxdataMessage.m_Id.canId = canmsg->arbid;
+    rxdataMessage.option.CanOption.option = 0;
+    if (canmsg->netProtocol == SPXL_PROTOCOL_CANFD)
+    {
+        rxdataMessage.option.CanOption.option |= (0x1 << 7);
+        rxdataMessage.option.CanOption.option |= (0x1 << 6);
+    }
+//    rxdataMessage.option.CanOption.frameType = canmsg->flags.B.is_can_extended
+    rxdataMessage.dataLeng = canmsg->length;
+    rxdataMessage.protocol = PROTOCOL_T::BusCAN;
+    rxdataMessage.m_timestamp.alltime = canmsg->timestamp;
+    return WriteBlfLog(file, &rxdataMessage, canmsg->netInstance);
+}
+
+int spxl_open_blf_log_file_ext(const char *file_path, HANDLE *file)
+{
+    int ret = CreatBlfLog(file_path, file);
+    if (ret)
+        return -1;
+    return 0;
+}
