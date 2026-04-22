@@ -36,58 +36,58 @@ struct tagCalKeyResult;
 
 struct DbMngInterface{
     typedef int(*DBLoadDatabase)(const char*,c_uint8_t,DatabaseFileHandle* h);
-    DBLoadDatabase dbLoadDatabase;
+    DBLoadDatabase dbLoadDatabase=nullptr;
 
     typedef int(*DBUnLoadDatabase)(DatabaseFileHandle h);
-    DBUnLoadDatabase dbUnloadDatabase;
+    DBUnLoadDatabase dbUnloadDatabase=nullptr;
 
     typedef int(*DBGetDatabaseEcuList)(DatabaseFileHandle, char *, c_uint16_t );
-    DBGetDatabaseEcuList dbGetDatabaseEcuList;
+    DBGetDatabaseEcuList dbGetDatabaseEcuList=nullptr;
 
     typedef int(*DBGetFilePtr)(DatabaseFileHandle, PDatabase*,int*);
-    DBGetFilePtr dbGetFilePtr;
+    DBGetFilePtr dbGetFilePtr=nullptr;
 
     typedef int(*DBSetSignalRawValueInDb)(DatabaseFileHandle, const char*,const char*,c_int64_t );
-    DBSetSignalRawValueInDb dbSetSignalRawValueInDb;
+    DBSetSignalRawValueInDb dbSetSignalRawValueInDb=nullptr;
 
     typedef int(*DBSetSignalPhyValueInDb)(DatabaseFileHandle, const char*,const char*,double phyNalue );
-    DBSetSignalPhyValueInDb dbSetSignalPhyValueInDb;
+    DBSetSignalPhyValueInDb dbSetSignalPhyValueInDb=nullptr;
 
     typedef int(*DBGetSignalRawValueInDb)(DatabaseFileHandle, const char*,const char *signalName, c_uint64_t *rawValue );
-    DBGetSignalRawValueInDb dbGetSignalRawValueInDb;
+    DBGetSignalRawValueInDb dbGetSignalRawValueInDb=nullptr;
 
     typedef int(*DBGetSignalPhyValueInDb)(DatabaseFileHandle, const char*,const char *signalName, double *rawValue );
-    DBGetSignalPhyValueInDb dbGetSignalPhyValueInDb;
+    DBGetSignalPhyValueInDb dbGetSignalPhyValueInDb=nullptr;
 
     typedef int(*DBCalcSignalPhyValueFromRaw)(DatabaseFileHandle, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, double *phyValue);
-    DBCalcSignalPhyValueFromRaw dbCalcSignalPhyValueFromRaw;
+    DBCalcSignalPhyValueFromRaw dbCalcSignalPhyValueFromRaw=nullptr;
 
     typedef int(*DBCalcSignalRawValueFromRaw)(DatabaseFileHandle, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, c_uint64_t *rawValue);
-    DBCalcSignalRawValueFromRaw dbCalcSignalRawValueFromRaw;
+    DBCalcSignalRawValueFromRaw dbCalcSignalRawValueFromRaw=nullptr;
 
     typedef int(*DBSetSignalPhyValueToFrameRaw)(DatabaseFileHandle, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue);
-    DBSetSignalPhyValueToFrameRaw dbSetSignalPhyValueToFrameRaw;
+    DBSetSignalPhyValueToFrameRaw dbSetSignalPhyValueToFrameRaw=nullptr;
 
     typedef int(*DBSetSignalRawValueToFrameRaw)(DatabaseFileHandle, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t rawValue);
-    DBSetSignalRawValueToFrameRaw dbSetSignalRawValueToFrameRaw;
+    DBSetSignalRawValueToFrameRaw dbSetSignalRawValueToFrameRaw=nullptr;
 
     typedef int(*DBGetAllSignalNames)(DatabaseFileHandle, char msgsName[][120], int *number);
-    DBGetAllSignalNames dbGetAllSignalNames;
+    DBGetAllSignalNames dbGetAllSignalNames=nullptr;
 
     typedef int(*DBGetAllFrameNamesInEcu)(DatabaseFileHandle, const char *ecuName, char msgsName[][120], int *number,bool);
-    DBGetAllFrameNamesInEcu dbGetAllFrameNamesInEcu;
+    DBGetAllFrameNamesInEcu dbGetAllFrameNamesInEcu=nullptr;
 
     typedef int(*DBGetAllFrameNamesInDb)(DatabaseFileHandle, char msgsName[][120], int *number);
-    DBGetAllFrameNamesInDb dbGetAllFrameNamesInDb;
+    DBGetAllFrameNamesInDb dbGetAllFrameNamesInDb=nullptr;
 
     typedef int(*DBGetSignalsInFrame)(DatabaseFileHandle, const char *frameName, char signalNames[][120], int *number);
-    DBGetSignalsInFrame dbGetSignalsInFrame;
+    DBGetSignalsInFrame dbGetSignalsInFrame=nullptr;
 
     typedef int(*DBMakeMsgByName)(DatabaseFileHandle, const char *frameName, MessageID&, uByteArray&);
-    DBMakeMsgByName dbMakeMsgByName;
+    DBMakeMsgByName dbMakeMsgByName=nullptr;
 
     typedef int(*DBcalcMsgNameById)(DatabaseFileHandle, int,const MessageID&, string&);
-    DBcalcMsgNameById calcMsgNameById;
+    DBcalcMsgNameById calcMsgNameById=nullptr;
 };
 
 class UserManager
@@ -262,7 +262,6 @@ public:
                         std::string& msgName
                         );
 
-
    int requestFrMsgIndex(const std::string&, const MessageID& id, int &index);//申请一个index
    int getFrMsgIndex(const std::string&, const MessageID& id, int &index);//查询一个index
    int removeFrMsgIndex(const std::string&port, const MessageID& id);
@@ -349,9 +348,10 @@ private:
     std::shared_mutex CPortStatisticMutex;
     std::unordered_map<string,PStaticsticData> EthDevCPortStatisticData;
     std::unordered_map<string,EthDataStatisticCbObj> EthCPortStatisticCbMap;
-
+    void loadDbMngDll();
+    DbMngInterface dbMngInterface;
 };
-using OpenedPort=UserManager::ProPortl;
+using  OpenedPort=UserManager::ProPortl;
 extern std::shared_ptr<UserManager> Usermanager;
 }
 
