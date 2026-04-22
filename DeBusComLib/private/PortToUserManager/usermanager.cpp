@@ -24,7 +24,7 @@ UserManager::~UserManager()
     userPortMap.clear();
     devRawDataCallBackMap.clear();
     lastDeviceErrorCode.clear();
-    IdCalFuncMap.clear();
+    ChnDatabaseHandleMap.clear();
     if(WizbusDbMngHandle)
     {
         /// @date: 2026.04.21 change by mahg
@@ -938,19 +938,236 @@ void UserManager::packCanDataMsg(int chnNum, const TxDataMessage *msg, std::vect
   ret.insert(ret.end(),msg->data,msg->data+msg->dataLen);
 }
 
-void UserManager::registerIdCalcFunc(const std::string & port, const IdCalcFunc &func)
+int UserManager::loadDatabase(const string &chn, const string &path)
 {
-    if(port.empty())
-        return;
-    std::unique_lock<std::shared_mutex> lock(CalcIdMutex);
-    IdCalFuncMap[port]=func;
+    if(ChnDatabaseHandleMap.find(chn)!=ChnDatabaseHandleMap.end())
+        return DATABASE_ALREADY_LOADED;
+    auto proto=CommInstance->getPortProtocol(chn);
+    typedef int(*FUNC)(const char*,c_uint8_t,DatabaseFileHandle* h);
+    FUNC func=(FUNC)getDatabaseFuncAddr("dbLoadDatabase");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    DatabaseFileHandle h;
+    int ret=func(path.c_str(),proto,&h);
+    if(ret)
+        return ret;
+    std::unique_lock lock(DatabaseMapMutex);
+    ChnDatabaseHandleMap.insert(std::make_pair(chn,h));
+    return ret;
 }
 
-void UserManager::delIdCalcFunc(const std::string &portname)
+int UserManager::loadDatabase(const string &path, c_uint8_t protocl, DatabaseFileHandle *h)
 {
-    std::unique_lock<std::shared_mutex> lock(CalcIdMutex);
-    IdCalFuncMap.erase(portname);
+    typedef int(*FUNC)(const char*,c_uint8_t,DatabaseFileHandle* h);
+    FUNC func=(FUNC)getDatabaseFuncAddr("dbLoadDatabase");;
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(path.c_str(),protocl,h);
+    return ret;
 }
+
+int UserManager::unloadDatabase(const string &chn)
+{
+   std::unique_lock lock(DatabaseMapMutex);
+   auto iter= ChnDatabaseHandleMap.find(chn);
+   if(iter!=ChnDatabaseHandleMap.end())
+   {
+       auto handle=iter->second;
+       ChnDatabaseHandleMap.erase(iter);
+       typedef int(*FUNC)(DatabaseFileHandle h);
+       FUNC func=(FUNC)getDatabaseFuncAddr("dbUnloadDatabase");
+       if(!func)
+           return GET_DLL_FUNC_ERROR;
+       return func(handle);
+   }
+   return SUCCESS;
+}
+
+DatabaseFileHandle UserManager::getDatabaseHandle(const string &chn)
+{
+    std::shared_lock lock(DatabaseMapMutex);
+    auto iter=ChnDatabaseHandleMap.find(chn);
+    return iter==ChnDatabaseHandleMap.end()?nullptr:iter->second;
+}
+
+int UserManager::GetEcuListInDb(const char *chnName, char *ecuName, c_uint16_t length)
+{
+    auto h=getDatabaseHandle(chnName);
+    typedef int(*FUNC)(DatabaseFileHandle, char *, c_uint16_t );
+    FUNC func=(FUNC)getDatabaseFuncAddr("dbGetDatabaseEcuList");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(h,ecuName,length);
+    return ret;
+}
+
+int UserManager::GetDbHandle(const char *chnName, PDatabase *handle, int *handleType)
+{
+    auto h=getDatabaseHandle(chnName);
+    typedef int(*FUNC)(DatabaseFileHandle, PDatabase*,int*);
+    FUNC func=(FUNC)getDatabaseFuncAddr("dbGetFilePtr");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(h,handle,handleType);
+    return ret;
+}
+
+int UserManager::setSigRawValueToDb(const char *chnName, const char *frameName, const char *signalName, c_int64_t rawValue)
+{
+    auto h=getDatabaseHandle(chnName);
+    typedef int(*FUNC)(DatabaseFileHandle, const char*,const char*,c_int64_t );
+    FUNC func=(FUNC)getDatabaseFuncAddr("dbSetSignalRawValueInDb");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(h,frameName,signalName,rawValue);
+    return ret;
+}
+
+int UserManager::dbSetSignalPhyValueInDb(const char *chnName, const char *frameName, const char *signalName, double phyNalue)
+{
+    auto h=getDatabaseHandle(chnName);
+    typedef int(*FUNC)(DatabaseFileHandle, const char*,const char*,double phyNalue );
+    FUNC func=(FUNC)getDatabaseFuncAddr("dbSetSignalPhyValueInDb");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(h,frameName,signalName,phyNalue);
+    return ret;
+}
+
+int UserManager::dbGetSignalRawValueInDb(const char *chnName, const char *frameName, const char *signalName, c_uint64_t *rawValue)
+{
+    auto h=getDatabaseHandle(chnName);
+    typedef int(*FUNC)(DatabaseFileHandle, const char*,const char *signalName, c_uint64_t *rawValue );
+    FUNC func=(FUNC)getDatabaseFuncAddr("dbGetSignalRawValueInDb");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(h,frameName,signalName,rawValue);
+    return ret;
+}
+
+int UserManager::dbGetSignalPhyValueInDb(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
+{
+    auto h=getDatabaseHandle(chnName);
+    typedef int(*FUNC)(DatabaseFileHandle, const char*,const char *signalName, double *rawValue );
+    FUNC func=(FUNC)getDatabaseFuncAddr("dbGetSignalPhyValueInDb");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(h,frameName,signalName,phyValue);
+    return ret;
+}
+
+int UserManager::dbCalcSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, double *phyValue)
+{
+    auto h=getDatabaseHandle(chnName);
+    typedef int(*FUNC)(DatabaseFileHandle, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, double *phyValue);
+    FUNC func=(FUNC)getDatabaseFuncAddr("dbCalcSignalPhyValueFromRaw");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(h,frameName,signalName,rawData,dataLen,phyValue);
+    return ret;
+}
+
+int UserManager::dbCalcSignalRawValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, c_uint64_t *rawValue)
+{
+    auto h=getDatabaseHandle(chnName);
+    typedef int(*FUNC)(DatabaseFileHandle, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, c_uint64_t *rawValue);
+    FUNC func=(FUNC)getDatabaseFuncAddr("dbCalcSignalRawValueFromRaw");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(h,frameName,signalName,rawData,dataLen,rawValue);
+    return ret;
+}
+
+int UserManager::dbSetSignalPhyValueToFrameRaw(const char *chnName, c_uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
+{
+    auto h=getDatabaseHandle(chnName);
+    typedef int(*FUNC)(DatabaseFileHandle, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue);
+    FUNC func=(FUNC)getDatabaseFuncAddr("dbSetSignalPhyValueToFrameRaw");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(h,rawData,dataLen,frameName,signalName,phyValue);
+    return ret;
+}
+
+int UserManager::dbSetSignalRawValueToFrameRaw(const char *chnName, c_uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t rawValue)
+{
+    auto h=getDatabaseHandle(chnName);
+    typedef int(*FUNC)(DatabaseFileHandle, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t rawValue);
+    FUNC func=(FUNC)getDatabaseFuncAddr("dbSetSignalRawValueToFrameRaw");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(h,rawData,dataLen,frameName,signalName,rawValue);
+    return ret;
+}
+
+int UserManager::dbGetAllSignalNames(const char *chnName, char msgsName[][120], int *number)
+{
+    auto h=getDatabaseHandle(chnName);
+    typedef int(*FUNC)(DatabaseFileHandle, char msgsName[][120], int *number);
+    FUNC func=(FUNC)getDatabaseFuncAddr("dbGetAllSignalNames");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(h,msgsName,number);
+    return ret;
+}
+
+int UserManager::dbGetAllFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][120], int *number, bool isOutput)
+{
+    auto h=getDatabaseHandle(chnName);
+    typedef int(*FUNC)(DatabaseFileHandle, const char *ecuName, char msgsName[][120], int *number,bool);
+    FUNC func=(FUNC)getDatabaseFuncAddr("dbGetAllFrameNamesInEcu");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(h,ecuName,msgsName,number,isOutput);
+    return ret;
+}
+
+int UserManager::dbGetAllFrameNamesInDb(const char *chnName, char msgsName[][120], int *number)
+{
+    auto h=getDatabaseHandle(chnName);
+    typedef int(*FUNC)(DatabaseFileHandle, char msgsName[][120], int *number);
+    FUNC func=(FUNC)getDatabaseFuncAddr("dbGetAllFrameNamesInDb");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(h,msgsName,number);
+    return ret;
+}
+
+int UserManager::dbGetSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][120], int *length)
+{
+    auto h=getDatabaseHandle(chnName);
+    typedef int(*FUNC)(DatabaseFileHandle, const char *frameName, char signalNames[][120], int *number);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetSignalsInFrame");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(h,frameName,signalNames,length);
+    return ret;
+}
+
+int UserManager::dbMakeMsgByName(const char *chnName, const char *frameName, MessageID &id, uByteArray &data)
+{
+    auto h=getDatabaseHandle(chnName);
+    typedef int(*FUNC)(DatabaseFileHandle, const char *frameName, MessageID&, uByteArray&);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbMakeMsgByName");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(h,frameName,id,data);
+    return ret;
+}
+
+int UserManager::calcMsgNameById(const char *chnName,int cyclecount ,MessageID &id, string &msgName)
+{
+    auto h=getDatabaseHandle(chnName);
+    typedef int(*FUNC)(DatabaseFileHandle, int,const MessageID&, string&);
+    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("calcMsgNameById");
+    if(!func)
+        return GET_DLL_FUNC_ERROR;
+    int ret=func(h,cyclecount,id,msgName);
+    return ret;
+}
+
+
+
 
 int UserManager::requestFrMsgIndex(const std::string & port, const MessageID &id, int& index)
 {
@@ -1038,6 +1255,8 @@ void* UserManager::getDatabaseFuncAddr(const char *name)
            return nullptr;
         }
 
+
+
         return gdl_GetProc(WizbusDbMngHandle,name);
     }
 
@@ -1078,12 +1297,7 @@ MODULE_HANDLE UserManager::getBinLogHandle()
 
 bool UserManager::calcFrameName(const string &chnName, int op, MessageID & id, string &msgName)
 {
-    std::shared_lock lock(CalcIdMutex);
-    auto iter=IdCalFuncMap.find(chnName);
-    if(iter==IdCalFuncMap.end())
-        return false;
-    iter->second(op,id,msgName);
-    return true;
+    return calcMsgNameById(chnName.c_str(),op,id,msgName);
 }
 
 void UserManager::setCalcCanE2eCallback(const string &name, CalcCanE2eCallbackFuncObj obj)

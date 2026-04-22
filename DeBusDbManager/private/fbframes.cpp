@@ -45,8 +45,8 @@ bool isSignalEalear(FBSignal* siga,FBSignal* sigb)
     return siga->name()<sigb->name();
 }
 
-ChnFibex::ChnFibex(const std::string &chname):fibexFile(nullptr),
-    autosarArxmlFile(nullptr),m_ChnName(chname)
+ChnFibex::ChnFibex():fibexFile(nullptr),
+    autosarArxmlFile(nullptr)
 {
 
 }
@@ -108,11 +108,6 @@ bool ChnFibex::loadFibex(const char *fibexPath)
         return autosarArxmlFile->parse(fibexPath)?false:true;
     }
     return false;
-}
-
-std::function<void (int,MessageID &, std::string &)> ChnFibex::getCalcIdFunc()
-{
-    return std::bind(&ChnFibex::CalcFrMesageId,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3);
 }
 
 int ChnFibex::calSignalRawValue(const QString &frameName, const QString &sigName, const uint8_t *data, uint16_t dataLen, c_uint64_t &ret)
@@ -251,7 +246,8 @@ int ChnFibex::mkSendFrameCmd(const QString &frameName,
             cmdList.push_back(mkNoCounterMsgCmd(fbFrame,index,option,operateCode,canBeSaved));
         } else {
             uByteArray data;
-            generateData(frameName,data);
+            MessageID id;
+            generateFrameData(frameName,id,data);
             for (int counter = 0; counter <= 0x0E; counter++) {
                 // counter and signal should be a pair, counter changes, signal change
                 // x1: signal value, singals list
@@ -584,7 +580,8 @@ std::vector<uint8_t> ChnFibex::mkNoCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, 
 
     //BYTE[9-N]:数据
     uByteArray data;
-    generateData(fbFrame->name(),data);
+    MessageID id;
+    generateFrameData(fbFrame->name(),id,data);
     cmd.insert(cmd.end(),data.begin(),data.end());
     if(data.size()>64)
     {
@@ -739,7 +736,7 @@ std::vector<uint8_t> ChnFibex::mkCounterMsgCmd(ASAM::FIBEX::FBFrame *fbFrame, in
     return cmd;
 }
 
-int ChnFibex::generateData(const QString &frameName, uByteArray &arr)
+int ChnFibex::generateFrameData(const QString &frameName, MessageID& id, uByteArray &arr)
 {
     if(fibexFile)
     {
@@ -752,6 +749,9 @@ int ChnFibex::generateData(const QString &frameName, uByteArray &arr)
             pSignal->getSigCurRawValue(value);
             pSignal->encode(reinterpret_cast<uint8_t *>(arr.data()), static_cast<uint64_t>(value));
         }
+        id.flexrayId.slotId=fbFrame->m_slotId;
+        id.flexrayId.offset=fbFrame->m_baseCycle;
+        id.flexrayId.repetition=fbFrame->m_cycleRepetition;
         return SUCCESS;
     }
     else if(autosarArxmlFile){
@@ -764,6 +764,9 @@ int ChnFibex::generateData(const QString &frameName, uByteArray &arr)
             pdu->encodeToFrameData(data.data(),data.size());
         }
         arr.swap(data);
+        id.flexrayId.slotId=fb->slotId;
+        id.flexrayId.offset=fb->offset;
+        id.flexrayId.repetition=fb->repetation;
         return SUCCESS;
     }
     return OTHER_UNKNOWN_ERROR;

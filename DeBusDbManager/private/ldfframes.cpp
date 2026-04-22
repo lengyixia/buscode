@@ -1,6 +1,6 @@
 ﻿#include "ldfframes.h"
 #include "Debus_Types.h"
-LdfFrames::LdfFrames(const QString &chnName):m_chnName(chnName) {
+LdfFrames::LdfFrames(){
 
 }
 
@@ -19,10 +19,6 @@ bool LdfFrames::loadLdf(const char *ldfPath)
     return ldfFile->load(QString(ldfPath));
 }
 
-std::function<void (int, MessageID &, std::string &)> LdfFrames::getCalcIdFunc()
-{
-     return std::bind(&LdfFrames::CalcLinMsgById,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3);
-}
 
 ASAM::LDF::File *LdfFrames::getLdf() const
 {

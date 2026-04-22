@@ -50,6 +50,7 @@ typedef c_int8_t* CString;
 typedef std::vector<c_uint8_t> uByteArray;
 //CAN 波特率定义
 typedef void* PDatabase;
+typedef void* DatabaseFileHandle;
 
 enum ReturnCode{
     SUCCESS            =                  0,

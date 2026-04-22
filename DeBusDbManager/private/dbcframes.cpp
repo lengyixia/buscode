@@ -4,7 +4,7 @@
 #include "utils.h"
 #include <iostream>
 
-DbcFrames::DbcFrames(const QString &chnName):m_chnName(chnName)
+DbcFrames::DbcFrames()
 {
 
 }
@@ -49,11 +49,6 @@ bool DbcFrames::loadDbc(const char *dbcPath)
     }
 
     return false;
-}
-
-std::function<void (int,MessageID &, std::string &)> DbcFrames::getCalcIdFunc()
-{
-    return std::bind(&DbcFrames::CalcCanMsgById,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3);
 }
 
 int DbcFrames::getDbc(void **p, int &type) const

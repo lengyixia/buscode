@@ -383,6 +383,10 @@ DEBUS_EXPORT int  LoadCanDbFile(const char* chnName,const char* databasePath);
  * \return Function execution result，see ReturnCode defined.
  */
 DEBUS_EXPORT int  UnloadCanDbFile(const char* chnName);
+
+DEBUS_EXPORT int  LoadCanDbFileExt(const char* databasePath,DatabaseFileHandle* fileHandle);
+DEBUS_EXPORT int  UnloadCanDbFileExt(DatabaseFileHandle handle);
+DEBUS_EXPORT int  BindCanDbFileToChn(const char* chn,DatabaseFileHandle handle);
 /*!
  * \brief  GetCanEcuListInDb 获取dbc里的ECU名称列表，不同名称使用','隔开
  * \param chnName CAN 通道名 CAN1

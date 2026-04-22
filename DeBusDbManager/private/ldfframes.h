@@ -8,10 +8,9 @@ using namespace DeBusDevice;
 class LdfFrames
 {
 public:
-    LdfFrames(const QString& chnName);
+    LdfFrames();
     ~LdfFrames();
     bool loadLdf(const char* ldfPath);
-    std::function<void (int,MessageID &, std::string &)> getCalcIdFunc();
 
     ASAM::LDF::File* getLdf()const;
 
@@ -27,12 +26,11 @@ public:
 
     int setSigPhyValueToFrameRaw(const QString frameName, const QString sigName, double value,uint8_t *data,const uint16_t len);
     int setSigRawValueToFrameRaw(const QString frameName, const QString sigName, uint64_t value,uint8_t *data,const uint16_t len);
-
+    void CalcLinMsgById(int,const MessageID &, std::string & msgName);
 private:
-    QString m_chnName;
     ASAM::LDF::File* ldfFile=nullptr;
 
-    void CalcLinMsgById(int,const MessageID &, std::string & msgName);
+
 };
 
 #endif // LDFFRAMES_H

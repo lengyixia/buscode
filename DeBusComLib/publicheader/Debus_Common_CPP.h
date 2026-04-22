@@ -234,7 +234,7 @@ DEBUS_EXPORT int  SetEthVPortStatisticCallBackObj(const c_int8_t *portname,EthDa
 typedef std::function<void(const char* ioname,const IOValue* value,int number)> IOValueCallbakerObj;
 DEBUS_EXPORT int setIOValueCallbackObj(const c_int8_t *portname,IOValueCallbakerObj obj);
 
-
+DEBUS_EXPORT int    GetFrDbHandleExt(const DatabaseFileHandle h,PDatabase& handle,int& type);
 #ifdef __cplusplus
 } // extern "C"
 #endif

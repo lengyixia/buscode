@@ -33,6 +33,63 @@ using namespace std;
 namespace DeBusDevice {
 struct tagCalSeedInfo;
 struct tagCalKeyResult;
+
+struct DbMngInterface{
+    typedef int(*DBLoadDatabase)(const char*,c_uint8_t,DatabaseFileHandle* h);
+    DBLoadDatabase dbLoadDatabase;
+
+    typedef int(*DBUnLoadDatabase)(DatabaseFileHandle h);
+    DBUnLoadDatabase dbUnloadDatabase;
+
+    typedef int(*DBGetDatabaseEcuList)(DatabaseFileHandle, char *, c_uint16_t );
+    DBGetDatabaseEcuList dbGetDatabaseEcuList;
+
+    typedef int(*DBGetFilePtr)(DatabaseFileHandle, PDatabase*,int*);
+    DBGetFilePtr dbGetFilePtr;
+
+    typedef int(*DBSetSignalRawValueInDb)(DatabaseFileHandle, const char*,const char*,c_int64_t );
+    DBSetSignalRawValueInDb dbSetSignalRawValueInDb;
+
+    typedef int(*DBSetSignalPhyValueInDb)(DatabaseFileHandle, const char*,const char*,double phyNalue );
+    DBSetSignalPhyValueInDb dbSetSignalPhyValueInDb;
+
+    typedef int(*DBGetSignalRawValueInDb)(DatabaseFileHandle, const char*,const char *signalName, c_uint64_t *rawValue );
+    DBGetSignalRawValueInDb dbGetSignalRawValueInDb;
+
+    typedef int(*DBGetSignalPhyValueInDb)(DatabaseFileHandle, const char*,const char *signalName, double *rawValue );
+    DBGetSignalPhyValueInDb dbGetSignalPhyValueInDb;
+
+    typedef int(*DBCalcSignalPhyValueFromRaw)(DatabaseFileHandle, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, double *phyValue);
+    DBCalcSignalPhyValueFromRaw dbCalcSignalPhyValueFromRaw;
+
+    typedef int(*DBCalcSignalRawValueFromRaw)(DatabaseFileHandle, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, c_uint64_t *rawValue);
+    DBCalcSignalRawValueFromRaw dbCalcSignalRawValueFromRaw;
+
+    typedef int(*DBSetSignalPhyValueToFrameRaw)(DatabaseFileHandle, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue);
+    DBSetSignalPhyValueToFrameRaw dbSetSignalPhyValueToFrameRaw;
+
+    typedef int(*DBSetSignalRawValueToFrameRaw)(DatabaseFileHandle, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t rawValue);
+    DBSetSignalRawValueToFrameRaw dbSetSignalRawValueToFrameRaw;
+
+    typedef int(*DBGetAllSignalNames)(DatabaseFileHandle, char msgsName[][120], int *number);
+    DBGetAllSignalNames dbGetAllSignalNames;
+
+    typedef int(*DBGetAllFrameNamesInEcu)(DatabaseFileHandle, const char *ecuName, char msgsName[][120], int *number,bool);
+    DBGetAllFrameNamesInEcu dbGetAllFrameNamesInEcu;
+
+    typedef int(*DBGetAllFrameNamesInDb)(DatabaseFileHandle, char msgsName[][120], int *number);
+    DBGetAllFrameNamesInDb dbGetAllFrameNamesInDb;
+
+    typedef int(*DBGetSignalsInFrame)(DatabaseFileHandle, const char *frameName, char signalNames[][120], int *number);
+    DBGetSignalsInFrame dbGetSignalsInFrame;
+
+    typedef int(*DBMakeMsgByName)(DatabaseFileHandle, const char *frameName, MessageID&, uByteArray&);
+    DBMakeMsgByName dbMakeMsgByName;
+
+    typedef int(*DBcalcMsgNameById)(DatabaseFileHandle, int,const MessageID&, string&);
+    DBcalcMsgNameById calcMsgNameById;
+};
+
 class UserManager
 {
 public:
@@ -135,8 +192,76 @@ public:
 
     int packDataMessage(const std::string&, TxDataMessage* msg, std::vector<c_uint8_t>& ret);
     void packCanDataMsg(int chnNum,const TxDataMessage* msg,std::vector<c_uint8_t>& ret);
-    void registerIdCalcFunc(const std::string&port, const IdCalcFunc&);
-    void delIdCalcFunc(const std::string&);
+
+    int loadDatabase(const std::string& chn,const std::string& path);
+    int loadDatabase(const std::string& path,c_uint8_t protocl,DatabaseFileHandle* h);
+    int unloadDatabase(const std::string& chn);
+    DatabaseFileHandle getDatabaseHandle(const std::string& chn);
+    int GetEcuListInDb(const char *chnName, char *ecuName, c_uint16_t length);
+    int GetDbHandle(const char* chnName,PDatabase* handle,int* handleType);
+    int setSigRawValueToDb(const char* chnName,
+                                const char *frameName,
+                                const char *signalName,
+                                c_int64_t rawValue);
+    int dbSetSignalPhyValueInDb(const char* chnName,
+                                const char *frameName,
+                                const char *signalName,
+                                double phyNalue);
+    int dbGetSignalRawValueInDb(const char* chnName,
+                                const char *frameName,
+                                const char *signalName,
+                                c_uint64_t* rawValue);
+    int dbGetSignalPhyValueInDb(const char* chnName,
+                                const char *frameName,
+                                const char *signalName,
+                                double* phyValue);
+    int dbCalcSignalPhyValueFromRaw(const char* chnName,
+                                    const char *frameName,
+                                    const char *signalName,
+                                    const char* rawData,
+                                    c_uint16_t dataLen,
+                                    double* phyValue);
+    int dbCalcSignalRawValueFromRaw(const char* chnName,
+                                    const char *frameName,
+                                    const char *signalName,
+                                    const char* rawData,
+                                    c_uint16_t dataLen,
+                                    c_uint64_t* rawValue);
+    int dbSetSignalPhyValueToFrameRaw(const char* chnName,
+                                      c_uint8_t* rawData,
+                                      c_uint16_t dataLen,
+                                      const char *frameName,
+                                      const char *signalName,
+                                      double phyValue);
+    int dbSetSignalRawValueToFrameRaw(const char* chnName,
+                                      c_uint8_t* rawData,
+                                      c_uint16_t dataLen,
+                                      const char *frameName,
+                                      const char *signalName,
+                                      c_uint64_t rawValue);
+    int dbGetAllSignalNames(const char* chnName,
+                            char msgsName[][120],
+                            int *number);
+    int dbGetAllFrameNamesInEcu(const char* chnName,
+                                const char* ecuName,
+                                char msgsName[][120],
+                                int *number,bool isOutput);
+    int dbGetAllFrameNamesInDb(const char* chnName,
+                               char msgsName[][120],
+                               int *number);
+    int dbGetSignalsInFrame(const char* chnName,
+                            const char* frameName,
+                            char signalNames[][120],
+                            int *length);
+    int dbMakeMsgByName(const char* chnName,
+                        const char *frameName,
+                        MessageID& id,
+                        uByteArray &data);
+    int  calcMsgNameById(const char* chnName, int,
+                        MessageID &id,
+                        std::string& msgName
+                        );
+
 
    int requestFrMsgIndex(const std::string&, const MessageID& id, int &index);//申请一个index
    int getFrMsgIndex(const std::string&, const MessageID& id, int &index);//查询一个index
@@ -213,8 +338,8 @@ private:
     void analysisUnexpectedData(const std::string &name, SPData &data);
     bool sendSeedCakKey32(const tagCalSeedInfo &seed, tagCalKeyResult &key);
     //数据库加载的管理
-    std::shared_mutex CalcIdMutex;
-    std::map<string,IdCalcFunc> IdCalFuncMap;
+    std::shared_mutex DatabaseMapMutex;
+    std::map<string,DatabaseFileHandle> ChnDatabaseHandleMap;
 
     //计算CAN E2E的回调函数
     std::shared_mutex CalcCanE2EFunctionMutex;
