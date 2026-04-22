@@ -54,7 +54,7 @@ bool StaServer::startListen(int &realPort)
     realPort=port;
 
     //开始监听
-    int ret =listen(TcpServerSocket,10);
+    int ret =listen(TcpServerSocket,64);
     if(ret<0)
     {
         qDebug()<<" Tcp Server listen fail!";
