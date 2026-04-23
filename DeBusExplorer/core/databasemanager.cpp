@@ -514,7 +514,7 @@ QList<quint32> DataBaseManager::getIdByDbNodeName(Vector::DBC::Network *network,
     QList<quint32> idList;
     if(!network) return idList;
 
-    for(const auto &message : network->messages)
+    for(const auto &message : std::as_const(network->messages))
     {
         bool isExist = false;
         if(message->transmitter.isEmpty())
