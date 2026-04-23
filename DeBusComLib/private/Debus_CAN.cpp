@@ -1041,114 +1041,39 @@ int  GetCanSamplePointList(const c_int8_t *chnName, c_uint64_t rate, SamplePoint
 
 int  LoadCanDbFile(const char *chnName, const char *dbcPath)
 {
-    if(!CommInstance->isPortNameValid(chnName))
-        return NO_PORT_FOUND;
-    typedef int(*FUNC)(const char*,const char*);
-
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbLoadDbcFile");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,dbcPath);
-    if(ret)
-        return ret;
-
-    typedef int(*FUNC2)(const char*,std::function<void (int,MessageID &,std::string &)>& func);
-    FUNC2 fun2=(FUNC2)Usermanager->getDatabaseFuncAddr("dbGetCanChnCalcIdFunc");
-    std::function<void (int,MessageID &id,std::string &framename)> funccallback=nullptr;
-    if(!fun2)
-        return GET_DLL_FUNC_ERROR;
-    ret=fun2(chnName,funccallback);
-    if(ret==SUCCESS)
-        Usermanager->registerIdCalcFunc(chnName,funccallback);
-    return ret;
+    return Usermanager->loadDatabase(chnName,dbcPath);
 }
 
 int  UnloadCanDbFile(const char *chnName)
 {
-    typedef int(*FUNC)(const char*);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbUnloadDbcFile");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    Usermanager->delIdCalcFunc(chnName);
-    int ret=func(chnName);
-    return ret;
+    return Usermanager->unloadDatabase(chnName);
 }
 
 int  GetCanEcuListInDb(const char *chnName, char *ecuName, c_uint16_t length)
 {
-    typedef int(*FUNC)(const char *, char *, c_uint16_t );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetDbcEcuList");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,ecuName,length);
-    return ret;
-}
-
-int  SetCanDbHandle(const char *chnName, PDatabase handle,int handleType)
-{
-    if(!handle) //为清除handle
-    {
-        return UnloadCanDbFile(chnName);
-    }
-    typedef int(*FUNC)(const char *, PDatabase );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbSetDbcByChn");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,handle);
-    if(ret)
-        return ret;
-
-    typedef int(*FUNC2)(const char*,std::function<void (int,MessageID &,std::string &)>& func);
-    FUNC2 fun2=(FUNC2)Usermanager->getDatabaseFuncAddr("dbGetCanChnCalcIdFunc");
-    std::function<void (int,MessageID &id,std::string &framename)> funccallback=nullptr;
-    if(!fun2)
-        return GET_DLL_FUNC_ERROR;
-    ret=fun2(chnName,funccallback);
-    if(ret==SUCCESS)
-        Usermanager->registerIdCalcFunc(chnName,funccallback);
-    return ret;
+    return Usermanager->GetEcuListInDb(chnName,ecuName,length);
 }
 
 int  GetCanDbHandle(const char *chnName, PDatabase *handle,int* handleType)
 {
-    typedef int(*FUNC)(const char *, PDatabase*,int*);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetDbcByChn");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,handle,handleType);
-    return ret;
+    return Usermanager->GetDbHandle(chnName,handle,handleType);
 }
 
 int  ChangeCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_int64_t rawValue)
 {
-    typedef int(*FUNC)(const char *, const char*,const char*,c_int64_t );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbChangeCanSignalRawValue");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,frameName,signalName,rawValue);
-    return ret;
+    return Usermanager->setSigRawValueToDb(chnName,frameName,signalName,rawValue);
 }
 
 int  ChangeCanSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phyNalue)
 {
-    typedef int(*FUNC)(const char *, const char*,const char*,double phyNalue );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbChangeCanSignalPhyValue");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,frameName,signalName,phyNalue);
-    return ret;
+    return Usermanager->dbSetSignalPhyValueInDb(chnName,frameName,signalName,phyNalue);
 }
 
 int  SendCanFrame(const char *chnName, const char *frameName, c_uint8_t option)
 {
-    typedef int(*FUNC)(const char *, const char*,MessageID& id,
-                        uByteArray &data );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbMakeCanMsgByName");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
     MessageID id;
     uByteArray data;
-    int ret=func(chnName,frameName,id,data);
+    int ret=Usermanager->dbMakeMsgByName(chnName,frameName,id,data);
     if(ret==SUCCESS)
         ret= SendCanDataMsg(chnName,id.canId,data.data(),data.size(),option);
     return ret;
@@ -1156,71 +1081,45 @@ int  SendCanFrame(const char *chnName, const char *frameName, c_uint8_t option)
 
 int  GetCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_uint64_t *rawValue)
 {
-    typedef int(*FUNC)(const char *, const char*,const char *signalName, c_uint64_t *rawValue );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetCanSignalRawValue");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,frameName,signalName,rawValue);
+    int ret=Usermanager->dbGetSignalRawValueInDb(chnName,frameName,signalName,rawValue);
     return ret;
 }
 
 int  GetCanSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
 {
-    typedef int(*FUNC)(const char *, const char*,const char *signalName, double *phyValue );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetCanSignalPhyValue");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,frameName,signalName,phyValue);
+
+    int ret=Usermanager->dbGetSignalPhyValueInDb(chnName,frameName,signalName,phyValue);
     return ret;
 }
 
 int  GetCanSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, double *phyValue)
 {
-    typedef int(*FUNC)(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, double *phyValue);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbCalcCanSignalPhyValueFromRaw");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,frameName,signalName,rawData,dataLen,phyValue);
+    int ret=Usermanager->dbCalcSignalPhyValueFromRaw(chnName,frameName,signalName,rawData,dataLen,phyValue);
     return ret;
 }
 
 int  GetAllCanFrameNames(const char *chnName, char msgsName[][120], int *number)
 {
-    typedef int(*FUNC)(const char *chnName, char msgsName[][120], int *number);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetAllCanFrameNames");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,msgsName,number);
+    int ret=Usermanager->dbGetAllFrameNamesInDb(chnName,msgsName,number);
     return ret;
 }
 
 int  GetAllCanFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][120], int *number)
 {
-    typedef int(*FUNC)(const char *chnName, const char *ecuName, char msgsName[][120], int *number);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetAllCanFrameNamesInEcu");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,ecuName,msgsName,number);
+
+    int ret=Usermanager->dbGetAllFrameNamesInEcu(chnName,ecuName,msgsName,number,false);
     return ret;
 }
 
 int  GetAllCanSignalNames(const char *chnName, char signalNames[][120], int *number)
 {
-    typedef int(*FUNC)(const char *chnName, char signalNames[][120], int *number);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetAllCanSignalNames");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,signalNames,number);
+    int ret=Usermanager->dbGetAllSignalNames(chnName,signalNames,number);
     return ret;
 }
 
 int  GetCanSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][120], int *length)
 {
-    typedef int(*FUNC)(const char *chnName, const char *frameName, char signalNames[][120], int *number);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetCanSignalsInFrame");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,frameName,signalNames,length);
+    int ret=Usermanager->dbGetSignalsInFrame(chnName,frameName,signalNames,length);
     return ret;
 }
 
@@ -1253,35 +1152,22 @@ int  RecvCanMsgExt(const c_int8_t *portname, c_uint8_t *flag, c_uint32_t *id, c_
 
 int  SetCanSignalPhyValueToFrameRaw(const char *chnName, c_uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
 {
-    typedef int(*FUNC)(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbSetCanSignalPhyValueToFrameRaw");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,rawData,dataLen,frameName,signalName,phyValue);
+    int ret=Usermanager->dbSetSignalPhyValueToFrameRaw(chnName,rawData,dataLen,frameName,signalName,phyValue);
     return ret;
 }
 
 int  SetCanSignalRawValueToFrameRaw(const char *chnName, c_uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t rawValue)
 {
-    typedef int(*FUNC)(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t rawValue);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbSetCanSignalRawValueToFrameRaw");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,rawData,dataLen,frameName,signalName,rawValue);
+    int ret=Usermanager->dbSetSignalRawValueToFrameRaw(chnName,rawData,dataLen,frameName,signalName,rawValue);
     return ret;
 }
 
 
 int  SendCanFrameHasE2E(const char *chnName, const char *frameName, c_uint8_t option, int rollingCounter, updateE2eCallbackFunc f)
 {
-    typedef int(*FUNC)(const char *, const char*,MessageID& id,
-                        uByteArray &data );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbMakeCanMsgByName");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
     MessageID id;
     uByteArray data;
-    int ret=func(chnName,frameName,id,data);
+    int ret=Usermanager->dbMakeMsgByName(chnName,frameName,id,data);
     if(ret==SUCCESS)
     {
         if(f)
@@ -1295,14 +1181,9 @@ int  SendCanFrameHasE2E(const char *chnName, const char *frameName, c_uint8_t op
 
 int  MakeDataFromDb(const char *chnName, const char *frameName, c_uint32_t* canId,c_uint8_t *data, c_uint32_t dataLen, c_uint32_t *realDataLen)
 {
-    typedef int(*FUNC)(const char *, const char*,MessageID& id,
-                        uByteArray &data );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbMakeCanMsgByName");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
     MessageID id;
     uByteArray middata;
-    int ret=func(chnName,frameName,id,middata);
+    int ret=Usermanager->dbMakeMsgByName(chnName,frameName,id,middata);
     if(ret==SUCCESS)
     {
         if(middata.size()>dataLen)
@@ -1325,32 +1206,29 @@ int  SendCanDataHasE2E(const char* chnName,const char* frameName,c_uint32_t canI
 
 int  AddCalcE2eOption(const char *chnName, const char *frameName, const CanE2EOption *option)
 {
-    typedef int(*FUNC)(const char *, const char*,const CanE2EOption*);
+    auto h=Usermanager->getDatabaseHandle(chnName);
+    typedef int(*FUNC)(DatabaseFileHandle, const char*,const CanE2EOption*);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbSetCalcE2eOption");
     if(!func)
         return GET_DLL_FUNC_ERROR;
-    return func(chnName,frameName,option);
+    return func(h,frameName,option);
 }
 
 int  SendCanFrameHasE2eExt(const char *chnName, const char *frameName, c_uint8_t option, int rollingCounter)
 {
-    typedef int(*FUNC)(const char *, const char*,MessageID& id,
-                        uByteArray &data );
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbMakeCanMsgByName");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
     MessageID id;
     uByteArray middata;
-    int ret=func(chnName,frameName,id,middata);
+    int ret=Usermanager->dbMakeMsgByName(chnName,frameName,id,middata);
     if(ret==SUCCESS)
     {
-        typedef int(*FUNC2)(const char *, const char*, c_uint8_t*,
+        typedef int(*FUNC2)(DatabaseFileHandle, const char*, c_uint8_t*,
                              c_uint32_t,
                              int);
         FUNC2 f=(FUNC2)Usermanager->getDatabaseFuncAddr("dbCalCanE2eData");
         if(!f)
             return  GET_DLL_FUNC_ERROR;
-        ret=f(chnName,frameName,middata.data(),middata.size(),rollingCounter);
+        auto h=Usermanager->getDatabaseHandle(chnName);
+        ret=f(h,frameName,middata.data(),middata.size(),rollingCounter);
         if(ret)
             return ret;
         return  SendCanDataMsg(chnName,id.canId,middata.data(),middata.size(),option);
@@ -1360,14 +1238,15 @@ int  SendCanFrameHasE2eExt(const char *chnName, const char *frameName, c_uint8_t
 
 int  SendCanDataHasE2eExt(const char *chnName, const char *frameName, c_uint32_t canId, c_uint8_t option, const c_uint8_t *data, c_uint32_t dataLen, int rollingCounter)
 {
-    typedef int(*FUNC2)(const char *, const char*, c_uint8_t*,
+    typedef int(*FUNC2)(DatabaseFileHandle, const char*, c_uint8_t*,
                          c_uint32_t,
                          int);
     FUNC2 f=(FUNC2)Usermanager->getDatabaseFuncAddr("dbCalCanE2eData");
     if(!f)
         return  GET_DLL_FUNC_ERROR;
     uByteArray middata(data,data+dataLen);
-    int ret=f(chnName,frameName,middata.data(),middata.size(),rollingCounter);
+    auto h=Usermanager->getDatabaseHandle(chnName);
+    int ret=f(h,frameName,middata.data(),middata.size(),rollingCounter);
     if(ret)
         return ret;
     return  SendCanDataMsg(chnName,canId,middata.data(),middata.size(),option);
@@ -1479,10 +1358,6 @@ int  StopDoCanAutoTesterPresent(const c_int8_t *chnName)
 
 int  GetCanSignalRawValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, c_uint64_t *rawValue)
 {
-    typedef int(*FUNC)(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, c_uint64_t *rawValue);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbCalcCanSignalRawValueFromRaw");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,frameName,signalName,rawData,dataLen,rawValue);
+    int ret=Usermanager->dbCalcSignalRawValueFromRaw(chnName,frameName,signalName,rawData,dataLen,rawValue);
     return ret;
 }

@@ -258,6 +258,11 @@ DEBUS_EXPORT int    LoadFrDbFile(const char* chnName,const char* databasePath);
  * */
 DEBUS_EXPORT int    UnloadFrDbFile(const char* chnName);
 
+/// @date: 2026.04.21 change by mahg
+/// @brief:可以在不打开端口时先加载数据库
+DEBUS_EXPORT int    LoadFrDbFileExt(const char* databasePath,DatabaseFileHandle* h);
+DEBUS_EXPORT int    UnloadFrDbFileExt(DatabaseFileHandle h);
+DEBUS_EXPORT int    BindFrDbFileHandleToChannel(const DatabaseFileHandle h,const char* chnName);
 /*!
  * get the ecu names in a fibex.
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
@@ -520,7 +525,7 @@ DEBUS_EXPORT int  GetAllFrFrameNames(const char* chnName,
  * @return
  */
 DEBUS_EXPORT int  GetAllFrFrameNamesInEcu(const char* chnName,
-                                               const char* ecuName,
+                                          const char* ecuName,
                                           char msgsName[][120],
                                           int *number,
                                           bool getOutputFrame

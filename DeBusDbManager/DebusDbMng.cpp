@@ -11,20 +11,21 @@
 #include "dbcframes.h"
 #include "ldfframes.h"
 
-
-typedef QSharedPointer<ChnFibex> pFbFrames;
-typedef QSharedPointer<DbcFrames> pDbcFrames;
-typedef QSharedPointer<LdfFrames> pLdfFrames;
-
-QMap<QString,pFbFrames> ChnFibexMap;
-QMap<QString,pDbcFrames> ChnDbcMap;
-QMap<QString,pLdfFrames> ChnLdfMap;
-
+enum Protocl{
+    CAN=0xa0,
+    LIN=0xa3,
+    FR=0xa5,
+    UNRESPECT=0xff
+};
+QMap<FileHandle,Protocl> DatabaseMap;
 
 enum FlexRayParamCategory {
     eFrPcCluster    = 0,
     eFrPcNode
 };
+
+
+
 
 enum FlexRayClusterParamIndex {
     eFrCp_gColdstartAttempts                = 0x00,
@@ -188,55 +189,69 @@ std::vector<uint8_t> buildFlexRayCmdSetParam(quint8 category, quint8 id, quint64
 }
 
 
-int dbLoadFibexFile(const char *chnName, const char *fibexPath)
-{
-    QString name(chnName);
-    if(ChnFibexMap.contains(name))
-        return DATABASE_ALREADY_LOADED;
-    pFbFrames frame(new ChnFibex(chnName));
-    auto ret=frame->loadFibex(fibexPath);
-    if(ret)
-    {
-        ChnFibexMap[QString(chnName)]=frame;
-        return SUCCESS;
-    }
-    return DATABASE_PARSE_FAIL;
-}
 
-int dbGetChnCalcIdFunc(const char *chnName,std::function<void (int,MessageID &id, std::string &framename)>& func)
-{
-    QString name(chnName);
-    if(!ChnFibexMap.contains(name))
-        return DATABASE_NOT_LOADED;
-    func= ChnFibexMap[name]->getCalcIdFunc();
-    return SUCCESS;
-}
 
-int dbUnloadFibexFile(const char *chnName)
-{
-    ChnFibexMap.remove(QString(chnName)) ;
-    return SUCCESS;
-}
-
-int dbGetFibexByChn(const char *chnName, PFibex *pfibex, int *type)
+int dbGetFilePtr(FileHandle handle, PFibex *pfibex, int *type)
 {
     if(!pfibex)
         return ERR_FUNCTION_WRONG_PARAMIT;
-    if(!ChnFibexMap.contains(chnName))
+    auto protocl=DatabaseMap.value(handle,UNRESPECT);
+    switch(protocl)
     {
-        *pfibex=nullptr;
-        return DATABASE_NOT_LOADED;
+    case CAN:
+        return static_cast<DbcFrames*>(handle)->getDbc(pfibex,*type);
+    case LIN:
+        *pfibex= static_cast<LdfFrames*>(handle)->getLdf();
+        *type=0;
+        return SUCCESS;
+    case FR:
+        return static_cast<ChnFibex*>(handle)->fibexHandle(pfibex,*type);
+        break;
+
+    default: break;
     }
-    return ChnFibexMap[chnName]->fibexHandle(pfibex,*type);
+
+    return DATABASE_NOT_LOADED;
+
 }
 
-int dbGetFibexEcuList(const char *chnName, char *ecuName, c_uint16_t length)
+int dbGetDatabaseEcuList(FileHandle handle, char *ecuName, c_uint16_t length)
 {
-    QString name(chnName);
-    if(!ChnFibexMap.contains(name))
-        return DATABASE_NOT_LOADED;
+    auto protocl=DatabaseMap.value(handle,UNRESPECT);
     QStringList list;
-    ChnFibexMap[name]->getFrEcuList(list) ;
+    switch(protocl)
+    {
+    case CAN:
+    {
+        PDbc p;
+        int type;
+        int ret=static_cast<DbcFrames*>(handle)->getDbc(&p,type) ;
+        if(ret)
+            return ret;
+        if(type)
+            return TYPE_NOT_SUPPORT;
+        Vector::DBC::DbcFile* file=static_cast<Vector::DBC::DbcFile*>(p);
+        if(file->filename().isEmpty())
+            return OPEN_DATABASE_FILE_FAIL;
+        list=file->network()->nodes.keys();
+    }
+    break;
+    case LIN:
+        {
+        auto file =static_cast<LdfFrames*>(handle)->getLdf() ;
+        if(file->fileName().isEmpty())
+            return OPEN_DATABASE_FILE_FAIL;
+        list=file->network()->nodes().keys();
+        }
+    break;
+    case FR:
+        static_cast<ChnFibex*>(handle)->getFrEcuList(list) ;
+        break;
+
+    default:
+            return DATABASE_NOT_LOADED;
+        break;
+    }
 
     QString ecustr=list.join(",");
     if(length<ecustr.size()+1)
@@ -245,16 +260,478 @@ int dbGetFibexEcuList(const char *chnName, char *ecuName, c_uint16_t length)
     return SUCCESS;
 }
 
-int dbSaveEcuParaToFile(const char *chnName, const char *ecuName, const char *filePath)
+int dbSetSignalRawValueInDb(FileHandle handle, const char *frameName, const char *signalName, c_int64_t raw_Value)
 {
-    QString name(chnName);
-    if(!ChnFibexMap.contains(name))
+    auto protocl=DatabaseMap.value(handle,UNRESPECT);
+    switch(protocl)
+    {
+    case CAN:
+    {
+        return static_cast<DbcFrames*>(handle)->setSigRawValue(frameName,signalName,raw_Value);
+    }
+    break;
+    case LIN:
+    {
+        return static_cast<LdfFrames*>(handle)->setSigRawValue(frameName,signalName,raw_Value);
+    }
+    break;
+    case FR:
+        return static_cast<ChnFibex*>(handle)->setSigRawValue(frameName,signalName,raw_Value);
+        break;
+
+    default:
+        return DATABASE_NOT_LOADED;
+        break;
+    }
+
+}
+
+
+int dbSetSignalPhyValueInDb(FileHandle handle, const char *frameName, const char *signalName, double phy_Nalue)
+{
+    auto protocl=DatabaseMap.value(handle,UNRESPECT);
+    switch(protocl)
+    {
+    case CAN:
+    {
+        return static_cast<DbcFrames*>(handle)->setSigPhyValue(frameName,signalName,phy_Nalue);
+    }
+    break;
+    case LIN:
+    {
+        return static_cast<LdfFrames*>(handle)->setSigPhyValue(frameName,signalName,phy_Nalue);
+    }
+    break;
+    case FR:
+        return static_cast<ChnFibex*>(handle)->setSigPhyValue(frameName,signalName,phy_Nalue);
+        break;
+
+    default:
+        return DATABASE_NOT_LOADED;
+        break;
+    }
+
+}
+
+int dbGetSignalRawValueInDb(FileHandle handle, const char *frameName, const char *signalName, c_uint64_t *rawValue)
+{
+    auto protocl=DatabaseMap.value(handle,UNRESPECT);
+    switch(protocl)
+    {
+    case CAN:
+    {
+        return static_cast<DbcFrames*>(handle)->getSignalRawValue(frameName,signalName,*rawValue);
+    }
+    break;
+    case LIN:
+    {
+        return static_cast<LdfFrames*>(handle)->getSignalRawValue(frameName,signalName,*rawValue);
+    }
+    break;
+    case FR:
+        return static_cast<ChnFibex*>(handle)->getSigRawValue(frameName,signalName,rawValue);
+        break;
+
+    default:
+        return DATABASE_NOT_LOADED;
+        break;
+    }
+
+}
+
+int dbCalcSignalPhyValueFromRaw(FileHandle handle, const char *frameName, const char *signalName, const uint8_t *rawData, const uint16_t rawDataLen, double *phyValue)
+{
+    auto protocl=DatabaseMap.value(handle,UNRESPECT);
+    switch(protocl)
+    {
+    case CAN:
+    {
+        return static_cast<DbcFrames*>(handle)->calSignalPhyValue(frameName,signalName,rawData,rawDataLen,*phyValue);
+    }
+    break;
+    case LIN:
+    {
+        return static_cast<LdfFrames*>(handle)->calSignalPhyValue(frameName,signalName,rawData,rawDataLen,*phyValue);
+    }
+    break;
+    case FR:
+        return static_cast<ChnFibex*>(handle)->calSignalPhyValue(frameName,signalName,rawData,rawDataLen,*phyValue);
+        break;
+
+    default:
+        return DATABASE_NOT_LOADED;
+        break;
+    }
+
+}
+
+int dbGetSignalPhyValueInDb(FileHandle handle, const char *frameName, const char *signalName, double *phyValue)
+{
+    auto protocl=DatabaseMap.value(handle,UNRESPECT);
+    switch(protocl)
+    {
+    case CAN:
+    {
+        return static_cast<DbcFrames*>(handle)->getSignalPhyValue(frameName,signalName,*phyValue);
+    }
+    break;
+    case LIN:
+    {
+        return static_cast<LdfFrames*>(handle)->getSignalPhyValue(frameName,signalName,*phyValue);
+    }
+    break;
+    case FR:
+        return static_cast<ChnFibex*>(handle)->getSigPhyValue(frameName,signalName,phyValue);
+        break;
+
+    default:
+        return DATABASE_NOT_LOADED;
+        break;
+    }
+}
+
+int dbCalcSignalRawValueFromRaw(FileHandle handle, const char *frameName, const char *signalName, const uint8_t *rawData, const uint16_t rawDataLen, c_uint64_t *rawValue)
+{
+    auto protocl=DatabaseMap.value(handle,UNRESPECT);
+    switch(protocl)
+    {
+    case CAN:
+    {
+        return static_cast<DbcFrames*>(handle)->calSignalRawValue(frameName,signalName,rawData,rawDataLen,*rawValue);
+    }
+    break;
+    case LIN:
+    {
+        return static_cast<LdfFrames*>(handle)->calSignalRawValue(frameName,signalName,rawData,rawDataLen,*rawValue);
+    }
+    break;
+    case FR:
+        return static_cast<ChnFibex*>(handle)->calSignalRawValue(frameName,signalName,rawData,rawDataLen,*rawValue);
+        break;
+
+    default:
+        return DATABASE_NOT_LOADED;
+        break;
+    }
+}
+
+int dbSetSignalPhyValueToFrameRaw(FileHandle handle, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
+{
+    auto protocl=DatabaseMap.value(handle,UNRESPECT);
+    switch(protocl)
+    {
+    case CAN:
+    {
+        return static_cast<DbcFrames*>(handle)->setSigPhyValueToFrameRaw(frameName,signalName,phyValue,rawData,dataLen);
+    }
+    break;
+    case LIN:
+    {
+        return static_cast<LdfFrames*>(handle)->setSigPhyValueToFrameRaw(frameName,signalName,phyValue,rawData,dataLen);
+    }
+    break;
+    case FR:
+        return static_cast<ChnFibex*>(handle)->setSigPhyValueToFrameRaw(frameName,signalName,phyValue,rawData,dataLen);
+        break;
+
+    default:
+        return DATABASE_NOT_LOADED;
+        break;
+    }
+
+}
+
+int dbSetSignalRawValueToFrameRaw(FileHandle handle, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t rawValue)
+{
+    auto protocl=DatabaseMap.value(handle,UNRESPECT);
+    switch(protocl)
+    {
+    case CAN:
+    {
+        return static_cast<DbcFrames*>(handle)->setSigRawValueToFrameRaw(frameName,signalName,rawValue,rawData,dataLen);
+    }
+    break;
+    case LIN:
+    {
+        return static_cast<LdfFrames*>(handle)->setSigRawValueToFrameRaw(frameName,signalName,rawValue,rawData,dataLen);
+    }
+    break;
+    case FR:
+        return static_cast<ChnFibex*>(handle)->setSigRawValueToFrameRaw(frameName,signalName,rawValue,rawData,dataLen);
+        break;
+
+    default:
+        return DATABASE_NOT_LOADED;
+        break;
+    }
+}
+
+int dbGetAllFrameNamesInDb(FileHandle handle, char msgsName[][FRAMENAME_LEN], int *length)
+{
+    auto protocl=DatabaseMap.value(handle,UNRESPECT);
+    QStringList lsit;
+    switch(protocl)
+    {
+    case CAN:
+    {
+        PDbc p;
+        int type;
+        int ret=static_cast<DbcFrames*>(handle)->getDbc(&p,type) ;
+        if(ret)
+            return ret;
+        if(type)
+            return TYPE_NOT_SUPPORT;
+        Vector::DBC::DbcFile* file=static_cast<Vector::DBC::DbcFile*>(p);
+        if(file->filename().isEmpty())
+            return OPEN_DATABASE_FILE_FAIL;
+        for(auto &msg:file->network()->messages)
+        {
+            lsit.append(msg->name);
+        }
+    }
+    break;
+    case LIN:
+    {
+        auto file =static_cast<LdfFrames*>(handle)->getLdf() ;
+        if(file->fileName().isEmpty())
+            return OPEN_DATABASE_FILE_FAIL;
+        auto &&frames=file->network()->frames();
+        for(auto &frame:frames)
+        {
+          lsit.append(frame->name());
+        }
+    }
+    break;
+    case FR:
+        static_cast<ChnFibex*>(handle)->getAllFrameNames(lsit);
+        break;
+
+    default:
+        return DATABASE_NOT_LOADED;
+        break;
+    }
+
+    int i=0;
+    for (auto& FBFrame : lsit) {
+        if(i>=*length)
+            return ERR_NO_ENOUGH_SPACE;
+        memcpy(msgsName[i], FBFrame.toUtf8().data(), FBFrame.size() + 1);
+        i++;
+    }
+    *length = i;
+    return SUCCESS;
+}
+
+int dbGetAllFrameNamesInEcu(FileHandle handle, const char *ecuName, char msgsName[][FRAMENAME_LEN], int *number, bool isOutput)
+{
+    auto protocl=DatabaseMap.value(handle,UNRESPECT);
+    QStringList list;
+    switch(protocl)
+    {
+    case CAN:
+    {
+        PDbc p;
+        int type;
+        int ret=static_cast<DbcFrames*>(handle)->getDbc(&p,type) ;
+        if(ret)
+            return ret;
+        if(type)
+            return TYPE_NOT_SUPPORT;
+        Vector::DBC::DbcFile* file=static_cast<Vector::DBC::DbcFile*>(p);
+        if(file->filename().isEmpty())
+            return OPEN_DATABASE_FILE_FAIL;
+        if(!file->network()->nodes.contains(ecuName))
+            return NAME_NOT_FOUND_IN_DATABASE;
+        auto& msgs=file->network()->nodes[ecuName].messages;
+        for(auto &msg:msgs)
+        {
+            list.append(msg->name);
+        }
+    }
+    break;
+    case LIN:
+    {
+        auto file =static_cast<LdfFrames*>(handle)->getLdf() ;
+        if(file->fileName().isEmpty())
+            return OPEN_DATABASE_FILE_FAIL;
+        if(!file->network()->nodes().contains(ecuName))
+            return NAME_NOT_FOUND_IN_DATABASE;
+        auto txList=file->network()->getTxFramesForNode(ecuName);
+        auto rxList=file->network()->getRxFramesForNode(ecuName);
+        txList.append(rxList);
+        for(auto &frame:txList)
+        {
+            list.append(frame->name());
+        }
+    }
+    break;
+    case FR:
+        static_cast<ChnFibex*>(handle)->getAllFrameNamesInEcu(ecuName,list,isOutput);
+        break;
+
+    default:
+        return DATABASE_NOT_LOADED;
+        break;
+    }
+
+    memset(msgsName, 0, FRAMENAME_LEN* *number);
+    int i = 0;
+    for (auto& FBFrame : list) {
+        if(i>=*number)
+            return ERR_NO_ENOUGH_SPACE;
+        memcpy(msgsName[i], FBFrame.toUtf8().data(), FBFrame.size() + 1);
+        i++;
+    }
+    *number = i;
+
+    return SUCCESS;
+}
+
+int dbGetAllSignalNames(FileHandle handle, char signalNames[][SIGNAME_LEN], int *length)
+{
+    auto protocl=DatabaseMap.value(handle,UNRESPECT);
+    QStringList list;
+    switch(protocl)
+    {
+    case CAN:
+    {
+        PDbc p;
+        int type;
+        int ret=static_cast<DbcFrames*>(handle)->getDbc(&p,type) ;
+        if(ret)
+            return ret;
+        if(type)
+            return TYPE_NOT_SUPPORT;
+        Vector::DBC::DbcFile* file=static_cast<Vector::DBC::DbcFile*>(p);
+        if(file->filename().isEmpty())
+            return OPEN_DATABASE_FILE_FAIL;
+        list=file->network()->pSignals.keys();
+    }
+    break;
+    case LIN:
+    {
+        auto file =static_cast<LdfFrames*>(handle)->getLdf() ;
+        if(file->fileName().isEmpty())
+            return OPEN_DATABASE_FILE_FAIL;
+        list=file->network()->ldfSignals().keys();
+    }
+    break;
+    case FR:
+        static_cast<ChnFibex*>(handle)->getAllSignalNames(list);
+        break;
+
+    default:
+        return DATABASE_NOT_LOADED;
+        break;
+    }
+
+    memset(signalNames, 0, SIGNAME_LEN**length);
+    int i = 0;
+    for (auto& FBFrame : list) {
+        if(i>=*length)
+            return ERR_NO_ENOUGH_SPACE;
+        memcpy(signalNames[i], FBFrame.toUtf8().data(), FBFrame.size() + 1);
+        i++;
+    }
+    *length = i;
+    return SUCCESS;
+}
+
+int dbGetSignalsInFrame(FileHandle handle, const char *frameName, char signalNames[][SIGNAME_LEN], int *length)
+{
+    auto protocl=DatabaseMap.value(handle,UNRESPECT);
+    QStringList list;
+    int ret;
+    switch(protocl)
+    {
+    case CAN:
+    {
+        PDbc p;
+        int type;
+        int ret=static_cast<DbcFrames*>(handle)->getDbc(&p,type) ;
+        if(ret)
+            return ret;
+        if(type)
+            return TYPE_NOT_SUPPORT;
+        Vector::DBC::DbcFile* file=static_cast<Vector::DBC::DbcFile*>(p);
+        if(file->filename().isEmpty())
+            return OPEN_DATABASE_FILE_FAIL;
+        auto msg=file->network()->findMsgByName(frameName);
+        if(!msg)
+            return NAME_NOT_FOUND_IN_DATABASE;
+        list=msg->m_signals.keys();
+    }
+    break;
+    case LIN:
+    {
+        auto file =static_cast<LdfFrames*>(handle)->getLdf() ;
+        if(file->fileName().isEmpty())
+            return OPEN_DATABASE_FILE_FAIL;
+        list=file->network()->ldfSignals().keys();
+    }
+    break;
+    case FR:
+        ret=static_cast<ChnFibex*>(handle)->getSigsInFrame(frameName,list);
+        if(ret)
+            return ret;
+        break;
+
+    default:
+        return DATABASE_NOT_LOADED;
+        break;
+    }
+
+    memset(signalNames, 0, SIGNAME_LEN**length);
+    int i=0;
+    for (auto& FBSig : list) {
+        if(i>=*length)
+            return ERR_NO_ENOUGH_SPACE;
+        memcpy(signalNames[i], FBSig.toUtf8().data(), FBSig.size() + 1);
+        i++;
+    }
+
+    *length = i;
+    return SUCCESS;
+}
+
+int dbMakeMsgByName(FileHandle handle, const char *frameName, MessageID &id, uByteArray& data)
+{
+    auto protocl=DatabaseMap.value(handle,UNRESPECT);
+    QStringList list;
+    switch(protocl)
+    {
+    case CAN:
+    {
+        return  static_cast<DbcFrames*>(handle)->generateData(frameName,id.canId,data);
+    }
+    break;
+    case LIN:
+    {
+        return  static_cast<LdfFrames*>(handle)->generateData(frameName,id.canId,data);
+    }
+    break;
+    case FR:
+        return static_cast<ChnFibex*>(handle)->generateFrameData(frameName,id,data);
+        break;
+
+    default:
+        return DATABASE_NOT_LOADED;
+        break;
+    }
+
+}
+
+
+
+int dbSaveEcuParaToFile(FileHandle handle, const char *ecuName, const char *filePath)
+{
+    if(!DatabaseMap.contains(handle))
         return DATABASE_NOT_LOADED;
     /// @date: 2025.10.29 change by mahg
     /// @brief:后续需要添加支持autosar功能
     PFibex f;
     int type;
-    int ret=ChnFibexMap[name]->fibexHandle(&f,type) ;
+    int ret=static_cast<ChnFibex*>(handle)->fibexHandle(&f,type) ;
     if(ret)
         return ret;
     if(type)
@@ -569,19 +1046,14 @@ int dbSaveEcuParaToFile(const char *chnName, const char *ecuName, const char *fi
     return SUCCESS;
 }
 
-int dbReadEcuParaFromFile(const char *chnName, const char *filePath)
-{
-    return 0;
-}
 
-int dbMkSetFrProtocolParaCmd(const char *portname, const char *ecuname, c_uint8_t toSlave,std::vector<uByteArray>& cmdlist)
+int dbMkSetFrProtocolParaCmd(FileHandle handle, const char *ecuname, c_uint8_t toSlave,std::vector<uByteArray>& cmdlist)
 {
-    QString name(portname);
-    if(!ChnFibexMap.contains(name))
+    if(!DatabaseMap.contains(handle))
         return DATABASE_NOT_LOADED;
     PFibex f;
     int type;
-    int ret=ChnFibexMap[name]->fibexHandle(&f,type) ;
+    int ret=static_cast<ChnFibex*>(handle)->fibexHandle(&f,type) ;
     if(ret)
         return ret;
     if(type)
@@ -766,141 +1238,38 @@ int dbMkSetFrProtocolParaCmd(const char *portname, const char *ecuname, c_uint8_
     return 0;
 }
 
-int dbSetFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_int64_t raw_Value)
+
+
+
+int dbMkStartSendFrFrameCmd(FileHandle handle, const char *frameName, int index, c_uint8_t option, std::vector<uByteArray> &cmdList, c_uint8_t operateCode, c_uint8_t canBeSaved)
 {
-    auto pf=ChnFibexMap.value(QString(chnName));
+    auto pf=DatabaseMap.contains(handle);
     if(!pf)
         return DATABASE_NOT_LOADED;
-    return pf->setSigRawValue(frameName,signalName,raw_Value);
-}
-
-int dbSetFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phy_Nalue)
-{
-    auto pf=ChnFibexMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->setSigPhyValue(frameName,signalName,phy_Nalue);
-}
-
-int dbMkStartSendFrFrameCmd(const char *chnName, const char *frameName, int index, c_uint8_t option, std::vector<uByteArray> &cmdList, c_uint8_t operateCode, c_uint8_t canBeSaved)
-{
-    auto pf=ChnFibexMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->mkSendFrameCmd(frameName,index,option,operateCode,canBeSaved,cmdList);
-}
-
-int dbGetFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_uint64_t *rawValue)
-{
-    auto pf=ChnFibexMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->getSigRawValue(frameName,signalName,rawValue);
-}
-
-int dbGetFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
-{
-    auto pf=ChnFibexMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->getSigPhyValue(frameName,signalName,phyValue);
-}
-
-int dbGetAllFrFrameNames(const char *chnName, char msgsName[][FRAMENAME_LEN], int *length)
-{
-    auto pf=ChnFibexMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    QStringList lsit;
-    pf->getAllFrameNames(lsit);
-    int i=0;
-    for (auto& FBFrame : lsit) {
-        if(i>=*length)
-            return ERR_NO_ENOUGH_SPACE;
-        memcpy(msgsName[i], FBFrame.toUtf8().data(), FBFrame.size() + 1);
-        i++;
-    }
-    *length = i;
-    return SUCCESS;
-}
-
-int dbGetAllFrSignalNames(const char *chnName, char signalNames[][SIGNAME_LEN], int *length)
-{
-    auto pf=ChnFibexMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    QStringList list;
-    pf->getAllSignalNames(list);
-    memset(signalNames, 0, SIGNAME_LEN**length);
-    int i = 0;
-    for (auto& FBFrame : list) {
-            if(i>=*length)
-                return ERR_NO_ENOUGH_SPACE;
-            memcpy(signalNames[i], FBFrame.toUtf8().data(), FBFrame.size() + 1);
-            i++;
-    }
-    *length = i;
-    return SUCCESS;
-}
-
-int dbGetFrSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][SIGNAME_LEN], int *length)
-{
-    auto pf=ChnFibexMap.value(QString(chnName),nullptr);
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    QStringList list;
-    int ret=pf->getSigsInFrame(frameName,list);
-    if(ret)
-        return ret;
-    memset(signalNames, 0, SIGNAME_LEN**length);
-    int i=0;
-    for (auto& FBSig : list) {
-        if(i>=*length)
-            return ERR_NO_ENOUGH_SPACE;
-        memcpy(signalNames[i], FBSig.toUtf8().data(), FBSig.size() + 1);
-        i++;
-    }
-
-    *length = i;
-    return SUCCESS;
-}
-
-int dbGetFrFrameInfo(const char *chnName, const char *frameName, FibexFrameInfo *msgInfo)
-{
-    auto pf=ChnFibexMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->getFrFrameInfo(frameName,msgInfo);
-}
-
-int dbGetFrSignalInfo(const char *chnName, const char *signalName, FibexSignalInfo *sigInfo)
-{
-
-    auto pf=ChnFibexMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->getFrSignalInfo(signalName,sigInfo);
-}
-
-int dbGetMsgIdByName(const char *chnName, const char *frameName, MessageID &id)
-{
-    auto pf=ChnFibexMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->getFrMsgIdByName(frameName,id);
+    return static_cast<ChnFibex*>(handle)->mkSendFrameCmd(frameName,index,option,operateCode,canBeSaved,cmdList);
 }
 
 
-int dbGetFrameRawData(const char *chnName, const char *frameName, uByteArray &data)
+int dbGetFrFrameInfo(FileHandle handle, const char *frameName, FibexFrameInfo *msgInfo)
 {
-    auto pf=ChnFibexMap.value(QString(chnName));
+    auto pf=DatabaseMap.contains(handle);
     if(!pf)
         return DATABASE_NOT_LOADED;
-    return pf->generateData(frameName,data);
+    return static_cast<ChnFibex*>(handle)->getFrFrameInfo(frameName,msgInfo);
+}
+
+int dbGetFrSignalInfo(FileHandle handle, const char *signalName, FibexSignalInfo *sigInfo)
+{
+
+    auto pf=DatabaseMap.contains(handle);
+    if(!pf)
+        return DATABASE_NOT_LOADED;
+    return static_cast<ChnFibex*>(handle)->getFrSignalInfo(signalName,sigInfo);
 }
 
 
-int dbMkStartSendFrameDataCmd(const char *chnName,
+
+int dbMkStartSendFrameDataCmd(FileHandle handle,
                               int slotid,
                               c_uint8_t offset,
                               c_uint8_t repetition,
@@ -911,613 +1280,154 @@ int dbMkStartSendFrameDataCmd(const char *chnName,
                               c_uint8_t operateCode
                               , c_uint8_t canBeSaved)
 {
-    auto pf=ChnFibexMap.value(QString(chnName));
+    auto pf=DatabaseMap.contains(handle);
     if(!pf)
         return DATABASE_NOT_LOADED;
     FibexFrameKey key;
     key.m_slotId=slotid;
     key.m_baseCycle=offset;
     key.m_cycleRepetition=repetition;
-    return pf->mkSendFrameCmd(key,index,option,operateCode,canBeSaved,data,cmdList);
+    return static_cast<ChnFibex*>(handle)->mkSendFrameCmd(key,index,option,operateCode,canBeSaved,data,cmdList);
 }
 
-int dbGetAllFrFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][FRAMENAME_LEN], int *number, bool isOutput)
+
+
+int dbSetCalcE2eOption(FileHandle handle, const char *frameName, const CanE2EOption *option)
 {
-    auto pf=ChnFibexMap.value(QString(chnName));
+    auto pf=DatabaseMap.contains(handle);
     if(!pf)
         return DATABASE_NOT_LOADED;
-
-    memset(msgsName, 0, FRAMENAME_LEN* *number);
-    int i = 0;
-    QStringList list;
-    pf->getAllFrameNamesInEcu(ecuName,list,isOutput);
-    for (auto& FBFrame : list) {
-        if(i>=*number)
-            return ERR_NO_ENOUGH_SPACE;
-        memcpy(msgsName[i], FBFrame.toUtf8().data(), FBFrame.size() + 1);
-        i++;
-    }
-    *number = i;
-
-    return SUCCESS;
+    return static_cast<DbcFrames*>(handle)->setFrameE2eOption(QString(frameName),option);
 }
 
-int dbLoadDbcFile(const char *chnName, const char *dbcPath)
+int dbCalCanE2eData(FileHandle handle, const char *frameName, c_uint8_t *data, c_uint32_t dataLen, int rollingCounter)
 {
-    QString name(chnName);
-    if(ChnDbcMap.contains(name))
-        return DATABASE_ALREADY_LOADED;
-    pDbcFrames frame(new DbcFrames(chnName));
-    auto ret=frame->loadDbc(dbcPath);
-    if(ret)
-    {
-        ChnDbcMap[QString(chnName)]=frame;
-        return SUCCESS;
-    }
-    return DATABASE_PARSE_FAIL;
-}
-
-
-int dbUnloadDbcFile(const char *chnName)
-{
-    ChnDbcMap.remove(QString(chnName));
-    return SUCCESS;
-}
-
-int dbGetDbcByChn(const char *chnName, PDbc *pdbc,int* type)
-{
-    if(!pdbc)
-        return ERR_FUNCTION_WRONG_PARAMIT;
-    if(!ChnDbcMap.contains(chnName))
-    {
-        *pdbc=nullptr;
-        return DATABASE_NOT_LOADED;
-    }
-    return ChnDbcMap[chnName]->getDbc(pdbc,*type);
-}
-
-
-int dbGetDbcEcuList(const char *chnName, char *ecuName, c_uint16_t length)
-{
-    QString name(chnName);
-    if(!ChnDbcMap.contains(name))
-        return DATABASE_NOT_LOADED;
-    PDbc p;
-    int type;
-    int ret=ChnDbcMap[name]->getDbc(&p,type) ;
-    if(ret)
-        return ret;
-    if(type)
-        return TYPE_NOT_SUPPORT;
-    Vector::DBC::DbcFile* file=static_cast<Vector::DBC::DbcFile*>(p);
-    if(file->filename().isEmpty())
-        return OPEN_DATABASE_FILE_FAIL;
-    auto list=file->network()->nodes.keys();
-    QString ecustr=list.join(",");
-    if(length<ecustr.size()+1)
-        return ERR_NO_ENOUGH_SPACE;
-    strncpy(ecuName,ecustr.toLatin1().data(),length);
-    return SUCCESS;
-}
-
-
-int dbChangeCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_int64_t rawValue)
-{
-    auto pf=ChnDbcMap.value(QString(chnName));
+    auto pf=DatabaseMap.contains(handle);
     if(!pf)
         return DATABASE_NOT_LOADED;
-    return pf->setSigRawValue(frameName,signalName,rawValue);
-}
-
-int dbChangeCanSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phyNalue)
-{
-    auto pf=ChnDbcMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->setSigPhyValue(frameName,signalName,phyNalue);
-}
-
-int bdGetCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_uint64_t *rawValue)
-{
-    auto pf=ChnDbcMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->getSignalRawValue(frameName,signalName,*rawValue);
+    return static_cast<DbcFrames*>(handle)->calcFrameE2eData(QString(frameName),rollingCounter,data,dataLen);
 }
 
 
-int dbGetCanSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
-{
-    auto pf=ChnDbcMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->getSignalPhyValue(frameName,signalName,*phyValue);
-}
-
-
-int dbCalcCanSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const uint8_t *rawData, const uint16_t rawDataLen, double *phyValue)
-{
-    auto pf=ChnDbcMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->calSignalPhyValue(frameName,signalName,rawData,rawDataLen,*phyValue);
-}
-
-int dbGetAllCanFrameNames(const char *chnName, char msgsName[][120], int *number)
-{
-    auto pf=ChnDbcMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    PDbc p;
-    int type;
-    int ret=ChnDbcMap[chnName]->getDbc(&p,type) ;
-    if(ret)
-        return ret;
-    if(type)
-        return TYPE_NOT_SUPPORT;
-    Vector::DBC::DbcFile* file=static_cast<Vector::DBC::DbcFile*>(p);
-    if(file->filename().isEmpty())
-        return OPEN_DATABASE_FILE_FAIL;
-    if(file->network()->messages.size()>*number)
-    {
-        *number=  file->network()->messages.size();
-        return ERR_NO_ENOUGH_SPACE;
-    }
-    *number=  file->network()->messages.size();
-    int i=0;
-    for(auto& msg:file->network()->messages)
-    {
-        strncpy(msgsName[i],msg->name.toLatin1().data(),120);
-        i++;
-    }
-    return SUCCESS;
-
-}
-
-int dbGetAllCanFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][120], int *number)
-{
-    auto pf=ChnDbcMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    PDbc p;
-    int type;
-    int ret=ChnDbcMap[chnName]->getDbc(&p,type) ;
-    if(ret)
-        return ret;
-    if(type)
-        return TYPE_NOT_SUPPORT;
-    Vector::DBC::DbcFile* file=static_cast<Vector::DBC::DbcFile*>(p);
-    if(file->filename().isEmpty())
-        return OPEN_DATABASE_FILE_FAIL;
-    if(!file->network()->nodes.contains(ecuName))
-        return NAME_NOT_FOUND_IN_DATABASE;
-    auto& msgs=file->network()->nodes[ecuName].messages;
-    if(msgs.size()>*number)
-    {
-        *number=  msgs.size();
-        return ERR_NO_ENOUGH_SPACE;
-    }
-    *number=  msgs.size();
-    int i=0;
-    for(auto& msg:msgs)
-    {
-        strncpy(msgsName[i],msg->name.toLatin1().data(),120);
-        i++;
-    }
-    return SUCCESS;
-}
-
-int dbGetAllCanSignalNames(const char *chnName, char signalNames[][120], int *number)
-{
-    auto pf=ChnDbcMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    PDbc p;
-    int type;
-    int ret=ChnDbcMap[chnName]->getDbc(&p,type) ;
-    if(ret)
-        return ret;
-    if(type)
-        return TYPE_NOT_SUPPORT;
-    Vector::DBC::DbcFile* file=static_cast<Vector::DBC::DbcFile*>(p);
-    if(file->filename().isEmpty())
-        return OPEN_DATABASE_FILE_FAIL;
-    auto&& sigs=file->network()->pSignals.keys();
-    if(sigs.size()>*number)
-    {
-        *number=  sigs.size();
-        return ERR_NO_ENOUGH_SPACE;
-    }
-    *number=  sigs.size();
-    int i=0;
-    for(auto& sigName:sigs)
-    {
-        strncpy(signalNames[i],sigName.toLatin1().data(),120);
-        i++;
-    }
-    return SUCCESS;
-}
-
-int dbGetCanSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][120], int *length)
-{
-    auto pf=ChnDbcMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    PDbc p;
-    int type;
-    int ret=ChnDbcMap[chnName]->getDbc(&p,type) ;
-    if(ret)
-        return ret;
-    if(type)
-        return TYPE_NOT_SUPPORT;
-    Vector::DBC::DbcFile* file=static_cast<Vector::DBC::DbcFile*>(p);
-    if(file->filename().isEmpty())
-        return OPEN_DATABASE_FILE_FAIL;
-    auto msg=file->network()->findMsgByName(frameName);
-    if(!msg)
-        return NAME_NOT_FOUND_IN_DATABASE;
-    auto sigs=msg->m_signals.keys();
-    if(sigs.size()>*length)
-    {
-        *length=  sigs.size();
-        return ERR_NO_ENOUGH_SPACE;
-    }
-    *length=  sigs.size();
-    int i=0;
-    for(auto& sig:sigs)
-    {
-        strncpy(signalNames[i],sig.toLatin1().data(),120);
-        i++;
-    }
-    return SUCCESS;
-}
-
-int dbGetCanChnCalcIdFunc(const char *chnName, std::function<void (int, MessageID &, std::string &)> &func)
-{
-    QString name(chnName);
-    if(!ChnDbcMap.contains(name))
-        return DATABASE_NOT_LOADED;
-    func= ChnDbcMap[name]->getCalcIdFunc();
-    return SUCCESS;
-}
-
-int dbMakeCanMsgByName(const char *chnName, const char *frameName, MessageID &id, uByteArray& data)
-{
-    QString name(chnName);
-    if(!ChnDbcMap.contains(name))
-        return DATABASE_NOT_LOADED;
-    return  ChnDbcMap[name]->generateData(frameName,id.canId,data);
-}
-
-
-
-
-int dbLoadLdfFile(const char *chnName, const char *ldfPath)
-{
-    QString name(chnName);
-    if(ChnLdfMap.contains(name))
-        return DATABASE_ALREADY_LOADED;
-    pLdfFrames frame(new LdfFrames(chnName));
-    auto ret=frame->loadLdf(ldfPath);
-    if(ret)
-    {
-        ChnLdfMap[QString(chnName)]=frame;
-        return SUCCESS;
-    }
-    return DATABASE_PARSE_FAIL;
-}
-
-int dbUnloadLdfFile(const char *chnName)
-{
-    ChnLdfMap.remove(QString(chnName));
-    return SUCCESS;
-}
-
-int dbGetLdfEcuList(const char *chnName, char *ecuName, c_uint16_t length)
-{
-    QString name(chnName);
-    if(!ChnLdfMap.contains(name))
-        return DATABASE_NOT_LOADED;
-    auto file =ChnLdfMap[name]->getLdf() ;
-    if(file->fileName().isEmpty())
-        return OPEN_DATABASE_FILE_FAIL;
-    auto list=file->network()->nodes().keys();
-    QString ecustr=list.join(",");
-    if(length<ecustr.size()+1)
-        return ERR_NO_ENOUGH_SPACE;
-    strncpy(ecuName,ecustr.toLatin1().data(),length);
-    return SUCCESS;
-}
-
-
-
-int dbGetLdfHandle(const char *chnName, PLdf *handl, int *type)
-{
-    if(!handl)
-        return ERR_FUNCTION_WRONG_PARAMIT;
-    if(!ChnLdfMap.contains(chnName))
-    {
-        *handl=nullptr;
-        return DATABASE_NOT_LOADED;
-    }
-    *handl= ChnLdfMap[chnName]->getLdf();
-    *type=0;
-    return SUCCESS;
-}
-
-int dbChangeLinSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_int64_t rawValue)
-{
-    auto pf=ChnLdfMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->setSigRawValue(frameName,signalName,rawValue);
-}
-
-int dbChangeLinSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phyNalue)
-{
-    auto pf=ChnLdfMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->setSigPhyValue(frameName,signalName,phyNalue);
-}
-
-int dbGetLinSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_uint64_t *rawValue)
-{
-    auto pf=ChnLdfMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->getSignalRawValue(frameName,signalName,*rawValue);
-}
-
-int dbGetLinSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
-{
-    auto pf=ChnLdfMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->getSignalPhyValue(frameName,signalName,*phyValue);
-}
-
-int dbGetLinSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName,
-                                const uint8_t *rawData, uint16_t dataLen, double *phyValue)
-{
-    auto pf=ChnLdfMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    int ret= pf->calSignalPhyValue(frameName,signalName,rawData,dataLen,*phyValue);
-    return ret;
-}
-
-int dbGetAllLinFrameNames(const char *chnName, char msgsName[][120], int *number)
-{
-    auto pf=ChnLdfMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    auto file =ChnLdfMap[chnName]->getLdf() ;
-    if(file->fileName().isEmpty())
-        return OPEN_DATABASE_FILE_FAIL;
-    if(file->network()->frames().size()>*number)
-    {
-        *number=  file->network()->frames().size();
-        return ERR_NO_ENOUGH_SPACE;
-    }
-    *number=  file->network()->frames().size();
-    int i=0;
-    for(auto& msg:file->network()->frames())
-    {
-        strncpy(msgsName[i],msg->name().toLatin1().data(),120);
-        i++;
-    }
-    return SUCCESS;
-}
-
-int dbGetAllLinFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][120], int *number)
-{
-    auto pf=ChnLdfMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    auto file =ChnLdfMap[chnName]->getLdf() ;
-    if(file->fileName().isEmpty())
-        return OPEN_DATABASE_FILE_FAIL;
-    if(!file->network()->nodes().contains(ecuName))
-        return NAME_NOT_FOUND_IN_DATABASE;
-    auto txList=file->network()->getTxFramesForNode(ecuName);
-    auto rxList=file->network()->getRxFramesForNode(ecuName);
-    txList.append(rxList);
-    if(txList.size()>*number)
-    {
-        *number=  txList.size();
-        return ERR_NO_ENOUGH_SPACE;
-    }
-    *number=  txList.size();
-    int i=0;
-    for(auto& msg:txList)
-    {
-        strncpy(msgsName[i],msg->name().toLatin1().data(),120);
-        i++;
-    }
-    return SUCCESS;
-}
-
-int dbGetAllLinSignalNames(const char *chnName, char signalNames[][120], int *number)
-{
-    auto pf=ChnLdfMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    auto file =ChnLdfMap[chnName]->getLdf() ;
-    if(file->fileName().isEmpty())
-        return OPEN_DATABASE_FILE_FAIL;
-    auto&& ldfSignals=file->network()->ldfSignals();
-    if(ldfSignals.size()>*number)
-    {
-        *number=  ldfSignals.size();
-        return ERR_NO_ENOUGH_SPACE;
-    }
-    *number=  ldfSignals.size();
-    int i=0;
-    for(auto& sigName:ldfSignals)
-    {
-        strncpy(signalNames[i],sigName->name().toLatin1().data(),120);
-        i++;
-    }
-    return SUCCESS;
-}
-
-int dbGetLinSignalsInFrame(const char *chnName, const char *frameName, char signalNames[][120], int *length)
-{
-    auto pf=ChnLdfMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    auto file =ChnLdfMap[chnName]->getLdf() ;
-    if(file->fileName().isEmpty())
-        return OPEN_DATABASE_FILE_FAIL;
-    auto msg=file->network()->getFrameByName(frameName);
-    if(!msg)
-        return NAME_NOT_FOUND_IN_DATABASE;
-    auto sigs=msg->mySignals().keys();
-    if(sigs.size()>*length)
-    {
-        *length=  sigs.size();
-        return ERR_NO_ENOUGH_SPACE;
-    }
-    *length=  sigs.size();
-    int i=0;
-    for(auto& sig:sigs)
-    {
-        strncpy(signalNames[i],sig.toLatin1().data(),120);
-        i++;
-    }
-    return SUCCESS;
-}
-
-int dbGetLinChnCalcIdFunc(const char *chnName, std::function<void (int, MessageID &, std::string &)> &func)
-{
-    QString name(chnName);
-    if(!ChnLdfMap.contains(name))
-        return DATABASE_NOT_LOADED;
-    func= ChnLdfMap[name]->getCalcIdFunc();
-    return SUCCESS;
-}
-
-int dbMakeLinMsgByName(const char *chnName, const char *frameName, MessageID &id, uByteArray &data)
-{
-    QString name(chnName);
-    if(!ChnLdfMap.contains(name))
-        return DATABASE_NOT_LOADED;
-    return  ChnLdfMap[name]->generateData(frameName,id.canId,data);
-}
-
-int dbCalcFrSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const uint8_t *rawData, const uint16_t rawDataLen, double *phyValue)
-{
-    auto pf=ChnFibexMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->calSignalPhyValue(frameName,signalName,rawData,rawDataLen,*phyValue);
-}
-
-int dbSetCanSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
-{
-    auto pf=ChnDbcMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->setSigPhyValueToFrameRaw(frameName,signalName,phyValue,rawData,dataLen);
-}
-
-int dbSetCanSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t phyValue)
-{
-    auto pf=ChnDbcMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->setSigRawValueToFrameRaw(frameName,signalName,phyValue,rawData,dataLen);
-}
-
-int dbSetFrSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
-{
-    auto pf=ChnFibexMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->setSigPhyValueToFrameRaw(frameName,signalName,phyValue,rawData,dataLen);
-}
-
-int dbSetFrSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t rawValue)
-{
-    auto pf=ChnFibexMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->setSigRawValueToFrameRaw(frameName,signalName,rawValue,rawData,dataLen);
-}
-
-int dbSetLinSignalPhyValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
-{
-    auto pf=ChnLdfMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    int ret= pf->setSigPhyValueToFrameRaw(frameName,signalName,phyValue,rawData,dataLen);
-    return ret;
-}
-
-int dbSetLinSignalRawValueToFrameRaw(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t rawValue)
-{
-    auto pf=ChnLdfMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    int ret= pf->setSigRawValueToFrameRaw(frameName,signalName,rawValue,rawData,dataLen);
-    return ret;
-}
-
-
-int dbSetCalcE2eOption(const char *chnName, const char *frameName, const CanE2EOption *option)
-{
-    auto pf=ChnDbcMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->setFrameE2eOption(QString(frameName),option);
-}
-
-int dbCalCanE2eData(const char *chnName, const char *frameName, c_uint8_t *data, c_uint32_t dataLen, int rollingCounter)
-{
-    auto pf=ChnDbcMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->calcFrameE2eData(QString(frameName),rollingCounter,data,dataLen);
-}
-
-int dbGetLinSignalRawValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const uint8_t *rawData, uint16_t rawDataLen, c_uint64_t *rawValue)
-{
-    auto pf=ChnLdfMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    int ret= pf->calSignalRawValue(frameName,signalName,rawData,rawDataLen,*rawValue);
-    return ret;
-}
-
-int dbCalcCanSignalRawValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const uint8_t *rawData, const uint16_t rawDataLen, c_uint64_t *rawValue)
-{
-    auto pf=ChnDbcMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->calSignalRawValue(frameName,signalName,rawData,rawDataLen,*rawValue);
-}
-
-int dbCalcFrSignalRawValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const uint8_t *rawData, const uint16_t rawDataLen, c_uint64_t *rawValue)
-{
-    auto pf=ChnFibexMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->calSignalRawValue(frameName,signalName,rawData,rawDataLen,*rawValue);
-}
-
-int dbGetCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_uint64_t *rawValue)
-{
-    auto pf=ChnDbcMap.value(QString(chnName));
-    if(!pf)
-        return DATABASE_NOT_LOADED;
-    return pf->getSignalRawValue(frameName,signalName,*rawValue);
-}
 
 int closeAllOpenedDb()
 {
-    ChnFibexMap.clear();
-    ChnDbcMap.clear();
-    ChnLdfMap.clear();
+    auto mid=std::move(DatabaseMap);
+
+    for(auto iter=mid.begin();iter!=mid.end();iter++)
+    {
+        switch ((Protocl)iter.value()) {
+        case CAN:
+        {
+            auto fh=static_cast<DbcFrames*>(iter.key());
+            delete fh;
+        }
+            break;
+        case LIN:
+        {
+            auto fh=static_cast<LdfFrames*>(iter.key());
+            delete fh;
+        }
+        break;
+        case FR:
+        {
+            auto fh=static_cast<ChnFibex*>(iter.key());
+            delete fh;
+        }
+        break;
+        default:
+            break;
+        }
+    }
+    return SUCCESS;
+}
+
+int dbLoadDatabase(const char *path, c_uint8_t protocol, FileHandle *filehandle)
+{
+    switch((Protocl)protocol)
+    {
+    case CAN :
+    {
+        DbcFrames* frame(new DbcFrames());
+        auto ret=frame->loadDbc(path);
+        if(ret)
+        {
+            DatabaseMap.insert(frame,(Protocl)protocol);
+            *filehandle=frame;
+            return SUCCESS;
+        }
+        delete frame;
+        return DATABASE_PARSE_FAIL;
+    }
+
+    case LIN:
+    {
+        LdfFrames* frame(new LdfFrames());
+        auto ret=frame->loadLdf(path);
+        if(ret)
+        {
+            DatabaseMap.insert(frame,(Protocl)protocol);
+            *filehandle=frame;
+            return SUCCESS;
+        }
+        delete frame;
+        return DATABASE_PARSE_FAIL;
+    }
+    case FR:
+        {
+        ChnFibex* frame(new ChnFibex());
+        auto ret=frame->loadFibex(path);
+        if(ret)
+        {
+            DatabaseMap.insert(frame,(Protocl)protocol);
+            *filehandle=frame;
+            return SUCCESS;
+        }
+        delete frame;
+        return DATABASE_PARSE_FAIL;
+    }
+    default: break;
+    }
+    return TYPE_NOT_SUPPORT;
+}
+
+int dbUnloadDatabase(FileHandle handle)
+{
+    auto prot=DatabaseMap.value(handle,UNRESPECT);
+    DatabaseMap.remove(handle);
+
+    switch (prot) {
+    case CAN:
+        delete static_cast<DbcFrames*>(handle);
+        break;
+    case LIN:
+        delete static_cast<LdfFrames*>(handle);
+        break;
+    case FR:
+        delete static_cast<ChnFibex*>(handle);
+        break;
+    default:
+        break;
+    }
+
+    return SUCCESS;
+}
+
+int calcMsgNameById(FileHandle handle, int cycleCount, MessageID &id, std::string &msgName)
+{
+    auto prot=DatabaseMap.value(handle,UNRESPECT);
+    switch (prot) {
+    case CAN:
+        static_cast<DbcFrames*>(handle)->CalcCanMsgById(cycleCount,id,msgName);
+        break;
+    case LIN:
+        static_cast<LdfFrames*>(handle)->CalcLinMsgById(cycleCount,id,msgName);
+        break;
+    case FR:
+         static_cast<ChnFibex*>(handle)->CalcFrMesageId(cycleCount,id,msgName);
+        break;
+    default:
+        break;
+    }
     return SUCCESS;
 }

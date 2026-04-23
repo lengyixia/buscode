@@ -210,13 +210,14 @@ int  SetFrTimeTriggerMsg(const c_int8_t *chnName, c_uint8_t option, c_uint16_t s
         return ret;
     if(idex==-1)
         return  ERR_TOO_MANY_FR_MSG;
-    typedef int(*FUNC2)(const char*,int,c_uint8_t,c_uint8_t,int,c_uint8_t,const uByteArray&,std::vector<uByteArray>&,c_uint8_t,c_uint8_t);
+    typedef int(*FUNC2)(DatabaseFileHandle,int,c_uint8_t,c_uint8_t,int,c_uint8_t,const uByteArray&,std::vector<uByteArray>&,c_uint8_t,c_uint8_t);
     FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbMkStartSendFrameDataCmd");
     if(fun2)
     {
         uByteArray dataarr(data,data+datalen);
         std::vector<uByteArray> cmdList;
-        int ret= fun2(chnName,slotid,offset,repetition,idex,option,dataarr,cmdList,0x00,0x00);
+        auto h=Usermanager->getDatabaseHandle(chnName);
+        int ret= fun2(h,slotid,offset,repetition,idex,option,dataarr,cmdList,0x00,0x00);
         if(ret==SUCCESS)
         {
             for(auto& cmd:cmdList)
@@ -341,58 +342,28 @@ int  DelAllFrTimeTriggerMsg(const c_int8_t *chnName)
 
 int  LoadFrDbFile(const char *chnName, const char *fibexPath)
 {
-    using namespace DeBusDevice;
-    if(!CommInstance->isPortNameValid(chnName))
-        return NO_PORT_FOUND;
-    typedef int(*FUNC)(const char*,const char*);
-
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbLoadFibexFile");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,fibexPath);
-    if(ret)
-        return ret;
-
-    typedef int(*FUNC2)(const char*,std::function<void (int,MessageID &,std::string &)>& func);
-    FUNC2 fun2=(FUNC2)Usermanager->getDatabaseFuncAddr("dbGetChnCalcIdFunc");
-    std::function<void (int,MessageID &id,std::string &framename)> funccallback=nullptr;
-    if(!fun2)
-        return GET_DLL_FUNC_ERROR;
-    ret=fun2(chnName,funccallback);
-    if(ret==SUCCESS)
-        Usermanager->registerIdCalcFunc(chnName,funccallback);
-    return ret;
+    return Usermanager->loadDatabase(chnName,fibexPath);
 }
 
 int  UnloadFrDbFile(const char *chnName)
 {
-    typedef int(*FUNC)(const char*);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbUnloadFibexFile");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    Usermanager->delIdCalcFunc(chnName);
-    int ret=func(chnName);
-    return ret;
+    return Usermanager->unloadDatabase(chnName);
 }
 
 int  GetFrEcuListInDb(const char *chnName, char *ecuName, c_uint16_t length)
 {
-    typedef int(*FUNC)(const char*,char*,c_uint16_t);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetFibexEcuList");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
 
-   return  func(chnName,ecuName,length);
+   return  Usermanager->GetEcuListInDb(chnName,ecuName,length);
 }
 
 int  ExportEcuParaToFile(const char *chnName, const char *ecuName, const char *filePath)
 {
-    typedef int(*FUNC)(const char*,const char*,const char*);
+    typedef int(*FUNC)(DatabaseFileHandle,const char*,const char*);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbSaveEcuParaToFile");
     if(!func)
         return GET_DLL_FUNC_ERROR;
-
-    return  func(chnName,ecuName,filePath);
+    auto h=Usermanager->getDatabaseHandle(chnName);
+    return  func(h,ecuName,filePath);
 }
 
 int  ImportEcuParaFromFile(const char* filePath,Fr_ControllerParamit* para)
@@ -405,12 +376,13 @@ int    SetFrProtocolPara( const char *chnName,
                         )
 {
     std::string port(chnName);
-    typedef int(*FUNC)(const char*,const char*,c_uint8_t,std::vector<uByteArray>&);
+    typedef int(*FUNC)(DatabaseFileHandle,const char*,c_uint8_t,std::vector<uByteArray>&);
     FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbMkSetFrProtocolParaCmd");
     if(!func)
         return GET_DLL_FUNC_ERROR;
     std::vector<uByteArray> cmdlist;
-    int ret=  func(chnName,ecuName,toSlave,cmdlist);
+    auto h=Usermanager->getDatabaseHandle(chnName);
+    int ret=  func(h,ecuName,toSlave,cmdlist);
     if(!ret)
     {
         for(auto& cmd:cmdlist)
@@ -438,21 +410,13 @@ int    SetFrProtocolPara( const char *chnName,
 
 int  ChangeFrSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_int64_t rawValue)
 {
-    typedef int(*FUNC)(const char*,const char*,const char*,c_int64_t);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbSetFrSignalRawValue");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,frameName,signalName,rawValue);
+    int ret=Usermanager->setSigRawValueToDb(chnName,frameName,signalName,rawValue);
     return ret;
 }
 
 int  ChangeFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double phyNalue)
 {
-    typedef int(*FUNC)(const char*,const char*,const char*,double);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbSetFrSignalPhyValue");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,frameName,signalName,phyNalue);
+    int ret=Usermanager->dbSetSignalPhyValueInDb(chnName,frameName,signalName,phyNalue);
     return ret;
 }
 
@@ -460,22 +424,20 @@ int  StartSendFrFrame(const char *chnName, const char *frameName, c_uint8_t opti
 {
     std::string port(chnName);
     MessageID id;
-    typedef int(*FUNC2)(const char*,const char*,MessageID&);
-    FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbGetMsgIdByName");
-    if(!fun2)
-        return GET_DLL_FUNC_ERROR;
-    int ret=fun2(chnName,frameName,id);
+    uByteArray data;
+    int ret=Usermanager->dbMakeMsgByName(chnName,frameName,id,data);
     if(!ret)
     {
         int index=-1;
         ret=Usermanager->requestFrMsgIndex(port,id,index);
         if(!ret&&index!=-1){
-            typedef int(*FUNC3)(const char*,const char*,int,c_uint8_t,std::vector<uByteArray>&,c_uint8_t);
+            typedef int(*FUNC3)(DatabaseFileHandle,const char*,int,c_uint8_t,std::vector<uByteArray>&,c_uint8_t);
             FUNC3 fun3= (FUNC3)Usermanager->getDatabaseFuncAddr("dbMkStartSendFrFrameCmd");
             if(fun3)
             {
                 std::vector<uByteArray> cmdList;
-                fun3(chnName,frameName,index,option,cmdList,0x00);
+                auto h=Usermanager->getDatabaseHandle(chnName);
+                fun3(h,frameName,index,option,cmdList,0x00);
                 for(auto& cmd:cmdList)
                 {
                     ret=Usermanager->sendChnSetCommand(port,Proto_FLEXRAY,cmd,false);
@@ -491,11 +453,8 @@ int  StartSendFrFrame(const char *chnName, const char *frameName, c_uint8_t opti
 int  StopSendFrFrame(const char *chnName, const char *frameName)
 {
     MessageID id;
-    typedef int(*FUNC2)(const char*,const char*,MessageID&);
-    FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbGetMsgIdByName");
-    if(!fun2)
-        return GET_DLL_FUNC_ERROR;
-    int ret=fun2(chnName,frameName,id);
+    uByteArray data;
+    int ret=Usermanager->dbMakeMsgByName(chnName,frameName,id,data);
     if(!ret)
     {
         ret= EnableFrTimeTriggerMsg(chnName,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition,false);
@@ -506,11 +465,8 @@ int  StopSendFrFrame(const char *chnName, const char *frameName)
 int  SaveFrFrameToDevice(const char *chnName, const char *frameName)
 {
     MessageID id;
-    typedef int(*FUNC2)(const char*,const char*,MessageID&);
-    FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbGetMsgIdByName");
-    if(!fun2)
-        return GET_DLL_FUNC_ERROR;
-    int ret=fun2(chnName,frameName,id);
+    uByteArray data;
+    int ret=Usermanager->dbMakeMsgByName(chnName,frameName,id,data);
     if(!ret)
     {
         ret= SaveFrTimeTriggerMsg(chnName,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition);
@@ -551,12 +507,9 @@ int   DelFrFrameFromDevice(const char* chnName,
                            const char *frameName)
 {
 
-    typedef int(*FUNC2)(const char*,const char*,MessageID&);
-    FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbGetMsgIdByName");
-    if(!fun2)
-        return GET_DLL_FUNC_ERROR;
-     MessageID id;
-    int ret=fun2(chnName,frameName,id);
+    MessageID id;
+    uByteArray data;
+    int ret=Usermanager->dbMakeMsgByName(chnName,frameName,id,data);
     if(!ret)
     {
         ret= DelFrTimeTriggerMsg(chnName,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition);
@@ -569,39 +522,23 @@ int   GetFrSignalRawValue(const char* chnName,
                           const char *signalName,
                           c_uint64_t* rawValue)
 {
-    typedef int(*FUNC2)(const char*,const char*,const char*,c_uint64_t*);
-    FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbGetFrSignalRawValue");
-    if(!fun2)
-        return GET_DLL_FUNC_ERROR;
-    return fun2(chnName,frameName,signalName,rawValue);
+    return Usermanager->dbGetSignalRawValueInDb(chnName,frameName,signalName,rawValue);
 
 }
 
 int  GetFrSignalPhyValue(const char *chnName, const char *frameName, const char *signalName, double *phyValue)
 {
-    typedef int(*FUNC2)(const char*,const char*,const char*,double*);
-    FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbGetFrSignalPhyValue");
-    if(!fun2)
-        return GET_DLL_FUNC_ERROR;
-    return fun2(chnName,frameName,signalName,phyValue);
+    return Usermanager->dbGetSignalPhyValueInDb(chnName,frameName,signalName,phyValue);
 }
 
 int  GetAllFrFrameNames(const char *chnName, char msgsName[][FRAMENAME_LEN], int *number)
 {
-    typedef int(*FUNC2)(const char*,char msgsName[][FRAMENAME_LEN],int*);
-    FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbGetAllFrFrameNames");
-    if(!fun2)
-        return GET_DLL_FUNC_ERROR;
-    return fun2(chnName,msgsName,number);
+    return Usermanager->dbGetAllFrameNamesInDb(chnName,msgsName,number);
 }
 
 int  GetAllFrSignalNames(const char *chnName, char signalNames[][FRAMENAME_LEN], int *number)
 {
-    typedef int(*FUNC2)(const char*,char msgsName[][FRAMENAME_LEN],int*);
-    FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbGetAllFrSignalNames");
-    if(!fun2)
-        return GET_DLL_FUNC_ERROR;
-    return fun2(chnName,signalNames,number);
+    return Usermanager->dbGetAllSignalNames(chnName,signalNames,number);
 }
 
 int  GetFrSignalsInFrame(const char* chnName,
@@ -609,56 +546,41 @@ int  GetFrSignalsInFrame(const char* chnName,
                         char signalNames[][120],
                         int *length)
 {
-    typedef int(*FUNC2)(const char*,const char*,char msgsName[][FRAMENAME_LEN],int*);
-    FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbGetFrSignalsInFrame");
-    if(!fun2)
-        return GET_DLL_FUNC_ERROR;
-    return fun2(chnName,frameName,signalNames,length);
+    return Usermanager->dbGetSignalsInFrame(chnName,frameName,signalNames,length);
 }
 
 int  GetFrFrameInfo(const char *chnName, const char *frameName, FibexFrameInfo *msgInfo)
 {
-    typedef int(*FUNC2)(const char*,const char*,FibexFrameInfo*);
+    typedef int(*FUNC2)(DatabaseFileHandle,const char*,FibexFrameInfo*);
     FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbGetFrFrameInfo");
     if(!fun2)
         return GET_DLL_FUNC_ERROR;
-    return fun2(chnName,frameName,msgInfo);
+    auto h=Usermanager->getDatabaseHandle(chnName);
+    return fun2(h,frameName,msgInfo);
 
 }
 
 int  GetFrSignalInfo(const char *chnName, const char *signalName, FibexSignalInfo *signalInfo)
 {
-    typedef int(*FUNC2)(const char*,const char*,FibexSignalInfo*);
+    typedef int(*FUNC2)(DatabaseFileHandle,const char*,FibexSignalInfo*);
     FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbGetFrSignalInfo");
     if(!fun2)
         return GET_DLL_FUNC_ERROR;
-    return fun2(chnName,signalName,signalInfo);
+    auto h=Usermanager->getDatabaseHandle(chnName);
+    return fun2(h,signalName,signalInfo);
 }
 
 int  SendFrFrameOnce(const char *chnName, const char *frameName, c_uint8_t option)
 {
-    typedef int(*FUNC2)(const char*,const char*,MessageID&);
-    FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbGetMsgIdByName");
-    if(!fun2)
-        return GET_DLL_FUNC_ERROR;
     MessageID id;
+    uByteArray data;
     #if defined(__WIN32__)
         ZeroMemory(&id,sizeof(id));
     #elif defined(__linux__)
         bzero(&id,sizeof(id));
     #endif
 
-    int ret=fun2(chnName,frameName,id);
-    if(ret)
-        return ret;
-
-    typedef int(*FUNC3)(const char*,const char*,uByteArray&);
-    FUNC3 fun3=(FUNC3)Usermanager->getDatabaseFuncAddr("dbGetFrameRawData");
-    if(!fun3)
-        return GET_DLL_FUNC_ERROR;
-    uByteArray data;
-
-    ret=fun3(chnName,frameName,data);
+    int ret=Usermanager->dbMakeMsgByName(chnName,frameName,id,data);
     if(ret==SUCCESS)
     {
         return  SendFrMsg(chnName,option,id.flexrayId.slotId,id.flexrayId.offset,id.flexrayId.repetition,data.data(),data.size());
@@ -668,50 +590,30 @@ int  SendFrFrameOnce(const char *chnName, const char *frameName, c_uint8_t optio
 
 int  GetFrDbHandle(const char *chnName, PDatabase *handle,int* type)
 {
-  typedef int(*FUNC)(const char*, PDatabase *,int*);
-  FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbGetFibexByChn");
-  if(!func)
-      return GET_DLL_FUNC_ERROR;
-  return func(chnName,handle,type);
+  return Usermanager->GetDbHandle(chnName,handle,type);
 }
 
 
 int  GetAllFrFrameNamesInEcu(const char *chnName, const char *ecuName, char msgsName[][FRAMENAME_LEN], int *number, bool getOutputFrame)
 {
-    typedef int(*FUNC2)(const char*,const char*,char msgsName[][FRAMENAME_LEN],int*,bool);
-    FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbGetAllFrFrameNamesInEcu");
-    if(!fun2)
-        return GET_DLL_FUNC_ERROR;
-    return fun2(chnName,ecuName,msgsName,number,getOutputFrame);
+    return Usermanager->dbGetAllFrameNamesInEcu(chnName,ecuName,msgsName,number,getOutputFrame);
 }
 
 int  GetFrSignalPhyValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t rawDataLen, double *phyValue)
 {
-    typedef int(*FUNC)(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, double *phyValue);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbCalcFrSignalPhyValueFromRaw");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,frameName,signalName,rawData,rawDataLen,phyValue);
+    int ret=Usermanager->dbCalcSignalPhyValueFromRaw(chnName,frameName,signalName,rawData,rawDataLen,phyValue);
     return ret;
 }
 
 int  SetFrSignalPhyValueToFrameRaw(const char *chnName, c_uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue)
 {
-    typedef int(*FUNC)(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, double phyValue);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbSetFrSignalPhyValueToFrameRaw");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,rawData,dataLen,frameName,signalName,phyValue);
+    int ret=Usermanager->dbSetSignalPhyValueToFrameRaw(chnName,rawData,dataLen,frameName,signalName,phyValue);
     return ret;
 }
 
 int  SetFrSignalRawValueToFrameRaw(const char *chnName, c_uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t rawValue)
 {
-    typedef int(*FUNC)(const char *chnName, uint8_t *rawData, c_uint16_t dataLen, const char *frameName, const char *signalName, c_uint64_t phyValue);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbSetFrSignalRawValueToFrameRaw");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,rawData,dataLen,frameName,signalName,rawValue);
+    int ret=Usermanager->dbSetSignalRawValueToFrameRaw(chnName,rawData,dataLen,frameName,signalName,rawValue);
     return ret;
 }
 
@@ -742,11 +644,7 @@ int  GetInsideAssistNodeEnable(const c_int8_t *chnName, c_int8_t *enable)
 
 int  GetFrSignalRawValueFromRaw(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t rawDataLen, c_uint64_t *rawValue)
 {
-    typedef int(*FUNC)(const char *chnName, const char *frameName, const char *signalName, const char *rawData, c_uint16_t dataLen, c_uint64_t *phyValue);
-    FUNC func=(FUNC)Usermanager->getDatabaseFuncAddr("dbCalcFrSignalRawValueFromRaw");
-    if(!func)
-        return GET_DLL_FUNC_ERROR;
-    int ret=func(chnName,frameName,signalName,rawData,rawDataLen,rawValue);
+    int ret=Usermanager->dbCalcSignalRawValueFromRaw(chnName,frameName,signalName,rawData,rawDataLen,rawValue);
     return ret;
 }
 
@@ -860,13 +758,14 @@ int SetFrTimeTriggerMsgExt(const c_int8_t *chnName, c_uint8_t option, c_uint16_t
         return ret;
     if(idex==-1)
         return  ERR_TOO_MANY_FR_MSG;
-    typedef int(*FUNC2)(const char*,int,c_uint8_t,c_uint8_t,int,c_uint8_t,const uByteArray&,std::vector<uByteArray>&,c_uint8_t,c_uint8_t);
+    typedef int(*FUNC2)(DatabaseFileHandle,int,c_uint8_t,c_uint8_t,int,c_uint8_t,const uByteArray&,std::vector<uByteArray>&,c_uint8_t,c_uint8_t);
     FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbMkStartSendFrameDataCmd");
     if(fun2)
     {
         uByteArray dataarr(data,data+datalen);
         std::vector<uByteArray> cmdList;
-        int ret= fun2(chnName,slotid,offset,repetition,idex,option,dataarr,cmdList,operateType,canBeSaved);
+        auto h=Usermanager->getDatabaseHandle(chnName);
+        int ret= fun2(h,slotid,offset,repetition,idex,option,dataarr,cmdList,operateType,canBeSaved);
         if(ret==SUCCESS)
         {
             for(auto& cmd:cmdList)
@@ -954,22 +853,20 @@ int SetFrFrame(const char *chnName, const char *frameName,
 {
     std::string port(chnName);
     MessageID id;
-    typedef int(*FUNC2)(const char*,const char*,MessageID&);
-    FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbGetMsgIdByName");
-    if(!fun2)
-        return GET_DLL_FUNC_ERROR;
-    int ret=fun2(chnName,frameName,id);
+    uByteArray data;
+    int ret=Usermanager->dbMakeMsgByName(chnName,frameName,id,data);
     if(!ret)
     {
         int index=-1;
         ret=Usermanager->requestFrMsgIndex(port,id,index);
         if(!ret&&index!=-1){
-            typedef int(*FUNC3)(const char*,const char*,int,c_uint8_t,std::vector<uByteArray>&,c_uint8_t,c_uint8_t);
+            typedef int(*FUNC3)(DatabaseFileHandle,const char*,int,c_uint8_t,std::vector<uByteArray>&,c_uint8_t,c_uint8_t);
             FUNC3 fun3= (FUNC3)Usermanager->getDatabaseFuncAddr("dbMkStartSendFrFrameCmd");
             if(fun3)
             {
                 std::vector<uByteArray> cmdList;
-                fun3(chnName,frameName,index,option,cmdList,operateType,canBeSaved);
+                auto h=Usermanager->getDatabaseHandle(chnName);
+                fun3(h,frameName,index,option,cmdList,operateType,canBeSaved);
                 for(auto& cmd:cmdList)
                 {
                     ret=Usermanager->sendChnSetCommand(port,Proto_FLEXRAY,cmd,false);
@@ -980,4 +877,9 @@ int SetFrFrame(const char *chnName, const char *frameName,
         }
     }
     return ret;
+}
+
+int LoadFrDbFileExt(const char *databasePath, DatabaseFileHandle *h)
+{
+    return Usermanager->loadDatabase(databasePath,0xa5,h);
 }

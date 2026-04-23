@@ -35,10 +35,9 @@ typedef QSharedPointer<QCanE2EOption> PQCanE2EOption;
 class DbcFrames
 {
 public:
-    DbcFrames(const QString& chnName);
+    DbcFrames();
     ~DbcFrames();
     bool loadDbc(const char* dbcPath);
-    std::function<void (int,DeBusDevice::MessageID &, std::string &)> getCalcIdFunc();
 
      int getDbc(void** ,int& type)const;
 
@@ -61,11 +60,10 @@ public:
 
     int setFrameE2eOption(const QString&,const CanE2EOption*);
     int calcFrameE2eData(const QString&, int rollCount, uint8_t *data, int dataLen);
+    void CalcCanMsgById(int, const MessageID &, std::string & msgName);
 private:
-    QString m_chnName;
     Vector::DBC::DbcFile * pDbcFile=nullptr;
     AutosarArxmlHandle* autosarArxmlFile=nullptr;
-    void CalcCanMsgById(int, const MessageID &, std::string & msgName);
     QMap<QString/*frameName*/,PQCanE2EOption> FrameE2eOption;
 };
 
