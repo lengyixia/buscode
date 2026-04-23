@@ -29,7 +29,6 @@ AutosarArxmlLib::AutosarArxmlLib()
 
 AutosarArxmlLib::~AutosarArxmlLib()
 {
-
 }
 
 int AutosarArxmlLib::parse(const std::string &filePath)
@@ -78,6 +77,9 @@ int AutosarArxmlLib::parse(const std::string &filePath)
     parseCanCluster();
     parseLinCluster();
     parseE2e();
+    xmlXPathFreeContext(xpathCtx);
+    xmlFreeDoc(doc);
+    p_curXpathctx = nullptr;
     return ArxmlLibReturnType::ArxmlLib_SUCCESS;
 }
 
@@ -357,8 +359,16 @@ int AutosarArxmlLib::parseDataConstr()
         node=nodes->nodeTab[i];
         p_curXpathctx->node=node;
         dataConstr->shortName=getXmlElementText(".//ns:SHORT-NAME",p_curXpathctx);
-        dataConstr->lowwerLimit=std::stod(getXmlElementText(".//ns:LOWER-LIMIT",p_curXpathctx));
-        dataConstr->upperLimit=std::stod(getXmlElementText(".//ns:UPPER-LIMIT",p_curXpathctx));
+        try {
+            dataConstr->lowwerLimit=std::stod(getXmlElementText(".//ns:LOWER-LIMIT",p_curXpathctx));
+        } catch (...) {
+            dataConstr->lowwerLimit=0;
+        }
+        try {
+            dataConstr->upperLimit=std::stod(getXmlElementText(".//ns:UPPER-LIMIT",p_curXpathctx));
+        } catch (...) {
+            dataConstr->upperLimit=0;
+        }
         std::vector<std::string> unitRefList=Autosar::Stringsplit(getXmlElementText(".//ns:UNIT-REF",p_curXpathctx),"/");
         std::string unitRefPath;
         if(unitRefList.size()!=0)
@@ -489,6 +499,7 @@ int AutosarArxmlLib::parseISignalGroup()
             if(signalRef!="")
                 isignalGroupPtr->isignalstrs.push_back(signalRef);
         }
+        xmlXPathFreeObject(xpathObj2);
         m_isignalGroupMap.insert({isignalGroupPtr->shortName.data(),isignalGroupPtr});
     }
     xmlXPathFreeObject(xpathObj);
@@ -691,6 +702,7 @@ int AutosarArxmlLib::parseCanFrame()
             }
             framePtr->pduToFrameMappings.push_back(pduToFrameMapping);
         }
+        xmlXPathFreeObject(xpathObj2);
         m_canFrameMap.insert({framePtr->shortName,framePtr});
     }
     xmlXPathFreeObject(xpathObj);
@@ -766,6 +778,7 @@ int AutosarArxmlLib::parseFlexrayFrame()
             }
             framePtr->pduToFrameMappings.push_back(pduToFrameMapping);
         }
+        xmlXPathFreeObject(xpathObj2);
         m_flexrayFrameMap.insert({framePtr->shortName,framePtr});
     }
     xmlXPathFreeObject(xpathObj);
@@ -1065,6 +1078,7 @@ int AutosarArxmlLib::parseEcuInstance()
                         connector->portInstances.insert({framePort->shortName,framePort});
                     }
                 }
+                xmlXPathFreeObject(xpathObj3);
                 ecuInstance->connectors.insert({connector->shortName,connector});
             }
         }
@@ -1099,6 +1113,7 @@ int AutosarArxmlLib::parseEcuInstance()
                         connector->portInstances.insert({framePort->shortName,framePort});
                     }
                 }
+                xmlXPathFreeObject(xpathObj3);
                 ecuInstance->connectors.insert({connector->shortName,connector});
             }
         }
@@ -1139,6 +1154,7 @@ int AutosarArxmlLib::parseEcuInstance()
                         connector->portInstances.insert({framePort->shortName,framePort});
                     }
                 }
+                xmlXPathFreeObject(xpathObj3);
                 ecuInstance->connectors.insert({connector->shortName,connector});
             }
         }
@@ -1430,9 +1446,11 @@ int AutosarArxmlLib::parseFlexrayCluster()
                                     }
                                 }
                             }
+                            xmlXPathFreeObject(xpathObj4);
                             flexrayChannel->frameTriggerings.push_back(flexrayFrameTriggering);
                         }
                     }
+                    xmlXPathFreeObject(xpathObj3);
                     flexrayCluster->physicalChannels.push_back(flexrayChannel);
                 }
             }
@@ -1559,9 +1577,11 @@ int AutosarArxmlLib::parseCanCluster()
                                     }
                                 }
                             }
+                            xmlXPathFreeObject(xpathObj4);
                             canChannel->frameTriggerings.push_back(canFrameTriggering);
                         }
                     }
+                    xmlXPathFreeObject(xpathObj3);
                     canCluster->physicalChannels.push_back(canChannel);
                 }
             }
@@ -1686,9 +1706,11 @@ int AutosarArxmlLib::parseLinCluster()
                                     }
                                 }
                             }
+                            xmlXPathFreeObject(xpathObj4);
                             linChannel->frameTriggerings.push_back(linFrameTriggering);
                         }
                     }
+                    xmlXPathFreeObject(xpathObj3);
                     linCluster->physicalChannels.push_back(linChannel);
                 }
             }
@@ -1734,6 +1756,7 @@ int AutosarArxmlLib::parseE2e()
                 }
             }
             p_curXpathctx->node=node;
+            xmlXPathFreeObject(xpathObj2);
             xpathObj2 = xmlXPathEvalExpression((xmlChar*)".//ns:DATA-ID", p_curXpathctx);
             if (xpathObj2 && xpathObj2->nodesetval && xpathObj2->nodesetval->nodeNr)
             {
@@ -1757,10 +1780,26 @@ int AutosarArxmlLib::parseE2e()
                 }
             }
             p_curXpathctx->node=node;
-            e2ePtr->datalength = std::stoul(getXmlElementText(".//ns:DATA-LENGTH",p_curXpathctx));
-            e2ePtr->maxDeltaCounterInit = std::stoul(getXmlElementText(".//ns:MAX-DELTA-COUNTER-INIT",p_curXpathctx));
-            e2ePtr->crcOffset = std::stoul(getXmlElementText(".//ns:CRC-OFFSET",p_curXpathctx));
-            e2ePtr->counterOffset = std::stoul(getXmlElementText(".//ns:COUNTER-OFFSET",p_curXpathctx));
+            try {
+                e2ePtr->datalength = std::stoul(getXmlElementText(".//ns:DATA-LENGTH",p_curXpathctx));
+            } catch (...) {
+                e2ePtr->datalength = 0;
+            }
+            try {
+                e2ePtr->maxDeltaCounterInit = std::stoul(getXmlElementText(".//ns:MAX-DELTA-COUNTER-INIT",p_curXpathctx));
+            } catch (...) {
+                e2ePtr->maxDeltaCounterInit = 0;
+            }
+            try {
+                e2ePtr->crcOffset = std::stoul(getXmlElementText(".//ns:CRC-OFFSET",p_curXpathctx));
+            } catch (...) {
+                e2ePtr->crcOffset = 0;
+            }
+            try {
+                e2ePtr->counterOffset = std::stoul(getXmlElementText(".//ns:COUNTER-OFFSET",p_curXpathctx));
+            } catch (...) {
+                e2ePtr->counterOffset = 0;
+            }
             auto isignalIpduRoute = getXmlElementText(".//ns:I-SIGNAL-I-PDU-REF",p_curXpathctx);
             if (m_isignalIPduMap.find(isignalIpduRoute) != m_isignalIPduMap.end())
             {

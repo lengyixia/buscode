@@ -71,8 +71,8 @@ bool DeviceLinkManager::bindChannel(const QString &vName, const QString &rName)
 
         m_devConnMap.insert(vName,rName);
     }
-    //特殊处理fxr接口
-    dealNewFxrBind(vName,rName);
+//    //特殊处理fxr接口
+//    dealNewFxrBind(vName,rName);
     emit bindChnChanged();
     return true;
 }
@@ -196,14 +196,11 @@ void DeviceLinkManager::connChangeCallback(bool enabled)
     }
 }
 
-//处理flexray绑定的而外操作
-//如果该虚拟端口加载了数据库，那么当它绑定时，需要把数据库指针给sdk
-void DeviceLinkManager::dealNewFxrBind(const QString &vChnName, const QString &rChnName)
-{
-    if(Channel::getTypeByStr(vChnName)!=FLEXRAY) return;
-    auto handle = AppSingleton<DataBaseManager>::instance().getFibexHandle(vChnName);
-    if(!handle) return;
-
-    int ret = 0;
-    ret = SetFrDbHandle(rChnName.toLatin1().data(),handle);
-}
+////处理flexray绑定的而外操作
+////如果该虚拟端口加载了数据库，那么当它绑定时，需要把数据库指针给sdk
+//void DeviceLinkManager::dealNewFxrBind(const QString &vChnName, const QString &rChnName)
+//{
+//    if(Channel::getTypeByStr(vChnName)!=FLEXRAY) return;
+//    auto handle = AppSingleton<DataBaseManager>::instance().getFibexHandle(vChnName);
+//    if(!handle) return;
+//}

@@ -1312,7 +1312,9 @@ int dbCalCanE2eData(FileHandle handle, const char *frameName, c_uint8_t *data, c
 
 int closeAllOpenedDb()
 {
-    for(auto iter=DatabaseMap.begin();iter!=DatabaseMap.end();iter++)
+    auto mid=std::move(DatabaseMap);
+
+    for(auto iter=mid.begin();iter!=mid.end();iter++)
     {
         switch ((Protocl)iter.value()) {
         case CAN:
@@ -1337,7 +1339,6 @@ int closeAllOpenedDb()
             break;
         }
     }
-    DatabaseMap.clear();
     return SUCCESS;
 }
 
@@ -1393,6 +1394,8 @@ int dbLoadDatabase(const char *path, c_uint8_t protocol, FileHandle *filehandle)
 int dbUnloadDatabase(FileHandle handle)
 {
     auto prot=DatabaseMap.value(handle,UNRESPECT);
+    DatabaseMap.remove(handle);
+
     switch (prot) {
     case CAN:
         delete static_cast<DbcFrames*>(handle);
@@ -1407,7 +1410,6 @@ int dbUnloadDatabase(FileHandle handle)
         break;
     }
 
-    DatabaseMap.remove(handle);
     return SUCCESS;
 }
 

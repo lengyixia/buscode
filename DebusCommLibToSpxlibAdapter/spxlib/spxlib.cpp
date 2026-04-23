@@ -237,7 +237,9 @@ int spxl_transmit(const xl_device_t *device, const xl_msg_t *msg)
         const xl_msg_can *xmlMsgCan = reinterpret_cast<const xl_msg_can*>(msg);
         QString channelName = pAdaptor->getPortName(SPXL_PROTOCOL_CAN, msg->netInstance);
         c_uint8_t option = 0;
-        return SendCanDataMsg(channelName.toUtf8().data(), xmlMsgCan->arbid, xmlMsgCan->data, xmlMsgCan->length, option);
+        int ret = SendCanDataMsg(channelName.toUtf8().data(), xmlMsgCan->arbid, xmlMsgCan->data, xmlMsgCan->length, option);
+        if (ret)
+            return -1;
         break;
     }
     case SPXL_PROTOCOL_CANFD:
@@ -247,14 +249,18 @@ int spxl_transmit(const xl_device_t *device, const xl_msg_t *msg)
         c_uint8_t option = 0;
         option |= (0x1 << 7);
         option |= (0x1 << 6);
-        return SendCanDataMsg(channelName.toUtf8().data(), xmlMsgCan->arbid, xmlMsgCan->data, xmlMsgCan->length, option);
+        int ret = SendCanDataMsg(channelName.toUtf8().data(), xmlMsgCan->arbid, xmlMsgCan->data, xmlMsgCan->length, option);
+        if (ret)
+            return -1;
         break;
     }
     case SPXL_PROTOCOL_LIN:
     {
         const xl_msg_lin *xlMsgLin = reinterpret_cast<const xl_msg_lin*>(msg);
         QString channelName = pAdaptor->getPortName(SPXL_PROTOCOL_LIN, msg->netInstance);
-        return LinMasterSendHeadWithData(channelName.toUtf8().data(), xlMsgLin->id, xlMsgLin->data, xlMsgLin->length, true);
+        int ret = LinMasterSendHeadWithData(channelName.toUtf8().data(), xlMsgLin->id, xlMsgLin->data, xlMsgLin->length, true);
+        if (ret)
+            return -1;
         break;
     }
     case SPXL_PROTOCOL_FR:
@@ -292,21 +298,23 @@ int spxl_transmit(const xl_device_t *device, const xl_msg_t *msg)
         {
             ret = SetFrTimeTriggerMsg(channelName.toUtf8().data(), option, xlMsgfr->slotId, xlMsgfr->offset, xlMsgfr->repetition, xlMsgfr->data, xlMsgfr->length);
             if (ret)
-                return -2;
+                return -1;
             ret = EnableFrTimeTriggerMsg(channelName.toUtf8().data(), xlMsgfr->slotId, xlMsgfr->offset, xlMsgfr->repetition, true);
+            if (ret)
+                return -1;
         }
         else
         {
             ret = SendFrMsg(channelName.toUtf8().data(), option, xlMsgfr->slotId, xlMsgfr->offset, xlMsgfr->repetition, xlMsgfr->data, xlMsgfr->length);
+            if (ret)
+                return -1;
         }
-        if (ret)
-            return -3;
         break;
     }
     default:
-        return -4;
+        return -1;
     }
-    return 5;
+    return 0;
 }
 
 int spxl_transmit_one(const xl_device_t *device, xl_msg_t *msg, xl_uint8_t *data, size_t data_length)
@@ -1322,7 +1330,7 @@ int spxl_restore_to_default(const xl_device *device)
     return 0;
 }
 
-int spxl_save_one_can_frame(HANDLE file, xl_msg_t *msg)
+int spxl_save_one_can_frame(BLFHANDLE file, xl_msg_t *msg)
 {
     RxDataMessage rxdataMessage;
     xl_msg_can_t *canmsg = reinterpret_cast<xl_msg_can_t*>(msg);
@@ -1346,7 +1354,7 @@ int spxl_save_one_can_frame(HANDLE file, xl_msg_t *msg)
     return WriteBlfLog(file, &rxdataMessage, canmsg->netInstance);
 }
 
-int spxl_open_blf_log_file_ext(const char *file_path, HANDLE *file)
+int spxl_open_blf_log_file_ext(const char *file_path, BLFHANDLE *file)
 {
     int ret = CreatBlfLog(file_path, file);
     if (ret)

@@ -190,6 +190,8 @@ void PanelSiganalDisplayDialog::fillSignalInfo(signalInfo &sigInfo,const QString
             if(!signal||!flexrayFrame)
                 return;
             sigInfo.m_msgId=flexrayFrame->slotId;
+            sigInfo.m_baseCycle = flexrayFrame->offset;
+                    sigInfo.m_cycleRepetition = flexrayFrame->repetation;
             sigInfo.m_vname=vname;
             sigInfo.m_sigName=signame;
             auto signalDescriptions=signal->getSignalDescriptionValues();

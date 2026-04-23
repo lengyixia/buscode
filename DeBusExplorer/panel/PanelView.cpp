@@ -1620,7 +1620,15 @@ bool PanelView::sendDataWidgetIsVisible()
 void PanelView::processSignal(const signalInfo &sigInfo, PanelWidgetBase *item)
 {
     const QString &vchnname = sigInfo.m_vname;
-    const QString slotid = Utils::Base::formatHexNum(sigInfo.m_msgId);
+    QString slotid;
+    if (sigInfo.m_vname.contains("FlexRay"))
+    {
+        slotid = Utils::Base::formatHexNum(sigInfo.m_msgId)+QString(" [%1,%2]").arg(sigInfo.m_baseCycle).arg(sigInfo.m_cycleRepetition);
+    }
+    else
+    {
+        slotid = Utils::Base::formatHexNum(sigInfo.m_msgId);
+    }
     const QString &signame = sigInfo.m_sigName;
 
     auto chnIt = m_cacheMap.find(vchnname);
@@ -1953,7 +1961,6 @@ void PanelView::contextMenuEvent(QContextMenuEvent *event)
                         auto objGroupBox = qobject_cast<ControlGroupBox*>(control);
                         if (objGroupBox && controlBox)
                         {
-                                                            qDebug() << objGroupBox->mapToGlobal(QPoint(0, 0));
                             QList<PanelWidgetBase*> panelList;
                             controlBox->getPanelList(panelList);
                             if (controlBox->getGroupboxLayoutType() == 1)
@@ -2576,7 +2583,6 @@ void PanelView::initShortCut()
                     auto objGroupBox = qobject_cast<ControlGroupBox*>(control);
                     if (objGroupBox && controlBox)
                     {
-                                                        qDebug() << objGroupBox->mapToGlobal(QPoint(0, 0));
                         QList<PanelWidgetBase*> panelList;
                         controlBox->getPanelList(panelList);
                         if (controlBox->getGroupboxLayoutType() == 1)

@@ -184,8 +184,11 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
     unLoadDatabase(chn);
     QString vChnName = chn.name;
     QString rChnName = AppSingleton<DeviceLinkManager>::instance().getRealName(vChnName);
-    QByteArray rChnArray = rChnName.toUtf8();
-    QByteArray dbArray = dbName.toUtf8();
+    static QByteArray rChnArray;
+    static QByteArray dbArray;
+    rChnArray = rChnName.toUtf8();
+    dbArray = dbName.toUtf8();
+
     if(isSync)
     {
         if(chn.type == CAN)
@@ -199,11 +202,13 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                     if (QFileInfo(dbName).suffix() == "arxml")
                     {
                         m_arxmlFileMap[chn] = qMakePair(Loaded,(void*)handle);
+                        m_arxmlFilePathMap.insert(chn.name, dbName);
                         emit networkArxmlUpdated(m_arxmlFileMap[chn].second,chn);
                     }
                     else
                     {
                         m_dbFileMap[chn] = qMakePair(Loaded,(void*)handle);
+                        m_dbFilePathMap.insert(chn.name, dbName);
                         emit networkDbUpdated(m_dbFileMap[chn].second, chn);
                     }
                 }
@@ -225,11 +230,13 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                     if (QFileInfo(dbName).suffix() == "arxml")
                     {
                         m_arxmlFileMap[chn] = qMakePair(Loaded,(void*)handle);
+                        m_arxmlFilePathMap.insert(chn.name, dbName);
                         emit networkArxmlUpdated(m_arxmlFileMap[chn].second,chn);
                     }
                     else
                     {
                         m_dbFileMap[chn] = qMakePair(Loaded,(void*)handle);
+                        m_dbFilePathMap.insert(chn.name, dbName);
                         emit networkDbUpdated(m_dbFileMap[chn].second, chn);
                     }
                 }
@@ -251,11 +258,13 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
                     if (QFileInfo(dbName).suffix() == "arxml")
                     {
                         m_arxmlFileMap[chn] = qMakePair(Loaded,(void*)handle);
+                        m_arxmlFilePathMap.insert(chn.name, dbName);
                         emit networkArxmlUpdated(m_arxmlFileMap[chn].second,chn);
                     }
                     else
                     {
                         m_dbFileMap[chn] = qMakePair(Loaded,(void*)handle);
+                        m_dbFilePathMap.insert(chn.name, dbName);
                         emit networkDbUpdated(m_dbFileMap[chn].second, chn);
                     }
                 }
@@ -394,6 +403,7 @@ void DataBaseManager::loadDatabase(const Channel &chn, const QString &dbName, lo
             auto func=std::bind(LoadFrDbFile, rChnArray.data(), dbArray.data());
             QFuture<int> future = QtConcurrent::run(func);
             QFutureWatcher<int>* watcher(new QFutureWatcher<int>());
+            watcher->setFuture(future);
             connect(watcher,&QFutureWatcher<int>::finished,this,[=](){
                 if(future.result() == 0)
                 {

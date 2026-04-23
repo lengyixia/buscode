@@ -296,7 +296,7 @@ int EcuDownLoader::enterDownLoadSession()
     }
     else
     {
-        ret = calcUdsKeyFromSeed(diagnoseParameter.unlockParameter.calcKeyDllPath.data(), (c_uint8_t*)responseData.data(), responseData.size(), 2,
+        ret = calcUdsKeyFromSeed(diagnoseParameter.unlockParameter.calcKeyDllPath.data(), (c_uint8_t*)responseData.data(), responseData.size(), 1,
                                  diagnoseParameter.unlockParameter.calcKeyVariant.data(),
                                  diagnoseParameter.unlockParameter.calcOption.data(),
                                  &calret,

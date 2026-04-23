@@ -112,6 +112,8 @@ typedef struct xl_mpmsg_msgcfg
     xl_int8_t data[64]; //ID + 数据
 } xl_mpmsg_msgcfg_t;
 
+typedef void* BLFHANDLE;
+
 #endif
 
 #ifndef _WIN64

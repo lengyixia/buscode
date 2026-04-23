@@ -1902,11 +1902,11 @@ QVariantList BsCore::sdevGetCanEcuListInDb(const QString &chnName)
     return QVariantList{ret,ecuNameList};
 }
 
-int BsCore::sdevSetCanDbHandle(const QString &chnName,PDatabase handle,const int &handleType)
-{
-    auto &&ret{SetCanDbHandle(chnName.toUtf8().data(),handle,handleType)};
-    return ret;
-}
+//int BsCore::sdevSetCanDbHandle(const QString &chnName,PDatabase handle,const int &handleType)
+//{
+//    auto &&ret{SetCanDbHandle(chnName.toUtf8().data(),handle,handleType)};
+//    return ret;
+//}
 
 QVariantList BsCore::sdevGetCanDbHandle(const QString &chnName)
 {

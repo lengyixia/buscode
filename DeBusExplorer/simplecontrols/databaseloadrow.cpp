@@ -12,6 +12,7 @@
 #include "appsingleton.h"
 #include "arxmlfiledialog.h"
 #include "lasaLog.h"
+#include "devicelinkmanager.h"
 
 extern bool isChinese;
 static QString lastPath = "./";
@@ -120,6 +121,13 @@ void DatabaseLoadRow::onLoadBtnClicked()
 {
     QString caption;
     QString filter;
+    QString realChn=AppSingleton<DeviceLinkManager>::instance().getRealName(m_channel.name);
+    if(realChn.isEmpty())
+    {
+        AppMessageBox::critical(this,tr("Error"),QString("Please bind a real port to channel %1 first.").
+                                                                 arg(m_channel.name));
+        return;
+    }
 
     if(m_channel.type == CAN)
     {
@@ -166,7 +174,9 @@ void DatabaseLoadRow::loadDataBaseResult(int ret)
   m_unloadBtn->setEnabled(true);
   if(!ret)
   {
+      qDebug()<<"load ret:"<<ret;
     AppMessageBox::critical(this,tr("Database Load Error"),QString("An error occurred while loading database on channel %1.").
                                                                arg(m_channel.name));
+    m_pathLineEdit->clear();  //mahg:加载错误时不显示路径了
   }
 }

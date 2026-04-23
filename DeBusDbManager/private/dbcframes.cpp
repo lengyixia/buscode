@@ -2,7 +2,7 @@
 #include "SignalDbc.h"
 #include "CalcChecksum.h"
 #include "utils.h"
-#include <iostream>
+#include <QDebug>
 
 DbcFrames::DbcFrames()
 {
