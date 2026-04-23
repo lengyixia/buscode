@@ -128,7 +128,7 @@ ModelItem::ModelItem(const QString &nm, int id, const QByteArray &initdata, cons
         case 0xFC:
             useServiceId=false;
             userDefineData2.clear();
-            userDefineData2.append("1;1;;;;0;");
+            userDefineData2.append("1;1;;;;0;;");
             break;
         case 0xFD://此4个可能不需要发id，只发用户数据
             // 默认dataformatIdentifier位0x00,addressFormatIdetifier位0x22
@@ -246,11 +246,8 @@ VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed,QByteArray& retKey
 {
     QByteArrayList infoList=userDefineData2.split(';');
     uint accType=infoList[0].toUInt();
-    QByteArray variant=QByteArray::fromHex(infoList[6]);
-    if(variant.isEmpty())
-    {
-        variant=QByteArray::fromHex("3C8FECA1B9C69ABB2D6D778FCBF1F679");
-    }
+    QByteArray variant=infoList[6];
+    QByteArray option=infoList[7];
     /// @date: 2026.02.02 change by mahg
     /// @brief:改为直接调用SDK接口计算
     c_int32_t calcRet;
@@ -261,7 +258,7 @@ VKeyGenResultEx ModelItem::getKeyByDLL(const QByteArray& seed,QByteArray& retKey
                                  seed.size(),
                                  accType,
                                  variant.data(),
-                                 variant.data(), //需要换成Opt
+                                 option.data(), //需要换成Opt
                                  &calcRet,
                                  keyBuffer,
                                  128,

@@ -48,6 +48,8 @@ private slots:
 
     void on_a2bNumberSbox_editingFinished();
 
+    void on_unbindAllChannel_clicked();
+
 private:
     void bindAll();
     void setControlRowNum(ChannelType type,QVBoxLayout *layout,

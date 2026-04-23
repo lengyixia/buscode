@@ -13,6 +13,21 @@
 
 DataBaseManager::DataBaseManager(QObject *parent):QObject(parent)
 {
+    auto &deviceLinkManager = AppSingleton<DeviceLinkManager>::instance();
+    connect(&deviceLinkManager, &DeviceLinkManager::channelUnloadDataBase, this, [=](const QString &vChnName){
+        if (vChnName.contains("CAN"))
+        {
+            unLoadDatabase(Channel(ChannelType::CAN, vChnName));
+        }
+        else if (vChnName.contains("LIN"))
+        {
+            unLoadDatabase(Channel(ChannelType::LIN, vChnName));
+        }
+        else if (vChnName.contains("Flexray"))
+        {
+            unLoadDatabase(Channel(ChannelType::FLEXRAY, vChnName));
+        }
+    });
 }
 
 //返回加载的数据库，格式<虚拟端口名称，数据库路径>

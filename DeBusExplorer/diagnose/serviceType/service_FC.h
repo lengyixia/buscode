@@ -28,6 +28,8 @@ private slots:
     void on_leKey0xFC_editingFinished();
     void on_lineEdit_Cariant_editingFinished();
 
+    void on_lineEdit_Option_editingFinished();
+
 private:
     Ui::Service_FC *ui;
     QByteArray keyArr;

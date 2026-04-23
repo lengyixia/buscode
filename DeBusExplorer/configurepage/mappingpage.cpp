@@ -86,6 +86,7 @@ void MappingPage::autoBind()
     QMap<QString,QString> connMap = dlManager.getDevConnMap();
 
     bool flag = true;
+    QStringList changeChannelList;
     for(auto &mapRow : m_mappingLoadRowList)
     {
         QString vName = mapRow->getVName();
@@ -95,6 +96,7 @@ void MappingPage::autoBind()
             if(connMap.contains(vName))
             {
                 dlManager.unbindChannel(vName);
+                changeChannelList.push_back(vName);
             }
         }
         else
@@ -103,9 +105,11 @@ void MappingPage::autoBind()
             {
                 dlManager.unbindChannel(vName);
                 flag = dlManager.bindChannel(vName,rName) && flag;
+                changeChannelList.push_back(vName);
             }
         }
     }
+    flag = dlManager.openAllChannel() && flag;
 }
 
 //为了确保上一次修改了设置但点击了取消，再次打开会还原
@@ -323,6 +327,7 @@ void MappingPage::bindAll()
             }
         }
     }
+    flag = dlManager.openAllChannel() && flag;
 
     if(!flag)
     {
@@ -472,4 +477,12 @@ void MappingPage::on_a2bNumberSbox_editingFinished()
 {
     auto a2BNum=ui->a2bNumberSbox->value();
     onA2BNumChange(a2BNum);
+}
+
+void MappingPage::on_unbindAllChannel_clicked()
+{
+    for(const auto &mapRow: m_mappingLoadRowList)
+    {
+        mapRow->setRName("");
+    }
 }

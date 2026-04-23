@@ -55,24 +55,44 @@ bool DeviceLinkManager::bindChannel(const QString &vName, const QString &rName)
     {
         QWriteLocker locker(&m_rwMutex);
         if(m_devConnMap.contains(vName)) return false;
-        //打开端口并添加到handle中
-        auto nameLatin1 = rName.toLatin1();
-        auto nameCh = nameLatin1.data();
-        int ret = 0;
+//        //打开端口并添加到handle中
+//        auto nameLatin1 = rName.toLatin1();
+//        auto nameCh = nameLatin1.data();
+//        int ret = 0;
 
-        ret = OpenChn(nameCh,10);
-        if(ret != SUCCESS) return false;
-        ret =pMsgReciever->bindChnToRxHandle(nameCh);
-        if(ret != SUCCESS)
-        {
-            CloseChn(nameCh);
-            return false;
-        }
+//        ret = OpenChn(nameCh,10);
+//        if(ret != SUCCESS) return false;
+//        ret =pMsgReciever->bindChnToRxHandle(nameCh);
+//        if(ret != SUCCESS)
+//        {
+//            CloseChn(nameCh);
+//            return false;
+//        }
 
         m_devConnMap.insert(vName,rName);
     }
 //    //特殊处理fxr接口
 //    dealNewFxrBind(vName,rName);
+//    emit bindChnChanged();
+    return true;
+}
+
+bool DeviceLinkManager::openAllChannel()
+{
+    for (const auto &rName: m_devConnMap)
+    {
+        int ret = 0;
+
+        ret = OpenChn(rName.toUtf8().data(), 10);
+        if(ret != SUCCESS)
+            return false;
+        ret = pMsgReciever->bindChnToRxHandle(rName.toUtf8().data());
+        if(ret != SUCCESS)
+        {
+            CloseChn(rName.toUtf8().data());
+            return false;
+        }
+    }
     emit bindChnChanged();
     return true;
 }
@@ -176,7 +196,7 @@ void DeviceLinkManager::unbindChannel_unlock(const QString &vName)
     auto nameCh = nameLatin1.data();
     pMsgReciever->unbindChn(nameCh);
     CloseChn(nameCh);
-
+    emit channelUnloadDataBase(vName);
     m_devConnMap.remove(vName);
 
 }
