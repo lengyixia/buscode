@@ -518,6 +518,11 @@ void Service_FC::on_lineEdit_Cariant_editingFinished()
     updateFocusUserDefineData(6);
 }
 
+void Service_FC::on_lineEdit_Option_editingFinished()
+{
+    updateFocusUserDefineData(7);
+}
+
 void Service_FC::initPageInfo()
 {
     QList<QByteArray> infoList=item->userDefineData2.split(';');
@@ -569,6 +574,10 @@ void Service_FC::initPageInfo()
     if(!infoList[6].isEmpty())
     {
         ui->lineEdit_Cariant->setText(QString(infoList[6]));
+    }
+    if(!infoList[7].isEmpty())
+    {
+        ui->lineEdit_Option->setText(QString(infoList[7]));
     }
 
 }
@@ -642,8 +651,14 @@ void Service_FC::updateFocusUserDefineData(int index)
     else if(index==6)
     {
         infoList[6].clear();
-        QByteArray variant=ui->lineEdit_Cariant->text().toLatin1();
+        QByteArray variant=QByteArray::fromHex(ui->lineEdit_Cariant->text().toLatin1().toHex());
         infoList[6].append(variant);
+    }
+    else if(index==7)
+    {
+        infoList[7].clear();
+        QByteArray variant=QByteArray::fromHex(ui->lineEdit_Option->text().toLatin1().toHex());
+        infoList[7].append(variant);
     }
     item->userDefineData2.clear();
     item->userDefineData2.append(infoList.join(';'));

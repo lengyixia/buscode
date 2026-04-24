@@ -6,6 +6,12 @@
 #include <QDebug>
 #include "globalconstants.h"
 
+struct MappingPara
+{
+    QString newChn;
+    QString oldChn;
+};
+
 struct Channel
 {
 public:

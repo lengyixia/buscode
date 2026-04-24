@@ -103,7 +103,7 @@ void NetWrokDisplayTree::onItemClicked(QTreeWidgetItem *item, int column)
     if(column!=0) return;
     if(item->parent())
     {
-        int row = item->text(0).split("-").at(1).toInt() - 1;
+        int row = item->parent()->indexOfChild(item);
         emit customItemClicked(row);
     }
 }

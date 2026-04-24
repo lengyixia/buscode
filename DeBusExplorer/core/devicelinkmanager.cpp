@@ -5,6 +5,8 @@
 #include "Debus_Common.h"
 #include "Debus_Common_CPP.h"
 #include "Debus_FLEXRAY.h"
+#include "Debus_CAN.h"
+#include "Debus_LIN.h"
 
 DeviceLinkManager::DeviceLinkManager(QObject *parent)
     : QObject(parent)
@@ -55,25 +57,46 @@ bool DeviceLinkManager::bindChannel(const QString &vName, const QString &rName)
     {
         QWriteLocker locker(&m_rwMutex);
         if(m_devConnMap.contains(vName)) return false;
-        //打开端口并添加到handle中
-        auto nameLatin1 = rName.toLatin1();
-        auto nameCh = nameLatin1.data();
-        int ret = 0;
+//        //打开端口并添加到handle中
+//        auto nameLatin1 = rName.toLatin1();
+//        auto nameCh = nameLatin1.data();
+//        int ret = 0;
 
-        ret = OpenChn(nameCh,10);
-        if(ret != SUCCESS) return false;
-        ret =pMsgReciever->bindChnToRxHandle(nameCh);
-        if(ret != SUCCESS)
-        {
-            CloseChn(nameCh);
-            return false;
-        }
+//        ret = OpenChn(nameCh,10);
+//        if(ret != SUCCESS) return false;
+//        ret =pMsgReciever->bindChnToRxHandle(nameCh);
+//        if(ret != SUCCESS)
+//        {
+//            CloseChn(nameCh);
+//            return false;
+//        }
 
         m_devConnMap.insert(vName,rName);
     }
 //    //特殊处理fxr接口
 //    dealNewFxrBind(vName,rName);
+//    emit bindChnChanged();
+    return true;
+}
+
+bool DeviceLinkManager::openAllChannel()
+{
+    for (const auto &rName: m_devConnMap)
+    {
+        int ret = 0;
+
+        ret = OpenChn(rName.toUtf8().data(), 10);
+        if(ret != SUCCESS)
+            return false;
+        ret = pMsgReciever->bindChnToRxHandle(rName.toUtf8().data());
+        if(ret != SUCCESS)
+        {
+            CloseChn(rName.toUtf8().data());
+            return false;
+        }
+    }
     emit bindChnChanged();
+
     return true;
 }
 
@@ -176,6 +199,18 @@ void DeviceLinkManager::unbindChannel_unlock(const QString &vName)
     auto nameCh = nameLatin1.data();
     pMsgReciever->unbindChn(nameCh);
     CloseChn(nameCh);
+    if (vName.contains("CAN"))
+    {
+        UnloadCanDbFile(nameCh);
+    }
+    else if (vName.contains("LIN"))
+    {
+        UnloadLinDbFile(nameCh);
+    }
+    else if (vName.contains("FlexRay"))
+    {
+        UnloadFrDbFile(nameCh);
+    }
 
     m_devConnMap.remove(vName);
 

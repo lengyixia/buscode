@@ -23,6 +23,7 @@ public:
     QList<Channel> getUnusedChnList();
     int getValidChnNum();
     bool bindChannel(const QString &vName,const QString &rName);
+    bool openAllChannel();
     void unbindChannel(const QString &vName);
     void unbindAllChannel();
     QString getVirualName(const QString &rName);
@@ -35,6 +36,7 @@ signals:
     void bindChnChanged();
     //从sdk线程带出参数
     void sdkThreadToUiThread(const QString &chnNames);
+    void channelUnloadDataBase(const QMap<QString, MappingPara>& para);
 
 private slots:
     void onSdkThreadToUiThread(const QString &chnNames);

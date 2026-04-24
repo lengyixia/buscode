@@ -10,6 +10,8 @@ class MappingPage;
 class MappingLoadRow;
 class QVBoxLayout;
 
+
+
 //该类对应着程序的“通道映射”界面
 //主要功能：为项目中的虚拟端口绑定一个真实的设备端口
 class MappingPage : public QDialog
@@ -48,6 +50,8 @@ private slots:
 
     void on_a2bNumberSbox_editingFinished();
 
+    void on_unbindAllChannel_clicked();
+
 private:
     void bindAll();
     void setControlRowNum(ChannelType type,QVBoxLayout *layout,
@@ -57,6 +61,7 @@ private:
 private:
     Ui::MappingPage *ui;
     QList<MappingLoadRow*> m_mappingLoadRowList;
+    QMap<QString, MappingPara> m_mappingPara;
 };
 
 #endif // MAPPINGPAGE_H
