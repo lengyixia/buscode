@@ -11,7 +11,6 @@ NetWrokDisplayTree::NetWrokDisplayTree(ChannelType type,QWidget *parent)
     header()->hide();
     setRootIsDecorated(false);
 
-    ProjectObject &obj = AppSingleton<ProjectObject>::instance();
     if(type == CAN)
     {
         m_rootItem = new QTreeWidgetItem(this,QStringList()<<tr("CAN NetWorks"));

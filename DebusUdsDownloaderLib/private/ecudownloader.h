@@ -6,6 +6,7 @@
 #include <vector>
 #include "udsdownloaderdefine.h"
 #include "Debus_Doip_global.h"
+#include <shared_mutex>
 
 using namespace std;
 using namespace DyUdsDownloadLib;
@@ -21,7 +22,8 @@ public:
     int stopDownloader();
     void setDownLoadInsTransPort(DyUdsDownloadLib::TransProtocol protocol, const string &chnName);
     DyUdsDownloadLib::TransProtocol getUsedProtocol();
-    void getRunState(int &state, int &err, int &progress);
+    void getRunState(int &state, int &err, int &progress,char* errInfo,int errInfoLen);
+    int getRunState();
     int testConnect();
     string getUsedChnName()const;
     string getWillUseChnName()const;
@@ -37,6 +39,8 @@ private:
     DyUdsDownloadLib::ProgrammingNotifyFunc programmingCb = nullptr;
     DyUdsDownloadLib::DownloadProgressFunc progressCb = nullptr;
     DyUdsDownloadLib::TransProtocol m_protocol;
+
+    std::shared_mutex smutex;
     DyUdsDownloadLib::NoticeInformationCpp m_noticeInformationCpp;
 
     int configChannelParameter();

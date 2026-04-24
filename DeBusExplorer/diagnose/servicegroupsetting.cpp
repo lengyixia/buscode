@@ -1,4 +1,4 @@
-#include "servicegroupsetting.h"
+﻿#include "servicegroupsetting.h"
 #include "ui_servicegroupsetting.h"
 #include <QMessageBox>
 
@@ -14,7 +14,7 @@ ServiceGroupSetting::ServiceGroupSetting(ModelItem *GroupItem, DiagnoseWindow *w
 
     ui->leGroupServiceName->setText(GroupItem->Name);
     ui->leGroupServicesDelay->setText(GroupItem->userDefineData);
-    ui->spMaxSendRequestTime->setValue(groupItem->m_maxSendRequestTime);
+    ui->spMaxSendRequestTimes->setValue(groupItem->m_maxSendRequestTime);
     flushBtnStatus();
 }
 

@@ -19,29 +19,29 @@ PortBasic::~PortBasic()
 
 void PortBasic::addMessageFilter(DeBusProtocol p, const tagMessageFilter *filter)
 {
-    std::unique_lock<std::mutex> lock(filterMutex);
+    std::unique_lock lock(filterMutex);
     msgFilterMap[p]=std::make_shared<Filter>(p,filter);
 }
 
 bool PortBasic::getMessageFilter(DeBusProtocol p, tagMessageFilter * filter)
 {
-    std::unique_lock<std::mutex> lock(filterMutex);
+    std::shared_lock lock(filterMutex);
     auto mfilter=msgFilterMap[p];
     if(!mfilter)
         return false;
     filter->directionFilter=mfilter->directionFilter;
     filter->idFilterMode=mfilter->filterMode;
 
-    filter->idLeng=mfilter->idList.size();
+    filter->idLeng=mfilter->idListForRead.size();
     filter->idFilterType=mfilter->filterType;
     filter->protocol=mfilter->protocol;
-    filter->idList=(MessageID*)mfilter->idList.data();
+    filter->idList=(MessageID*)mfilter->idListForRead.data();
     return true;
 }
 
 void PortBasic::clearFilter()
 {
-    std::unique_lock<std::mutex> lock(filterMutex);
+    std::unique_lock lock(filterMutex);
     msgFilterMap.clear();
 }
 
@@ -690,8 +690,8 @@ void PortBasic::clearDiagRespBuffer()
 
 bool PortBasic::ifMessageMatchFilter(const SPData &data)
 {
-    std::unique_lock<std::mutex> lock(filterMutex);
-    auto filter=msgFilterMap[(DeBusProtocol)data->at(0)];
+    std::shared_lock lock(filterMutex);
+    auto& filter=msgFilterMap[(DeBusProtocol)data->at(0)];
     if(!filter)
             return true;
     bool istx=data->at(1)&0x40;
@@ -715,14 +715,14 @@ bool PortBasic::ifMessageMatchFilter(const SPData &data)
         return true;
     case IdSegment:
             if(filter->filterMode==0)
-             return (id>=filter->idList[0])&&(id<=filter->idList[1]);
+             return (id>=filter->idListForRead[0])&&(id<=filter->idListForRead[1]);
             else
-             return !((id>=filter->idList[0])&&(id<=filter->idList[1]));
+             return !((id>=filter->idListForRead[0])&&(id<=filter->idListForRead[1]));
             break;
     case IdMask:
     {
-            uint32_t fil=  (filter->idList[0])&filter->idList[1];
-            uint32_t recf=id&filter->idList[1];
+            uint32_t fil=  (filter->idListForRead[0])&filter->idListForRead[1];
+            uint32_t recf=id&filter->idListForRead[1];
             if(filter->filterMode==0)
              return fil==recf;
             else
@@ -732,9 +732,9 @@ bool PortBasic::ifMessageMatchFilter(const SPData &data)
     case DeBusDevice::IdList: //按用户定义列表过滤
     {
             if(filter->filterMode==0)
-                  return contains(filter->idList,id);
+                  return contains(filter->idListForFilterCalc,id);
             else
-                  return !contains(filter->idList,id);
+                  return !contains(filter->idListForFilterCalc,id);
 
             break;
     }

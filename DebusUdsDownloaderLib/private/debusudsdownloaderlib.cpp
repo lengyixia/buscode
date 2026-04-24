@@ -175,11 +175,11 @@ int stopDownLoadTask(DyUdsDownloadLib::ProgrammingInstance ins)
     return pVbfDownLoaderManager->stopDownLoad(ins);
 }
 
-int getDownloadTaskRunState(DyUdsDownloadLib::ProgrammingInstance ins, int *state, int *err, int *progress)
+int getDownloadTaskRunState(DyUdsDownloadLib::ProgrammingInstance ins, int *state, int *err, int *progress, char *programeInfo, int programeInfoLen)
 {
     if (!pVbfDownLoaderManager)
         return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
-    return pVbfDownLoaderManager->getDownloadTaskRunState(ins, state, err, progress);
+    return pVbfDownLoaderManager->getDownloadTaskRunState(ins, state, err, progress,programeInfo,programeInfoLen);
 }
 
 int startDownLoadTaskCpp(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::ProgrammingNotifyFunc cb, DyUdsDownloadLib::DownloadProgressFunc progressCb)

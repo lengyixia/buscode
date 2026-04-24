@@ -1679,15 +1679,6 @@ int UserManager::generateUDSkeyFromSeed(const string &dllPath, const uByteArray 
             dllRret=ret;
             keyData.resize(oActualKeyArraySize);
             retKey.swap(keyData);
-            auto end = high_resolution_clock::now();
-            auto dur = duration_cast<microseconds>(end - start);
-
-            auto sec = duration_cast<seconds>(dur);
-            auto ms = duration_cast<milliseconds>(dur - sec);
-
-            cout << sec.count() << "S "
-                 << setw(3) << setfill('0') << ms.count() << "MS" << endl;
-            return SUCCESS;
             return SUCCESS;
         }
         return GET_DLL_FUNC_ERROR;

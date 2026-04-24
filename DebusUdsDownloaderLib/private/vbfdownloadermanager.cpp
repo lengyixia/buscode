@@ -310,6 +310,9 @@ int VbfDownLoaderManager::removeEcuInstance(DyUdsDownloadLib::ProgrammingInstanc
     {
         if (it->first == handle)
         {
+            if(it->second->getRunState()==PROGRAMMING)
+                return DOWNLOAD_ISRUNNING;
+
             m_configEcu.erase(it);
             return DyUdsDownloadLib::RESULT::SUCCESS;
         }
@@ -421,13 +424,13 @@ int VbfDownLoaderManager::checkActiveBooloaderRoutineIdValid() const
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
-int VbfDownLoaderManager::getDownloadTaskRunState(DyUdsDownloadLib::ProgrammingInstance ins, int *state, int *err, int *progress)
+int VbfDownLoaderManager::getDownloadTaskRunState(DyUdsDownloadLib::ProgrammingInstance ins, int *state, int *err, int *progress, char *info, int InfoLen)
 {
     for (auto it = m_configEcu.begin(); it != m_configEcu.end(); it++)
     {
         if (it->first == ins)
         {
-            it->second->getRunState(*state,*err,*progress);
+            it->second->getRunState(*state,*err,*progress,info,InfoLen);
             return DyUdsDownloadLib::RESULT::SUCCESS;
         }
     }

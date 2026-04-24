@@ -14,8 +14,8 @@ bool FlexrayPort::protocolMatch(DeBusProtocol type)
 
 bool FlexrayPort::ifMessageMatchFilter(const SPData &data)
 {
-    std::unique_lock<std::mutex> lock(filterMutex);
-    auto filter=msgFilterMap[(DeBusProtocol)data->at(0)];
+    std::shared_lock lock(filterMutex);
+    auto& filter=msgFilterMap[(DeBusProtocol)data->at(0)];
     if(!filter)
         return true;
     bool istx=data->at(1)&0x40;
@@ -40,14 +40,14 @@ bool FlexrayPort::ifMessageMatchFilter(const SPData &data)
         return true;
     case IdFilterType::IdSegment:
         if(filter->filterMode==0)
-            return (id.msgid>=filter->idList[0])&&(id.msgid<=filter->idList[1]);
+            return (id.msgid>=filter->idListForRead[0])&&(id.msgid<=filter->idListForRead[1]);
         else
-            return !((id.msgid>=filter->idList[0])&&(id.msgid<=filter->idList[1]));
+            return !((id.msgid>=filter->idListForRead[0])&&(id.msgid<=filter->idListForRead[1]));
         break;
     case IdFilterType::IdMask:
     {
-        uint32_t fil=  (filter->idList[0])&filter->idList[1];
-        uint32_t recf=id.msgid&filter->idList[1];
+        uint32_t fil=  (filter->idListForRead[0])&filter->idListForRead[1];
+        uint32_t recf=id.msgid&filter->idListForRead[1];
         if(filter->filterMode==0)
             return fil==recf;
         else
@@ -57,9 +57,9 @@ bool FlexrayPort::ifMessageMatchFilter(const SPData &data)
     case IdFilterType::IdList: //按用户定义列表过滤
     {
         if(filter->filterMode==0)
-            return contains(filter->idList,id.msgid);
+            return contains(filter->idListForFilterCalc,id.msgid);
         else
-            return !contains(filter->idList,id.msgid);
+            return !contains(filter->idListForFilterCalc,id.msgid);
         break;
     }
     default:

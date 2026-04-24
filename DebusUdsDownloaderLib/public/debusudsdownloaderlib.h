@@ -260,7 +260,12 @@ int Q_DECL_EXPORT startDownLoadTaskCpp(DyUdsDownloadLib::ProgrammingInstance ins
  * @return    函数执行状态码 参见udsdownloaderdefine.h定义
  */
 //查询状态和下载进度
-int Q_DECL_EXPORT getDownloadTaskRunState(DyUdsDownloadLib::ProgrammingInstance ins,int* state,int* err,int* progress);
+int Q_DECL_EXPORT getDownloadTaskRunState(DyUdsDownloadLib::ProgrammingInstance ins,
+                                          int* state,
+                                          int* err,
+                                          int* progress,
+                                          char* programeInfo,
+                                          int programeInfoLen);
 
 /**
  * @brief 停止下载任务

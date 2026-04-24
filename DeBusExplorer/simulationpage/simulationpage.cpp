@@ -16,13 +16,14 @@ SimulationPage::SimulationPage(ChannelType type, QWidget *parent)
     : QWidget(parent)
     , m_chnType(type)
 {
-    QSplitter *splitter = new QSplitter(this);
+    QSplitter *splitter = new QSplitter();
     splitter->setOrientation(Qt::Horizontal);
     splitter->setHandleWidth(2);
 
-    QWidget *buttonWidget = new QWidget(this);
-    QVBoxLayout *vboxLayout = new QVBoxLayout();
+    QFrame *buttonWidget = new QFrame();
+    QVBoxLayout *vboxLayout = new QVBoxLayout();   
     QHBoxLayout *hboxLayout = new QHBoxLayout();
+    hboxLayout->setContentsMargins(0,0,0,0);
     QToolButton *toolbuttonAdd = new QToolButton();
     toolbuttonAdd->setIcon(QIcon(":/resource/images/monitorpage/addSignal.png"));
     connect(toolbuttonAdd, &QToolButton::clicked, this, [=](){
@@ -55,7 +56,7 @@ SimulationPage::SimulationPage(ChannelType type, QWidget *parent)
     toolbuttonDelAll->setIcon(QIcon(":/resource/images/monitorpage/deleteAllSignal.png"));
     connect(toolbuttonDelAll, &QToolButton::clicked, this, [=](){
         auto simulationPages = getAllSimulationPages();
-        for (const auto &simulationPage: simulationPages)
+        for (const auto &simulationPage: std::as_const(simulationPages))
         {
             m_stackedWidget->removeWidget(simulationPage);
             delete simulationPage;
@@ -67,24 +68,26 @@ SimulationPage::SimulationPage(ChannelType type, QWidget *parent)
     hboxLayout->addWidget(toolbuttonAdd);
     hboxLayout->addWidget(toolbuttonDel);
     hboxLayout->addWidget(toolbuttonDelAll);
-    hboxLayout->addItem(new QSpacerItem(10, 10, QSizePolicy::Expanding));
-    vboxLayout->addLayout(hboxLayout);
-    buttonWidget->setLayout(vboxLayout);
+    hboxLayout->addItem(new QSpacerItem(10, 10, QSizePolicy::Expanding)); 
+    buttonWidget->setLayout(hboxLayout);
+    buttonWidget->setFixedHeight(20);
+    buttonWidget->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
+    vboxLayout->addWidget(buttonWidget);
+
+    m_stackedWidget = new QStackedWidget();
     p_displayTree = new NetWrokDisplayTree(m_chnType);
-    vboxLayout->addWidget(p_displayTree);
-    buttonWidget->setMinimumWidth(100);
-    splitter->addWidget(buttonWidget);
-    splitter->setCollapsible(0,false);
-
-    m_stackedWidget = new QStackedWidget(this);
+    splitter->addWidget(p_displayTree);
     splitter->addWidget(m_stackedWidget);
-
-    QVBoxLayout *vLayout = new QVBoxLayout(this);
+    splitter->setCollapsible(0,false);
+    splitter->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
+    QVBoxLayout *vLayout = new QVBoxLayout();
     vLayout->setSpacing(0);
     vLayout->setContentsMargins(0,0,0,0);
     vLayout->addWidget(splitter);
-    splitter->setSizes({150, 100000});
-
+    splitter->widget(0)->setMinimumWidth(120);
+    splitter->setSizes({200, 100000});
+    vboxLayout->addLayout(vLayout);
+    setLayout(vboxLayout);
     connect(p_displayTree,&NetWrokDisplayTree::customItemClicked,this,&SimulationPage::onCustomItemClicked);
 
 //    ProjectObject &obj = AppSingleton<ProjectObject>::instance();

@@ -112,11 +112,18 @@ DyUdsDownloadLib::TransProtocol EcuDownLoader::getUsedProtocol()
     return m_protocol;
 }
 
-void EcuDownLoader::getRunState(int &state, int &err, int &progress)
+void EcuDownLoader::getRunState(int &state, int &err, int &progress, char *errInfo, int errInfoLen)
 {
     state=m_noticeInformationCpp.runstate.state;
     err= m_noticeInformationCpp.runstate.error;
     progress= m_noticeInformationCpp.runstate.progress;
+    std::shared_lock lock(smutex);
+    strncpy(errInfo,m_noticeInformationCpp.runstate.errorInfo.c_str(),errInfoLen);
+}
+
+int EcuDownLoader::getRunState()
+{
+    return m_noticeInformationCpp.runstate.state;
 }
 
 int EcuDownLoader::testConnect()
@@ -602,6 +609,7 @@ void EcuDownLoader::runProgramCallback(const string &errinfo, int ret, DyUdsDown
 {
     m_noticeInformationCpp.name = m_taskName;
     m_noticeInformationCpp.runstate.error = ret;
+    std::unique_lock lock(smutex);
     m_noticeInformationCpp.runstate.errorInfo = errinfo;
     m_noticeInformationCpp.runstate.state = state;
     DyUdsDownloadLib::NoticeInformation m_noticeInformation;

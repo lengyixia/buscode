@@ -5,6 +5,7 @@
 #include "GlobalDefine.h"
 #include <shared_mutex>
 #include <unordered_map>
+#include <set>
 using namespace DeBusDevice;
 
 
@@ -37,16 +38,19 @@ public:
 
         switch (p) {
         case Proto_CAN:
-            idList.insert(idList.end(),(uint32_t*)f->idList,(uint32_t*)f->idList+idLen);
+            idListForRead.insert(idListForRead.end(),(uint32_t*)f->idList,(uint32_t*)f->idList+idLen);
+            idListForFilterCalc.insert((uint32_t*)f->idList,(uint32_t*)f->idList+idLen);
              break;
         case Proto_LIN:
             for(c_uint32_t i=0;i<idLen;i++){
-                idList.emplace_back((uint32_t)f->idList[i].linId.linId);
+                idListForRead.emplace_back((uint32_t)f->idList[i].linId.linId);
+                idListForFilterCalc.emplace((uint32_t)f->idList[i].linId.linId);
             }
             break;
         case Proto_FLEXRAY:
             for(c_uint32_t i=0;i<idLen;i++){
-                idList.emplace_back((uint32_t)f->idList[i].flexrayId.slotId);
+                idListForRead.emplace_back((uint32_t)f->idList[i].flexrayId.slotId);
+                idListForFilterCalc.emplace((uint32_t)f->idList[i].flexrayId.slotId);
             }
             break;
         default:
@@ -58,8 +62,8 @@ public:
     IdFilterType filterType;
     IdFilterMode filterMode;
     FilterProtocol  protocol;
-    std::vector<uint32_t> idList;
-    c_uint32_t reserved[4]; //保留字节,扩展用
+    std::vector<uint32_t> idListForRead; //用于给用户读取、非list模式过滤用,保持和用户设定的顺序一致
+    std::set<uint32_t> idListForFilterCalc; //用于给使用list模式计算过滤使用
 };
 
 //用户连接端口/设备的实例
@@ -114,7 +118,7 @@ protected:
     BUS_ERROR_FUNCTION_OBJ effCallback=nullptr;
     EthDataStatisticCbObj busStatisticCallback=nullptr;
 
-    std::mutex filterMutex;
+    std::shared_mutex filterMutex;
     typedef std::shared_ptr<Filter> PFilter;
 
     std::unordered_map<DeBusProtocol,PFilter> msgFilterMap;

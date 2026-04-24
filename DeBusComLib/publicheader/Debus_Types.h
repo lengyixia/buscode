@@ -435,32 +435,31 @@ struct TxDataMessage{
 enum FilterDirection:c_uint8_t{
     /// @date: 2025.11.12 change by mahg
     /// @brief:调整下方向过滤的值，使得更符合逻辑
-    BothRxAndTx,
+    BothRxAndTx=0,
     OnlyTx,
     OnlyRx
 };
 enum IdFilterType:c_uint8_t{
-    NoIdFilter,
+    NoIdFilter=0,
     IdSegment,
     IdMask,
     IdList
 };
 enum IdFilterMode:c_uint8_t{
-    White,
+    White=0,
     Black
 };
 enum FilterProtocol:c_uint8_t{
-    CanAndCanfd,
+    CanAndCanfd=0,
     OnlyCan,
     OnlyCanfd
 };
 
 //消息过滤规则结构体
 struct tagMessageFilter {
-    //消息方向过滤，0：只接收rx，1：只接收tx,2:tx，rx都接收
+
     FilterDirection directionFilter;
 
-    //过滤类型 0时为id段过滤，1时为mask过滤，2时为 按用户指定地址列表list过滤
     IdFilterType idFilterType;
 
     //过滤模式：0时为白名单（white），1时为black
