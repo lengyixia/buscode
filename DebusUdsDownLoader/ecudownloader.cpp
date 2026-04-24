@@ -241,7 +241,9 @@ bool ECUDownloader::isTaskRunning()
     int state = 0;
     int error = 0;
     int progress = 0;
-    if (!::getDownloadTaskRunState(m_instance, &state, &error, &progress))
+    char info[1024];
+
+    if (!::getDownloadTaskRunState(m_instance, &state, &error, &progress,info,1024))
     {
         if (state == DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING || error != 0)
             return false;
@@ -271,7 +273,6 @@ bool ECUDownloader::eventFilter(QObject *obj, QEvent *event)
             if (mouseEvent->button() == Qt::RightButton)
             {
                 showContextMenu(mouseEvent->globalPos());
-                qDebug() << "eventFilter";
                 return true;
             }
         }
