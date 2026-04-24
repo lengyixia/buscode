@@ -189,12 +189,18 @@
           </widget>
          </item>
          <item>
-          <widget class="QSpinBox" name="spMaxSendRequestTime">
+          <widget class="QSpinBox" name="spMaxSendRequestTimes">
            <property name="minimumSize">
             <size>
              <width>50</width>
              <height>0</height>
             </size>
+           </property>
+           <property name="minimum">
+            <number>1</number>
+           </property>
+           <property name="maximum">
+            <number>9999999</number>
            </property>
           </widget>
          </item>

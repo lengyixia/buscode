@@ -142,6 +142,10 @@ void Service_FC::startDiagnose(int protocol,const QByteArray &name,int option,Di
                                   Q_ARG(int,ret),Q_ARG(const QString&,retString));
         assertRet(tmpitem->m_window,ret);
         QByteArray seed=QByteArray::fromRawData(reinterpret_cast<char*>(respData),respLen);
+        if(seed.at(0)==0x7f)
+        {
+
+        }
         seed=seed.right(seed.size() - 2);
         QByteArray key=infoList[3];
         if(infoList[1].isEmpty())

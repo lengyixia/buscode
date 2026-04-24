@@ -1682,7 +1682,4 @@ int SendMsgExt(const c_int8_t *chnName,
     return SendMsg(chnName,&msg);
 }
 
-int startCSCalcKeyServer(const char *exepath, int tcpServerPort, const char *dllPath)
-{
 
-}
