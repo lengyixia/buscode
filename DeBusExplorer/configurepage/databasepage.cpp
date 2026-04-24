@@ -7,6 +7,7 @@
 #include "etharxmlserviceinfo.h"
 #include "bscore.h"
 #include "lasaLog.h"
+#include "devicelinkmanager.h"
 
 QStringList DatabasePage::arxmlFileList;
 DatabasePage::DatabasePage(QWidget *parent) :
@@ -41,6 +42,43 @@ DatabasePage::DatabasePage(QWidget *parent) :
     QTimer::singleShot(50,this,[&]()
     {
         connect(&AppSingleton<BsCore>::instance(),&BsCore::sigLoadDb,this,&DatabasePage::onLoadOneRowDb);
+    });
+    auto &deviceLinkManager = AppSingleton<DeviceLinkManager>::instance();
+    connect(&deviceLinkManager, &DeviceLinkManager::channelUnloadDataBase, this, [&](const QMap<QString, MappingPara>& para){
+        QMap<QString, QString> databaseMapping;
+        for (auto &loadRow: m_dbLoadRowList)
+        {
+            auto namePair = loadRow->getRowData();
+            QString vChnName = namePair.first;
+            QString databasePath = namePair.second;
+            if (para.contains(vChnName))
+            {
+                auto mappingPara = para[vChnName];
+                databaseMapping.insert(mappingPara.newChn, databasePath);
+                loadRow->unloadDbFile(mappingPara.oldChn);
+            }
+        }
+        for (auto &loadRow: m_dbLoadRowList)
+        {
+            auto namePair = loadRow->getRowData();
+            QString vChnName = namePair.first;
+            QString databasePath = namePair.second;
+            if (para.contains(vChnName))
+            {
+                auto mappingPara = para[vChnName];
+                if (databasePath.isEmpty())
+                {
+                    if (databaseMapping.contains(mappingPara.newChn))
+                    {
+                        loadRow->loadDbFile(mappingPara.newChn, databaseMapping[mappingPara.newChn]);
+                    }
+                }
+                else
+                {
+                    loadRow->loadDbFile(mappingPara.newChn, databasePath);
+                }
+            }
+        }
     });
 }
 

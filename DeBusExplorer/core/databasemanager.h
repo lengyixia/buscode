@@ -53,6 +53,8 @@ public:
 
     void loadDatabase(const Channel &chn, const QString &dbName, loadResultNotice noticeFunction , bool issync);
     void unLoadDatabase(const Channel &chn);
+    bool loadDatabase(const Channel &chn, const QString &rChnName, const QString &dbName);
+    bool unLoadDatabase(const Channel &chn, const QString &rChnName);
     void unLoadAllDatabases();
     DataBaseLoadState getDataBaseLoadState(const Channel &chn);
     // 判断某一路通道是否加载的是Arxml文件
@@ -71,6 +73,7 @@ private:
     QMap<Channel,QPair<DataBaseLoadState,void*>> m_arxmlFileMap;    //保存所有端口已加载的Arxml数据库内容
     QMap<QString,QString> m_dbFilePathMap;  //保存已加载的数据库的路径（保存项目使用）
     QMap<QString,QString> m_arxmlFilePathMap;  //保存已加载的Arxml数据库的路径（保存项目使用）
+    QMap<QString, QString> m_conMap;
 };
 
 #endif // DATABASEMANAGER_H

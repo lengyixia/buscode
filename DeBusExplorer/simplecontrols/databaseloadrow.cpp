@@ -112,6 +112,27 @@ void DatabaseLoadRow::unloadDbFile()
     m_pathLineEdit->clear();
 }
 
+bool DatabaseLoadRow::unloadDbFile(const QString &rChnName)
+{
+    if (AppSingleton<DataBaseManager>::instance().unLoadDatabase(m_channel, rChnName))
+    {
+        m_pathLineEdit->clear();
+        return true;
+    }
+    return false;
+}
+
+bool DatabaseLoadRow::loadDbFile(const QString &rChnName, const QString &filePath)
+{
+    if (AppSingleton<DataBaseManager>::instance().loadDatabase(m_channel, rChnName, filePath))
+    {
+        m_pathLineEdit->setText(filePath);
+        return true;
+    }
+    m_pathLineEdit->clear();
+    return false;
+}
+
 void DatabaseLoadRow::clearPathDisp()
 {
    m_pathLineEdit->clear();

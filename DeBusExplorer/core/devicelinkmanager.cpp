@@ -5,6 +5,8 @@
 #include "Debus_Common.h"
 #include "Debus_Common_CPP.h"
 #include "Debus_FLEXRAY.h"
+#include "Debus_CAN.h"
+#include "Debus_LIN.h"
 
 DeviceLinkManager::DeviceLinkManager(QObject *parent)
     : QObject(parent)
@@ -94,6 +96,7 @@ bool DeviceLinkManager::openAllChannel()
         }
     }
     emit bindChnChanged();
+
     return true;
 }
 
@@ -196,7 +199,19 @@ void DeviceLinkManager::unbindChannel_unlock(const QString &vName)
     auto nameCh = nameLatin1.data();
     pMsgReciever->unbindChn(nameCh);
     CloseChn(nameCh);
-    emit channelUnloadDataBase(vName);
+    if (vName.contains("CAN"))
+    {
+        UnloadCanDbFile(nameCh);
+    }
+    else if (vName.contains("LIN"))
+    {
+        UnloadLinDbFile(nameCh);
+    }
+    else if (vName.contains("FlexRay"))
+    {
+        UnloadFrDbFile(nameCh);
+    }
+
     m_devConnMap.remove(vName);
 
 }

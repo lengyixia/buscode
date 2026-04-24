@@ -13,21 +13,6 @@
 
 DataBaseManager::DataBaseManager(QObject *parent):QObject(parent)
 {
-    auto &deviceLinkManager = AppSingleton<DeviceLinkManager>::instance();
-    connect(&deviceLinkManager, &DeviceLinkManager::channelUnloadDataBase, this, [=](const QString &vChnName){
-        if (vChnName.contains("CAN"))
-        {
-            unLoadDatabase(Channel(ChannelType::CAN, vChnName));
-        }
-        else if (vChnName.contains("LIN"))
-        {
-            unLoadDatabase(Channel(ChannelType::LIN, vChnName));
-        }
-        else if (vChnName.contains("Flexray"))
-        {
-            unLoadDatabase(Channel(ChannelType::FLEXRAY, vChnName));
-        }
-    });
 }
 
 //返回加载的数据库，格式<虚拟端口名称，数据库路径>
@@ -494,6 +479,141 @@ void DataBaseManager::unLoadDatabase(const Channel &chn)
     m_arxmlFileMap.remove(chn);
     m_arxmlFilePathMap.remove(chn.name);
     emit networkDbUpdated(nullptr,chn);
+}
+
+bool DataBaseManager::loadDatabase(const Channel &chn, const QString &rChnName, const QString &dbName)
+{
+    static QByteArray rChnArray;
+    static QByteArray dbArray;
+    rChnArray = rChnName.toUtf8();
+    dbArray = dbName.toUtf8();
+
+    if(chn.type == CAN)
+    {
+        if (!LoadCanDbFile(rChnName.toUtf8().data(), dbName.toUtf8().data()))
+        {
+            PDatabase handle;
+            int handleType = 0;
+            if (!GetCanDbHandle(rChnName.toUtf8().data(), &handle, &handleType))
+            {
+                if (QFileInfo(dbName).suffix() == "arxml")
+                {
+                    m_arxmlFileMap[chn] = qMakePair(Loaded,(void*)handle);
+                    m_arxmlFilePathMap.insert(chn.name, dbName);
+                    emit networkArxmlUpdated(m_arxmlFileMap[chn].second,chn);
+                }
+                else
+                {
+                    m_dbFileMap[chn] = qMakePair(Loaded,(void*)handle);
+                    m_dbFilePathMap.insert(chn.name, dbName);
+                    emit networkDbUpdated(m_dbFileMap[chn].second, chn);
+                }
+                return true;
+            }
+        }
+        else
+        {
+            return false;
+        }
+    }
+    else if (chn.type == LIN)
+    {
+        if (!LoadLinDbFile(rChnName.toUtf8().data(), dbName.toUtf8().data()))
+        {
+            PDatabase handle;
+            int handleType = 0;
+            if (!GetLinDbHandle(rChnName.toUtf8().data(), &handle, &handleType))
+            {
+                if (QFileInfo(dbName).suffix() == "arxml")
+                {
+                    m_arxmlFileMap[chn] = qMakePair(Loaded,(void*)handle);
+                    m_arxmlFilePathMap.insert(chn.name, dbName);
+                    emit networkArxmlUpdated(m_arxmlFileMap[chn].second,chn);
+                }
+                else
+                {
+                    m_dbFileMap[chn] = qMakePair(Loaded,(void*)handle);
+                    m_dbFilePathMap.insert(chn.name, dbName);
+                    emit networkDbUpdated(m_dbFileMap[chn].second, chn);
+                }
+                return true;
+            }
+        }
+        else
+        {
+            return false;
+        }
+    }
+    else if (chn.type == FLEXRAY)
+    {
+        if (!LoadFrDbFile(rChnName.toUtf8().data(), dbName.toUtf8().data()))
+        {
+            PDatabase handle;
+            int handleType = 0;
+            if (!GetFrDbHandle(rChnName.toUtf8().data(), &handle, &handleType))
+            {
+                if (QFileInfo(dbName).suffix() == "arxml")
+                {
+                    m_arxmlFileMap[chn] = qMakePair(Loaded,(void*)handle);
+                    m_arxmlFilePathMap.insert(chn.name, dbName);
+                    emit networkArxmlUpdated(m_arxmlFileMap[chn].second,chn);
+                }
+                else
+                {
+                    m_dbFileMap[chn] = qMakePair(Loaded,(void*)handle);
+                    m_dbFilePathMap.insert(chn.name, dbName);
+                    emit networkDbUpdated(m_dbFileMap[chn].second, chn);
+                }
+                return true;
+            }
+
+        }
+        else
+        {
+            return false;
+        }
+    }
+    return false;
+}
+
+bool DataBaseManager::unLoadDatabase(const Channel &chn, const QString &rChnName)
+{
+    if(m_dbFileMap.value(chn,qMakePair(NotLoad,nullptr)).first != Loaded
+            &&(m_arxmlFileMap.value(chn,qMakePair(NotLoad,nullptr)).first != Loaded))
+        return true;
+    if (!rChnName.isEmpty())
+    {
+        if(chn.type==CAN)
+        {
+            if (UnloadCanDbFile(rChnName.toUtf8().data()))
+                return false;
+        }
+        else if(chn.type==LIN)
+        {
+            if (UnloadLinDbFile(rChnName.toUtf8().data()))
+                return false;
+        }
+        else if(chn.type==FLEXRAY)
+        {
+            if (!UnloadFrDbFile(rChnName.toUtf8().data()))
+                return false;
+        }
+        else if(chn.type==A2B)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+    m_dbFileMap.remove(chn);
+    m_dbFilePathMap.remove(chn.name);
+    m_arxmlFileMap.remove(chn);
+    m_arxmlFilePathMap.remove(chn.name);
+    emit networkDbUpdated(nullptr,chn);
+    return true;
 }
 
 //卸载所有的数据库，加载新项目时使用

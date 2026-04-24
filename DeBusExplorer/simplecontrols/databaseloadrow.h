@@ -18,7 +18,8 @@ public:
     QPair<QString,QString> getRowData();
     void loadDbFile(const QString &fileName, bool isSync);
     void unloadDbFile();
-
+    bool unloadDbFile(const QString &rChnName);
+    bool loadDbFile(const QString &rChnName, const QString &filePath);
 
     void clearPathDisp();
 

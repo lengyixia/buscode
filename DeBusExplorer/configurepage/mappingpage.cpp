@@ -307,6 +307,7 @@ void MappingPage::bindAll()
     QMap<QString,QString> connMap = dlManager.getDevConnMap();
 
     bool flag = true;
+    m_mappingPara.clear();
     for(auto &mapRow : m_mappingLoadRowList)
     {
         QString vName = mapRow->getVName();
@@ -316,6 +317,7 @@ void MappingPage::bindAll()
             if(connMap.contains(vName))
             {
                 dlManager.unbindChannel(vName);
+                m_mappingPara.insert(vName, {rName, connMap[vName]});
             }
         }
         else
@@ -324,10 +326,12 @@ void MappingPage::bindAll()
             {
                 dlManager.unbindChannel(vName);
                 flag = dlManager.bindChannel(vName,rName) && flag;
+                m_mappingPara.insert(vName, {rName, connMap[vName]});
             }
         }
     }
     flag = dlManager.openAllChannel() && flag;
+    emit dlManager.channelUnloadDataBase(m_mappingPara);
 
     if(!flag)
     {

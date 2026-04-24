@@ -36,7 +36,7 @@ signals:
     void bindChnChanged();
     //从sdk线程带出参数
     void sdkThreadToUiThread(const QString &chnNames);
-    void channelUnloadDataBase(const QString &vChnName);
+    void channelUnloadDataBase(const QMap<QString, MappingPara>& para);
 
 private slots:
     void onSdkThreadToUiThread(const QString &chnNames);
