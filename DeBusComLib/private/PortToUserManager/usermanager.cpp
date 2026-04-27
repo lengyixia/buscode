@@ -1674,7 +1674,6 @@ int UserManager::generateUDSkeyFromSeed(const string &dllPath, const uByteArray 
         {
             uByteArray keyData(64, 0); //assume the size of the key equals size of seed
             unsigned int oActualKeyArraySize = 0;
-            auto start = high_resolution_clock::now();
             int ret = funcExOpt(reinterpret_cast<const unsigned char*>(seed.data()),seed.size(),acctype,variant.c_str(),optData.c_str(), (unsigned char*)keyData.data(), keyData.size(), oActualKeyArraySize);
             dllRret=ret;
             keyData.resize(oActualKeyArraySize);

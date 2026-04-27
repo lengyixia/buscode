@@ -95,7 +95,7 @@ void ECUDownloader::startDownloadTask()
                               .arg(ui->comboBox->currentText()));
         return;
     }
-    else if(ret == DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR)
+    else if(ret == DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_PARAMIT_ERROR)
     {
         QMessageBox::critical(this, "Channel Config Error",
                               QString("UDS channel parameter configuration failed!"));
