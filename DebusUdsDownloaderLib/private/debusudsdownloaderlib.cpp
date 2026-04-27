@@ -1,7 +1,6 @@
 ﻿#include "debusudsdownloaderlib.h"
-
-#include "debusvbfparser.h"
 #include "vbfdownloadermanager.h"
+#include <memory>
 
 int DyDownloadLibInit()
 {

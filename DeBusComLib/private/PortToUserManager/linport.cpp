@@ -37,8 +37,11 @@ void LinPort::recvDiagnoseMessage(const SPData &data)
                 std::this_thread::yield();
                 continue;
             }
-            diagRespDataThisTime=std::move(data);
-            RespIsRecv.store(RespIsRecieved);
+            {
+             std::unique_lock lock(recvDiagnoseDataMutex);
+             diagRespDataThisTime=std::move(data);
+             RespIsRecv.store(RespIsRecieved);
+            }
             diagnoseCv.notify_all();
             return;
         }

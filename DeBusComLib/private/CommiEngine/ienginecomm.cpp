@@ -238,6 +238,7 @@ void IEngineConnect::closeSocketWhenQuit()
 
     if(INVALID_SOCKET!=m_socket)
     {
+        cout<<"App quit,close socket!"<<endl;
 #if defined(__WIN32__)
         closesocket(m_socket);
 #elif defined(__linux__)

@@ -92,7 +92,8 @@ int ListenSendPort::sendDiagnoseDataWaitResp(const TxDataMessage *message,
         }
         //接收回复
         int state=diagnoseCv.wait_for(lock,std::chrono::milliseconds(maxRecvTime),
-                                        [this](){return RespIsRecv.load(std::memory_order_acquire)==RespIsRecieved;});
+                                        [this]()
+                                        {return RespIsRecv.load(std::memory_order_acquire)==RespIsRecieved;});
         if(!state)
         {
             RespIsRecv.store(DoNotWaitForResp);
@@ -245,7 +246,8 @@ int ListenSendPort::dealDiagResp(std::unique_lock<std::mutex> &lock, uByteArray&
             return RECV_NRC78_OVER_TIMES;
         RespIsRecv.store(IsWaitingForResp,std::memory_order_release);
         auto state=diagnoseCv.wait_for(lock,std::chrono::milliseconds(NRC78WaitTime),
-                                    [this](){return RespIsRecv.load(std::memory_order_acquire)==RespIsRecieved;});
+                                    [this]()
+                                         {return RespIsRecv.load(std::memory_order_acquire)==RespIsRecieved;});
         if(!state)
         {
             RespIsRecv.store(DoNotWaitForResp);
