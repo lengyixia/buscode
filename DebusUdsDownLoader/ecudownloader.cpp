@@ -95,7 +95,7 @@ void ECUDownloader::startDownloadTask()
                               .arg(ui->comboBox->currentText()));
         return;
     }
-    else if(ret == DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR)
+    else if(ret == DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_PARAMIT_ERROR)
     {
         QMessageBox::critical(this, "Channel Config Error",
                               QString("UDS channel parameter configuration failed!"));
@@ -241,7 +241,9 @@ bool ECUDownloader::isTaskRunning()
     int state = 0;
     int error = 0;
     int progress = 0;
-    if (!::getDownloadTaskRunState(m_instance, &state, &error, &progress))
+    char info[1024];
+
+    if (!::getDownloadTaskRunState(m_instance, &state, &error, &progress,info,1024))
     {
         if (state == DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING || error != 0)
             return false;
@@ -271,7 +273,6 @@ bool ECUDownloader::eventFilter(QObject *obj, QEvent *event)
             if (mouseEvent->button() == Qt::RightButton)
             {
                 showContextMenu(mouseEvent->globalPos());
-                qDebug() << "eventFilter";
                 return true;
             }
         }

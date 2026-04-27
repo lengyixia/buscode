@@ -181,6 +181,7 @@ public slots:
     void showKeyValueCalculationFailurePromptBox(int retValue);
     void showKeyOrDllErrorDialog();
     void showKeyOrDllLoadErrorDialog();
+    void showRequestKeyFailDialog(const QString &data);
     void runInThread(ModelItem* modelItem);
     void stopGrpService();
     bool getIsDignosing()const;

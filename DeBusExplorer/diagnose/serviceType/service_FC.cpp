@@ -144,7 +144,14 @@ void Service_FC::startDiagnose(int protocol,const QByteArray &name,int option,Di
         QByteArray seed=QByteArray::fromRawData(reinterpret_cast<char*>(respData),respLen);
         if(seed.at(0)==0x7f)
         {
-
+            QString data=QString(seed.toHex());
+            QMetaObject::invokeMethod(tmpitem->m_window,"showRequestKeyFailDialog",
+                                      Q_ARG(const QString&,data));
+            if(tmpitem->m_window->getIsDignosing())
+            {
+                tmpitem->m_window->stopGrpService();
+            }
+            return;
         }
         seed=seed.right(seed.size() - 2);
         QByteArray key=infoList[3];

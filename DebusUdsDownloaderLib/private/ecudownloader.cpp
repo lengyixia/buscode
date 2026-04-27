@@ -6,6 +6,8 @@
 #include <cmath>
 #include <iostream>
 #include <Debus_Doip.h>
+#include <QDebug>
+#include <QElapsedTimer>
 
 const std::vector<char> DefaultSession = {0x10, 0x01};
 const std::vector<char> ProgrameSession = {0x10, 0x02};
@@ -64,6 +66,11 @@ int EcuDownLoader::startDownloader(DyUdsDownloadLib::ProgrammingNotifyFunc cb, D
     userStopDownLoad=false;
     m_downLoadThread = thread([this](){
         this_thread::sleep_for(std::chrono::seconds(3));
+        QByteArray data=QByteArray::fromHex("0040800000000000");
+        SendCanDataMsg(m_channelName.data(),0x225,(c_uint8_t*)data.data(),data.size(),0);
+        data=QByteArray::fromHex("2000000000000000");
+        SendCanDataMsg(m_channelName.data(),0x2e3,(c_uint8_t*)data.data(),data.size(),0);
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
         int ret = beforeDownLoad();
         if (ret)
         {
@@ -151,7 +158,10 @@ int EcuDownLoader::configChannelParameter()
     {
         int ret = OpenCanChn(m_channelName.data(), 10000);
         if (ret)
-            return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+            return DyUdsDownloadLib::RESULT::OPENCHANNEL_ERROR;
+        ret = EnableRecvByCanChn(m_channelName.data(), true);
+        if (ret)
+            return DyUdsDownloadLib::RESULT::OPENCHANNEL_ERROR;
         // 配置通道参数
         if (diagnoseParameter.transPara.docanPara.useUserTransParamit)
         {
@@ -159,7 +169,7 @@ int EcuDownLoader::configChannelParameter()
             c_uint16_t len = sizeof(sampleList) / sizeof(DeBusDevice::SamplePoint);
             ret = GetCanSamplePointList(m_channelName.data(), diagnoseParameter.transPara.docanPara.userTransParamit.abitBaudrate, sampleList, &len, false);
             if (ret)
-                return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+                return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_PARAMIT_ERROR;
 
             float f = INFINITY;
             SamplePoint* useds = nullptr;
@@ -173,12 +183,12 @@ int EcuDownLoader::configChannelParameter()
             }
             ret = SetCanSamplePoint(m_channelName.data(),useds,true,false);
             if (ret)
-                return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+                return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_PARAMIT_ERROR;
 
             len = sizeof(sampleList) / sizeof(DeBusDevice::SamplePoint);
             ret = GetCanSamplePointList(m_channelName.data(),diagnoseParameter.transPara.docanPara.userTransParamit.dbitBaudrate, sampleList, &len, true);
             if (ret)
-                return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+                return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_PARAMIT_ERROR;
 
             f = INFINITY;
             useds = nullptr;
@@ -192,29 +202,27 @@ int EcuDownLoader::configChannelParameter()
             }
             ret = SetCanSamplePoint(m_channelName.data(), useds, true, true);
             if (ret)
-                return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+                return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_PARAMIT_ERROR;
         }
         ret = EnableDoCanByChn(m_channelName.data(), true);
         if (ret)
-            return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
-        ret = EnableRecvByCanChn(m_channelName.data(), true);
-        if (ret)
-            return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+            return DyUdsDownloadLib::RESULT::CONFIG_DIAGNOSE_PARAMIT_ERROR;
+
         ret = SetDoCanIds(m_channelName.data(), diagnoseParameter.transPara.docanPara.requestId, diagnoseParameter.transPara.docanPara.responseId);
         if (ret)
-            return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+            return DyUdsDownloadLib::RESULT::CONFIG_DIAGNOSE_PARAMIT_ERROR;
         ret = SetCanfdOption(m_channelName.data(), true, diagnoseParameter.transPara.docanPara.enableBrs);
         if (ret)
-            return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+            return DyUdsDownloadLib::RESULT::CONFIG_DIAGNOSE_PARAMIT_ERROR;
         ret = EnableDoCanCanfd(m_channelName.data(), diagnoseParameter.transPara.docanPara.diagnoseOnCanfd, diagnoseParameter.transPara.docanPara.dlc);
         if (ret)
-            return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+            return DyUdsDownloadLib::RESULT::CONFIG_DIAGNOSE_PARAMIT_ERROR;
         ret = SetDoCanReqPadding(m_channelName.data(), diagnoseParameter.transPara.docanPara.framePadding, diagnoseParameter.transPara.docanPara.enableFPadding);
         if (ret)
-            return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+            return DyUdsDownloadLib::RESULT::CONFIG_DIAGNOSE_PARAMIT_ERROR;
         ret = SetDoCanFlowControlPadding(m_channelName.data(), diagnoseParameter.transPara.docanPara.fcPadding, diagnoseParameter.transPara.docanPara.enableFcPadding);
         if (ret)
-            return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+            return DyUdsDownloadLib::RESULT::CONFIG_DIAGNOSE_PARAMIT_ERROR;
         if (diagnoseParameter.enableTesterPresent)
         {
             c_uint8_t option = 0x0;
@@ -224,7 +232,7 @@ int EcuDownLoader::configChannelParameter()
             }
             ret = StartDoCanAutoTesterPresent(m_channelName.data(), option, 2000, nullptr);
             if (ret)
-                return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+                return DyUdsDownloadLib::RESULT::START_AUTO_TESTER_PRESENT_ERROR;
         }
     }
     else if(m_protocol == DyUdsDownloadLib::TransProtocol::TransByDoIp)
@@ -263,6 +271,9 @@ int EcuDownLoader::enterDownLoadSession()
     }
     runProgramCallback("Enter download session success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
     // 2701
+    /// @date: 2026.04.24 change by MAHG
+    /// @brief:哈曼这边测试进入编程会话后必须等一会再解锁，不能立即解锁
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));
     responseData.clear();
     vector<char> reqSeedArr;
     reqSeedArr.push_back(0x27);
@@ -303,6 +314,8 @@ int EcuDownLoader::enterDownLoadSession()
     }
     else
     {
+        QElapsedTimer time;
+        time.start();
         ret = calcUdsKeyFromSeed(diagnoseParameter.unlockParameter.calcKeyDllPath.data(), (c_uint8_t*)responseData.data(), responseData.size(), 1,
                                  diagnoseParameter.unlockParameter.calcKeyVariant.data(),
                                  diagnoseParameter.unlockParameter.calcOption.data(),
@@ -645,7 +658,7 @@ int EcuDownLoader::beforeDownLoad()
     if (ret)
     {
         runProgramCallback("Enter default session fail", DyUdsDownloadLib::RESULT::ENTER_DEFAULT_SESSION_ERROR, DyUdsDownloadLib::ProgramState::BEFORE_PROGRAM);
-        return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+        return DyUdsDownloadLib::RESULT::ENTER_DEFAULT_SESSION_ERROR;
     }
     // 做一些在默认会话下做的服务
     auto diagPara = pVbfDownLoaderManager->getDiagnoseParameter();
@@ -695,7 +708,7 @@ int EcuDownLoader::afterDownLoad()
     if (ret)
     {
         runProgramCallback("Enter default session fail", DyUdsDownloadLib::RESULT::ENTER_DEFAULT_SESSION_ERROR, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
-        return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_ERROR;
+        return DyUdsDownloadLib::RESULT::ENTER_DEFAULT_SESSION_ERROR;
     }
     runProgramCallback("Enter default session success", DyUdsDownloadLib::RESULT::SUCCESS, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
     // 处理下载完的服务

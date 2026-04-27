@@ -942,6 +942,13 @@ void DiagnoseWindow::showKeyOrDllLoadErrorDialog()
     QMessageBox::warning(this, tr("error"), tr("Please select the generation method of the Key.(Manual\\Script)"));
 }
 
+void DiagnoseWindow::showRequestKeyFailDialog(const QString& data)
+{
+    QMessageBox::warning(this, tr("error"), tr("The ECU Response NRC on request key!"
+                                               "Response data:%1").arg(data));
+
+}
+
 QString DiagnoseWindow::getCalculateSeedErrorString(int ret)
 {
     QString retStr;
