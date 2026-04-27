@@ -43,11 +43,11 @@ string EcuDownLoader::getTaskName()
     return m_taskName;
 }
 
-int EcuDownLoader::startDownloader(DyUdsDownloadLib::ProgrammingNotifyFunc cb, DyUdsDownloadLib::DownloadProgressFunc progressCb)
+int EcuDownLoader::startDownloader(DyUdsDownloadLib::ProgrammingNotifyFunc cb, DyUdsDownloadLib::DownloadProgressFunc mprogressCb)
 {
     m_noticeInformationCpp.name = m_taskName;
     programmingCb = cb;
-    this->progressCb = progressCb;
+    progressCb = mprogressCb;
     if (m_isdownloadRunning)
     {
         return DyUdsDownloadLib::RESULT::DOWNLOAD_ISRUNNING;
@@ -64,11 +64,6 @@ int EcuDownLoader::startDownloader(DyUdsDownloadLib::ProgrammingNotifyFunc cb, D
     m_isdownloadRunning = true;
     userStopDownLoad=false;
     m_downLoadThread = thread([this](){
-        this_thread::sleep_for(std::chrono::seconds(3));
-        QByteArray data=QByteArray::fromHex("0040800000000000");
-        SendCanDataMsg(m_channelName.data(),0x225,(c_uint8_t*)data.data(),data.size(),0);
-        data=QByteArray::fromHex("2000000000000000");
-        SendCanDataMsg(m_channelName.data(),0x2e3,(c_uint8_t*)data.data(),data.size(),0);
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
         int ret = beforeDownLoad();
         if (ret)
@@ -168,7 +163,9 @@ int EcuDownLoader::configChannelParameter()
             c_uint16_t len = sizeof(sampleList) / sizeof(DeBusDevice::SamplePoint);
             ret = GetCanSamplePointList(m_channelName.data(), diagnoseParameter.transPara.docanPara.userTransParamit.abitBaudrate, sampleList, &len, false);
             if (ret)
+            {
                 return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_PARAMIT_ERROR;
+            }
 
             float f = INFINITY;
             SamplePoint* useds = nullptr;
@@ -182,12 +179,16 @@ int EcuDownLoader::configChannelParameter()
             }
             ret = SetCanSamplePoint(m_channelName.data(),useds,true,false);
             if (ret)
+            {
                 return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_PARAMIT_ERROR;
+            }
 
             len = sizeof(sampleList) / sizeof(DeBusDevice::SamplePoint);
             ret = GetCanSamplePointList(m_channelName.data(),diagnoseParameter.transPara.docanPara.userTransParamit.dbitBaudrate, sampleList, &len, true);
             if (ret)
+            {
                 return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_PARAMIT_ERROR;
+            }
 
             f = INFINITY;
             useds = nullptr;
@@ -201,15 +202,21 @@ int EcuDownLoader::configChannelParameter()
             }
             ret = SetCanSamplePoint(m_channelName.data(), useds, true, true);
             if (ret)
+            {
                 return DyUdsDownloadLib::RESULT::CONFIG_CHANNEL_PARAMIT_ERROR;
+            }
         }
         ret = EnableDoCanByChn(m_channelName.data(), true);
         if (ret)
+        {
             return DyUdsDownloadLib::RESULT::CONFIG_DIAGNOSE_PARAMIT_ERROR;
+        }
 
         ret = SetDoCanIds(m_channelName.data(), diagnoseParameter.transPara.docanPara.requestId, diagnoseParameter.transPara.docanPara.responseId);
         if (ret)
+        {
             return DyUdsDownloadLib::RESULT::CONFIG_DIAGNOSE_PARAMIT_ERROR;
+        }
         ret = SetCanfdOption(m_channelName.data(), true, diagnoseParameter.transPara.docanPara.enableBrs);
         if (ret)
             return DyUdsDownloadLib::RESULT::CONFIG_DIAGNOSE_PARAMIT_ERROR;

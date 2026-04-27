@@ -20,7 +20,7 @@ enum RESULT
     OPENCHANNEL_ERROR,
     PORT_NAME_INVALID,
     PORT_MULTI_USED,
-    CONFIG_CHANNEL_PARAMIT_ERROR,
+    CONFIG_CHANNEL_PARAMIT_ERROR = 8,
     ERROR_ENTER_DOWNLOAD_SESSION,
     ERROR_REQUEST_UNLOCK_KEY,
     CALC_KEY_ERROR,
@@ -143,7 +143,7 @@ union TransPara
     DoIpPara dopIpPara;
 };
 
-//476字节
+//588字节
 struct DiagParamit{
     TransPara transPara; //136字节
     bool enableTesterPresent = false; //1字节

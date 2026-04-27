@@ -3,7 +3,7 @@
 
 #include "DebusUdsDownloaderLib_global.h"
 #include "udsdownloaderdefine.h"
-#include <memory>
+
 class VbfDownLoaderManager;
 #ifdef __cplusplus
 extern "C" {

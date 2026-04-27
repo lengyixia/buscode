@@ -92,11 +92,8 @@ int ListenSendPort::sendDiagnoseDataWaitResp(const TxDataMessage *message,
         }
         //接收回复
         int state=diagnoseCv.wait_for(lock,std::chrono::milliseconds(maxRecvTime),
-                                        [this](){return RespIsRecv.load(std::memory_order_acquire)==RespIsRecieved;});
-        std::time_t now = std::time(nullptr);
-        char buf[100];
-        std::strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", std::localtime(&now));
-        std::cout << "diagnoseCv.wait_for" << buf << std::endl;
+                                        [this]()
+                                        {return RespIsRecv.load(std::memory_order_acquire)==RespIsRecieved;});
         if(!state)
         {
             RespIsRecv.store(DoNotWaitForResp);
@@ -249,13 +246,8 @@ int ListenSendPort::dealDiagResp(std::unique_lock<std::mutex> &lock, uByteArray&
             return RECV_NRC78_OVER_TIMES;
         RespIsRecv.store(IsWaitingForResp,std::memory_order_release);
         auto state=diagnoseCv.wait_for(lock,std::chrono::milliseconds(NRC78WaitTime),
-                                    [this](){return RespIsRecv.load(std::memory_order_acquire)==RespIsRecieved;});
-        std::time_t now = std::time(nullptr);
-
-        // 转成本地时间字符串
-        char buf[100];
-        std::strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", std::localtime(&now));
-        std::cout << "dealDiagResp" << buf << std::endl;
+                                    [this]()
+                                         {return RespIsRecv.load(std::memory_order_acquire)==RespIsRecieved;});
         if(!state)
         {
             RespIsRecv.store(DoNotWaitForResp);

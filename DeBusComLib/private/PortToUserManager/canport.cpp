@@ -140,9 +140,6 @@ void CanPort::recvDiagnoseMessage(const SPData &data)
         diagnoseCv.notify_all();
         return;
     }
-    /// @date: 2025.08.25 change by mahg
-    /// @brief:添加发送直接读取接口功能
-
     {
       if(needDiagResp.load())
       {
@@ -151,8 +148,13 @@ void CanPort::recvDiagnoseMessage(const SPData &data)
               std::this_thread::yield();
               continue;
           }
-          diagRespDataThisTime=std::move(data);
-          RespIsRecv.store(RespIsRecieved);
+          /// @date: 2026.04.27 change by mahg
+          /// @brief:保证接收线程已经进入wait了（wait时会解锁），用于回复7f 和resp时间相差非常短的情形
+          {
+            std::unique_lock lock(recvDiagnoseDataMutex);
+            diagRespDataThisTime=std::move(data);
+            RespIsRecv.store(RespIsRecieved);
+          }
           diagnoseCv.notify_all();
           return;
       }

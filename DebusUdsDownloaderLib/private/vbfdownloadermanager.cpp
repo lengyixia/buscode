@@ -6,6 +6,10 @@
 #include "Debus_Common.h"
 #include "Debus_Doip.h"
 
+#include <QByteArray>
+#include <QString>
+#include <iostream>
+
 std::shared_ptr<VbfDownLoaderManager> pVbfDownLoaderManager=nullptr;
 VbfDownLoaderManager::VbfDownLoaderManager()
 {
@@ -258,9 +262,9 @@ int VbfDownLoaderManager::setTransParamiter(const DyUdsDownloadLib::DiagParamit 
     m_diagnoseParameter.unlockParameter.userKey = vector<char>(para->unlockParameter.userKey, para->unlockParameter.userKey+ para->unlockParameter.userKeyLength);
     m_diagnoseParameter.unlockParameter.delayAfterSession = para->unlockParameter.delayAfterSession;
     m_diagnoseParameter.unlockParameter.calKeyFromDll = para->unlockParameter.calKeyFromDll;
-    m_diagnoseParameter.unlockParameter.calcKeyDllPath = para->unlockParameter.calcKeyDllPath;
-    m_diagnoseParameter.unlockParameter.calcKeyVariant = para->unlockParameter.calcKeyVariant;
-    m_diagnoseParameter.unlockParameter.calcOption = para->unlockParameter.calcKeyIOption;
+    m_diagnoseParameter.unlockParameter.calcKeyDllPath = string(para->unlockParameter.calcKeyDllPath);
+    m_diagnoseParameter.unlockParameter.calcKeyVariant = string(para->unlockParameter.calcKeyVariant);
+    m_diagnoseParameter.unlockParameter.calcOption = string(para->unlockParameter.calcKeyIOption);
     m_diagnoseParameter.routingIdDef = para->routingIdDef;
     m_diagnoseParameter.enableTesterPresent = para->enableTesterPresent;
     return DyUdsDownloadLib::RESULT::SUCCESS;
