@@ -27,6 +27,9 @@ int Q_DECL_EXPORT DyDownloadLibExit();
  */
 int Q_DECL_EXPORT openPgmFile(const char* filePath, DyUdsDownloadLib::ProgrammingFileHandle* handle);
 
+//设置待刷的文件的一些参数:比如是否需要重新进入编程会话
+int Q_DECL_EXPORT setFilePgmPara(DyUdsDownloadLib::ProgrammingFileHandle handle, const DyUdsDownloadLib::FilePgmParamit* pgmPara);
+
 /**
  * @brief 设置bin文件的起始烧写地址
  *

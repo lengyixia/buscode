@@ -7,7 +7,6 @@
 #include <iostream>
 #include <Debus_Doip.h>
 #include <QDebug>
-#include <QElapsedTimer>
 
 const std::vector<char> DefaultSession = {0x10, 0x01};
 const std::vector<char> ProgrameSession = {0x10, 0x02};
@@ -273,7 +272,7 @@ int EcuDownLoader::enterDownLoadSession()
     // 2701
     /// @date: 2026.04.24 change by MAHG
     /// @brief:哈曼这边测试进入编程会话后必须等一会再解锁，不能立即解锁
-    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    std::this_thread::sleep_for(std::chrono::milliseconds(diagnoseParameter.unlockParameter.delayAfterSession));
     responseData.clear();
     vector<char> reqSeedArr;
     reqSeedArr.push_back(0x27);
@@ -314,8 +313,6 @@ int EcuDownLoader::enterDownLoadSession()
     }
     else
     {
-        QElapsedTimer time;
-        time.start();
         ret = calcUdsKeyFromSeed(diagnoseParameter.unlockParameter.calcKeyDllPath.data(), (c_uint8_t*)responseData.data(), responseData.size(), 1,
                                  diagnoseParameter.unlockParameter.calcKeyVariant.data(),
                                  diagnoseParameter.unlockParameter.calcOption.data(),
@@ -352,6 +349,14 @@ int EcuDownLoader::startDownLoad()
     auto& loadedFiles = pVbfDownLoaderManager->getLoadedFiles();
     unsigned long long totalSize = 0;
     unsigned long long flushSize = 0;
+
+    //进入编程会话
+    int ret = enterDownLoadSession();
+    if(ret)
+    {
+        return DyUdsDownloadLib::RESULT::ENTER_PROGRAM_SESSION_FAIL;
+    }
+
     for (const auto &loadedFile: loadedFiles)
     {
         for (const auto &block: loadedFile.second->vbfInfo.dataBlocks)
@@ -361,14 +366,25 @@ int EcuDownLoader::startDownLoad()
     }
     for (const auto &loadedFile: loadedFiles)
     {
-        // 每次刷写文件前进入编程会话
-        int ret = enterDownLoadSession();
-        if(ret)
+        /// @date: 2026.04.27 change by mahg
+        /// @brief:刷写一个文件前根据用户定义的delay时间进行等待
+        std::this_thread::sleep_for(std::chrono::milliseconds(loadedFile.second->delayBeforeFlash));
+
+        /// @date: 2026.04.27 change by mahg
+        /// @brief:分析哈曼的日志，有些ECU不需要重复进入编程会话，增加一个条件控制
+        if(loadedFile.second->needReEnterProgramSession)
         {
-            return DyUdsDownloadLib::RESULT::ENTER_PROGRAM_SESSION_FAIL;
+            ret = enterDownLoadSession();
+            if(ret)
+            {
+                return DyUdsDownloadLib::RESULT::ENTER_PROGRAM_SESSION_FAIL;
+            }
         }
+
+
         if(userStopDownLoad)
             return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
+
         // 执行每个文件刷写前用户自定义服务
         for (const auto &userDefineService: loadedFile.second->beforeFlush)
         {
