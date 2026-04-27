@@ -280,7 +280,7 @@ int EcuDownLoader::enterDownLoadSession()
     reqSeedArr.push_back(diagnoseParameter.unlockParameter.unlockLevel);
     std::cout << QTime::currentTime().toString("HH:mm:ss.zzz").toStdString() << std::endl;
     ret = sendReqWaitResp(reqSeedArr, responseData);
-    std::cout << QTime::currentTime().toString("HH:mm:ss.zzz").toStdString() << std::endl;
+
     if (ret || !responseData.size() || responseData.at(0) != 0x67)
     {
         runProgramCallback("Unlock fail", DyUdsDownloadLib::RESULT::ERROR_REQUEST_UNLOCK_KEY, DyUdsDownloadLib::ProgramState::PROGRAMMING);
@@ -359,16 +359,17 @@ int EcuDownLoader::startDownLoad()
             totalSize += block.data.size();
         }
     }
+    // 每次刷写文件前进入编程会话
+    int ret = enterDownLoadSession();
+    if(ret)
+    {
+        return DyUdsDownloadLib::RESULT::ENTER_PROGRAM_SESSION_FAIL;
+    }
+    if(userStopDownLoad)
+        return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
     for (const auto &loadedFile: loadedFiles)
     {
-        // 每次刷写文件前进入编程会话
-        int ret = enterDownLoadSession();
-        if(ret)
-        {
-            return DyUdsDownloadLib::RESULT::ENTER_PROGRAM_SESSION_FAIL;
-        }
-        if(userStopDownLoad)
-            return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
+
         // 执行每个文件刷写前用户自定义服务
         for (const auto &userDefineService: loadedFile.second->beforeFlush)
         {
@@ -419,10 +420,12 @@ int EcuDownLoader::startDownLoad()
         }
         for (const auto &dataBlock: loadedFile.second->vbfInfo.dataBlocks)
         {
+
             // 开始执行download操作
             // 34
             vector<char> reqData = makeService0x34Data(0, dataBlock.startAddress, dataBlock.length);
             vector<char> respData;
+
             int ret = sendReqWaitResp(reqData, respData);
             if (ret || (respData.size() > 1 && respData[0] != 0x74))
             {
@@ -459,6 +462,7 @@ int EcuDownLoader::startDownLoad()
                 }
             }
             ret = sendReqWaitResp(EndTranster, respData);
+            qDebug() << "end 37 time: " << QTime::currentTime().toString("HH:mm:ss.zzz");
             if (ret || !respData.size() || respData[0] != 0x77)
             {
                 runProgramCallback("Exit Data Transfer Fail", ERROR_0x37, DyUdsDownloadLib::ProgramState::PROGRAMMING);
@@ -469,28 +473,29 @@ int EcuDownLoader::startDownLoad()
                 runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
             }
-            if (diagnosePara.routingIdDef.checkCrcId.id >= 0)
-            {
-                vector<char> startAddress;
-                vector<char> length;
-                vector<char> responseData;
-                convertBytesOrder(startAddress, dataBlock.startAddress);
-                convertBytesOrder(length, dataBlock.length);
-                vector<char> checkCrcPara;
-                checkCrcPara.insert(checkCrcPara.end(), startAddress.begin(), startAddress.end());
-                checkCrcPara.insert(checkCrcPara.end(), length.begin(), length.end());
+//            if (diagnosePara.routingIdDef.checkCrcId.id > 0)
+//            {
+//                vector<char> startAddress;
+//                vector<char> length;
+//                vector<char> responseData;
+//                convertBytesOrder(startAddress, dataBlock.startAddress);
+//                convertBytesOrder(length, dataBlock.length);
+//                vector<char> checkCrcPara;
+//                checkCrcPara.insert(checkCrcPara.end(), startAddress.begin(), startAddress.end());
+//                checkCrcPara.insert(checkCrcPara.end(), length.begin(), length.end());
 
-                vector<char> checkCrcData = makeRoutingControlData(diagnosePara.routingIdDef.checkCrcId.id, diagnosePara.routingIdDef.checkCrcId.type, checkCrcPara);
-                int ret = sendReqWaitResp(checkCrcData, responseData);
-                if (ret || !responseData.size() || responseData[0] != 0x71)
-                {
-                    runProgramCallback("Run Calc CRC Routine Fail", CALC_CRC32_FAIL, DyUdsDownloadLib::ProgramState::PROGRAMMING);
-                    return DyUdsDownloadLib::RESULT::CALC_CRC32_FAIL;
-                }
+//                vector<char> checkCrcData = makeRoutingControlData(diagnosePara.routingIdDef.checkCrcId.id, diagnosePara.routingIdDef.checkCrcId.type, checkCrcPara);
+//                int ret = sendReqWaitResp(checkCrcData, responseData);
+//                if (ret || !responseData.size() || responseData[0] != 0x71)
+//                {
+//                    runProgramCallback("Run Calc CRC Routine Fail", CALC_CRC32_FAIL, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+//                    return DyUdsDownloadLib::RESULT::CALC_CRC32_FAIL;
+//                }
 
-            }
+//            }
 
         }
+
         runProgramCallback("Download " + loadedFile.second->vbfPath + " success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
         if (loadedFile.second->vbfInfo.callAddr)
         {
@@ -498,12 +503,15 @@ int EcuDownLoader::startDownLoad()
             convertBytesOrder(callAddrPara, loadedFile.second->vbfInfo.callAddr);
             vector<char> runcalladdrdata = makeRoutingControlData(diagnosePara.routingIdDef.activeSecBootloaderId.id, diagnosePara.routingIdDef.activeSecBootloaderId.type, callAddrPara);
             vector<char> responseData;
+            qDebug() << "begin send 0301: " << QTime::currentTime().toString("HH:mm:ss.zzz");
             ret=sendReqWaitResp(runcalladdrdata, responseData, 15000);
+            qDebug() << "end send 0301: " << QTime::currentTime().toString("HH:mm:ss.zzz");
             if(ret || !responseData.size() || responseData[0] != 0x71)
             {
                 runProgramCallback("Run call active bootloader routine fail", CALL_FAIL, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::CALL_FAIL;
             }
+
             runProgramCallback("Run call active bootloader routine success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
         }
 
