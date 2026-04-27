@@ -126,6 +126,7 @@ enum ReturnCode{
     ERR_BLF_CREATE_FAIL        =         -700,            //创建blf handle失败
     ERR_BLF_FRAME_TYPE         =         -701,            //传入错误的帧类型
     ERR_BLF_WRITE_FRAME        =         -702,            //写入blf文件失败
+    ERR_BLF_FLUSH_ERROR        =         -703
 };
 
 enum ErrModuleName:c_uint8_t{

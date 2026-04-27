@@ -1361,3 +1361,11 @@ int spxl_open_blf_log_file_ext(const char *file_path, BLFHANDLE *file)
         return -1;
     return 0;
 }
+
+int spxl_flush_blf_log_file(HANDLE file)
+{
+    int ret = FlushBlfLog(file);
+    if (ret)
+        return -1;
+    return 0;
+}

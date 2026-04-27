@@ -608,6 +608,8 @@ DEBUS_EXPORT int     WriteBlfLog(BLF_FILE_HANDLE fileHandle,
                                       const RxDataMessage* msg,
                                       int chnIndex);
 
+DEBUS_EXPORT int     FlushBlfLog(BLF_FILE_HANDLE fileHandle);
+
 /*!
  * \brief  WriteBlfLogEx write frame to blf file by frame id
  * \param fileHandle blf file handle from wbCreatBlfLog

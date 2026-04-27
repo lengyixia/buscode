@@ -974,6 +974,8 @@ int main4(int argc, char *argv[])
     return a.exec();
 }
 */
+#include <QDateTime>
+static c_uint8_t canDataBuf[10][64] = {0};
 int main(int argc, char *argv[])
 {
     qDebug() << "dsajlkdsa";
@@ -985,45 +987,48 @@ int main(int argc, char *argv[])
         return -1;
     }
 
-    xl_device_t xldevices[255];
-    size_t deviceCount = 255;
-    ret = spxl_find_alldevs(xldevices, &deviceCount);
-    if (ret)
-    {
-        qDebug() << "spxl_find_alldevs" << ret;
-        return -1;
-    }
+//    xl_device_t xldevices[255];
+//    size_t deviceCount = 255;
+//    ret = spxl_find_alldevs(xldevices, &deviceCount);
+//    if (ret)
+//    {
+//        qDebug() << "spxl_find_alldevs" << ret;
+//        return -1;
+//    }
 
-    ret = spxl_open(&xldevices[0]);
-    if (ret)
-    {
-        qDebug() << "spxl_open" << ret;
-        return -1;
-    }
-        NetId netId;
-    netId.m_protocol = SPXL_PROTOCOL_CAN;
+//    ret = spxl_open(&xldevices[0]);
+//    if (ret)
+//    {
+//        qDebug() << "spxl_open" << ret;
+//        return -1;
+//    }
+//        NetId netId;
+//    netId.m_protocol = SPXL_PROTOCOL_CAN;
 
-    xl_msg_t recvMsg[255];
-    xl_uint32_t recvCount = 0;
     HANDLE handle;
-    ret = spxl_open_blf_log_file("C:\\Users\\guang-ma\\Desktop\\testab.blf", handle);
+    ret = spxl_open_blf_log_file("C:\\Users\\guang-ma\\Desktop\\testabcd.blf", handle);
     if (ret)
         return -1;
-    for (int i = 0; i < 18; i ++)
+    int num = 10;
+    while(num--)
     {
-        recvCount = 255;
-        netId.m_instance = i;
-        int ret = spxl_recv_by_chn(&xldevices[0], &netId, recvMsg, &recvCount, 3000);
-        spxl_save_one_can_frame(handle, recvMsg);
-        qDebug() << "spxl_recv_by_chn" << ret;
-        for (int j = 0; j < recvCount; j ++)
+        for (int i = 0; i < 255; i ++)
         {
-                    auto canMsg = (xl_msg_can_t*)(recvMsg + i);
-                    qDebug() << canMsg->tx << canMsg->bus << QByteArray::fromRawData((char*)canMsg->data, canMsg->length).toHex().toUpper() << canMsg->arbid;
+            xl_msg_can_t msgCan;
+            msgCan.arbid = 0x1;
+            msgCan.length = 4;
+            QByteArray tmpArray1 = QByteArray::fromHex("55667788");
+            memcpy(canDataBuf[0], tmpArray1.data(), tmpArray1.size());
+            msgCan.data = canDataBuf[0];
+            msgCan.netInstance = 0;
+            msgCan.netProtocol = SPXL_PROTOCOL_CAN;
+            int ret = spxl_save_one_can_frame(handle, (xl_msg_t*)&msgCan);
+            qDebug() << "spxl_save_one_can_frame" << ret;
         }
-        QThread::sleep(1);
+         int ret = spxl_flush_blf_log_file(handle);
+         qDebug() << "spxl_flush_blf_log_file" << ret;
+
     }
-    spxl_close_blf_log_file(handle);
 
 
 
@@ -1232,6 +1237,6 @@ int main(int argc, char *argv[])
 //    }
 
 
-    return a.exec();
+    return 0;
 }
 

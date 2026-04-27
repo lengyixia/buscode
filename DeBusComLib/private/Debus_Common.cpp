@@ -25,6 +25,9 @@
 //#define API_DEBUG
 using namespace DeBusDevice;
 
+#define BL_FLUSH_STREAM                         0x00000001
+#define BL_FLUSH_FILE                           0x00000002
+
 
 #define LOG_FILE_SIZE       (64*1024*1024)
 #define LOG_FILE_NUMBER     16
@@ -726,6 +729,7 @@ typedef StlDllLoad::StlFunction<bool,HANDLE , DWORD , DWORD > BLSetWriteOptionsO
 typedef StlDllLoad::StlFunction<bool,HANDLE> ClseBlHandleObject;
 typedef StlDllLoad::StlFunction<bool,HANDLE , const LPSYSTEMTIME > BlSetMeasurementStartTimeObject;
 typedef StlDllLoad::StlFunction<bool,HANDLE, VBLObjectHeaderBase* > BLWriteObjectObject;
+typedef StlDllLoad::StlFunction<bool,HANDLE, DWORD > BLFlushFileBuffers;
 
 int  CreatBlfLog(const c_int8_t *filePath, BLF_FILE_HANDLE *fileHandle)
 {
@@ -853,6 +857,25 @@ bool setCurrentTime(BLF_FILE_HANDLE m_blfFile,long long startTime)
     bool succ = obj(m_blfFile, &sysTime);
 
     return succ;
+}
+
+int flushBlfLog(BLF_FILE_HANDLE fileHandle, DWORD flag)
+{
+    auto handle=Usermanager->getBinLogHandle();
+    if(!handle)
+        return LOAD_DLL_ERROR;
+    BLFlushFileBuffers obj(handle,"BLFlushFileBuffers");
+    obj.resolveFunction();
+    if(!obj.adress())
+        return GET_DLL_FUNC_ERROR;
+    bool m_bSuccess = obj(fileHandle, flag);
+    if(!m_bSuccess)
+    {
+         CloseBlfLog(fileHandle);
+        return ERR_BLF_FLUSH_ERROR;
+    }
+
+    return SUCCESS;
 }
 
 int writeCanFrame(BLF_FILE_HANDLE fileHandle,const RxDataMessage* frame,int chnIndex)
@@ -1683,3 +1706,11 @@ int SendMsgExt(const c_int8_t *chnName,
 }
 
 
+
+int FlushBlfLog(BLF_FILE_HANDLE fileHandle)
+{
+    if(INVALID_HANDLE_VALUE == fileHandle)
+        return ERR_BLF_CREATE_FAIL;
+
+    return flushBlfLog(fileHandle, BL_FLUSH_STREAM | BL_FLUSH_FILE);
+}

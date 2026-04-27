@@ -1618,6 +1618,8 @@ void foo( void )
  */
 SPXLIB_EXPORT int   spxl_close_blf_log_file(HANDLE file);
 
+SPXLIB_EXPORT int   spxl_flush_blf_log_file(HANDLE file);
+
 
 //使能/禁用 flexray  5282
 SPXLIB_EXPORT int   spxl_enable_flexray(const xl_device_t *device);
