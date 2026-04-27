@@ -256,6 +256,7 @@ int VbfDownLoaderManager::setTransParamiter(const DyUdsDownloadLib::DiagParamit 
     m_diagnoseParameter.transPara = para->transPara;
     m_diagnoseParameter.unlockParameter.unlockLevel = para->unlockParameter.unlockLevel;
     m_diagnoseParameter.unlockParameter.userKey = vector<char>(para->unlockParameter.userKey, para->unlockParameter.userKey+ para->unlockParameter.userKeyLength);
+    m_diagnoseParameter.unlockParameter.delayAfterSession = para->unlockParameter.delayAfterSession;
     m_diagnoseParameter.unlockParameter.calKeyFromDll = para->unlockParameter.calKeyFromDll;
     m_diagnoseParameter.unlockParameter.calcKeyDllPath = para->unlockParameter.calcKeyDllPath;
     m_diagnoseParameter.unlockParameter.calcKeyVariant = para->unlockParameter.calcKeyVariant;
@@ -272,7 +273,7 @@ int VbfDownLoaderManager::getTransParameter(DyUdsDownloadLib::DiagParamit *para)
     para->enableTesterPresent = m_diagnoseParameter.enableTesterPresent;
     memcpy(para->unlockParameter.userKey,m_diagnoseParameter.unlockParameter.userKey.data(),m_diagnoseParameter.unlockParameter.userKey.size());
     para->unlockParameter.userKeyLength = m_diagnoseParameter.unlockParameter.userKey.size();
-
+    para->unlockParameter.delayAfterSession=m_diagnoseParameter.unlockParameter.delayAfterSession;
     para->unlockParameter.calKeyFromDll = m_diagnoseParameter.unlockParameter.calKeyFromDll;
     para->unlockParameter.unlockLevel = m_diagnoseParameter.unlockParameter.unlockLevel;
     strcpy(para->unlockParameter.calcKeyDllPath, m_diagnoseParameter.unlockParameter.calcKeyDllPath.c_str());
@@ -456,6 +457,20 @@ int VbfDownLoaderManager::setPgmFileStartAddress(ProgrammingFileHandle handle, u
         if (it->first == handle)
         {
             it->second->vbfInfo.dataBlocks[0].startAddress = address;
+            return DyUdsDownloadLib::RESULT::SUCCESS;
+        }
+    }
+    return DyUdsDownloadLib::RESULT::FIND_FILE_ERROR;
+}
+
+int VbfDownLoaderManager::setFilePgmPara(ProgrammingFileHandle handle, const FilePgmParamit *para)
+{
+    for (auto it = m_programFileList.begin(); it != m_programFileList.end(); it++)
+    {
+        if (it->first == handle)
+        {
+            it->second->delayBeforeFlash = para->delayBeforeFlash;
+            it->second->needReEnterProgramSession = para->needReEnterProSession;
             return DyUdsDownloadLib::RESULT::SUCCESS;
         }
     }

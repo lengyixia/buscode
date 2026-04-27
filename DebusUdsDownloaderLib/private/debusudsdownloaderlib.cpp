@@ -215,3 +215,10 @@ int DyDownloadLibExit()
     pVbfDownLoaderManager.reset();
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }
+
+int setFilePgmPara(DyUdsDownloadLib::ProgrammingFileHandle handle, const DyUdsDownloadLib::FilePgmParamit *pgmPara)
+{
+    if (!pVbfDownLoaderManager)
+        return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->setFilePgmPara(handle, pgmPara);
+}

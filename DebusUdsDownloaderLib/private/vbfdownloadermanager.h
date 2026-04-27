@@ -17,6 +17,8 @@ struct VbfFileToDownLoad
     FileInfo vbfInfo;
     vector<UserDefineService> beforeFlush;
     vector<UserDefineService> afterFlush;
+    int delayBeforeFlash=100;
+    bool needReEnterProgramSession=false;
 };
 
 using EcuDownLoaderPtr = shared_ptr<EcuDownLoader>;
@@ -82,6 +84,7 @@ public:
     int testConnect(DyUdsDownloadLib::ProgrammingInstance ins);
 
     int setPgmFileStartAddress(ProgrammingFileHandle handle, uint32_t address);
+    int setFilePgmPara(ProgrammingFileHandle handle, const FilePgmParamit* para);
 private:
     std::shared_ptr<DebusVbfParser> m_parser = nullptr;
     vector<pair<DyUdsDownloadLib::ProgrammingFileHandle, VbfFileToDownLoadPtr>> m_programFileList;

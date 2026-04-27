@@ -60,6 +60,12 @@ struct DownloadFileInfo {
     uint8_t sizeAfterFlush;
 };
 
+struct FilePgmParamit{
+    int delayBeforeFlash; //在开始刷此文件前需等待的时间
+    bool needReEnterProSession; //是否需要重新进入编程会话
+    char reserved[7];  //保留
+};
+
 enum TransProtocol{
   TransByDoCan,
   TransByDoIp
@@ -77,12 +83,13 @@ struct UnlockParameter
 {
     bool calKeyFromDll = true;
     char unlockLevel = 1;
+    uint16_t delayAfterSession;//在进入编程会话后解锁前需要等待的时间
     char calcKeyDllPath[128];
     char calcKeyVariant[64];
     char calcKeyIOption[64];
     char userKey[32];
-    uint16_t UnlockDelayAfterSession=500;  //从切换到编程会话到开始解锁的延迟
     int userKeyLength = 0;
+    char reserved[16];      //保留，待扩充
 };
 
 struct RoutineId
@@ -98,7 +105,8 @@ struct RoutingIds{
     RoutineId checkCrcId; // 刷完block 校验的Id，-1代表无效
     RoutineId activeSecBootloaderId; //激活二级引导程序的Id
     RoutineId CheckValidApplicationId; //程序有效性检查，一般在所有程序刷完之后
-    //后续待添加
+    //保留，扩展用
+    RoutineId reserved[8];
 };
 //4字节对齐
 struct DoCanPara
@@ -140,23 +148,27 @@ struct DiagParamit{
     TransPara transPara; //136字节
     bool enableTesterPresent = false; //1字节
     char reserved[3]; //保留，用于字节对齐 //3字节
-    UnlockParameter unlockParameter; //296字节 /4字节对齐
-    RoutingIds  routingIdDef;   //40字节 /4字节对齐
+    UnlockParameter unlockParameter; //312字节 /4字节对齐
+    RoutingIds  routingIdDef;   //104字节 /4字节对齐
+    char reserved2[32]; //保留，扩展用
 };
 
 //编译时验证结构体大小
 #define TO_STRING(x) #x
-static_assert(sizeof(DiagParamit) == 476,
+static_assert(sizeof(DiagParamit) == 588,
               "size of DiagParamit：" TO_STRING(sizeof(DiagParamit)));
 
 struct UnlockParameterCpp
 {
     bool calKeyFromDll = true;
+    char unlockLevel = 1;
+    uint16_t delayAfterSession;//在进入编程会话后解锁前需要等待的时间
     string calcKeyDllPath;
     string calcKeyVariant;
     string calcOption;
     vector<char> userKey;
-    char unlockLevel = 1;
+
+
 };
 
 struct DiagParamitCpp
