@@ -28,6 +28,7 @@ SOURCES += \
     programesettingdialog.cpp \
     projectloader.cpp \
     projectsaver.cpp \
+    serviceconfigbeforeandafterdialog.cpp \
     udschannelparametersettingdialog.cpp \
     vbffilemanagerdialog.cpp
 
@@ -50,6 +51,7 @@ HEADERS += \
     globaldefine.h \
     mainwindow.h \
     projectloader.h \
+    serviceconfigbeforeandafterdialog.h \
     udschannelparametersettingdialog.h \
     vbffilemanagerdialog.h
 
