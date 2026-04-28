@@ -221,3 +221,19 @@ int setFilePgmPara(DyUdsDownloadLib::ProgrammingFileHandle handle, const DyUdsDo
         return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
     return pVbfDownLoaderManager->setFilePgmPara(handle, pgmPara);
 }
+
+int setServiceBeforeProgrammingRunSession(int session, int SecurityLevel)
+{
+    if (!pVbfDownLoaderManager)
+        return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
+    pVbfDownLoaderManager->setBPSRunSession(session, SecurityLevel);
+    return DyUdsDownloadLib::RESULT::SUCCESS;
+}
+
+int setServiceAfterProgrammingRunSession(int session, int SecurityLevel)
+{
+    if (!pVbfDownLoaderManager)
+        return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
+    pVbfDownLoaderManager->setAPSRunSession(session, SecurityLevel);
+    return DyUdsDownloadLib::RESULT::SUCCESS;
+}

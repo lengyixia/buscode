@@ -54,6 +54,7 @@ private:
     void runProgramCallback(const string& errinfo, int ret, DyUdsDownloadLib::ProgramState state);
     void runProgressCallback(int progress);
     int enterDefaultSession();
+    int enterExtendSession(int level,DyUdsDownloadLib::ProgramState currentState);
     int beforeDownLoad();
     int afterDownLoad();
 };

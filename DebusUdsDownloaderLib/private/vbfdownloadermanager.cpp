@@ -481,6 +481,18 @@ int VbfDownLoaderManager::setFilePgmPara(ProgrammingFileHandle handle, const Fil
     return DyUdsDownloadLib::RESULT::FIND_FILE_ERROR;
 }
 
+void VbfDownLoaderManager::setBPSRunSession(int s, int SecurityLevel)
+{
+    BPSSessionInfo.session=s;
+    BPSSessionInfo.SecurityLevel=SecurityLevel;
+}
+
+void VbfDownLoaderManager::setAPSRunSession(int s, int SecurityLevel)
+{
+    APSSessionInfo.session=s;
+    APSSessionInfo.SecurityLevel=SecurityLevel;
+}
+
 int VbfDownLoaderManager::getTransportParams(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::TransProtocol *protocol, char *buffer, int bufferLen)
 {
     for (const auto &configEcu: m_configEcu)

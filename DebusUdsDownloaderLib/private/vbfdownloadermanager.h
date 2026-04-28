@@ -24,6 +24,11 @@ struct VbfFileToDownLoad
 using EcuDownLoaderPtr = shared_ptr<EcuDownLoader>;
 using VbfFileToDownLoadPtr = std::shared_ptr<VbfFileToDownLoad>;
 
+struct SessionInfo{
+    int session = 0x01;
+    int SecurityLevel=0x0;
+};
+
 class VbfDownLoaderManager
 {
 public:
@@ -85,6 +90,10 @@ public:
 
     int setPgmFileStartAddress(ProgrammingFileHandle handle, uint32_t address);
     int setFilePgmPara(ProgrammingFileHandle handle, const FilePgmParamit* para);
+    void setBPSRunSession(int s,int SecurityLevel);
+    void setAPSRunSession(int s,int SecurityLevel);
+    const SessionInfo& getBPSRunSession()const{return BPSSessionInfo;}
+    const SessionInfo& getAPSRunSession()const{return APSSessionInfo;}
 private:
     std::shared_ptr<DebusVbfParser> m_parser = nullptr;
     vector<pair<DyUdsDownloadLib::ProgrammingFileHandle, VbfFileToDownLoadPtr>> m_programFileList;
@@ -94,6 +103,9 @@ private:
     int checkEraseRoutineIdValid()const;
     int checkCalcCrcRoutineIdValid()const;
     int checkActiveBooloaderRoutineIdValid()const;
+
+    SessionInfo BPSSessionInfo; //编程前服务运行的会话
+    SessionInfo APSSessionInfo; //编程后服务运行的会话
 
 };
 extern std::shared_ptr<VbfDownLoaderManager> pVbfDownLoaderManager;
