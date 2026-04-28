@@ -99,6 +99,7 @@ void UdsChannelParameterSettingDialog::initParameter()
     ui->lineEdit_IpOption->setText(para.unlockParameter.calcKeyIOption);
     ui->lineEdit->setText(QByteArray(para.unlockParameter.userKey, para.unlockParameter.userKeyLength)
                               .toHex().toUpper());
+    ui->sp_unlockDelay->setValue(para.unlockParameter.delayAfterSession);
 
     if(para.routingIdDef.eraseFlashId.id>=0)
         ui->lineEdit_2->setText(QString("%1").arg(para.routingIdDef.eraseFlashId.id,4,16,QChar('0')));
@@ -205,6 +206,7 @@ void UdsChannelParameterSettingDialog::on_pushButton_2_clicked()
         diagParamit.routingIdDef.CheckProgrammingPreconditionsId.id=calcCrcId;
     }
     diagParamit.enableTesterPresent = ui->checkBox_testerPresent->isChecked();
+    diagParamit.unlockParameter.delayAfterSession = ui->sp_unlockDelay->value();
     //docan 部分参数
     if(currentProtocol==DyUdsDownloadLib::TransByDoCan)
     {

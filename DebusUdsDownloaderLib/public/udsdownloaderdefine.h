@@ -85,7 +85,7 @@ struct UnlockParameter
 {
     bool calKeyFromDll = true;
     char unlockLevel = 1;
-    uint16_t delayAfterSession;//在进入编程会话后解锁前需要等待的时间
+    uint16_t delayAfterSession = 500;//在进入编程会话后解锁前需要等待的时间
     char calcKeyDllPath[128];
     char calcKeyVariant[64];
     char calcKeyIOption[64];
@@ -164,7 +164,7 @@ struct UnlockParameterCpp
 {
     bool calKeyFromDll = true;
     char unlockLevel = 1;
-    uint16_t delayAfterSession;//在进入编程会话后解锁前需要等待的时间
+    uint16_t delayAfterSession = 500;//在进入编程会话后解锁前需要等待的时间
     string calcKeyDllPath;
     string calcKeyVariant;
     string calcOption;
