@@ -169,8 +169,6 @@ struct UnlockParameterCpp
     string calcKeyVariant;
     string calcOption;
     vector<char> userKey;
-
-
 };
 
 struct DiagParamitCpp

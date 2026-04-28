@@ -7,6 +7,7 @@
 #include <iostream>
 #include <Debus_Doip.h>
 #include <QDebug>
+#include <QElapsedTimer>
 
 const std::vector<char> DefaultSession = {0x10, 0x01};
 const std::vector<char> ProgrameSession = {0x10, 0x02};
@@ -323,6 +324,8 @@ int EcuDownLoader::enterDownLoadSession()
     }
     else
     {
+        QElapsedTimer time;
+        time.start();
         ret = calcUdsKeyFromSeed(diagnoseParameter.unlockParameter.calcKeyDllPath.data(),
                                  (c_uint8_t*)responseData.data(),
                                  responseData.size(),
@@ -333,6 +336,7 @@ int EcuDownLoader::enterDownLoadSession()
                                  (c_uint8_t*)key.data(),
                                  key.size(),
                                  &keysize);
+        qDebug()<<"Calc key need:"<<time.elapsed()<<"ms";
         if (ret)
         {
             runProgramCallback("Calc Key fail", CALC_KEY_ERROR, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
@@ -343,9 +347,7 @@ int EcuDownLoader::enterDownLoadSession()
         reqData.push_back(0x27);
         reqData.push_back(diagnoseParameter.unlockParameter.unlockLevel+1);
         reqData.insert(reqData.end(), key.begin(), key.end());
-        std::cout << QTime::currentTime().toString("HH:mm:ss.zzz").toStdString() << std::endl;
         ret = sendReqWaitResp(reqData, responseData);
-        std::cout << QTime::currentTime().toString("HH:mm:ss.zzz").toStdString() << std::endl;
         if (ret || !responseData.size() || responseData[0] != 0x67)
         {
             runProgramCallback("Unlock fail", DyUdsDownloadLib::RESULT::ERROR_UNLOCK_FAIL, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
@@ -528,7 +530,7 @@ int EcuDownLoader::startDownLoad()
             }
 
         }
-
+        runProgramCallback("Transfer data success.", 0, DyUdsDownloadLib::ProgramState::PROGRAMMING);
         runProgramCallback("Download " + loadedFile.second->vbfPath + " success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
         if (loadedFile.second->vbfInfo.callAddr)
         {
