@@ -138,6 +138,7 @@ int Q_DECL_EXPORT addServiceRunBeforeProgramming(const char *name, char serviceI
 
 //设置编程前服务在扩展会话下运行，如果不设定，为默认会话
 int Q_DECL_EXPORT setServiceBeforeProgrammingRunSession(int session,int SecurityLevel/*安全等级*/);
+int Q_DECL_EXPORT getServiceBeforeProgrammingRunSession(int *session,int *SecurityLevel/*安全等级*/);
 /**
  * @brief 清空指刷写流程开始前需要执行的用户自定义UDS服务
  *
@@ -166,6 +167,7 @@ int Q_DECL_EXPORT addServiceRunAfterProgramming(const char *name, char serviceId
 
 //设置编程后执行的服务在哪个会话执行，如果不设定，为默认会话
 int Q_DECL_EXPORT setServiceAfterProgrammingRunSession(int session,int SecurityLevel/*安全等级*/);
+int Q_DECL_EXPORT getServiceAfterProgrammingRunSession(int* session,int* SecurityLevel/*安全等级*/);
 
 /**
  * @brief 清空指刷写流程开始后需要执行的用户自定义UDS服务

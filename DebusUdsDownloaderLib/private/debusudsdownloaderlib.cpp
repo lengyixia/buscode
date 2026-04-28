@@ -237,3 +237,23 @@ int setServiceAfterProgrammingRunSession(int session, int SecurityLevel)
     pVbfDownLoaderManager->setAPSRunSession(session, SecurityLevel);
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }
+
+int getServiceBeforeProgrammingRunSession(int *session, int *SecurityLevel)
+{
+    if (!pVbfDownLoaderManager)
+        return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
+    auto& sess=pVbfDownLoaderManager->getBPSRunSession();
+    *session=sess.session;
+    *SecurityLevel=sess.SecurityLevel;
+    return DyUdsDownloadLib::RESULT::SUCCESS;
+}
+
+int getServiceAfterProgrammingRunSession(int *session, int *SecurityLevel)
+{
+    if (!pVbfDownLoaderManager)
+        return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
+    auto& sess=pVbfDownLoaderManager->getAPSRunSession();
+    *session=sess.session;
+    *SecurityLevel=sess.SecurityLevel;
+    return DyUdsDownloadLib::RESULT::SUCCESS;
+}
