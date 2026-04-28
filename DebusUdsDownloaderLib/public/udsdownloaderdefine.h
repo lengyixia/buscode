@@ -47,6 +47,7 @@ enum RESULT
     CONFIG_DIAGNOSE_PARAMIT_ERROR,
     START_AUTO_TESTER_PRESENT_ERROR,
     CHECK_VALID_APPLICATIONID_ERROR,
+    ENTER_EXTENDED_SESSION_FAIL,
     //DOIP
     INVALID_ECU_IP_ADDR = 401,
 };
@@ -198,9 +199,13 @@ struct UserServiceInFlush
 };
 
 enum ProgramState{
-    BEFORE_PROGRAM,
-    PROGRAMMING,
-    AFTER_PROGRAMMING
+    TASK_NOT_START=0,//未开始
+    TASK_RESTART=TASK_NOT_START,//任务重新开始
+    BEFORE_PROGRAM,  //执行下载前的服务
+    PROGRAMMING,     //下载中
+    AFTER_PROGRAMMING, //执行下载后的服务
+    PROGRAME_BREAK, //下载因错误中断（或人工取消）
+    PROGRAME_SUCCESS    //下载成功
 };
 
 struct ProgramRunState{
@@ -215,10 +220,10 @@ struct NoticeInformation{
 };
 
 struct ProgramRunStateCpp{
-    ProgramState state = ProgramState::AFTER_PROGRAMMING;
-    int error;
+    ProgramState state = ProgramState::TASK_NOT_START;
+    int error=0;
     string errorInfo;
-    int progress;
+    int progress=0;
 };
 
 struct NoticeInformationCpp{

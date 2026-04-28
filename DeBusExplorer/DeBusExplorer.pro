@@ -12,7 +12,7 @@ CONFIG += c++17
 #版本控制
 MAJOR_VERSION = 2
 MINOR_VERSION = 0
-RELEASE_VERSION = 20d
+RELEASE_VERSION = 21d
 DEFINES += APP_VERSION_MAJOR=$${MAJOR_VERSION}
 DEFINES += APP_VERSION_MINOR=$${MINOR_VERSION}
 DEFINES += APP_VERSION_RELEASE=$${RELEASE_VERSION}
@@ -26,6 +26,8 @@ DEFINES += APP_VERSION_RELEASE=$${RELEASE_VERSION}
 #V2.0.18 修复脚本界面发送CAN消息报错问题，修复诊断界面启动任务组，任务组中的任务没使能也会执行的问题
 #V2.0.19 修复保存成ASC 的can日志多了一列，导致别的 软件无法解析问题
 #V2.0.20d 在develop分支编译的，修复加载felxray arxml 会导致崩溃的问题
+#V2.0.21D develop 分支合并到master，FC服务增加一个ipoption 参数输入框，SDK中诊断接口修复NRC 0x78和真实的response返回
+#时间间隔极短，会导致response接收延迟的问题。UDSDownloadLib 完成多个文件连续下载调试
 APP_VERSION=V$${MAJOR_VERSION}.$${MINOR_VERSION}.$${RELEASE_VERSION}
 VERSION_HEADER = $$PWD/version_auto.h
 system(echo //justtoupdateversion$${APP_VERSION}>$${VERSION_HEADER})
@@ -770,13 +772,13 @@ LIBS += -L$$lib_out_dir \
         -lEthernetArxmlParser
 
 PLAT= x86
-PYTHON_PATH = $$(PYTHON_PATH)
 contains(QT_ARCH, i386){
         message("32-bit")
         PLAT= x86
+        PYTHON_PATH = $$(PYTHON32_PATH)
     } else {
         message("64-bit")
-        PYTHON_PATH = $$(PYTHON_64_PATH)
+        PYTHON_PATH = $$(PYTHON64_PATH)
         PLAT= x64
     }
 
