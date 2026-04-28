@@ -199,6 +199,13 @@ void ProjectSaver::saveFlushConfig(QSettings &settings)
         settings.setValue("checkedRespData", vectorCharHexToQString(ByteArray(userService.checkedRespData,userService.checkedRespData+userService.checkedRespDataLen)));
         settings.endGroup();
     }
+    int session = 0, securityLevel = 0;
+    if (!getServiceBeforeProgrammingRunSession( &session, &securityLevel))
+    {
+        settings.setValue("Session", session);
+        settings.setValue("SecurityLevel", securityLevel);
+    }
+
     settings.endGroup();
 
     if (::getServiceRunAfterProgramming(userServiceList, 255, &realService))
@@ -215,6 +222,11 @@ void ProjectSaver::saveFlushConfig(QSettings &settings)
         settings.setValue("reqdata", vectorCharHexToQString(ByteArray(userService.reqData,userService.reqData+userService.reqDataLen)));
         settings.setValue("checkedRespData", vectorCharHexToQString(ByteArray(userService.checkedRespData,userService.checkedRespData+userService.checkedRespDataLen)));
         settings.endGroup();
+    }
+    if (!getServiceAfterProgrammingRunSession(&session, &securityLevel))
+    {
+        settings.setValue("Session", session);
+        settings.setValue("SecurityLevel", securityLevel);
     }
     settings.endGroup();
 

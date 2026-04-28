@@ -21,6 +21,40 @@ ServiceConfigBeforeAndAfterdialog::~ServiceConfigBeforeAndAfterdialog()
     delete ui;
 }
 
+int ServiceConfigBeforeAndAfterdialog::getFlashingConfig()
+{
+    if (exec() == QDialog::Accepted)
+    {
+        clearServiceRunBeforeProgramming();
+        clearServiceRunAfterProgramming();
+        int rowCount = ui->tableWidget_afterflashing->rowCount();
+        for (int i = 0; i < rowCount; i++)
+        {
+            auto widget1 = ui->tableWidget_afterflashing->item(i, 0);
+            auto widget2 = ui->tableWidget_afterflashing->item(i, 1);
+            auto widget3 = ui->tableWidget_afterflashing->item(i, 2);
+            auto widget4 = ui->tableWidget_afterflashing->item(i, 3);
+            QByteArray tmpArray = hexStringToByteArray(widget3->text());
+            QByteArray tmpArray1 = hexStringToByteArray(widget4->text());
+            addServiceRunAfterProgramming(widget1->text().toUtf8().data(), widget2->text().toUInt(nullptr, 16), tmpArray.data(), tmpArray.size(), tmpArray1.data(), tmpArray1.size());
+        }
+        setServiceBeforeProgrammingRunSession(ui->cb_bServiceSession->currentIndex() + 1, ui->sp_bServiceSecurityLevel->value());
+        rowCount = ui->tableWidget_beforeflashing->rowCount();
+        for (int i = 0; i < rowCount; i++)
+        {
+            auto widget1 = ui->tableWidget_beforeflashing->item(i, 0);
+            auto widget2 = ui->tableWidget_beforeflashing->item(i, 1);
+            auto widget3 = ui->tableWidget_beforeflashing->item(i, 2);
+            auto widget4 = ui->tableWidget_beforeflashing->item(i, 3);
+            QByteArray tmpArray = hexStringToByteArray(widget3->text());
+            QByteArray tmpArray1 = hexStringToByteArray(widget4->text());
+            addServiceRunBeforeProgramming(widget1->text().toUtf8().data(), widget2->text().toUInt(nullptr, 16), tmpArray.data(), tmpArray.size(), tmpArray1.data(), tmpArray1.size());
+        }
+        setServiceAfterProgrammingRunSession(ui->cb_aServiceSession->currentIndex() + 1, ui->sp_aServiceSecurityLevel->value());
+    }
+    return 0;
+}
+
 void ServiceConfigBeforeAndAfterdialog::on_toolButton_bAddServiec_clicked()
 {
     addServiceOnTablewidget(ui->tableWidget_beforeflashing);
@@ -114,5 +148,16 @@ void ServiceConfigBeforeAndAfterdialog::initTablewidget()
             ui->tableWidget_beforeflashing->setItem(row, 2, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceFlush[i].reqData, serviceFlush[i].reqDataLen))));
             ui->tableWidget_beforeflashing->setItem(row, 3, new QTableWidgetItem(byteArrayToHexString(QByteArray(serviceFlush[i].checkedRespData, serviceFlush[i].checkedRespDataLen))));
         }
+    }
+    int session = 0, securityLevel = 0;
+    if (!getServiceBeforeProgrammingRunSession(&session, &securityLevel))
+    {
+        ui->cb_bServiceSession->setCurrentIndex(session - 1);
+        ui->sp_bServiceSecurityLevel->setValue(securityLevel);
+    }
+    if (!getServiceAfterProgrammingRunSession(&session, &securityLevel))
+    {
+        ui->cb_aServiceSession->setCurrentIndex(session - 1);
+        ui->sp_aServiceSecurityLevel->setValue(securityLevel);
     }
 }

@@ -14,6 +14,7 @@
 #include <QMenu>
 #include <QFileDialog>
 
+using namespace DyUdsDownloadLib;
 QStringList ECUDownloader::canChnUsedList;
 
 ECUDownloader::ECUDownloader(QWidget *parent)
@@ -27,28 +28,21 @@ ECUDownloader::ECUDownloader(QWidget *parent)
     connect(this,&ECUDownloader::runDownLoadStepInfo,this,[=](const QString& info,int state,int ret)
     {
         ui->plainTextEdit->appendPlainText(info);
-        if(ret)
+        if(state ==  ProgramState::TASK_NOT_START) //刚开始
         {
-            QString style("background-color: rgb(255, 0, 0);");
-            ui->plainTextEdit->setStyleSheet(style);
+            ui->plainTextEdit->setStyleSheet(defaultStyle);
         }
-        else
+        else if (state == ProgramState::PROGRAME_SUCCESS)
         {
-            if(state==0) //刚开始
-            {
-                ui->plainTextEdit->setStyleSheet(defaultStyle);
-            }
-            else if(state==1) //正在下载
-            {
-                QString style("background-color: rgb(0, 255, 255);");
-                ui->plainTextEdit->setStyleSheet(style);
-            }
-            else if(state==2) //下载完成
-            {
-                QString style("background-color: rgb(0, 255, 0);");
-                ui->plainTextEdit->setStyleSheet(style);
-            }
-
+            ui->plainTextEdit->setStyleSheet("background-color: rgb(0, 255, 0);");
+        }
+        else if (state == ProgramState::PROGRAME_BREAK)
+        {
+            ui->plainTextEdit->setStyleSheet("background-color: rgb(255, 0, 0);");
+        }
+        else if (state == ProgramState::PROGRAMMING || state == ProgramState::BEFORE_PROGRAM || state == ProgramState::AFTER_PROGRAMMING)
+        {
+            ui->plainTextEdit->setStyleSheet("background-color: rgb(0, 255, 255);");
         }
     });
     this->installEventFilter(this);
@@ -245,9 +239,7 @@ bool ECUDownloader::isTaskRunning()
 
     if (!::getDownloadTaskRunState(m_instance, &state, &error, &progress,info,1024))
     {
-        if (state == DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING || error != 0)
-            return false;
-        else
+        if (state != DyUdsDownloadLib::ProgramState::TASK_NOT_START && state != DyUdsDownloadLib::ProgramState::PROGRAME_BREAK && state != DyUdsDownloadLib::ProgramState::PROGRAME_SUCCESS)
             return true;
     }
     return false;

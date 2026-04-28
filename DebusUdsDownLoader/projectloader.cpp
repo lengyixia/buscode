@@ -168,9 +168,7 @@ void ProjectLoader::loadEcuParameter(QSettings &settings)
     auto ecuList = m_mainWindow.findChildren<ECUDownloader*>();
     for (auto &ecuWidget: ecuList)
     {
-        qDebug() << ecuWidget->objectName();
         QString title = ecuWidget->getDownloadTaskName();
-        qDebug() << "title" << title;
         settings.beginGroup(title);
         auto isEnable = settings.value("IsEnable").toBool();
         DyUdsDownloadLib::TransProtocol protocol = DyUdsDownloadLib::TransProtocol(settings.value("Protocol").toUInt());
@@ -226,6 +224,9 @@ void ProjectLoader::loadFlushConfig(QSettings &settings)
         ::addServiceRunBeforeProgramming(childGroup.toStdString().data(), settings.value("ServiceId").toUInt(), reqData.data(), reqData.size(), responseData.data(), responseData.size());
         settings.endGroup();
     }
+    int session = settings.value("Session").toUInt();
+    int securityLevel = settings.value("SecurityLevel").toUInt();
+    setServiceBeforeProgrammingRunSession(session, securityLevel);
     settings.endGroup();
 
     settings.beginGroup("ServiceAfterDownload");
@@ -238,6 +239,9 @@ void ProjectLoader::loadFlushConfig(QSettings &settings)
         ::addServiceRunAfterProgramming(childGroup.toStdString().data(), settings.value("ServiceId").toUInt(), reqData.data(), reqData.size(), responseData.data(), responseData.size());
         settings.endGroup();
     }
+    session = settings.value("Session").toUInt();
+    securityLevel = settings.value("SecurityLevel").toUInt();
+    setServiceAfterProgrammingRunSession(session, securityLevel);
     settings.endGroup();
     settings.endGroup();
 }

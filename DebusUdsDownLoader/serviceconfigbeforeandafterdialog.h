@@ -16,6 +16,7 @@ class ServiceConfigBeforeAndAfterdialog : public QDialog
 public:
     explicit ServiceConfigBeforeAndAfterdialog(QWidget *parent = nullptr);
     ~ServiceConfigBeforeAndAfterdialog();
+    int getFlashingConfig();
 
 private slots:
     void on_toolButton_bAddServiec_clicked();

@@ -108,6 +108,48 @@
               </property>
              </spacer>
             </item>
+            <item>
+             <widget class="QLabel" name="label">
+              <property name="text">
+               <string>Session:</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="cb_bServiceSession">
+              <property name="minimumSize">
+               <size>
+                <width>150</width>
+                <height>0</height>
+               </size>
+              </property>
+              <item>
+               <property name="text">
+                <string>Default Session</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Programming Session</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Extend Session</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="label_3">
+              <property name="text">
+               <string>Security Level:</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QSpinBox" name="sp_bServiceSecurityLevel"/>
+            </item>
            </layout>
           </item>
           <item>
@@ -247,6 +289,48 @@
                </size>
               </property>
              </spacer>
+            </item>
+            <item>
+             <widget class="QLabel" name="label_2">
+              <property name="text">
+               <string>Session:</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="cb_aServiceSession">
+              <property name="minimumSize">
+               <size>
+                <width>150</width>
+                <height>0</height>
+               </size>
+              </property>
+              <item>
+               <property name="text">
+                <string>Default Session</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Programming Session</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Extend Session</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="label_4">
+              <property name="text">
+               <string>Security Level:</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QSpinBox" name="sp_aServiceSecurityLevel"/>
             </item>
            </layout>
           </item>

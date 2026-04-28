@@ -12,6 +12,7 @@
 #include "activemessageconfigdialog.h"
 #include "activeperiodicmessage.h"
 #include "programesettingdialog.h"
+#include "serviceconfigbeforeandafterdialog.h"
 #include "aboutdialog.h"
 #include <QFileDialog>
 #include <QMessageBox>
@@ -255,7 +256,7 @@ void MainWindow::on_toolButton_fileConfig_clicked()
 
 void MainWindow::on_toolButton_configUserService_clicked()
 {
-    UserServiceConfigDialog dialog(FlushConfigWidgetType::FlushConfigDialog);
+    ServiceConfigBeforeAndAfterdialog dialog;
     dialog.getFlashingConfig();
 }
 

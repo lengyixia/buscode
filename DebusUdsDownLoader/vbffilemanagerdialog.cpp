@@ -42,6 +42,15 @@ void VbfFileManagerDialog::on_toolButton_addfile_clicked()
 {
     QString filePath = QFileDialog::getOpenFileName(this, tr("Select Download File"), "", "Download File (*.vbf *.bin *.hex *.s19)");
     if (filePath.isEmpty()) return;
+    auto loadedFiles = MainWindow::getHandleList();
+    for (const auto &loadedFile: loadedFiles)
+    {
+        if (loadedFile.first == filePath)
+        {
+            QMessageBox::information(this, tr("Warning"), tr("This file is already loaded!"));
+            return;
+        }
+    }
 
     DyUdsDownloadLib::ProgrammingFileHandle handle;
     int ret = openPgmFile(filePath.toUtf8().data(), &handle);

@@ -212,9 +212,9 @@ void UdsChannelParameterSettingDialog::on_pushButton_2_clicked()
     docanPara.responseId = ui->lineEdit_responseId->text().toUInt(nullptr, 16);
     docanPara.requestId = ui->lineEdit_requestId->text().toUInt(nullptr, 16);
     docanPara.enableFPadding = ui->checkBox_useTransmitFramePadding->isChecked();
-    docanPara.framePadding = ui->lineEdit_transmitFramePadding->text().toUInt();
+    docanPara.framePadding = ui->lineEdit_transmitFramePadding->text().toUInt(nullptr, 16);
     docanPara.enableFcPadding = ui->checkBox_useFlowControlPadding->isChecked();
-    docanPara.fcPadding = ui->lineEdit_flowControlPadding->text().toUInt();
+    docanPara.fcPadding = ui->lineEdit_flowControlPadding->text().toUInt(nullptr, 16);
     docanPara.diagnoseOnCanfd = ui->checkBox_diagnoseOverFd->isChecked();
     docanPara.dlc = ui->comboBox_canFdDlc->currentText().toUInt();
     docanPara.enableBrs = ui->checkBox_enableBrs->isChecked();

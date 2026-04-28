@@ -64,6 +64,7 @@
        <widget class="QCheckBox" name="checkBox_testerPresent">
         <property name="font">
          <font>
+          <weight>50</weight>
           <bold>false</bold>
          </font>
         </property>
@@ -120,6 +121,7 @@
         <widget class="QGroupBox" name="groupBox_4">
          <property name="font">
           <font>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -165,6 +167,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -189,6 +192,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -283,6 +287,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -307,6 +312,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -390,6 +396,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -414,6 +421,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -538,6 +546,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -562,6 +571,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -626,6 +636,7 @@
         <widget class="QGroupBox" name="groupBox_2">
          <property name="font">
           <font>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -667,6 +678,7 @@
                   </property>
                   <property name="font">
                    <font>
+                    <weight>50</weight>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -697,6 +709,7 @@
                   </property>
                   <property name="font">
                    <font>
+                    <weight>50</weight>
                     <bold>false</bold>
                    </font>
                   </property>
@@ -742,6 +755,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -772,6 +786,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -820,6 +835,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -850,6 +866,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -897,6 +914,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -927,6 +945,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -981,6 +1000,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -1011,6 +1031,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -1138,6 +1159,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -1189,6 +1211,7 @@
         <widget class="QGroupBox" name="groupBox_6">
          <property name="font">
           <font>
+           <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
@@ -1220,6 +1243,7 @@
               </property>
               <property name="font">
                <font>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -1232,6 +1256,7 @@
              <widget class="QLineEdit" name="lineEdit_7">
               <property name="font">
                <font>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -1272,6 +1297,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -1284,6 +1310,7 @@
                <widget class="QLineEdit" name="lineEdit_8">
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -1313,6 +1340,7 @@
                <widget class="QLabel" name="label_24">
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -1325,6 +1353,7 @@
                <widget class="QLineEdit" name="lineEdit_9">
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -1367,6 +1396,7 @@
                 </property>
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -1379,6 +1409,7 @@
                <widget class="QSpinBox" name="spinBox">
                 <property name="font">
                  <font>
+                  <weight>50</weight>
                   <bold>false</bold>
                  </font>
                 </property>
@@ -1396,6 +1427,7 @@
              <widget class="QCheckBox" name="checkBox">
               <property name="font">
                <font>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -1437,6 +1469,7 @@
               </property>
               <property name="font">
                <font>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -1449,6 +1482,7 @@
              <widget class="QSpinBox" name="spinBox_2">
               <property name="font">
                <font>
+                <weight>50</weight>
                 <bold>false</bold>
                </font>
               </property>
@@ -1499,6 +1533,7 @@
     <widget class="QGroupBox" name="groupBox">
      <property name="font">
       <font>
+       <weight>75</weight>
        <bold>true</bold>
       </font>
      </property>
@@ -1521,6 +1556,7 @@
          <widget class="QLabel" name="label_6">
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1533,6 +1569,7 @@
          <widget class="QComboBox" name="comboBox">
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1594,6 +1631,7 @@
          <widget class="QRadioButton" name="radioButton">
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1612,6 +1650,7 @@
          <widget class="QRadioButton" name="radioButton_2">
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1662,6 +1701,7 @@
           </property>
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1680,7 +1720,7 @@
           </property>
           <property name="minimumSize">
            <size>
-            <width>0</width>
+            <width>290</width>
             <height>0</height>
            </size>
           </property>
@@ -1692,6 +1732,7 @@
           </property>
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1762,6 +1803,7 @@
           </property>
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1780,7 +1822,7 @@
           </property>
           <property name="minimumSize">
            <size>
-            <width>0</width>
+            <width>290</width>
             <height>0</height>
            </size>
           </property>
@@ -1792,6 +1834,7 @@
           </property>
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1836,6 +1879,7 @@
           </property>
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1854,7 +1898,7 @@
           </property>
           <property name="minimumSize">
            <size>
-            <width>0</width>
+            <width>290</width>
             <height>0</height>
            </size>
           </property>
@@ -1866,6 +1910,7 @@
           </property>
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1901,6 +1946,7 @@
           </property>
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1911,8 +1957,15 @@
         </item>
         <item>
          <widget class="QLineEdit" name="lineEdit">
+          <property name="minimumSize">
+           <size>
+            <width>290</width>
+            <height>0</height>
+           </size>
+          </property>
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -1946,6 +1999,7 @@
      </property>
      <property name="font">
       <font>
+       <weight>75</weight>
        <bold>true</bold>
       </font>
      </property>
@@ -1991,6 +2045,7 @@
          <widget class="QLabel" name="label_19">
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2003,6 +2058,7 @@
          <widget class="QLabel" name="label_20">
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2012,7 +2068,14 @@
          </widget>
         </item>
         <item row="0" column="2">
-         <widget class="QLineEdit" name="lineEdit_6"/>
+         <widget class="QLineEdit" name="lineEdit_6">
+          <property name="font">
+           <font>
+            <weight>50</weight>
+            <bold>false</bold>
+           </font>
+          </property>
+         </widget>
         </item>
         <item row="0" column="4">
          <widget class="QLabel" name="label_5">
@@ -2024,6 +2087,7 @@
           </property>
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2036,6 +2100,7 @@
          <widget class="QLabel" name="label_13">
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2048,6 +2113,7 @@
          <widget class="QLineEdit" name="lineEdit_2">
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2066,6 +2132,7 @@
           </property>
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2078,6 +2145,7 @@
          <widget class="QLabel" name="label_16">
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2096,6 +2164,7 @@
           </property>
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2111,6 +2180,7 @@
           </property>
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2123,6 +2193,7 @@
          <widget class="QLabel" name="label_14">
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2135,6 +2206,7 @@
          <widget class="QLineEdit" name="lineEdit_3">
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2147,6 +2219,7 @@
          <widget class="QLabel" name="label_17">
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2159,6 +2232,7 @@
          <widget class="QLabel" name="label_18">
           <property name="font">
            <font>
+            <weight>50</weight>
             <bold>false</bold>
            </font>
           </property>
@@ -2168,7 +2242,14 @@
          </widget>
         </item>
         <item row="1" column="6">
-         <widget class="QLineEdit" name="lineEdit_5"/>
+         <widget class="QLineEdit" name="lineEdit_5">
+          <property name="font">
+           <font>
+            <weight>50</weight>
+            <bold>false</bold>
+           </font>
+          </property>
+         </widget>
         </item>
        </layout>
       </item>
