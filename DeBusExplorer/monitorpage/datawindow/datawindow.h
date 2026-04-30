@@ -50,6 +50,23 @@ private:
 
 //界面中对应的“信号数据”窗口
 //主要功能：显示用户已添加的信号的各种数值
+enum WidgetType{
+    LedWidget,
+    ProgressBarWidget
+};
+struct Witem{
+    Witem(){}
+    Witem(QWidget* w,WidgetType tp):widget(w),widgetType(tp),lastFrushTime(0){}
+    QWidget* widget;
+    WidgetType widgetType;
+    quint64 lastFrushTime;
+};
+
+struct SignalsAdded{
+    std::shared_ptr<BusDataFrame> framedata;
+    QSet<QString> sigsAdded;
+};
+
 class DataWindow : public QWidget
 {
     Q_OBJECT
@@ -73,17 +90,13 @@ private:
     static const QStringList headerLabel;
     QStringList header = {tr("Channel"),tr("Name"), tr("Value"), tr("Unit"), tr("Raw Value"), tr("Value Bar")};
     QTableWidget *tableWidget;
-
     QAction *add = NULL, *remove = NULL;
-
-    QTimer* time;
     QTimer refreshTimer;
 
-    typedef QSharedPointer<QElapsedTimer> QSTime;
-    typedef QPair<QSTime,QWidget*> Witem;
-
-
+    //用来检测组件对应的帧是不是持续收到
+    QTimer* checkValidTime;
     QMap<QString,Witem> delayTimeMap;
+
     void addSignal();
     void deleteSignal();
     void deleteAllsignal();
@@ -98,7 +111,8 @@ private:
 
     QVBoxLayout *mainlayout = nullptr;
     QMenu *menu = nullptr;
-    QList<std::shared_ptr<BusDataFrame>> m_dealingFrame;
+    typedef QPair<QString,QString> DealFrameName;//CHNName，frameName
+    QMap<DealFrameName,SignalsAdded> m_dealingFrame;
     QSet<QString> m_dealingField;
 
     //add

@@ -257,3 +257,10 @@ int getServiceAfterProgrammingRunSession(int *session, int *SecurityLevel)
     *SecurityLevel=sess.SecurityLevel;
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }
+
+int getDownLoadTaskRunInfo(DyUdsDownloadLib::ProgrammingInstance ins, uint64_t *timestamp, int *error, char *programeInfo, int programeInfoLen)
+{
+    if (!pVbfDownLoaderManager)
+        return DyUdsDownloadLib::RESULT::LIB_INIT_ERROR;
+    return pVbfDownLoaderManager->getDownloadTaskRunInfo(ins, timestamp, error, programeInfo,programeInfoLen);
+}

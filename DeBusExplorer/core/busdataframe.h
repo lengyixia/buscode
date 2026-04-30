@@ -26,7 +26,7 @@ public:
     QString getFlexrayChannel();
     BUSPROTOCOL getProtocol()const;
     const QMap<QString, SigValueInfo> &getSigMap();
-    const  QString& getFrameName();
+    QString getFrameName();
     void sendMessage();
     QString getLinChecksum();
     QString vChnName;
@@ -39,7 +39,6 @@ public:
     c_uint8_t m_linChecksum{0};
 
 private:
-    void fillDbFrameNameInfo();
     void fillCanDbFrameNameInfo();
     void fillLinDbFrameNameInfo();
     void fillFxrDbFrameNameInfo();
@@ -53,7 +52,6 @@ private:
     void sendLinMessage();
     void sendFxrMessage();
 
-    QString frameName;   //消息所在数据库的节点名称
     QMap<QString,SigValueInfo> sigMap;
     bool frameNameHasAnlasis=false;
     bool sigMapHasAnlysis=false;

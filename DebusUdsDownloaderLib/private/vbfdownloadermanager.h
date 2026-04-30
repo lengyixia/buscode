@@ -85,6 +85,11 @@ public:
     int checkParaValid()const;
 
     int getDownloadTaskRunState(DyUdsDownloadLib::ProgrammingInstance ins, int *state, int *err, int *progress,char* info,int InfoLen);
+    int getDownloadTaskRunInfo(DyUdsDownloadLib::ProgrammingInstance ins,
+                               uint64_t* timestamp,
+                               int* error,
+                               char* programeInfo,
+                               int programeInfoLen);
 
     int testConnect(DyUdsDownloadLib::ProgrammingInstance ins);
 

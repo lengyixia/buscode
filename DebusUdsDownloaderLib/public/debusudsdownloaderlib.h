@@ -277,6 +277,15 @@ int Q_DECL_EXPORT getDownloadTaskRunState(DyUdsDownloadLib::ProgrammingInstance 
                                           char* programeInfo,
                                           int programeInfoLen);
 
+//读取下载任务的历史信息，上一次任务的历史信息会在start时候清除，没有信息可读时返回 NO_INFO_TOBE_READ
+//可以在一次下载任务后下次下载任务前连续读取
+int Q_DECL_EXPORT getDownLoadTaskRunInfo(DyUdsDownloadLib::ProgrammingInstance ins,
+                                         uint64_t* timestamp,
+                                         int* error,
+                                         char* programeInfo,
+                                         int programeInfoLen
+                                         );
+
 /**
  * @brief 停止下载任务
  *

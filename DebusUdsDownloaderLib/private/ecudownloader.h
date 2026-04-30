@@ -7,10 +7,16 @@
 #include "udsdownloaderdefine.h"
 #include "Debus_Doip_global.h"
 #include <shared_mutex>
+#include <queue>
 
 using namespace std;
 using namespace DyUdsDownloadLib;
 
+struct TaskRunInfo{
+    uint64_t timestamp;
+    string infoStr;
+    int error;
+};
 
 class EcuDownLoader
 {
@@ -27,6 +33,7 @@ public:
     int testConnect();
     string getUsedChnName()const;
     string getWillUseChnName()const;
+    int readOneRunInfo(uint64_t *timestamp, int *error, char *programeInfo, int programeInfoLen);
 
 private:
     string m_taskName;
@@ -42,6 +49,9 @@ private:
 
     std::shared_mutex smutex;
     DyUdsDownloadLib::NoticeInformationCpp m_noticeInformationCpp;
+
+    std::mutex infoMutex;
+    queue<TaskRunInfo> TaskRunInfoQueue;
 
     int configChannelParameter();
     int enterDownLoadSession();
