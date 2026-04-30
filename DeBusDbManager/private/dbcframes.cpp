@@ -569,6 +569,16 @@ void DbcFrames::CalcCanMsgById(int,const MessageID & id, std::string &msgName)
     }
 }
 
+int DbcFrames::getFrameInfo(const QString &, DbFrameInfo *msgInfo)
+{
+
+}
+
+int DbcFrames::getSignalInfo(const QString &, const QString &, DbSignalInfo *msgInfo)
+{
+
+}
+
 
 QCanE2EOption::QCanE2EOption(const char *sname,
                              const char *sigkey,

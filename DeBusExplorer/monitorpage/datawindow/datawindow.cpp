@@ -512,6 +512,8 @@ void DataWindow::processData()
     setUpdatesEnabled(false);
     for(auto& dealingFrame: m_dealingFrame)
     {
+        if (!dealingFrame.framedata)
+            continue;
         auto& mp{dealingFrame.framedata->getSigMap()};
         for(auto it = mp.begin();it!=mp.end();++it)
         {

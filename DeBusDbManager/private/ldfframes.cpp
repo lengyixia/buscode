@@ -192,3 +192,13 @@ void LdfFrames::CalcLinMsgById(int, const MessageID &id, std::string &msgName)
         return;
     msgName=msg->name().toStdString();
 }
+
+int LdfFrames::getFrameInfo(const QString &, DbFrameInfo *msgInfo)
+{
+
+}
+
+int LdfFrames::getSignalInfo(const QString &, const QString &, DbSignalInfo *msgInfo)
+{
+
+}
