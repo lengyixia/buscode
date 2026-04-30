@@ -1714,3 +1714,25 @@ int FlushBlfLog(BLF_FILE_HANDLE fileHandle)
 
     return flushBlfLog(fileHandle, BL_FLUSH_STREAM | BL_FLUSH_FILE);
 }
+
+
+int  GetDbFrameInfo(const char *chnName, const char *frameName, DbFrameInfo *msgInfo)
+{
+    typedef int(*FUNC2)(DatabaseFileHandle,const char*,DbFrameInfo*);
+    FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbGetFrFrameInfo");
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    auto h=Usermanager->getDatabaseHandle(chnName);
+    return fun2(h,frameName,msgInfo);
+
+}
+
+int  GetDbSignalInfo(const char *chnName,const char* frameName, const char *signalName, DbSignalInfo *signalInfo)
+{
+    typedef int(*FUNC2)(DatabaseFileHandle,const char*,DbSignalInfo*);
+    FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbGetFrSignalInfo");
+    if(!fun2)
+        return GET_DLL_FUNC_ERROR;
+    auto h=Usermanager->getDatabaseHandle(chnName);
+    return fun2(h,signalName,signalInfo);
+}

@@ -550,7 +550,7 @@ DEBUS_EXPORT int wbGetFrSignalsInFrame(const char* chnName,
  * */
 DEBUS_EXPORT int wbGetFrFrameInfo(const char* chnName,
                                       const char* frameName,
-                                      FibexFrameInfo *msgInfo);
+                                      DbFrameInfo *msgInfo);
 /*!
  * Get a FR frame's detail paramitor.
  * \param@in chnName: the chn's name to operate,which is a string end with '\0'
@@ -559,8 +559,9 @@ DEBUS_EXPORT int wbGetFrFrameInfo(const char* chnName,
  * \return Function execution result，see wizbus_error.h defined.
  * */
 DEBUS_EXPORT int wbGetFrSignalInfo(const char* chnName,
+                                       const char* frameName,
                                        const char* signalName,
-                                       FibexSignalInfo *signalInfo);
+                                       DbSignalInfo *signalInfo);
 
 #ifdef __cplusplus
 }

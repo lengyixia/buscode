@@ -549,26 +549,7 @@ int  GetFrSignalsInFrame(const char* chnName,
     return Usermanager->dbGetSignalsInFrame(chnName,frameName,signalNames,length);
 }
 
-int  GetFrFrameInfo(const char *chnName, const char *frameName, FibexFrameInfo *msgInfo)
-{
-    typedef int(*FUNC2)(DatabaseFileHandle,const char*,FibexFrameInfo*);
-    FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbGetFrFrameInfo");
-    if(!fun2)
-        return GET_DLL_FUNC_ERROR;
-    auto h=Usermanager->getDatabaseHandle(chnName);
-    return fun2(h,frameName,msgInfo);
 
-}
-
-int  GetFrSignalInfo(const char *chnName, const char *signalName, FibexSignalInfo *signalInfo)
-{
-    typedef int(*FUNC2)(DatabaseFileHandle,const char*,FibexSignalInfo*);
-    FUNC2 fun2= (FUNC2)Usermanager->getDatabaseFuncAddr("dbGetFrSignalInfo");
-    if(!fun2)
-        return GET_DLL_FUNC_ERROR;
-    auto h=Usermanager->getDatabaseHandle(chnName);
-    return fun2(h,signalName,signalInfo);
-}
 
 int  SendFrFrameOnce(const char *chnName, const char *frameName, c_uint8_t option)
 {
