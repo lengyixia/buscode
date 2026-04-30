@@ -1250,7 +1250,7 @@ MODULE_HANDLE UserManager::getBinLogHandle()
     return binLogHandle;
 }
 
-bool UserManager::calcFrameName(const string &chnName, int op, MessageID & id, string &msgName)
+int UserManager::calcFrameName(const string &chnName, int op, MessageID & id, string &msgName)
 {
     return calcMsgNameById(chnName.c_str(),op,id,msgName);
 }
