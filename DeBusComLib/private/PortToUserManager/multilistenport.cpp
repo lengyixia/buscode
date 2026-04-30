@@ -169,8 +169,8 @@ PortBasic::RecvResult MultiListenPort::recvDataMessage(const SPData &data, const
                     msg->m_Id.flexrayId.repetition=0;
                 }
                 std::string msgName;
-                bool calcRet=Usermanager->calcFrameName(portName,msg->option.FrOption.cycleCount,msg->m_Id,msgName);
-                if(calcRet)
+                int calcRet=Usermanager->calcFrameName(portName,msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+                if(!calcRet)
                 {
                     strncpy(msg->frameName,msgName.c_str(),120);
                 }
@@ -242,8 +242,8 @@ PortBasic::RecvResult MultiListenPort::recvDataMessage(const SPData &data, const
             strncpy((char*)msg->chnName,portName.c_str(),MAX_PORTNAME_LEN);
 
             std::string msgName;
-            bool calcRet=Usermanager->calcFrameName(portName,msg->option.FrOption.cycleCount,msg->m_Id,msgName);
-            if(calcRet)
+            int calcRet=Usermanager->calcFrameName(portName,msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+            if(!calcRet)
             {
                 strncpy(msg->frameName,msgName.c_str(),120);
             }

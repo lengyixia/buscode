@@ -175,8 +175,8 @@ PortBasic::RecvResult FlexrayPort::recvDataMessage(const SPData &data, const std
             }
             std::string msgName;
 
-            bool calcRet=Usermanager->calcFrameName(portName,msg->option.FrOption.cycleCount,msg->m_Id,msgName);
-            if(calcRet)
+            int calcRet=Usermanager->calcFrameName(portName,msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+            if(!calcRet)
             {
                 strncpy(msg->frameName,msgName.c_str(),120);
             }

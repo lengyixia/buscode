@@ -197,8 +197,8 @@ int PortBasic::readDataMessages(RxDataMessage *msg, c_uint32_t *realnum, std::ch
             strncpy((char*)msg[i].chnName,lastReadBuffer[i]->first.c_str(),MAX_PORTNAME_LEN);
 
             std::string msgName;
-            bool calcRet=Usermanager->calcFrameName(msg[i].chnName,msg[i].option.FrOption.cycleCount,msg[i].m_Id,msgName);
-            if(calcRet)
+            int calcRet=Usermanager->calcFrameName(msg[i].chnName,msg[i].option.FrOption.cycleCount,msg[i].m_Id,msgName);
+            if(!calcRet)
             {
                 strncpy(msg[i].frameName,msgName.c_str(),120);
             }
@@ -300,8 +300,8 @@ int PortBasic::readDataMessages(PRxMsgVec &vec, c_uint32_t *realnum, std::chrono
             strncpy(msg->chnName,lastReadBuffer[i]->first.c_str(),MAX_PORTNAME_LEN);
 
             std::string msgName;
-            bool calcRet=Usermanager->calcFrameName(lastReadBuffer[i]->first,msg->option.FrOption.cycleCount,msg->m_Id,msgName);
-            if(calcRet)
+            int calcRet=Usermanager->calcFrameName(lastReadBuffer[i]->first,msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+            if(!calcRet)
             {
                 strncpy(msg->frameName,msgName.c_str(),120);
             }
@@ -400,8 +400,8 @@ int PortBasic::readDataMessagesBlocked(RxDataMessage *msg, c_uint32_t *realnum, 
                 strncpy((char*)msg[index].chnName,pda->first.c_str(),MAX_PORTNAME_LEN);
 
                 std::string msgName;
-                bool calcRet=Usermanager->calcFrameName(pda->first,msg[index].option.FrOption.cycleCount,msg[index].m_Id,msgName);
-                if(calcRet)
+                int calcRet=Usermanager->calcFrameName(pda->first,msg[index].option.FrOption.cycleCount,msg[index].m_Id,msgName);
+                if(!calcRet)
                 {
                     strncpy(msg[index].frameName,msgName.c_str(),120);
                 }
@@ -519,8 +519,8 @@ int PortBasic::readDataMessagesBlocked(PRxMsgVec &vec, c_uint32_t *realnum, std:
                 }
 
                 std::string msgName;
-                bool calcRet=Usermanager->calcFrameName(pdu->first,msg->option.FrOption.cycleCount,msg->m_Id,msgName);
-                if(calcRet)
+                int calcRet=Usermanager->calcFrameName(pdu->first,msg->option.FrOption.cycleCount,msg->m_Id,msgName);
+                if(!calcRet)
                 {
                     strncpy(msg->frameName,msgName.c_str(),120);
                 }

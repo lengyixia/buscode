@@ -268,7 +268,7 @@ public:
    void* getDatabaseFuncAddr(const char *name);
 
    MODULE_HANDLE getBinLogHandle();
-   bool calcFrameName(const std::string& chnName,int,MessageID&,std::string& msgName);
+   int calcFrameName(const std::string& chnName,int,MessageID&,std::string& msgName);
    void setCalcCanE2eCallback(const string& name,CalcCanE2eCallbackFuncObj);
    CalcCanE2eCallbackFuncObj getCalcCanE2eCallback(const string& name);
 
