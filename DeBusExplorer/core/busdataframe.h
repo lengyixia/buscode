@@ -39,10 +39,6 @@ public:
     c_uint8_t m_linChecksum{0};
 
 private:
-    void fillCanDbFrameNameInfo();
-    void fillLinDbFrameNameInfo();
-    void fillFxrDbFrameNameInfo();
-
     void fillDbSigInfo();
     void fillCanDbSigInfo();
     void fillLinDbSigInfo();
