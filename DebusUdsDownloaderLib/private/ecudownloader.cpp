@@ -7,6 +7,7 @@
 #include <iostream>
 #include <Debus_Doip.h>
 #include <QDebug>
+#include <QElapsedTimer>
 
 const std::vector<char> DefaultSession = {0x10, 0x01};
 const std::vector<char> ProgrameSession = {0x10, 0x02};
@@ -55,6 +56,10 @@ int EcuDownLoader::startDownloader(DyUdsDownloadLib::ProgrammingNotifyFunc cb, D
     }
     if (m_downLoadThread.joinable())
         m_downLoadThread.join();
+    {
+        std::unique_lock l(infoMutex);
+        TaskRunInfoQueue=queue<TaskRunInfo>();
+    }
     runProgramCallback("###Task Start###", 0, DyUdsDownloadLib::ProgramState::TASK_RESTART);
     int ret = configChannelParameter();
     if (ret)
@@ -65,7 +70,9 @@ int EcuDownLoader::startDownloader(DyUdsDownloadLib::ProgrammingNotifyFunc cb, D
     m_isdownloadRunning = true;
     userStopDownLoad=false;
     m_downLoadThread = thread([this](){
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        /// @date: 2026.04.28 change by mahg
+        /// @brief:等待ECU唤醒
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
         int ret = beforeDownLoad();
         if (ret)
         {
@@ -144,6 +151,19 @@ string EcuDownLoader::getUsedChnName() const
 string EcuDownLoader::getWillUseChnName() const
 {
     return m_protocol==DyUdsDownloadLib::TransByDoCan?m_channelName:m_EcuiPAddr;
+}
+
+int EcuDownLoader::readOneRunInfo(uint64_t *timestamp, int *error, char *programeInfo, int programeInfoLen)
+{
+    std::unique_lock lock(infoMutex);
+    if(TaskRunInfoQueue.empty())
+        return NO_INFO_TOBE_READ;
+    auto info=TaskRunInfoQueue.front();
+    TaskRunInfoQueue.pop();
+    *timestamp=info.timestamp;
+    *error=info.error;
+    strncpy(programeInfo,info.infoStr.c_str(),programeInfoLen);
+    return DyUdsDownloadLib::SUCCESS;
 }
 
 int EcuDownLoader::configChannelParameter()
@@ -323,6 +343,8 @@ int EcuDownLoader::enterDownLoadSession()
     }
     else
     {
+        QElapsedTimer time;
+        time.start();
         ret = calcUdsKeyFromSeed(diagnoseParameter.unlockParameter.calcKeyDllPath.data(),
                                  (c_uint8_t*)responseData.data(),
                                  responseData.size(),
@@ -333,6 +355,7 @@ int EcuDownLoader::enterDownLoadSession()
                                  (c_uint8_t*)key.data(),
                                  key.size(),
                                  &keysize);
+        qDebug()<<"Calc key need:"<<time.elapsed()<<"ms";
         if (ret)
         {
             runProgramCallback("Calc Key fail", CALC_KEY_ERROR, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
@@ -343,9 +366,7 @@ int EcuDownLoader::enterDownLoadSession()
         reqData.push_back(0x27);
         reqData.push_back(diagnoseParameter.unlockParameter.unlockLevel+1);
         reqData.insert(reqData.end(), key.begin(), key.end());
-        std::cout << QTime::currentTime().toString("HH:mm:ss.zzz").toStdString() << std::endl;
         ret = sendReqWaitResp(reqData, responseData);
-        std::cout << QTime::currentTime().toString("HH:mm:ss.zzz").toStdString() << std::endl;
         if (ret || !responseData.size() || responseData[0] != 0x67)
         {
             runProgramCallback("Unlock fail", DyUdsDownloadLib::RESULT::ERROR_UNLOCK_FAIL, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
@@ -528,7 +549,7 @@ int EcuDownLoader::startDownLoad()
             }
 
         }
-
+        runProgramCallback("Transfer data success.", 0, DyUdsDownloadLib::ProgramState::PROGRAMMING);
         runProgramCallback("Download " + loadedFile.second->vbfPath + " success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
         if (loadedFile.second->vbfInfo.callAddr)
         {
@@ -581,7 +602,7 @@ int EcuDownLoader::startDownLoad()
             runProgramCallback("Run Check Valid Application Id Routine fail", CHECK_VALID_APPLICATIONID_ERROR, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
             return DyUdsDownloadLib::RESULT::CHECK_VALID_APPLICATIONID_ERROR;
         }
-        runProgramCallback("Application Check Valid Success.", CHECK_VALID_APPLICATIONID_ERROR, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+        runProgramCallback("Application Check Valid Success.", DyUdsDownloadLib::RESULT::SUCCESS, DyUdsDownloadLib::ProgramState::PROGRAMMING);
     }
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }
@@ -676,10 +697,24 @@ vector<char> EcuDownLoader::makeRoutingControlData(uint16_t routingId, int routi
 
 void EcuDownLoader::runProgramCallback(const string &errinfo, int ret, DyUdsDownloadLib::ProgramState state)
 {
+    using namespace std::chrono;
+    {
+        std::unique_lock l(infoMutex);
+        TaskRunInfoQueue.push(TaskRunInfo{});
+        TaskRunInfo& info=TaskRunInfoQueue.back();
+        info.timestamp=duration_cast<milliseconds>(
+                             system_clock::now().time_since_epoch()
+                             ).count();
+        info.infoStr=errinfo;
+        info.error=ret;
+    }
+
     m_noticeInformationCpp.name = m_taskName;
     m_noticeInformationCpp.runstate.error = ret;
-    std::unique_lock lock(smutex);
-    m_noticeInformationCpp.runstate.errorInfo = errinfo;
+    {
+        std::unique_lock lock(smutex);
+        m_noticeInformationCpp.runstate.errorInfo = errinfo;
+    }
     m_noticeInformationCpp.runstate.state = state;
     DyUdsDownloadLib::NoticeInformation m_noticeInformation;
     if (programmingCb)
@@ -860,7 +895,9 @@ int EcuDownLoader::beforeDownLoad()
 
 int EcuDownLoader::afterDownLoad()
 {
-    runProgramCallback("Start After Download Service.", DyUdsDownloadLib::RESULT::SUCCESS, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
+    auto userDefineService = pVbfDownLoaderManager->getUserServiceInFlush();
+    if(!userDefineService.serviceAfterFlush.empty())
+        runProgramCallback("Start After Download Service.", DyUdsDownloadLib::RESULT::SUCCESS, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
     auto& sessInfo=pVbfDownLoaderManager->getAPSRunSession();
     int ret;
     if(sessInfo.session==1)
@@ -883,7 +920,7 @@ int EcuDownLoader::afterDownLoad()
     // 执行刷写流程执行完之后用户自定义服务
     vector<char> req;
     vector<char> responseData;
-    auto userDefineService = pVbfDownLoaderManager->getUserServiceInFlush();
+
     for (auto &service: userDefineService.serviceAfterFlush)
     {
         req.clear();

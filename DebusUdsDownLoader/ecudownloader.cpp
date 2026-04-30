@@ -1,4 +1,5 @@
 ﻿#include "ecudownloader.h"
+#include "qscrollbar.h"
 #include "ui_ecudownloader.h"
 #include "Debus_CAN.h"
 #include "Debus_Common.h"
@@ -28,6 +29,7 @@ ECUDownloader::ECUDownloader(QWidget *parent)
     connect(this,&ECUDownloader::runDownLoadStepInfo,this,[=](const QString& info,int state,int ret)
     {
         ui->plainTextEdit->appendPlainText(info);
+        ui->plainTextEdit->verticalScrollBar()->setValue(ui->plainTextEdit->verticalScrollBar()->maximum());
         if(state ==  ProgramState::TASK_NOT_START) //刚开始
         {
             ui->plainTextEdit->setStyleSheet(defaultStyle);

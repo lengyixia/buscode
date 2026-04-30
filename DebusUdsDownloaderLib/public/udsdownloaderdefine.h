@@ -12,42 +12,47 @@ typedef uint64_t ProgrammingInstance;
 
 enum RESULT
 {
-    SUCCESS,
+    SUCCESS = 0,
     PARSE_VBF_ERROR,
     FIND_FILE_ERROR,
     LIB_INIT_ERROR,
     BLOCKINDEX_OUTOF_RANGE,
-    OPENCHANNEL_ERROR,
+    OPENCHANNEL_ERROR = 5,
     PORT_NAME_INVALID,
     PORT_MULTI_USED,
     CONFIG_CHANNEL_PARAMIT_ERROR = 8,
     ERROR_ENTER_DOWNLOAD_SESSION,
-    ERROR_REQUEST_UNLOCK_KEY,
+    ERROR_REQUEST_UNLOCK_KEY = 10,
     CALC_KEY_ERROR,
     ERROR_UNLOCK_FAIL,
     USERSERVICE_ERROR,
     ERROR_36xx,
-    ERROR_0x34,
+    ERROR_0x34 = 15,
     FIND_ECU_ERROR,
     TOP_FILE_MOVE_UP_FORBIDDEN,
     ENTER_PROGRAM_SESSION_FAIL,
-    ERASE_FAIL, CALC_CRC32_FAIL,
+    ERASE_FAIL,
+    CALC_CRC32_FAIL = 20,
     UNLOCK_FAIL,
     CALL_FAIL,
     NOENOUGH_SPACE,
     EREASE_ROUTINEID_INVALID,
-    CRC_ROUTINEID_INVALID,
+    CRC_ROUTINEID_INVALID = 25,
     ACTIVE_BOOTLOADER_ROUTINEID_INVALID,
     ERROR_0x37,
     DOWNLOAD_ISRUNNING,
 
     USER_STOP_OWNLOAD_TASK,
-    CHECK_PROGRAM_ID_ERROR,
+    CHECK_PROGRAM_ID_ERROR = 30,
     ENTER_DEFAULT_SESSION_ERROR,
     CONFIG_DIAGNOSE_PARAMIT_ERROR,
     START_AUTO_TESTER_PRESENT_ERROR,
     CHECK_VALID_APPLICATIONID_ERROR,
-    ENTER_EXTENDED_SESSION_FAIL,
+    ENTER_EXTENDED_SESSION_FAIL = 35,
+
+    NO_FILE_TO_BE_DOWNLOAD,
+    NO_INFO_TOBE_READ,
+
     //DOIP
     INVALID_ECU_IP_ADDR = 401,
 };
@@ -67,6 +72,7 @@ struct FilePgmParamit{
     bool needReEnterProSession; //是否需要重新进入编程会话
     char reserved[7];  //保留
 };
+
 
 enum TransProtocol{
   TransByDoCan,
@@ -169,8 +175,6 @@ struct UnlockParameterCpp
     string calcKeyVariant;
     string calcOption;
     vector<char> userKey;
-
-
 };
 
 struct DiagParamitCpp
@@ -201,11 +205,11 @@ struct UserServiceInFlush
 enum ProgramState{
     TASK_NOT_START=0,//未开始
     TASK_RESTART=TASK_NOT_START,//任务重新开始
-    BEFORE_PROGRAM,  //执行下载前的服务
-    PROGRAMMING,     //下载中
-    AFTER_PROGRAMMING, //执行下载后的服务
-    PROGRAME_BREAK, //下载因错误中断（或人工取消）
-    PROGRAME_SUCCESS    //下载成功
+    BEFORE_PROGRAM=1,  //执行下载前的服务
+    PROGRAMMING=2,     //下载中
+    AFTER_PROGRAMMING=3, //执行下载后的服务
+    PROGRAME_BREAK=4, //下载因错误中断（或人工取消）
+    PROGRAME_SUCCESS=5    //下载成功
 };
 
 struct ProgramRunState{

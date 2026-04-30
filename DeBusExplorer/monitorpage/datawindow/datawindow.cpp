@@ -77,33 +77,42 @@ DataWindow::DataWindow(QWidget *parent)
     connect(add, &QAction::triggered, this, &DataWindow::addSignal);
     connect(remove, &QAction::triggered, this, &DataWindow::deleteSignal);
 
-    time=new QTimer(this);
-    time->callOnTimeout(this,[&](){
+    checkValidTime=new QTimer(this);
+    checkValidTime->callOnTimeout(this,[&](){
         auto iter=delayTimeMap.begin();
+        setUpdatesEnabled(false); //批量刷新，先冻结页面显示
         for(;iter != delayTimeMap.end();iter++)
         {
+            quint64 curms=QDateTime::currentMSecsSinceEpoch();
             auto & pair=iter.value();
-            if(pair.first->isValid()&&pair.first->elapsed()>2000)
+            if(curms-pair.lastFrushTime>2000)
             {
-                pair.first->invalidate();
-                MLabel* lb=qobject_cast<MLabel*>(pair.second);
-                if(lb)
+                switch(pair.widgetType)
                 {
-                    lb->setState(boost::indeterminate);
+                case LedWidget:
+                {
+                   MLabel* lb=qobject_cast<MLabel*>(pair.widget);
+                    if(lb)
+                    {
+                        lb->setState(boost::indeterminate);
+                    }
                 }
-                else
+                break;
+                case ProgressBarWidget:
                 {
-                    MProgress* bar=qobject_cast<MProgress*>(pair.second);
+                    MProgress* bar=qobject_cast<MProgress*>(pair.widget);
                     if(bar)
                     {
                         bar->setEnable(false);
 
                     }
                 }
+                }
             }
         }
-    });
-    time->start(1000);
+        setUpdatesEnabled(true); //最后统一刷新
+    });   
+    checkValidTime->start(1000);
 
     refreshTimer.setInterval(100);
     qRegisterMetaType<std::shared_ptr<Cpp>>("std::shared_ptr<Cpp>");
@@ -115,6 +124,7 @@ DataWindow::DataWindow(QWidget *parent)
     connect(someIpManager, &SomeIpManager::sigRecvFieldValue, this, [this](ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes,int status){
         onSigRecvFieldValue(serviceId, method, QString(fieldName), status);
     });
+
     connect(someIpManager, &SomeIpManager::sigUpDateFieldData, this, [this](ServiceId serviceId,MethodId method,const QString& fieldName,int status){
         onSigRecvFieldValue(serviceId, method, QString(fieldName), status);
     });
@@ -238,9 +248,18 @@ void DataWindow::deleteSignal()
 
     const QString chnName = tableWidget->item(row,0)->text();
     const QString sigName = tableWidget->item(row,1)->text();
+    QString fname=sigName.split("-").at(0);
     const QString realName = chnName + ":" + sigName;
-    tableWidget->removeRow(row);
+    tableWidget->removeRow(row);   
     delayTimeMap.remove(realName);
+    QPair p{chnName,fname};
+    auto iter=m_dealingFrame.find(p);
+    if(iter!=m_dealingFrame.end())
+    {
+        iter->sigsAdded.remove(realName);
+        if(iter->sigsAdded.isEmpty())
+            m_dealingFrame.remove(p);
+    }
 
     //重新建立映射
     signalRowMap.clear();
@@ -294,6 +313,7 @@ void DataWindow::deleteAllsignal()
     }
     signalRowMap.clear();
     fieldRowMap.clear();
+    m_dealingFrame.clear();
 }
 
 void DataWindow::findSignal()
@@ -406,8 +426,7 @@ void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo
             MLabel* light=new MLabel;
             light->setAlignment(Qt::AlignCenter);
             tableWidget->setCellWidget(row,5,light);
-            QSTime time(new QElapsedTimer);
-            delayTimeMap.insert(realname,qMakePair(time,light));
+            delayTimeMap.insert(realname,Witem{light,LedWidget});
         }
         else
         {
@@ -418,8 +437,7 @@ void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo
             bar->setValue(percentage);
             bar->setEnable(false);
             tableWidget->setCellWidget(row,5,bar);
-            QSTime time(new QElapsedTimer);
-            delayTimeMap.insert(realname,qMakePair(time,bar));
+            delayTimeMap.insert(realname,Witem{bar,ProgressBarWidget});
         }
     }
     else
@@ -448,13 +466,14 @@ void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo
         tableWidget->setItem(row,2,new QTableWidgetItem(""));
         tableWidget->setItem(row,3,new QTableWidgetItem("-"));
         tableWidget->setItem(row,4,new QTableWidgetItem(QString::number(lowerLimit)));
+        QPair p(vname,siginfo.m_fileName);
+        m_dealingFrame[p].sigsAdded.insert(realname);
         if(lowerLimit==0&&upperLimit==1)
         {
             MLabel* light=new MLabel;
             light->setAlignment(Qt::AlignCenter);
             tableWidget->setCellWidget(row,5,light);
-            QSTime time(new QElapsedTimer);
-            delayTimeMap.insert(realname,qMakePair(time,light));
+            delayTimeMap.insert(realname,Witem{light,LedWidget});
         }
         else
         {
@@ -465,8 +484,7 @@ void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo
             bar->setValue(percentage);
             bar->setEnable(false);
             tableWidget->setCellWidget(row,5,bar);
-            QSTime time(new QElapsedTimer);
-            delayTimeMap.insert(realname,qMakePair(time,bar));
+            delayTimeMap.insert(realname,Witem{bar,ProgressBarWidget});
         }
     }
 }
@@ -481,22 +499,26 @@ void DataWindow::onDataFrameReadyRead(const PDataFrames &dataframes)
 {
     for(const auto &dataframe: *dataframes)
     {
-        m_dealingFrame.append(dataframe);
+        QPair key(dataframe->vChnName,dataframe->getFrameName());
+        if(m_dealingFrame.contains(key))
+        {
+            m_dealingFrame[key].framedata=dataframe;
+        }
     }
 }
 
 void DataWindow::processData()
 {
-    for(auto dealingFrame: m_dealingFrame)
+    setUpdatesEnabled(false);
+    for(auto& dealingFrame: m_dealingFrame)
     {
-        auto& mp{dealingFrame->getSigMap()};
+        auto& mp{dealingFrame.framedata->getSigMap()};
         for(auto it = mp.begin();it!=mp.end();++it)
         {
-            appendOneSignal(QString("%1:%2-%3").arg(dealingFrame->vChnName,dealingFrame->getFrameName(),it.key()),it.value());
+            appendOneSignal(QString("%1:%2-%3").arg(dealingFrame.framedata->vChnName,dealingFrame.framedata->getFrameName(),it.key()),it.value());
         }
     }
 
-    m_dealingFrame.clear();
     m_mutex.lock();
     auto dealingFields{m_dealingField};
     m_dealingField.clear();
@@ -517,14 +539,10 @@ void DataWindow::processData()
             QWidget* cell=tableWidget->cellWidget(row,5);
             MLabel *label=qobject_cast<MLabel*>(cell);
 
-            QSTime tm=delayTimeMap.value(realname).first;
-            if(!tm.isNull())
-            {
-                if(!tm.data()->isValid())
-                    tm->start();
-                else
-                    tm->restart();
-            }
+            auto iter=delayTimeMap.find(realname);
+            if(iter!=delayTimeMap.end())
+                iter.value().lastFrushTime=QDateTime::currentMSecsSinceEpoch();
+
             auto cpp=sigItem->data(RESTORE_CPPSTRUCT).value<std::shared_ptr<Cpp>>();
             if(!cpp)
                 return;
@@ -548,6 +566,7 @@ void DataWindow::processData()
             }
         }
     }
+    setUpdatesEnabled(true);
 
 }
 
@@ -561,14 +580,9 @@ void DataWindow::appendOneSignal(const QString &sigName, const SigValueInfo &sig
     QWidget* cell=tableWidget->cellWidget(index,5);
     MLabel *label=qobject_cast<MLabel*>(cell);
 
-    QSTime tm=delayTimeMap.value(sigName).first;
-    if(!tm.isNull())
-    {
-        if(!tm.data()->isValid())
-            tm->start();
-        else
-            tm->restart();
-    }
+    auto iter=delayTimeMap.find(sigName);
+    if(iter!=delayTimeMap.end())
+        iter.value().lastFrushTime=QDateTime::currentMSecsSinceEpoch();
     if(label)
     {
         label->setState(sigInfo.rawValue==1?true:false);
@@ -612,7 +626,7 @@ void MLabel::setState(boost::logic::tribool tribool)
    if(tribool.value!=value.value)
    {
       value=tribool;
-      setPixmap(boost::logic::indeterminate(value)?(*grey()):(value==true?(*green()):(*red())));
+      setPixmap(boost::logic::indeterminate(value)?(*grey):(value==true?(*green):(*red)));
    }
 }
 
@@ -647,7 +661,6 @@ void MProgress::setMaximum(int max)
 
 void MProgress::setValue(unsigned int toValue)
 {
-    //qDebug()<<"toValue:"<<toValue;
    if(currentVlaue!=toValue)
    {
       currentVlaue=toValue;

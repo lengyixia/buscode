@@ -222,14 +222,9 @@ const QMap<QString, SigValueInfo> &BusDataFrame::getSigMap()
   return sigMap;
 }
 
-const QString &BusDataFrame::getFrameName()
+QString BusDataFrame::getFrameName()
 {
-    if(!frameNameHasAnlasis)
-    {
-        frameNameHasAnlasis=true;
-        fillDbFrameNameInfo();
-    }
-    return frameName;
+    return QString(rxMsg->frameName);
 }
 
 void BusDataFrame::sendMessage()
@@ -249,82 +244,6 @@ QString BusDataFrame::getLinChecksum()
     else
     {
         return "";
-    }
-}
-
-
-void BusDataFrame::fillDbFrameNameInfo()
-{
-    if(rxMsg->protocol == BusCAN) fillCanDbFrameNameInfo();
-    else if(rxMsg->protocol == BusLIN) fillLinDbFrameNameInfo();
-    else if(rxMsg->protocol == BusFLEXRAY) fillFxrDbFrameNameInfo();
-}
-
-void BusDataFrame::fillCanDbFrameNameInfo()
-{
-    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(CAN,vChnName));
-    if(isArxml)
-    {
-        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getCanAutosarArxmlHandle(vChnName);
-        if(!AutosarArxmlHandle)
-            return;
-        auto frame=AutosarArxmlHandle->getCanFrameById(rxMsg->m_Id.canId);
-        if(!frame)
-            return;
-        frameName = frame->name.data();
-    }
-    else
-    {
-        auto dbcMsg = AppSingleton<DataBaseManager>::instance().getDbcMessagePtr(vChnName,rxMsg->m_Id.canId);
-        if(!dbcMsg) return;
-        frameName = dbcMsg->name;
-    }
-}
-
-void BusDataFrame::fillLinDbFrameNameInfo()
-{
-    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(LIN,vChnName));
-    if(isArxml)
-    {
-        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getLinAutosarArxmlHandle(vChnName);
-        if(!AutosarArxmlHandle)
-            return;
-        auto frame=AutosarArxmlHandle->getLinFrameById(rxMsg->m_Id.linId.linId);
-        if(!frame)
-            return;
-        frameName=frame->name.data();
-    }
-    else
-    {
-        auto ldfFrame = AppSingleton<DataBaseManager>::instance().getLdfFrame(vChnName,rxMsg->m_Id.linId.linId);
-        if(!ldfFrame) return;
-        frameName = ldfFrame->name();
-    }
-}
-
-void BusDataFrame::fillFxrDbFrameNameInfo()
-{
-    bool isArxml=AppSingleton<DataBaseManager>::instance().isLoadArxml(Channel(FLEXRAY,vChnName));
-    if(isArxml)
-    {
-        auto AutosarArxmlHandle=AppSingleton<DataBaseManager>::instance().getFlexrayAutosarArxmlHandle(vChnName);
-        if(!AutosarArxmlHandle)
-            return;
-        auto fbFrame=AutosarArxmlHandle->getFbFrame(rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
-        if(!fbFrame)
-            return;
-        frameName = fbFrame->name.data();
-        rxMsg->m_Id.flexrayId.offset = fbFrame->offset;
-        rxMsg->m_Id.flexrayId.repetition = fbFrame->repetation;
-    }
-    else
-    {
-        auto fxrFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(vChnName,rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
-        if(!fxrFrame) return;
-
-        frameName = fxrFrame->name();
-        rxMsg->m_Id.flexrayId.offset = fxrFrame->m_baseCycle;
-        rxMsg->m_Id.flexrayId.repetition = fxrFrame->m_cycleRepetition;
     }
 }
 
@@ -498,27 +417,8 @@ void BusDataFrame::sendCanMessage()
     message.data = rxMsg->data.normalLenData;
     memcpy(&message.option,&rxMsg->option,sizeof(message.option));
 
-    //回放的时候解析出来的数据已经包含e2e数据，不需要再进行计算
-//    auto rawData = QByteArray(reinterpret_cast<const char*>(rxMsg->data), rxMsg->dataLeng);
-//    auto network = AppSingleton<DataBaseManager>::instance().getDbcNetwork(vChnName);
-//    if(network)
-//    {
-
-//        network->e2eVerification(rxMsg->m_Id.canId,rawData,AppSingleton<ProjectObject>::instance().e2ePram.poly,
-//                                 AppSingleton<ProjectObject>::instance().e2ePram.init,
-//                                 AppSingleton<ProjectObject>::instance().e2ePram.xorout);
-
-//        message.dataLen = rawData.length();
-//        message.data = new c_uint8_t[rawData.size()];
-//        memcpy(message.data, rawData.constData(), rawData.size());
-//    }
-
     SendMsg(realChannel.toLatin1().data(),&message);
 
-//    if (network)
-//    {
-//        delete[] message.data;
-//    }
 }
 
 void BusDataFrame::sendLinMessage()
@@ -541,14 +441,7 @@ void BusDataFrame::sendFxrMessage()
     quint8 offset = 0;
     quint8 repetition = 1;
     auto fxrFrame = AppSingleton<DataBaseManager>::instance().getFbFrame(vChnName,rxMsg->m_Id.flexrayId.slotId,rxMsg->option.FrOption.cycleCount);
-    /// @date: 2024.08.28 change by mahg
-    /// @brief:数据库中找不到的帧不发送
-//    if(fxrFrame)
-//    {
-//        offset = fxrFrame->m_baseCycle;
-//        repetition = fxrFrame->m_cycleRepetition;
-//    }
-    //改为
+
     if(!fxrFrame)
         return;
     offset = fxrFrame->m_baseCycle;

@@ -342,6 +342,9 @@ int VbfDownLoaderManager::setTransportParams(DyUdsDownloadLib::ProgrammingInstan
 
 int VbfDownLoaderManager::startDownLoad(DyUdsDownloadLib::ProgrammingInstance ins, DyUdsDownloadLib::ProgrammingNotifyFunc cb, DyUdsDownloadLib::DownloadProgressFunc progressCb)
 {
+    if(m_programFileList.empty())
+        return NO_FILE_TO_BE_DOWNLOAD;
+
     EcuDownLoaderPtr insPtr(nullptr);
     for (auto &ecuInstance: m_configEcu)
     {
@@ -437,6 +440,18 @@ int VbfDownLoaderManager::getDownloadTaskRunState(DyUdsDownloadLib::ProgrammingI
         {
             it->second->getRunState(*state,*err,*progress,info,InfoLen);
             return DyUdsDownloadLib::RESULT::SUCCESS;
+        }
+    }
+    return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
+}
+
+int VbfDownLoaderManager::getDownloadTaskRunInfo(ProgrammingInstance ins, uint64_t *timestamp, int *error, char *programeInfo, int programeInfoLen)
+{
+    for (auto it = m_configEcu.begin(); it != m_configEcu.end(); it++)
+    {
+        if (it->first == ins)
+        {
+            return it->second->readOneRunInfo(timestamp,error,programeInfo,programeInfoLen);
         }
     }
     return DyUdsDownloadLib::RESULT::FIND_ECU_ERROR;
