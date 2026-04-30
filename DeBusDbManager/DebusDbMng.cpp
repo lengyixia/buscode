@@ -1250,21 +1250,59 @@ int dbMkStartSendFrFrameCmd(FileHandle handle, const char *frameName, int index,
 }
 
 
-int dbGetFrFrameInfo(FileHandle handle, const char *frameName, FibexFrameInfo *msgInfo)
+int dbGetFrameInfo(FileHandle handle, const char *frameName, DbFrameInfo *msgInfo)
 {
-    auto pf=DatabaseMap.contains(handle);
-    if(!pf)
+    auto protocl=DatabaseMap.value(handle,UNRESPECT);
+    switch(protocl)
+    {
+    case CAN:
+    {
+        return static_cast<DbcFrames*>(handle)->getFrameInfo(frameName,msgInfo);
+    }
+    break;
+    case LIN:
+    {
+        return static_cast<LdfFrames*>(handle)->getFrameInfo(frameName,msgInfo);
+    }
+    break;
+    case FR:
+        return static_cast<ChnFibex*>(handle)->getFrFrameInfo(frameName,msgInfo);
+        break;
+
+    default:
         return DATABASE_NOT_LOADED;
-    return static_cast<ChnFibex*>(handle)->getFrFrameInfo(frameName,msgInfo);
+        break;
+    }
+
+    return DATABASE_NOT_LOADED;
 }
 
-int dbGetFrSignalInfo(FileHandle handle, const char *signalName, FibexSignalInfo *sigInfo)
+int dbGetSignalInfo(FileHandle handle, const char* frameName,const char *signalName, DbSignalInfo *sigInfo)
 {
 
-    auto pf=DatabaseMap.contains(handle);
-    if(!pf)
+    auto protocl=DatabaseMap.value(handle,UNRESPECT);
+    switch(protocl)
+    {
+    case CAN:
+    {
+        return static_cast<DbcFrames*>(handle)->getSignalInfo(frameName,signalName,sigInfo);
+    }
+    break;
+    case LIN:
+    {
+        return static_cast<LdfFrames*>(handle)->getSignalInfo(frameName,signalName,sigInfo);
+    }
+    break;
+    case FR:
+        return static_cast<ChnFibex*>(handle)->getFrSignalInfo(frameName,signalName,sigInfo);
+        break;
+
+    default:
         return DATABASE_NOT_LOADED;
-    return static_cast<ChnFibex*>(handle)->getFrSignalInfo(signalName,sigInfo);
+        break;
+    }
+
+    return DATABASE_NOT_LOADED;
 }
 
 

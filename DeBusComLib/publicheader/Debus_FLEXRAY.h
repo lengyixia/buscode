@@ -554,26 +554,7 @@ DEBUS_EXPORT int  GetFrSignalsInFrame(const char* chnName,
                                            char signalNames[][120],
                                            int *length);
 
-/*!
- * Get a FR frame's detail paramitor.
- * \param@in chnName: the chn's name to operate,which is a string end with '\0'
- * \param@in frameName: the frame name to be check.
- * \param@in/out msgInfo: a pionter of a FibexFrameInfo to  put paramitor in it.
- * \return Function execution result，see ReturnCode defined.
- * */
-DEBUS_EXPORT int  GetFrFrameInfo(const char* chnName,
-                                      const char* frameName,
-                                      FibexFrameInfo *msgInfo);
-/*!
- * Get a FR frame's detail paramitor.
- * \param@in chnName: the chn's name to operate,which is a string end with '\0'
- * \param@in signalName: the signal name to be check.
- * \param@in/out signalInfo: a pionter of a FibexSignalInfo to  put paramitor in it.
- * \return Function execution result，see ReturnCode defined.
- * */
-DEBUS_EXPORT int  GetFrSignalInfo(const char* chnName,
-                                       const char* signalName,
-                                       FibexSignalInfo *signalInfo);
+
 
 #ifdef __cplusplus
 }

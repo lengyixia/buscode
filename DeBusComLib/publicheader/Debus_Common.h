@@ -691,6 +691,31 @@ DEBUS_EXPORT int calcUdsKeyFromSeed(const char* dllPath,
                                         c_uint16_t* actrualkeyLen);
 
 
+//数据库操作
+
+/*!
+ * Get a FR frame's detail paramitor.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in frameName: the frame name to be check.
+ * \param@in/out msgInfo: a pionter of a FibexFrameInfo to  put paramitor in it.
+ * \return Function execution result，see ReturnCode defined.
+ * */
+DEBUS_EXPORT int  GetDbFrameInfo(const char* chnName,
+                                const char* frameName,
+                                DbFrameInfo *msgInfo);
+/*!
+ * Get a FR frame's detail paramitor.
+ * \param@in chnName: the chn's name to operate,which is a string end with '\0'
+ * \param@in signalName: the signal name to be check.
+ * \param@in/out signalInfo: a pionter of a FibexSignalInfo to  put paramitor in it.
+ * \return Function execution result，see ReturnCode defined.
+ * */
+DEBUS_EXPORT int  GetDbSignalInfo(const char* chnName,
+                                 const char* frameName,
+                                 const char* signalName,
+                                 DbSignalInfo *signalInfo);
+
+
 #ifdef __cplusplus
 } // extern "C"
 #endif

@@ -227,12 +227,12 @@ int wbGetFrSignalsInFrame(const char *chnName, const char *frameName, char signa
     return GetFrSignalsInFrame(chnName, frameName, signalNames, length);
 }
 
-int wbGetFrFrameInfo(const char *chnName, const char *frameName, FibexFrameInfo *msgInfo)
+int wbGetFrFrameInfo(const char *chnName, const char *frameName, DbFrameInfo *msgInfo)
 {
-    return GetFrFrameInfo(chnName, frameName,msgInfo);
+    return GetDbFrameInfo(chnName, frameName,msgInfo);
 }
 
-int wbGetFrSignalInfo(const char *chnName, const char *signalName, FibexSignalInfo *signalInfo)
+int wbGetFrSignalInfo(const char *chnName, const char *fname,const char *signalName, DbSignalInfo *signalInfo)
 {
-    return GetFrSignalInfo(chnName, signalName, signalInfo);
+    return GetDbSignalInfo(chnName, fname,signalName, signalInfo);
 }

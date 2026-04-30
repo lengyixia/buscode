@@ -161,12 +161,13 @@ typedef void* FileHandle;
                                                     );
 
 
-    int DEBUS_DATABASE_EXPORT dbGetFrFrameInfo(FileHandle handle,
+    int DEBUS_DATABASE_EXPORT dbGetFrameInfo(FileHandle handle,
                          const char* frameName,
-                         FibexFrameInfo *msgInfo);
-    int DEBUS_DATABASE_EXPORT dbGetFrSignalInfo(FileHandle handle,
+                         DbFrameInfo *msgInfo);
+    int DEBUS_DATABASE_EXPORT dbGetSignalInfo(FileHandle handle,
+                          const char* frameName,
                           const char* signalName,
-                          FibexSignalInfo *signalInfo);
+                          DbSignalInfo *signalInfo);
 
 
 

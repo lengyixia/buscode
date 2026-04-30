@@ -61,6 +61,8 @@ public:
     int setFrameE2eOption(const QString&,const CanE2EOption*);
     int calcFrameE2eData(const QString&, int rollCount, uint8_t *data, int dataLen);
     void CalcCanMsgById(int, const MessageID &, std::string & msgName);
+    int getFrameInfo(const QString&,DbFrameInfo* msgInfo);
+    int getSignalInfo(const QString&,const QString&,DbSignalInfo* msgInfo);
 private:
     Vector::DBC::DbcFile * pDbcFile=nullptr;
     AutosarArxmlHandle* autosarArxmlFile=nullptr;

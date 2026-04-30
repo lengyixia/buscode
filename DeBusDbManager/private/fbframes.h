@@ -37,8 +37,8 @@ public://funcitons
      void getAllFrameNamesInEcu(const QString& ecuname,QStringList& list,bool idOut);
      void getAllSignalNames(QStringList& list);
      int getSigsInFrame(const QString& frameName,QStringList& list);
-     int getFrFrameInfo(const QString& frameName, FibexFrameInfo *info);
-     int getFrSignalInfo(const QString& sigName, FibexSignalInfo *info);
+     int getFrFrameInfo(const QString& frameName, DbFrameInfo *info);
+     int getFrSignalInfo(const QString &frameName, const QString& sigName, DbSignalInfo *info);
      int getFrMsgIdByName(const QString& frameName,MessageID &id);
      void CalcFrMesageId(int,DeBusDevice::MessageID& id,std::string& framename);
 

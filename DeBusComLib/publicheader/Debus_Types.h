@@ -801,7 +801,7 @@ typedef struct{
     fr_NodeParameters    frNodePara;
 }Fr_ControllerParamit;
 
-struct FibexSignalInfo
+struct DbSignalInfo
 {
     char name[SIGNAME_LEN];
     char description[SIGDESP_LEN];
@@ -818,20 +818,17 @@ struct FibexSignalInfo
     c_uint8_t receiversNum;
 };
 
-struct FibexFrameInfo
+struct DbFrameInfo
 {
-    c_uint32_t slotId;
-    c_uint16_t baseCycle;
-    c_uint16_t cycleRepetition;
-    c_uint16_t cycleCounter;
+    MessageID id;
     c_uint32_t cycleTime;
     bool isTimeTriggered;
     char name[FRAMENAME_LEN];
     char transmitter[FRAMENODE_LEN];
     char receivers[FRAMERCV_NUM][FRAMENODE_LEN];
     c_uint8_t receiverNum;
-    FibexSignalInfo signalsList[FRAMESIG_NUM];
-    c_uint8_t signalsNum;
+    DbSignalInfo signalsList[FRAMESIG_NUM];
+    c_uint16_t signalsNum;
 };
 
 

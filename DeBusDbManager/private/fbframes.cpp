@@ -1034,7 +1034,7 @@ int ChnFibex::getSigsInFrame(const QString &frameName, QStringList &list)
     return OTHER_UNKNOWN_ERROR;
 }
 
-int ChnFibex::getFrFrameInfo(const QString &frameName, FibexFrameInfo *msgInfo)
+int ChnFibex::getFrFrameInfo(const QString &frameName, DbFrameInfo *msgInfo)
 {
     if(fibexFile){
         bool isInOneNode = false;
@@ -1043,20 +1043,19 @@ int ChnFibex::getFrFrameInfo(const QString &frameName, FibexFrameInfo *msgInfo)
             if (iter.value().outputFrames.contains(frameName)) {
                 isInOneNode = true;
                 ASAM::FIBEX::FBFrame* FbFrame = iter.value().outputFrames[frameName];
-                msgInfo->baseCycle = FbFrame->m_baseCycle;
-                msgInfo->cycleCounter = FbFrame->m_cycleCounter;
-                msgInfo->cycleRepetition = FbFrame->m_cycleRepetition;
+                msgInfo->id.flexrayId.offset = FbFrame->m_baseCycle;
+                msgInfo->id.flexrayId.repetition=FbFrame->m_cycleRepetition;
                 msgInfo->cycleTime = FbFrame->m_cycleTime;
 
                 memset(msgInfo->name, 0, sizeof(msgInfo->name));
                 memcpy(msgInfo->name, FbFrame->name().toUtf8().data(), FbFrame->name().size() + 1);
-                msgInfo->slotId = FbFrame->m_slotId;
+                msgInfo->id.flexrayId.slotId = FbFrame->m_slotId;
                 msgInfo->isTimeTriggered = FbFrame->m_isTimeTriggered;
                 memset(msgInfo->transmitter, 0, sizeof(msgInfo->transmitter));
                 memcpy(msgInfo->transmitter, iter.key().toUtf8().data(), iter.key().size() + 1);
                 quint8 signalNum = 0;
                 for (auto& pSignal : FbFrame->m_signals) {
-                    FibexSignalInfo sigInfo;
+                    DbSignalInfo& sigInfo=msgInfo->signalsList[signalNum];
                     pSignal->getSigCurRawValue(sigInfo.defaultValue);
                     memset(sigInfo.description, 0, sizeof(sigInfo.description));
                     memcpy(sigInfo.description, pSignal->description().toUtf8().data(), pSignal->description().size() + 1);
@@ -1082,7 +1081,6 @@ int ChnFibex::getFrFrameInfo(const QString &frameName, FibexFrameInfo *msgInfo)
                         k++;
                     }
                     sigInfo.receiversNum = k;
-                    msgInfo->signalsList[signalNum] = sigInfo;
                     signalNum++;
                 }
                 msgInfo->signalsNum = signalNum;
@@ -1096,20 +1094,19 @@ int ChnFibex::getFrFrameInfo(const QString &frameName, FibexFrameInfo *msgInfo)
         if (!isInOneNode) {
             if (FBFramesInfoMap.contains(frameName)) {
                 ASAM::FIBEX::FBFrame* FbFrame = FBFramesInfoMap[frameName];
-                msgInfo->baseCycle = FbFrame->m_baseCycle;
-                msgInfo->cycleCounter = FbFrame->m_cycleCounter;
-                msgInfo->cycleRepetition = FbFrame->m_cycleRepetition;
+                msgInfo->id.flexrayId.offset = FbFrame->m_baseCycle;
+                msgInfo->id.flexrayId.repetition=FbFrame->m_cycleRepetition;
                 msgInfo->cycleTime = FbFrame->m_cycleTime;
 
                 memset(msgInfo->name, 0, sizeof(msgInfo->name));
                 memcpy(msgInfo->name, FbFrame->name().toUtf8().data(), FbFrame->name().size() + 1);
-                msgInfo->slotId = FbFrame->m_slotId;
+                msgInfo->id.flexrayId.slotId = FbFrame->m_slotId;
                 msgInfo->isTimeTriggered = FbFrame->m_isTimeTriggered;
                 memset(msgInfo->transmitter, 0, sizeof(msgInfo->transmitter));
                 //memcpy(msgInfo->transmitter, iter.key().toUtf8().data(), iter.key().size() + 1);  //未定义在结点内的消息，没有tx
                 quint8 signalNum = 0;
                 for (auto& pSignal : FbFrame->m_signals) {
-                    FibexSignalInfo sigInfo;
+                    DbSignalInfo& sigInfo=msgInfo->signalsList[signalNum];
                     pSignal->getSigCurRawValue(sigInfo.defaultValue);
                     memset(sigInfo.description, 0, sizeof(sigInfo.description));
                     memcpy(sigInfo.description, pSignal->description().toUtf8().data(), pSignal->description().size() + 1);
@@ -1135,7 +1132,6 @@ int ChnFibex::getFrFrameInfo(const QString &frameName, FibexFrameInfo *msgInfo)
                         k++;
                     }
                     sigInfo.receiversNum = k;
-                    msgInfo->signalsList[signalNum] = sigInfo;
                     signalNum++;
                 }
                 msgInfo->signalsNum = signalNum;
@@ -1149,12 +1145,14 @@ int ChnFibex::getFrFrameInfo(const QString &frameName, FibexFrameInfo *msgInfo)
     return OTHER_UNKNOWN_ERROR;
 }
 
-int ChnFibex::getFrSignalInfo(const QString &sigName, FibexSignalInfo *sigInfo)
+int ChnFibex::getFrSignalInfo(const QString& frameName,const QString &sigName, DbSignalInfo *sigInfo)
 {
     if(fibexFile){
          quint8 k = 0;
         for (auto iter = FBFrmsInNodeMap.cbegin(); iter != FBFrmsInNodeMap.cend(); iter++) {
             for (auto pFrame : iter.value().outputFrames) {
+                if(pFrame->name()!=frameName)
+                    continue;
                 for (auto& pSignal : pFrame->m_signals) {
                     if (pSignal->name()== sigName) {
                         pSignal->getSigCurRawValue(sigInfo->defaultValue);
@@ -1185,6 +1183,8 @@ int ChnFibex::getFrSignalInfo(const QString &sigName, FibexSignalInfo *sigInfo)
             }
 
             for (auto& pFrame : iter.value().inputFrames) {
+                if(pFrame->name()!=frameName)
+                    continue;
                 for (auto& pSignal : pFrame->m_signals) {
                     if (pSignal->name() == sigName) {
                         memset(sigInfo->receivers[k], 0, sizeof(sigInfo->receivers[k]));

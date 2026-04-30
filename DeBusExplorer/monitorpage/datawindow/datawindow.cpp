@@ -420,7 +420,8 @@ void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo
         tableWidget->setItem(row,2,new QTableWidgetItem(""));
         tableWidget->setItem(row,3,new QTableWidgetItem(unit.isEmpty()?"-":unit));
         tableWidget->setItem(row,4,new QTableWidgetItem(QString::number(rawvalue,'f',6)));
-
+        QPair p(vname,siginfo.m_fileName);
+        m_dealingFrame[p].sigsAdded.insert(realname);
         if(min==0 && max==1)
         {
             MLabel* light=new MLabel;
@@ -466,8 +467,7 @@ void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo
         tableWidget->setItem(row,2,new QTableWidgetItem(""));
         tableWidget->setItem(row,3,new QTableWidgetItem("-"));
         tableWidget->setItem(row,4,new QTableWidgetItem(QString::number(lowerLimit)));
-        QPair p(vname,siginfo.m_fileName);
-        m_dealingFrame[p].sigsAdded.insert(realname);
+
         if(lowerLimit==0&&upperLimit==1)
         {
             MLabel* light=new MLabel;

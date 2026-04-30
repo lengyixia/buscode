@@ -28,6 +28,8 @@ public:
     int setSigPhyValueToFrameRaw(const QString frameName, const QString sigName, double value,uint8_t *data,const uint16_t len);
     int setSigRawValueToFrameRaw(const QString frameName, const QString sigName, uint64_t value,uint8_t *data,const uint16_t len);
     void CalcLinMsgById(int,const MessageID &, std::string & msgName);
+    int getFrameInfo(const QString&,DbFrameInfo* msgInfo);
+    int getSignalInfo(const QString&,const QString&,DbSignalInfo* msgInfo);
 private:
     ASAM::LDF::File* ldfFile=nullptr;
     AutosarArxmlHandle* autosarArxmlFile=nullptr;
