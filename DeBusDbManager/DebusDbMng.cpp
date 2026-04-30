@@ -25,8 +25,6 @@ enum FlexRayParamCategory {
 };
 
 
-
-
 enum FlexRayClusterParamIndex {
     eFrCp_gColdstartAttempts                = 0x00,
     eFrCp_gdActionPointOffset               = 0x01,
@@ -189,8 +187,6 @@ std::vector<uint8_t> buildFlexRayCmdSetParam(quint8 category, quint8 id, quint64
 }
 
 
-
-
 int dbGetFilePtr(FileHandle handle, PFibex *pfibex, int *type)
 {
     if(!pfibex)
@@ -229,7 +225,7 @@ int dbGetDatabaseEcuList(FileHandle handle, char *ecuName, c_uint16_t length)
         if(ret)
             return ret;
         if(type)
-            return TYPE_NOT_SUPPORT;
+            return TEMPORARILY_UNSUPPORTED_FEATURE;
         Vector::DBC::DbcFile* file=static_cast<Vector::DBC::DbcFile*>(p);
         if(file->filename().isEmpty())
             return OPEN_DATABASE_FILE_FAIL;
@@ -480,7 +476,7 @@ int dbGetAllFrameNamesInDb(FileHandle handle, char msgsName[][FRAMENAME_LEN], in
         if(ret)
             return ret;
         if(type)
-            return TYPE_NOT_SUPPORT;
+            return TEMPORARILY_UNSUPPORTED_FEATURE;
         Vector::DBC::DbcFile* file=static_cast<Vector::DBC::DbcFile*>(p);
         if(file->filename().isEmpty())
             return OPEN_DATABASE_FILE_FAIL;
@@ -536,7 +532,7 @@ int dbGetAllFrameNamesInEcu(FileHandle handle, const char *ecuName, char msgsNam
         if(ret)
             return ret;
         if(type)
-            return TYPE_NOT_SUPPORT;
+            return TEMPORARILY_UNSUPPORTED_FEATURE;
         Vector::DBC::DbcFile* file=static_cast<Vector::DBC::DbcFile*>(p);
         if(file->filename().isEmpty())
             return OPEN_DATABASE_FILE_FAIL;
@@ -601,7 +597,7 @@ int dbGetAllSignalNames(FileHandle handle, char signalNames[][SIGNAME_LEN], int 
         if(ret)
             return ret;
         if(type)
-            return TYPE_NOT_SUPPORT;
+            return TEMPORARILY_UNSUPPORTED_FEATURE;
         Vector::DBC::DbcFile* file=static_cast<Vector::DBC::DbcFile*>(p);
         if(file->filename().isEmpty())
             return OPEN_DATABASE_FILE_FAIL;
@@ -652,7 +648,7 @@ int dbGetSignalsInFrame(FileHandle handle, const char *frameName, char signalNam
         if(ret)
             return ret;
         if(type)
-            return TYPE_NOT_SUPPORT;
+            return TEMPORARILY_UNSUPPORTED_FEATURE;
         Vector::DBC::DbcFile* file=static_cast<Vector::DBC::DbcFile*>(p);
         if(file->filename().isEmpty())
             return OPEN_DATABASE_FILE_FAIL;
@@ -735,7 +731,7 @@ int dbSaveEcuParaToFile(FileHandle handle, const char *ecuName, const char *file
     if(ret)
         return ret;
     if(type)
-        return TYPE_NOT_SUPPORT;
+        return TEMPORARILY_UNSUPPORTED_FEATURE;
     ASAM::FIBEX::File* file=static_cast<ASAM::FIBEX::File*>(f);
     if(file->fibex()==nullptr)
         return OPEN_DATABASE_FILE_FAIL;
@@ -1057,7 +1053,7 @@ int dbMkSetFrProtocolParaCmd(FileHandle handle, const char *ecuname, c_uint8_t t
     if(ret)
         return ret;
     if(type)
-        return TYPE_NOT_SUPPORT;
+        return TEMPORARILY_UNSUPPORTED_FEATURE;
     ASAM::FIBEX::File* file=static_cast<ASAM::FIBEX::File*>(f);
     auto cluster=file->fibex()->getFirstCluster();
     if(!cluster||!cluster->m_frCluster)
@@ -1426,7 +1422,7 @@ int dbLoadDatabase(const char *path, c_uint8_t protocol, FileHandle *filehandle)
     }
     default: break;
     }
-    return TYPE_NOT_SUPPORT;
+    return TEMPORARILY_UNSUPPORTED_FEATURE;
 }
 
 int dbUnloadDatabase(FileHandle handle)

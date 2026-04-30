@@ -512,11 +512,14 @@ void DataWindow::processData()
     setUpdatesEnabled(false);
     for(auto& dealingFrame: m_dealingFrame)
     {
+        if(!dealingFrame.framedata)
+            continue;
         auto& mp{dealingFrame.framedata->getSigMap()};
         for(auto it = mp.begin();it!=mp.end();++it)
         {
             appendOneSignal(QString("%1:%2-%3").arg(dealingFrame.framedata->vChnName,dealingFrame.framedata->getFrameName(),it.key()),it.value());
         }
+        dealingFrame.framedata.reset();
     }
 
     m_mutex.lock();
