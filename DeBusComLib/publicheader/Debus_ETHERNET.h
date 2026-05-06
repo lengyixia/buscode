@@ -118,8 +118,13 @@ DEBUS_EXPORT int  SetEthChnMode(const c_int8_t *chnName,
  * @param workMode 工作模式
  * @return int 操作结果状态码
  */
-DEBUS_EXPORT int  GetEthChnMode(const c_int8_t *chnName, c_int8_t* selfNegotiating,
-                                     c_int8_t* speed, c_int8_t* mode, c_int8_t* workMode, c_int8_t *enableSetMd, c_int8_t *settingMode);
+DEBUS_EXPORT int  GetEthChnMode(const c_int8_t *chnName,
+                                     c_int8_t* selfNegotiating,
+                                     c_int8_t* speed,
+                                     c_int8_t* mode,
+                                     c_int8_t* workMode,
+                                     c_int8_t *enableSetMd,
+                                     c_int8_t *settingMode);
 
 /**
  * @brief  SetTargetEcuIpv4 设置目标ECU的IPv4地址

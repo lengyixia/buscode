@@ -1054,9 +1054,9 @@ int  GetCanEcuListInDb(const char *chnName, char *ecuName, c_uint16_t length)
     return Usermanager->GetEcuListInDb(chnName,ecuName,length);
 }
 
-int  GetCanDbHandle(const char *chnName, PDatabase *handle,int* handleType)
+int  GetCanDbHandle(const char* chnName,PDatabase* pdb,int* handleType)
 {
-    return Usermanager->GetDbHandle(chnName,handle,handleType);
+    return Usermanager->GetDbHandle(chnName,pdb,handleType);
 }
 
 int  ChangeCanSignalRawValue(const char *chnName, const char *frameName, const char *signalName, c_int64_t rawValue)

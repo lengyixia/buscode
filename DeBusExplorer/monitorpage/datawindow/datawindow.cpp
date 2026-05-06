@@ -144,14 +144,14 @@ QList<QPair<QString, QString> > DataWindow::getChannelAndSignals()
         const QString sigName{tableWidget->item(i,1)->text()}; // servicename-instancename.fieldname.item ...
         const QString fileName{tableWidget->item(i,1)->data(RESTORE_FILENAME).toString()};
         const QString fieldName{tableWidget->item(i,1)->data(RESTORE_FIELDNAME).toString()};
-        list.append(qMakePair(chnName,sigName+":"+fileName + ":" + fieldName));
+        list.append(qMakePair(chnName, sigName + ":" + fileName + ":" + fieldName));
     }
     return list;
 }
 
 void DataWindow::addNewSignals(const QList<std::pair<QString, SigInfo> > &sigList, bool status = false)
 {
-     bool hasRepeat = false;
+    bool hasRepeat = false;
     for(int i =0;i<sigList.size();++i)
     {
         const QString& chnname = sigList[i].first;
@@ -159,19 +159,20 @@ void DataWindow::addNewSignals(const QList<std::pair<QString, SigInfo> > &sigLis
         {
             const QString& signame = sigList[i].second.m_sigName;
             const QString& servicename = sigList[i].second.m_serviceName;
-            const QString realname = QString("%1:%2").arg(chnname,servicename+"-"+signame);
+            // SOME/IP realName就是节点路径
+            const QString realname = QString("%1-%2").arg(servicename, signame);
             if(signalRowMap.contains(realname))
             {
                 hasRepeat = true;
                 continue;
             }
-            QString instanceName=sigList[i].second.m_sigName.split('.').at(0);
+            QString instanceName = sigList[i].second.m_sigName.split('.').at(0);
             if(!SomeIpManager::Instance()->isInstanceExisting( sigList[i].second.m_fileName,instanceName))
             {
                 QMessageBox::warning(this,tr("Warning"),tr("The instance that this property is part of hasn't been set up yet. Please set it up first."));
                 return;
             }
-            addTableWidgetItem(chnname,sigList[i].second);
+            addTableWidgetItem(chnname, sigList[i].second);
         }
         else
         {
@@ -215,7 +216,15 @@ void DataWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const
     auto service{AppSingleton<ArxmlServiceInfo>::instance().getServiceNameByServiceId(serviceId)};
     auto key{service + "." + fieldName};
     m_mutex.lock();
-    m_dealingField.insert(key);
+    // 接收到一帧field由于里面包含许多元素，因此通过fileItemMap查询这阵field包含了哪些元素，将元素添加到m_dealingField进行处理
+    if (fileItemMap.contains(QString("%1.%2").arg(service.data(), fieldName)))
+    {
+        auto items = fileItemMap[QString("%1.%2").arg(service.data(), fieldName)];
+        for (const auto &item: items)
+        {
+            m_dealingField.insert(item);
+        }
+    }
     m_mutex.unlock();
 }
 
@@ -247,36 +256,48 @@ void DataWindow::deleteSignal()
     if(ret != ButtonValue::Yes) return;
 
     const QString chnName = tableWidget->item(row,0)->text();
-    const QString sigName = tableWidget->item(row,1)->text();
-    QString fname=sigName.split("-").at(0);
-    const QString realName = chnName + ":" + sigName;
-    tableWidget->removeRow(row);   
-    delayTimeMap.remove(realName);
-    QPair p{chnName,fname};
-    auto iter=m_dealingFrame.find(p);
-    if(iter!=m_dealingFrame.end())
+    if (chnName != "Eth")
     {
-        iter->sigsAdded.remove(realName);
-        if(iter->sigsAdded.isEmpty())
-            m_dealingFrame.remove(p);
-    }
+        const QString sigName = tableWidget->item(row,1)->text();
+        QString fname=sigName.split("-").at(0);
+        const QString realName = chnName + ":" + sigName;
+        tableWidget->removeRow(row);
+        delayTimeMap.remove(realName);
+        QPair p{chnName,fname};
+        auto iter=m_dealingFrame.find(p);
+        if(iter!=m_dealingFrame.end())
+        {
+            iter->sigsAdded.remove(realName);
+            if(iter->sigsAdded.isEmpty())
+                m_dealingFrame.remove(p);
+        }
 
-    //重新建立映射
-    signalRowMap.clear();
-    for(int i=0;i<tableWidget->rowCount();i++)
-    {
-        const QString cn = tableWidget->item(i,0)->text();
-        const QString sn = tableWidget->item(i,1)->text();
-        const QString rn = cn + ":" + sn;
-        signalRowMap.insert(rn,i);
+        //重新建立映射
+        signalRowMap.clear();
+        for(int i=0;i<tableWidget->rowCount();i++)
+        {
+            const QString cn = tableWidget->item(i,0)->text();
+            const QString sn = tableWidget->item(i,1)->text();
+            const QString rn = cn + ":" + sn;
+            signalRowMap.insert(rn,i);
+        }
     }
-    fieldRowMap.clear();
-    for(int i=0;i<tableWidget->rowCount();i++)
+    else
     {
-        QString fieldName{tableWidget->item(i,1)->data(RESTORE_FIELDNAME).toString()};
-        auto serviceName{tableWidget->item(i,1)->data(RESTORE_SERVICENAME).toString()};
-        QString keyStr{serviceName + "." + fieldName};
-        fieldRowMap[keyStr].push_back(i);
+        QString fieldName {tableWidget->item(row, 1)->data(RESTORE_FIELDNAME).toString()};
+        auto serviceName {tableWidget->item(row, 1)->data(RESTORE_SERVICENAME).toString()};
+        QString realName = tableWidget->item(row, 1)->text();
+        tableWidget->removeRow(row);
+        delayTimeMap.remove(realName);
+        fileItemMap[QString("%1.%2").arg(serviceName, fieldName)].remove(realName);
+        fieldRowMap.clear();
+        for(int i=0;i<tableWidget->rowCount();i++)
+        {
+            QString itemPath = tableWidget->item(i, 1)->text();
+            QString fieldName{tableWidget->item(i,1)->data(RESTORE_FIELDNAME).toString()};
+            auto serviceName{tableWidget->item(i,1)->data(RESTORE_SERVICENAME).toString()};
+            fieldRowMap[itemPath].push_back(i);
+        }
     }
 }
 
@@ -314,6 +335,7 @@ void DataWindow::deleteAllsignal()
     signalRowMap.clear();
     fieldRowMap.clear();
     m_dealingFrame.clear();
+    fileItemMap.clear();
 }
 
 void DataWindow::findSignal()
@@ -397,7 +419,7 @@ void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo
 {
     const QString signame=siginfo.m_sigName;
 
-    QString realname{vname == "Eth"? (QString("%1:%2").arg(vname,siginfo.m_serviceName+"-"+signame)): QString("%1:%2").arg(vname,siginfo.m_fileName+"-"+signame)};
+    QString realname{vname == "Eth"? (QString("%1-%2").arg(siginfo.m_serviceName, siginfo.m_sigName)): QString("%1:%2").arg(vname,siginfo.m_fileName+"-"+signame)};
     int row = tableWidget->rowCount();
 
     if(!siginfo.m_isField)
@@ -453,11 +475,11 @@ void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo
         double upperLimit=std::get<2>(description);
         QMap<int,QString> textTable=std::get<3>(description);
         tableWidget->insertRow(row);
-        QString keyStr{siginfo.m_serviceName + "." + siginfo.m_fieldName};
-        fieldRowMap[keyStr].push_back(row);
+        fieldRowMap[realname].push_back(row);
+        fileItemMap[QString("%1.%2").arg(siginfo.m_serviceName, siginfo.m_fieldName)].insert(realname);
         tableWidget->setRowHeight(row,ROW_HEIGHT);
         tableWidget->setItem(row,0,new QTableWidgetItem(vname));
-        tableWidget->setItem(row,1,new QTableWidgetItem(siginfo.m_serviceName+"-"+signame));
+        tableWidget->setItem(row,1,new QTableWidgetItem(realname));
         tableWidget->item(row,1)->setData(RESTORE_FILENAME,siginfo.m_fileName);
         tableWidget->item(row,1)->setData(RESTORE_CPPSTRUCT,QVariant::fromValue(siginfo.m_cpp));
         tableWidget->item(row,1)->setData(RESTORE_FIELDNAME,QVariant::fromValue(siginfo.m_fieldName));
@@ -519,6 +541,7 @@ void DataWindow::processData()
         {
             appendOneSignal(QString("%1:%2-%3").arg(dealingFrame.framedata->vChnName,dealingFrame.framedata->getFrameName(),it.key()),it.value());
         }
+        dealingFrame.framedata.reset();
     }
 
     m_mutex.lock();
@@ -536,12 +559,11 @@ void DataWindow::processData()
             auto sigItem=tableWidget->item(row,1);
             QString chnName=chnItem->text();
             QString sigPath=sigItem->text();
-            QString realname{chnName + ":" + sigPath};
 
             QWidget* cell=tableWidget->cellWidget(row,5);
             MLabel *label=qobject_cast<MLabel*>(cell);
 
-            auto iter=delayTimeMap.find(realname);
+            auto iter=delayTimeMap.find(dealingField);
             if(iter!=delayTimeMap.end())
                 iter.value().lastFrushTime=QDateTime::currentMSecsSinceEpoch();
 

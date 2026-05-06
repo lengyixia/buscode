@@ -93,10 +93,10 @@ enum ReturnCode{
     VALUE_OVER_RANGE           =         -127,             //值超出范围
     DATABASE_ALREADY_LOADED    =         -128,             //端口已经加载数据库
     SIGNAL_NAME_NOT_FOUND      =         -129,             //信号名没找到
-    UNKNOWN_DATABASE_TYPE      =         -130,             //信号名没找到
+    UNKNOWN_DATABASE_TYPE      =         -130,             //无法解析的数据库类型
     PDU_OF_SIGNAL_PARSE_FAIL   =         -131,          //信号所属的PDU解析失败
-    OTHER_UNKNOWN_ERROR        =         -132,          //信号所属的PDU解析失败
-    TYPE_NOT_SUPPORT           =         -133,          //信号所属的PDU解析失败
+    OTHER_UNKNOWN_ERROR        =         -132,          //
+
 
     //LIN  Schedule
     SCHEDULE_TABLE_IS_EMPTY    =          -201,
@@ -126,7 +126,9 @@ enum ReturnCode{
     ERR_BLF_CREATE_FAIL        =         -700,            //创建blf handle失败
     ERR_BLF_FRAME_TYPE         =         -701,            //传入错误的帧类型
     ERR_BLF_WRITE_FRAME        =         -702,            //写入blf文件失败
-    ERR_BLF_FLUSH_ERROR        =         -703
+    ERR_BLF_FLUSH_ERROR        =         -703,
+
+    TEMPORARILY_UNSUPPORTED_FEATURE =    -1000,          //暂不支持的功能
 };
 
 enum ErrModuleName:c_uint8_t{
@@ -808,7 +810,9 @@ struct DbSignalInfo
     double defaultValue;
     char valueRange[SIGVALRANGE_NUM][SIGVALUE_LEN];
     c_uint8_t valueRangeNum;
+    c_int64_t minRawValue;
     double minPhyValue;
+    c_int64_t maxRawValue;
     double maxPhyValue;
     char unit[SIGUNIT_LEN];
     double factor;

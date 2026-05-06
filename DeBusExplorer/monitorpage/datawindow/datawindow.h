@@ -108,6 +108,7 @@ private:
     void appendOneSignal(const QString &sigAncestor, const SigValueInfo &sigInfo);
     QMap<QString,int> signalRowMap;
     QMap<QString/*serviceid.fieldname*/, QList<int>> fieldRowMap;
+    QMap<QString, QSet<QString>> fileItemMap;
 
     QVBoxLayout *mainlayout = nullptr;
     QMenu *menu = nullptr;

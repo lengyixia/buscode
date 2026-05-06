@@ -399,12 +399,12 @@ DEBUS_EXPORT int  GetCanEcuListInDb(const char* chnName,
                                        c_uint16_t length);
 
 /*!
- * \brief  GetCanDbHandle 通过通道名获取对应的句柄
+ * \brief  GetCanDbType  通过通道名获取加载的数据库类型
  * \param chnName CAN 通道名 CAN1
- * \param handle DBC 句柄，与某个通道对应
+ * \param handleType 数据库类型：0：DBC,1:arxml
  * \return Function execution result，see ReturnCode defined.
  */
-DEBUS_EXPORT int  GetCanDbHandle(const char* chnName,PDatabase* handle,int* handleType);
+DEBUS_EXPORT int  GetCanDbHandle(const char* chnName,PDatabase* pdb,int* handleType);
 
 /*!
  * \brief  ChangeCanSignalRawValue 修改解析后内存中某个信号的值

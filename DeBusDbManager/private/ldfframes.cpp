@@ -196,9 +196,13 @@ void LdfFrames::CalcLinMsgById(int, const MessageID &id, std::string &msgName)
 int LdfFrames::getFrameInfo(const QString &, DbFrameInfo *msgInfo)
 {
 
+    return TEMPORARILY_UNSUPPORTED_FEATURE;
+
 }
 
 int LdfFrames::getSignalInfo(const QString &, const QString &, DbSignalInfo *msgInfo)
 {
+
+    return TEMPORARILY_UNSUPPORTED_FEATURE;
 
 }

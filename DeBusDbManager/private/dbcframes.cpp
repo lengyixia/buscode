@@ -3,6 +3,7 @@
 #include "CalcChecksum.h"
 #include "utils.h"
 #include <QDebug>
+#include "DBCHelper.h"
 
 DbcFrames::DbcFrames()
 {
@@ -569,13 +570,56 @@ void DbcFrames::CalcCanMsgById(int,const MessageID & id, std::string &msgName)
     }
 }
 
-int DbcFrames::getFrameInfo(const QString &, DbFrameInfo *msgInfo)
+
+int DbcFrames::getFrameInfo(const QString & msgName, DbFrameInfo *msgInfo)
 {
+    return TEMPORARILY_UNSUPPORTED_FEATURE;
+    if(pDbcFile)
+    {
+        auto network=pDbcFile->network();
+        const auto msg=network->findMsgByName(msgName);
+        if(msg)
+        {
+            msgInfo->id.canId=msg->id;
+            QByteArray tmpdata(msg->frameSize,0);
+            for(auto it = msg->m_signals.constBegin();it!=msg->m_signals.constEnd();++it)
+            {
+                const Vector::DBC::PSignal pSignal = it.value();
+                bool ok = false;
+                double rawvalue = DBCHelper::getDefaultSignalValue(pSignal.get(), network, &ok);
+                pSignal->encode((uint8_t *)tmpdata.data(), rawvalue);
+            }
+            msgInfo->cycleTime=DBCHelper::getMessageCycleTime(msg,pDbcFile->network(),(quint8*)tmpdata.data());
+            msgInfo->isTimeTriggered=false;
+            strncpy(msgInfo->name,msg->name.toLatin1().data(),FRAMENAME_LEN);
+            strncpy(msgInfo->transmitter,msg->transmitter.toLatin1().data(),FRAMENODE_LEN);
+            msgInfo->receiverNum=0;
+            msgInfo->signalsNum=msg->m_signals.size()>FRAMESIG_NUM?FRAMESIG_NUM:msg->m_signals.size();
+            //填充信号信息
+            auto iter=msg->m_signals.begin();
+            for(int i=0;i<msgInfo->signalsNum;i++)
+            {
+                auto& msgsig=msgInfo->signalsList[i];
+                auto& sig=iter.value();
+                strncpy(msgsig.name,sig->name.toLatin1().data(),SIGNAME_LEN);
+
+            }
+
+
+
+        }
+    }
+    else if(autosarArxmlFile)
+    {
+
+    }
 
 }
 
 int DbcFrames::getSignalInfo(const QString &, const QString &, DbSignalInfo *msgInfo)
 {
+
+    return TEMPORARILY_UNSUPPORTED_FEATURE;
 
 }
 
