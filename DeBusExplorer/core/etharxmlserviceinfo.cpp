@@ -101,6 +101,7 @@ void ArxmlServiceInfo::uoloadAllArxmlFile()
     m_ArxmlMp.clear();
     m_FileList.clear();
     arxml=nullptr;
+    emit arxmlFileUpdate();
 }
 
 QList<QString> ArxmlServiceInfo::getFileListLoaded()
