@@ -30,9 +30,9 @@ Q_DECLARE_METATYPE(std::shared_ptr<Cpp>)
 
 
 extern bool isChinese;
-Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,grey,(QPixmap(":/resource/images/monitorpage/lamp_grey.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)))
-Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,green,(QPixmap(":/resource/images/monitorpage/lamp_green.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)))
-Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,red,(QPixmap(":/resource/images/monitorpage/lamp_red.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)))
+Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,grey,(QPixmap(":/resource/images/monitorpage/lamp_grey.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5,Qt::IgnoreAspectRatio,Qt::TransformationMode::SmoothTransformation)))
+Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,green,(QPixmap(":/resource/images/monitorpage/lamp_green.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5,Qt::IgnoreAspectRatio,Qt::TransformationMode::SmoothTransformation)))
+Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,red,(QPixmap(":/resource/images/monitorpage/lamp_red.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5,Qt::IgnoreAspectRatio,Qt::TransformationMode::SmoothTransformation)))
 
 QString disable = "QProgressBar {\
     border: 2px solid ;\
@@ -250,8 +250,8 @@ void DataWindow::deleteSignal()
     const QString sigName = tableWidget->item(row,1)->text();
     QString fname=sigName.split("-").at(0);
     const QString realName = chnName + ":" + sigName;
-    tableWidget->removeRow(row);   
     delayTimeMap.remove(realName);
+    tableWidget->removeRow(row);   
     QPair p{chnName,fname};
     auto iter=m_dealingFrame.find(p);
     if(iter!=m_dealingFrame.end())
@@ -416,7 +416,7 @@ void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo
         signalRowMap.insert(realname,row);
         tableWidget->setRowHeight(row,ROW_HEIGHT);
         tableWidget->setItem(row,0,new QTableWidgetItem(vname));
-        tableWidget->setItem(row,1,new QTableWidgetItem(realname));
+        tableWidget->setItem(row,1,new QTableWidgetItem(siginfo.m_fileName+"-"+signame));
         tableWidget->setItem(row,2,new QTableWidgetItem(""));
         tableWidget->setItem(row,3,new QTableWidgetItem(unit.isEmpty()?"-":unit));
         tableWidget->setItem(row,4,new QTableWidgetItem(QString::number(rawvalue,'f',6)));
@@ -664,11 +664,7 @@ void MProgress::setMaximum(int max)
 
 void MProgress::setValue(unsigned int toValue)
 {
-   if(currentVlaue!=toValue)
-   {
-      currentVlaue=toValue;
-      QProgressBar::setValue(currentVlaue);
-   }
+      QProgressBar::setValue(toValue);
 }
 
 unsigned int MProgress::calculatePercentage(double current,double min,double max)

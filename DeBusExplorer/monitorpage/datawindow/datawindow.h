@@ -41,7 +41,6 @@ public:
     void setValue(unsigned int toValue);
     static unsigned int calculatePercentage(double current,double min,double max);
 private:
-    unsigned long long currentVlaue = 0;
     bool isEnable=false;
     int m_min=0,m_max=100;
     int range=100;
