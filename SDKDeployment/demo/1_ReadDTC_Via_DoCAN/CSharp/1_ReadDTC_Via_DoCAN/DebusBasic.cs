@@ -383,56 +383,58 @@ namespace DebusBasic
 
         [DllImport("DeBusComLib.dll", CallingConvention = CallingConvention.Cdecl)]
         private static extern unsafe int calcUdsKeyFromSeed(
-        byte* dllPath,
-        byte* seed,
-        ushort seedLen,
-        uint accType,
-        byte* iPvariantData,
-        byte* iOptData,
-        uint* calRet,
-        byte* keyBuffer,
-        ushort keyBufferLen,
-        ushort* actrualkeyLen
-        );
-
-        /// <summary>
-        /// 安全包装方法（你要的 unsafe 版本）
-        /// </summary>
-        unsafe public static FUNCRESULT CalcUdsKeyFromSeed(
-            ref string dllPath,
-            ref byte[] seed,
-            UInt32 accType,
-            byte[]? ipVariantData,
-            byte[]? iOptData,
-            ref UInt32 calRet,
-            ref byte[] keyBuffer,
+            byte* dllPath,
+            byte* seed,
+            ushort seedLen,
+            uint accType,
+            sbyte* iPvariantData,
+            sbyte* iOptData,
+            int* calRet,
+            byte* keyBuffer,
             ushort keyBufferLen,
-            ref ushort actrualkeyLen)
-        {
-            byte[] dllBytes = Encoding.Default.GetBytes(dllPath + "\0"); // 加结束符\0
-            byte[]? variantBytes = ipVariantData;
-            byte[]? optBytes = iOptData;
+            ushort* actrualkeyLen
+    );
 
-            fixed (byte* pdllArray = dllBytes)
-            fixed (byte* pSeedArray = seed)
-            fixed (byte* pipVariantArray = variantBytes)
-            fixed (byte* piOptArray = optBytes)
-            fixed (byte* pKeyBuffer = keyBuffer)
-            fixed (UInt32* pCalRet = &calRet)
-            fixed (ushort* pActualKeyLen = &actrualkeyLen)
+        unsafe public static FUNCRESULT CalcUdsKeyFromSeed(
+            string dllPath,
+            byte[] seed,
+            uint accType,
+            sbyte[] ipVariantData,
+            sbyte[] iOptData,
+            ref int calRet,
+            ref byte[] keyBuffer)
+        {
+            byte[] dllBytes = Encoding.UTF8.GetBytes(dllPath);
+            ushort seedLength = (ushort)seed.Length;
+            ushort keyBufLen = (ushort)keyBuffer.Length;
+            ushort actualKeyLen = 0;
+
+            fixed (byte* pdllArray = &dllBytes[0])
+            fixed (byte* pSeedArray = &seed[0])
+            fixed (sbyte* pipVariantArray = &ipVariantData[0])
+            fixed (sbyte* piOptArray = &iOptData[0])
+            fixed (byte* pKeyBuffer = &keyBuffer[0])
+            fixed (int* pCalRet = &calRet)
             {
+                // 调用DLL，栈上变量直接传地址，不需要fixed！！！
                 int rawRet = calcUdsKeyFromSeed(
                     pdllArray,
                     pSeedArray,
-                    (ushort)seed.Length,
+                    seedLength,
                     accType,
                     pipVariantArray,
                     piOptArray,
-                    pCalRet,
+                    pCalRet,        // 直接取地址
                     pKeyBuffer,
-                    keyBufferLen,
-                    pActualKeyLen
+                    keyBufLen,
+                    &actualKeyLen   // 直接取地址
                 );
+
+                if ((FUNCRESULT)rawRet == FUNCRESULT.SUCCESS)
+                {
+                    // 把真实长度的数据返回给调用方
+                    keyBuffer = keyBuffer.Take(actualKeyLen).ToArray();
+                }
 
                 return (FUNCRESULT)rawRet;
             }

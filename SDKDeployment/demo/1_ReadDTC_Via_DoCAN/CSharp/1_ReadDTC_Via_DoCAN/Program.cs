@@ -27,42 +27,45 @@ namespace ReadDtcViaDoCan
 { 
     class ReadDtcDemo
     {
-        static void main(string[] args)
+        static void Main(string[] args)
         {
 
         }
 
-        unsafe static void SendDocanData(DebusDoCAN docan, byte[] data, out byte[] responseData)
+        public static bool SendDocanData(DebusDoCAN docan, byte[] data, out byte[] response)
         {
-            responseData = null;
-            ulong maxSendReqTime = 1000;
-            byte needResp = 1;
-            ulong maxRecvRespTime = 3000;
-            ulong maxTimeIfNRC78 = 5000;
+            const ulong maxSendReqTime = 1000;
+            const byte needResp = 1;
+            const ulong maxRecvRespTime = 3000;
+            const ulong maxTimeIfNRC78 = 5000;
+
             byte recvNRC78 = 0;
-            byte[] respData = new byte[1];
+            byte[] respBuffer = new byte[1];
 
-            FUNCRESULT ret = docan.sendDoCanDataWaitResp(
-                                data,
-                                maxSendReqTime,
-                                needResp,
-                                maxRecvRespTime,
-                                maxTimeIfNRC78,
-                                ref recvNRC78,
-                                ref respData);
-
-
-            if (ret == FUNCRESULT.SUCCESS)
+            FUNCRESULT result = docan.sendDoCanDataWaitResp(
+                data,
+                maxSendReqTime,
+                needResp,
+                maxRecvRespTime,
+                maxTimeIfNRC78,
+                ref recvNRC78,
+                ref respBuffer
+            );
+            
+            if (result != FUNCRESULT.SUCCESS)
             {
-                responseData = respData;  // 输出响应数据
+                Console.WriteLine($"SendDocanData: {result}");
+                response = Array.Empty<byte>();
+                return false;
             }
             else
             {
-                Console.WriteLine($"Send and receive DoCan data failed. Result: {ret}");
+                response = respBuffer;
             }
+            return true;
         }
 
-        static int OpenAndConfigureCanChannel(string channelName, out DebusCAN chnCan1)
+        public static bool OpenAndConfigureCanChannel(string channelName, out DebusCAN chnCan1)
         {
             short bufferSize = 2000;
             chnCan1 = new DebusCAN(ref channelName, bufferSize);
@@ -70,7 +73,7 @@ namespace ReadDtcViaDoCan
             if (ret != FUNCRESULT.SUCCESS)
             {
                 Console.WriteLine("open: {ret}");
-                return (int)ret;
+                return false;
             }
 
             byte enableCanfd = 1;
@@ -79,31 +82,33 @@ namespace ReadDtcViaDoCan
             if (ret != FUNCRESULT.SUCCESS)
             {
                 Console.WriteLine("setCanfdOption: {ret}");
-                return (int)ret;
+                return false;
             }
 
             ret = chnCan1.setCanBaudrate(CanBaudrate.BAUDRATE_500K);
             if (ret != FUNCRESULT.SUCCESS)
             {
                 Console.WriteLine("setCanBaudrate: {ret}");
-                return (int)ret;
+                return false;
             }
 
             ret = chnCan1.setCanDataBaudrate(((UInt64)CanBaudrate.BAUDRATE_2000K));
             if (ret != FUNCRESULT.SUCCESS)
             {
                 Console.WriteLine("setCanDataBaudrate: {ret}");
-                return (int)ret;
+                return false;
             }
 
-            SamplePoint samplePoint = new SamplePoint();
-            samplePoint.baudrate = (UInt64)CanBaudrate.BAUDRATE_500K;
-            samplePoint.sample = 80;
-            samplePoint.pro_seg = 0;
-            samplePoint.phase_seg1 = 14;
-            samplePoint.phase_seg2 = 3;
-            samplePoint.preDivider = 3;
-            samplePoint.rJumpwidth = 1;
+            SamplePoint samplePoint = new()
+            {
+                baudrate = (UInt64)CanBaudrate.BAUDRATE_500K,
+                sample = 80,
+                pro_seg = 0,
+                phase_seg1 = 14,
+                phase_seg2 = 3,
+                preDivider = 3,
+                rJumpwidth = 1
+            };
 
             bool isDataField = false;
 
@@ -111,7 +116,7 @@ namespace ReadDtcViaDoCan
             if (ret != FUNCRESULT.SUCCESS)
             {
                 Console.WriteLine("setCanSamplePoint: {ret}");
-                return (int)ret;
+                return false;
             }
 
             isDataField = true;
@@ -126,51 +131,46 @@ namespace ReadDtcViaDoCan
             if (ret != FUNCRESULT.SUCCESS)
             {
                 Console.WriteLine("setCanSamplePoint: {ret}");
-                return (int)ret;
+                return false;
             }
-            return (int)FUNCRESULT.SUCCESS;
+            return true;
         }
 
-        static bool unlock(DebusDoCAN docan, string dllPath)
+        public static bool Unlock(DebusDoCAN docan, string dllPath)
         {
             ulong maxSendReqTime = 1000;
             byte needResp = 1;
             ulong maxRecvRespTime = 3000;
             ulong maxTimeIfNRC78 = 5000;
             byte recvNrc78 = 0;
-            byte[] respData = new byte[4095];
+            byte[] respData = new byte[1];
             byte[] requestSeedData = { 0x27, 0x01 };
             FUNCRESULT ret = docan.sendDoCanDataWaitResp(requestSeedData, maxSendReqTime, needResp,
                maxRecvRespTime, maxTimeIfNRC78, ref recvNrc78, ref respData);
             if (ret != FUNCRESULT.SUCCESS)
             {
-                Console.WriteLine("Request seed failed.error code={ret}");
+                Console.WriteLine($"Request seed failed.error code={ret}");
                 return false;
             }
             else if (respData.Length > 2)
             {
                 if (respData[0] == 0x67)
                 {
-                    byte[] seed = respData.Skip(2).ToArray();
-                    Console.WriteLine("Seed: {seed}");
+                    byte[] seed = [.. respData.Skip(2)];
+                    Console.WriteLine($"Seed: {seed}");
                     // 调用 DLL 计算 Key
-                    ushort keyBufferLen = 64;
-                    byte[] keyBuffer = new byte[64]; // 初始全 0
-                    UInt32 calRet = 0;
-                    ushort keyLen = 0;
+                    byte[] keyBuffer = new byte[1]; // 初始全 0
+                    int calRet = 0;
                     uint acctype = 0;
 
-                    // 调用 DLL（你之前的 unsafe 方法）
                     ret = DebusGlobal.CalcUdsKeyFromSeed(
-                        ref dllPath,
-                        ref seed,
+                        dllPath,
+                        seed,
                         acctype,
-                        null,        // C++ nullptr → C# null
-                        null,        // C++ nullptr → C# null
+                        [],   // 不能传 null！
+                        [],   // 不能传 null！
                         ref calRet,
-                        ref keyBuffer,
-                        keyBufferLen,
-                        ref keyLen
+                        ref keyBuffer
                     );
 
                     // 判断 DLL 调用是否失败
@@ -181,54 +181,30 @@ namespace ReadDtcViaDoCan
                     }
 
                     // Key 为空 或者 计算返回失败
-                    if (keyLen <= 0 || calRet != 0)
+                    if (keyBuffer.Length <= 0 || calRet != 0)
                     {
                         Console.WriteLine("keyLen<=0");
                         return false;
                     }
 
                     // 打印计算得到的 Key（十六进制）
-                    Console.Write("Key:");
-                    for (int i = 0; i < keyLen; i++)
-                    {
-                        Console.Write($"{keyBuffer[i]:X2}");
-                    }
-                    Console.WriteLine();
+                    string hex = BitConverter.ToString(keyBuffer).Replace("-", " ");
+                    Console.WriteLine($"key: {hex}");
 
                     // 组装发送 Key 命令 0x27 0x02 + 密钥
-                    List<byte> sendKeyData = new List<byte> { 0x27, 0x02 };
-                    sendKeyData.AddRange(keyBuffer.Take(keyLen)); // 直接把密钥加进去
+                    byte[] sendKeyData = new byte[] { 0x27, 0x02 }.Concat(keyBuffer).ToArray();
 
-                    // 如果你一定要用 Resize 方式（和 C++ 完全一样）
-                    // List<byte> sendKeyData = new List<byte> { 0x27, 0x02 };
-                    // sendKeyData.Capacity = keyLen + 2;
-                    // sendKeyData.Count = keyLen + 2;
-                    // for (int i = 0; i < keyLen; i++)
-                    // {
-                    //     sendKeyData[i + 2] = keyBuffer[i];
-                    // }
-
-                    // 最后一句 C++: respDataLen=64;
-                    // 发送密钥并等待响应
-                    ret = docan.sendDoCanDataWaitResp(
-                        sendKeyData.ToArray(),  // List<byte> 转 byte[]
-                        maxSendReqTime,
-                        needResp,
-                        maxSendReqTime,
-                        maxRecvRespTime,
-                        maxTimeIfNRC78,
-                        ref recvNrc78,
-                        ref respData
-                    );
+                    ret = docan.sendDoCanDataWaitResp(sendKeyData, maxSendReqTime, needResp, maxRecvRespTime,
+                        maxTimeIfNRC78, ref recvNrc78, ref respData);
 
                     // 判断发送是否失败
-                    if (ret != ReturnCode.SUCCESS)
+                    if (ret != FUNCRESULT.SUCCESS)
                     {
                         Console.WriteLine($"Send seed failed.error code={ret}");
                         return false;
                     }
                     // 发送Key有响应数据
-                    else if (respDataLen > 1)
+                    else if (respData.Length > 1)
                     {
                         // 正响应 0x67 02，解锁成功
                         if (respData[0] == 0x67 && respData[1] == 0x02)
@@ -248,5 +224,72 @@ namespace ReadDtcViaDoCan
             }
             return true;
         }
+
+        public static bool EnterExtendedDiagnosticSession(DebusDoCAN docan, bool enableCanFdBrs)
+        {
+            // 诊断数据：切换到扩展会话 0x10 03
+            byte[] data = { 0x10, 0x03 };
+
+            // 超时参数（和C++完全一致）
+            ulong maxSendReqTime = 1000;
+            byte needResp = 1;
+            ulong maxRecvRespTime = 3000;
+            ulong maxTimeIfNRC78 = 5000;
+            byte recvNRC78 = 0;
+
+            // 响应缓冲区（C++: respData[64]）
+            byte[] respData = new byte[1];
+
+            // 调用发送诊断请求（和C++ SendDoCanDataWaitResp 完全对应）
+            FUNCRESULT ret = docan.sendDoCanDataWaitResp(
+                data,
+                maxSendReqTime,
+                needResp,
+                maxRecvRespTime,
+                maxTimeIfNRC78,
+                ref recvNRC78,
+                ref respData
+            );
+
+            if (ret != FUNCRESULT.SUCCESS)
+            {
+                Console.WriteLine($"Enter extended diagnostic session failed.error code={ret}");
+                return false;
+            }
+            else
+            {
+                // 肯定响应 0x50
+                if (respData.Length > 0 && respData[0] == 0x50)
+                {
+                    return true;
+                }
+                // 否定响应 0x7F 10 33 → 需要解锁
+                else if (respData.Length >= 3 && respData[0] == 0x7F && respData[1] == 0x10 && respData[2] == 0x33)
+                {
+                    // 获取 Dll 路径（对应C++ getDebusDllPath）
+                    string dllPath = GetDebusDllPath();
+                    if (string.IsNullOrEmpty(dllPath))
+                    {
+                        Console.WriteLine("getDllPath failed");
+                        return false;
+                    }
+
+                    // 拼接密钥DLL路径（和C++相对路径逻辑一样）
+                    string seedKeyDllPath = Path.Combine(dllPath, @"..\..\..\demodatabase\DemoGenerateKey.dll");
+                    // 规范化路径
+                    seedKeyDllPath = Path.GetFullPath(seedKeyDllPath);
+
+                    Console.WriteLine($"seedAndKeyDllPath:{seedKeyDllPath}");
+
+                    // 调用解锁
+                    return Unlock(channelName, seedKeyDllPath, enableCanFdBrs);
+                }
+                else
+                {
+                    // 普通否定响应
+                    return false;
+                }
+            }
+        }
+
     }
-}

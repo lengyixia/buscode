@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("1_ReadDTC_Via_DoCAN")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0bdb52089bdf11cfaf4bba5fe93989e7e22611af")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cc22a6bf7176a7cbc2764272f3ec3241a2f4bd1e")]
 [assembly: System.Reflection.AssemblyProductAttribute("1_ReadDTC_Via_DoCAN")]
 [assembly: System.Reflection.AssemblyTitleAttribute("1_ReadDTC_Via_DoCAN")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
