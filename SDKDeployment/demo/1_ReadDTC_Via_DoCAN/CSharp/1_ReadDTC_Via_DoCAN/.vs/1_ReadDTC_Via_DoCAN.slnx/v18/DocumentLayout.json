@@ -3,16 +3,16 @@
   "WorkspaceRootPath": "C:\\DyProjects\\businsight4\\SDKDeployment\\demo\\1_ReadDTC_Via_DoCAN\\CSharp\\1_ReadDTC_Via_DoCAN\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{E4D8B469-7121-C1BC-7D99-F589941A1474}|1_ReadDTC_Via_DoCAN.csproj|c:\\dyprojects\\businsight4\\sdkdeployment\\demo\\1_readdtc_via_docan\\csharp\\1_readdtc_via_docan\\debusdocan.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{E4D8B469-7121-C1BC-7D99-F589941A1474}|1_ReadDTC_Via_DoCAN.csproj|solutionrelative:debusdocan.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{E4D8B469-7121-C1BC-7D99-F589941A1474}|1_ReadDTC_Via_DoCAN.csproj|c:\\dyprojects\\businsight4\\sdkdeployment\\demo\\1_readdtc_via_docan\\csharp\\1_readdtc_via_docan\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{E4D8B469-7121-C1BC-7D99-F589941A1474}|1_ReadDTC_Via_DoCAN.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{E4D8B469-7121-C1BC-7D99-F589941A1474}|1_ReadDTC_Via_DoCAN.csproj|c:\\dyprojects\\businsight4\\sdkdeployment\\demo\\1_readdtc_via_docan\\csharp\\1_readdtc_via_docan\\debusbasic.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{E4D8B469-7121-C1BC-7D99-F589941A1474}|1_ReadDTC_Via_DoCAN.csproj|solutionrelative:debusbasic.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E4D8B469-7121-C1BC-7D99-F589941A1474}|1_ReadDTC_Via_DoCAN.csproj|c:\\dyprojects\\businsight4\\sdkdeployment\\demo\\1_readdtc_via_docan\\csharp\\1_readdtc_via_docan\\debusdocan.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E4D8B469-7121-C1BC-7D99-F589941A1474}|1_ReadDTC_Via_DoCAN.csproj|solutionrelative:debusdocan.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -22,43 +22,44 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 2,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 1,
+              "Title": "DebusBasic.cs",
+              "DocumentMoniker": "C:\\DyProjects\\businsight4\\SDKDeployment\\demo\\1_ReadDTC_Via_DoCAN\\CSharp\\1_ReadDTC_Via_DoCAN\\DebusBasic.cs",
+              "RelativeDocumentMoniker": "DebusBasic.cs",
+              "ToolTip": "C:\\DyProjects\\businsight4\\SDKDeployment\\demo\\1_ReadDTC_Via_DoCAN\\CSharp\\1_ReadDTC_Via_DoCAN\\DebusBasic.cs",
+              "RelativeToolTip": "DebusBasic.cs",
+              "ViewState": "AgIAAJ4BAAAAAAAAAAAmwI0BAAAoAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-07T08:45:15.605Z",
+              "IsPinned": true,
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
               "Title": "DebusDoCAN.cs",
               "DocumentMoniker": "C:\\DyProjects\\businsight4\\SDKDeployment\\demo\\1_ReadDTC_Via_DoCAN\\CSharp\\1_ReadDTC_Via_DoCAN\\DebusDoCAN.cs",
               "RelativeDocumentMoniker": "DebusDoCAN.cs",
               "ToolTip": "C:\\DyProjects\\businsight4\\SDKDeployment\\demo\\1_ReadDTC_Via_DoCAN\\CSharp\\1_ReadDTC_Via_DoCAN\\DebusDoCAN.cs",
               "RelativeToolTip": "DebusDoCAN.cs",
-              "ViewState": "AgIAAMoAAAAAAAAAAAAmwNsAAAAJAAAAAAAAAA==",
+              "ViewState": "AgIAALwAAAAAAAAAAAAjwMUAAABvAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-05-08T01:03:11.908Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "DebusBasic.cs",
-              "DocumentMoniker": "C:\\DyProjects\\businsight4\\SDKDeployment\\demo\\1_ReadDTC_Via_DoCAN\\CSharp\\1_ReadDTC_Via_DoCAN\\DebusBasic.cs",
-              "RelativeDocumentMoniker": "DebusBasic.cs",
-              "ToolTip": "C:\\DyProjects\\businsight4\\SDKDeployment\\demo\\1_ReadDTC_Via_DoCAN\\CSharp\\1_ReadDTC_Via_DoCAN\\DebusBasic.cs",
-              "RelativeToolTip": "DebusBasic.cs",
-              "ViewState": "AgIAAM0BAAAAAAAAAAAuwJABAAAoAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-05-07T08:45:15.605Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 0,
               "Title": "Program.cs",
               "DocumentMoniker": "C:\\DyProjects\\businsight4\\SDKDeployment\\demo\\1_ReadDTC_Via_DoCAN\\CSharp\\1_ReadDTC_Via_DoCAN\\Program.cs",
               "RelativeDocumentMoniker": "Program.cs",
-              "ToolTip": "C:\\DyProjects\\businsight4\\SDKDeployment\\demo\\1_ReadDTC_Via_DoCAN\\CSharp\\1_ReadDTC_Via_DoCAN\\Program.cs",
-              "RelativeToolTip": "Program.cs",
-              "ViewState": "AgIAACcAAAAAAAAAAADwvywAAAA4AAAAAAAAAA==",
+              "ToolTip": "C:\\DyProjects\\businsight4\\SDKDeployment\\demo\\1_ReadDTC_Via_DoCAN\\CSharp\\1_ReadDTC_Via_DoCAN\\Program.cs*",
+              "RelativeToolTip": "Program.cs*",
+              "ViewState": "AgIAAGgAAAAAAAAAAAAlwHYAAAAdAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-05-07T05:32:14.949Z",
               "EditorCaption": ""

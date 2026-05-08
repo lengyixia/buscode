@@ -667,7 +667,7 @@ int EcuDownLoader::parse0x34Response(const vector<char> &resp)
     int ret = 0;
     for(int i = 0; i < identifier; i++)
     {
-        int mid = resp.at(i + 2);
+        int mid = (uint8_t)resp.at(i + 2);
         ret += (mid << (identifier - 1 - i) * 8);
     }
     return ret;
