@@ -162,7 +162,6 @@ void DbDisplayDialog::onDatabaseUpdate()
 void DbDisplayDialog::on_lineEdit_textChanged(const QString &text)
 {
    m_sortModel->setFilterFixedString(text);
-    qDebug()<<"222222222222";
    ui->treeView->expandAll();
 }
 

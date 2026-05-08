@@ -12,7 +12,7 @@ CONFIG += c++17
 #版本控制
 MAJOR_VERSION = 2
 MINOR_VERSION = 0
-RELEASE_VERSION = 21d
+RELEASE_VERSION = 22d
 DEFINES += APP_VERSION_MAJOR=$${MAJOR_VERSION}
 DEFINES += APP_VERSION_MINOR=$${MINOR_VERSION}
 DEFINES += APP_VERSION_RELEASE=$${RELEASE_VERSION}
@@ -28,6 +28,9 @@ DEFINES += APP_VERSION_RELEASE=$${RELEASE_VERSION}
 #V2.0.20d 在develop分支编译的，修复加载felxray arxml 会导致崩溃的问题
 #V2.0.21D develop 分支合并到master，FC服务增加一个ipoption 参数输入框，SDK中诊断接口修复NRC 0x78和真实的response返回
 #时间间隔极短，会导致response接收延迟的问题。UDSDownloadLib 完成多个文件连续下载调试
+# @date: 2026.05.08 change by mahg
+#V2.0.22D 合并腾飞修改的datawindow版本，第二列只显示帧-信号名。完善SDK中诊断发送和接收回复接口：下位机有时候接收的回复会在本身发送数据前面返回，导致处理错误。
+#修复datawindow 删除最后一个信号会导致崩溃的bug
 APP_VERSION=V$${MAJOR_VERSION}.$${MINOR_VERSION}.$${RELEASE_VERSION}
 VERSION_HEADER = $$PWD/version_auto.h
 system(echo //justtoupdateversion$${APP_VERSION}>$${VERSION_HEADER})
