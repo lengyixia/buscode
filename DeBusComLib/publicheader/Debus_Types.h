@@ -1,4 +1,4 @@
-﻿#ifndef DEBUS_TYPES_H
+﻿ #ifndef DEBUS_TYPES_H
 #define DEBUS_TYPES_H
 #include <vector>
 #include <cstring>

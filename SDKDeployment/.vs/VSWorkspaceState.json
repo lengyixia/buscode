@@ -1,0 +1,16 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\demo",
+    "\\demo\\1_ReadDTC_Via_DoCAN",
+    "\\demo\\1_ReadDTC_Via_DoCAN\\CSharp\\build\\x64",
+    "\\demo\\1_ReadDTC_Via_DoCAN\\CSharp\\build\\x64\\Release",
+    "\\demo\\1_ReadDTC_Via_DoCAN\\CSharp\\out",
+    "\\demo\\1_ReadDTC_Via_DoCAN\\CSharp\\out\\build",
+    "\\demo\\1_ReadDTC_Via_DoCAN\\CSharp\\out\\build\\x64-Debug",
+    "\\SDK",
+    "\\SDK\\Dll"
+  ],
+  "SelectedNode": "\\demo\\1_ReadDTC_Via_DoCAN\\CSharp",
+  "PreviewInSolutionExplorer": false
+}

@@ -133,13 +133,18 @@ void CanPort::recvDiagnoseMessage(const SPData &data)
     uByteArray arr(data->end()-8-2,data->end());
     if(isReqReturn) //
     {
+        if(!reqSended.load(std::memory_order_relaxed))
+            return;
         // std::string dbug=m_portName+" Rx CMD Resp:";
         // coutVectorData(*data,dbug);
-            //处理下位机反馈        
+            //处理下位机反馈
         sendDiagnoseRet.store(arr.at(1),std::memory_order_release);
-        diagnoseCv.notify_all();
+        devRespRecved.store(true);
+        if(!needDiagResp.load())
+            diagnoseCv.notify_all();
         return;
     }
+
     {
       if(needDiagResp.load())
       {

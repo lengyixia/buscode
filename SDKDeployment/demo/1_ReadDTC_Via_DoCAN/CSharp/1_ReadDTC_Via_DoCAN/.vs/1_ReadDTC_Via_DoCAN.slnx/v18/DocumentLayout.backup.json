@@ -1,0 +1,54 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\DyProjects\\businsight4\\SDKDeployment\\demo\\1_ReadDTC_Via_DoCAN\\CSharp\\1_ReadDTC_Via_DoCAN\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{184DE77B-57F7-4C9B-AA3F-E2A1D0DD0749}|1_ReadDTC_Via_DoCAN.csproj|c:\\dyprojects\\businsight4\\sdkdeployment\\demo\\1_readdtc_via_docan\\csharp\\1_readdtc_via_docan\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{184DE77B-57F7-4C9B-AA3F-E2A1D0DD0749}|1_ReadDTC_Via_DoCAN.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{184DE77B-57F7-4C9B-AA3F-E2A1D0DD0749}|1_ReadDTC_Via_DoCAN.csproj|c:\\dyprojects\\businsight4\\sdkdeployment\\demo\\1_readdtc_via_docan\\csharp\\1_readdtc_via_docan\\debusbasic.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{184DE77B-57F7-4C9B-AA3F-E2A1D0DD0749}|1_ReadDTC_Via_DoCAN.csproj|solutionrelative:debusbasic.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "DebusBasic.cs",
+              "DocumentMoniker": "C:\\DyProjects\\businsight4\\SDKDeployment\\demo\\1_ReadDTC_Via_DoCAN\\CSharp\\1_ReadDTC_Via_DoCAN\\DebusBasic.cs",
+              "RelativeDocumentMoniker": "DebusBasic.cs",
+              "ToolTip": "C:\\DyProjects\\businsight4\\SDKDeployment\\demo\\1_ReadDTC_Via_DoCAN\\CSharp\\1_ReadDTC_Via_DoCAN\\DebusBasic.cs",
+              "RelativeToolTip": "DebusBasic.cs",
+              "ViewState": "AgIAAK0BAAAAAAAAAAAmwJABAAAoAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-07T08:45:15.605Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\DyProjects\\businsight4\\SDKDeployment\\demo\\1_ReadDTC_Via_DoCAN\\CSharp\\1_ReadDTC_Via_DoCAN\\Program.cs",
+              "RelativeDocumentMoniker": "Program.cs",
+              "ToolTip": "C:\\DyProjects\\businsight4\\SDKDeployment\\demo\\1_ReadDTC_Via_DoCAN\\CSharp\\1_ReadDTC_Via_DoCAN\\Program.cs",
+              "RelativeToolTip": "Program.cs",
+              "ViewState": "AgIAAJgAAAAAAAAAAAAYwNsAAAA1AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-07T05:32:14.949Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

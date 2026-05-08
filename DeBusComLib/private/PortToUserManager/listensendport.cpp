@@ -71,23 +71,26 @@ int ListenSendPort::sendDiagnoseDataWaitResp(const TxDataMessage *message,
     // std::string nms=m_portName+" TX REQ:";
     // coutVectorData(*tx,nms);
     int ret=CommInstance->addDataToTxList(tx);
+    reqSended.store(true,std::memory_order_relaxed);
+    devRespRecved.store(false);
+
     //更新时间
     lastSendReqTime= std::chrono::steady_clock::now();
-    needDiagResp.store(needResp);
     //------------------
     if(ret==SUCCESS)
     {
         sendDiagnoseRet.store(ERR_DEVICE_RESPONSE_TIMEOUT,std::memory_order_release);
         RespIsRecv.store(IsWaitingForResp);
-        unique_lock lock(recvDiagnoseDataMutex);
-
-        diagnoseCv.wait_for(lock,std::chrono::milliseconds(maxSendReqTime));
-        if(!needResp||sendDiagnoseRet.load(std::memory_order_acquire)!=SUCCESS)
+        unique_lock lock(recvDiagnoseDataMutex);      
+        if(!needResp)
         {
+
+            diagnoseCv.wait_for(lock,std::chrono::milliseconds(maxSendReqTime));
             // cout<<"!!!!!!!!!!!!wait over time!"<<endl;
             recvNRC78=0;
             RespIsRecv.store(DoNotWaitForResp);
             needDiagResp.store(false,std::memory_order_relaxed);
+            reqSended.store(false,std::memory_order_relaxed);
             return sendDiagnoseRet.load();
         }
         //接收回复
@@ -98,12 +101,22 @@ int ListenSendPort::sendDiagnoseDataWaitResp(const TxDataMessage *message,
         {
             RespIsRecv.store(DoNotWaitForResp);
             needDiagResp.store(false,std::memory_order_relaxed);
+            reqSended.store(false,std::memory_order_relaxed);
             return  RECV_Diag_RESP_OVERTIME;
         }
 
         int md= dealDiagResp(lock,resp,recvNRC78,NRC78WaitTime);
         needDiagResp.store(false,std::memory_order_relaxed);
-        return md;
+        if(!md)
+        {
+            reqSended.store(false,std::memory_order_relaxed);
+            return md;
+        }
+
+        diagnoseCv.wait_for(lock,std::chrono::milliseconds(maxSendReqTime),[this](){return devRespRecved.load();});
+        reqSended.store(false,std::memory_order_relaxed);
+        return sendDiagnoseRet.load();
+
     }
 
     return ret;

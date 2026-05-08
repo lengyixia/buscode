@@ -438,7 +438,7 @@ void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo
         signalRowMap.insert(realname,row);
         tableWidget->setRowHeight(row,ROW_HEIGHT);
         tableWidget->setItem(row,0,new QTableWidgetItem(vname));
-        tableWidget->setItem(row,1,new QTableWidgetItem(realname));
+        tableWidget->setItem(row,1,new QTableWidgetItem(siginfo.m_fileName+"-"+signame));
         tableWidget->setItem(row,2,new QTableWidgetItem(""));
         tableWidget->setItem(row,3,new QTableWidgetItem(unit.isEmpty()?"-":unit));
         tableWidget->setItem(row,4,new QTableWidgetItem(QString::number(rawvalue,'f',6)));

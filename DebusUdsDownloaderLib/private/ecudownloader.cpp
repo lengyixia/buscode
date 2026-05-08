@@ -177,6 +177,8 @@ int EcuDownLoader::configChannelParameter()
         ret = EnableRecvByCanChn(m_channelName.data(), true);
         if (ret)
             return DyUdsDownloadLib::RESULT::OPENCHANNEL_ERROR;
+        // 默认将设备设置为fifo模式
+        SetCanTxQueueType(m_channelName.data(), 1);
         // 配置通道参数
         if (diagnoseParameter.transPara.docanPara.useUserTransParamit)
         {
@@ -403,7 +405,8 @@ int EcuDownLoader::startDownLoad()
     {
         /// @date: 2026.04.27 change by mahg
         /// @brief:刷写一个文件前根据用户定义的delay时间进行等待
-        std::this_thread::sleep_for(std::chrono::milliseconds(loadedFile.second->delayBeforeFlash));
+//        std::this_thread::sleep_for(std::chrono::milliseconds(loadedFile.second->delayBeforeFlash));
+//        std::this_thread::sleep_for(std::chrono::milliseconds(500));
 
         /// @date: 2026.04.27 change by mahg
         /// @brief:分析哈曼的日志，有些ECU不需要重复进入编程会话，增加一个条件控制
@@ -494,6 +497,7 @@ int EcuDownLoader::startDownLoad()
             }
             // 计算36服务一个block的大小
             int blockSize = parse0x34Response(respData);
+            qDebug() << "blockSize" << blockSize;
             // 除去 service id 与 subfunction id
             blockSize -= 2;
             vector<char> blockData = dataBlock.data;
@@ -504,6 +508,8 @@ int EcuDownLoader::startDownLoad()
                 int ret = sendReqWaitResp(data_0x36, respData);
                 if (ret || !respData.size() || respData[0] != 0x76)
                 {
+                    qDebug() << "pack0x36SendData" << ret;
+                    qDebug() << QByteArray(respData.data(), respData.size()).toHex().toUpper();
                     runProgramCallback("Data Transfer Fail", ERROR_36xx, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
                     return DyUdsDownloadLib::RESULT::ERROR_36xx;
                 }
@@ -519,6 +525,7 @@ int EcuDownLoader::startDownLoad()
             ret = sendReqWaitResp(EndTranster, respData);
             if (ret || !respData.size() || respData[0] != 0x77)
             {
+                qDebug()<<"exit tran ret:"<<ret;
                 runProgramCallback("Exit Data Transfer Fail", ERROR_0x37, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
                 return DyUdsDownloadLib::RESULT::ERROR_0x37;
             }

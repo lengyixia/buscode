@@ -65,6 +65,8 @@ protected:
     /// @brief:mahg添加发送诊断数据后需要接收下位机返回再返回
     std::condition_variable diagnoseCv;
     std::atomic<int32_t> sendDiagnoseRet;
+    std::atomic<bool> devRespRecved=false;
+    std::atomic<bool> reqSended=false;
     DevData DeviceDiagnoseData;//诊断数据
     SPData diagRespDataThisTime;
     enum RespState{
