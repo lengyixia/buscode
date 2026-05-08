@@ -259,8 +259,6 @@ void DataWindow::deleteSignal()
     const QString sigName = tableWidget->item(row,1)->text();
     QString fname=sigName.split("-").at(0);
     const QString realName = chnName + ":" + sigName;
-    delayTimeMap.remove(realName);
-    tableWidget->removeRow(row);   
     QPair p{chnName,fname};
     auto iter=m_dealingFrame.find(p);
     if(iter!=m_dealingFrame.end())
@@ -270,14 +268,9 @@ void DataWindow::deleteSignal()
         const QString realName = chnName + ":" + sigName;
         tableWidget->removeRow(row);
         delayTimeMap.remove(realName);
-        QPair p{chnName,fname};
-        auto iter=m_dealingFrame.find(p);
-        if(iter!=m_dealingFrame.end())
-        {
-            iter->sigsAdded.remove(realName);
-            if(iter->sigsAdded.isEmpty())
-                m_dealingFrame.remove(p);
-        }
+        iter->sigsAdded.remove(realName);
+        if(iter->sigsAdded.isEmpty())
+             m_dealingFrame.remove(p);
 
         //重新建立映射
         signalRowMap.clear();
@@ -405,9 +398,12 @@ QWidget* DataWindow::createCoreWidget()
     }
 
     tableWidget->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
-    tableWidget->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+    tableWidget->setColumnWidth(2,100);
+    // tableWidget->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+
     tableWidget->horizontalHeader()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
-    tableWidget->horizontalHeader()->setSectionResizeMode(4, QHeaderView::ResizeToContents);
+    tableWidget->setColumnWidth(4,100);
+    // tableWidget->horizontalHeader()->setSectionResizeMode(4, QHeaderView::ResizeToContents);
     tableWidget->horizontalHeader()->setSectionResizeMode(5, QHeaderView::Stretch);
 
     tableWidget->setObjectName(QStringLiteral("tableWidget"));
