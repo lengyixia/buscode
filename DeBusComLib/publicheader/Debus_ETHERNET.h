@@ -98,7 +98,7 @@ DEBUS_EXPORT int  GetEthChnLanMacAddr(const c_int8_t *chnName, char* mac, c_uint
  * @brief  SetEthChnMode :设定以太网的端口的工作模式
  * @param chnName
  * @param selfNegotiating ；自适应
- * @param speed
+ * @param speed :
  * @param mode
  * @param settingMode
  * @return

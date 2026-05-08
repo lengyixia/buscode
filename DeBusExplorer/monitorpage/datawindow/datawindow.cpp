@@ -30,9 +30,9 @@ Q_DECLARE_METATYPE(std::shared_ptr<Cpp>)
 
 
 extern bool isChinese;
-Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,grey,(QPixmap(":/resource/images/monitorpage/lamp_grey.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)))
-Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,green,(QPixmap(":/resource/images/monitorpage/lamp_green.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)))
-Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,red,(QPixmap(":/resource/images/monitorpage/lamp_red.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5)))
+Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,grey,(QPixmap(":/resource/images/monitorpage/lamp_grey.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5,Qt::IgnoreAspectRatio,Qt::TransformationMode::SmoothTransformation)))
+Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,green,(QPixmap(":/resource/images/monitorpage/lamp_green.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5,Qt::IgnoreAspectRatio,Qt::TransformationMode::SmoothTransformation)))
+Q_GLOBAL_STATIC_WITH_ARGS(QPixmap,red,(QPixmap(":/resource/images/monitorpage/lamp_red.png").scaled(ROW_HEIGHT-5,ROW_HEIGHT-5,Qt::IgnoreAspectRatio,Qt::TransformationMode::SmoothTransformation)))
 
 QString disable = "QProgressBar {\
     border: 2px solid ;\
@@ -121,7 +121,7 @@ DataWindow::DataWindow(QWidget *parent)
     refreshTimer.start();
 
     auto someIpManager{SomeIpManager::Instance()};
-    connect(someIpManager, &SomeIpManager::sigRecvFieldValue, this, [this](ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes,int status){
+    connect(someIpManager, &SomeIpManager::sigRecvFieldValue, this, [this](ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray&,int status){
         onSigRecvFieldValue(serviceId, method, QString(fieldName), status);
     });
 
@@ -205,7 +205,7 @@ void DataWindow::addselectSignal(const QString &chnname, const QString &frameNam
     addNewSignals(sigList);
 }
 
-void DataWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName,int status)
+void DataWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName,int)
 {
     Q_UNUSED(serviceId);
     Q_UNUSED(method);
@@ -256,7 +256,14 @@ void DataWindow::deleteSignal()
     if(ret != ButtonValue::Yes) return;
 
     const QString chnName = tableWidget->item(row,0)->text();
-    if (chnName != "Eth")
+    const QString sigName = tableWidget->item(row,1)->text();
+    QString fname=sigName.split("-").at(0);
+    const QString realName = chnName + ":" + sigName;
+    delayTimeMap.remove(realName);
+    tableWidget->removeRow(row);   
+    QPair p{chnName,fname};
+    auto iter=m_dealingFrame.find(p);
+    if(iter!=m_dealingFrame.end())
     {
         const QString sigName = tableWidget->item(row,1)->text();
         QString fname=sigName.split("-").at(0);
@@ -343,7 +350,7 @@ void DataWindow::findSignal()
     auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseSignalInfo();
     if(sigInfoList.isEmpty()) return;
     const auto &[vName,sigInfo] = sigInfoList.last();
-    const QString rName = QString("%1:%2").arg(vName).arg(sigInfo.m_sigName);
+    const QString rName = QString("%1:%2").arg(vName,sigInfo.m_sigName);
 
     for(int i =0;i<tableWidget->rowCount();++i)
     {
@@ -431,7 +438,9 @@ void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo
         else if(type == FLEXRAY) sigInfo = getFxrSignalInfo(vname,signame);
         else Q_ASSERT(false);
 
-        auto &[flag,min,max,unit,rawvalue,symbolFlag,phyvalue] = sigInfo;
+        /// @date: 2026.05.06 change by mahg
+        /// @brief:不需要的变量用占位符忽略
+        auto &[flag,min,max,unit,rawvalue,_,phyvalue] = sigInfo;
         if(!flag) return;
 
         tableWidget->insertRow(row);
@@ -685,11 +694,7 @@ void MProgress::setMaximum(int max)
 
 void MProgress::setValue(unsigned int toValue)
 {
-   if(currentVlaue!=toValue)
-   {
-      currentVlaue=toValue;
-      QProgressBar::setValue(currentVlaue);
-   }
+      QProgressBar::setValue(toValue);
 }
 
 unsigned int MProgress::calculatePercentage(double current,double min,double max)
