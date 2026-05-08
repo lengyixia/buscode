@@ -9,6 +9,9 @@
 #include <QDebug>
 #include <QElapsedTimer>
 
+#define FMT_HEADER_ONLY
+#include "fmt/core.h"
+
 const std::vector<char> DefaultSession = {0x10, 0x01};
 const std::vector<char> ProgrameSession = {0x10, 0x02};
 const std::vector<char> ExtendSession = {0x10, 0x03};
@@ -357,7 +360,6 @@ int EcuDownLoader::enterDownLoadSession()
                                  (c_uint8_t*)key.data(),
                                  key.size(),
                                  &keysize);
-        qDebug()<<"Calc key need:"<<time.elapsed()<<"ms";
         if (ret)
         {
             runProgramCallback("Calc Key fail", CALC_KEY_ERROR, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
@@ -393,7 +395,7 @@ int EcuDownLoader::startDownLoad()
         return DyUdsDownloadLib::RESULT::ENTER_PROGRAM_SESSION_FAIL;
     }
     if(userStopDownLoad)
-        return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
+        return DyUdsDownloadLib::RESULT::USER_STOP_DOWNLOAD_TASK;
     for (const auto &loadedFile: loadedFiles)
     {
         for (const auto &block: loadedFile.second->vbfInfo.dataBlocks)
@@ -405,8 +407,7 @@ int EcuDownLoader::startDownLoad()
     {
         /// @date: 2026.04.27 change by mahg
         /// @brief:刷写一个文件前根据用户定义的delay时间进行等待
-//        std::this_thread::sleep_for(std::chrono::milliseconds(loadedFile.second->delayBeforeFlash));
-//        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+       std::this_thread::sleep_for(std::chrono::milliseconds(loadedFile.second->delayBeforeFlash));
 
         /// @date: 2026.04.27 change by mahg
         /// @brief:分析哈曼的日志，有些ECU不需要重复进入编程会话，增加一个条件控制
@@ -421,7 +422,7 @@ int EcuDownLoader::startDownLoad()
 
 
         if(userStopDownLoad)
-            return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
+            return DyUdsDownloadLib::RESULT::USER_STOP_DOWNLOAD_TASK;
 
         // 执行每个文件刷写前用户自定义服务
         if(!loadedFile.second->beforeFlush.empty())
@@ -438,14 +439,15 @@ int EcuDownLoader::startDownLoad()
             if (ret || search(respData.begin(), respData.end(),
                               userDefineService.checkedRespData.begin(), userDefineService.checkedRespData.end()) == respData.end())
             {
-                runProgramCallback("Run user service " + userDefineService.serviceName + "fail", USERSERVICE_ERROR, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+                auto str=fmt::format("Run user service {} fail.",userDefineService.serviceName);
+                runProgramCallback(str, USERSERVICE_ERROR, DyUdsDownloadLib::ProgramState::PROGRAMMING);
                 return DyUdsDownloadLib::RESULT::USERSERVICE_ERROR;
             }
             runProgramCallback("Run user service " + userDefineService.serviceName + "success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
             if(userStopDownLoad)
             {
-                runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAMMING);
-                return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
+                runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_DOWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+                return DyUdsDownloadLib::RESULT::USER_STOP_DOWNLOAD_TASK;
             }
         }
         runProgramCallback("Begin download " + loadedFile.second->vbfPath, DyUdsDownloadLib::RESULT::SUCCESS, DyUdsDownloadLib::ProgramState::PROGRAMMING);
@@ -465,14 +467,16 @@ int EcuDownLoader::startDownLoad()
             ret = sendReqWaitResp(eraseArr, respData, 15000);
             if (ret || respData.size() < 1 || respData[0] != 0x71)
             {
-                runProgramCallback("Run routine erase flash fail", ERASE_FAIL, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
+                auto errStr = fmt::format("Run routine erase flash(0x{:08x},{}) fail!",erase.startAddress,erase.length);
+                runProgramCallback(errStr, ERASE_FAIL, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
                 return DyUdsDownloadLib::RESULT::ERASE_FAIL;
             }
-            runProgramCallback("Run routine erase flash success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+            auto sStr = fmt::format("Run routine erase flash(0x{:08x},{}) success.",erase.startAddress,erase.length);
+            runProgramCallback(sStr, ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
             if(userStopDownLoad)
             {
-                runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAMMING);
-                return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
+                runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_DOWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAMMING);
+                return DyUdsDownloadLib::RESULT::USER_STOP_DOWNLOAD_TASK;
             }
         }
 
@@ -492,12 +496,11 @@ int EcuDownLoader::startDownLoad()
             }
             if(userStopDownLoad)
             {
-                runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
-                return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
+                runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_DOWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
+                return DyUdsDownloadLib::RESULT::USER_STOP_DOWNLOAD_TASK;
             }
             // 计算36服务一个block的大小
             int blockSize = parse0x34Response(respData);
-            qDebug() << "blockSize" << blockSize;
             // 除去 service id 与 subfunction id
             blockSize -= 2;
             vector<char> blockData = dataBlock.data;
@@ -508,8 +511,6 @@ int EcuDownLoader::startDownLoad()
                 int ret = sendReqWaitResp(data_0x36, respData);
                 if (ret || !respData.size() || respData[0] != 0x76)
                 {
-                    qDebug() << "pack0x36SendData" << ret;
-                    qDebug() << QByteArray(respData.data(), respData.size()).toHex().toUpper();
                     runProgramCallback("Data Transfer Fail", ERROR_36xx, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
                     return DyUdsDownloadLib::RESULT::ERROR_36xx;
                 }
@@ -518,21 +519,20 @@ int EcuDownLoader::startDownLoad()
                 runProgressCallback(progress);
                 if(userStopDownLoad)
                 {
-                    runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
-                    return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
+                    runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_DOWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
+                    return DyUdsDownloadLib::RESULT::USER_STOP_DOWNLOAD_TASK;
                 }
             }
             ret = sendReqWaitResp(EndTranster, respData);
             if (ret || !respData.size() || respData[0] != 0x77)
             {
-                qDebug()<<"exit tran ret:"<<ret;
                 runProgramCallback("Exit Data Transfer Fail", ERROR_0x37, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
                 return DyUdsDownloadLib::RESULT::ERROR_0x37;
             }
             if(userStopDownLoad)
             {
-                runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
-                return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
+                runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_DOWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
+                return DyUdsDownloadLib::RESULT::USER_STOP_DOWNLOAD_TASK;
             }
             if (diagnosePara.routingIdDef.checkCrcId.id > 0)
             {
@@ -593,8 +593,8 @@ int EcuDownLoader::startDownLoad()
             runProgramCallback("Run user service " + userDefineService.serviceName + " success", ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
             if(userStopDownLoad)
             {
-                runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
-                return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
+                runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_DOWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
+                return DyUdsDownloadLib::RESULT::USER_STOP_DOWNLOAD_TASK;
             }
         }
     }
@@ -893,8 +893,8 @@ int EcuDownLoader::beforeDownLoad()
 
         if(userStopDownLoad)
         {
-          runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
-          return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
+          runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_DOWNLOAD_TASK, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
+          return DyUdsDownloadLib::RESULT::USER_STOP_DOWNLOAD_TASK;
         }
     }
     return DyUdsDownloadLib::RESULT::SUCCESS;
@@ -943,8 +943,8 @@ int EcuDownLoader::afterDownLoad()
         runProgramCallback("Run user service " + service.serviceName + " success", ret, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
         if(userStopDownLoad)
         {
-            runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
-            return DyUdsDownloadLib::RESULT::USER_STOP_OWNLOAD_TASK;
+            runProgramCallback("User abort the downloading!", DyUdsDownloadLib::RESULT::USER_STOP_DOWNLOAD_TASK, DyUdsDownloadLib::ProgramState::AFTER_PROGRAMMING);
+            return DyUdsDownloadLib::RESULT::USER_STOP_DOWNLOAD_TASK;
         }
     }
     //退回默认会话
