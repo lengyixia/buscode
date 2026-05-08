@@ -34,6 +34,8 @@ INCLUDEPATH += $$PWD/../DebusVbfParser
 INCLUDEPATH += $$PWD/../DeBusComLib/publicheader
 INCLUDEPATH += $$PWD/../DeBusDoip
 
+INCLUDEPATH += $$(FMT_LIB)/include
+
 # Default rules for deployment.
 unix {
     target.path = /usr/lib

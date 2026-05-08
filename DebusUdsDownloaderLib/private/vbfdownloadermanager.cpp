@@ -117,7 +117,7 @@ int VbfDownLoaderManager::getUserServiceBeforeFileFlush(DyUdsDownloadLib::Progra
             }
             for (const auto &userService: it->second->beforeFlush)
             {
-                strcpy(buffer[row].name,userService.serviceName.c_str());
+                strncpy(buffer[row].name,userService.serviceName.c_str(),32);
                 buffer[row].serviceId = userService.serviceId;
                 memcpy(buffer[row].reqData,userService.reqdata.data(),userService.reqdata.size());
                 buffer[row].reqDataLen = userService.reqdata.size();
@@ -158,7 +158,7 @@ int VbfDownLoaderManager::getUserServiceAfterFileFlush(DyUdsDownloadLib::Program
             int row = 0;
             for (const auto &userService: it->second->afterFlush)
             {
-                strcpy(buffer[row].name,userService.serviceName.c_str());
+                strncpy(buffer[row].name,userService.serviceName.c_str(),32);
                 buffer[row].serviceId = userService.serviceId;
                 memcpy(buffer[row].reqData,userService.reqdata.data(),userService.reqdata.size());
                 buffer[row].reqDataLen = userService.reqdata.size();
@@ -187,7 +187,7 @@ int VbfDownLoaderManager::getUserServiceAfterFlush(DyUdsDownloadLib::UserDefined
     int row = 0;
     for (const auto &userService: userServiceInfo.serviceAfterFlush)
     {
-        strcpy(buffer[row].name,userService.serviceName.c_str());
+        strncpy(buffer[row].name,userService.serviceName.c_str(),32);
         buffer[row].serviceId = userService.serviceId;
         memcpy(buffer[row].reqData,userService.reqdata.data(),userService.reqdata.size());
         buffer[row].reqDataLen = userService.reqdata.size();
@@ -212,7 +212,7 @@ int VbfDownLoaderManager::getUserServiceBeforeFlush(DyUdsDownloadLib::UserDefine
     int row = 0;
     for (const auto &userService: userServiceInfo.serviceBeforeFlush)
     {
-        strcpy(buffer[row].name,userService.serviceName.c_str());
+        strncpy(buffer[row].name,userService.serviceName.c_str(),32);
         buffer[row].serviceId = userService.serviceId;
         memcpy(buffer[row].reqData,userService.reqdata.data(),userService.reqdata.size());
         buffer[row].reqDataLen = userService.reqdata.size();
