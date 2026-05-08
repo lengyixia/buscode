@@ -121,7 +121,7 @@ DataWindow::DataWindow(QWidget *parent)
     refreshTimer.start();
 
     auto someIpManager{SomeIpManager::Instance()};
-    connect(someIpManager, &SomeIpManager::sigRecvFieldValue, this, [this](ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray& bytes,int status){
+    connect(someIpManager, &SomeIpManager::sigRecvFieldValue, this, [this](ServiceId serviceId,MethodId method,const QString& fieldName,const QByteArray&,int status){
         onSigRecvFieldValue(serviceId, method, QString(fieldName), status);
     });
 
@@ -204,7 +204,7 @@ void DataWindow::addselectSignal(const QString &chnname, const QString &frameNam
     addNewSignals(sigList);
 }
 
-void DataWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName,int status)
+void DataWindow::onSigRecvFieldValue(ServiceId serviceId, MethodId method, const QString &fieldName,int)
 {
     Q_UNUSED(serviceId);
     Q_UNUSED(method);
@@ -321,7 +321,7 @@ void DataWindow::findSignal()
     auto sigInfoList = AppSingleton<SignalDisplayDialog>::instance().getBaseSignalInfo();
     if(sigInfoList.isEmpty()) return;
     const auto &[vName,sigInfo] = sigInfoList.last();
-    const QString rName = QString("%1:%2").arg(vName).arg(sigInfo.m_sigName);
+    const QString rName = QString("%1:%2").arg(vName,sigInfo.m_sigName);
 
     for(int i =0;i<tableWidget->rowCount();++i)
     {
@@ -409,7 +409,9 @@ void DataWindow::addTableWidgetItem(const QString &vname, const SigInfo &siginfo
         else if(type == FLEXRAY) sigInfo = getFxrSignalInfo(vname,signame);
         else Q_ASSERT(false);
 
-        auto &[flag,min,max,unit,rawvalue,symbolFlag,phyvalue] = sigInfo;
+        /// @date: 2026.05.06 change by mahg
+        /// @brief:不需要的变量用占位符忽略
+        auto &[flag,min,max,unit,rawvalue,_,phyvalue] = sigInfo;
         if(!flag) return;
 
         tableWidget->insertRow(row);

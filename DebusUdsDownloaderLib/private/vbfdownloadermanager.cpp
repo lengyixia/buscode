@@ -280,9 +280,9 @@ int VbfDownLoaderManager::getTransParameter(DyUdsDownloadLib::DiagParamit *para)
     para->unlockParameter.delayAfterSession=m_diagnoseParameter.unlockParameter.delayAfterSession;
     para->unlockParameter.calKeyFromDll = m_diagnoseParameter.unlockParameter.calKeyFromDll;
     para->unlockParameter.unlockLevel = m_diagnoseParameter.unlockParameter.unlockLevel;
-    strcpy(para->unlockParameter.calcKeyDllPath, m_diagnoseParameter.unlockParameter.calcKeyDllPath.c_str());
-    strcpy(para->unlockParameter.calcKeyVariant,m_diagnoseParameter.unlockParameter.calcKeyVariant.c_str());
-    strcpy(para->unlockParameter.calcKeyIOption,m_diagnoseParameter.unlockParameter.calcOption.c_str());
+    strncpy(para->unlockParameter.calcKeyDllPath, m_diagnoseParameter.unlockParameter.calcKeyDllPath.c_str(),128);
+    strncpy(para->unlockParameter.calcKeyVariant,m_diagnoseParameter.unlockParameter.calcKeyVariant.c_str(),64);
+    strncpy(para->unlockParameter.calcKeyIOption,m_diagnoseParameter.unlockParameter.calcOption.c_str(),64);
     return DyUdsDownloadLib::RESULT::SUCCESS;
 }
 
@@ -515,12 +515,12 @@ int VbfDownLoaderManager::getTransportParams(DyUdsDownloadLib::ProgrammingInstan
         if (configEcu.first == ins)
         {
             string ecuName = configEcu.second->getUsedChnName();
-            if (bufferLen < ecuName.size()+1)
+            if (bufferLen < (int)ecuName.size()+1)
             {
                 return DyUdsDownloadLib::RESULT::NOENOUGH_SPACE;
             }
             *protocol = configEcu.second->getUsedProtocol();
-            strcpy(buffer, ecuName.data());
+            strncpy(buffer, ecuName.data(),bufferLen);
             return DyUdsDownloadLib::RESULT::SUCCESS;
         }
     }
