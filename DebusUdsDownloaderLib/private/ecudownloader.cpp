@@ -467,11 +467,11 @@ int EcuDownLoader::startDownLoad()
             ret = sendReqWaitResp(eraseArr, respData, 15000);
             if (ret || respData.size() < 1 || respData[0] != 0x71)
             {
-                auto errStr = fmt::format("Run routine erase flash(0x{:x},{}) fail!",erase.startAddress,erase.length);
+                auto errStr = fmt::format("Run routine erase flash(0x{:08x},{}) fail!",erase.startAddress,erase.length);
                 runProgramCallback(errStr, ERASE_FAIL, DyUdsDownloadLib::ProgramState::PROGRAME_BREAK);
                 return DyUdsDownloadLib::RESULT::ERASE_FAIL;
             }
-            auto sStr = fmt::format("Run routine erase flash(0x{:x},{}) success.",erase.startAddress,erase.length);
+            auto sStr = fmt::format("Run routine erase flash(0x{:08x},{}) success.",erase.startAddress,erase.length);
             runProgramCallback(sStr, ret, DyUdsDownloadLib::ProgramState::PROGRAMMING);
             if(userStopDownLoad)
             {
